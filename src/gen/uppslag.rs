@@ -13,6 +13,15 @@ pub const UPPSLAG: &[&str] = &[
     "", // snöboll (egen form)
     "", // boll (egen form)
     "tw:snake", // orm
+    "tw:donkey", // åsna
+    "tw:house", // värdshus
+    "tw:coin", // denar
+    "tw:amphora", // olja
+    "tw:wine-glass", // vin
+    "gi:wizard-staff", // stav
+    "gi:wood-club", // påk
+    "tw:bread", // bröd
+    "tw:tropical-fish", // fisk
     "tw:red-apple", // äpple
     "tw:pear", // päron
     "tw:banana", // banan
@@ -46,7 +55,6 @@ pub const UPPSLAG: &[&str] = &[
     "tw:turtle", // sköldpadda
     "tw:penguin", // pingvin
     "tw:two-hump-camel", // kamel
-    "tw:tropical-fish", // fisk
     "tw:shark", // haj
     "tw:spouting-whale", // val
     "tw:octopus", // bläckfisk
@@ -118,7 +126,6 @@ pub const UPPSLAG: &[&str] = &[
     "tw:soft-ice-cream", // glass
     "tw:birthday-cake", // tårta
     "tw:pizza", // pizza
-    "tw:bread", // bröd
     "tw:cheese-wedge", // ost
     "tw:carrot", // morot
     "tw:money-bag", // pengar

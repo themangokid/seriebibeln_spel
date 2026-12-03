@@ -19,7 +19,7 @@ pub fn stil(namn: &str) -> Stil {
 pub struct Kontext<'a> {
     pub bib: &'a Bibliotek, pub stil: Stil, pub anvanda: BTreeSet<u32>, pub varningar: Vec<String>, pub fro: String,
     /// seriens standard för väder/årstid och licensval
-    pub vader: &'static str, pub arstid: &'static str, pub utan_sa: bool,
+    pub vader: &'static str, pub arstid: &'static str, pub utan_sa: bool, pub biblisk: bool,
     /// årstidens kronfärger i aktuell ruta
     pub krona: &'static [&'static str], pub kala: bool,
 }
@@ -32,7 +32,7 @@ struct Obj<'a> {
     g: Grafik,
     hm: f32, aspekt: f32, plats: Plats, figur: bool, stor_krona: bool,
     h: f32, w: f32, x: f32, y: f32, placerad: bool, vand: f32, flyg: bool, z: f32,
-    rel: Option<usize>, halls: Option<usize>,
+    rel: Option<usize>, halls: Option<usize>, ligger: bool,
 }
 impl<'a> Obj<'a> {
     fn lokal(&self) -> Option<&Form> { if let Grafik::Form(f) = &self.g { Some(f) } else { None } }
@@ -50,6 +50,7 @@ impl<'a> Obj<'a> {
     fn krona(&self) -> Option<[f32; 4]> { self.lokal().and_then(|f| f.krona.map(|k| { let s = self.h / f.h; [k[0] * s, k[1] * s, k[2] * s, k[3] * s] })) }
     fn rita(&self, x: f32, y: f32, ctx: &Kontext) -> String {
         match &self.g {
+            Grafik::Form(f) if self.ligger => { let s = self.w / f.h; format!(r#"<g transform="translate({} {}) scale({} {}) translate(0 -14) rotate(-90)">{}</g>"#, N(x + self.w * 0.45 * self.vand), N(y), (s * self.vand * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, f.svg) }
             Grafik::Form(f) => { let s = self.h / f.h; format!(r#"<g transform="translate({} {}) scale({} {})">{}</g>"#, N(x), N(y), (s * self.vand * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, f.svg) }
             Grafik::Ikon(ik, farg) => {
                 let flip = if self.vand < 0.0 { " scale(-1 1)" } else { "" };
@@ -65,12 +66,16 @@ fn komp_h(h: f32) -> f32 { if h < 1.0 { h.sqrt() * 0.9 + 0.1 * h } else if h > 2
 
 fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
     let talar = ruta.repliker.iter().any(|r| r.vem == e.id);
-    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None };
-    if let Some((namn, mods)) = &e.figur {
+    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false };
+    if let Some((namn, mods0)) = &e.figur {
+        let mut m2 = mods0.clone(); if ctx.biblisk { m2.biblisk = true; }
+        let mods = &m2;
         let f = former::figur(namn, mods, e.pose.unwrap_or("sta"), e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
         let hm = if former::ar_barn(namn, mods) { 1.25 } else { 1.7 };
         let a = f.w / f.h;
-        return Some(ny(Grafik::Form(f), hm, a, Plats::Mark, true));
+        let mut o = ny(Grafik::Form(f), hm, a, Plats::Mark, true);
+        if e.pose == Some("ligga") { o.ligger = true; }
+        return Some(o);
     }
     let b = sla_upp(&e.fras, ctx.bib);
     let fro = format!("{}{}{}", e.nyckel, ctx.fro, e.id);
@@ -83,7 +88,7 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         Some(BForm::Moln) => Some(former::moln(&fro)),
         Some(BForm::Lampa) => Some(former::lampa()),
         Some(BForm::Boll(f)) => Some(former::boll(e.farg.unwrap_or(f))),
-        Some(BForm::Figur) => Some(former::figur(&format!("{}#", e.fras), &Default::default(), e.pose.unwrap_or("sta"), e.uttryck.unwrap_or("neutral"))),
+        Some(BForm::Figur) => Some(former::figur(&format!("{}#", e.fras), &crate::manus::Mods { biblisk: ctx.biblisk, ..Default::default() }, e.pose.unwrap_or("sta"), e.uttryck.unwrap_or("neutral"))),
         None => None,
     };
     if let Some(f) = form {
@@ -136,6 +141,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         if o.e.djup < 0 { o.h *= 0.6 } else if o.e.djup > 0 { o.h *= 1.25 }
         if (o.plats == Plats::Luft || o.e.luft) && o.e.rel.is_none() { o.h = o.h.min(bh * 0.3); }
         o.w = o.h * o.aspekt;
+        if o.ligger { o.w = o.h; o.h *= 0.36; }
         o.vand = if o.e.vand != 0 { o.e.vand as f32 } else { 1.0 };
     }
     let vatten = bg.vatten_y.is_some();
@@ -209,6 +215,10 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                     let a = (si as f32 + 0.5) / sn as f32;
                     o.x = mx + (a - 0.5) * 2.0 * k[2] * 0.85; o.y = my + k[1] + k[3] * 0.55 + o.h * 0.5; o.z = 1.0;
                 }
+                "pa" if o.figur && !mfig => {
+                    // en person på ett djur/föremål behåller sin storlek och sitter på dess rygg
+                    o.x = mx; o.y = my - mh * 0.5; o.z = 1.0;
+                }
                 "pa" | "i" if typ == "pa" || mfig => {
                     o.h = o.h.min(mh * if mhm > 2.5 { 0.45 } else { 0.7 }); o.w = o.h * o.aspekt;
                     o.x = mx + if sn > 1 { (si as f32 / (sn - 1) as f32 - 0.5) * mw * 0.6 } else { 0.0 };
@@ -281,12 +291,19 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let tw = rader.iter().map(|r| bredd(r, fs * 0.95)).fold(0.0, f32::max);
         let (w0, h0) = ((tw + fs * 1.4).min(bw - 4.0), rader.len() as f32 * lh + fs * 0.9);
         let y = if t.nere { bh - h0 - 2.0 } else { 2.0 + topp };
-        w!(s_text, r#"<rect x="2" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="2.5"/>"#, N(y), N(w0), N(h0), p("gul_ljus"), p("svart"));
+        // berättad av en person: annan färg + namnetikett (etiketten är inte bibeltext)
+        let fyll = if t.talare.is_some() { p("vit") } else { p("gul_ljus") };
+        w!(s_text, r#"<rect x="2" y="{}" width="{}" height="{}" fill="{fyll}" stroke="{}" stroke-width="2.5"/>"#, N(y), N(w0), N(h0), p("svart"));
+        if let Some(namn) = &t.talare {
+            let lw = bredd(namn, fs * 0.7) + fs * 0.8;
+            // etiketten sitter inne i rutan, nedre högra hörnet av textrutan
+            w!(s_text, r#"<g class="etikett"><rect x="{}" y="{}" width="{}" height="{}" rx="4" fill="{}"/><text x="{}" y="{}" font-size="{}" fill="{}">{}</text></g>"#, N(w0 - lw - 2.0), N(y + h0 - fs * 0.5), N(lw), N(fs * 0.95), p("bla_mork"), N(w0 - lw - 2.0 + fs * 0.4), N(y + h0 + fs * 0.27), N(fs * 0.7), p("vit"), esc(namn));
+        }
         w!(s_text, r#"<text x="{x}" y="{}" font-size="{}" font-style="italic">"#, N(y + fs * 0.45 + lh * 0.8), N(fs * 0.95), x = N(2.0 + fs * 0.7));
         for (i, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(2.0 + fs * 0.7), if i == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
         s_text.push_str("</text>");
         placerade.push(Bubbla { x: 2.0, y, w: w0, h: h0 });
-        if !t.nere { topp += h0 + 4.0; }
+        if !t.nere { topp += h0 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }; }
     }
     // ansikten som bubblor helst inte ska täcka
     let ansikten: Vec<Bubbla> = ob.iter().filter(|o| o.placerad).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = if o.figur { o.h * 0.16 } else { o.h * 0.25 }; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
@@ -309,14 +326,15 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let huvud_r = if o.figur { o.h * 0.16 } else { o.h * 0.2 };
         let ymax = (ay - huvud_r - h0 - fs * 0.9).max(ymin);
         let mut bast = (f32::MAX, Bubbla { x: 4.0, y: ymin, w: w0, h: h0 });
-        for yi in 0..8 {
-            let y = ymin + (ymax - ymin) * yi as f32 / 7.0;
+        for yi in 0..12 {
+            let y = ymin + (ymax - ymin) * yi as f32 / 11.0;
             for xi in 0..13 {
                 let x = 4.0 + (bw - w0 - 8.0).max(0.0) * xi as f32 / 12.0;
                 let b = Bubbla { x, y, w: w0, h: h0 };
                 let mut k = placerade.iter().map(|p| krock(&b, p, 8.0)).sum::<f32>() * 50.0;
                 k += ansikten.iter().map(|a| krock(&b, a, 2.0)).sum::<f32>() * 6.0;
-                k += ((x + w0 / 2.0) - ax).abs() * 1.0 + (y - ymin) * 0.6;
+                // nära talarens huvud: helst rakt ovanför, kort svans (inte uppe i rutans kant)
+                k += ((x + w0 / 2.0) - ax).abs() * 1.2 + (ymax - y) * 1.4;
                 // läsordning: senare repliker helst till höger om/under tidigare
                 if let Some(f) = placerade.last() { if i > 0 && x + w0 < f.x && y < f.y + f.h { k += 80.0; } }
                 if k < bast.0 { bast = (k, b); }

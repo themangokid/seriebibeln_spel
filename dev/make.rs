@@ -13,6 +13,9 @@ let steg: Vec<(&str, String)> = vec![
     ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into()),
     ("gen redigerare", "rx gen/redigerare.rs".into()),
     ("demo", "target/release/serieverk rita exempel/demo.txt --png".into()),
+    // bibeln: importen kräver PDF:en i ../bibel/kalla/srb.pdf (hoppas över annars)
+    ("gen bibel", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel.rs || echo hoppar över: ingen bibel-PDF".into()),
+    ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
     ("kontroller", "rx verify".into()),
 ];
 // uppslag inkluderas av kärnan: en tom stubbe gör att första bygget går igenom

@@ -18,7 +18,8 @@ pub struct Form {
     pub huvud: (f32, f32),
 }
 
-pub struct Utseende { hud: &'static str, har: &'static str, troja: &'static str, byxa: &'static str, kvinna: bool, barn: bool, gammal: bool, langt_har: bool, kjol: bool, glasogon: bool, skagg: bool, hatt: Option<&'static str> }
+pub struct Utseende { hud: &'static str, har: &'static str, troja: &'static str, byxa: &'static str, kvinna: bool, barn: bool, gammal: bool, langt_har: bool, kjol: bool, glasogon: bool, skagg: bool, hatt: Option<&'static str>,
+    tunika: Option<&'static str>, mantel: Option<&'static str>, duk: Option<&'static str>, band: &'static str }
 
 pub fn utseende(namn: &str, m: &Mods) -> Utseende {
     let mut r = Slump::ny(namn);
@@ -31,11 +32,20 @@ pub fn utseende(namn: &str, m: &Mods) -> Utseende {
     let troja = p(m.troja.unwrap_or(r.val(&["rod", "bla", "gron", "gul", "lila", "orange", "turkos", "rosa", "bla_mork", "rod_ljus"])));
     let byxa = p(m.byxa.unwrap_or(r.val(&["bla_mork", "mork", "brun", "gra_mork", "oliv", "lila_mork"])));
     let lh = r.f(); let kj = r.f(); let gl = r.f(); let sk = r.f();
-    Utseende {
+    // biblisk klädsel: jordnära färger, mantel och huvudduk/slöja efter frö
+    const TYG: &[&str] = &["sand", "brun_ljus", "vit", "bla", "rod_mork", "oliv", "lila", "orange_mork", "turkos", "gul_mork", "brun", "gra_ljus", "bla_mork", "magenta"];
+    let (mf, df) = (r.f(), r.f());
+    let (tunika, mantel, duk) = if m.biblisk {
+        (Some(p(m.tunika.unwrap_or(r.val(&["sand", "vit", "brun_ljus", "gra_ljus", "sand_ljus"])))),
+         if m.mantel.is_some() || mf < 0.65 { Some(p(m.mantel.unwrap_or(r.val(TYG)))) } else { None },
+         if m.utan_duk { None } else if m.duk.is_some() || df < if kvinna { 0.9 } else { 0.55 } { Some(p(m.duk.unwrap_or(r.val(TYG)))) } else { None })
+    } else { (None, None, None) };
+    let band = p(r.val(&["brun_mork", "gul_mork", "rod_mork", "mork"]));
+    Utseende { tunika, mantel, duk, band,
         hud, har, troja, byxa, kvinna, barn, gammal,
         langt_har: m.langt_har.unwrap_or(if kvinna { lh < 0.8 } else { lh < 0.1 }),
         kjol: m.kjol.unwrap_or(kvinna && kj < 0.5), glasogon: m.glasogon.unwrap_or(gl < 0.15),
-        skagg: !kvinna && !barn && m.skagg.unwrap_or(sk < 0.2), hatt: m.hatt,
+        skagg: !kvinna && !barn && m.skagg.unwrap_or(sk < if m.biblisk { 0.75 } else { 0.2 }), hatt: m.hatt,
     }
 }
 
@@ -71,16 +81,33 @@ pub fn figur(namn: &str, mods: &Mods, pose: &str, uttryck: &str) -> Form {
     let (ben, armar) = pose_lemmar(pose);
     let lem = |s: &mut String, l: &Lem, f: &str, b: u32| { w!(s, r#"<path d="M{} {}L{} {}L{} {}" fill="none" stroke="{f}" stroke-width="{b}" stroke-linecap="round" stroke-linejoin="round"/>"#, N(l[0].0), N(l[0].1), N(l[1].0), N(l[1].1), N(l[2].0), N(l[2].1)); };
     let mut s = String::new();
-    lem(&mut s, &ben[1], u.byxa, 11); lem(&mut s, &armar[1], u.troja, 9);
+    // biblisk: benen syns bara nedanför tunikan (hud + sandaler), ärmar i tunikans färg
+    let (byxa, troja) = match u.tunika { Some(t) => (u.hud, t), None => (u.byxa, u.troja) };
+    let lem_b = if u.tunika.is_some() { 7 } else { 11 };
+    lem(&mut s, &ben[1], byxa, lem_b); lem(&mut s, &armar[1], u.mantel.unwrap_or(troja), 9);
     w!(s, r#"<circle cx="{}" cy="{}" r="5" fill="{}"/>"#, N(armar[1][2].0), N(armar[1][2].1), u.hud);
     w!(s, r#"<ellipse cx="{}" cy="{}" rx="8" ry="4" fill="{s_}"/>"#, N(ben[1][2].0 - 2.0), N(ben[1][2].1 - 1.0));
-    if u.langt_har { w!(s, r#"<path d="M-17 {y0}C-19 {} -14 {} -4 {}L4 {}C14 {} 19 {} 17 {y0}Z" fill="{}"/>"#, N(hy + 22.), N(hy + 30.), N(hy + 28.), N(hy + 28.), N(hy + 30.), N(hy + 22.), u.har, y0 = N(hy)); }
-    if u.kjol { w!(s, r#"<path d="M-11 {ay}C-14 {} 14 {} 11 {ay}L19 {}L-19 {}Z" fill="{}"/>"#, N(ay - 3.), N(ay - 3.), N(hoft + 14.), N(hoft + 14.), u.troja, ay = N(ay)); }
+    if u.langt_har && u.duk.is_none() { w!(s, r#"<path d="M-17 {y0}C-19 {} -14 {} -4 {}L4 {}C14 {} 19 {} 17 {y0}Z" fill="{}"/>"#, N(hy + 22.), N(hy + 30.), N(hy + 28.), N(hy + 28.), N(hy + 30.), N(hy + 22.), u.har, y0 = N(hy)); }
+    // huvudduk: bakre del faller ner över axlarna
+    if let Some(d) = u.duk { w!(s, r#"<path d="M-18 {}C-22 {} -16 {} -4 {}L6 {}C10 {} 10 {} 8 {}Z" fill="{d}"/>"#, N(hy - 4.), N(hy + 20.), N(hy + 34.), N(hy + 34.), N(hy + 30.), N(hy + 18.), N(hy + 6.), N(hy - 4.)); }
+    if let Some(t) = u.tunika {
+        // lång tunika till vristerna (sittande: till knäna), lätt utsvängd, med bälte
+        let fall = if pose == "sitta" { hoft + 6.0 } else { -9.0 };
+        let sv = match pose { "ga" | "springa" => 6.0, _ => 3.0 };
+        w!(s, r#"<path d="M-11 {}Q0 {} 11 {}L{} {}Q0 {} {} {}Z" fill="{t}"/>"#, N(ay - 2.), N(ay - 6.), N(ay - 2.), N(13. + sv), N(fall), N(fall + 3.), N(-13. - sv * 0.6), N(fall));
+        w!(s, r#"<path d="M-12 {y}Q0 {} 12 {y}" stroke="{}" stroke-width="3" fill="none"/>"#, N(hoft + 3.), u.band, y = N(hoft + 1.));
+        if let Some(mn) = u.mantel {
+            // mantel draperad från ena axeln, ner över ryggen
+            w!(s, r#"<path d="M-12 {}Q-2 {} 12 {}L9 {}Q-6 {} -15 {}Z" fill="{mn}"/>"#, N(ay - 4.), N(ay - 9.), N(ay - 2.), N(ay + 6.), N(hoft - 6.), N(fall + 2.));
+        }
+    } else if u.kjol { w!(s, r#"<path d="M-11 {ay}C-14 {} 14 {} 11 {ay}L19 {}L-19 {}Z" fill="{}"/>"#, N(ay - 3.), N(ay - 3.), N(hoft + 14.), N(hoft + 14.), u.troja, ay = N(ay)); }
     else { w!(s, r#"<path d="M-11 {}Q0 {} 11 {}L12 {}Q0 {} -12 {}Z" fill="{}"/>"#, N(ay - 2.), N(ay - 6.), N(ay - 2.), N(hoft + 2.), N(hoft + 6.), N(hoft + 2.), u.troja); }
-    lem(&mut s, &ben[0], u.byxa, 11);
-    w!(s, r#"<ellipse cx="{}" cy="{}" rx="8" ry="4" fill="{s_}"/>"#, N(ben[0][2].0 + 2.0), N(ben[0][2].1 - 1.0));
+    if u.tunika.is_none() { lem(&mut s, &ben[0], byxa, lem_b); } else { lem(&mut s, &[(ben[0][1].0, ben[0][1].1.max(-12.0)), ben[0][1], ben[0][2]], byxa, lem_b); }
+    w!(s, r#"<ellipse cx="{}" cy="{}" rx="8" ry="4" fill="{}"/>"#, N(ben[0][2].0 + 2.0), N(ben[0][2].1 - 1.0), if u.tunika.is_some() { p("brun") } else { s_ });
     w!(s, r#"<circle cx="0" cy="{}" r="{}" fill="{}"/><ellipse cx="13" cy="{}" rx="3" ry="4" fill="{}"/>"#, N(hy), N(hr), u.hud, N(hy + 1.), u.hud);
-    if u.gammal && !u.kvinna { w!(s, r#"<path d="M-15 {}C-16 {} -11 {} -9 {}L-9 {}Z" fill="{}"/>"#, N(hy), N(hy - 8.), N(hy - 6.), N(hy - 4.), N(hy + 2.), u.har); }
+    if let Some(d) = u.duk {
+        w!(s, r#"<path d="M-17 {}C-19 {} 16 {} 17 {}C12 {} 4 {} -4 {}C-10 {} -14 {} -17 {}Z" fill="{d}"/><path d="M-15 {}Q2 {} 16 {}" stroke="{}" stroke-width="3" fill="none"/>"#, N(hy + 4.), N(hy - 22.), N(hy - 24.), N(hy - 6.), N(hy - 10.), N(hy - 12.), N(hy - 10.), N(hy - 7.), N(hy - 2.), N(hy + 4.), N(hy - 9.), N(hy - 16.), N(hy - 9.), u.band);
+    } else if u.gammal && !u.kvinna { w!(s, r#"<path d="M-15 {}C-16 {} -11 {} -9 {}L-9 {}Z" fill="{}"/>"#, N(hy), N(hy - 8.), N(hy - 6.), N(hy - 4.), N(hy + 2.), u.har); }
     else { w!(s, r#"<path d="M-15 {}C-18 {} 14 {} 16 {}C10 {} 2 {} -6 {}C-8 {} -10 {} -15 {}Z" fill="{}"/>"#, N(hy + 2.), N(hy - 16.), N(hy - 22.), N(hy - 4.), N(hy - 9.), N(hy - 10.), N(hy - 6.), N(hy - 2.), N(hy), N(hy + 2.), u.har); }
     let ey = hy - 2.0; let my = hy + 7.0;
     match uttryck {
@@ -110,7 +137,7 @@ pub fn figur(namn: &str, mods: &Mods, pose: &str, uttryck: &str) -> Form {
         Some("keps") => { w!(s, r#"<path d="M-15 {a}C-15 {b} 13 {b} 14 {c}L26 {a}L14 {d}Z" fill="{}"/>"#, u.troja, a = N(hy - 4.), b = N(hy - 20.), c = N(hy - 6.), d = N(hy - 2.)); }
         _ => {}
     }
-    lem(&mut s, &armar[0], u.troja, 9);
+    lem(&mut s, &armar[0], troja, 9);
     w!(s, r#"<circle cx="{}" cy="{}" r="5" fill="{}"/>"#, N(armar[0][2].0), N(armar[0][2].1), u.hud);
     let h = if pose == "sitta" { 92.0 } else { 104.0 };
     let k = if u.barn { 0.72 } else { 1.0 };

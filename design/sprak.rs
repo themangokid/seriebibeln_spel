@@ -2,7 +2,7 @@
 pub const POSER: &[(&str, &str)] = &[
     ("står", "sta"), ("går", "ga"), ("gående", "ga"), ("springer", "springa"), ("springande", "springa"), ("pekar", "peka"),
     ("vinkar", "vinka"), ("sitter", "sitta"), ("hoppar", "hoppa"), ("jublar", "armar_upp"), ("tänker", "tanka"),
-    ("fundersam", "tanka"), ("håller", "halla"), ("armarna upp", "armar_upp"),
+    ("fundersam", "tanka"), ("håller", "halla"), ("armarna upp", "armar_upp"), ("ligger", "ligga"), ("liggande", "ligga"), ("halvdöd", "ligga"), ("knäböjer", "sitta"), ("böjer", "sitta"),
 ];
 pub const UTTRYCK: &[(&str, &str)] = &[
     ("glad", "glad"), ("ler", "glad"), ("ledsen", "ledsen"), ("gråter", "ledsen"), ("arg", "arg"), ("sur", "arg"),

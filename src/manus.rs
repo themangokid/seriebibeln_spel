@@ -8,6 +8,8 @@ pub struct Mods {
     pub kvinna: Option<bool>, pub barn: bool, pub gammal: bool, pub hatt: Option<&'static str>,
     pub har: Option<&'static str>, pub troja: Option<&'static str>, pub byxa: Option<&'static str>,
     pub langt_har: Option<bool>, pub kjol: Option<bool>, pub glasogon: Option<bool>, pub skagg: Option<bool>,
+    /// biblisk klädsel: tunika (färg), mantel (färg), huvudduk/slöja (färg)
+    pub biblisk: bool, pub tunika: Option<&'static str>, pub mantel: Option<&'static str>, pub duk: Option<&'static str>, pub utan_duk: bool,
 }
 #[derive(Clone, Debug)]
 pub enum FigurDef { Figur { namn: String, mods: Mods }, Sak { besk: String } }
@@ -24,7 +26,7 @@ pub struct Enhet {
     pub fras: String,
 }
 #[derive(Clone, Debug)] pub struct Replik { pub vem: usize, pub text: String, pub typ: &'static str }
-#[derive(Clone, Debug)] pub struct Textruta { pub text: String, pub nere: bool }
+#[derive(Clone, Debug)] pub struct Textruta { pub text: String, pub nere: bool, pub talare: Option<String> }
 #[derive(Clone, Debug)] pub struct Pil { pub fran: usize, pub till: usize, pub etikett: String, pub typ: &'static str }
 #[derive(Clone, Debug)] pub struct Effekt { pub typ: String, pub vid: usize }
 #[derive(Clone, Debug)] pub struct Ljud { pub text: String, pub vid: Option<usize> }
@@ -37,7 +39,7 @@ pub struct Ruta {
 #[derive(Clone, Debug, Default)]
 pub struct Sida { pub rutor: Vec<Ruta>, pub manuell: bool }
 #[derive(Clone, Debug, Default)]
-pub struct Dokument { pub titel: String, pub stil: String, pub arstid: &'static str, pub vader: &'static str, pub utan_sa: bool, pub per_sida: usize, pub figurer: BTreeMap<String, FigurDef>, pub sidor: Vec<Sida>, pub varningar: Vec<String> }
+pub struct Dokument { pub titel: String, pub stil: String, pub arstid: &'static str, pub vader: &'static str, pub utan_sa: bool, pub biblisk: bool, pub per_sida: usize, pub figurer: BTreeMap<String, FigurDef>, pub sidor: Vec<Sida>, pub varningar: Vec<String> }
 
 // ---------- små strängverktyg ----------
 fn lc(s: &str) -> String { s.to_lowercase() }
@@ -93,7 +95,8 @@ pub fn figur_mods(t: &str) -> Mods {
     let ord: Vec<&str> = t.split(|c: char| !c.is_alphanumeric()).filter(|x| !x.is_empty()).collect();
     for w in ord.windows(2) {
         if let Some(f) = fargord(w[0]) {
-            match w[1] { "hår" => m.har = Some(f), "tröja" | "skjorta" | "klänning" | "jacka" => m.troja = Some(f), "byxor" | "kjol" | "jeans" => m.byxa = Some(f), _ => {} }
+            match w[1] { "hår" => m.har = Some(f), "tröja" | "skjorta" | "klänning" | "jacka" => m.troja = Some(f), "byxor" | "kjol" | "jeans" => m.byxa = Some(f),
+                "tunika" | "dräkt" | "kåpa" => { m.tunika = Some(f); m.biblisk = true } "mantel" | "manteln" => { m.mantel = Some(f); m.biblisk = true } "huvudduk" | "slöja" | "turban" => { m.duk = Some(f); m.biblisk = true } _ => {} }
         }
     }
     if t.contains("långt hår") { m.langt_har = Some(true); }
@@ -101,6 +104,8 @@ pub fn figur_mods(t: &str) -> Mods {
     if har(&["kjol", "klänning"]) { m.kjol = Some(true); }
     if har(&["glasögon"]) { m.glasogon = Some(true); }
     if har(&["skägg"]) { m.skagg = Some(true); }
+    if har(&["tunika", "mantel", "huvudduk", "slöja", "turban", "dräkt"]) { m.biblisk = true; }
+    if har(&["barhuvad", "utan huvudduk"]) { m.utan_duk = true; }
     if har(&["keps"]) { m.hatt = Some("keps"); } else if har(&["hatt"]) && m.hatt.is_none() { m.hatt = Some("hatt"); }
     m
 }
@@ -219,6 +224,7 @@ pub fn tolka(text: &str) -> Dokument {
         if let Some(v) = nyckel(&rad, &["stil"]) { doc.stil = lc(v); continue; }
         if let Some(v) = nyckel(&rad, &["rutor per sida"]) { doc.per_sida = v.parse().unwrap_or(4).clamp(1, 9); continue; }
         if let Some(v) = nyckel(&rad, &["licens"]) { doc.utan_sa = lc(v).contains("utan"); continue; }
+        if let Some(v) = nyckel(&rad, &["epok", "tid och plats"]) { doc.biblisk = lc(v).contains("bibl") || lc(v).contains("antik"); continue; }
         // årstid/väder: före första rutan = standard för hela serien, annars bara rutan
         if let Some(v) = nyckel(&rad, &["årstid", "väder"]) {
             let w = lc(v);
@@ -253,8 +259,10 @@ pub fn tolka(text: &str) -> Dokument {
         let r = ruta.get_or_insert_with(|| ny_ruta("", radnr));
         let figurer = &mut doc.figurer;
         if let Some(v) = nyckel(&rad, &["plats", "miljö"]) { let n = ny_ruta(v, radnr); if n.miljo.is_some() { r.miljo = n.miljo } r.tid = n.tid; if n.vader.is_some() { r.vader = n.vader } if n.arstid.is_some() { r.arstid = n.arstid } continue; }
-        if let Some(v) = nyckel(&rad, &["text nere", "textruta nere"]) { r.texter.push(Textruta { text: utan_citat(v), nere: true }); continue; }
-        if let Some(v) = nyckel(&rad, &["text", "berättare", "textruta"]) { r.texter.push(Textruta { text: utan_citat(v), nere: false }); continue; }
+        if let Some(v) = nyckel(&rad, &["text nere", "textruta nere"]) { r.texter.push(Textruta { text: utan_citat(v), nere: true, talare: None }); continue; }
+        if let Some(v) = nyckel(&rad, &["text", "berättare", "textruta"]) { r.texter.push(Textruta { text: utan_citat(v), nere: false, talare: None }); continue; }
+        // "text (Jesus): …" = berättande text som någon säger (t.ex. en liknelse) – talaren visas som etikett
+        if l.starts_with("text (") { if let (Some(a), Some(b)) = (rad.find('('), rad.find("):")) { r.texter.push(Textruta { text: utan_citat(&rad[b + 2..]), nere: false, talare: Some(rad[a + 1..b].trim().to_string()) }); continue; } }
         // pilar
         let pil_v = nyckel(&rad, &["pil", "rörelse"]);
         if pil_v.is_some() || rad.contains("->") || rad.contains('→') {

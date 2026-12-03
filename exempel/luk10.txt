@@ -1,0 +1,95 @@
+titel: Den barmhärtige samariten
+epok: biblisk
+rutor per sida: 5
+figur: Jesus = man, långt hår, brunt hår, skägg, vit tunika, blå mantel, barhuvad
+figur: Laglärd = man, gammal, skägg, lila tunika, grön huvudduk
+figur: Mannen = man, sand tunika, barhuvad
+figur: Präst = man, vit tunika, vit huvudduk, skägg
+figur: Levit = man, brun tunika, brun huvudduk
+figur: Samarit = man, rod tunika, svart mantel, vit huvudduk, skägg
+figur: Värd = man, gul tunika, barhuvad
+figur: Lärjunge = man, sand tunika
+
+ruta: äng
+från vänster: Jesus, Laglärd
+2 lärjungar i bakgrunden
+text: [25] Och se, en laglärd stod upp och ville sätta honom på prov och sa:
+Laglärd säger: Mästare, vad ska jag göra för att ärva evigt liv?
+
+ruta: äng
+från vänster: Jesus, Laglärd
+Jesus (pekar)
+text: [26] Då sa han till honom:
+Jesus säger: Vad står det skrivet i lagen? Hur läser du?
+
+ruta: äng
+från vänster: Jesus, Laglärd
+Laglärd (fundersam)
+text: [27] Och han svarade och sa:
+Laglärd säger: Du ska älska Herren, din Gud, av hela ditt hjärta och av hela din själ och av hela din kraft och av hela ditt förstånd, och din nästa som dig själv.
+
+ruta: äng
+från vänster: Jesus, Laglärd
+Jesus (glad)
+text: [28] Då sa han till honom:
+Jesus säger: Du svarade rätt. Gör det, så får du leva.
+
+ruta: äng
+från vänster: Jesus, Laglärd
+text: [29] Då ville han rättfärdiga sig själv och sa till Jesus:
+Laglärd säger: Och vem är min nästa?
+
+ruta: öken, bred
+från vänster: rövare, Mannen, rövare
+Mannen (ligger)
+rövare håller påk
+effekt: smäll vid Mannen
+text: [30] Då svarade Jesus och sa:
+text (Jesus): En man var på väg ner från Jerusalem till Jeriko och råkade ut för rövare, som tog av honom kläderna och misshandlade honom och lämnade honom där halvdöd.
+
+ruta: öken
+från vänster: Mannen, sten
+Mannen (ligger)
+Präst i bakgrunden
+text (Jesus): [31] Och en präst råkade komma ner samma väg och när han fick se honom, gick han förbi på andra sidan.
+
+ruta: öken
+från vänster: Mannen, Levit
+Mannen (ligger)
+Levit (förvånad)
+text (Jesus): [32] Och på samma sätt en levit. När han kom till platsen, gick han fram och såg på honom och gick förbi på andra sidan.
+
+ruta: öken
+från vänster: Mannen, Samarit, åsna
+Mannen (ligger)
+Samarit (knäböjer)
+Samarit håller olja
+text (Jesus): [33] Men en samarit som var på resa kom dit där han var. Och när han såg honom, fylldes han av medlidande [34] och gick fram till honom, förband hans sår och hällde olja och vin i dem.
+
+ruta: by
+från vänster: Samarit, åsna, värdshus
+Mannen (sitter) på åsna
+text (Jesus): Sedan lyfte han upp honom på sitt eget lastdjur och förde honom till ett värdshus och skötte om honom.
+
+ruta: by
+från vänster: Samarit, Värd, värdshus
+Samarit håller denar
+text (Jesus): [35] Dagen därpå när han skulle fortsätta tog han fram två denarer och gav dem till värden och sa till honom:
+Samarit säger: Sköt om honom, och kostar det dig mer ska jag betala dig när jag kommer tillbaka.
+
+ruta: äng
+från vänster: Jesus, Laglärd
+Jesus (pekar)
+Jesus säger: Så, vilken av dessa tre anser du har varit den mannens nästa som hade råkat ut för rövare?
+
+ruta: äng, kväll
+från vänster: Jesus, Laglärd
+Laglärd (fundersam)
+text: [37] Då svarade han:
+Laglärd säger: Den som visade honom barmhärtighet.
+
+ruta: äng, kväll
+från vänster: Jesus, Laglärd
+Laglärd (fundersam)
+text: Då sa Jesus till honom:
+Jesus säger: Gå du och gör på samma sätt.

@@ -49,7 +49,7 @@ pub fn rita_sida(sida: &Sida, si: usize, doc: &Dokument, bib: &Bibliotek) -> Sid
     let (marg, glapp) = (34.0, 16.0);
     let titel = si == 0 && !doc.titel.is_empty();
     let topp = if titel { 74.0 } else { 0.0 };
-    let mut ctx = Kontext { bib, stil: stil(&doc.stil), anvanda: BTreeSet::new(), varningar: Vec::new(), fro: String::new(), vader: doc.vader, arstid: doc.arstid, utan_sa: doc.utan_sa, krona: &[], kala: false };
+    let mut ctx = Kontext { bib, stil: stil(&doc.stil), anvanda: BTreeSet::new(), varningar: Vec::new(), fro: String::new(), vader: doc.vader, arstid: doc.arstid, utan_sa: doc.utan_sa, biblisk: doc.biblisk, krona: &[], kala: false };
     let mut kropp = String::new();
     if titel { w!(kropp, r#"<text x="{}" y="{}" text-anchor="middle" font-family="{}" font-weight="700" font-size="52" fill="{}">{}</text>"#, N(PW / 2.0), N(marg + 50.0), esc(&font()), p("svart"), esc(&doc.titel)); }
     for (ri, pl) in placera(&sida.rutor, marg, glapp, topp).iter().enumerate() {
