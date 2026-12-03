@@ -86,9 +86,16 @@ pub fn trad(fro: &str, gran: bool, frukt: Option<&str>, farg: Option<&str>, kron
     for (x, y, rr) in [(0., -100., 34.), (-28., -82., 24.), (28., -82., 25.), (-16., -118., 22.), (18., -116., 23.), (0., -74., 24.)] {
         w!(s, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(x + (r.f() - 0.5) * 6.0), N(y + (r.f() - 0.5) * 6.0), N(rr + r.f() * 4.0));
     }
-    w!(s, r#"</g><g fill="{}" opacity=".55"><circle cx="-12" cy="-110" r="11"/><circle cx="14" cy="-96" r="8"/></g>"#, p("gron_ljus"));
+    // ljus och skugga: skuggsidan nertill bort från solen, högdager uppe mot solen (data-sk: rutan väljer sida)
+    let (mork, ljus) = (p("gron_mork"), p("gron_ljus"));
+    s.push_str("</g>");
+    for (sid, sx, dolj) in [("b", 1.0f32, ""), ("f", -1.0, r#" display="none""#)] {
+        w!(s, r#"<g data-sk="{sid}"{dolj}><g fill="{mork}" opacity=".45"><circle cx="{}" cy="-78" r="19"/><circle cx="{}" cy="-92" r="15"/><circle cx="{}" cy="-70" r="15"/></g><g fill="{ljus}" opacity=".6"><circle cx="{}" cy="-114" r="11"/><circle cx="{}" cy="-100" r="8"/><circle cx="{}" cy="-122" r="6"/></g><path d="M{} 0C{} -20 {} -40 {} -62L{} -62C{} -40 {} -20 {} 0Z" fill="{}" opacity=".35"/></g>"#,
+            N(-sx * 22.0), N(-sx * 34.0), N(-sx * 6.0), N(sx * 14.0), N(sx * 28.0), N(sx * 2.0),
+            N(-sx * 7.0), N(-sx * 5.0), N(-sx * 6.0), N(-sx * 4.0), N(-sx * 1.0), N(-sx * 2.0), N(-sx * 2.5), N(-sx * 3.0), p("brun_mork"));
+    }
     // frukt jämnt utspridd i kronan (solrosmönster: gyllene vinkeln)
-    if let Some(f) = frukt { for (x, y) in spridning(7, 36.0, 26.0, r.f()) { w!(s, r##"<circle cx="{}" cy="{}" r="4.2" fill="{}"/><circle cx="{}" cy="{}" r="1.2" fill="#fff" opacity=".6"/>"##, N(x), N(y - 98.0), p(f), N(x - 1.3), N(y - 99.3)); } }
+    if let Some(f) = frukt { for (x, y) in spridning(7, 36.0, 26.0, r.f()) { let (x, y) = (x, y - 98.0); w!(s, r##"<path d="M{} {}q-.6-2.6 1.2-4" stroke="{}" stroke-width="1" fill="none"/><path d="M{} {}c2.4-1.6 4.6.2 4.6 2.8 0 3-2.2 5-4.6 4.2-2.4.8-4.6-1.2-4.6-4.2 0-2.6 2.2-4.4 4.6-2.8Z" fill="{}" stroke="{}" stroke-width=".7"/><ellipse cx="{}" cy="{}" rx="1.1" ry="1.5" fill="#fff" opacity=".6"/>"##, N(x), N(y - 2.6), p("brun_mork"), N(x), N(y - 2.6), p(f), p("brun_mork"), N(x + 1.6), N(y - 0.6)); } }
     Form { svg: s, w: 120.0, h: 145.0, krona: Some([0.0, -98.0, 48.0, 38.0]), hand: (0.0, 0.0), huvud: (0.0, -135.0), hand_svg: None }
 }
 
@@ -209,8 +216,10 @@ pub fn buske(fro: &str, blommor: Option<&str>, farg: Option<&str>) -> Form {
 
 pub fn moln_svg(fro: &str, k: f32) -> String {
     let mut r = Slump::ny(fro);
-    format!(r#"<g fill="{}" transform="scale({})"><circle cx="-22" cy="-8" r="{}"/><circle cx="0" cy="-16" r="{}"/><circle cx="22" cy="-8" r="{}"/><rect x="-34" y="-10" width="68" height="12" rx="6"/></g>"#,
-        p("vit"), N(k), N(13.0 + r.f() * 4.0), N(18.0 + r.f() * 5.0), N(13.0 + r.f() * 4.0))
+    // moln: en skuggad underdel (blågrå) och vita bollar ovanpå, platt undersida; få punkter
+    let (a, b, c, d) = (13.0 + r.f() * 4.0, 18.0 + r.f() * 5.0, 13.0 + r.f() * 4.0, 9.0 + r.f() * 4.0);
+    let bollar = |dy: f32| format!(r#"<circle cx="-24" cy="{}" r="{}"/><circle cx="-6" cy="{}" r="{}"/><circle cx="14" cy="{}" r="{}"/><circle cx="31" cy="{}" r="{}"/><rect x="-38" y="{}" width="78" height="12" rx="6"/>"#, N(-8.0 + dy), N(a), N(-16.0 + dy), N(b), N(-11.0 + dy), N(c), N(-4.0 + dy), N(d), N(-10.0 + dy));
+    format!(r##"<g transform="scale({})"><g fill="#cfdbe8">{}</g><g fill="{}">{}</g></g>"##, N(k), bollar(0.0), p("vit"), bollar(-3.5))
 }
 pub fn moln(fro: &str) -> Form { Form { svg: format!(r#"<g transform="translate(0 -4)">{}</g>"#, moln_svg(fro, 1.0)), w: 72.0, h: 40.0, krona: None, hand: (0.0, 0.0), huvud: (0.0, -36.0), hand_svg: None } }
 pub fn lampa() -> Form {

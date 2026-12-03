@@ -62,6 +62,8 @@ pub enum Lager {
     Tabernakel(f32, f32),
     /// vinrader i perspektiv
     Vinrader,
+    /// etableringsbild: antik stad med mur på en kulle (Jerusalem m.fl.), hus som belysta kuber, tempel, väg, olivlundar
+    Stadsvy,
     /// flod genom landskapet (Jordan)
     Flodband,
     /// pariserhjul + tält
@@ -142,6 +144,7 @@ pub const MILJOER: &[Miljo] = &[
     Miljo { namn: "manen", mark: 0.8, inne: false, vatten: None, lager: &[Himmel("svart", "bla_mork"), Planeter, Manyta(0.66)] },
     // ---------- antiken (används automatiskt med "epok: biblisk") ----------
     Miljo { namn: "antik_by", mark: 0.8, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.55, 0.07, "oliv"), Dis(0.2), Lerhus(0.68, 0.2), Lovrad(0.69, 0.1, "oliv"), Mark(0.68, "sand_ljus", "sand"), Stig("sand"), Stenar, Gras] },
+    Miljo { namn: "stadsvy", mark: 0.95, inne: false, vatten: None, lager: &[HIMMEL, Berg(0.5, 0.16, "gra_ljus", false), Dis(0.35), Kullar(0.56, 0.05, "oliv"), Dis(0.15), Stadsvy] },
     Miljo { namn: "tempel", mark: 0.84, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.58, 0.05, "oliv"), Dis(0.15), Tempel(0.74, 0.46), Mark(0.74, "sand_ljus", "sand"), Pelare(0.76, 0.5)] },
     Miljo { namn: "tabernakel", mark: 0.82, inne: false, vatten: None, lager: &[HIMMEL, Berg(0.6, 0.22, "brun_ljus", false), Dis(0.2), Mark(0.66, "sand_ljus", "sand"), Tabernakel(0.7, 0.3), Stenar] },
     Miljo { namn: "sinai", mark: 0.82, inne: false, vatten: None, lager: &[Himmel("gra", "gra_mork"), Berg(0.7, 0.62, "brun", false), Dis(0.2), Mark(0.72, "sand_ljus", "sand"), Stenar] },

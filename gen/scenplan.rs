@@ -139,6 +139,9 @@ let mut stat_tal = 0usize; let mut stat_ber = 0usize; let mut stat_rutor = 0usiz
 let mut bitar_kontroll: Vec<(String, String)> = Vec::new(); // (ref, exakt text) för ordkontroll
 let t0 = std::time::Instant::now();
 
+// etableringsbilder: senaste kapitel per bok där en stad visades som helsida
+let mut etablerad: HashMap<String, u32> = HashMap::new();
+let mut stat_etablering = 0usize;
 for ((bok, kap), verser) in &kapitel {
     // ---------- 1. segmentera: berättelse / tal ----------
     let mut segs: Vec<Seg> = Vec::new();
@@ -344,6 +347,8 @@ for ((bok, kap), verser) in &kapitel {
         for i in 0..w.len() {
             let Some((_, p)) = PLATSORD.iter().find(|(o, _)| *o == w[i]) else { continue };
             if matches!(w[i].as_str(), "hus" | "huset" | "tältet" | "synagogan" | "templet") && !(i > 0 && ["i", "in", "till", "inne"].contains(&w[i - 1].as_str())) { continue; }
+            // en stad är platsen bara när någon är i, går till eller kommer in i den ("de från Jerusalem" är folk, inte plats)
+            if *p == "stad" && !(i > 0 && ["i", "in", "till", "mot", "inne", "utanför", "närmare", "nära"].contains(&w[i - 1].as_str())) { continue; }
             return Some(*p);
         }
         None
@@ -474,7 +479,16 @@ for ((bok, kap), verser) in &kapitel {
             else { None };
         forsta_ruta_i_kap = false;
         let bred = storlek.is_none() && (ny_scen || text_g.split_whitespace().count() > 45 || fx.contains(&"fokus"));
-        m += &format!("\nruta: {plats}, {tid}, {bild}{vader_extra}{extra}{}{}\n", if bred { ", bred" } else { "" }, storlek.map(|s| format!(", {s}")).unwrap_or_default());
+        // ny plats = en stad: först en helsida över hela staden (utan text), sedan in till personerna.
+        // Högst var fjärde kapitel per bok, så att samma stad inte etableras om och om igen.
+        if ny_scen && plats == "stad" && etablerad.get(bok.as_str()).map(|k| *kap >= k + 4).unwrap_or(true) {
+            etablerad.insert(bok.to_string(), *kap);
+            stat_etablering += 1;
+            m += &format!("\nruta: stadsvy, {tid}, total, helsida\n");
+        }
+        // totalbild i en stad: hela staden bakom personerna i stället för en tom gata
+        let plats_ut = if bild == "total" && plats == "stad" { "stadsvy" } else { plats };
+        m += &format!("\nruta: {plats_ut}, {tid}, {bild}{vader_extra}{extra}{}{}\n", if bred { ", bred" } else { "" }, storlek.map(|s| format!(", {s}")).unwrap_or_default());
         // pose och uttryck för den som handlar (första personen) ur verben och känslorna i berättelsen
         let pose = regi::POSE.iter().find(|(w, _)| har(&[*w])).map(|(_, p)| *p);
         let kansla = regi::KANSLA.iter().find(|(w, _)| har(&[*w])).map(|(_, k)| *k);
@@ -570,6 +584,7 @@ write(format!("../bibel/manus/{namn}.txt"), &manus_alla)?;
 write(format!("../bibel/manus/{namn}-noter.tsv"), format!("ref\tsäkerhet\tförslag\tskäl\tinledning\ttalets början\n{}\n", noter.join("\n")))?;
 if alla { write("../bibel/manus/ALLA-andrade-talare.tsv", format!("ref\tmin gissning\tenligt källorna\ttalets början\n{}\n", andringar.join("\n")))?; }
 let varn: Vec<&String> = serie.varningar.iter().filter(|v| v.contains("ingen bild")).collect();
+println!("etableringsbilder (stadsvy): {stat_etablering}");
 println!("{} kapitel, {} verser, {} ord → {} rutor, {} sidor ({} repliker, {} berättardelar)", kapitel.len(), kapitel.iter().map(|(_, v)| v.len()).sum::<usize>(), ord_tot, stat_rutor, serie.sidor.len(), stat_tal, stat_ber);
 println!("scenplan {:.0} ms, rendering {:.0} ms, totalt {:.1} s", (t1 - t0).as_secs_f64() * 1e3, rendertid.as_secs_f64() * 1e3, t0.elapsed().as_secs_f64());
 println!("noter att granska: {} (medel/låg säkerhet om talare), saknade bilder: {}", noter.len(), varn.len());

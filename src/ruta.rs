@@ -199,10 +199,10 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let bak_bygg = |o: &Obj| o.bygg && o.e.rel.is_none() && o.e.djup == 0 && (har_folk || bg.staket_y.is_some() || ob.len() > 1) && !(bg.vatten_y.is_some() && o.plats == Plats::Flyter);
     let bak_bygg_v: Vec<bool> = ob.iter().map(|o| bak_bygg(o)).collect();
     let max_h = ob.iter().enumerate().filter(|(i, o)| pa_mark(o) && !bak_bygg_v[*i]).map(|(_, o)| o).map(|o| komp_h(o.hm) * o.e.skala).fold(1.7f32, f32::max);
-    let ppm = ((mark_y - bh * 0.06) / max_h).min((mark_y - bh * if har_text { 0.36 } else { 0.2 }) / 1.7);
+    let ppm = ((mark_y - bh * 0.06) / max_h).min((mark_y - bh * if har_text { 0.27 } else { 0.13 }) / 1.7);
     for o in ob.iter_mut() {
         o.h = (komp_h(o.hm) * ppm * o.e.skala).max(bh * 0.06);
-        if o.figur { o.h = o.h.max(bh * if o.hm < 1.5 { 0.24 } else { 0.3 } * o.e.skala); }
+        if o.figur { o.h = o.h.max(bh * if o.hm < 1.5 { 0.28 } else { 0.36 } * o.e.skala); }
         o.z_djup = match o.e.djup { d if d <= -2 => 4.0, -1 => 2.2, 1 => 0.72, _ => 1.0 };
         o.h /= o.z_djup;
         if (o.plats == Plats::Luft || o.e.luft) && o.e.rel.is_none() { o.h = o.h.min(bh * 0.3); }
@@ -355,7 +355,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         }
     }
     // ---- bildutsnitt: zooma kameran mot figurernas huvuden (halvbild/närbild) ----
-    let zoom = match ruta.bild { Some("total") => 0.75, Some("halvbild") => 1.75, Some("narbild") => 2.7, _ => 1.0 };
+    let zoom = match ruta.bild { Some("total") => 0.75, Some("halvbild") => 1.45, Some("narbild") => 2.2, _ => 1.0 };
     if zoom != 1.0 {
         // kameran siktar på personerna och på alla som talar (ormen, en åsna …) så att talaren aldrig hamnar utanför bild
         let talande: Vec<usize> = ruta.repliker.iter().filter_map(|r| idx(r.vem)).collect();
@@ -457,7 +457,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 else { let kol = n.min(4); x = o.x + ((k % kol) as f32 - (kol - 1) as f32 / 2.0) * o.w * 0.75; y = o.y + (k / kol) as f32 * o.h * 0.25 + (k % 2) as f32 * 3.0; }
             }
             if ctx.stil.skugga && !o.flyg && o.rel.is_none() && o.halls.is_none() {
-                w!(objekt, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".18"/>"#, N(x), N(y), N(o.w * 0.42), N((o.h * 0.04).max(3.0)), p("svart"));
+                w!(objekt, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".18"/>"#, N(x - bg.ljus * o.w * 0.28), N(y), N(o.w * 0.55), N((o.h * 0.04).max(3.0)), p("svart"));
             }
             let kopia = if k > 0 && o.figur { o.e.figur.as_ref().map(|(nm, md)| {
                 let mut md = md.clone(); if ctx.biblisk { md.biblisk = true; }
@@ -465,11 +465,11 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 former::figur(&format!("{nm}{}", k * 7 + o.e.id as u32), &md, pose, "neutral")
             }) } else { None };
             match kopia {
-                Some(f) => { let s = o.h / f.h; let v = if k % 2 == 1 { -o.vand } else { o.vand }; w!(objekt, r#"<g{kontur}><g transform="translate({} {}) scale({} {})">{}</g></g>"#, N(x), N(y), (s * v * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, f.svg); }
+                Some(f) => { let s = o.h / f.h; let v = if k % 2 == 1 { -o.vand } else { o.vand }; w!(objekt, r#"<g{kontur}><g transform="translate({} {}) scale({} {})">{}</g></g>"#, N(x), N(y), (s * v * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, ljussida(&f.svg, v, bg.ljus)); }
                 None => {
                     let k_ = if o.e.fras == "gudsljus" { "" } else { kontur };
                     // över axeln: förgrundsfiguren som mörk siluett
-                    w!(objekt, "<g{k_}>{}</g>", o.rita(x, y, ctx));
+                    w!(objekt, "<g{k_}>{}</g>", ljussida(&o.rita(x, y, ctx), o.vand, bg.ljus));
                 }
             }
         }
@@ -698,4 +698,16 @@ fn effekter(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f
         s += &txt(x, y, &lj.text.to_uppercase(), fs, p("rod"), -8.0);
     }
     s
+}
+
+/// Figurens skuggremsa ska ligga bort från solen. Figuren ritas med ljus från sin egen +x-sida (data-sk="b" syns);
+/// när den speglas eller solen står på andra sidan (riktning < 0) byts remsorna. Data-attributet `data-ljus`
+/// talar om vilken sida i rutan ljuset kommer från, så att dev/checks/ljus.rs kan kontrollera hela Bibeln.
+pub fn ljussida(svg: &str, vand: f32, ljus: f32) -> String {
+    if !svg.contains("data-sk=") { return svg.to_string(); }
+    let byt = vand * ljus < 0.0;
+    // skuggans sida i rutan: baksidan (lokal -x) blir -vand; framsidan +vand
+    let skugga = if byt { vand.signum() } else { -vand.signum() };
+    let inne = if byt { svg.replace(r#"data-sk="b">"#, r#"data-sk="b" display="none">"#).replace(r#"data-sk="f" display="none">"#, r#"data-sk="f">"#) } else { svg.to_string() };
+    format!(r#"<g data-skugga="{}">{inne}</g>"#, skugga as i32)
 }

@@ -351,17 +351,23 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     }
     d.push('Z');
     del(&mut s, &d, plagg);
-    // skuggsida: remsa längs baksidan (ljus uppifrån höger)
+    // skuggsida: en remsa längs kroppens kant bort från ljuset. Båda ritas; rutan visar den som passar
+    // solens sida (data-sk="b" = baksidan, "f" = framsidan), se ruta::ljussida.
     {
-        let mut sk = format!("M{}", pt(bak_s[1]));
         let slut_y = if lang_plagg && !sittande { fall } else { upp(3.0, 0.0).1 };
-        let kant: Vec<P2> = bak_s[1..].iter().cloned().chain(std::iter::once((if lang_plagg && !sittande { x0 } else { bak_s[7].0 }, slut_y))).collect();
-        sk += &glatt(&kant);
-        let inre: Vec<P2> = kant.iter().rev().map(|q| (q.0 + 3.6, q.1)).collect();
-        w!(sk, "L{}", pt(inre[0]));
-        sk += &glatt(&inre);
-        sk.push('Z');
-        skugga(&mut s, &sk, 0.14);
+        for (sid, sgn, kontur, xh) in [("b", 1.0f32, &bak_s, if lang_plagg && !sittande { x0 } else { bak_s[7].0 }), ("f", -1.0, &fram_s, if lang_plagg && !sittande { x1 } else { fram_s[7].0 })] {
+            let mut sk = format!("M{}", pt(kontur[1]));
+            let kant: Vec<P2> = kontur[1..].iter().cloned().chain(std::iter::once((xh, slut_y))).collect();
+            sk += &glatt(&kant);
+            let inre: Vec<P2> = kant.iter().rev().map(|q| (q.0 + sgn * 3.6, q.1)).collect();
+            w!(sk, "L{}", pt(inre[0]));
+            sk += &glatt(&inre);
+            sk.push('Z');
+            let dolj = if sid == "f" { r#" display="none""# } else { "" };
+            w!(s, r#"<g data-sk="{sid}"{dolj}>"#);
+            skugga(&mut s, &sk, 0.14);
+            s.push_str("</g>");
+        }
     }
     kna_drapering(&mut s, k.hoft_f, k.kna_f, k.fot_f);
     // byst: mjuk skugga under bysten (syns i tre kvart och framifrån), inte på män/barn/bakifrån
