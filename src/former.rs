@@ -135,6 +135,37 @@ pub fn orm(fro: &str, langd: f32, farg: Option<&str>) -> Form {
     Form { svg, w: len + 20.0, h, krona: None, hand: (0.0, 0.0), huvud: (len / 2.0 + 4.0, -32.0), hand_svg: None }
 }
 
+/// Hus: biblisk lertegelbyggnad med platt tak och takkant, eller modernt hus med sadeltak.
+pub fn hus(fro: &str, biblisk: bool) -> Form {
+    let mut r = Slump::ny(fro);
+    let mut s = String::new();
+    if biblisk {
+        let vagg = p(r.val(&["sand", "sand_ljus", "brun_ljus", "orange_ljus"]));
+        let (b, h) = (90.0 + r.f() * 30.0, 62.0 + r.f() * 20.0);
+        w!(s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{vagg}"/><rect x="{}" y="{}" width="{}" height="6" fill="{}"/>"#, N(-b / 2.), N(-h), N(b), N(h), N(-b / 2. - 3.), N(-h - 6.), N(b + 6.), p("brun_ljus"));
+        // takbjälkar som sticker ut, dörröppning, små fönster, trappa längs väggen
+        for i in 0..5 { w!(s, r#"<rect x="{}" y="{}" width="5" height="4" fill="{}"/>"#, N(-b / 2. + 6. + i as f32 * (b - 16.) / 4.), N(-h + 1.), p("brun")); }
+        w!(s, r#"<path d="M{} 0V{}a8 8 0 0 1 16 0V0Z" fill="{}"/><rect x="{}" y="{}" width="10" height="8" fill="{}"/>"#, N(-6.), N(-24.), p("brun_mork"), N(b / 2. - 24.), N(-h + 18.), p("mork"));
+        if r.f() < 0.6 { w!(s, r#"<path d="M{} 0L{} {}L{} {}L{} 0Z" fill="{}"/>"#, N(-b / 2. + 4.), N(-b / 2. + 4.), N(-h * 0.8), N(-b / 2. + 14.), N(-h * 0.8), N(-b / 2. + 30.), p("brun_ljus")); }
+        w!(s, r#"<path d="M{} {}h{}" stroke="{}" stroke-width="1.2" opacity=".35"/>"#, N(-b / 2.), N(-h * 0.5), N(b), p("brun"));
+        return Form { svg: s, w: b + 6., h: h + 6., krona: None, hand: (0., 0.), huvud: (0., -h), hand_svg: None };
+    }
+    let vagg = p(r.val(&["vit", "gul_ljus", "rod", "bla_ljus", "sand_ljus"]));
+    let tak = p(r.val(&["mork", "rod_mork", "gra_mork"]));
+    w!(s, r#"<rect x="-40" y="-60" width="80" height="60" fill="{vagg}"/><path d="M-48 -58L0 -100L48 -58Z" fill="{tak}"/><rect x="-8" y="-30" width="16" height="30" fill="{}"/><rect x="-32" y="-48" width="16" height="14" fill="{}" stroke="{v}" stroke-width="2"/><rect x="16" y="-48" width="16" height="14" fill="{}" stroke="{v}" stroke-width="2"/>"#, p("brun"), p("himmel"), p("himmel"), v = p("vit"));
+    Form { svg: s, w: 96., h: 100., krona: None, hand: (0., 0.), huvud: (0., -90.), hand_svg: None }
+}
+
+/// Gudsljus: Faderns närvaro visas som ljus från himlen (aldrig som människogestalt).
+pub fn gudsljus() -> Form {
+    let mut s = String::new();
+    let (g, gl) = (p("gul"), p("gul_ljus"));
+    w!(s, r#"<g opacity=".5" fill="{gl}">"#);
+    for i in 0..12 { let a = i as f32 / 12.0 * std::f32::consts::TAU; w!(s, r#"<path d="M0 -40L{} {}L{} {}Z"/>"#, N(a.cos() * 62.0 - (a + 0.12).sin() * 0.0), N(-40.0 + a.sin() * 62.0), N((a + 0.14).cos() * 62.0), N(-40.0 + (a + 0.14).sin() * 62.0)); }
+    w!(s, r##"</g><circle cx="0" cy="-40" r="30" fill="{gl}" opacity=".7"/><circle cx="0" cy="-40" r="20" fill="{g}"/><circle cx="0" cy="-40" r="11" fill="#fff" opacity=".85"/>"##);
+    Form { svg: s, w: 80.0, h: 80.0, krona: None, hand: (0.0, 0.0), huvud: (0.0, -40.0), hand_svg: None }
+}
+
 pub fn buske(fro: &str, blommor: Option<&str>, farg: Option<&str>) -> Form {
     let mut r = Slump::ny(fro);
     let mut s = String::new();

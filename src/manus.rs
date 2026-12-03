@@ -36,6 +36,8 @@ pub struct Enhet {
 #[derive(Clone, Debug, Default)]
 pub struct Ruta {
     pub rad: usize, pub miljo: Option<&'static str>, pub tid: &'static str, pub bred: bool, pub vader: Option<&'static str>, pub arstid: Option<&'static str>,
+    /// bildutsnitt: total, helbild, halvbild, närbild
+    pub bild: Option<&'static str>,
     pub enheter: Vec<Enhet>, pub repliker: Vec<Replik>, pub texter: Vec<Textruta>, pub pilar: Vec<Pil>, pub effekter: Vec<Effekt>, pub ljud: Vec<Ljud>,
 }
 #[derive(Clone, Debug, Default)]
@@ -136,6 +138,8 @@ fn enhet_spec(txt: &str, figurer: &mut BTreeMap<String, FigurDef>) -> Enhet {
     if fras(&mut t, "vänd vänster") || fras(&mut t, "vänd åt vänster") || m_har(&mods, "vänd vänster") { e.vand = -1; }
     if fras(&mut t, "vänd höger") || fras(&mut t, "vänd åt höger") || m_har(&mods, "vänd höger") { e.vand = 1; }
     if fras(&mut t, "armarna upp") || m_har(&mods, "armarna upp") { e.pose = Some("armar_upp"); }
+    // ett definierat figurnamn går före tal-, färg- och poseord ("Några", "Rut", "Svart" kan vara namn)
+    if let Some(FigurDef::Figur { namn, mods: fm }) = figurer.get(&lc(t.trim())) { e.namn = namn.clone(); e.nyckel = lc(t.trim()); e.figur = Some((namn.clone(), fm.clone())); return e; }
     let ord: Vec<String> = t.split_whitespace().map(|s| s.to_string()).collect();
     let mut rest: Vec<String> = Vec::new();
     for (i, w0) in ord.iter().chain(mods.iter()).enumerate() {
@@ -191,7 +195,7 @@ pub fn tolka(text: &str) -> Dokument {
         let mut r = Ruta { rad, tid: "dag", ..Default::default() };
         for w in spec.split(|c: char| c == ',' || c.is_whitespace()).filter(|x| !x.is_empty()) {
             let w = lc(w);
-            if let Some(m) = ur(MILJOORD, &w) { r.miljo = Some(m) } else if let Some(t) = ur(TIDORD, &w) { r.tid = t } else if let Some(v) = ur(VADERORD, &w) { r.vader = Some(v) } else if let Some(a) = ur(ARSTIDORD, &w) { r.arstid = Some(a) } else if w == "bred" || w == "hel" { r.bred = true }
+            if let Some(m) = ur(MILJOORD, &w) { r.miljo = Some(m) } else if let Some(t) = ur(TIDORD, &w) { r.tid = t } else if let Some(v) = ur(VADERORD, &w) { r.vader = Some(v) } else if let Some(a) = ur(ARSTIDORD, &w) { r.arstid = Some(a) } else if w == "bred" || w == "hel" { r.bred = true } else if let Some(b) = ur(BILDORD, &w) { r.bild = Some(b) }
         }
         r
     }
@@ -252,6 +256,13 @@ pub fn tolka(text: &str) -> Dokument {
             spar(&mut doc, &mut sida, &mut ruta);
             if let Some(s) = sida.take() { if !s.rutor.is_empty() { doc.sidor.push(s); } }
             sida = Some(Sida { manuell: true, ..Default::default() });
+            continue;
+        }
+        // nytt kapitel: ny sida, men rutorna flödar vidare automatiskt (rutor per sida)
+        if l == "nytt kapitel" || l == "kapitel" {
+            spar(&mut doc, &mut sida, &mut ruta);
+            if let Some(s) = sida.take() { if !s.rutor.is_empty() { doc.sidor.push(s); } }
+            sida = Some(Sida::default());
             continue;
         }
         let ruta_start = ["ruta", "bild", "panel"].iter().find_map(|k| l.strip_prefix(k).filter(|r| r.is_empty() || r.starts_with([' ', ':']) || r.starts_with(|c: char| c.is_ascii_digit())).map(|_| k.len()));

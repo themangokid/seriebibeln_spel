@@ -52,6 +52,8 @@ pub enum Lager {
     Lianer,
     /// gravstenar
     Gravstenar,
+    /// rad av lertegelhus med platta tak: y (fot), höjd
+    Lerhus(f32, f32),
     /// pariserhjul + tält
     Nojesfalt,
     /// slottsmur med torn: y, höjd
@@ -128,6 +130,10 @@ pub const MILJOER: &[Miljo] = &[
     Miljo { namn: "sno", mark: 0.78, inne: false, vatten: None, lager: &[Himmel("gra_ljus", "himmel"), Berg(0.6, 0.25, "gra_ljus", true), Granrad(0.66, 0.16, "gron_mork"), Dis(0.2), Mark(0.7, "vit", "gra_ljus")] },
     Miljo { namn: "rymd", mark: 0.82, inne: false, vatten: None, lager: &[Himmel("svart", "lila_mork"), Planeter, Manyta(0.74)] },
     Miljo { namn: "manen", mark: 0.8, inne: false, vatten: None, lager: &[Himmel("svart", "bla_mork"), Planeter, Manyta(0.66)] },
+    // ---------- antiken (används automatiskt med "epok: biblisk") ----------
+    Miljo { namn: "antik_by", mark: 0.8, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.55, 0.07, "oliv"), Dis(0.2), Lerhus(0.68, 0.2), Lovrad(0.69, 0.1, "oliv"), Mark(0.68, "sand_ljus", "sand"), Stig("sand"), Stenar, Gras] },
+    Miljo { namn: "antik_stad", mark: 0.82, inne: false, vatten: None, lager: &[HIMMEL, Slottsmur(0.6, 0.3), Dis(0.25), Lerhus(0.66, 0.26), Lerhus(0.72, 0.3), Mark(0.7, "sand_ljus", "sand"), Stenar] },
+    Miljo { namn: "antik_rum", mark: 0.78, inne: true, vatten: None, lager: &[Vagg("sand"), Fonster(0.62), Golv(0.74, "gra_ljus", Sten)] },
     Miljo { namn: "vit", mark: 0.86, inne: false, vatten: None, lager: &[Fyllning("vit")] },
     // ---------- inne ----------
     Miljo { namn: "rum", mark: 0.76, inne: true, vatten: None, lager: &[Vagg("sand_ljus"), Tapet("sand"), Fonster(0.25), Tavlor, Golv(0.74, "brun_ljus", Tra)] },

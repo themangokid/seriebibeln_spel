@@ -16,6 +16,8 @@ pub struct Bakgrund {
     /// årstidens kronfärger för trädobjekt i rutan
     pub krona: &'static [&'static str], pub kala: bool,
     pub horisont: f32,
+    /// förgrundslager (ritas framför figurerna) – ger djup
+    pub forgrund: String,
 }
 
 pub fn finns(miljo: &str) -> bool { MILJOER.iter().any(|m| m.namn == miljo) }
@@ -128,12 +130,33 @@ impl R<'_> {
                 w!(self.s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{}"/>"#, N(mx - 6.0), N(t), N(mx - bw * 0.2), N((t + b) / 2.0), N(bw * 0.3), N(b), N(bw * 0.62), N(b), N(mx + bw * 0.05), N((t + b) / 2.0), N(mx + 6.0), N(t), p(f));
             }
             Gras => {
+                // grässtrån i perspektiv: små nära horisonten, större i förgrunden, i små klungor
                 let y0 = self.mark_topp;
-                w!(self.s, r#"<g stroke="{}" stroke-width="2" stroke-linecap="round">"#, p(self.sasong_morkt("gron")));
-                for _ in 0..24 { let (x, y) = (self.r.f() * bw, y0 + 6.0 + self.r.f() * (bh - y0 - 8.0)); w!(self.s, r#"<path d="M{x} {y}l-3-8M{x} {y}v-10M{x} {y}l3-8"/>"#, x = N(x), y = N(y)); }
+                w!(self.s, r#"<g stroke="{}" stroke-linecap="round" fill="none">"#, p(self.sasong_morkt("gron")));
+                for _ in 0..14 {
+                    let (cx, cy) = (self.r.f() * bw, y0 + 6.0 + self.r.f().powf(0.7) * (bh - y0 - 8.0));
+                    let k = 0.5 + 1.6 * (cy - y0) / (bh - y0).max(1.0);
+                    for _ in 0..(2 + (self.r.f() * 3.0) as usize) {
+                        let (x, y) = (cx + (self.r.f() - 0.5) * 14.0 * k, cy + (self.r.f() - 0.5) * 4.0 * k);
+                        let hgt = (6.0 + self.r.f() * 6.0) * k;
+                        w!(self.s, r#"<path d="M{x} {y}q{} {} {} {}M{x} {y}q{} {} {} {}" stroke-width="{}"/>"#, N(-1.5 * k), N(-hgt * 0.6), N(-3.5 * k), N(-hgt), N(1.0 * k), N(-hgt * 0.7), N(2.5 * k), N(-hgt * 0.9), N((1.2 * k).max(0.8)), x = N(x), y = N(y));
+                    }
+                }
                 self.s.push_str("</g>");
             }
-            Blommor(f) => { if self.arstid.sno { return; } let y0 = self.mark_topp; for _ in 0..14 { w!(self.s, r#"<circle cx="{}" cy="{}" r="2.6" fill="{}"/>"#, N(self.r.f() * bw), N(y0 + 8.0 + self.r.f() * (bh - y0 - 10.0)), p(*self.r.val(&[f, "rosa", "vit", "lila_ljus"]))); } }
+            Blommor(f) => {
+                if self.arstid.sno { return; }
+                let y0 = self.mark_topp;
+                for _ in 0..4 {
+                    let (cx, cy) = (self.r.f() * bw, y0 + 10.0 + self.r.f() * (bh - y0 - 14.0));
+                    let k = 0.6 + 1.4 * (cy - y0) / (bh - y0).max(1.0);
+                    let farg = p(*self.r.val(&[f, "rosa", "vit", "lila_ljus", "gul"]));
+                    for _ in 0..(3 + (self.r.f() * 4.0) as usize) {
+                        let (x, y) = (cx + (self.r.f() - 0.5) * 22.0 * k, cy + (self.r.f() - 0.5) * 6.0 * k);
+                        w!(self.s, r#"<circle cx="{}" cy="{}" r="{}" fill="{farg}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N(x), N(y), N(2.4 * k), N(x), N(y), N(0.9 * k), p("gul_mork"));
+                    }
+                }
+            }
             Stenar => { let y0 = self.mark_topp; for _ in 0..4 { let (x, y, r) = (self.r.f() * bw, y0 + (bh - y0) * (0.3 + self.r.f() * 0.6), 6.0 + self.r.f() * 12.0); w!(self.s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}"/>"#, N(x), N(y), N(r), N(r * 0.6), p("gra"), N(x - r * 0.3), N(y - r * 0.2), N(r * 0.4), N(r * 0.2), p("gra_ljus")); } }
             Staket(y) => {
                 let y0 = self.y(y); let h = bh * 0.07; let f = p("brun_ljus");
@@ -184,6 +207,19 @@ impl R<'_> {
                 for k in 0..5 { let x = bw * (0.08 + k as f32 * 0.21) + (self.r.f() - 0.5) * 20.0; let y = y0 + bh * (0.02 + (k % 2) as f32 * 0.04); let h = bh * 0.09;
                     if k % 3 == 1 { w!(self.s, r#"<path d="M{} {}v{}h{}v{}h{}v{}h{}v{}Z" fill="{}"/>"#, N(x - 3.0), N(y), N(-h * 0.7), N(-h * 0.2), N(-h * 0.15), N(h * 0.2), N(-h * 0.25), N(6.0), N(h * 0.25), p("gra")); }
                     else { w!(self.s, r#"<path d="M{} {}v{}a{} {} 0 0 1 {} 0v{}Z" fill="{}"/>"#, N(x - h * 0.3), N(y), N(-h * 0.7), N(h * 0.3), N(h * 0.3), N(h * 0.6), N(h * 0.7), p("gra")); } }
+            }
+            Lerhus(y, h) => {
+                let (y0, hh) = (self.y(y), self.y(h));
+                let mut x = -self.r.f() * hh * 0.5;
+                while x < bw {
+                    let (hw, ht) = (hh * (0.7 + self.r.f() * 0.8), hh * (0.45 + self.r.f() * 0.45));
+                    let vagg = p(*self.r.val(&["sand", "sand_ljus", "brun_ljus", "orange_ljus", "gul_ljus"]));
+                    w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{vagg}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(x), N(y0 - ht), N(hw), N(ht + 1.0), N(x - 2.0), N(y0 - ht - hh * 0.05), N(hw + 4.0), N(hh * 0.05), p("brun_ljus"));
+                    let d = hh * 0.12;
+                    w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"/>"#, N(x + hw * 0.4), N(y0 - d * 2.0), N(d), N(d * 2.0), N(d * 0.5), p("brun_mork"));
+                    if self.r.f() < 0.7 { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(x + hw * 0.15), N(y0 - ht * 0.75), N(d * 0.7), N(d * 0.6), p(if self.natt { "gul_ljus" } else { "mork" })); }
+                    x += hw * (0.95 + self.r.f() * 0.5);
+                }
             }
             Nojesfalt => {
                 let (cx, cy, r) = (bw * 0.72, self.y(0.38), bh * 0.26);
@@ -352,7 +388,44 @@ pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &
     if !m.inne { vader_overlag(&mut ov, vader, bw, bh, &mut Slump::ny(&format!("v{fro}"))); }
     if let Some((c, o)) = t.tona { let o = if m.inne { o * 0.5 } else { o }; w!(ov, r#"<rect width="{}" height="{}" fill="{}" opacity="{}" style="mix-blend-mode:multiply"/>"#, N(bw), N(bh), p(c), o); }
     if a.sno && !m.inne && vader != "sno" { w!(ov, r#"<g fill="{}" opacity=".8">"#, p("vit")); let mut rr = Slump::ny(fro); for _ in 0..20 { w!(ov, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(rr.f() * bw), N(rr.f() * bh * 0.7), N(1.0 + rr.f() * 1.5)); } ov.push_str("</g>"); }
+    // förgrund: växter/stenar i ett hörn, ibland en gren uppifrån (inte i varje ruta)
+    let mut fg = String::new();
+    let mut fr = Slump::ny(&format!("f{fro}{miljo}"));
+    let gront = m.lager.iter().any(|l| matches!(l, Lager::Gras));
+    let sten = matches!(miljo, "oken" | "oas" | "strand" | "berg" | "fjalltopp" | "grotta" | "manen" | "antik_stad");
+    if !m.inne && !matches!(miljo, "vit" | "hav" | "undervatten" | "rymd") && fr.f() < 0.65 {
+        let vanster = fr.f() < 0.5;
+        let x0 = if vanster { 0.0 } else { bw };
+        let dir = if vanster { 1.0 } else { -1.0 };
+        let hgt = bh * (0.14 + fr.f() * 0.1);
+        if gront && !a.sno {
+            let f = p(a.mark.map(|m| m.1).unwrap_or("gron_mork"));
+            w!(fg, r#"<g fill="{f}">"#);
+            for i in 0..7 { let bx = x0 + dir * (i as f32 * hgt * 0.13); let topp = hgt * (0.55 + fr.f() * 0.5); w!(fg, r#"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z"/>"#, N(bx - 5.0), N(bh), N(bx + dir * (fr.f() * 10.0)), N(bh - topp * 0.6), N(bx + dir * (6.0 + fr.f() * 14.0)), N(bh - topp), N(bx + 4.0), N(bh - topp * 0.5), N(bx + 7.0), N(bh)); }
+            fg.push_str("</g>");
+        } else if sten || gront {
+            let c = p(if a.sno { "vit" } else { "gra_mork" });
+            w!(fg, r#"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="{c}"/>"#, N(x0), N(bh), N(x0), N(bh - hgt), N(x0 + dir * hgt * 0.9), N(bh - hgt * 0.55), N(x0 + dir * hgt * 1.5), N(bh - hgt * 0.2), N(x0 + dir * hgt * 1.7), N(bh));
+        }
+        // gren uppifrån i skog/djungel/park
+        if matches!(miljo, "skog" | "skogsstig" | "djungel" | "park") && fr.f() < 0.5 {
+            let (gx, f) = (if vanster { bw } else { 0.0 }, p(*a.krona.first().unwrap_or(&"gron_mork")));
+            w!(fg, r#"<path d="M{gx} -2Q{} {} {} {}" stroke="{}" stroke-width="6" fill="none"/><g fill="{f}">"#, N(gx - dir * bw * 0.12), N(bh * 0.08), N(gx - dir * bw * 0.22), N(bh * 0.05), p("brun_mork"), gx = N(gx));
+            for i in 0..6 { w!(fg, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}"/>"#, N(gx - dir * bw * (0.05 + i as f32 * 0.035)), N(bh * (0.03 + (i % 2) as f32 * 0.04)), N(bh * 0.045), N(bh * 0.025)); }
+            fg.push_str("</g>");
+        }
+    }
+    // partiklar i luften: pollen, damm, eldflugor, sand
+    let mut pr = Slump::ny(&format!("p{fro}"));
+    let (pf, po, n) = match (miljo, t.natt) {
+        (_, true) if !m.inne => ("gul_ljus", 0.85, 10),
+        ("oken" | "oas" | "antik_stad" | "antik_by", _) => ("sand_ljus", 0.6, 16),
+        ("ang" | "park" | "skog" | "skogsstig" | "djungel" | "by" | "bondgard" | "aker", _) => ("gul_ljus", 0.55, 14),
+        (_, _) if m.inne => ("vit", 0.35, 8),
+        _ => ("vit", 0.0, 0),
+    };
+    if n > 0 && vader != "regn" && vader != "sno" { w!(ov, r#"<g fill="{}" opacity="{po}">"#, p(pf)); for _ in 0..n { w!(ov, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(pr.f() * bw), N(bh * (0.15 + pr.f() * 0.7)), N(0.8 + pr.f() * 1.4)); } ov.push_str("</g>"); }
     // horisonten: inomhus ögonhöjd, utomhus strax över marklinjen (där kullar/hav möter himlen)
     let horisont = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) };
-    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont }
+    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont, forgrund: fg }
 }

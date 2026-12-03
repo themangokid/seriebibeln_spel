@@ -77,11 +77,17 @@ fn komp_h(h: f32) -> f32 { if h < 1.0 { h.sqrt() * 0.9 + 0.1 * h } else if h > 2
 fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
     let talar = ruta.repliker.iter().any(|r| r.vem == e.id);
     let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false, z_djup: 1.0 };
-    if let Some((namn, mods0)) = &e.figur {
-        let mut m2 = mods0.clone(); if ctx.biblisk { m2.biblisk = true; }
+    if let Some((namn0, mods0)) = &e.figur {
+        let mut m2 = mods0.clone(); if ctx.biblisk && mods0.byxa.is_none() { m2.biblisk = true; }
         let mods = &m2;
-        let f = former::figur(namn, mods, e.pose.unwrap_or("sta"), e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
-        let hm = if former::ar_barn(namn, mods) { 1.25 } else { 1.7 };
+        // namnlösa figurer ("rövare") får eget utseende per exemplar
+        let namn = if namn0.ends_with('#') { format!("{namn0}{}", e.id) } else { namn0.clone() };
+        // rider på ett djur => ridpose; annars en stående variant så att folk inte står likadant
+        let rider = e.rel.map(|(t, m)| t == "pa" && ruta.enheter.get(m).map(|x| matches!(x.nyckel.as_str(), "åsna" | "häst" | "kamel" | "lastdjur")).unwrap_or(false)).unwrap_or(false);
+        let variant = *["sta", "sta", "vila", "hoft", "lyssna"].get((hash(&format!("{namn}{}", ctx.fro)) % 5) as usize).unwrap_or(&"sta");
+        let pose = if rider { "rida" } else { e.pose.unwrap_or(if talar { "sta" } else { variant }) };
+        let f = former::figur(&namn, mods, pose, e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
+        let hm = if former::ar_barn(&namn, mods) { 1.25 } else { 1.7 };
         let a = f.w / f.h;
         let mut o = ny(Grafik::Form(f), hm, a, Plats::Mark, true);
         if e.pose == Some("ligga") { o.ligger = true; }
@@ -97,6 +103,8 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         Some(BForm::Rosbuske) => Some(former::buske(&fro, if ctx.kala { None } else { Some("rosa") }, e.farg.or(ctx.krona.first().copied().filter(|_| ctx.krona[0] != "gron")))),
         Some(BForm::Moln) => Some(former::moln(&fro)),
         Some(BForm::Lampa) => Some(former::lampa()),
+        Some(BForm::Hus) => Some(former::hus(&fro, ctx.biblisk)),
+        Some(BForm::Gudsljus) => Some(former::gudsljus()),
         Some(BForm::Orm) => Some(former::orm(&fro, e.langd, e.farg)),
         Some(BForm::Boll(f)) => Some(former::boll(e.farg.unwrap_or(f))),
         Some(BForm::Figur) => Some(former::figur(&format!("{}#", e.fras), &crate::manus::Mods { biblisk: ctx.biblisk, ..Default::default() }, e.pose.unwrap_or("sta"), e.uttryck.unwrap_or("neutral"))),
@@ -132,6 +140,8 @@ fn krock(a: &Bubbla, b: &Bubbla, m: f32) -> f32 {
 
 pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let miljo = ruta.miljo.unwrap_or("ang");
+    // biblisk epok: by/stad/rum blir antika (lertegel) i stället för moderna
+    let miljo = if ctx.biblisk { match miljo { "by" => "antik_by", "stad" | "gata" => "antik_stad", "rum" | "kok" | "sovrum" | "hall" => "antik_rum", m => m } } else { miljo };
     let utan_sol = ruta.enheter.iter().any(|e| matches!(e.nyckel.as_str(), "sol" | "måne"));
     let bg = bakgrund(bw, bh, miljo, ruta.tid, ruta.vader.unwrap_or(ctx.vader), ruta.arstid.unwrap_or(ctx.arstid), &ctx.fro, utan_sol);
     ctx.krona = bg.krona; ctx.kala = bg.kala;
@@ -176,11 +186,12 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     if tot > bw * 0.94 { let k = bw * 0.94 / tot; for o in ob.iter_mut() { o.h *= k; o.w *= k; } tot = bw * 0.94; }
     let glapp = (bw - tot) / (rad.len() as f32 + 1.0);
     let horisont_rad = bg.horisont;
+    let ensam_figur = rad.len() == 1 && ob[rad[0]].figur;
     let mut x = glapp;
     for (n, &i) in rad.iter().enumerate() {
         let b = plats_b(&ob[i]);
         let o = &mut ob[i];
-        o.x = x + b / 2.0; x += b + glapp;
+        o.x = if ensam_figur { bw / 3.0 } else { x + b / 2.0 }; x += b + glapp;
         let z = if o.hm > 3.0 { 1.12 } else if n % 2 == 1 { 0.96 } else { 1.0 };
         o.y = horisont_rad + (mark_y - horisont_rad) / z; o.h /= z; o.w /= z;
         o.placerad = true;
@@ -264,6 +275,21 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             o.placerad = true;
         }
     }
+    // ---- bildutsnitt: zooma kameran mot figurernas huvuden (halvbild/närbild) ----
+    let zoom = match ruta.bild { Some("total") => 0.75, Some("halvbild") => 1.75, Some("narbild") => 2.7, _ => 1.0 };
+    if zoom != 1.0 {
+        let fig: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].placerad && ob[i].figur).collect();
+        let mal: Vec<usize> = if fig.is_empty() { (0..ob.len()).filter(|&i| ob[i].placerad).collect() } else { fig };
+        if !mal.is_empty() {
+            let cx = mal.iter().map(|&i| ob[i].x).sum::<f32>() / mal.len() as f32;
+            let cy = mal.iter().map(|&i| ob[i].y - ob[i].h * 0.85).sum::<f32>() / mal.len() as f32;
+            // huvudena hamnar på övre tredjedelslinjen (plats för bubblor ovanför)
+            let (ax, ay) = (if mal.len() == 1 { bw / 3.0 } else { bw / 2.0 }, bh * if zoom > 2.0 { 0.45 } else { 0.4 });
+            for o in ob.iter_mut().filter(|o| o.placerad) {
+                o.x = ax + (o.x - cx) * zoom; o.y = ay + (o.y - cy) * zoom; o.h *= zoom; o.w *= zoom;
+            }
+        }
+    }
     // ---- blickriktning: figurer vänds mot den de talar med / tittar på ----
     for i in 0..ob.len() {
         if !ob[i].figur || ob[i].e.vand != 0 || !ob[i].placerad { continue; }
@@ -280,7 +306,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let mut ordning: Vec<(f32, usize)> = (0..ob.len()).filter(|&i| ob[i].placerad).map(|i| {
         let o = &ob[i];
         let bas = o.rel.map(|m| ob[m].y + o.z * 0.5).unwrap_or(o.y);
-        (o.e.djup as f32 * 1e4 + bas + if o.halls.is_some() { 0.6 } else { 0.0 } + if o.flyg && o.rel.is_none() { -5000.0 } else { 0.0 }, i)
+        (o.e.djup as f32 * 1e4 + bas + if o.halls.is_some() { 0.6 } else { 0.0 } + if o.e.fras == "gudsljus" { 1e6 } else if o.flyg && o.rel.is_none() { -5000.0 } else { 0.0 }, i)
     }).collect();
     ordning.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut objekt = String::new();
@@ -299,7 +325,15 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             if ctx.stil.skugga && !o.flyg && o.rel.is_none() && o.halls.is_none() {
                 w!(objekt, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".18"/>"#, N(x), N(y), N(o.w * 0.42), N((o.h * 0.04).max(3.0)), p("svart"));
             }
-            w!(objekt, "<g{kontur}>{}</g>", o.rita(x, y, ctx));
+            let kopia = if k > 0 && o.figur { o.e.figur.as_ref().map(|(nm, md)| {
+                let mut md = md.clone(); if ctx.biblisk { md.biblisk = true; }
+                let pose = ["lyssna", "vila", "hoft", "sta"][k as usize % 4];
+                former::figur(&format!("{nm}{}", k * 7 + o.e.id as u32), &md, pose, "neutral")
+            }) } else { None };
+            match kopia {
+                Some(f) => { let s = o.h / f.h; let v = if k % 2 == 1 { -o.vand } else { o.vand }; w!(objekt, r#"<g{kontur}><g transform="translate({} {}) scale({} {})">{}</g></g>"#, N(x), N(y), (s * v * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, f.svg); }
+                None => { let k_ = if o.e.fras == "gudsljus" { "" } else { kontur }; w!(objekt, "<g{k_}>{}</g>", o.rita(x, y, ctx)); }
+            }
         }
         // handen över det som hålls (fingrarna runt föremålet, inte bakom)
         if let Some(m) = o.halls { if let Some(hs) = ob[m].hand() { w!(objekt, "<g{kontur}>{hs}</g>"); } }
@@ -307,7 +341,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let ef = effekter(ruta, &ob, &idx, bw, bh, ctx);
     let pi = pilar(ruta, &ob, &idx);
     let bu = bubblor(ruta, &ob, &idx, bw, bh);
-    format!("<g>{}</g><g>{objekt}</g>{}<g>{ef}</g><g>{pi}</g>{bu}", bg.svg, bg.overlay)
+    format!("<g>{}</g><g>{objekt}</g><g>{}</g>{}<g>{ef}</g><g>{pi}</g>{bu}", bg.svg, bg.forgrund, bg.overlay)
 }
 
 // ---------- bubblor ----------
@@ -320,20 +354,20 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
     for t in &ruta.texter {
         let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
         let tw = rader.iter().map(|r| bredd(r, fs * 0.95)).fold(0.0, f32::max);
-        let (w0, h0) = ((tw + fs * 1.4).min(bw - 4.0), rader.len() as f32 * lh + fs * 0.9);
-        let y = if t.nere { bh - h0 - 2.0 } else { 2.0 + topp };
+        let (w0, h0) = ((tw + fs * 1.4).min(bw - 14.0), rader.len() as f32 * lh + fs * 0.9);
+        let y = if t.nere { bh - h0 - 7.0 } else { 7.0 + topp };
         // berättad av en person: annan färg + namnetikett (etiketten är inte bibeltext)
         let fyll = if t.talare.is_some() { p("vit") } else { p("gul_ljus") };
-        w!(s_text, r#"<rect x="2" y="{}" width="{}" height="{}" fill="{fyll}" stroke="{}" stroke-width="2.5"/>"#, N(y), N(w0), N(h0), p("svart"));
+        w!(s_text, r#"<rect x="7" y="{}" width="{}" height="{}" fill="{fyll}" stroke="{}" stroke-width="2.5"/>"#, N(y), N(w0), N(h0), p("svart"));
         if let Some(namn) = &t.talare {
             let lw = bredd(namn, fs * 0.7) + fs * 0.8;
             // etiketten sitter inne i rutan, nedre högra hörnet av textrutan
-            w!(s_text, r#"<g class="etikett"><rect x="{}" y="{}" width="{}" height="{}" rx="4" fill="{}"/><text x="{}" y="{}" font-size="{}" fill="{}">{}</text></g>"#, N(w0 - lw - 2.0), N(y + h0 - fs * 0.5), N(lw), N(fs * 0.95), p("bla_mork"), N(w0 - lw - 2.0 + fs * 0.4), N(y + h0 + fs * 0.27), N(fs * 0.7), p("vit"), esc(namn));
+            w!(s_text, r#"<g class="etikett"><rect x="{}" y="{}" width="{}" height="{}" rx="4" fill="{}"/><text x="{}" y="{}" font-size="{}" fill="{}">{}</text></g>"#, N(w0 - lw + 3.0), N(y + h0 - fs * 0.5), N(lw), N(fs * 0.95), p("bla_mork"), N(w0 - lw + 3.0 + fs * 0.4), N(y + h0 + fs * 0.27), N(fs * 0.7), p("vit"), esc(namn));
         }
-        w!(s_text, r#"<text x="{x}" y="{}" font-size="{}" font-style="italic">"#, N(y + fs * 0.45 + lh * 0.8), N(fs * 0.95), x = N(2.0 + fs * 0.7));
-        for (i, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(2.0 + fs * 0.7), if i == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
+        w!(s_text, r#"<text x="{x}" y="{}" font-size="{}" font-style="italic">"#, N(y + fs * 0.45 + lh * 0.8), N(fs * 0.95), x = N(7.0 + fs * 0.7));
+        for (i, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(7.0 + fs * 0.7), if i == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
         s_text.push_str("</text>");
-        placerade.push(Bubbla { x: 2.0, y, w: w0, h: h0 });
+        placerade.push(Bubbla { x: 7.0, y, w: w0, h: h0 });
         if !t.nere { topp += h0 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }; }
     }
     // ansikten som bubblor helst inte ska täcka

@@ -2,7 +2,7 @@
 pub const POSER: &[(&str, &str)] = &[
     ("står", "sta"), ("går", "ga"), ("gående", "ga"), ("springer", "springa"), ("springande", "springa"), ("pekar", "peka"),
     ("vinkar", "vinka"), ("sitter", "sitta"), ("hoppar", "hoppa"), ("jublar", "armar_upp"), ("tänker", "tanka"),
-    ("fundersam", "tanka"), ("håller", "halla"), ("armarna upp", "armar_upp"), ("ligger", "ligga"), ("liggande", "ligga"), ("halvdöd", "ligga"), ("knäböjer", "knaboja"), ("böjer", "knaboja"), ("ber", "be"), ("bedjande", "be"),
+    ("fundersam", "tanka"), ("håller", "halla"), ("armarna upp", "armar_upp"), ("ligger", "ligga"), ("liggande", "ligga"), ("halvdöd", "ligga"), ("knäböjer", "knaboja"), ("böjer", "knaboja"), ("ber", "be"), ("bedjande", "be"), ("rider", "rida"), ("ridande", "rida"),
 ];
 pub const UTTRYCK: &[(&str, &str)] = &[
     ("glad", "glad"), ("ler", "glad"), ("ledsen", "ledsen"), ("gråter", "ledsen"), ("arg", "arg"), ("sur", "arg"),
@@ -49,3 +49,5 @@ pub const KVINNLIGT: &[&str] = &[
 ];
 /// längd för förlängbara former (t.ex. orm): faktor
 pub const LANGD: &[(&str, f32)] = &[("kort", 0.6), ("lång", 1.8), ("långa", 1.8), ("långt", 1.8), ("jättelång", 3.0), ("enormt lång", 4.0)];
+/// bildutsnitt (kamera): hur nära figurerna är
+pub const BILDORD: &[(&str, &str)] = &[("total", "total"), ("totalbild", "total"), ("helbild", "helbild"), ("halvbild", "halvbild"), ("närbild", "narbild"), ("närbilden", "narbild"), ("closeup", "narbild")];
