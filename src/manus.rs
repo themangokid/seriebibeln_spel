@@ -139,12 +139,13 @@ fn enhet_spec(txt: &str, figurer: &mut BTreeMap<String, FigurDef>) -> Enhet {
     if fras(&mut t, "vänd höger") || fras(&mut t, "vänd åt höger") || m_har(&mods, "vänd höger") { e.vand = 1; }
     if fras(&mut t, "armarna upp") || m_har(&mods, "armarna upp") { e.pose = Some("armar_upp"); }
     // ett definierat figurnamn går före tal-, färg- och poseord ("Några", "Rut", "Svart" kan vara namn)
-    if let Some(FigurDef::Figur { namn, mods: fm }) = figurer.get(&lc(t.trim())) { e.namn = namn.clone(); e.nyckel = lc(t.trim()); e.figur = Some((namn.clone(), fm.clone())); return e; }
+    let ar_namn = matches!(figurer.get(&lc(t.trim())), Some(FigurDef::Figur { .. }));
     let ord: Vec<String> = t.split_whitespace().map(|s| s.to_string()).collect();
     let mut rest: Vec<String> = Vec::new();
     for (i, w0) in ord.iter().chain(mods.iter()).enumerate() {
         let w = lc(w0);
         let fran_mods = i >= ord.len();
+        if ar_namn && !fran_mods { rest.push(w0.clone()); continue; }
         if let Ok(n) = w.parse::<u32>() { e.antal = n; }
         else if let (Some(n), true) = (TAL.iter().find(|(a, _)| *a == w).map(|x| x.1), rest.is_empty() && !fran_mods) { e.antal = n; }
         else if let Some(s) = STORLEK.iter().find(|(a, _)| *a == w) { e.skala *= s.1; }

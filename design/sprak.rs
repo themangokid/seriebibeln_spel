@@ -45,7 +45,7 @@ pub const RORELSEVERB: &[(&str, &str)] = &[
 pub const KVINNLIGT: &[&str] = &[
     "eva", "anna", "maria", "sara", "emma", "lisa", "karin", "lena", "elsa", "alice", "maja", "ella", "ida", "wilma", "ebba", "julia",
     "klara", "greta", "stina", "sofia", "lina", "moa", "tova", "nora", "astrid", "vera", "alma", "frida", "kvinna", "flicka", "tjej",
-    "dam", "mamma", "mormor", "farmor", "gumma", "prinsessa", "drottning", "häxa",
+    "dam", "mamma", "mormor", "farmor", "gumma", "prinsessa", "drottning", "häxa", "kvinnor", "kvinnorna", "döttrar", "syster", "systrar", "mödrar", "änka", "änkor", "hustru", "tjänarinna", "jungfru", "flickor", "dotter", "moder", "kvinnan", "marta", "rut", "rebecka", "rakel", "lea", "hanna", "ester", "debora", "mirjam", "batseba", "elisabet", "sarai",
 ];
 /// längd för förlängbara former (t.ex. orm): faktor
 pub const LANGD: &[(&str, f32)] = &[("kort", 0.6), ("lång", 1.8), ("långa", 1.8), ("långt", 1.8), ("jättelång", 3.0), ("enormt lång", 4.0)];

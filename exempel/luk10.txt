@@ -40,12 +40,22 @@ text: [29] Då ville han rättfärdiga sig själv och sa till Jesus:
 Laglärd säger: Och vem är min nästa?
 
 ruta: öken, bred
-från vänster: rövare, Mannen, rövare
-Mannen (ligger)
+från vänster: Mannen (går), rövare (arg), rövare (arg)
+rövare håller påk
+text: [30] Då svarade Jesus och sa:
+text (Jesus): En man var på väg ner från Jerusalem till Jeriko och råkade ut för rövare,
+
+ruta: öken, bred
+från vänster: rövare (arg), Mannen (knäböjer, rädd), rövare (arg)
 rövare håller påk
 effekt: smäll vid Mannen
-text: [30] Då svarade Jesus och sa:
-text (Jesus): En man var på väg ner från Jerusalem till Jeriko och råkade ut för rövare, som tog av honom kläderna och misshandlade honom och lämnade honom där halvdöd.
+text (Jesus): som tog av honom kläderna och misshandlade honom
+
+ruta: öken
+från vänster: Mannen, sten
+Mannen (ligger)
+rövare i bakgrunden
+text (Jesus): och lämnade honom där halvdöd.
 
 ruta: öken
 från vänster: Mannen, sten

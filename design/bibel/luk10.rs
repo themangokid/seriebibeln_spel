@@ -34,7 +34,10 @@ pub const RUTOR: &[Ruta] = &[
     Ruta { spec: "äng", scen: "från vänster: Jesus, Laglärd\nLaglärd (fundersam)", delar: &[Ber(27, "Och han svarade och sa:"), Tal("Laglärd", 27, "Du ska älska Herren")] },
     Ruta { spec: "äng", scen: "från vänster: Jesus, Laglärd\nJesus (glad)", delar: &[Ber(28, "Då sa han till honom:"), Tal("Jesus", 28, "Du svarade rätt.")] },
     Ruta { spec: "äng", scen: "från vänster: Jesus, Laglärd", delar: &[Ber(29, "Då ville han rättfärdiga"), Tal("Laglärd", 29, "Och vem är min nästa?")] },
-    Ruta { spec: "öken, bred", scen: "från vänster: rövare, Mannen, rövare\nMannen (ligger)\nrövare håller påk\neffekt: smäll vid Mannen", delar: &[Ber(30, "Då svarade Jesus och sa:"), Las("Jesus", 30, "En man var på väg")] },
+    // v30 är en händelsekedja – tre rutor: överfallet kommer, misshandeln, mannen ligger kvar ensam
+    Ruta { spec: "öken, bred", scen: "från vänster: Mannen (går), rövare (arg), rövare (arg)\nrövare håller påk", delar: &[Ber(30, "Då svarade Jesus och sa:"), Las("Jesus", 30, "En man var på väg")] },
+    Ruta { spec: "öken, bred", scen: "från vänster: rövare (arg), Mannen (knäböjer, rädd), rövare (arg)\nrövare håller påk\neffekt: smäll vid Mannen", delar: &[Las("Jesus", 30, "som tog av honom kläderna")] },
+    Ruta { spec: "öken", scen: "från vänster: Mannen, sten\nMannen (ligger)\nrövare i bakgrunden", delar: &[Las("Jesus", 30, "och lämnade honom där")] },
     Ruta { spec: "öken", scen: "från vänster: Mannen, sten\nMannen (ligger)\nPräst i bakgrunden", delar: &[Las("Jesus", 31, "Och en präst råkade")] },
     Ruta { spec: "öken", scen: "från vänster: Mannen, Levit\nMannen (ligger)\nLevit (förvånad)", delar: &[Las("Jesus", 32, "Och på samma sätt en levit.")] },
     Ruta { spec: "öken", scen: "från vänster: Mannen, Samarit, åsna\nMannen (ligger)\nSamarit (knäböjer)\nSamarit håller olja", delar: &[Las("Jesus", 33, "Men en samarit som var")] },

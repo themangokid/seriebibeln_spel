@@ -148,12 +148,35 @@ pub fn hus(fro: &str, biblisk: bool) -> Form {
         w!(s, r#"<path d="M{} 0V{}a8 8 0 0 1 16 0V0Z" fill="{}"/><rect x="{}" y="{}" width="10" height="8" fill="{}"/>"#, N(-6.), N(-24.), p("brun_mork"), N(b / 2. - 24.), N(-h + 18.), p("mork"));
         if r.f() < 0.6 { w!(s, r#"<path d="M{} 0L{} {}L{} {}L{} 0Z" fill="{}"/>"#, N(-b / 2. + 4.), N(-b / 2. + 4.), N(-h * 0.8), N(-b / 2. + 14.), N(-h * 0.8), N(-b / 2. + 30.), p("brun_ljus")); }
         w!(s, r#"<path d="M{} {}h{}" stroke="{}" stroke-width="1.2" opacity=".35"/>"#, N(-b / 2.), N(-h * 0.5), N(b), p("brun"));
-        return Form { svg: s, w: b + 6., h: h + 6., krona: None, hand: (0., 0.), huvud: (0., -h), hand_svg: None };
+        // ibland en övre sal på det platta taket
+        let mut topp = h + 6.;
+        if r.f() < 0.4 {
+            let (b2, h2) = (b * 0.38, h * 0.38); let x2 = if r.f() < 0.5 { -b / 2. + 4. } else { b / 2. - 4. - b2 };
+            w!(s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{vagg}"/><rect x="{}" y="{}" width="{}" height="4" fill="{}"/><rect x="{}" y="{}" width="7" height="9" fill="{}"/>"#, N(x2), N(-h - 6. - h2), N(b2), N(h2), N(x2 - 2.), N(-h - 10. - h2), N(b2 + 4.), p("brun_ljus"), N(x2 + b2 / 2. - 3.5), N(-h - 6. - h2 * 0.75), p("mork"));
+            topp += h2 + 4.;
+        }
+        return Form { svg: s, w: b + 6., h: topp, krona: None, hand: (0., 0.), huvud: (0., -h), hand_svg: None };
     }
+    // modernt hus: oftast en gavel; ibland en tillbyggnad med egen gavel. Ingen gräsplatta – marken är bakgrunden.
     let vagg = p(r.val(&["vit", "gul_ljus", "rod", "bla_ljus", "sand_ljus"]));
     let tak = p(r.val(&["mork", "rod_mork", "gra_mork"]));
-    w!(s, r#"<rect x="-40" y="-60" width="80" height="60" fill="{vagg}"/><path d="M-48 -58L0 -100L48 -58Z" fill="{tak}"/><rect x="-8" y="-30" width="16" height="30" fill="{}"/><rect x="-32" y="-48" width="16" height="14" fill="{}" stroke="{v}" stroke-width="2"/><rect x="16" y="-48" width="16" height="14" fill="{}" stroke="{v}" stroke-width="2"/>"#, p("brun"), p("himmel"), p("himmel"), v = p("vit"));
-    Form { svg: s, w: 96., h: 100., krona: None, hand: (0., 0.), huvud: (0., -90.), hand_svg: None }
+    let (b, h) = (70.0 + r.f() * 24.0, 50.0 + r.f() * 16.0);
+    let nock = h + b * 0.42;
+    let skorsten = r.f() < 0.5;
+    if skorsten { w!(s, r#"<rect x="{}" y="{}" width="9" height="{}" fill="{}"/>"#, N(b * 0.18), N(-nock + 4.0), N(nock * 0.3), p("rod_mork")); }
+    w!(s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{vagg}"/><path d="M{} {}L0 {}L{} {}Z" fill="{tak}"/>"#, N(-b / 2.), N(-h), N(b), N(h), N(-b / 2. - 7.), N(-h + 2.), N(-nock), N(b / 2. + 7.), N(-h + 2.));
+    let dorr_x = if r.f() < 0.5 { -b * 0.25 } else { b * 0.12 };
+    w!(s, r#"<rect x="{}" y="{}" width="14" height="{}" fill="{}"/>"#, N(dorr_x - 7.), N(-h * 0.5), N(h * 0.5), p("brun"));
+    for fx in [-b * 0.3, b * 0.3] { if (fx - dorr_x).abs() > 14.0 { w!(s, r#"<rect x="{}" y="{}" width="14" height="12" fill="{}" stroke="{}" stroke-width="2"/>"#, N(fx - 7.), N(-h * 0.78), p("himmel"), p("vit")); } }
+    let mut bredd = b + 14.;
+    if r.f() < 0.3 {
+        // tillbyggnad åt höger, lägre gavel
+        let (b2, h2) = (b * 0.5, h * 0.75);
+        w!(s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{vagg}"/><path d="M{} {}L{} {}L{} {}Z" fill="{tak}"/><rect x="{}" y="{}" width="12" height="11" fill="{}" stroke="{}" stroke-width="2"/>"#,
+            N(b / 2.), N(-h2), N(b2), N(h2), N(b / 2. - 2.), N(-h2 + 2.), N(b / 2. + b2 / 2.), N(-h2 - b2 * 0.4), N(b / 2. + b2 + 5.), N(-h2 + 2.), N(b / 2. + b2 / 2. - 6.), N(-h2 * 0.7), p("himmel"), p("vit"));
+        bredd += b2;
+    }
+    Form { svg: s, w: bredd, h: nock, krona: None, hand: (0., 0.), huvud: (0., -nock * 0.9), hand_svg: None }
 }
 
 /// Gudsljus: Faderns närvaro visas som ljus från himlen (aldrig som människogestalt).

@@ -18,12 +18,73 @@ pub struct Bakgrund {
     pub horisont: f32,
     /// förgrundslager (ritas framför figurerna) – ger djup
     pub forgrund: String,
+    /// staketet ritas mellan bakre raden (hus) och personerna, så att hus står bakom det
+    pub mellan: String, pub staket_y: Option<f32>,
 }
 
 pub fn finns(miljo: &str) -> bool { MILJOER.iter().any(|m| m.namn == miljo) }
 pub fn alla() -> impl Iterator<Item = &'static str> { MILJOER.iter().map(|m| m.namn) }
 
-struct R<'a> { s: String, bw: f32, bh: f32, r: Slump, tid: &'a str, natt: bool, utan_sol: bool, arstid: &'a seed::Arstid, himmel: (&'static str, &'static str), mark_topp: f32, m: &'a Miljo, vader: &'a str }
+struct R<'a> { s: String, bw: f32, bh: f32, r: Slump, tid: &'a str, natt: bool, utan_sol: bool, arstid: &'a seed::Arstid, himmel: (&'static str, &'static str), mark_topp: f32, m: &'a Miljo, vader: &'a str, mellan: String, staket_y: Option<f32> }
+
+/// En kantig sten: oregelbunden mångkant med ljus ovansida och mörk skuggsida, tunn mörk kant (som stenikonen).
+pub fn sten(s: &mut String, x: f32, y: f32, r: f32, fro: f32) {
+    let mut rr = Slump::ny(&format!("sten{}", (fro * 1e6) as u32));
+    let n = 7;
+    let mut pts = Vec::with_capacity(n);
+    for i in 0..n {
+        let a = std::f32::consts::PI + i as f32 / (n - 1) as f32 * std::f32::consts::PI; // övre halvan, vänster → höger
+        let k = 0.75 + rr.f() * 0.35;
+        pts.push((x + a.cos() * r * k, y + a.sin() * r * 0.75 * k));
+    }
+    let mut d = format!("M{} {}", N(x - r), N(y));
+    for q in &pts { w!(d, "L{} {}", N(q.0), N(q.1)); }
+    w!(d, "L{} {}Z", N(x + r), N(y));
+    w!(s, r#"<path d="{d}" fill="{}" stroke="{}" stroke-width="{}" stroke-linejoin="round"/>"#, p("gra"), p("gra_mork"), N((r * 0.12).clamp(0.8, 2.0)));
+    // ljus fasett överst till vänster, skugga till höger
+    let (a, b, c) = (pts[1], pts[3], (x - r * 0.1, y - r * 0.2));
+    w!(s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{}"/>"#, N(a.0), N(a.1), N(b.0), N(b.1), N(c.0), N(c.1), p("gra_ljus"));
+    w!(s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{}" opacity=".55"/>"#, N(pts[4].0), N(pts[4].1), N(x + r * 0.9), N(y), N(x + r * 0.2), N(y), p("gra_mork"));
+}
+
+/// Flod: ett slingrande vattenband från horisonten till förgrunden, smalt långt bort och brett nära (perspektiv),
+/// med strandkanter och små vågstreck. Ritat för hand – ingen ikon.
+pub fn flod(s: &mut String, bw: f32, bh: f32, topp: f32, fro: &str) {
+    let mut r = Slump::ny(&format!("flod{fro}"));
+    let (x0, fas, sving) = (bw * (0.35 + r.f() * 0.3), r.f() * 6.0, bw * (0.12 + r.f() * 0.1));
+    let n = 9;
+    let mut v: Vec<(f32, f32)> = Vec::new(); let mut h: Vec<(f32, f32)> = Vec::new();
+    for i in 0..=n {
+        let t = i as f32 / n as f32;
+        let y = topp + (bh - topp) * t;
+        let cx = x0 + (t * 3.2 + fas).sin() * sving * t + (t * t) * bw * 0.05;
+        let b = bw * (0.015 + 0.24 * t.powf(1.3));
+        v.push((cx - b, y)); h.push((cx + b, y));
+    }
+    let kant = |pts: &[(f32, f32)]| { let mut d = String::new(); for (i, q) in pts.iter().enumerate() { w!(d, "{}{} {}", if i == 0 { "M" } else { "L" }, N(q.0), N(q.1)); } d };
+    let mut d = kant(&v); for q in h.iter().rev() { w!(d, "L{} {}", N(q.0), N(q.1)); } d.push('Z');
+    // strandkant (fuktig jord) lite bredare än vattnet, sedan vattnet
+    let mut dk = String::new();
+    for (i, q) in v.iter().enumerate() { let t = i as f32 / n as f32; w!(dk, "{}{} {}", if i == 0 { "M" } else { "L" }, N(q.0 - 2.0 - t * bw * 0.02), N(q.1)); }
+    for (i, q) in h.iter().enumerate().rev() { let t = i as f32 / n as f32; w!(dk, "L{} {}", N(q.0 + 2.0 + t * bw * 0.02), N(q.1)); }
+    dk.push('Z');
+    w!(s, r#"<path d="{dk}" fill="{}" stroke-linejoin="round"/><path d="{d}" fill="{}" stroke-linejoin="round"/>"#, p("brun_ljus"), p("bla"));
+    // ljusare strömfåra i mitten
+    let mut dm = String::new();
+    for i in 0..=n { let (a, b) = (v[i], h[i]); let (q0, q1) = ((a.0 * 0.7 + b.0 * 0.3), a.1); w!(dm, "{}{} {}", if i == 0 { "M" } else { "L" }, N(q0), N(q1)); }
+    for i in (0..=n).rev() { let (a, b) = (v[i], h[i]); w!(dm, "L{} {}", N(a.0 * 0.35 + b.0 * 0.65), N(a.1)); }
+    dm.push('Z');
+    w!(s, r#"<path d="{dm}" fill="{}" opacity=".55"/>"#, p("bla_ljus"));
+    // vågstreck, större närmare
+    w!(s, r#"<g stroke="{}" stroke-linecap="round" fill="none" opacity=".85">"#, p("vit"));
+    for _ in 0..9 {
+        let t = 0.15 + r.f() * 0.8; let i = ((t * n as f32) as usize).min(n - 1);
+        let (a, b) = (v[i], h[i]); let x = a.0 + (b.0 - a.0) * (0.2 + r.f() * 0.6); let y = a.1 + (bh - topp) / n as f32 * r.f();
+        let l = 3.0 + t * 14.0;
+        w!(s, r#"<path d="M{} {}q{} {} {} 0" stroke-width="{}"/>"#, N(x), N(y), N(l / 2.0), N(-l * 0.25), N(l), N(0.8 + t * 1.6));
+    }
+    s.push_str("</g>");
+}
 
 fn gron(f: &str) -> bool { f.starts_with("gron") || f == "lime" || f == "oliv" }
 
@@ -157,12 +218,22 @@ impl R<'_> {
                     }
                 }
             }
-            Stenar => { let y0 = self.mark_topp; for _ in 0..4 { let (x, y, r) = (self.r.f() * bw, y0 + (bh - y0) * (0.3 + self.r.f() * 0.6), 6.0 + self.r.f() * 12.0); w!(self.s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}"/>"#, N(x), N(y), N(r), N(r * 0.6), p("gra"), N(x - r * 0.3), N(y - r * 0.2), N(r * 0.4), N(r * 0.2), p("gra_ljus")); } }
+            Stenar => {
+                // kantiga stenar (inte runda cirklar): större närmare betraktaren
+                let y0 = self.mark_topp;
+                for _ in 0..4 {
+                    let t = 0.3 + self.r.f() * 0.6;
+                    let (x, y) = (self.r.f() * bw, y0 + (bh - y0) * t);
+                    let r = (4.0 + self.r.f() * 7.0) * (0.6 + t * 1.2);
+                    let fro = self.r.f();
+                    sten(&mut self.s, x, y, r, fro);
+                }
+            }
             Staket(y) => {
-                let y0 = self.y(y); let h = bh * 0.07; let f = p("brun_ljus");
-                w!(self.s, r#"<g fill="{f}"><rect y="{}" width="{}" height="4"/><rect y="{}" width="{}" height="4"/>"#, N(y0 - h * 0.75), N(bw), N(y0 - h * 0.35), N(bw));
-                let mut x = 6.0; while x < bw { w!(self.s, r#"<path d="M{} {}V{}l4-5l4 5V{}Z"/>"#, N(x), N(y0), N(y0 - h), N(y0)); x += h * 0.9; }
-                self.s.push_str("</g>");
+                let y0 = self.y(y); let h = bh * 0.07; let f = p("brun_ljus"); self.staket_y = Some(y0);
+                w!(self.mellan, r#"<g fill="{f}"><rect y="{}" width="{}" height="4"/><rect y="{}" width="{}" height="4"/>"#, N(y0 - h * 0.75), N(bw), N(y0 - h * 0.35), N(bw));
+                let mut x = 6.0; while x < bw { w!(self.mellan, r#"<path d="M{} {}V{}l4-5l4 5V{}Z"/>"#, N(x), N(y0), N(y0 - h), N(y0)); x += h * 0.9; }
+                self.mellan.push_str("</g>");
             }
             Lyktor => {
                 for k in 0..2 {
@@ -378,12 +449,16 @@ fn vader_overlag(s: &mut String, vader: &str, bw: f32, bh: f32, r: &mut Slump) {
     }
 }
 
-pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool) -> Bakgrund {
+pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool) -> Bakgrund { bakgrund_med(bw, bh, miljo, tid, vader, arstid, fro, utan_sol, false) }
+
+/// som `bakgrund`, med en egenritad flod genom landskapet
+pub fn bakgrund_med(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool, med_flod: bool) -> Bakgrund {
     let m = MILJOER.iter().find(|x| x.namn == miljo).unwrap_or(&MILJOER[0]);
     let t = TIDER.iter().find(|x| x.namn == tid).unwrap_or(&TIDER[0]);
     let a = ARSTIDER.iter().find(|x| x.namn == arstid).unwrap_or(&ARSTIDER[0]);
-    let mut r = R { s: String::new(), bw, bh, r: Slump::ny(&format!("{fro}{miljo}{}", hash(tid))), tid, natt: t.natt, utan_sol, arstid: a, himmel: ("himmel", "bla_ljus"), mark_topp: bh * m.mark, m, vader };
+    let mut r = R { s: String::new(), bw, bh, r: Slump::ny(&format!("{fro}{miljo}{}", hash(tid))), tid, natt: t.natt, utan_sol, arstid: a, himmel: ("himmel", "bla_ljus"), mark_topp: bh * m.mark, m, vader, mellan: String::new(), staket_y: None };
     for l in m.lager { r.lager(l); }
+    if med_flod && !m.inne { let hz = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) }; let t = r.mark_topp - (r.mark_topp - hz) * 0.45; flod(&mut r.s, bw, bh, t, fro); }
     let mut ov = String::new();
     if !m.inne { vader_overlag(&mut ov, vader, bw, bh, &mut Slump::ny(&format!("v{fro}"))); }
     if let Some((c, o)) = t.tona { let o = if m.inne { o * 0.5 } else { o }; w!(ov, r#"<rect width="{}" height="{}" fill="{}" opacity="{}" style="mix-blend-mode:multiply"/>"#, N(bw), N(bh), p(c), o); }
@@ -427,5 +502,5 @@ pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &
     if n > 0 && vader != "regn" && vader != "sno" { w!(ov, r#"<g fill="{}" opacity="{po}">"#, p(pf)); for _ in 0..n { w!(ov, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(pr.f() * bw), N(bh * (0.15 + pr.f() * 0.7)), N(0.8 + pr.f() * 1.4)); } ov.push_str("</g>"); }
     // horisonten: inomhus ögonhöjd, utomhus strax över marklinjen (där kullar/hav möter himlen)
     let horisont = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) };
-    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont, forgrund: fg }
+    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont, forgrund: fg, mellan: r.mellan, staket_y: r.staket_y }
 }

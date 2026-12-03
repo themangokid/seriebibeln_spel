@@ -30,7 +30,8 @@ pub fn pose(namn: &str) -> Pose {
         "sitta" => p((88., -88.), (82., -88.), (35., 40.), (20., 30.), -4.),
         "knaboja" => p((85., -85.), (0., -92.), (45., 50.), (-5., 20.), 6.),
         "be" => p((85., -85.), (0., -92.), (55., 120.), (40., 120.), 4.),
-        "rida" => p((78., -80.), (78., -80.), (35., 45.), (20., 40.), 0.),
+        // ridning: låret snett framåt-nedåt längs djurets sida, underbenet hänger rakt ner
+        "rida" => p((38., -44.), (30., -40.), (40., 50.), (20., 40.), 2.),
         // stående varianter så att kopior inte ser likadana ut
         "vila" => p((5., 0.), (-5., 0.), (-14., -48.), (14., 48.), 0.),
         "hoft" => p((6., 0.), (-3., 0.), (10., 10.), (-38., 78.), 2.),
@@ -75,11 +76,13 @@ fn lem_cap(s: &mut String, pts: &[P2], farg: &str, bredd: f32, cap: &str) {
 fn fot(s: &mut String, f: P2, sko: Option<&str>, hud: &str, ner: bool) {
     if !ner { return; }
     let (x, y) = f;
-    let form = format!("M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}L{} {}L{} {}Z", N(x - 3.6), N(y - 2.5), N(x - 3.6), N(y - 6.0), N(x + 2.0), N(y - 6.5), N(x + 4.5), N(y - 4.5), N(x + 8.5), N(y - 4.0), N(x + 11.0), N(y - 2.5), N(x + 11.0), N(y + 0.5), N(x + 11.0), N(y + 1.5), N(x - 3.6), N(y + 1.5));
+    // häl bakom fotleden, vristen sluttar ner mot rundade tår
+    let form = format!("M{} {}Q{} {} {} {}Q{} {} {} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z", N(x - 3.2), N(y - 4.0), N(x + 1.0), N(y - 6.0), N(x + 4.0), N(y - 3.6), N(x + 9.0), N(y - 2.4), N(x + 10.5), N(y - 0.6), N(x + 11.2), N(y + 1.0), N(x + 9.5), N(y + 1.0), N(x - 1.0), N(y + 1.0), N(x - 4.4), N(y + 0.8), N(x - 4.2), N(y - 1.6));
     match sko {
         Some(c) => { w!(s, r#"<path d="{form}" fill="{c}"/>"#); }
         None => {
-            w!(s, r#"<path d="{form}" fill="{hud}"/><path d="M{} {}H{}" stroke="{}" stroke-width="2.2" stroke-linecap="round"/><path d="M{} {}L{} {}" stroke="{}" stroke-width="1.4"/>"#, N(x - 3.4), N(y + 1.0), N(x + 10.8), p("brun_mork"), N(x + 0.5), N(y - 4.8), N(x + 5.0), N(y - 1.0), p("brun"));
+            // sandal: hudfärgad fot på en ljus sula, en smal rem över vristen (inga mörka streck som blir en svart klump)
+            w!(s, r#"<path d="M{} {}H{}" stroke="{}" stroke-width="2" stroke-linecap="round"/><path d="{form}" fill="{hud}"/><path d="M{} {}Q{} {} {} {}" stroke="{}" stroke-width="1.3" fill="none"/>"#, N(x - 4.0), N(y + 1.6), N(x + 11.0), p("brun_ljus"), N(x + 1.5), N(y - 4.6), N(x + 3.5), N(y - 1.0), N(x + 5.5), N(y - 3.2), p("brun"));
         }
     }
 }
@@ -104,7 +107,7 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     w!(s, r#"<circle cx="{}" cy="{}" r="3.7" fill="{}"/>"#, N(k.hand_b.0), N(k.hand_b.1), u.hud);
     // 2. bakre ben (döljs av djuret när figuren rider)
     if !rida {
-        lem_cap(&mut s, &[k.hoft_b, k.kna_b, k.fot_b], ben_farg, if lang_plagg && !sittande { 6.5 } else { 9.5 }, "butt");
+        lem_cap(&mut s, &[k.hoft_b, k.kna_b, k.fot_b], ben_farg, if lang_plagg && !sittande { 6.5 } else { 9.5 }, if sittande { "round" } else { "butt" });
         fot(&mut s, k.fot_b, sko, u.hud, (k.fot_b.1 - k.kna_b.1).abs() > 8.0);
     }
     // 3. långt hår / duk bakom ryggen
@@ -112,7 +115,7 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     if let Some(d) = u.duk { w!(s, r#"<path d="M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z" fill="{d}"/>"#, N(hc.0 - 12.), N(hc.1 - 4.), N(hc.0 - 17.), N(hc.1 + 16.), N(hc.0 - 15.), N(hc.1 + 26.), N(hc.0 - 9.), N(hc.1 + 30.), N(hc.0 + 2.), N(hc.1 + 26.), N(hc.0 + 4.), N(hc.1 + 16.), N(hc.0 + 3.), N(hc.1 + 8.), N(hc.0 - 12.), N(hc.1 - 4.)); }
     else if u.langt_har { w!(s, r#"<path d="M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z" fill="{}"/>"#, N(hc.0 - 12.), N(hc.1 - 6.), N(hc.0 - 16.), N(hc.1 + 12.), N(hc.0 - 14.), N(hc.1 + 22.), N(hc.0 - 6.), N(hc.1 + 24.), N(hc.0 + 3.), N(hc.1 + 20.), N(hc.0 + 4.), N(hc.1 + 12.), N(hc.0 + 2.), N(hc.1 + 4.), N(hc.0 - 12.), N(hc.1 - 6.), u.har); }
     // 4. främre ben (byxor/bara ben; under långa plagg)
-    lem_cap(&mut s, &[k.hoft_f, k.kna_f, k.fot_f], ben_farg, if lang_plagg && !sittande { 6.5 } else { 9.5 }, "butt");
+    lem_cap(&mut s, &[k.hoft_f, k.kna_f, k.fot_f], ben_farg, if lang_plagg && !sittande { 6.5 } else { 9.5 }, if sittande { "round" } else { "butt" });
     fot(&mut s, k.fot_f, sko, u.hud, (k.fot_f.1 - k.kna_f.1).abs() > 8.0);
     // hals under kläderna
     lem(&mut s, &[k.hals, (k.huvud.0 - 1.0, k.huvud.1 + 8.0)], u.hud, 7.0);
