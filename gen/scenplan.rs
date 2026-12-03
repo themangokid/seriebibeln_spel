@@ -115,6 +115,18 @@ fn pronomen(id: &str) -> &'static str {
 struct Seg { vers: u32, tal: bool, talare: Option<String>, till: Option<String>, text: String, saker: &'static str, not: String }
 
 let mut noter: Vec<String> = Vec::new();
+// talare ur öppna källor (SIL Glyssen + Clear Bible), se gen/talare_ext.rs: (talare, typ, metod, kön)
+let mut ext: HashMap<(String, u32, u32), Vec<(String, String, String, String)>> = HashMap::new();
+for l in lines("../bibel/data/talare_ext.tsv").unwrap_or_default().iter().skip(1) {
+    let f: Vec<&str> = l.split('\t').collect(); if f.len() < 9 { continue; }
+    let (Ok(k), Ok(v)) = (f[1].parse::<u32>(), f[2].parse::<u32>()) else { continue };
+    ext.entry((f[0].to_string(), k, v)).or_default().push((f[4].to_string(), f[5].to_string(), f[7].to_string(), f[8].to_string()));
+}
+let mut ext_kon: HashMap<String, String> = HashMap::new();
+for v in ext.values() { for (t, _, _, k) in v { if !k.is_empty() { ext_kon.entry(t.clone()).or_insert(k.clone()); } } }
+let mut stat_ext: BTreeMap<&str, usize> = BTreeMap::new();
+let mut implisita_tot = 0usize;
+let mut andringar: Vec<String> = Vec::new();
 let mut auto_namn: BTreeSet<String> = BTreeSet::new();
 let mut manus_alla = String::new();
 let mut per_bok: Vec<(String, String)> = Vec::new(); // (bok, manus) för leverans bok för bok
@@ -229,6 +241,40 @@ for ((bok, kap), verser) in &kapitel {
     let platt_kap: Vec<String> = verser.iter().flat_map(|(_, t)| t.split_whitespace().map(|w| w.to_string())).collect();
     let platt_seg: Vec<String> = segs.iter().flat_map(|s| s.text.split_whitespace().map(|w| w.to_string())).collect();
     check_eq!(platt_seg, platt_kap);
+    // talare ur källorna: bekräfta, ändra, eller gör "Implicit"-verser till talarens ord
+    let mut implisita: HashSet<usize> = HashSet::new();
+    let versnr: Vec<u32> = verser.iter().map(|(v, _)| *v).collect();
+    for v in versnr {
+        let Some(rad) = ext.get(&(bok.clone(), *kap, v)) else { continue };
+        let anvandbar = |m: &str| m != "okänd";
+        let huvud: Vec<&(String, String, String, String)> = rad.iter().filter(|r| !matches!(r.1.as_str(), "Alternate" | "Potential" | "Rare") && anvandbar(&r.2)).collect();
+        let alla: Vec<&String> = rad.iter().filter(|r| anvandbar(&r.2)).map(|r| &r.0).collect();
+        let tal_idx: Vec<usize> = (0..segs.len()).filter(|&i| segs[i].vers == v && segs[i].tal).collect();
+        if tal_idx.is_empty() {
+            // hela versen är en persons tal utan anföring (profetior, Jobs tal …)
+            if let Some(r) = huvud.iter().find(|r| r.1.starts_with("Implicit")) {
+                let idx: Vec<usize> = (0..segs.len()).filter(|&i| segs[i].vers == v).collect();
+                for i in idx { segs[i].tal = true; segs[i].talare = Some(r.0.clone()); segs[i].saker = "implicit"; segs[i].not.clear(); implisita.insert(i); }
+                *stat_ext.entry("implicit: hela versen är talarens ord").or_default() += 1;
+            }
+            continue;
+        }
+        let mut anvanda: Vec<String> = Vec::new();
+        for &i in &tal_idx {
+            let var = segs[i].talare.clone();
+            if var.as_ref().map(|t| alla.contains(&t)).unwrap_or(false) { segs[i].saker = "hög"; segs[i].not.clear(); anvanda.push(var.unwrap()); *stat_ext.entry("bekräftad av källorna").or_default() += 1; continue; }
+            if let Some(r) = huvud.iter().find(|r| !anvanda.contains(&r.0)).or(huvud.first()) {
+                segs[i].talare = Some(r.0.clone()); segs[i].saker = "hög";
+                andringar.push(format!("{bok} {kap}:{v}\t{}\t{}\t{}", var.clone().unwrap_or_else(|| "okänd".into()), r.0, segs[i].text.split_whitespace().take(10).collect::<Vec<_>>().join(" ")));
+                segs[i].not = format!("ändrad enligt Glyssen/Clear (gissning var: {})", var.unwrap_or_else(|| "okänd".into()));
+                anvanda.push(r.0.clone());
+                *stat_ext.entry("ändrad enligt källorna").or_default() += 1;
+                // flera som talar tillsammans ("Orpa och Rut") visas som textruta med båda namnen
+                if r.0.contains(" och ") { segs[i].saker = "implicit"; implisita.insert(i); }
+            } else { *stat_ext.entry("källan har bara osäkra/okända talare").or_default() += 1; }
+        }
+    }
+    implisita_tot += implisita.len();
     // rättelser från granskningen går före gissningarna
     let mut rattade = 0usize;
     for s in segs.iter_mut().filter(|s| s.tal) {
@@ -240,7 +286,7 @@ for ((bok, kap), verser) in &kapitel {
         }
     }
     stat_rattade += rattade;
-    for (i, s) in segs.iter().enumerate().filter(|(_, s)| s.tal && s.saker != "hög") {
+    for (i, s) in segs.iter().enumerate().filter(|(_, s)| s.tal && s.saker != "hög" && s.saker != "implicit") {
         let inledning = if i > 0 && !segs[i - 1].tal && segs[i - 1].vers == s.vers { segs[i - 1].text.trim().to_string() } else { String::new() };
         let borjan = s.text.split_whitespace().take(12).collect::<Vec<_>>().join(" ");
         let skal = if s.not.contains("fortsätta") { "talet fortsätter från förra versen" } else if s.not.contains("turordning") { "turordning i samtalet" } else if s.not.contains("samma talare") { "samma talare, ny mottagare" } else if s.not.contains("senaste talaren") { "senaste talaren" } else if s.not.contains("förra meningens") { "förra meningens subjekt" } else if s.not.contains("senast nämnda") { "senast nämnda person" } else { "vet inte" };
@@ -356,7 +402,7 @@ for ((bok, kap), verser) in &kapitel {
                 let vem = s.talare.clone().unwrap_or_else(|| "okänd".into());
                 let vnr2 = if !m.contains(&format!("[{}] ", s.vers)) { format!("[{}] ", s.vers) } else { String::new() };
                 // långt tal eller okänd talare: textruta med talarens namn (alltid tydligt vem som talar)
-                if t.split_whitespace().count() > 40 || s.talare.is_none() || (vem == "Gud" && t.split_whitespace().count() > 28) {
+                if s.saker == "implicit" || t.split_whitespace().count() > 40 || s.talare.is_none() || (vem == "Gud" && t.split_whitespace().count() > 28) {
                     m += &format!("text ({}): {vnr2}{t}\n", if s.talare.is_none() { "talare okänd".to_string() } else { vem.clone() });
                 } else if vem == "Gud" {
                     m += &format!("gudsljus säger: {t}\n"); har_tal = true;
@@ -376,7 +422,7 @@ for ((bok, kap), verser) in &kapitel {
             Some(p) => if p.utseende != "gudsljus" { huvud += &format!("figur: {} = {}\n", p.id, p.utseende); },
             None if ROLLER.iter().any(|r| r.1 == f.as_str()) => { let r = ROLLER.iter().find(|r| r.1 == f.as_str()).unwrap(); huvud += &format!("figur: {} = {}\n", r.1, r.2); }
             // namn utanför registret: allmän biblisk man, utseendet följer namnet (samma namn = samma gubbe)
-            None => { let kv = serieverk::former::utseende(f, &serieverk::manus::Mods::default()).kvinna; huvud += &format!("figur: {f} = {}\n", if kv { "kvinna" } else { "man" }); auto_namn.insert(f.clone()); }
+            None => { let kv = match ext_kon.get(f).map(|s| s.as_str()) { Some("Female") => true, Some("Male") => false, _ => serieverk::former::utseende(f, &serieverk::manus::Mods::default()).kvinna }; huvud += &format!("figur: {f} = {}\n", if kv { "kvinna" } else { "man" }); auto_namn.insert(f.clone()); }
         }
     }
     let manus = format!("{huvud}{m}");
@@ -413,11 +459,13 @@ if alla { mkdir("../bibel/manus/bocker")?; for (i, (b, m)) in per_bok.iter().enu
 let namn = if alla { "ALLA".to_string() } else { format!("{bok0}-{k0}-{k1}") };
 write(format!("../bibel/manus/{namn}.txt"), &manus_alla)?;
 write(format!("../bibel/manus/{namn}-noter.tsv"), format!("ref\tsäkerhet\tförslag\tskäl\tinledning\ttalets början\n{}\n", noter.join("\n")))?;
+if alla { write("../bibel/manus/ALLA-andrade-talare.tsv", format!("ref\tmin gissning\tenligt källorna\ttalets början\n{}\n", andringar.join("\n")))?; }
 let varn: Vec<&String> = serie.varningar.iter().filter(|v| v.contains("ingen bild")).collect();
 println!("{} kapitel, {} verser, {} ord → {} rutor, {} sidor ({} repliker, {} berättardelar)", kapitel.len(), kapitel.iter().map(|(_, v)| v.len()).sum::<usize>(), ord_tot, stat_rutor, serie.sidor.len(), stat_tal, stat_ber);
 println!("scenplan {:.0} ms, rendering {:.0} ms, totalt {:.1} s", (t1 - t0).as_secs_f64() * 1e3, rendertid.as_secs_f64() * 1e3, t0.elapsed().as_secs_f64());
 println!("noter att granska: {} (medel/låg säkerhet om talare), saknade bilder: {}", noter.len(), varn.len());
 for n in noter.iter().take(12) { println!("  {n}"); }
+println!("talare ur öppna källor (Glyssen/Clear): {stat_ext:?}, segment som blev talarens ord/gruppens textruta: {implisita_tot}");
 println!("rättelser från granskningen använda: {stat_rattade} av {}", ratt::RATTELSER.len());
 println!("namn utanför registret som fick allmän figur: {} (t.ex. {})", auto_namn.len(), auto_namn.iter().take(12).cloned().collect::<Vec<_>>().join(", "));
 println!("saknade textdelar i serien: {}", saknas.len());
