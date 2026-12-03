@@ -210,7 +210,12 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     let (pose_namn, vy) = pose_namn.split_once('@').unwrap_or((pose_namn, "tre"));
     let u = utseende(namn, mods);
     let kb = kropp(&u);
-    let ps = pose(pose_namn);
+    let mut ps = pose(pose_namn);
+    // framifrån/bakifrån: en ledig arm hänger med armbågen lite ut och underarmen in mot låret (inte utåt)
+    if vy != "tre" {
+        if ps.arm_f.0.abs() < 20.0 { ps.arm_f = (3.0, -11.0); }
+        if ps.arm_b.0.abs() < 20.0 { ps.arm_b = (-3.0, 11.0); }
+    } else if ps.arm_f.0.abs() < 20.0 { ps.arm_f = (3.0, 5.0); }
     let k = skelett(&ps, &kb, vy);
     let (tre, bak) = (vy == "tre", vy == "bak");
     let biblisk = u.tunika.is_some();

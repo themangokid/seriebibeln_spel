@@ -24,12 +24,13 @@ for arg in &a {
     let (c, _, e) = sh_full(&format!("{bin} rita {fil} --ut {mapp} --png"))?;
     check!(c == 0, "{bok} {k}: {e}");
     // sidor med etableringsbild prioriteras, annars de första
-    let mut sidor: Vec<String> = std::fs::read_dir(&mapp)?.filter_map(|e| e.ok()).map(|e| e.path().display().to_string()).filter(|p| p.ends_with(".png")).collect();
+    // stickproven sparas som SVG (vektor); PNG finns bara i /tmp för att titta
+    let mut sidor: Vec<String> = std::fs::read_dir(&mapp)?.filter_map(|e| e.ok()).map(|e| e.path().display().to_string()).filter(|p| p.ends_with(".svg")).collect();
     sidor.sort();
     let stad: Vec<String> = sidor.iter().filter(|p| std::fs::read_to_string(p.replace(".png", ".svg")).map(|s| s.contains("data-ljus") && s.matches("<rect").count() > 0 && kap == "stad" && s.contains("#f3e6c4") ).unwrap_or(false)).cloned().collect();
     let _ = stad;
     for (i, p) in sidor.iter().take(n_sidor).enumerate() {
-        let namn = format!("{ut}/{bok}-kap{k}-sida{}.png", i + 1);
+        let namn = format!("{ut}/{bok}-kap{k}-sida{}.svg", i + 1);
         std::fs::copy(p, &namn)?;
         gjort.push(namn);
     }
