@@ -59,6 +59,7 @@ struct Seg { vers: u32, tal: bool, talare: Option<String>, till: Option<String>,
 let mut noter: Vec<String> = Vec::new();
 let mut auto_namn: BTreeSet<String> = BTreeSet::new();
 let mut manus_alla = String::new();
+let mut per_bok: Vec<(String, String)> = Vec::new(); // (bok, manus) för leverans bok för bok
 let mut stat_tal = 0usize; let mut stat_ber = 0usize; let mut stat_rutor = 0usize;
 let mut bitar_kontroll: Vec<(String, String)> = Vec::new(); // (ref, exakt text) för ordkontroll
 let t0 = std::time::Instant::now();
@@ -184,7 +185,7 @@ for ((bok, kap), verser) in &kapitel {
     for g in &grupper {
         vi += 1;
         let text_g = g.iter().map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ");
-        let tl = text_g.to_lowercase();
+        let tl = { let b: String = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" "); if b.trim().is_empty() { String::new() } else { b.to_lowercase() } };
         // plats och tid ur texten
         let mut plats = PLATSORD.iter().find(|(o, _)| tl.contains(o)).map(|(_, p)| *p).unwrap_or(plats_kap);
         if *bok == "GEN" && *kap == 1 { plats = if ["vatten", "hav", "valar", "fiskar"].iter().any(|w| tl.contains(w)) { "hav" } else if ["ljus", "mörker"].iter().any(|w| tl.contains(w)) && !tl.contains("jorden frambringa") { "rymd" } else { "ang" }; }
@@ -262,12 +263,15 @@ for ((bok, kap), verser) in &kapitel {
         match PERSONER.iter().find(|p| p.id == f.as_str()) {
             Some(p) => if p.utseende != "gudsljus" { huvud += &format!("figur: {} = {}\n", p.id, p.utseende); },
             // namn utanför registret: allmän biblisk man, utseendet följer namnet (samma namn = samma gubbe)
-            None => { huvud += &format!("figur: {f} = man\n"); auto_namn.insert(f.clone()); }
+            None => { let kv = serieverk::former::utseende(f, &serieverk::manus::Mods::default()).kvinna; huvud += &format!("figur: {f} = {}\n", if kv { "kvinna" } else { "man" }); auto_namn.insert(f.clone()); }
         }
     }
     let manus = format!("{huvud}{m}");
     if !alla { mkdir("../bibel/manus")?; write(format!("../bibel/manus/{bok}-{kap:03}.txt"), &manus)?; }
-    manus_alla += &format!("\nnytt kapitel\n{}", manus.lines().filter(|l| !l.starts_with("titel: ")).collect::<Vec<_>>().join("\n"));
+    let kap_manus = format!("\nnytt kapitel\n{}", manus.lines().filter(|l| !l.starts_with("titel: ")).collect::<Vec<_>>().join("\n"));
+    manus_alla += &kap_manus;
+    if per_bok.last().map(|(b, _)| b != bok).unwrap_or(true) { per_bok.push((bok.clone(), format!("titel: {}\n", boknamn.get(bok).cloned().unwrap_or(bok.clone())))); }
+    per_bok.last_mut().unwrap().1 += &kap_manus;
 }
 
 // ---------- 3. rendera allt och kontrollera ord för ord ----------
@@ -292,6 +296,7 @@ for b in &bitar_kontroll {
 }
 let ord_tot: usize = kapitel.iter().flat_map(|(_, v)| v.iter()).map(|(_, t)| t.split_whitespace().count()).sum();
 mkdir("../bibel/manus")?;
+if alla { mkdir("../bibel/manus/bocker")?; for (i, (b, m)) in per_bok.iter().enumerate() { write(format!("../bibel/manus/bocker/{:02}-{b}.txt", i + 1), m)?; } }
 let namn = if alla { "ALLA".to_string() } else { format!("{bok0}-{k0}-{k1}") };
 write(format!("../bibel/manus/{namn}.txt"), &manus_alla)?;
 write(format!("../bibel/manus/{namn}-noter.tsv"), format!("ref\tsäkerhet\tnot\n{}\n", noter.join("\n")))?;
