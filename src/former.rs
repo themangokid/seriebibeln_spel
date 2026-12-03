@@ -49,7 +49,7 @@ pub fn utseende(namn: &str, m: &Mods) -> Utseende {
     let ogon = p(m.ogon.unwrap_or(r.val(&["brun_mork", "brun_mork", "brun", "brun", "bla", "gron_mork", "gra", "mork"])));
     let bredd = 0.88 + r.f() * 0.26; let langd = 0.93 + r.f() * 0.13;
     let ansikte = (10.5 + r.f() * 2.5, 12.0 + r.f() * 2.2);
-    let nasa = (r.f() * 3.0) as u8; let frisyr = (r.f() * 5.0) as u8; let skaggtyp = (r.f() * 4.0) as u8; let bryn = 1.0 + r.f() * 1.2; let ranka = r.f() < 0.3;
+    let nasa = (r.f() * 3.0) as u8; let frisyr = (r.f() * 5.0) as u8; let skaggtyp = match ((r.f() * 4.0) as u8, m.skagg) { (1 | 3, Some(true)) => 0, (t, _) => t }; let bryn = 1.0 + r.f() * 1.2; let ranka = r.f() < 0.3;
     Utseende { tunika, mantel, duk, band, ogon, bredd, langd, ansikte, nasa, frisyr, skaggtyp, bryn, ranka,
         hud, har, troja, byxa, kvinna, barn, gammal,
         langt_har: m.langt_har.unwrap_or(if kvinna { lh < 0.8 } else { lh < 0.1 }),

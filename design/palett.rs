@@ -16,6 +16,6 @@ pub const FARGORD: &[(&str, &str)] = &[
     ("röd", "rod"), ("rött", "rod"), ("röda", "rod"), ("blå", "bla"), ("blått", "bla"), ("blåa", "bla"),
     ("grön", "gron"), ("grönt", "gron"), ("gröna", "gron"), ("gul", "gul"), ("gult", "gul"), ("gula", "gul"),
     ("svart", "mork"), ("svarta", "mork"), ("vit", "vit"), ("vitt", "vit"), ("vita", "vit"), ("rosa", "rosa"),
-    ("lila", "lila"), ("orange", "orange"), ("brun", "brun"), ("brunt", "brun"), ("bruna", "brun"),
+    ("lila", "lila"), ("orange", "orange"), ("brun", "brun"), ("brunt", "brun"), ("bruna", "brun"), ("sand", "sand"), ("sandfärgad", "sand"), ("beige", "sand"),
     ("grå", "gra"), ("grått", "gra"), ("gråa", "gra"), ("turkos", "turkos"), ("guld", "gul_mork"), ("silver", "gra_ljus"),
 ];

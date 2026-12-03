@@ -25,6 +25,8 @@ enum Kommando {
     Katalog { ord: Vec<String> },
     /// Importera egen SVG (normaliseras till husstilen, används före biblioteken)
     Importera { fil: PathBuf, ord: String, #[arg(long)] mono: bool },
+    /// Modellblad: figurer i vyer och poser ("Namn = beskrivning"), till ut/modell.svg/.png
+    Modell { figurer: Vec<String>, #[arg(long, default_value = "sta@fram,sta@tre,sta@bak,ga,peka,halla,vinka,sitta")] poser: String, #[arg(long, default_value_t = 1600)] bredd: u32 },
 }
 
 fn bibliotek() -> Bibliotek {
@@ -117,6 +119,29 @@ fn main() {
             std::fs::write(format!("{f}.svg"), &svg).expect("svg");
             std::fs::write(format!("{f}.png"), png(&svg, 960)).expect("png");
             println!("{} träffar -> {f}.svg / .png", lista.len());
+        }
+        Kommando::Modell { figurer, poser, bredd } => {
+            // varje rad en figur, varje kolumn en pose; samma kontur-filter som i rutorna
+            let poser: Vec<&str> = poser.split(',').collect();
+            let (cw, ch, sk) = (130.0f32, 190.0f32, 1.45f32);
+            let mut g = String::new();
+            for (r, def) in figurer.iter().enumerate() {
+                let (namn, besk) = def.split_once('=').map(|(a, b)| (a.trim(), b.trim())).unwrap_or((def.as_str(), ""));
+                let mut m = serieverk::manus::figur_mods(besk);
+                m.biblisk = true;
+                for (c, po) in poser.iter().enumerate() {
+                    let (po, ut) = po.split_once(':').unwrap_or((po, "neutral"));
+                    let fo = serieverk::former::figur(namn, &m, po, ut);
+                    let (x, y) = (c as f32 * cw + cw / 2.0, r as f32 * ch + ch - 22.0);
+                    g += &format!(r##"<g filter="url(#kontur)"><g transform="translate({x} {y}) scale({sk})">{}</g></g><text x="{x}" y="{}" font-size="11" text-anchor="middle" font-family="sans-serif" fill="#6b625b">{namn} · {po}</text>"##, fo.svg, y + 16.0);
+                }
+            }
+            let (w, h) = (cw * poser.len() as f32, ch * figurer.len() as f32);
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect width="100%" height="100%" fill="#f4ead6"/><defs><filter id="kontur" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="#26201c"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>{g}</svg>"##);
+            std::fs::create_dir_all("ut").ok();
+            std::fs::write("ut/modell.svg", &svg).expect("svg");
+            std::fs::write("ut/modell.png", png(&svg, bredd)).expect("png");
+            println!("{} figurer × {} poser -> ut/modell.svg / .png", figurer.len(), poser.len());
         }
         Kommando::Importera { fil, ord, mono } => {
             let svg = std::fs::read_to_string(&fil).expect("läs svg");
