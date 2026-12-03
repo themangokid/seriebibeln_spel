@@ -13,8 +13,10 @@ let steg: Vec<(&str, String)> = vec![
     ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into()),
     ("gen redigerare", "rx gen/redigerare.rs".into()),
     ("demo", "target/release/serieverk rita exempel/demo.txt --png".into()),
+    ("provark", "target/release/serieverk rita exempel/provark.txt --png".into()),
     // bibeln: importen kräver PDF:en i ../bibel/kalla/srb.pdf (hoppas över annars)
-    ("gen bibel", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel.rs || echo hoppar över: ingen bibel-PDF".into()),
+    ("gen bibel (PDF-kontroll)", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel_pdf.rs || echo hoppar över: ingen PDF".into()),
+    ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into()),
     ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
     ("kontroller", "rx verify".into()),
 ];

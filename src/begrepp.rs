@@ -88,7 +88,7 @@ pub fn ikon<'a>(be: &Begrepp, b: &'a Bibliotek) -> Option<&'a Ikon> {
         return b.hitta(k, n);
     }
     if let Some(i) = be.post {
-        if let Some(nyckel) = gen::UPPSLAG.get(i).filter(|s| !s.is_empty()) {
+        if let Some(nyckel) = gen::UPPSLAG.iter().find(|(o, _)| *o == ORDLISTA[i].sv[0]).map(|(_, k)| k) {
             let (k, n) = nyckel.split_once(':').unwrap_or(("", ""));
             if let Some(ik) = b.hitta(k, n) { return Some(ik); }
         }

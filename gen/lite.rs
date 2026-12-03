@@ -8,7 +8,9 @@ let data: &'static [u8] = Box::leak(read_bytes("lib/bibliotek.bin")?.into_boxed_
 let bib = serieverk::pack::las(data).map_err(|e| std::io::Error::other(e))?;
 // förlänkade nycklar läses ur den genererade tabellen (samma källa som kärnan kompileras med)
 let uppslag = read("src/gen/uppslag.rs")?;
-let mut behall: std::collections::BTreeSet<String> = uppslag.lines().filter_map(|l| l.trim().strip_prefix('"').and_then(|r| r.split('"').next())).filter(|k| !k.is_empty()).map(|k| k.to_string()).collect();
+// rader: ("ord", "kort:namn"),
+let mut behall: std::collections::BTreeSet<String> = uppslag.lines().filter_map(|l| l.trim().strip_prefix("(\"")).filter_map(|r| r.split("\", \"").nth(1)).map(|k| k.trim_end_matches("\"),").to_string()).collect();
+check!(behall.len() > 100, "för få förlänkade ikoner: {}", behall.len());
 behall.insert("tw:light-bulb".into());
 let alla = bib.till_nya();
 let valda: Vec<serieverk::pack::NyIkon> = alla.into_iter().enumerate()

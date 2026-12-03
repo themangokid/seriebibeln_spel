@@ -15,7 +15,7 @@ pub enum Del {
 pub struct Ruta { pub spec: &'static str, pub scen: &'static str, pub delar: &'static [Del] }
 use Del::*;
 
-pub const BOK: &str = "Lukasevangeliet";
+pub const BOK: &str = "LUK";
 pub const KAPITEL: u32 = 10;
 pub const VERSER: (u32, u32) = (25, 37);
 pub const TITEL: &str = "Den barmhärtige samariten";

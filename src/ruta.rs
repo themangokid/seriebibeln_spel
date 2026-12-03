@@ -33,6 +33,8 @@ struct Obj<'a> {
     hm: f32, aspekt: f32, plats: Plats, figur: bool, stor_krona: bool,
     h: f32, w: f32, x: f32, y: f32, placerad: bool, vand: f32, flyg: bool, z: f32,
     rel: Option<usize>, halls: Option<usize>, ligger: bool,
+    /// avstånd från kameran (1 = huvudraden, större = längre bort)
+    z_djup: f32,
 }
 impl<'a> Obj<'a> {
     fn lokal(&self) -> Option<&Form> { if let Grafik::Form(f) = &self.g { Some(f) } else { None } }
@@ -46,6 +48,14 @@ impl<'a> Obj<'a> {
             }
             None => if vad == "hand" { (self.x + self.w * 0.3 * self.vand, self.y - self.h * 0.5) } else { (self.x, self.y - self.h * 0.85) },
         }
+    }
+    /// figurens främre hand, ritad med samma transform som figuren (läggs ovanpå hållna föremål)
+    fn hand(&self) -> Option<String> {
+        let Grafik::Form(f) = &self.g else { return None };
+        let hs = f.hand_svg.as_ref()?;
+        if self.ligger { return None; }
+        let s = self.h / f.h;
+        Some(format!(r#"<g transform="translate({} {}) scale({} {})">{hs}</g>"#, N(self.x), N(self.y), (s * self.vand * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0))
     }
     fn krona(&self) -> Option<[f32; 4]> { self.lokal().and_then(|f| f.krona.map(|k| { let s = self.h / f.h; [k[0] * s, k[1] * s, k[2] * s, k[3] * s] })) }
     fn rita(&self, x: f32, y: f32, ctx: &Kontext) -> String {
@@ -66,7 +76,7 @@ fn komp_h(h: f32) -> f32 { if h < 1.0 { h.sqrt() * 0.9 + 0.1 * h } else if h > 2
 
 fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
     let talar = ruta.repliker.iter().any(|r| r.vem == e.id);
-    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false };
+    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false, z_djup: 1.0 };
     if let Some((namn, mods0)) = &e.figur {
         let mut m2 = mods0.clone(); if ctx.biblisk { m2.biblisk = true; }
         let mods = &m2;
@@ -87,6 +97,7 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         Some(BForm::Rosbuske) => Some(former::buske(&fro, if ctx.kala { None } else { Some("rosa") }, e.farg.or(ctx.krona.first().copied().filter(|_| ctx.krona[0] != "gron")))),
         Some(BForm::Moln) => Some(former::moln(&fro)),
         Some(BForm::Lampa) => Some(former::lampa()),
+        Some(BForm::Orm) => Some(former::orm(&fro, e.langd, e.farg)),
         Some(BForm::Boll(f)) => Some(former::boll(e.farg.unwrap_or(f))),
         Some(BForm::Figur) => Some(former::figur(&format!("{}#", e.fras), &crate::manus::Mods { biblisk: ctx.biblisk, ..Default::default() }, e.pose.unwrap_or("sta"), e.uttryck.unwrap_or("neutral"))),
         None => None,
@@ -132,13 +143,14 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
 
     // ---- skala ----
     let har_text = !ruta.repliker.is_empty() || !ruta.texter.is_empty();
-    let pa_mark = |o: &Obj| o.e.rel.is_none() && o.plats != Plats::Luft && !o.e.luft;
+    let pa_mark = |o: &Obj| o.e.rel.is_none() && o.plats != Plats::Luft && !(o.e.luft && o.plats != Plats::Pinne);
     let max_h = ob.iter().filter(|o| pa_mark(o)).map(|o| komp_h(o.hm) * o.e.skala).fold(1.7f32, f32::max);
     let ppm = ((mark_y - bh * 0.06) / max_h).min((mark_y - bh * if har_text { 0.36 } else { 0.2 }) / 1.7);
     for o in ob.iter_mut() {
         o.h = (komp_h(o.hm) * ppm * o.e.skala).max(bh * 0.06);
         if o.figur { o.h = o.h.max(bh * if o.hm < 1.5 { 0.24 } else { 0.3 } * o.e.skala); }
-        if o.e.djup < 0 { o.h *= 0.6 } else if o.e.djup > 0 { o.h *= 1.25 }
+        o.z_djup = match o.e.djup { d if d <= -2 => 4.0, -1 => 2.2, 1 => 0.72, _ => 1.0 };
+        o.h /= o.z_djup;
         if (o.plats == Plats::Luft || o.e.luft) && o.e.rel.is_none() { o.h = o.h.min(bh * 0.3); }
         o.w = o.h * o.aspekt;
         if o.ligger { o.w = o.h; o.h *= 0.36; }
@@ -163,19 +175,24 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let mut tot: f32 = rad.iter().map(|&i| plats_b(&ob[i])).sum();
     if tot > bw * 0.94 { let k = bw * 0.94 / tot; for o in ob.iter_mut() { o.h *= k; o.w *= k; } tot = bw * 0.94; }
     let glapp = (bw - tot) / (rad.len() as f32 + 1.0);
+    let horisont_rad = bg.horisont;
     let mut x = glapp;
     for (n, &i) in rad.iter().enumerate() {
         let b = plats_b(&ob[i]);
         let o = &mut ob[i];
         o.x = x + b / 2.0; x += b + glapp;
-        o.y = mark_y + if o.hm > 3.0 { -bh * 0.035 } else { (n % 2) as f32 * bh * 0.02 + bh * 0.01 };
+        let z = if o.hm > 3.0 { 1.12 } else if n % 2 == 1 { 0.96 } else { 1.0 };
+        o.y = horisont_rad + (mark_y - horisont_rad) / z; o.h /= z; o.w /= z;
         o.placerad = true;
     }
     // ---- djup, vatten, vägg, luft ----
     let bak: Vec<usize> = (0..ob.len()).filter(|&i| pa_mark(&ob[i]) && ob[i].e.djup < 0).collect();
-    for (k, &i) in bak.iter().enumerate() { let mut r = Slump::ny(&format!("{}{}", ctx.fro, i)); let o = &mut ob[i]; o.x = bw * (k + 1) as f32 / (bak.len() + 1) as f32 + (r.f() - 0.5) * 40.0; o.y = mark_y - bh * 0.1; o.placerad = true; }
+    // perspektiv: fötterna på markplanet mellan horisont och huvudrad, y = horisont + (mark - horisont) / z
+    let horisont = bg.horisont;
+    let fot_y = |z: f32| horisont + (mark_y - horisont) / z;
+    for (k, &i) in bak.iter().enumerate() { let mut r = Slump::ny(&format!("{}{}", ctx.fro, i)); let o = &mut ob[i]; o.x = bw * (k + 1) as f32 / (bak.len() + 1) as f32 + (r.f() - 0.5) * 40.0; o.y = fot_y(o.z_djup); o.placerad = true; }
     let fram: Vec<usize> = (0..ob.len()).filter(|&i| pa_mark(&ob[i]) && ob[i].e.djup > 0).collect();
-    for (k, &i) in fram.iter().enumerate() { let o = &mut ob[i]; o.x = bw * (k + 1) as f32 / (fram.len() + 1) as f32; o.y = (mark_y + bh * 0.16).min(bh - 4.0); o.placerad = true; }
+    for (k, &i) in fram.iter().enumerate() { let o = &mut ob[i]; o.x = bw * (k + 1) as f32 / (fram.len() + 1) as f32; o.y = fot_y(o.z_djup).min(bh - 4.0); o.placerad = true; }
     if let Some(vy) = bg.vatten_y {
         let (mut k, mut kb) = (0, 0);
         for i in 0..ob.len() {
@@ -194,7 +211,19 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         let vagg: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].plats == Plats::Vagg && ob[i].e.ordning.is_none() && pa_mark(&ob[i])).collect();
         for (k, &i) in vagg.iter().enumerate() { let o = &mut ob[i]; o.h = o.h.min(bh * 0.16); o.w = o.h * o.aspekt; o.x = bw * (0.12 + 0.76 * (k as f32 + 0.5) / vagg.len() as f32); o.y = mark_y * 0.42; o.flyg = true; o.placerad = true; }
     }
-    let luft: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].e.rel.is_none() && (ob[i].plats == Plats::Luft || ob[i].e.luft) && !ob[i].placerad).collect();
+    let pinnar: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].placerad && (ob[i].krona().is_some() || ob[i].hm >= 3.0)).collect();
+    let mut pinne_n = 0;
+    for i in 0..ob.len() {
+        if ob[i].plats != Plats::Pinne || ob[i].e.rel.is_some() || ob[i].placerad && !ob[i].e.luft { continue; }
+        if let Some(&m) = pinnar.get(pinne_n % pinnar.len().max(1)).filter(|_| !pinnar.is_empty()) {
+            let (mx, my, mh, mw, kr) = (ob[m].x, ob[m].y, ob[m].h, ob[m].w, ob[m].krona());
+            let o = &mut ob[i];
+            o.h = o.h.min(mh * 0.22); o.w = o.h * o.aspekt;
+            match kr { Some(k) => { o.x = mx + (pinne_n as f32 * 0.37 % 1.0 - 0.5) * k[2]; o.y = my + k[1] - k[3] * 0.75; } None => { o.x = mx - mw * 0.2; o.y = my - mh * 0.98; } }
+            o.placerad = true; o.flyg = true; o.rel = Some(m); o.z = 1.0; pinne_n += 1;
+        }
+    }
+    let luft: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].e.rel.is_none() && (ob[i].plats == Plats::Luft || ob[i].e.luft) && ob[i].plats != Plats::Pinne && !ob[i].placerad).collect();
     for (k, &i) in luft.iter().enumerate() { let mut r = Slump::ny(&format!("l{}{}", ctx.fro, i)); let o = &mut ob[i]; o.x = (bw * (k + 1) as f32 / (luft.len() + 1) as f32 + (r.f() - 0.5) * 60.0).clamp(o.w / 2.0, bw - o.w / 2.0); o.y = bh * (0.18 + (k % 2) as f32 * 0.08) + o.h; o.flyg = true; o.placerad = true; }
     // ---- relationer (kedjor löses i flera varv) ----
     for _ in 0..3 {
@@ -263,7 +292,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             let (mut x, mut y) = (o.x, o.y);
             if n > 1 {
                 let mut r = Slump::ny(&format!("{}{}", o.e.id, k));
-                if let Some(kr) = o.rel.and_then(|m| ob[m].krona()) { let m = &ob[o.rel.unwrap()]; x = m.x + (r.f() - 0.5) * 2.0 * kr[2] * 0.9; y = m.y + kr[1] + (r.f() - 0.3) * kr[3] + o.h / 2.0; }
+                if let Some(kr) = o.rel.and_then(|m| ob[m].krona()) { let m = &ob[o.rel.unwrap()]; let pts = former::spridning(n as usize, kr[2] * 0.8, kr[3] * 0.75, r.f()); x = m.x + kr[0] + pts[k as usize].0; y = m.y + kr[1] + pts[k as usize].1 + o.h / 2.0; }
                 else if o.rel.is_some() { x = o.x + (k as f32 - (n - 1) as f32 / 2.0) * o.w * 0.8; }
                 else { let kol = n.min(4); x = o.x + ((k % kol) as f32 - (kol - 1) as f32 / 2.0) * o.w * 0.75; y = o.y + (k / kol) as f32 * o.h * 0.25 + (k % 2) as f32 * 3.0; }
             }
@@ -272,6 +301,8 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             }
             w!(objekt, "<g{kontur}>{}</g>", o.rita(x, y, ctx));
         }
+        // handen över det som hålls (fingrarna runt föremålet, inte bakom)
+        if let Some(m) = o.halls { if let Some(hs) = ob[m].hand() { w!(objekt, "<g{kontur}>{hs}</g>"); } }
     }
     let ef = effekter(ruta, &ob, &idx, bw, bh, ctx);
     let pi = pilar(ruta, &ob, &idx);

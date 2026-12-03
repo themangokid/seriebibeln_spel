@@ -2,7 +2,7 @@
 pub const POSER: &[(&str, &str)] = &[
     ("står", "sta"), ("går", "ga"), ("gående", "ga"), ("springer", "springa"), ("springande", "springa"), ("pekar", "peka"),
     ("vinkar", "vinka"), ("sitter", "sitta"), ("hoppar", "hoppa"), ("jublar", "armar_upp"), ("tänker", "tanka"),
-    ("fundersam", "tanka"), ("håller", "halla"), ("armarna upp", "armar_upp"), ("ligger", "ligga"), ("liggande", "ligga"), ("halvdöd", "ligga"), ("knäböjer", "sitta"), ("böjer", "sitta"),
+    ("fundersam", "tanka"), ("håller", "halla"), ("armarna upp", "armar_upp"), ("ligger", "ligga"), ("liggande", "ligga"), ("halvdöd", "ligga"), ("knäböjer", "knaboja"), ("böjer", "knaboja"), ("ber", "be"), ("bedjande", "be"),
 ];
 pub const UTTRYCK: &[(&str, &str)] = &[
     ("glad", "glad"), ("ler", "glad"), ("ledsen", "ledsen"), ("gråter", "ledsen"), ("arg", "arg"), ("sur", "arg"),
@@ -47,3 +47,5 @@ pub const KVINNLIGT: &[&str] = &[
     "klara", "greta", "stina", "sofia", "lina", "moa", "tova", "nora", "astrid", "vera", "alma", "frida", "kvinna", "flicka", "tjej",
     "dam", "mamma", "mormor", "farmor", "gumma", "prinsessa", "drottning", "häxa",
 ];
+/// längd för förlängbara former (t.ex. orm): faktor
+pub const LANGD: &[(&str, f32)] = &[("kort", 0.6), ("lång", 1.8), ("långa", 1.8), ("långt", 1.8), ("jättelång", 3.0), ("enormt lång", 4.0)];

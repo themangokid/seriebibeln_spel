@@ -1,0 +1,38 @@
+titel: Provark – figurer, orm, perspektiv
+rutor per sida: 6
+figur: Eva = kvinna, rött hår, grön tröja, kjol
+figur: Petrus = man, skägg, brun tunika, blå mantel, vit huvudduk
+figur: Maria = kvinna, blå tunika, vit slöja
+figur: Kalle = pojke, gul tröja
+figur: Jesus = man, långt hår, brunt hår, skägg, vit tunika, blå mantel, barhuvad
+
+ruta: vit, bred
+från vänster: Eva, Petrus (går), Maria (pekar), Kalle (springer), Jesus (vinkar)
+
+ruta: vit, bred
+från vänster: Petrus (sitter), Maria (knäböjer), Jesus (tänker), Eva (armarna upp), Kalle (hoppar)
+
+ruta: äng
+från vänster: Eva, äppelträd, orm
+3 äpplen i äppelträd
+uggla i luften
+Eva håller äpple
+Eva: Ett äpple!
+
+ruta: äng
+från vänster: kort orm, orm, lång orm
+jättelång orm i förgrunden
+
+ruta: by, bred
+text: Perspektiv: förgrund, huvudrad och bakgrund
+från vänster: Petrus, Maria, Jesus
+Kalle i förgrunden
+åsna i bakgrunden
+2 får i bakgrunden
+hus i bakgrunden
+
+ruta: rum
+från vänster: Maria, bord, Petrus
+bröd på bord
+Petrus (glad) håller vin
+Maria säger: Var så god.

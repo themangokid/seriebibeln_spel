@@ -12,8 +12,10 @@ macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
 pub struct Bakgrund {
     pub svg: String, pub mark_y: f32, pub overlay: String, pub inne: bool, pub vatten_y: Option<f32>,
+    /// horisont/ögonhöjd för perspektiv (y i rutan)
     /// årstidens kronfärger för trädobjekt i rutan
     pub krona: &'static [&'static str], pub kala: bool,
+    pub horisont: f32,
 }
 
 pub fn finns(miljo: &str) -> bool { MILJOER.iter().any(|m| m.namn == miljo) }
@@ -234,8 +236,8 @@ impl R<'_> {
                 let y0 = self.y(y); self.mark_topp = y0;
                 w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#, N(y0), N(bw), N(bh - y0), p(f));
                 match typ {
-                    Golvtyp::Tra => { let mut x = -bw * 0.5; while x < bw * 1.5 { w!(self.s, r#"<path d="M{} {}L{} {}" stroke="{}" stroke-width="2" opacity=".35"/>"#, N(bw / 2.0 + (x - bw / 2.0) * 0.35), N(y0), N(x), N(bh), p("brun")); x += bw / 9.0; } }
-                    Golvtyp::Kakel | Golvtyp::Sten => { w!(self.s, r#"<g stroke="{}" stroke-width="2" opacity=".4">"#, p("gra")); let mut x = -bw * 0.5; while x < bw * 1.5 { w!(self.s, r#"<path d="M{} {}L{} {}"/>"#, N(bw / 2.0 + (x - bw / 2.0) * 0.4), N(y0), N(x), N(bh)); x += bw / 8.0; } let mut yy = y0; let mut st = 8.0; while yy < bh { w!(self.s, r#"<path d="M0 {}h{}"/>"#, N(yy), N(bw)); yy += st; st *= 1.5; } self.s.push_str("</g>"); }
+                    Golvtyp::Tra => { let t = (y0 - bh * 0.42) / (bh - bh * 0.42); let mut x = -bw * 0.5; while x < bw * 1.5 { w!(self.s, r#"<path d="M{} {}L{} {}" stroke="{}" stroke-width="2" opacity=".35"/>"#, N(bw / 2.0 + (x - bw / 2.0) * t), N(y0), N(x), N(bh), p("brun")); x += bw / 9.0; } }
+                    Golvtyp::Kakel | Golvtyp::Sten => { w!(self.s, r#"<g stroke="{}" stroke-width="2" opacity=".4">"#, p("gra")); let t = (y0 - bh * 0.42) / (bh - bh * 0.42); let mut x = -bw * 0.5; while x < bw * 1.5 { w!(self.s, r#"<path d="M{} {}L{} {}"/>"#, N(bw / 2.0 + (x - bw / 2.0) * t), N(y0), N(x), N(bh)); x += bw / 8.0; } let mut yy = y0; let mut st = 8.0; while yy < bh { w!(self.s, r#"<path d="M0 {}h{}"/>"#, N(yy), N(bw)); yy += st; st *= 1.5; } self.s.push_str("</g>"); }
                     Golvtyp::Matta => { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="8" fill="none" stroke="{}" stroke-width="5" opacity=".5"/>"#, N(bw * 0.1), N(y0 + (bh - y0) * 0.2), N(bw * 0.8), N((bh - y0) * 0.6), p("gul_ljus")); }
                     Golvtyp::Metall => { let mut yy = y0 + 10.0; while yy < bh { w!(self.s, r#"<path d="M0 {}h{}" stroke="{}" stroke-width="2"/>"#, N(yy), N(bw), p("gra_mork")); yy += 16.0; } }
                 }
@@ -350,5 +352,7 @@ pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &
     if !m.inne { vader_overlag(&mut ov, vader, bw, bh, &mut Slump::ny(&format!("v{fro}"))); }
     if let Some((c, o)) = t.tona { let o = if m.inne { o * 0.5 } else { o }; w!(ov, r#"<rect width="{}" height="{}" fill="{}" opacity="{}" style="mix-blend-mode:multiply"/>"#, N(bw), N(bh), p(c), o); }
     if a.sno && !m.inne && vader != "sno" { w!(ov, r#"<g fill="{}" opacity=".8">"#, p("vit")); let mut rr = Slump::ny(fro); for _ in 0..20 { w!(ov, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(rr.f() * bw), N(rr.f() * bh * 0.7), N(1.0 + rr.f() * 1.5)); } ov.push_str("</g>"); }
-    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala }
+    // horisonten: inomhus ögonhöjd, utomhus strax över marklinjen (där kullar/hav möter himlen)
+    let horisont = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) };
+    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont }
 }

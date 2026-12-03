@@ -2,6 +2,7 @@
 //! Kärnan är ren Rust utan plattformsberoenden: samma kod körs i CLI:t och i wasm-redigeraren.
 pub mod bakgrund;
 pub mod begrepp;
+pub mod figur;
 pub mod former;
 pub mod manus;
 pub mod pack;

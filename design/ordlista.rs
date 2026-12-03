@@ -1,9 +1,9 @@
 // SEED: svensk ordlista. Ord -> sökfraser, verklig höjd (m), placering, ev. egen form, ev. färg.
 // gen/uppslag.rs slår upp en ikon för varje ord vid byggtid och kontrollerar att alla finns.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Plats { Mark, Luft, Vagg, Vatten, Flyter }
+pub enum Plats { Mark, Luft, Vagg, Vatten, Flyter, /** sitter på gren/tak/mark, svävar aldrig */ Pinne }
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Form { Figur, Lovtrad, Fruktrad(&'static str), Gran, Buske, Rosbuske, Moln, Lampa, Boll(&'static str) }
+pub enum Form { Figur, Lovtrad, Fruktrad(&'static str), Gran, Buske, Rosbuske, Moln, Lampa, Boll(&'static str), /** förlängbar */ Orm }
 #[derive(Clone, Copy, Debug)]
 pub struct Ord { pub sv: &'static [&'static str], pub sok: &'static [&'static str], pub h: f32, pub plats: Plats, pub form: Option<Form>, pub farg: Option<&'static str> }
 
@@ -26,7 +26,7 @@ pub const ORDLISTA: &[Ord] = &[
     o!(["lampa", "golvlampa"], ["lamp"], 1.5, Mark, form Form::Lampa),
     o!(["snöboll"], ["snowball"], 0.2, Mark, form Form::Boll("vit")),
     o!(["boll"], ["ball"], 0.25, Mark, form Form::Boll("rod")),
-    o!(["orm"], ["snake"], 0.4, Mark),
+    o!(["orm", "huggorm", "ormen"], ["snake"], 0.3, Mark, form Form::Orm),
     o!(["åsna", "lastdjur", "åsnan"], ["donkey"], 1.3, Mark),
     o!(["värdshus", "härbärge"], ["house"], 6.0, Mark),
     o!(["denar", "mynt", "silvermynt"], ["coin"], 0.05, Mark),
@@ -48,11 +48,12 @@ pub const ORDLISTA: &[Ord] = &[
     o!(["gris"], ["pig"], 0.9, Mark),
     o!(["får"], ["ewe", "sheep"], 0.9, Mark),
     o!(["höna"], ["chicken"], 0.4, Mark),
+    o!(["papegoja"], ["parrot"], 0.35, Pinne),
     o!(["tupp"], ["rooster"], 0.5, Mark),
     o!(["anka", "and"], ["duck"], 0.4, Mark),
-    o!(["fågel"], ["bird"], 0.25, Luft),
+    o!(["fågel", "sparv", "duva"], ["bird", "dove"], 0.25, Pinne),
     o!(["örn"], ["eagle"], 0.6, Luft),
-    o!(["uggla"], ["owl"], 0.4, Luft),
+    o!(["uggla"], ["owl"], 0.4, Pinne),
     o!(["fjäril"], ["butterfly"], 0.15, Luft),
     o!(["bi"], ["honeybee"], 0.1, Luft),
     o!(["mus"], ["mouse"], 0.12, Mark),

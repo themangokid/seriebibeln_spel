@@ -20,6 +20,8 @@ pub struct Enhet {
     pub antal: u32, pub skala: f32, pub farg: Option<&'static str>, pub pose: Option<&'static str>, pub uttryck: Option<&'static str>,
     pub djup: i8, pub vand: i8, pub luft: bool, pub sida: Option<char>, pub ordning: Option<usize>,
     pub rel: Option<(&'static str, usize)>, pub titta: Option<usize>,
+    /// förlängning för förlängbara former (1 = normal)
+    pub langd: f32,
     /// Some => figur (människa): (frö för utseende, mods)
     pub figur: Option<(String, Mods)>,
     /// fras att slå upp (för saker)
@@ -113,7 +115,7 @@ fn ar_figurord(t: &str) -> bool { former(&lc(t)).iter().any(|f| crate::begrepp::
 
 // ---------- enhetsbeskrivning ----------
 fn enhet_spec(txt: &str, figurer: &mut BTreeMap<String, FigurDef>) -> Enhet {
-    let mut e = Enhet { antal: 1, skala: 1.0, ..Default::default() };
+    let mut e = Enhet { antal: 1, skala: 1.0, langd: 1.0, ..Default::default() };
     let mut mods: Vec<String> = Vec::new();
     let mut t = String::new(); let mut i_par = false; let mut par = String::new();
     for c in txt.chars() {
@@ -142,6 +144,8 @@ fn enhet_spec(txt: &str, figurer: &mut BTreeMap<String, FigurDef>) -> Enhet {
         if let Ok(n) = w.parse::<u32>() { e.antal = n; }
         else if let (Some(n), true) = (TAL.iter().find(|(a, _)| *a == w).map(|x| x.1), rest.is_empty() && !fran_mods) { e.antal = n; }
         else if let Some(s) = STORLEK.iter().find(|(a, _)| *a == w) { e.skala *= s.1; }
+        else if let Some(l) = LANGD.iter().find(|(a, _)| *a == w) { e.langd *= l.1; }
+        else if let Some(l) = w.strip_prefix("längd").map(|x| x.trim()).and_then(|x| x.replace(',', ".").parse::<f32>().ok()) { e.langd = l.max(0.3); }
         else if let Some(f) = fargord(&w) { if !fran_mods || true { e.farg = Some(f); } }
         else if let Some(p) = ur(POSER, &w) { e.pose = Some(p); }
         else if let Some(u) = ur(UTTRYCK, &w) { e.uttryck = Some(u); }
@@ -204,6 +208,7 @@ pub fn tolka(text: &str) -> Dokument {
                 if spec.djup != 0 { hit.djup = spec.djup }
                 if spec.antal != 1 { hit.antal = spec.antal }
                 if spec.luft { hit.luft = true }
+                if spec.langd != 1.0 { hit.langd = spec.langd }
                 return hit.id;
             }
         }
@@ -362,7 +367,9 @@ pub fn tolka(text: &str) -> Dokument {
             if ["bakgrunden", "förgrunden", "luften", "himlen", "mitten", "skyn"].contains(&lc(mal).as_str()) { continue; }
             let subj = ["sitter", "står", "ligger", "hänger", "är", "finns"].iter().fold(subj.to_string(), |s, v| s.strip_suffix(&format!(" {v}")).map(|x| x.to_string()).unwrap_or(s));
             if subj.is_empty() { continue; }
-            let m = referens(r, mal, figurer, radnr, false);
+            let mut m = referens(r, mal, figurer, radnr, false);
+            // "Eva håller äpple" när det redan finns 3 äpplen i trädet => ett eget äpple i handen
+            if *kod == "haller" && r.enheter[m].antal > 1 && !mal.trim().starts_with(|c: char| c.is_ascii_digit()) { m = referens(r, mal, figurer, radnr, true); r.enheter[m].antal = 1; r.enheter[m].rel = None; }
             let s = referens(r, &subj, figurer, radnr, false);
             if *kod == "haller" { r.enheter[m].rel = Some(("haller", s)); if r.enheter[s].pose.is_none() { r.enheter[s].pose = Some("halla"); } }
             else { r.enheter[s].rel = Some((statiskt(kod), m)); }
