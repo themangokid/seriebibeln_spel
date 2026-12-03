@@ -1,0 +1,63 @@
+titel: Lustgården
+stil: serie
+figur: Eva = kvinna, rött hår, grön tröja
+figur: Adam = man, brunt hår, blå tröja, skägg
+figur: Sigge = orm
+
+ruta: äng, morgon, bred
+text: I begynnelsen fanns en trädgård. Och en papperskorg.
+från vänster: Eva, buske, äppelträd, papperskorg
+Sigge i äppelträd
+fjäril i luften
+Eva (glad, vinkar)
+Eva: God morgon, trädgården!
+
+ruta: äng
+från vänster: äppelträd, Eva
+Sigge i äppelträd
+3 äpplen i äppelträd
+Sigge viskar: Pssst... ett äpple?
+Eva tänker: Får man det?
+effekt: fråga vid Eva
+
+ruta: äng
+från vänster: Eva, Adam
+Eva håller äpple
+Adam (förvånad)
+Adam skriker: NEJ!
+effekt: utrop vid Adam
+
+ruta: äng, bred
+text: Orsak och verkan:
+från vänster: Eva, buske, äppelträd, papperskorg
+pil: Eva -> buske : går förbi
+pil: buske -> äppelträd : plockar
+pil: äppelträd -> papperskorg : slänger
+Eva (går)
+
+sida
+ruta: äng, kväll
+från vänster: Adam, Eva, papperskorg
+Eva kastar äpple till papperskorg
+ljud: plonk vid papperskorg
+Eva: Där. Problemet löst.
+
+ruta: äng, kväll
+från vänster: Sigge, papperskorg
+Sigge (ledsen)
+Sigge: Men... det var mitt bästa äpple.
+effekt: svett vid Sigge
+
+ruta: äng, natt
+från vänster: Adam, Eva, tält
+eld framför tält
+Adam (kär) tänker: Hon är så klok.
+effekt: hjärtan vid Adam
+uggla i luften
+
+ruta: äng, natt
+från vänster: papperskorg, Sigge
+Sigge (glad) håller äpple
+Sigge: Hehe.
+effekt: gnistor vid Sigge
+text nere: SLUT ...eller?

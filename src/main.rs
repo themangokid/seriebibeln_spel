@@ -1,0 +1,136 @@
+//! serieverk CLI: ett enda program med hela biblioteket inbyggt.
+use clap::{Parser, Subcommand};
+use rayon::prelude::*;
+use serieverk::normalisera::normalisera;
+use serieverk::pack::{self, Bibliotek, NyIkon, Set};
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+
+static PAKET: &[u8] = include_bytes!("../lib/bibliotek.bin");
+static TTF: &[u8] = include_bytes!("../lib/comic-neue-700.ttf");
+static WOFF2: &[u8] = include_bytes!("../lib/comic-neue-700.woff2");
+const EGNA: &str = "lib/egna.bin";
+
+#[derive(Parser)]
+#[command(name = "serieverk", about = "Serier och kollage av SVG från svensk text")]
+struct Cli { #[command(subcommand)] kommando: Kommando }
+
+#[derive(Subcommand)]
+enum Kommando {
+    /// Rita ett manus till HTML + SVG (+ PNG)
+    Rita { manus: PathBuf, #[arg(long)] ut: Option<PathBuf>, #[arg(long)] png: bool, #[arg(long)] stil: Option<String> },
+    /// Visa vilka ikoner ett ord ger
+    Sok { ord: Vec<String> },
+    /// Rita en katalog (24 träffar) i husstilen
+    Katalog { ord: Vec<String> },
+    /// Importera egen SVG (normaliseras till husstilen, används före biblioteken)
+    Importera { fil: PathBuf, ord: String, #[arg(long)] mono: bool },
+}
+
+fn bibliotek() -> Bibliotek {
+    let b = pack::las(PAKET).expect("inbyggt paket");
+    match std::fs::read(EGNA) { Ok(d) => b.sammanfoga(pack::las(Box::leak(d.into_boxed_slice())).expect("lib/egna.bin")), Err(_) => b }
+}
+
+fn b64(d: &[u8]) -> String {
+    const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::with_capacity(d.len() * 4 / 3 + 4);
+    for c in d.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 { s.push(if i <= c.len() { T[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' }); }
+    }
+    s
+}
+
+fn html(titel: &str, sidor: &[String], licenser: &[String]) -> String {
+    use maud::{html, PreEscaped, DOCTYPE};
+    let css = format!("@font-face{{font-family:'Comic Neue';font-weight:700;src:url(data:font/woff2;base64,{}) format('woff2')}}\
+body{{margin:0;background:#3b332e;font-family:'Comic Neue',sans-serif}}main{{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 12px}}\
+main svg{{width:min(100%,820px);height:auto;box-shadow:0 6px 24px rgba(0,0,0,.4);border-radius:3px}}footer{{color:#cfc8c0;font-size:13px;text-align:center;padding:0 16px 30px}}", b64(WOFF2));
+    html! {
+        (DOCTYPE)
+        html lang="sv" {
+            head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { (if titel.is_empty() { "Serie" } else { titel }) } style { (PreEscaped(css)) } }
+            body {
+                main { @for s in sidor { (PreEscaped(s)) } }
+                footer { "Grafik: " (licenser.join(" · ")) " — omstilad till gemensam palett. Egna former: serieverk." }
+            }
+        }
+    }.into_string()
+}
+
+fn png(svg: &str, bredd: u32) -> Vec<u8> {
+    use resvg::{tiny_skia, usvg};
+    let mut opt = usvg::Options::default();
+    opt.fontdb_mut().load_font_data(TTF.to_vec());
+    let tree = usvg::Tree::from_str(svg, &opt).expect("svg");
+    let k = bredd as f32 / tree.size().width();
+    let mut pm = tiny_skia::Pixmap::new(bredd, (tree.size().height() * k).ceil() as u32).expect("pixmap");
+    resvg::render(&tree, tiny_skia::Transform::from_scale(k, k), &mut pm.as_mut());
+    pm.encode_png().expect("png")
+}
+
+fn main() {
+    let cli = Cli::parse();
+    match cli.kommando {
+        Kommando::Rita { manus, ut, png: med_png, stil } => {
+            let t0 = Instant::now();
+            let bib = bibliotek();
+            let mut text = std::fs::read_to_string(&manus).unwrap_or_else(|e| { eprintln!("kan inte läsa {}: {e}", manus.display()); std::process::exit(1) });
+            if let Some(s) = stil { text = format!("stil: {s}\n{text}"); }
+            let t1 = Instant::now();
+            let serie = serieverk::rendera(&text, &bib);
+            let t2 = Instant::now();
+            let ut = ut.unwrap_or_else(|| Path::new("ut").join(manus.file_stem().unwrap_or_default()));
+            std::fs::create_dir_all(&ut).expect("utmapp");
+            for (i, s) in serie.sidor.iter().enumerate() { std::fs::write(ut.join(format!("sida-{:02}.svg", i + 1)), s).expect("svg"); }
+            std::fs::write(ut.join("serie.html"), html(&serie.titel, &serie.sidor, &bib.licenser(&serie.anvanda_set))).expect("html");
+            if med_png { serie.sidor.par_iter().enumerate().for_each(|(i, s)| std::fs::write(ut.join(format!("sida-{:02}.png", i + 1)), png(s, 1000)).expect("png")); }
+            for v in &serie.varningar { eprintln!("varning: {v}"); }
+            let kb = serie.sidor.iter().map(|s| s.len()).sum::<usize>() / 1024;
+            println!("{} sidor, {} rutor, {} KB SVG – bibliotek {:.1} ms, ritat {:.1} ms, totalt {:.0} ms -> {}",
+                serie.sidor.len(), serie.rutor, kb, (t1 - t0).as_secs_f64() * 1e3, (t2 - t1).as_secs_f64() * 1e3, t0.elapsed().as_secs_f64() * 1e3, ut.display());
+        }
+        Kommando::Sok { ord } => {
+            let bib = bibliotek();
+            let b = serieverk::begrepp::sla_upp(&ord.join(" "), &bib);
+            println!("sökfraser: {}{}", b.sok.join(", "), b.form.map(|f| format!("  (egen form: {f:?})")).unwrap_or_default());
+            if let Some(ik) = serieverk::begrepp::ikon(&b, &bib) { println!("vald:  #{}  {}", bib.nyckel(ik), ik.sv); }
+            for ik in serieverk::sok::sok_lista(&bib, &b.sok, 15) { println!("  #{:<38} {:<24} {} B", bib.nyckel(ik), ik.sv, ik.kropp.len()); }
+        }
+        Kommando::Katalog { ord } => {
+            let bib = bibliotek();
+            let fras = ord.join(" ");
+            let b = serieverk::begrepp::sla_upp(&fras, &bib);
+            let lista = serieverk::sok::sok_lista(&bib, &b.sok, 24);
+            let (c, kol) = (160.0, 6);
+            let rader = lista.len().div_ceil(kol).max(1);
+            let mut defs = String::new(); let mut g = String::new();
+            for (i, ik) in lista.iter().enumerate() {
+                let (x, y) = ((i % kol) as f32 * c, (i / kol) as f32 * c);
+                defs += &format!(r#"<symbol id="{}" viewBox="0 0 {} {}">{}</symbol>"#, bib.sym_id(ik), ik.w, ik.h, ik.kropp);
+                g += &format!(r##"<g transform="translate({x} {y})"><rect x="4" y="4" width="152" height="152" rx="10" fill="#f3e6c4"/><use href="#{}" x="30" y="16" width="100" height="100" color="#8a5a3a" filter="url(#kontur)"/><text x="80" y="142" font-size="12" text-anchor="middle" font-family="Comic Neue">#{}</text></g>"##, bib.sym_id(ik), serieverk::svg::esc(&bib.nyckel(ik)));
+            }
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect width="100%" height="100%" fill="#fff"/><defs><filter id="kontur" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#26201c"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>{defs}</defs>{g}</svg>"##, w = c * kol as f32, h = c * rader as f32);
+            std::fs::create_dir_all("ut").ok();
+            let f = format!("ut/katalog-{}", fras.replace(' ', "_"));
+            std::fs::write(format!("{f}.svg"), &svg).expect("svg");
+            std::fs::write(format!("{f}.png"), png(&svg, 960)).expect("png");
+            println!("{} träffar -> {f}.svg / .png", lista.len());
+        }
+        Kommando::Importera { fil, ord, mono } => {
+            let svg = std::fs::read_to_string(&fil).expect("läs svg");
+            let n = normalisera(&svg, mono).unwrap_or_else(|e| { eprintln!("kunde inte normalisera: {e}"); std::process::exit(1) });
+            let mut egna: Vec<NyIkon> = std::fs::read(EGNA).ok().and_then(|d| pack::las(Box::leak(d.into_boxed_slice())).ok()).map(|b| b.till_nya()).unwrap_or_default();
+            let ordlista: Vec<String> = ord.split(',').map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()).collect();
+            let mut o: Vec<(String, u8)> = ordlista.iter().map(|w| (w.clone(), 9)).collect();
+            for w in &ordlista { for d in w.split_whitespace() { if d != w { o.push((d.into(), 5)); } } }
+            println!("importerad \"{}\": {} banor, {} B (före: {} B)", ordlista[0], n.banor, n.kropp.len(), svg.len());
+            egna.push(NyIkon { namn: ordlista[0].replace(' ', "-"), sv: ordlista[0].clone(), set: mono as u8, w: n.w, h: n.h, kropp: n.kropp, ord: o });
+            // två set: egna färgbilder (eg) och egna siluetter (em, färgas efter manus)
+            let set = [Set { id: "egna".into(), kort: "eg".into(), prio: -3, mono: false, licens: "egna".into() }, Set { id: "egna-siluetter".into(), kort: "em".into(), prio: -3, mono: true, licens: "egna".into() }];
+            std::fs::create_dir_all("lib").ok();
+            std::fs::write(EGNA, pack::skriv(&set, &egna)).expect("skriv egna");
+        }
+    }
+}

@@ -1,0 +1,87 @@
+titel: Kalles långa dag
+figur: Kalle = pojke, gul tröja, keps
+figur: Stina = flicka, svart hår, rosa klänning
+figur: Rufus = hund
+rutor per sida: 6
+
+ruta: rum, morgon
+från vänster: säng, Kalle, lampa
+Kalle (armarna upp, glad)
+klocka i bakgrunden
+Kalle: God morgon världen!
+effekt: gnistor vid Kalle
+
+ruta: kök
+från vänster: Kalle, bord, Rufus
+kaffe på bord
+bröd på bord
+Rufus tänker: Mat...?
+effekt: hjärtan vid Rufus
+
+ruta: stad, dag
+text: Sen till skolan!
+från vänster: Kalle, Rufus, buss, polis
+Kalle springer mot buss
+effekt: fart vid Kalle
+Kalle skriker: VÄNTA!
+
+ruta: skola
+från vänster: lärare, Stina, Kalle
+Stina (glad) tittar på Kalle
+lärare: Kalle, du är sen igen.
+Kalle (ledsen): Förlåt...
+effekt: svett vid Kalle
+
+ruta: skog, kväll
+från vänster: Kalle, gran, svamp, räv, gran
+uggla i gran
+Kalle pekar på räv
+Kalle: Titta, en räv!
+räv (förvånad)
+
+ruta: strand, natt, bred
+från vänster: Stina, Kalle, tält, båt
+eld framför tält
+fisk i bakgrunden
+Stina: Vilken dag.
+Kalle (kär) tänker: Bästa dagen någonsin.
+effekt: zzz vid Rufus
+Rufus bredvid eld
+
+ruta: rymd
+Kalle (glad) i raket
+3 stjärnor i luften
+alien (glad)
+alien: Välkommen!
+Kalle -> alien: hej!
+
+ruta: berg, dag
+från vänster: Kalle, sten, snögubbe, björn
+björn (arg)
+björn skriker: GRRR!
+effekt: utrop vid Kalle
+Kalle springer mot sten
+
+ruta: hav
+2 fiskar
+haj i förgrunden
+skepp
+pirat på skepp
+pirat: Land i sikte!
+
+ruta: öken
+från vänster: kaktus, kamel, Kalle, pyramid
+Kalle (svett) tänker: Så varmt...
+effekt: svett vid Kalle
+sol
+
+ruta: snö, dag
+från vänster: Stina, snögubbe, Kalle, pingvin
+Stina kastar snöboll till Kalle
+ljud: pang vid Kalle
+
+ruta: kontor, natt
+från vänster: Kalle, dator, bord
+Kalle (fundersam)
+effekt: idé vid Kalle
+Kalle: Jag ska rita en serie!

@@ -1,0 +1,62 @@
+titel: Majas långa resa
+figur: Maja = flicka, rött hår, gul tröja
+figur: Bosse = hund
+rutor per sida: 6
+
+ruta: sovrum, morgon
+från vänster: säng, Maja, lampa
+Maja (armarna upp, glad)
+Maja: I dag ska vi ut på äventyr!
+
+ruta: kök, morgon
+från vänster: Maja, bord, Bosse
+bröd på bord
+Bosse tänker: Äventyr... med mat?
+
+ruta: by, vår
+från vänster: Maja, Bosse, cykel
+Maja springer mot cykel
+effekt: fart vid Maja
+
+ruta: skogsstig, sommar
+från vänster: Maja, Bosse, svamp, räv
+räv (förvånad)
+Maja pekar på räv
+Maja: Titta, Bosse!
+
+ruta: sjö, kväll
+från vänster: Maja, Bosse, båt
+fisk i bakgrunden
+Maja säger: Vi ror över sjön.
+
+ruta: hamn, regn
+från vänster: Maja, Bosse, skepp
+Maja (ledsen): Blött...
+effekt: svett vid Bosse
+
+sida
+ruta: djungel, bred
+text: Långt senare, i djungeln...
+från vänster: Maja, apa, Bosse
+papegoja i luften
+apa skriker: UH UH!
+
+ruta: grotta
+från vänster: Maja, skattkista, Bosse
+Maja (förvånad)
+effekt: gnistor vid skattkista
+Maja: En skatt!
+
+ruta: undervatten
+från vänster: Maja, bläckfisk
+2 fiskar
+Maja tänker: Hur andas jag här?
+
+ruta: slott, höst, blåst
+från vänster: Maja, drottning, Bosse
+drottning: Välkommen hem, äventyrare.
+
+ruta: stad, natt, snöfall, vinter
+från vänster: Maja, Bosse, snögubbe
+Maja (kär) tänker: Bästa resan någonsin.
+effekt: zzz vid Bosse

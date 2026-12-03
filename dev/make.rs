@@ -1,0 +1,28 @@
+#!/usr/bin/env rx
+//! Hela kedjan: hämta → generera → testa → bygga CLI → wasm → redigerare → kontroller. En rad per steg.
+let start = std::time::Instant::now();
+let steg: Vec<(&str, String)> = vec![
+    ("hämta källor", "rx dev/hamta.rs".into()),
+    ("gen typsnitt", "rx gen/typsnitt.rs".into()),
+    ("gen bibliotek", "rx gen/bibliotek.rs".into()),
+    ("gen uppslag", "rx gen/uppslag.rs".into()),
+    ("enhetstester", "cargo test --release -q".into()),
+    ("bygg CLI", "cargo build --release -q".into()),
+    ("gen miljöer", "rx gen/miljoer.rs".into()),
+    ("gen lite", "rx gen/lite.rs".into()),
+    ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into()),
+    ("gen redigerare", "rx gen/redigerare.rs".into()),
+    ("demo", "target/release/serieverk rita exempel/demo.txt --png".into()),
+    ("kontroller", "rx verify".into()),
+];
+// uppslag inkluderas av kärnan: en tom stubbe gör att första bygget går igenom
+if !exists("src/gen/uppslag.rs") { write("src/gen/uppslag.rs", "pub const UPPSLAG: &[&str] = &[];\n")?; }
+for (namn, cmd) in steg {
+    let t = std::time::Instant::now();
+    let full = format!("RUSTC_BOOTSTRAP=1 {cmd}");
+    let (kod, ut, fel) = sh_full(&full)?;
+    let sista = ut.lines().chain(fel.lines()).filter(|l| !l.trim().is_empty() && !l.starts_with("rx: ok")).last().unwrap_or("").to_string();
+    println!("{:<16} {:>6.1} s  {}", namn, t.elapsed().as_secs_f64(), if kod == 0 { sista } else { format!("FEL\n{ut}\n{fel}") });
+    check!(kod == 0, "{namn} misslyckades");
+}
+println!("klart på {:.0} s", start.elapsed().as_secs_f64());

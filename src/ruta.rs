@@ -1,0 +1,436 @@
+//! Layout och rendering av en ruta: objekt, bubblor, pilar, effekter.
+use crate::bakgrund::bakgrund;
+use crate::begrepp::{ikon, sla_upp, Form as BForm, Plats};
+use crate::former::{self, Form};
+use crate::manus::{Enhet, Ruta};
+use crate::pack::{Bibliotek, Ikon};
+use crate::palett::p;
+use crate::svg::{esc, hash, Slump, N};
+use crate::text::{balanserad, bredd, TYPSNITT};
+use std::collections::BTreeSet;
+use std::fmt::Write;
+macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
+
+pub struct Stil { pub kontur: f32, pub skugga: bool }
+pub fn stil(namn: &str) -> Stil {
+    match namn { "tjock" => Stil { kontur: 3.4, skugga: true }, "tunn" => Stil { kontur: 1.3, skugga: true }, "platt" => Stil { kontur: 0.0, skugga: false }, _ => Stil { kontur: 2.2, skugga: true } }
+}
+
+pub struct Kontext<'a> {
+    pub bib: &'a Bibliotek, pub stil: Stil, pub anvanda: BTreeSet<u32>, pub varningar: Vec<String>, pub fro: String,
+    /// seriens standard för väder/årstid och licensval
+    pub vader: &'static str, pub arstid: &'static str, pub utan_sa: bool,
+    /// årstidens kronfärger i aktuell ruta
+    pub krona: &'static [&'static str], pub kala: bool,
+}
+
+pub fn font() -> String { format!("'{TYPSNITT}','Comic Sans MS','Chalkboard SE',sans-serif") }
+
+enum Grafik { Form(Form), Ikon(Ikon, Option<&'static str>) }
+struct Obj<'a> {
+    e: &'a Enhet,
+    g: Grafik,
+    hm: f32, aspekt: f32, plats: Plats, figur: bool, stor_krona: bool,
+    h: f32, w: f32, x: f32, y: f32, placerad: bool, vand: f32, flyg: bool, z: f32,
+    rel: Option<usize>, halls: Option<usize>,
+}
+impl<'a> Obj<'a> {
+    fn lokal(&self) -> Option<&Form> { if let Grafik::Form(f) = &self.g { Some(f) } else { None } }
+    /// punkt relativt fotpunkt i px
+    fn punkt(&self, vad: &str) -> (f32, f32) {
+        match self.lokal() {
+            Some(f) => {
+                let k = self.h / f.h;
+                let (px, py) = if vad == "hand" { f.hand } else { f.huvud };
+                if self.figur || vad == "huvud" { (self.x + px * k * self.vand, self.y + py * k) } else { (self.x, self.y - self.h * 0.9) }
+            }
+            None => if vad == "hand" { (self.x + self.w * 0.3 * self.vand, self.y - self.h * 0.5) } else { (self.x, self.y - self.h * 0.85) },
+        }
+    }
+    fn krona(&self) -> Option<[f32; 4]> { self.lokal().and_then(|f| f.krona.map(|k| { let s = self.h / f.h; [k[0] * s, k[1] * s, k[2] * s, k[3] * s] })) }
+    fn rita(&self, x: f32, y: f32, ctx: &Kontext) -> String {
+        match &self.g {
+            Grafik::Form(f) => { let s = self.h / f.h; format!(r#"<g transform="translate({} {}) scale({} {})">{}</g>"#, N(x), N(y), (s * self.vand * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, f.svg) }
+            Grafik::Ikon(ik, farg) => {
+                let flip = if self.vand < 0.0 { " scale(-1 1)" } else { "" };
+                let c = farg.map(|c| format!(r#" color="{c}""#)).unwrap_or_default();
+                format!(r##"<g transform="translate({} {}){flip}"><use href="#{}" x="{}" y="{}" width="{}" height="{}"{c}/></g>"##, N(x), N(y), ctx.bib.sym_id(ik), N(-self.w / 2.0), N(-self.h), N(self.w), N(self.h))
+            }
+        }
+    }
+}
+
+const MONOFARG: &[&str] = &["brun", "gra_mork", "rod", "bla", "gron_mork", "lila", "orange_mork", "turkos"];
+fn komp_h(h: f32) -> f32 { if h < 1.0 { h.sqrt() * 0.9 + 0.1 * h } else if h > 2.5 { 2.5 + (h - 2.5) * 0.32 } else { h } }
+
+fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
+    let talar = ruta.repliker.iter().any(|r| r.vem == e.id);
+    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None };
+    if let Some((namn, mods)) = &e.figur {
+        let f = former::figur(namn, mods, e.pose.unwrap_or("sta"), e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
+        let hm = if former::ar_barn(namn, mods) { 1.25 } else { 1.7 };
+        let a = f.w / f.h;
+        return Some(ny(Grafik::Form(f), hm, a, Plats::Mark, true));
+    }
+    let b = sla_upp(&e.fras, ctx.bib);
+    let fro = format!("{}{}{}", e.nyckel, ctx.fro, e.id);
+    let form = match b.form {
+        Some(BForm::Lovtrad) => Some(former::trad(&fro, false, None, e.farg, ctx.krona, ctx.kala)),
+        Some(BForm::Fruktrad(f)) => Some(former::trad(&fro, false, if ctx.kala { None } else { Some(f) }, e.farg, ctx.krona, ctx.kala)),
+        Some(BForm::Gran) => Some(former::trad(&fro, true, None, e.farg, ctx.krona, ctx.kala)),
+        Some(BForm::Buske) => Some(former::buske(&fro, None, e.farg.or(ctx.krona.first().copied().filter(|_| ctx.krona[0] != "gron")))),
+        Some(BForm::Rosbuske) => Some(former::buske(&fro, if ctx.kala { None } else { Some("rosa") }, e.farg.or(ctx.krona.first().copied().filter(|_| ctx.krona[0] != "gron")))),
+        Some(BForm::Moln) => Some(former::moln(&fro)),
+        Some(BForm::Lampa) => Some(former::lampa()),
+        Some(BForm::Boll(f)) => Some(former::boll(e.farg.unwrap_or(f))),
+        Some(BForm::Figur) => Some(former::figur(&format!("{}#", e.fras), &Default::default(), e.pose.unwrap_or("sta"), e.uttryck.unwrap_or("neutral"))),
+        None => None,
+    };
+    if let Some(f) = form {
+        let a = f.w / f.h; let kr = f.krona.is_some();
+        let mut o = ny(Grafik::Form(f), b.h, a, b.plats, matches!(b.form, Some(BForm::Figur))); o.stor_krona = kr;
+        return Some(o);
+    }
+    let ik = ikon(&b, ctx.bib).and_then(|ik| {
+        // licensval: undvik share-alike-set (t.ex. OpenMoji) om manuset säger "licens: utan sa"
+        if ctx.utan_sa && ctx.bib.set[ik.set as usize].licens.contains("SA") {
+            crate::sok::sok_lista(ctx.bib, &b.sok, 40).into_iter().find(|i| !ctx.bib.set[i.set as usize].licens.contains("SA"))
+        } else { Some(ik) }
+    });
+    let Some(ik) = ik else {
+        ctx.varningar.push(format!("rad {}: hittade ingen bild för \"{}\"", e.rad, e.fras));
+        return None;
+    };
+    if b.okand { ctx.varningar.push(format!("rad {}: \"{}\" finns inte i ordlistan, använde {}", e.rad, e.fras, ctx.bib.nyckel(ik))); }
+    ctx.anvanda.insert(ik.id);
+    let farg = if let Some(f) = e.farg { Some(p(f)) } else if ctx.bib.mono(ik) { Some(p(b.farg.unwrap_or(MONOFARG[(hash(&e.nyckel) as usize) % MONOFARG.len()]))) } else { None };
+    Some(ny(Grafik::Ikon(*ik, farg), b.h, ik.w as f32 / ik.h as f32, b.plats, false))
+}
+
+struct Bubbla { x: f32, y: f32, w: f32, h: f32 }
+fn krock(a: &Bubbla, b: &Bubbla, m: f32) -> f32 {
+    let dx = (a.x + a.w + m).min(b.x + b.w + m) - a.x.max(b.x);
+    let dy = (a.y + a.h + m).min(b.y + b.h + m) - a.y.max(b.y);
+    if dx > 0.0 && dy > 0.0 { dx * dy } else { 0.0 }
+}
+
+pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
+    let miljo = ruta.miljo.unwrap_or("ang");
+    let utan_sol = ruta.enheter.iter().any(|e| matches!(e.nyckel.as_str(), "sol" | "måne"));
+    let bg = bakgrund(bw, bh, miljo, ruta.tid, ruta.vader.unwrap_or(ctx.vader), ruta.arstid.unwrap_or(ctx.arstid), &ctx.fro, utan_sol);
+    ctx.krona = bg.krona; ctx.kala = bg.kala;
+    let mark_y = bg.mark_y;
+    let mut ob: Vec<Obj> = Vec::new();
+    let mut av_id = vec![usize::MAX; ruta.enheter.len()];
+    for e in &ruta.enheter { if let Some(o) = skapa(e, ruta, ctx) { av_id[e.id] = ob.len(); ob.push(o); } }
+    let idx = |id: usize| -> Option<usize> { av_id.get(id).copied().filter(|i| *i != usize::MAX) };
+
+    // ---- skala ----
+    let har_text = !ruta.repliker.is_empty() || !ruta.texter.is_empty();
+    let pa_mark = |o: &Obj| o.e.rel.is_none() && o.plats != Plats::Luft && !o.e.luft;
+    let max_h = ob.iter().filter(|o| pa_mark(o)).map(|o| komp_h(o.hm) * o.e.skala).fold(1.7f32, f32::max);
+    let ppm = ((mark_y - bh * 0.06) / max_h).min((mark_y - bh * if har_text { 0.36 } else { 0.2 }) / 1.7);
+    for o in ob.iter_mut() {
+        o.h = (komp_h(o.hm) * ppm * o.e.skala).max(bh * 0.06);
+        if o.figur { o.h = o.h.max(bh * if o.hm < 1.5 { 0.24 } else { 0.3 } * o.e.skala); }
+        if o.e.djup < 0 { o.h *= 0.6 } else if o.e.djup > 0 { o.h *= 1.25 }
+        if (o.plats == Plats::Luft || o.e.luft) && o.e.rel.is_none() { o.h = o.h.min(bh * 0.3); }
+        o.w = o.h * o.aspekt;
+        o.vand = if o.e.vand != 0 { o.e.vand as f32 } else { 1.0 };
+    }
+    let vatten = bg.vatten_y.is_some();
+    // ---- markraden ----
+    let mut rad: Vec<usize> = (0..ob.len()).filter(|&i| {
+        let o = &ob[i];
+        pa_mark(o) && o.e.djup == 0 && !(o.e.ordning.is_none() && ((vatten && matches!(o.plats, Plats::Vatten | Plats::Flyter)) || (bg.inne && o.plats == Plats::Vagg)))
+    }).collect();
+    let nyckel = |o: &Obj, i: usize| -> f32 { o.e.ordning.map(|v| v as f32).unwrap_or(match o.e.sida { Some('v') => -100.0, Some('h') => 1000.0, _ => 100.0 + i as f32 }) };
+    rad.sort_by(|&a, &b| nyckel(&ob[a], a).total_cmp(&nyckel(&ob[b], b)));
+    for i in 0..ob.len() {
+        let Some((typ, mal)) = ob[i].e.rel else { continue };
+        if !matches!(typ, "bredvid" | "vanster" | "hoger") { continue; }
+        let Some(m) = idx(mal) else { continue };
+        let pos = match rad.iter().position(|&x| x == m) { Some(p) => p, None => { rad.push(m); rad.len() - 1 } };
+        rad.insert(if typ == "vanster" { pos } else { pos + 1 }, i);
+    }
+    let plats_b = |o: &Obj| o.w * if o.e.antal > 1 && o.e.rel.is_none() { (o.e.antal.min(4) as f32) * 0.75 + 0.25 } else { 1.0 };
+    let mut tot: f32 = rad.iter().map(|&i| plats_b(&ob[i])).sum();
+    if tot > bw * 0.94 { let k = bw * 0.94 / tot; for o in ob.iter_mut() { o.h *= k; o.w *= k; } tot = bw * 0.94; }
+    let glapp = (bw - tot) / (rad.len() as f32 + 1.0);
+    let mut x = glapp;
+    for (n, &i) in rad.iter().enumerate() {
+        let b = plats_b(&ob[i]);
+        let o = &mut ob[i];
+        o.x = x + b / 2.0; x += b + glapp;
+        o.y = mark_y + if o.hm > 3.0 { -bh * 0.035 } else { (n % 2) as f32 * bh * 0.02 + bh * 0.01 };
+        o.placerad = true;
+    }
+    // ---- djup, vatten, vägg, luft ----
+    let bak: Vec<usize> = (0..ob.len()).filter(|&i| pa_mark(&ob[i]) && ob[i].e.djup < 0).collect();
+    for (k, &i) in bak.iter().enumerate() { let mut r = Slump::ny(&format!("{}{}", ctx.fro, i)); let o = &mut ob[i]; o.x = bw * (k + 1) as f32 / (bak.len() + 1) as f32 + (r.f() - 0.5) * 40.0; o.y = mark_y - bh * 0.1; o.placerad = true; }
+    let fram: Vec<usize> = (0..ob.len()).filter(|&i| pa_mark(&ob[i]) && ob[i].e.djup > 0).collect();
+    for (k, &i) in fram.iter().enumerate() { let o = &mut ob[i]; o.x = bw * (k + 1) as f32 / (fram.len() + 1) as f32; o.y = (mark_y + bh * 0.16).min(bh - 4.0); o.placerad = true; }
+    if let Some(vy) = bg.vatten_y {
+        let (mut k, mut kb) = (0, 0);
+        for i in 0..ob.len() {
+            let o = &mut ob[i];
+            if !pa_mark(o) || o.e.djup > 0 { continue; }
+            // ordnade (från vänster) behåller sin x-plats men flyttas ut på vattnet
+            if o.placerad && o.e.ordning.is_some() {
+                match o.plats { Plats::Flyter => { o.h = o.h.min(bh * 0.5); o.w = o.h * o.aspekt; o.y = vy + bh * 0.04; o.flyg = true; } Plats::Vatten => { o.h = o.h.min(bh * 0.18); o.w = o.h * o.aspekt; o.y = vy + o.h * 0.6; o.flyg = true; } _ => {} }
+                continue;
+            }
+            if o.plats == Plats::Vatten { o.h = o.h.min(bh * 0.18); o.w = o.h * o.aspekt; o.x = bw * (0.1 + ((k as f32 * 0.29 + Slump::ny(&format!("v{i}")).f() * 0.2) % 0.45)); o.y = vy + o.h * 0.6 + (k % 3) as f32 * bh * 0.05; o.flyg = true; o.placerad = true; k += 1; }
+            if o.plats == Plats::Flyter { o.h = o.h.min(bh * 0.55); o.w = o.h * o.aspekt; o.x = bw * if kb % 2 == 1 { 0.3 } else { 0.68 }; o.y = vy + bh * 0.06; o.flyg = true; o.placerad = true; kb += 1; }
+        }
+    }
+    if bg.inne {
+        let vagg: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].plats == Plats::Vagg && ob[i].e.ordning.is_none() && pa_mark(&ob[i])).collect();
+        for (k, &i) in vagg.iter().enumerate() { let o = &mut ob[i]; o.h = o.h.min(bh * 0.16); o.w = o.h * o.aspekt; o.x = bw * (0.12 + 0.76 * (k as f32 + 0.5) / vagg.len() as f32); o.y = mark_y * 0.42; o.flyg = true; o.placerad = true; }
+    }
+    let luft: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].e.rel.is_none() && (ob[i].plats == Plats::Luft || ob[i].e.luft) && !ob[i].placerad).collect();
+    for (k, &i) in luft.iter().enumerate() { let mut r = Slump::ny(&format!("l{}{}", ctx.fro, i)); let o = &mut ob[i]; o.x = (bw * (k + 1) as f32 / (luft.len() + 1) as f32 + (r.f() - 0.5) * 60.0).clamp(o.w / 2.0, bw - o.w / 2.0); o.y = bh * (0.18 + (k % 2) as f32 * 0.08) + o.h; o.flyg = true; o.placerad = true; }
+    // ---- relationer (kedjor löses i flera varv) ----
+    for _ in 0..3 {
+        for i in 0..ob.len() {
+            let Some((typ, mal)) = ob[i].e.rel else { continue };
+            if matches!(typ, "bredvid" | "vanster" | "hoger") { continue; }
+            let Some(m) = idx(mal) else { continue };
+            if !ob[m].placerad || m == i { continue; }
+            let (mx, my, mh, mw, mhm, mfig, krona) = (ob[m].x, ob[m].y, ob[m].h, ob[m].w, ob[m].hm, ob[m].figur, ob[m].krona());
+            let syskon: Vec<usize> = (0..ob.len()).filter(|&q| ob[q].e.rel.map(|r| r.1 == mal && r.0 == typ).unwrap_or(false)).collect();
+            let (si, sn) = (syskon.iter().position(|&q| q == i).unwrap_or(0), syskon.len());
+            let o = &mut ob[i];
+            o.rel = Some(m);
+            match typ {
+                "i" | "pa" if krona.is_some() => {
+                    let k = krona.unwrap();
+                    o.h = o.h.min(mh * 0.3); o.w = o.h * o.aspekt;
+                    let a = (si as f32 + 0.5) / sn as f32;
+                    o.x = mx + (a - 0.5) * 2.0 * k[2] * 0.85; o.y = my + k[1] + k[3] * 0.55 + o.h * 0.5; o.z = 1.0;
+                }
+                "pa" | "i" if typ == "pa" || mfig => {
+                    o.h = o.h.min(mh * if mhm > 2.5 { 0.45 } else { 0.7 }); o.w = o.h * o.aspekt;
+                    o.x = mx + if sn > 1 { (si as f32 / (sn - 1) as f32 - 0.5) * mw * 0.6 } else { 0.0 };
+                    o.y = my - mh * if mfig { 0.92 } else if mhm > 2.5 { 0.45 } else { 0.96 }; o.z = 1.0;
+                }
+                "i" => { o.h = o.h.min(mh * 0.65); o.w = o.h * o.aspekt; o.x = mx; o.y = my - mh * 0.55; o.z = -1.0; }
+                "under" => { o.x = mx + if krona.is_some() { mw * 0.25 } else { 0.0 }; o.y = if krona.is_some() { my + bh * 0.02 } else { my }; if krona.is_none() { o.h = o.h.min(mh * 0.6); o.w = o.h * o.aspekt; } o.z = if krona.is_some() { 1.0 } else { -1.0 }; }
+                "over" => { o.x = mx; o.y = my - mh - bh * 0.04; o.z = 1.0; }
+                "framfor" => { o.x = mx + mw * 0.15; o.y = my + bh * 0.05; o.z = 1.0; }
+                "bakom" => { o.x = mx - mw * 0.2; o.y = my - bh * 0.04; o.z = -1.0; o.h *= 0.9; o.w *= 0.9; }
+                "haller" => { o.h = o.h.min(mh * 0.32); o.w = o.h * o.aspekt; o.halls = Some(m); o.z = 1.0; o.x = mx; o.y = my; }
+                _ => {}
+            }
+            o.placerad = true;
+        }
+    }
+    // ---- blickriktning: figurer vänds mot den de talar med / tittar på ----
+    for i in 0..ob.len() {
+        if !ob[i].figur || ob[i].e.vand != 0 || !ob[i].placerad { continue; }
+        let mal = ob[i].e.titta.and_then(idx).or_else(|| {
+            let mut andra: Vec<usize> = (0..ob.len()).filter(|&q| q != i && ob[q].placerad && ob[q].halls.is_none() && ob[q].rel.is_none()).collect();
+            andra.sort_by(|&a, &b| (ob[a].x - ob[i].x).abs().total_cmp(&(ob[b].x - ob[i].x).abs()));
+            andra.iter().copied().find(|&q| ob[q].figur).or(andra.first().copied())
+        });
+        ob[i].vand = match mal { Some(m) if ob[m].placerad => if ob[m].x < ob[i].x { -1.0 } else { 1.0 }, _ => if ob[i].x > bw / 2.0 { -1.0 } else { 1.0 } };
+    }
+    for i in 0..ob.len() { if let Some(m) = ob[i].halls { let (hx, hy) = ob[m].punkt("hand"); ob[i].x = hx; ob[i].y = hy + ob[i].h * 0.5; } }
+
+    // ---- rita objekt i djupordning ----
+    let mut ordning: Vec<(f32, usize)> = (0..ob.len()).filter(|&i| ob[i].placerad).map(|i| {
+        let o = &ob[i];
+        let bas = o.rel.map(|m| ob[m].y + o.z * 0.5).unwrap_or(o.y);
+        (o.e.djup as f32 * 1e4 + bas + if o.halls.is_some() { 0.6 } else { 0.0 } + if o.flyg && o.rel.is_none() { -5000.0 } else { 0.0 }, i)
+    }).collect();
+    ordning.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut objekt = String::new();
+    let kontur = if ctx.stil.kontur > 0.0 { r#" filter="url(#kontur)""# } else { "" };
+    for (_, i) in &ordning {
+        let o = &ob[*i];
+        let n = o.e.antal.max(1);
+        for k in 0..n {
+            let (mut x, mut y) = (o.x, o.y);
+            if n > 1 {
+                let mut r = Slump::ny(&format!("{}{}", o.e.id, k));
+                if let Some(kr) = o.rel.and_then(|m| ob[m].krona()) { let m = &ob[o.rel.unwrap()]; x = m.x + (r.f() - 0.5) * 2.0 * kr[2] * 0.9; y = m.y + kr[1] + (r.f() - 0.3) * kr[3] + o.h / 2.0; }
+                else if o.rel.is_some() { x = o.x + (k as f32 - (n - 1) as f32 / 2.0) * o.w * 0.8; }
+                else { let kol = n.min(4); x = o.x + ((k % kol) as f32 - (kol - 1) as f32 / 2.0) * o.w * 0.75; y = o.y + (k / kol) as f32 * o.h * 0.25 + (k % 2) as f32 * 3.0; }
+            }
+            if ctx.stil.skugga && !o.flyg && o.rel.is_none() && o.halls.is_none() {
+                w!(objekt, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".18"/>"#, N(x), N(y), N(o.w * 0.42), N((o.h * 0.04).max(3.0)), p("svart"));
+            }
+            w!(objekt, "<g{kontur}>{}</g>", o.rita(x, y, ctx));
+        }
+    }
+    let ef = effekter(ruta, &ob, &idx, bw, bh, ctx);
+    let pi = pilar(ruta, &ob, &idx);
+    let bu = bubblor(ruta, &ob, &idx, bw, bh);
+    format!("<g>{}</g><g>{objekt}</g>{}<g>{ef}</g><g>{pi}</g>{bu}", bg.svg, bg.overlay)
+}
+
+// ---------- bubblor ----------
+fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f32, bh: f32) -> String {
+    let fs = (bw * 0.034).clamp(13.0, 21.0);
+    let lh = fs * 1.18;
+    let mut placerade: Vec<Bubbla> = Vec::new();
+    let (mut s_kontur, mut s_fyll, mut s_text) = (String::new(), String::new(), String::new());
+    let mut topp = 0.0;
+    for t in &ruta.texter {
+        let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
+        let tw = rader.iter().map(|r| bredd(r, fs * 0.95)).fold(0.0, f32::max);
+        let (w0, h0) = ((tw + fs * 1.4).min(bw - 4.0), rader.len() as f32 * lh + fs * 0.9);
+        let y = if t.nere { bh - h0 - 2.0 } else { 2.0 + topp };
+        w!(s_text, r#"<rect x="2" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="2.5"/>"#, N(y), N(w0), N(h0), p("gul_ljus"), p("svart"));
+        w!(s_text, r#"<text x="{x}" y="{}" font-size="{}" font-style="italic">"#, N(y + fs * 0.45 + lh * 0.8), N(fs * 0.95), x = N(2.0 + fs * 0.7));
+        for (i, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(2.0 + fs * 0.7), if i == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
+        s_text.push_str("</text>");
+        placerade.push(Bubbla { x: 2.0, y, w: w0, h: h0 });
+        if !t.nere { topp += h0 + 4.0; }
+    }
+    // ansikten som bubblor helst inte ska täcka
+    let ansikten: Vec<Bubbla> = ob.iter().filter(|o| o.placerad).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = if o.figur { o.h * 0.16 } else { o.h * 0.25 }; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
+    let n = ruta.repliker.len();
+    for (i, rp) in ruta.repliker.iter().enumerate() {
+        let Some(oi) = idx(rp.vem) else { continue };
+        let o = &ob[oi];
+        if !o.placerad { continue; }
+        let (ax, ay) = o.punkt("huvud");
+        let fs_t = match rp.typ { "skrik" => fs * 1.1, "visk" => fs * 0.85, _ => fs };
+        let max = (bw * if n > 1 { 0.46 } else { 0.62 }).min(320.0);
+        let rader = balanserad(&rp.text, fs_t, max);
+        let tw = rader.iter().map(|r| bredd(r, fs_t)).fold(0.0, f32::max);
+        let mut w0 = tw + fs * 1.6; let mut h0 = rader.len() as f32 * lh + fs;
+        if rp.typ == "tanke" { w0 += fs; h0 += fs * 0.6; }
+        if rp.typ == "skrik" { w0 += fs * 1.4; h0 += fs * 1.2; }
+        w0 = w0.min(bw - 8.0);
+        // välj bästa läge på ett rutnät: inga krockar, inga ansikten, nära talaren, högt upp, läsordning
+        let ymin = 4.0 + topp + if rp.typ == "tanke" { fs * 0.9 } else if rp.typ == "skrik" { fs * 0.3 } else { 0.0 };
+        let huvud_r = if o.figur { o.h * 0.16 } else { o.h * 0.2 };
+        let ymax = (ay - huvud_r - h0 - fs * 0.9).max(ymin);
+        let mut bast = (f32::MAX, Bubbla { x: 4.0, y: ymin, w: w0, h: h0 });
+        for yi in 0..8 {
+            let y = ymin + (ymax - ymin) * yi as f32 / 7.0;
+            for xi in 0..13 {
+                let x = 4.0 + (bw - w0 - 8.0).max(0.0) * xi as f32 / 12.0;
+                let b = Bubbla { x, y, w: w0, h: h0 };
+                let mut k = placerade.iter().map(|p| krock(&b, p, 8.0)).sum::<f32>() * 50.0;
+                k += ansikten.iter().map(|a| krock(&b, a, 2.0)).sum::<f32>() * 6.0;
+                k += ((x + w0 / 2.0) - ax).abs() * 1.0 + (y - ymin) * 0.6;
+                // läsordning: senare repliker helst till höger om/under tidigare
+                if let Some(f) = placerade.last() { if i > 0 && x + w0 < f.x && y < f.y + f.h { k += 80.0; } }
+                if k < bast.0 { bast = (k, b); }
+            }
+        }
+        let b = bast.1;
+        let (bx, by) = (b.x, b.y);
+        placerade.push(b);
+        let (cx, cy) = (bx + w0 / 2.0, by + h0 / 2.0);
+        let sx = ax.clamp(bx + w0 * 0.2, bx + w0 * 0.8); let sy = by + h0 - 2.0;
+        let (dx, dy) = (ax - sx, ay - sy); let dl = (dx * dx + dy * dy).sqrt().max(1.0);
+        let sl = (dl - fs * 0.6).min(dl * 0.8).max(fs);
+        let (tx, ty) = (sx + dx / dl * sl, sy + dy / dl * sl);
+        let (nx, ny) = (-dy / dl, dx / dl); let bas = fs * 0.55;
+        let mut form = String::new();
+        match rp.typ {
+            "tanke" => {
+                let nn = ((w0 + h0) / (fs * 1.2)).round().max(8.0) as usize;
+                w!(form, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}"/>"#, N(cx), N(cy), N(w0 * 0.48), N(h0 * 0.44));
+                for k in 0..nn { let a = k as f32 / nn as f32 * std::f32::consts::TAU; w!(form, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(cx + a.cos() * w0 * 0.46), N(cy + a.sin() * h0 * 0.42), N(fs * 0.85)); }
+                for k in 1..=3 { let f = k as f32 / 3.4; w!(form, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(sx + dx / dl * sl * f), N(sy + dy / dl * sl * f), N(fs * (0.5 - k as f32 * 0.1))); }
+            }
+            "skrik" => {
+                let mut d = String::from("M");
+                for k in 0..36 { let a = k as f32 / 36.0 * std::f32::consts::TAU; let rr = if k % 2 == 1 { 0.5 } else { 0.62 }; if k > 0 { d.push('L') } w!(d, "{} {}", N(cx + a.cos() * w0 * rr), N(cy + a.sin() * h0 * rr * 1.04)); }
+                w!(form, r#"<path d="{d}Z"/><path d="M{} {}L{} {}L{} {}Z"/>"#, N(sx - nx * bas), N(sy - ny * bas - fs * 0.3), N(tx), N(ty), N(sx + nx * bas), N(sy + ny * bas - fs * 0.3));
+            }
+            _ => {
+                w!(form, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}"/><path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z"/>"#, N(bx), N(by), N(w0), N(h0), N((h0 / 2.0).min(fs * 1.4)),
+                    N(sx - nx * bas), N(sy - ny * bas), N((sx + tx) / 2.0), N((sy + ty) / 2.0), N(tx), N(ty), N((sx + tx) / 2.0 + nx * bas * 0.2), N((sy + ty) / 2.0), N(sx + nx * bas), N(sy + ny * bas));
+            }
+        }
+        let streck = if rp.typ == "visk" { r#" stroke-dasharray="6 5""# } else { "" };
+        w!(s_kontur, "<g{streck}>{form}</g>"); s_fyll.push_str(&form);
+        let y0 = cy - (rader.len() as f32 - 1.0) * lh / 2.0 + fs_t * 0.35;
+        w!(s_text, r#"<text x="{x}" y="{}" text-anchor="middle" font-size="{}"{}>"#, N(y0), N(fs_t), if rp.typ == "visk" { r#" font-style="italic""# } else { "" }, x = N(cx));
+        for (k, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(cx), if k == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
+        s_text.push_str("</text>");
+    }
+    format!(r##"<g stroke="{s}" stroke-width="5" fill="{s}" stroke-linejoin="round">{s_kontur}</g><g fill="#fff">{s_fyll}</g><g fill="{s}" font-family="{}" font-weight="700">{s_text}</g>"##, esc(&font()), s = p("svart"))
+}
+
+// ---------- pilar ----------
+fn pilar(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>) -> String {
+    let mut s = String::new();
+    for pl in &ruta.pilar {
+        let (Some(a), Some(b)) = (idx(pl.fran), idx(pl.till)) else { continue };
+        let (a, b) = (&ob[a], &ob[b]);
+        if !a.placerad || !b.placerad { continue; }
+        let (ac, bc) = ((a.x, a.y - a.h * 0.55), (b.x, b.y - b.h * 0.55));
+        let (dx, dy) = (bc.0 - ac.0, bc.1 - ac.1); let d = (dx * dx + dy * dy).sqrt().max(1.0);
+        let (ra, rb) = (a.w.min(a.h) * 0.45 + 6.0, b.w.min(b.h) * 0.45 + 8.0);
+        let p0 = (ac.0 + dx / d * ra, ac.1 + dy / d * ra); let p1 = (bc.0 - dx / d * rb, bc.1 - dy / d * rb);
+        let bage = if pl.typ == "kast" { 0.35 } else { 0.18 };
+        let k = ((p0.0 + p1.0) / 2.0, (p0.1 + p1.1) / 2.0 - d * bage);
+        let (tx, ty) = (p1.0 - k.0, p1.1 - k.1); let tl = (tx * tx + ty * ty).sqrt().max(1.0); let (ux, uy) = (tx / tl, ty / tl);
+        let bas = (p1.0 - ux * 18.0, p1.1 - uy * 18.0);
+        let spets = format!("M{} {}L{} {}L{} {}Z", N(p1.0), N(p1.1), N(bas.0 - uy * 10.0), N(bas.1 + ux * 10.0), N(bas.0 + uy * 10.0), N(bas.1 - ux * 10.0));
+        let d0 = format!("M{} {}Q{} {} {} {}", N(p0.0), N(p0.1), N(k.0), N(k.1), N(bas.0), N(bas.1));
+        let farg = p(match pl.typ { "rorelse" => "vit", "kast" => "orange", _ => "rod" });
+        let dash = if pl.typ == "rorelse" { r#" stroke-dasharray="14 10""# } else { "" };
+        let sv = p("svart");
+        w!(s, r#"<g fill="none" stroke-linecap="round"><path d="{d0}" stroke="{sv}" stroke-width="11"{dash}/><path d="{spets}" fill="{sv}" stroke="{sv}" stroke-width="5" stroke-linejoin="round"/><path d="{d0}" stroke="{farg}" stroke-width="6"{dash}/><path d="{spets}" fill="{farg}"/></g>"#);
+        if !pl.etikett.is_empty() {
+            let (lx, ly) = ((p0.0 + 2.0 * k.0 + bas.0) / 4.0, (p0.1 + 2.0 * k.1 + bas.1) / 4.0 - 12.0);
+            let w0 = bredd(&pl.etikett, 15.0) + 14.0;
+            w!(s, r##"<g font-family="{}" font-weight="700" font-size="15"><rect x="{}" y="{}" width="{}" height="22" rx="6" fill="#fff" stroke="{sv}" stroke-width="2"/><text x="{}" y="{}" text-anchor="middle" fill="{sv}">{}</text></g>"##, esc(&font()), N(lx - w0 / 2.0), N(ly - 13.0), N(w0), N(lx), N(ly + 3.0), esc(&pl.etikett));
+        }
+    }
+    s
+}
+
+// ---------- effekter ----------
+fn stjarna(cx: f32, cy: f32, r: f32, n: usize, inre: f32) -> String {
+    let mut d = String::from("M");
+    for i in 0..n * 2 { let a = i as f32 / (n * 2) as f32 * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2; let rr = if i % 2 == 1 { r * inre } else { r }; if i > 0 { d.push('L'); } w!(d, "{} {}", N(cx + a.cos() * rr), N(cy + a.sin() * rr)); }
+    d.push('Z'); d
+}
+fn hjarta(x: f32, y: f32, s: f32) -> String {
+    format!(r#"<path d="M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}Z" fill="{}" stroke="{}" stroke-width="2"/>"#, N(x), N(y + s * 0.9), N(x - s * 1.6), N(y - s * 0.1), N(x - s * 0.7), N(y - s * 1.3), N(x), N(y - s * 0.4), N(x + s * 0.7), N(y - s * 1.3), N(x + s * 1.6), N(y - s * 0.1), N(x), N(y + s * 0.9), p("rod"), p("svart"))
+}
+fn effekter(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
+    let mut s = String::new();
+    let sv = p("svart");
+    let txt = |x: f32, y: f32, t: &str, fs: f32, f: &str, rot: f32| format!(r#"<text x="{x}" y="{y}" font-family="{}" font-weight="700" font-size="{}" fill="{f}" stroke="{sv}" stroke-width="2" paint-order="stroke" text-anchor="middle" transform="rotate({} {x} {y})">{}</text>"#, esc(&font()), N(fs), rot, esc(t), x = N(x), y = N(y));
+    for ef in &ruta.effekter {
+        let Some(oi) = idx(ef.vid) else { continue }; let o = &ob[oi]; if !o.placerad { continue; }
+        let (hx, hy) = o.punkt("huvud"); let u = o.h * 0.12 + 6.0; let t = ef.typ.as_str();
+        let har = |l: &[&str]| l.iter().any(|k| t.contains(k));
+        if har(&["hjärt", "kär"]) { s += &hjarta(hx - u * 1.6, hy - u * 1.8, u * 0.55); s += &hjarta(hx + u * 0.2, hy - u * 2.6, u * 0.7); s += &hjarta(hx + u * 1.8, hy - u * 1.6, u * 0.5); }
+        else if har(&["smäll", "pang", "krock", "explosion", "bom"]) { w!(s, r#"<path d="{}" fill="{}" stroke="{sv}" stroke-width="3"/><path d="{}" fill="{}"/>"#, stjarna(o.x, o.y - o.h / 2.0, o.h * 0.7, 12, 0.6), p("gul"), stjarna(o.x, o.y - o.h / 2.0, o.h * 0.42, 10, 0.6), p("orange")); }
+        else if har(&["svett", "nervös", "stress"]) { for k in 0..3 { let (x, y) = (hx + (k as f32 - 1.0) * u * 1.1 - u, hy - u * (1.2 + (k % 2) as f32 * 0.5)); w!(s, r#"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="{}" stroke="{sv}" stroke-width="1.5"/>"#, N(x), N(y - u * 0.6), N(x + u * 0.4), N(y), N(x), N(y + u * 0.25), N(x - u * 0.4), N(y), N(x), N(y - u * 0.6), p("bla_ljus")); } }
+        else if har(&["fråg"]) { s += &txt(hx + u, hy - u * 1.4, "?", u * 3.0, p("gul"), 12.0); }
+        else if har(&["utrop", "chock", "!"]) { s += &txt(hx + u, hy - u * 1.4, "!", u * 3.0, p("rod"), 8.0); }
+        else if har(&["zzz", "sover", "sömn"]) { s += &txt(hx + u, hy - u, "Z", u * 1.6, p("bla_ljus"), -10.0); s += &txt(hx + u * 2.2, hy - u * 2.2, "z", u * 1.3, p("bla_ljus"), -10.0); s += &txt(hx + u * 3.0, hy - u * 3.2, "z", u, p("bla_ljus"), -10.0); }
+        else if har(&["gnist", "stjärn", "glitter", "magi", "glans"]) { let mut r = Slump::ny(&format!("{}{}", ef.vid, t)); for _ in 0..5 { w!(s, r#"<path d="{}" fill="{}" stroke="{}" stroke-width="1.5"/>"#, stjarna(o.x + (r.f() - 0.5) * o.w * 1.3, o.y - o.h * (0.2 + r.f() * 0.9), u * (0.4 + r.f() * 0.5), 4, 0.3), p("gul_ljus"), p("gul_mork")); } }
+        else if har(&["fart", "snabb", "spring"]) { for k in 0..4 { let y = o.y - o.h * (0.2 + k as f32 * 0.2); let x0 = o.x - o.vand * o.w * 0.6; w!(s, r#"<path d="M{} {}h{}" stroke="{sv}" stroke-width="3" stroke-linecap="round"/>"#, N(x0), N(y), N(-o.vand * (o.w * 0.6 + k as f32 * 8.0))); } }
+        else if har(&["arg", "ilsk"]) { w!(s, r#"<path d="M{} {}q{} {} {} 0M{} {}q{} {} {} 0" stroke="{}" stroke-width="{}" stroke-linecap="round" fill="none"/>"#, N(hx + u * 0.6), N(hy - u * 1.6), N(u * 0.5), N(u * 0.5), N(u), N(hx + u * 0.6), N(hy - u * 0.9), N(u * 0.5), N(-u * 0.5), N(u), p("rod"), N(u * 0.35)); }
+        else if har(&["idé", "lampa"]) {
+            if let Some(ik) = crate::sok::sok(ctx.bib, &["light bulb".into()]) { ctx.anvanda.insert(ik.id); w!(s, r##"<use href="#{}" x="{}" y="{}" width="{}" height="{}" filter="url(#kontur)"/>"##, ctx.bib.sym_id(ik), N(hx - u), N(hy - u * 3.6), N(u * 2.0), N(u * 2.4)); }
+        }
+        else if har(&["dam", "puff"]) { for k in 0..4 { w!(s, r#"<circle cx="{}" cy="{}" r="{}" fill="{}" stroke="{sv}" stroke-width="1.5"/>"#, N(o.x - o.vand * (o.w * 0.4 + k as f32 * u * 0.8)), N(o.y - u * 0.4 - (k % 2) as f32 * u * 0.3), N(u * (0.8 - k as f32 * 0.12)), p("gra_ljus")); } }
+        else if har(&["ljus", "sken", "glöd"]) { w!(s, r#"<circle cx="{}" cy="{}" r="{}" fill="{}" opacity=".5"/>"#, N(o.x), N(o.y - o.h / 2.0), N(o.h * 0.75), p("gul_ljus")); }
+        else { ctx.varningar.push(format!("okänd effekt \"{t}\" (finns: hjärtan smäll svett fråga utrop zzz gnistor fart arg idé dam ljus)")); }
+    }
+    for lj in &ruta.ljud {
+        let o = lj.vid.and_then(idx).map(|i| &ob[i]).filter(|o| o.placerad);
+        let n = lj.text.chars().count() as f32;
+        let fs = (bw * 0.09).min(26.0 + 90.0 / n.max(3.0));
+        let rad = (bredd(&lj.text.to_uppercase(), fs) * 0.62 + fs * 0.6).max(fs * 1.2);
+        let (mut x, mut y) = o.map(|o| (o.x, o.y - o.h - rad * 0.55)).unwrap_or((bw / 2.0, bh * 0.4));
+        x = x.clamp(rad * 0.8, bw - rad * 0.8); y = y.max(rad * 0.7 + fs * 0.35);
+        w!(s, r#"<path d="{}" fill="{}" stroke="{sv}" stroke-width="3"/>"#, stjarna(x, y - fs * 0.35, rad, 11, 0.72), p("gul"));
+        s += &txt(x, y, &lj.text.to_uppercase(), fs, p("rod"), -8.0);
+    }
+    s
+}

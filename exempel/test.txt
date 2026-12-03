@@ -1,0 +1,29 @@
+titel: Ormen och äpplet
+figur: Eva = kvinna, rött hår, grön tröja
+figur: Adam = man, brunt hår, blå tröja
+
+ruta: äng, dag
+text: Det var en gång en trädgård...
+från vänster: Eva, buske, äppelträd, papperskorg
+orm i äppelträd
+Eva: Vilket fint träd!
+
+ruta: äng
+från vänster: Eva, äppelträd
+3 äpplen i äppelträd
+orm i äppelträd
+orm viskar: Ta ett äpple, ingen ser...
+Eva tänker: Hmm...
+
+ruta: äng
+Eva håller äpple
+Adam (förvånad)
+Adam skriker: NEJ, VÄNTA!
+effekt: utrop vid Adam
+
+ruta: äng, kväll, bred
+från vänster: Eva, Adam, papperskorg
+Eva kastar äpple till papperskorg
+Eva: Okej då, i papperskorgen med det.
+effekt: gnistor vid papperskorg
+ljud: plums vid papperskorg
