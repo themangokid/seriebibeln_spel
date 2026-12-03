@@ -88,6 +88,8 @@ fn fot(s: &mut String, f: P2, sko: Option<&str>, hud: &str, ner: bool) {
 }
 
 pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
+    // "pose@vy": vy = tre (tre kvart, standard), fram, bak
+    let (pose_namn, vy) = pose_namn.split_once('@').unwrap_or((pose_namn, "tre"));
     let u = utseende(namn, mods);
     let ps = pose(pose_namn);
     let k = skelett(&ps);
@@ -145,52 +147,9 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
         let ned = if sittande { mitt_h.1 + 4.0 } else { -20.0 };
         w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="{mn}"/>"#, N(af.0 + 1.), N(af.1), N((af.0 + ab.0) / 2.), N(af.1 - 5.), N(ab.0 - 3.), N(ab.1 + 1.), N(mitt_h.0 - 13.), N(ned), N(mitt_h.0 - 4.), N(ned + 4.), N(mitt_h.0 + 2.), N(mitt_h.1 - 8.), N(af.0 + 2.), N(af.1 + 14.), N(af.0 + 1.), N(af.1));
     }
-    // 7. huvud (halsen är redan ritad under kläderna)
+    // 7. huvud i vald vy (halsen är redan ritad under kläderna)
     let kh = if u.barn { 1.12 } else { 1.0 };
-    let mut h = String::new();
-    // öra först (bakom ansiktet, bara kanten syns) – inte under duk
-    if u.duk.is_none() { w!(h, r#"<ellipse cx="-10.4" cy="1.5" rx="2.6" ry="3.6" fill="{}"/>"#, u.hud); }
-    // ansiktsoval
-    w!(h, r#"<ellipse cx="0" cy="0" rx="11.5" ry="13" fill="{}"/>"#, u.hud);
-    // hår / duk framtill
-    if let Some(d) = u.duk {
-        w!(h, r#"<path d="M-13 6C-15 -12 -2 -17 8 -15C14 -13 15 -8 13 -6C8 -9 2 -9 -3 -7C-8 -4 -10 2 -9 8Z" fill="{d}"/><path d="M-11 -6Q2 -14 13 -7" stroke="{}" stroke-width="2.6" fill="none"/>"#, u.band);
-    } else if u.gammal && !u.kvinna {
-        w!(h, r#"<path d="M-12 2C-13 -6 -10 -9 -7 -9L-6 -3C-8 -2 -9 0 -9 4Z" fill="{}"/>"#, u.har);
-    } else {
-        w!(h, r#"<path d="M-12 4C-14 -12 2 -18 10 -13C13 -11 13 -8 12 -6C8 -9 3 -9 -1 -7C-5 -5 -7 -2 -8 3Z" fill="{}"/>"#, u.har);
-    }
-    // skägg
-    if u.skagg { w!(h, r#"<path d="M-6 3C-5 13 2 17 7 15C11 13 12 8 11.5 3C9 7 6 8 3 7C0 7 -3 5 -6 3Z" fill="{}"/>"#, u.har); }
-    // ögonbryn efter uttryck
-    let (b1, b2) = match uttryck { "arg" => ((-1.5, 0.), (1.5, -0.)), "ledsen" | "radd" => ((1.2, 0.), (-1.2, 0.)), "forvanad" => ((-0.6, -1.5), (-0.6, -1.5)), _ => ((0., 0.), (0., 0.)) };
-    w!(h, r#"<path d="M0 {}L4 {}M6 {}L9.4 {}" stroke="{}" stroke-width="1.3" stroke-linecap="round"/>"#, N(-5.5 + b1.1 + b1.0), N(-5.8 + b1.1 - b1.0), N(-5.8 + b2.1 - b2.0), N(-5.5 + b2.1 + b2.0), if u.duk.is_some() || u.gammal { u.band } else { u.har });
-    // ögon
-    match uttryck {
-        "kar" => { w!(h, r#"<path d="M0.4 -1.5q1.6-1.8 3.2 0M6 -1.5q1.6-1.8 3.2 0" stroke="{sv}" stroke-width="1.3" fill="none"/>"#); }
-        _ => { let ry = if uttryck == "forvanad" { 2.6 } else { 2.0 }; w!(h, r##"<ellipse cx="2" cy="-1.5" rx="1.5" ry="{ry}" fill="{sv}"/><ellipse cx="7.6" cy="-1.5" rx="1.4" ry="{ry}" fill="{sv}"/><circle cx="2.4" cy="-2.2" r=".5" fill="#fff"/><circle cx="8" cy="-2.2" r=".5" fill="#fff"/>"##); }
-    }
-    // näsa på profilsidan
-    w!(h, r#"<path d="M9 -0.5Q11.2 2.2 9.3 3" stroke="{}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>"#, p("brun_mork"));
-    // mun
-    let rm = p("rod_mork");
-    match uttryck {
-        "glad" => { w!(h, r#"<path d="M2.5 6.5Q6 10 9 6.5Z" fill="{rm}"/>"#); }
-        "kar" => { w!(h, r#"<path d="M3.5 7Q6 9.3 8.6 7" stroke="{sv}" stroke-width="1.2" fill="none"/>"#); }
-        "ledsen" => { w!(h, r#"<path d="M3.5 9Q6 6.6 8.6 9" stroke="{sv}" stroke-width="1.2" fill="none"/>"#); }
-        "arg" => { w!(h, r#"<path d="M3.5 8.4L8.6 7.6" stroke="{sv}" stroke-width="1.5"/>"#); }
-        "forvanad" => { w!(h, r#"<ellipse cx="6.4" cy="8" rx="1.8" ry="2.4" fill="{rm}"/>"#); }
-        "radd" => { w!(h, r#"<path d="M3 8.5q1.2-1.4 2.4 0t2.4 0t2.2 0" stroke="{sv}" stroke-width="1.1" fill="none"/>"#); }
-        "prata" => { w!(h, r#"<path d="M3.4 6.8Q6 9.8 8.8 6.8Q6 8 3.4 6.8Z" fill="{rm}"/>"#); }
-        _ => { w!(h, r#"<path d="M3.8 7.4Q6 8.4 8.4 7.4" stroke="{sv}" stroke-width="1.2" fill="none"/>"#); }
-    }
-    if matches!(uttryck, "glad" | "kar") { w!(h, r#"<ellipse cx="7.4" cy="3.5" rx="2.2" ry="1.4" fill="{}" opacity=".6"/>"#, p("rosa")); }
-    match u.hatt {
-        Some("krona") => { w!(h, r#"<path d="M-9 -11L-9 -22L-3 -16L1 -25L5 -16L11 -22L11 -11Z" fill="{}"/>"#, p("gul")); }
-        Some("hatt") => { w!(h, r#"<path d="M-17 -9L17 -9L17 -12L10 -12L10 -26L-10 -26L-10 -12L-17 -12Z" fill="{}"/>"#, p("mork")); }
-        Some("keps") => { w!(h, r#"<path d="M-13 -4C-13 -18 11 -18 12 -6L23 -4L12 -2Z" fill="{}"/>"#, u.troja); }
-        _ => {}
-    }
+    let h = rita_huvud(&u, vy, uttryck);
     w!(s, r#"<g transform="translate({} {}) scale({kh})">{h}</g>"#, N(hc.0), N(hc.1));
     // 8. främre arm överst; handen även separat för föremål i handen
     lem(&mut s, &[af, k.armb_f, k.hand_f], arm_farg, 7.0);
@@ -200,7 +159,112 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     let topp = hc.1 - 14.0 * kh - if u.hatt.is_some() { 10.0 } else { 0.0 };
     let h_tot = -topp;
     let k_barn = if u.barn { 0.74 } else { 1.0 };
-    let svg = if u.barn { format!(r#"<g transform="scale(.74)">{s}</g>"#) } else { s };
-    let hand_svg = if u.barn { format!(r#"<g transform="scale(.74)">{hand_svg}</g>"#) } else { hand_svg };
-    Form { svg, w: 44.0 * k_barn, h: h_tot * k_barn, krona: None, hand: (k.hand_f.0 * k_barn, k.hand_f.1 * k_barn), huvud: ((hc.0 + 4.0) * k_barn, hc.1 * k_barn), hand_svg: Some(hand_svg) }
+    // kroppsbyggnad: bredd och längd per person (silhuetten skiljer folk åt)
+    let (kb, kl) = (u.bredd * k_barn, u.langd * k_barn);
+    let svg = format!(r#"<g transform="scale({} {})">{s}</g>"#, (kb * 1000.0).round() / 1000.0, (kl * 1000.0).round() / 1000.0);
+    let hand_svg = format!(r#"<g transform="scale({} {})">{hand_svg}</g>"#, (kb * 1000.0).round() / 1000.0, (kl * 1000.0).round() / 1000.0);
+    let fx = if vy == "tre" { 4.0 } else { 0.0 };
+    Form { svg, w: 44.0 * kb, h: h_tot * kl, krona: None, hand: (k.hand_f.0 * kb, k.hand_f.1 * kl), huvud: ((hc.0 + fx) * kb, hc.1 * kl), hand_svg: Some(hand_svg) }
+}
+
+/// Huvudet i tre vyer: "tre" (tre kvart åt höger), "fram" (rakt framifrån), "bak" (bakifrån, inget ansikte).
+/// Ögon med vita, färgad iris, pupill och glans; ansiktsform, näsa, frisyr, skägg och bryn kommer ur utseendet.
+fn rita_huvud(u: &crate::former::Utseende, vy: &str, uttryck: &str) -> String {
+    let sv = p("svart");
+    let (rx, ry) = u.ansikte;
+    let mut h = String::new();
+    let fram = vy == "fram";
+    // öron (bakom ansiktet); duk täcker dem
+    if u.duk.is_none() {
+        if fram || vy == "bak" { for sx in [-1.0f32, 1.0] { w!(h, r#"<ellipse cx="{}" cy="1.5" rx="2.6" ry="3.6" fill="{}"/>"#, N(sx * (rx - 0.6)), u.hud); } }
+        else { w!(h, r#"<ellipse cx="{}" cy="1.5" rx="2.6" ry="3.6" fill="{}"/>"#, N(-rx + 1.1), u.hud); }
+    }
+    // ansiktsoval (lite kantigare käke för vissa)
+    w!(h, r#"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="{}"/>"#, N(rx), N(ry), u.hud);
+    if vy == "bak" {
+        // bakifrån: håret (eller duken) täcker nästan hela huvudet
+        let f = u.duk.unwrap_or(u.har);
+        if u.gammal && !u.kvinna && u.duk.is_none() { w!(h, r#"<path d="M{} 2Q{} {} 0 {}Q{} {} {} 2Q{} 8 0 9Q{} 8 {} 2Z" fill="{f}"/>"#, N(-rx), N(-rx), N(ry * 0.4), N(ry * 0.6), N(rx), N(ry * 0.4), N(rx), N(rx * 0.6), N(-rx * 0.6), N(-rx)); }
+        else { w!(h, r#"<path d="M{} 6C{} {} {} {} 0 {}C{} {} {} {} {} 6Q{} {} 0 {}Q{} {} {} 6Z" fill="{f}"/>"#, N(-rx - 0.5), N(-rx - 1.0), N(-ry * 0.9), N(-rx * 0.5), N(-ry - 2.0), N(-ry - 2.0), N(rx * 0.5), N(-ry - 2.0), N(rx + 1.0), N(-ry * 0.9), N(rx + 0.5), N(rx * 0.7), N(ry), N(ry + 2.0), N(-rx * 0.7), N(ry), N(-rx - 0.5)); }
+        if let Some(d) = u.duk { w!(h, r#"<path d="M{} -6Q0 {} {} -6" stroke="{}" stroke-width="2.6" fill="none"/>"#, N(-rx), N(-ry - 4.0), N(rx), u.band); let _ = d; }
+        return h;
+    }
+    // ansiktsdragens läge: tre kvart flyttar allt åt höger
+    let (ox, sep) = if fram { (0.0, 4.4) } else { (4.8, 2.9) };
+    let (oa, ob) = (ox - sep, ox + sep);
+    // hår/duk framtill
+    if let Some(d) = u.duk {
+        if fram { w!(h, r#"<path d="M{} 7C{} {} {} {} 0 {}C{} {} {} {} {} 7C{} 0 {} -5 0 -7C{} -5 {} 0 {} 7Z" fill="{d}"/><path d="M{} -5Q0 {} {} -5" stroke="{}" stroke-width="2.6" fill="none"/>"#, N(-rx - 2.0), N(-rx - 3.0), N(-ry), N(-rx * 0.4), N(-ry - 4.0), N(-ry - 4.0), N(rx * 0.4), N(-ry - 4.0), N(rx + 3.0), N(-ry), N(rx + 2.0), N(rx - 1.0), N(rx * 0.5), N(-rx * 0.5), N(-rx + 1.0), N(-rx - 2.0), N(-rx + 1.0), N(-ry - 0.5), N(rx - 1.0), u.band); }
+        else { w!(h, r#"<path d="M-13 6C-15 -12 -2 -17 8 -15C14 -13 15 -8 13 -6C8 -9 2 -9 -3 -7C-8 -4 -10 2 -9 8Z" fill="{d}"/><path d="M-11 -6Q2 -14 13 -7" stroke="{}" stroke-width="2.6" fill="none"/>"#, u.band); }
+    } else if u.gammal && !u.kvinna {
+        // flint: bara hår vid sidorna
+        if fram { w!(h, r#"<path d="M{} 2C{} -6 {} -9 {} -9L{} -3C{} -2 {} 0 {} 4ZM{} 2C{} -6 {} -9 {} -9L{} -3C{} -2 {} 0 {} 4Z" fill="{}"/>"#, N(-rx - 0.5), N(-rx - 1.0), N(-rx + 2.0), N(-rx + 5.0), N(-rx + 6.0), N(-rx + 4.0), N(-rx + 3.0), N(-rx + 3.0), N(rx + 0.5), N(rx + 1.0), N(rx - 2.0), N(rx - 5.0), N(rx - 6.0), N(rx - 4.0), N(rx - 3.0), N(rx - 3.0), u.har); }
+        else { w!(h, r#"<path d="M-12 2C-13 -6 -10 -9 -7 -9L-6 -3C-8 -2 -9 0 -9 4Z" fill="{}"/>"#, u.har); }
+    } else {
+        match (u.frisyr, fram) {
+            // lockigt: små cirklar runt hjässan
+            (1, _) => { for i in 0..9 { let a = std::f32::consts::PI * (1.05 + i as f32 / 8.0 * 0.9); w!(h, r#"<circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N(a.cos() * (rx - 0.5) + if fram { 0.0 } else { -1.0 }), N(a.sin() * (ry - 1.0) - 1.0), N(3.6), u.har); } }
+            // kort med bena / pannlugg, framifrån symmetriskt
+            (_, true) => { w!(h, r#"<path d="M{} 4C{} {} {} {} 0 {}C{} {} {} {} {} 4C{} -3 {} -6 {} -7C{} -9 {} -9 {} -6C{} -6 {} -3 {} 4Z" fill="{}"/>"#, N(-rx - 0.8), N(-rx - 1.5), N(-ry * 0.8), N(-rx * 0.5), N(-ry - 2.5), N(-ry - 2.5), N(rx * 0.5), N(-ry - 2.5), N(rx + 1.5), N(-ry * 0.8), N(rx + 0.8), N(rx - 1.0), N(rx - 3.0), N(rx * 0.3), N(0.0), N(-rx * 0.3), N(-rx * 0.6), N(-rx + 3.0), N(-rx + 1.0), N(-rx + 1.0), u.har); }
+            (3, false) => { w!(h, r#"<path d="M-12 5C-14 -12 2 -18 11 -12C13 -10 13 -7 12 -5C6 -11 0 -10 -4 -8C-6 -6 -8 -1 -8 5Z" fill="{}"/>"#, u.har); }
+            (4, false) => { w!(h, r#"<path d="M-12 4C-14 -13 4 -18 11 -13L13 -6C9 -9 6 -8 4 -10C2 -7 -4 -7 -7 -4C-8 -2 -8 1 -8 4Z" fill="{}"/>"#, u.har); }
+            _ => { w!(h, r#"<path d="M-12 4C-14 -12 2 -18 10 -13C13 -11 13 -8 12 -6C8 -9 3 -9 -1 -7C-5 -5 -7 -2 -8 3Z" fill="{}"/>"#, u.har); }
+        }
+    }
+    // skägg (efter typ)
+    if u.skagg {
+        let (bv, bh) = (ox - 6.0 * if fram { 1.4 } else { 1.0 }, ox + 6.5 * if fram { 1.4 } else { 1.0 });
+        match u.skaggtyp {
+            1 => { w!(h, r#"<path d="M{} 3C{} 11 {} 13 {} 12C{} 10 {} 6 {} 3C{} 6 {} 7 {} 6C{} 6 {} 5 {} 3Z" fill="{}" opacity=".85"/>"#, N(bv), N(bv + 1.0), N(ox), N(ox + 2.0), N(bh - 1.0), N(bh), N(bh), N(bh - 3.0), N(ox + 2.0), N(ox), N(ox - 3.0), N(bv + 1.0), N(bv), u.har); }
+            2 => { w!(h, r#"<path d="M{} 3C{} 14 {} 22 {} 24C{} 20 {} 12 {} 3C{} 7 {} 8 {} 7C{} 7 {} 5 {} 3Z" fill="{}"/>"#, N(bv), N(bv + 1.0), N(ox - 1.0), N(ox + 1.0), N(ox + 3.0), N(bh), N(bh), N(bh - 3.0), N(ox + 2.0), N(ox), N(ox - 3.0), N(bv + 1.0), N(bv), u.har); }
+            3 => { w!(h, r#"<path d="M{} 5Q{} 3 {} 5L{} 6Q{} 5 {} 6ZM{} 8Q{} 15 {} 8Z" fill="{}"/>"#, N(ox - 4.5), N(ox + 1.0), N(ox + 6.0), N(ox + 5.0), N(ox + 1.0), N(ox - 3.5), N(ox - 2.0), N(ox + 1.0), N(ox + 4.0), u.har); }
+            _ => { w!(h, r#"<path d="M{} 3C{} 13 {} 17 {} 15C{} 13 {} 8 {} 3C{} 7 {} 8 {} 7C{} 7 {} 5 {} 3Z" fill="{}"/>"#, N(bv), N(bv + 1.0), N(ox - 1.0), N(ox + 3.0), N(bh - 0.5), N(bh + 0.5), N(bh), N(bh - 3.0), N(ox + 2.0), N(ox), N(ox - 3.0), N(bv + 1.0), N(bv), u.har); }
+        }
+    }
+    // ögonbryn efter uttryck och tjocklek
+    let (b1, b2) = match uttryck { "arg" => ((-1.5, 0.), (1.5, -0.)), "ledsen" | "radd" => ((1.2, 0.), (-1.2, 0.)), "forvanad" => ((-0.6, -1.5), (-0.6, -1.5)), _ => ((0., 0.), (0., 0.)) };
+    let bf = if u.duk.is_some() || u.gammal { u.band } else { u.har };
+    w!(h, r#"<path d="M{} {}L{} {}M{} {}L{} {}" stroke="{bf}" stroke-width="{}" stroke-linecap="round"/>"#, N(oa - 2.0), N(-5.6 + b1.1 + b1.0), N(oa + 2.0), N(-5.9 + b1.1 - b1.0), N(ob - 2.0), N(-5.9 + b2.1 - b2.0), N(ob + 2.0), N(-5.6 + b2.1 + b2.0), N(u.bryn));
+    // ögon: vitt, iris i ögonfärg, pupill, glans
+    match uttryck {
+        "kar" => { w!(h, r#"<path d="M{} -1.5q1.7-1.9 3.4 0M{} -1.5q1.7-1.9 3.4 0" stroke="{sv}" stroke-width="1.3" fill="none"/>"#, N(oa - 1.7), N(ob - 1.7)); }
+        _ => {
+            let ry_o = if uttryck == "forvanad" { 2.7 } else { 2.2 };
+            let blick = if fram { 0.0 } else { 0.6 };
+            for ex in [oa, ob] {
+                w!(h, r##"<ellipse cx="{}" cy="-1.5" rx="2.1" ry="{ry_o}" fill="#fff"/><circle cx="{}" cy="-1.4" r="1.45" fill="{}"/><circle cx="{}" cy="-1.4" r=".75" fill="{sv}"/><circle cx="{}" cy="-2.1" r=".45" fill="#fff"/>"##, N(ex), N(ex + blick), u.ogon, N(ex + blick), N(ex + blick + 0.4));
+            }
+            // ögonlock (gammal eller ledsen: tyngre)
+            if u.gammal || uttryck == "ledsen" { w!(h, r#"<path d="M{} -2.8h4.2M{} -2.8h4.2" stroke="{}" stroke-width="1" opacity=".6"/>"#, N(oa - 2.1), N(ob - 2.1), p("brun_mork")); }
+        }
+    }
+    // näsa
+    let nx = if fram { 0.0 } else { ox + 4.6 };
+    match (u.nasa, fram) {
+        (_, true) => { w!(h, r#"<path d="M-0.8 1.5Q0 4 1.3 3.6" stroke="{}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".6"/>"#, p("brun_mork")); }
+        (1, false) => { w!(h, r#"<path d="M{} -1Q{} 2.6 {} 3.4" stroke="{}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/>"#, N(nx - 0.4), N(nx + 2.8), N(nx - 0.2), p("brun_mork")); }
+        (2, false) => { w!(h, r#"<path d="M{} -1.4L{} 2.2Q{} 3.6 {} 3.2" stroke="{}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/>"#, N(nx), N(nx + 2.2), N(nx + 1.6), N(nx - 0.4), p("brun_mork")); }
+        _ => { w!(h, r#"<path d="M{} -0.5Q{} 2.2 {} 3" stroke="{}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>"#, N(nx), N(nx + 2.2), N(nx + 0.3), p("brun_mork")); }
+    }
+    // mun (centrerad på ansiktsdragen)
+    let mx = if fram { 0.0 } else { ox + 1.2 };
+    let rm = p("rod_mork");
+    match uttryck {
+        "glad" => { w!(h, r#"<path d="M{} 6.5Q{} 10 {} 6.5Z" fill="{rm}"/>"#, N(mx - 3.3), N(mx), N(mx + 3.3)); }
+        "kar" => { w!(h, r#"<path d="M{} 7Q{} 9.3 {} 7" stroke="{sv}" stroke-width="1.2" fill="none"/>"#, N(mx - 2.6), N(mx), N(mx + 2.6)); }
+        "ledsen" => { w!(h, r#"<path d="M{} 9Q{} 6.6 {} 9" stroke="{sv}" stroke-width="1.2" fill="none"/>"#, N(mx - 2.6), N(mx), N(mx + 2.6)); }
+        "arg" => { w!(h, r#"<path d="M{} 8.4L{} 7.6" stroke="{sv}" stroke-width="1.5"/>"#, N(mx - 2.6), N(mx + 2.6)); }
+        "forvanad" => { w!(h, r#"<ellipse cx="{}" cy="8" rx="1.8" ry="2.4" fill="{rm}"/>"#, N(mx)); }
+        "radd" => { w!(h, r#"<path d="M{} 8.5q1.2-1.4 2.4 0t2.4 0t2.2 0" stroke="{sv}" stroke-width="1.1" fill="none"/>"#, N(mx - 3.5)); }
+        "prata" => { w!(h, r#"<path d="M{} 6.8Q{} 9.8 {} 6.8Q{} 8 {} 6.8Z" fill="{rm}"/>"#, N(mx - 2.7), N(mx), N(mx + 2.7), N(mx), N(mx - 2.7)); }
+        _ => { w!(h, r#"<path d="M{} 7.4Q{} 8.4 {} 7.4" stroke="{sv}" stroke-width="1.2" fill="none"/>"#, N(mx - 2.3), N(mx), N(mx + 2.3)); }
+    }
+    if matches!(uttryck, "glad" | "kar") { w!(h, r#"<ellipse cx="{}" cy="3.5" rx="2.2" ry="1.4" fill="{}" opacity=".6"/>"#, N(ob + 0.8), p("rosa")); }
+    match u.hatt {
+        Some("krona") => { w!(h, r#"<path d="M-9 -11L-9 -22L-3 -16L1 -25L5 -16L11 -22L11 -11Z" fill="{}"/>"#, p("gul")); }
+        Some("hatt") => { w!(h, r#"<path d="M-17 -9L17 -9L17 -12L10 -12L10 -26L-10 -26L-10 -12L-17 -12Z" fill="{}"/>"#, p("mork")); }
+        Some("keps") => { w!(h, r#"<path d="M-13 -4C-13 -18 11 -18 12 -6L23 -4L12 -2Z" fill="{}"/>"#, u.troja); }
+        _ => {}
+    }
+    h
 }

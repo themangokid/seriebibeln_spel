@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Default)]
 pub struct Mods {
-    pub kvinna: Option<bool>, pub barn: bool, pub gammal: bool, pub hatt: Option<&'static str>,
+    pub kvinna: Option<bool>, pub barn: bool, pub gammal: bool, pub hatt: Option<&'static str>, pub ogon: Option<&'static str>,
     pub har: Option<&'static str>, pub troja: Option<&'static str>, pub byxa: Option<&'static str>,
     pub langt_har: Option<bool>, pub kjol: Option<bool>, pub glasogon: Option<bool>, pub skagg: Option<bool>,
     /// biblisk klädsel: tunika (färg), mantel (färg), huvudduk/slöja (färg)
@@ -40,6 +40,8 @@ pub struct Ruta {
     pub bild: Option<&'static str>,
     /// kameravinkel (hog, lag, axel, detalj) och bildeffekter (siluett, sned, fokus)
     pub vinkel: Option<&'static str>, pub bildeffekter: Vec<&'static str>,
+    /// rutans storlek på sidan: helsida, halvsida, hog (lodrät, två rutor bredvid), liten (tre i rad)
+    pub storlek: Option<&'static str>,
     pub enheter: Vec<Enhet>, pub repliker: Vec<Replik>, pub texter: Vec<Textruta>, pub pilar: Vec<Pil>, pub effekter: Vec<Effekt>, pub ljud: Vec<Ljud>,
 }
 #[derive(Clone, Debug, Default)]
@@ -95,6 +97,8 @@ pub fn figur_mods(t: &str) -> Mods {
     if har(&["kvinna", "flicka", "tjej", "mamma", "mormor", "farmor", "drottning", "prinsessa", "häxa", "gumma", "dam"]) { m.kvinna = Some(true); }
     if t == "man" || har(&["pojke", "kille", "pappa", "morfar", "farfar", "kung", "prins ", "gubbe"]) || t.starts_with("man,") || t.starts_with("man ") { m.kvinna = Some(false); }
     if har(&["barn", "pojke", "flicka"]) { m.barn = true; }
+    // ögonfärg: "blå ögon", "gröna ögon" …
+    for (o, f) in [("blå ögon", "bla"), ("gröna ögon", "gron_mork"), ("bruna ögon", "brun"), ("grå ögon", "gra"), ("mörka ögon", "mork")] { if t.contains(o) { m.ogon = Some(f); } }
     if har(&["gubbe", "gumma", "mormor", "morfar", "farmor", "farfar"]) { m.gammal = true; }
     if har(&["kung", "drottning", "prinsessa", "prins"]) { m.hatt = Some("krona"); }
     if har(&["polis"]) { m.hatt = Some("keps"); m.troja = Some("bla_mork"); }
@@ -189,8 +193,15 @@ pub fn tolka(text: &str) -> Dokument {
 
     fn spar(doc: &mut Dokument, sida: &mut Option<Sida>, ruta: &mut Option<Ruta>) {
         if let Some(r) = ruta.take() {
-            if sida.is_none() || (sida.as_ref().unwrap().rutor.len() >= doc.per_sida && !sida.as_ref().unwrap().manuell) {
-                if let Some(s) = sida.take() { doc.sidor.push(s); }
+            let plats = |r: &Ruta| match r.storlek { Some("halvsida") => 2.5, Some("hog") => 2.0, Some("liten") => 0.67, _ => 1.0 };
+            if r.storlek == Some("helsida") {
+                if let Some(s) = sida.take() { if !s.rutor.is_empty() { doc.sidor.push(s); } }
+                doc.sidor.push(Sida { rutor: vec![r], manuell: true });
+                return;
+            }
+            let fullt = sida.as_ref().map(|s| !s.manuell && s.rutor.iter().map(plats).sum::<f32>() + plats(&r) > doc.per_sida as f32 + 0.01).unwrap_or(true);
+            if fullt {
+                if let Some(s) = sida.take() { if !s.rutor.is_empty() { doc.sidor.push(s); } }
                 *sida = Some(Sida::default());
             }
             sida.as_mut().unwrap().rutor.push(r);
@@ -202,7 +213,7 @@ pub fn tolka(text: &str) -> Dokument {
             let w = lc(w);
             // miljöns id ("oken", "sjo", "aker" …) gäller också, inte bara svenska ord
             let id = MILJOORD.iter().find(|(_, id)| *id == w.as_str()).map(|x| x.1);
-            if let Some(m) = ur(MILJOORD, &w).or(id) { r.miljo = Some(m) } else if let Some(t) = ur(TIDORD, &w) { r.tid = t } else if let Some(v) = ur(VADERORD, &w) { r.vader = Some(v) } else if let Some(a) = ur(ARSTIDORD, &w) { r.arstid = Some(a) } else if w == "bred" || w == "hel" { r.bred = true } else if let Some(b) = ur(BILDORD, &w) { r.bild = Some(b) } else if let Some(v) = ur(VINKELORD, &w) { r.vinkel = Some(v) } else if let Some(x) = ur(BILDEFFEKTORD, &w) { r.bildeffekter.push(x) }
+            if let Some(m) = ur(MILJOORD, &w).or(id) { r.miljo = Some(m) } else if let Some(t) = ur(TIDORD, &w) { r.tid = t } else if let Some(v) = ur(VADERORD, &w) { r.vader = Some(v) } else if let Some(a) = ur(ARSTIDORD, &w) { r.arstid = Some(a) } else if w == "bred" || w == "hel" { r.bred = true } else if w == "helsida" || w == "splash" { r.storlek = Some("helsida") } else if w == "halvsida" { r.storlek = Some("halvsida") } else if w == "hög" || w == "lodrät" { r.storlek = Some("hog") } else if w == "liten" { r.storlek = Some("liten") } else if let Some(b) = ur(BILDORD, &w) { r.bild = Some(b) } else if let Some(v) = ur(VINKELORD, &w) { r.vinkel = Some(v) } else if let Some(x) = ur(BILDEFFEKTORD, &w) { r.bildeffekter.push(x) }
         }
         r
     }

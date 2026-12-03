@@ -217,6 +217,67 @@ fn krubba() -> Form {
     form(s, 68.0, 48.0)
 }
 
+// ---------------- omgång 2: tempel, natur, arbete, lidande ----------------
+fn ljusstake() -> Form {
+    // sjuarmad ljusstake av guld (2 Mos 25:31–37)
+    let g = p("gul"); let gm = p("gul_mork");
+    let mut s = format!(r#"<path d="M0 -8V-70" stroke="{g}" stroke-width="5"/><path d="M-16 0H16L8 -8H-8Z" fill="{gm}"/>"#);
+    for k in 1..=3 { let r = k as f32 * 11.0; w!(s, r#"<path d="M{} -70V-{}A{} {} 0 0 0 {} -{}V-70" stroke="{g}" stroke-width="4" fill="none"/>"#, N(-r), N(70.0 - r * 0.0 - 10.0 + 10.0), N(r), N(r * 0.8), N(r), N(70.0 - 10.0 + 10.0)); }
+    for k in -3..=3 { let x = k as f32 * 11.0; w!(s, r#"<path d="M{} -72C{} -78 {} -80 {} -86C{} -80 {} -78 {} -72Z" fill="{}"/>"#, N(x - 3.0), N(x - 3.0), N(x - 1.0), N(x), N(x + 1.0), N(x + 3.0), N(x + 3.0), p("orange")); }
+    form(s, 72.0, 86.0)
+}
+fn rokelsealtare() -> Form { let s = format!(r#"<rect x="-14" y="-44" width="28" height="44" fill="{}"/><rect x="-17" y="-48" width="34" height="5" fill="{}"/><path d="M-4 -50Q-8 -58 -2 -64Q4 -70 0 -78M4 -52Q8 -60 4 -66" stroke="{}" stroke-width="2" fill="none" opacity=".6"/>"#, p("gul"), p("gul_mork"), p("gra_ljus")); form(s, 34.0, 78.0) }
+fn tvattfat() -> Form { let s = format!(r#"<path d="M-40 -34Q0 -10 40 -34Z" fill="{}"/><ellipse cx="0" cy="-34" rx="40" ry="7" fill="{}"/><path d="M-12 -24L-16 0H16L12 -24Z" fill="{}"/>"#, p("orange_mork"), p("bla_ljus"), p("orange_mork")); form(s, 80.0, 41.0) }
+fn krona_spira(spira: bool) -> Form {
+    if spira { let s = format!(r#"<path d="M0 0V-70" stroke="{}" stroke-width="4"/><circle cx="0" cy="-74" r="6" fill="{}"/>"#, p("gul_mork"), p("gul")); return form(s, 14.0, 80.0); }
+    let s = format!(r#"<path d="M-16 0V-14L-9 -6L-3 -18L3 -6L9 -18L16 -6V0Z" fill="{}"/><circle cx="-3" cy="-18" r="2.2" fill="{}"/><circle cx="9" cy="-18" r="2.2" fill="{}"/>"#, p("gul"), p("rod"), p("bla")); form(s, 32.0, 21.0)
+}
+fn stege() -> Form { let mut s = format!(r#"<path d="M-14 0L-8 -220M14 0L20 -220" stroke="{}" stroke-width="5"/>"#, p("brun")); for k in 1..12 { let y = -(k as f32) * 18.0; w!(s, r#"<path d="M{} {}H{}" stroke="{}" stroke-width="4"/>"#, N(-14.0 + k as f32 * 0.5), N(y), N(14.0 + k as f32 * 0.5), p("brun")); } form(s, 40.0, 222.0) }
+fn babels_torn() -> Form {
+    // tegeltorn i avsatser (1 Mos 11:3–4)
+    let mut s = String::new();
+    for k in 0..6 { let b = 120.0 - k as f32 * 18.0; let y = -(k as f32) * 34.0; w!(s, r#"<rect x="{}" y="{}" width="{}" height="34" fill="{}"/><path d="M{} {}h{}" stroke="{}" stroke-width="2"/>"#, N(-b / 2.0), N(y - 34.0), N(b), p(if k % 2 == 0 { "brun_ljus" } else { "sand" }), N(-b / 2.0), N(y - 17.0), N(b), p("brun")); }
+    form(s, 120.0, 204.0)
+}
+fn brinnande_buske() -> Form {
+    // busken brann men förtärdes inte (2 Mos 3:2)
+    let mut s = format!(r#"<g fill="{}"><circle cx="-18" cy="-20" r="16"/><circle cx="0" cy="-30" r="19"/><circle cx="18" cy="-20" r="16"/><rect x="-30" y="-18" width="60" height="18" rx="8"/></g>"#, p("gron_mork"));
+    for (dx, hh) in [(-18.0, 44.0), (0.0, 62.0), (18.0, 46.0)] { w!(s, r#"<path d="M{} -20C{} {} {} {} {} -{}C{} {} {} {} {} -20Z" fill="{}" opacity=".9"/><path d="M{} -22C{} {} {} {} {} -{}C{} {} {} {} {} -22Z" fill="{}"/>"#, N(dx - 9.0), N(dx - 12.0), N(-hh * 0.6), N(dx - 3.0), N(-hh * 0.75), N(dx), N(hh), N(dx + 3.0), N(-hh * 0.75), N(dx + 12.0), N(-hh * 0.6), N(dx + 9.0), p("orange"), N(dx - 4.0), N(dx - 6.0), N(-hh * 0.55), N(dx - 1.0), N(-hh * 0.6), N(dx), N(hh * 0.75), N(dx + 1.0), N(-hh * 0.6), N(dx + 6.0), N(-hh * 0.55), N(dx + 4.0), p("gul")); }
+    form(s, 66.0, 62.0)
+}
+fn pelare_moln(eld: bool) -> Form {
+    // molnstoden om dagen, eldstoden om natten (2 Mos 13:21) – moln och eld, ingen gestalt
+    let mut s = String::new(); let mut r = Slump::ny(if eld { "eldstod" } else { "molnstod" });
+    let (a, b) = if eld { (p("orange"), p("gul")) } else { (p("gra_ljus"), p("vit")) };
+    for k in 0..9 { let y = -(k as f32) * 26.0 - 14.0; let rr = 22.0 + r.f() * 8.0; w!(s, r#"<circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N((r.f() - 0.5) * 14.0), N(y), N(rr), if k % 2 == 0 { &a } else { &b }); }
+    form(s, 60.0, 250.0)
+}
+fn regnbage() -> Form { let mut s = String::new(); for (i, c) in ["rod", "orange", "gul", "gron", "bla", "lila"].iter().enumerate() { let r = 120.0 - i as f32 * 8.0; w!(s, r#"<path d="M{} 0A{} {} 0 0 1 {} 0" stroke="{}" stroke-width="8" fill="none"/>"#, N(-r), N(r), N(r), N(r), p(c)); } form(s, 248.0, 124.0) }
+fn natet() -> Form { let mut s = format!(r#"<path d="M-40 0Q-36 -26 -10 -30Q20 -34 40 -10L40 0Z" fill="{}" opacity=".5"/>"#, p("sand")); for k in 0..7 { let x = -36.0 + k as f32 * 12.0; w!(s, r#"<path d="M{} 0L{} -28M{} 0L{} -28" stroke="{}" stroke-width="1.2"/>"#, N(x), N(x + 10.0), N(x + 10.0), N(x), p("brun")); } w!(s, r#"<circle cx="-30" cy="-4" r="4" fill="{}"/><circle cx="26" cy="-6" r="4" fill="{}"/>"#, p("gra_ljus"), p("gra_ljus")); form(s, 80.0, 34.0) }
+fn druvor() -> Form { let mut s = format!(r#"<path d="M0 -40V-30" stroke="{}" stroke-width="2.5"/><path d="M0 -38Q14 -48 20 -38Q10 -36 0 -38Z" fill="{}"/>"#, p("brun"), p("gron")); for (x, y) in [(-6.0, -26.0), (0.0, -26.0), (6.0, -26.0), (-3.0, -19.0), (3.0, -19.0), (-6.0, -12.5), (0.0, -12.5), (6.0, -12.5), (-3.0, -6.0), (3.0, -6.0), (0.0, 0.0)] { w!(s, r#"<circle cx="{x}" cy="{}" r="3.6" fill="{}"/>"#, N(y - 4.0), p("lila")); } form(s, 30.0, 48.0) }
+fn tradform(typ: &str, fro: &str) -> Form {
+    let mut r = Slump::ny(fro); let mut s = String::new();
+    match typ {
+        "oliv" => { w!(s, r#"<path d="M-6 0Q-10 -30 0 -50Q4 -30 6 0Z" fill="{}"/>"#, p("brun")); for k in 0..9 { let a = k as f32 / 9.0 * std::f32::consts::TAU; w!(s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}"/>"#, N(a.cos() * 22.0 + (r.f() - 0.5) * 6.0), N(-66.0 + a.sin() * 12.0), N(16.0 + r.f() * 6.0), N(10.0), p(if k % 2 == 0 { "oliv" } else { "gron_mork" })); } form(s, 100.0, 92.0) }
+        "fikon" => { w!(s, r#"<path d="M-5 0Q-6 -30 0 -46Q6 -30 5 0Z" fill="{}"/>"#, p("gra")); w!(s, r#"<ellipse cx="0" cy="-62" rx="34" ry="20" fill="{}"/>"#, p("gron_mork"));
+            for k in 0..12 { let a = k as f32 / 12.0 * std::f32::consts::TAU; let (x, y) = (a.cos() * 30.0 + (r.f() - 0.5) * 4.0, -62.0 + a.sin() * 17.0); w!(s, r#"<path d="M{} {}l-10 -6l6 -8l4 6l4 -6l6 8Z" fill="{}"/>"#, N(x), N(y + 6.0), p("gron")); } form(s, 90.0, 86.0) }
+        _ => { w!(s, r#"<path d="M-4 0Q-2 -60 2 -120L6 -120Q4 -60 4 0Z" fill="{}"/>"#, p("brun_ljus")); for k in 0..7 { let a = -0.2 + k as f32 * 0.5; w!(s, r#"<path d="M3 -122Q{} {} {} {}" stroke="{}" stroke-width="6" fill="none" stroke-linecap="round"/>"#, N(3.0 + a.cos() * 30.0), N(-140.0 + a.sin().abs() * 10.0), N(3.0 + a.cos() * 50.0), N(-110.0 + (k % 3) as f32 * 6.0), p("gron")); } form(s, 110.0, 142.0) }
+    }
+}
+fn palmkvist() -> Form { let mut s = format!(r#"<path d="M0 0Q4 -30 10 -70" stroke="{}" stroke-width="2.5" fill="none"/>"#, p("gron_mork")); for k in 1..10 { let t = k as f32 / 10.0; let (x, y) = (t * 10.0, -t * 70.0); w!(s, r#"<path d="M{} {}l-12 -4M{} {}l12 -6" stroke="{}" stroke-width="2.5"/>"#, N(x), N(y), N(x), N(y), p("gron")); } form(s, 34.0, 72.0) }
+fn skara() -> Form { let s = format!(r#"<path d="M0 0V-24" stroke="{}" stroke-width="5"/><path d="M0 -24C-2 -44 22 -52 34 -38C20 -44 6 -38 4 -24Z" fill="{}"/>"#, p("brun"), p("gra_ljus")); let mut f = form(s, 40.0, 50.0); f.hand = (0.0, -10.0); f }
+fn plog_ok() -> Form { let s = format!(r#"<path d="M-40 -20L30 -6L36 0L24 0L20 -6" stroke="{}" stroke-width="5" fill="none"/><path d="M20 -6L10 -36" stroke="{}" stroke-width="4"/><path d="M-56 -26Q-40 -36 -24 -26" stroke="{}" stroke-width="5" fill="none"/>"#, p("brun"), p("brun_mork"), p("brun_mork")); form(s, 92.0, 36.0) }
+fn yxa() -> Form { let s = format!(r#"<path d="M0 0V-60" stroke="{}" stroke-width="4"/><path d="M0 -60L16 -66V-44L0 -50Z" fill="{}"/>"#, p("brun"), p("gra")); let mut f = form(s, 20.0, 66.0); f.hand = (0.0, -12.0); f }
+fn kvarnsten() -> Form { let s = format!(r#"<ellipse cx="0" cy="-10" rx="30" ry="10" fill="{}"/><rect x="-30" y="-22" width="60" height="12" fill="{}"/><ellipse cx="0" cy="-22" rx="30" ry="10" fill="{}"/><circle cx="0" cy="-22" r="4" fill="{}"/>"#, p("gra"), p("gra"), p("gra_ljus"), p("mork")); form(s, 60.0, 32.0) }
+fn korg() -> Form { let mut s = format!(r#"<path d="M-26 -30L-20 0H20L26 -30Z" fill="{}"/><path d="M-22 -30Q0 -50 22 -30" stroke="{}" stroke-width="3" fill="none"/>"#, p("brun_ljus"), p("brun")); for k in 0..3 { w!(s, r#"<path d="M-24 {}H24" stroke="{}" stroke-width="1.5"/>"#, N(-24.0 + k as f32 * 9.0), p("brun")); } form(s, 52.0, 42.0) }
+fn sack() -> Form { let s = format!(r#"<path d="M-6 -40Q-24 -30 -22 -10Q-20 0 0 0Q20 0 22 -10Q24 -30 6 -40Z" fill="{}"/><path d="M-8 -38L8 -38" stroke="{}" stroke-width="3"/>"#, p("sand"), p("brun")); form(s, 46.0, 42.0) }
+fn tamburin() -> Form { let s = format!(r#"<ellipse cx="0" cy="-16" rx="16" ry="16" fill="{}"/><ellipse cx="0" cy="-16" rx="11" ry="11" fill="{}"/><circle cx="-12" cy="-26" r="3" fill="{}"/><circle cx="12" cy="-6" r="3" fill="{}"/>"#, p("brun"), p("sand_ljus"), p("gul"), p("gul")); form(s, 32.0, 32.0) }
+fn cymbaler() -> Form { let s = format!(r#"<ellipse cx="-12" cy="-12" rx="12" ry="5" fill="{}"/><ellipse cx="12" cy="-16" rx="12" ry="5" fill="{}"/>"#, p("gul"), p("gul_mork")); form(s, 48.0, 22.0) }
+fn tornekrona() -> Form { let mut s = format!(r#"<ellipse cx="0" cy="-8" rx="18" ry="7" fill="none" stroke="{}" stroke-width="4"/>"#, p("brun")); for k in 0..10 { let a = k as f32 / 10.0 * std::f32::consts::TAU; let (x, y) = (a.cos() * 18.0, -8.0 + a.sin() * 7.0); w!(s, r#"<path d="M{} {}l{} -6" stroke="{}" stroke-width="1.6"/>"#, N(x), N(y), N(a.cos() * 4.0), p("brun_mork")); } form(s, 40.0, 18.0) }
+fn spikar() -> Form { let mut s = String::new(); for (x, r) in [(-8.0, -10.0), (0.0, 0.0), (8.0, 12.0)] { w!(s, r#"<g transform="translate({x} 0) rotate({r})"><path d="M0 0V-26" stroke="{}" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="3" fill="{}"/></g>"#, p("gra"), p("gra_mork")); } form(s, 30.0, 30.0) }
+fn kedjor() -> Form { let mut s = String::new(); for k in 0..6 { w!(s, r#"<ellipse cx="{}" cy="-6" rx="6" ry="4" fill="none" stroke="{}" stroke-width="2.5"/>"#, N(-25.0 + k as f32 * 10.0), p("gra")); } form(s, 62.0, 12.0) }
+fn vag() -> Form { let s = format!(r#"<path d="M0 0V-50M-26 -46H26" stroke="{}" stroke-width="3"/><path d="M-26 -46L-34 -28H-18ZM26 -46L18 -28H34Z" fill="none" stroke="{}" stroke-width="1.5"/><path d="M-36 -28Q-26 -20 -16 -28ZM16 -28Q26 -20 36 -28Z" fill="{}"/><path d="M-10 0H10" stroke="{}" stroke-width="5"/>"#, p("brun_mork"), p("brun_mork"), p("gul_mork"), p("brun_mork")); form(s, 72.0, 50.0) }
+
 /// Bibliska former per namn (namnen kommer från design/bibelord.rs)
 pub fn form_for(namn: &str, fro: &str) -> Option<Form> {
     if let Some(d) = djur_typ(namn) { return Some(djur(&d)); }
@@ -226,7 +287,11 @@ pub fn form_for(namn: &str, fro: &str) -> Option<Form> {
         "skriftrulle" => skriftrulle(), "stentavlor" => stentavlor(), "bord" => bord(), "sang" => sang(), "pall" => pall(),
         "bat" => bat(false), "skepp" => bat(true), "arkbat" => arkbat(), "forbundsark" => forbundsark(), "horn" => horn(), "harpa" => harpa(),
         "kors" => kors(), "grav" => grav(), "brunn" => brunn(), "tron" => tron(), "stadsport" => stadsport(), "mur" => mur(),
-        "krubba" => krubba(), "guldmynt" => mynt(false), "silvermynt" => mynt(true), "pung" => pung(), "kare" => kare(), "fisk" => fisk(fro),
+        "krubba" => krubba(), "ljusstake" => ljusstake(), "rokelsealtare" => rokelsealtare(), "tvattfat" => tvattfat(), "krona" => krona_spira(false), "spira" => krona_spira(true),
+        "stege" => stege(), "babel" => babels_torn(), "brinnande_buske" => brinnande_buske(), "molnstod" => pelare_moln(false), "eldstod" => pelare_moln(true), "regnbage" => regnbage(),
+        "nat" => natet(), "druvor" => druvor(), "olivtrad" => tradform("oliv", fro), "fikontrad" => tradform("fikon", fro), "palm" => tradform("palm", fro), "palmkvist" => palmkvist(),
+        "skara" => skara(), "plog" => plog_ok(), "yxa" => yxa(), "kvarnsten" => kvarnsten(), "korg" => korg(), "sack" => sack(), "tamburin" => tamburin(), "cymbaler" => cymbaler(),
+        "tornekrona" => tornekrona(), "spikar" => spikar(), "kedjor" => kedjor(), "vag" => vag(), "guldmynt" => mynt(false), "silvermynt" => mynt(true), "pung" => pung(), "kare" => kare(), "fisk" => fisk(fro),
         "duva" => fagel("vit", fro), "korp" => fagel("svart", fro), "sparv" => fagel("brun_ljus", fro),
         "angel" => angel(fro, false), "kerub" => angel(fro, true),
         _ => return None,

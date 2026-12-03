@@ -82,6 +82,14 @@ const FLODORD: &[&str] = &["flod", "floden", "floder", "älv", "älven", "ström
 const MONOFARG: &[&str] = &["brun", "gra_mork", "rod", "bla", "gron_mork", "lila", "orange_mork", "turkos"];
 fn komp_h(h: f32) -> f32 { if h < 1.0 { h.sqrt() * 0.9 + 0.1 * h } else if h > 2.5 { 2.5 + (h - 2.5) * 0.32 } else { h } }
 
+/// samma person i en annan vy ("sta@bak", "prata@fram" …)
+fn figur_i_vy(e: &Enhet, ctx: &Kontext, pose: &str, uttryck: &str) -> Option<crate::former::Form> {
+    let (namn0, mods0) = e.figur.as_ref()?;
+    let mut m2 = mods0.clone(); if ctx.biblisk && mods0.byxa.is_none() { m2.biblisk = true; }
+    let namn = if namn0.ends_with('#') { format!("{namn0}{}", e.id) } else { namn0.clone() };
+    Some(former::figur(&namn, &m2, pose, uttryck))
+}
+
 fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
     let talar = ruta.repliker.iter().any(|r| r.vem == e.id);
     let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, bygg: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false, z_djup: 1.0 };
@@ -94,7 +102,10 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         let rider = e.rel.map(|(t, m)| t == "pa" && ruta.enheter.get(m).map(|x| matches!(x.nyckel.as_str(), "åsna" | "åsnan" | "häst" | "hästen" | "kamel" | "kamelen" | "lastdjur" | "åsnefölet")).unwrap_or(false)).unwrap_or(false);
         let variant = *["sta", "sta", "vila", "hoft", "lyssna"].get((hash(&format!("{namn}{}", ctx.fro)) % 5) as usize).unwrap_or(&"sta");
         let pose = if rider { "rida" } else { e.pose.unwrap_or(if talar { "sta" } else { variant }) };
-        let f = former::figur(&namn, mods, pose, e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
+        // närbild på en ensam talare: ansiktet rakt framifrån (tilltal), annars tre kvart
+        let ensam = ruta.enheter.iter().filter(|x| x.figur.is_some()).count() == 1;
+        let pose_vy = if ruta.bild == Some("narbild") && talar && ensam && !rider { format!("{pose}@fram") } else { pose.to_string() };
+        let f = former::figur(&namn, mods, &pose_vy, e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
         let hm = if former::ar_barn(&namn, mods) { 1.25 } else { 1.7 };
         let a = f.w / f.h;
         let mut o = ny(Grafik::Form(f), hm, a, Plats::Mark, true);
@@ -102,6 +113,8 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         return Some(o);
     }
     if FLODORD.contains(&e.nyckel.as_str()) { return None; }
+    // Gud visas aldrig i bild (gammalt manus kan ha "gudsljus")
+    if e.fras == "gudsljus" || e.nyckel == "gudsljus" { return None; }
     if ctx.biblisk {
         let hit = crate::begrepp::bibelord::bibelord(&e.nyckel).or_else(|| crate::begrepp::bibelord::bibelord(&e.fras));
         if let Some((namn, h, plats)) = hit {
@@ -344,7 +357,9 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     // ---- bildutsnitt: zooma kameran mot figurernas huvuden (halvbild/närbild) ----
     let zoom = match ruta.bild { Some("total") => 0.75, Some("halvbild") => 1.75, Some("narbild") => 2.7, _ => 1.0 };
     if zoom != 1.0 {
-        let fig: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].placerad && ob[i].figur).collect();
+        // kameran siktar på personerna och på alla som talar (ormen, en åsna …) så att talaren aldrig hamnar utanför bild
+        let talande: Vec<usize> = ruta.repliker.iter().filter_map(|r| idx(r.vem)).collect();
+        let fig: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].placerad && (ob[i].figur || talande.contains(&i))).collect();
         let mal: Vec<usize> = if fig.is_empty() { (0..ob.len()).filter(|&i| ob[i].placerad).collect() } else { fig };
         if !mal.is_empty() {
             let cx = mal.iter().map(|&i| ob[i].x).sum::<f32>() / mal.len() as f32;
@@ -378,6 +393,8 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             { let o = &mut ob[t]; let k = (bh * 0.62) / th; o.h *= k; o.w *= k; o.x = if vanster { bw * 0.64 } else { bw * 0.36 }; o.y = bh * 0.97; }
             { let o = &mut ob[lyss]; let k = (bh * 1.55) / lh; o.h *= k; o.w *= k; o.x = if vanster { bw * 0.08 } else { bw * 0.92 }; o.y = bh * 1.32; }
             for &i in &figs { if i != t && i != lyss { ob[i].placerad = false; } }
+            // lyssnaren bakifrån (ingen siluett längre)
+            if let Some(fb) = figur_i_vy(ob[lyss].e, ctx, &format!("{}@bak", ob[lyss].e.pose.unwrap_or("sta")), "neutral") { let o = &mut ob[lyss]; o.aspekt = fb.w / fb.h; o.w = o.h * o.aspekt; o.g = Grafik::Form(fb); }
             axel_idx = Some(lyss);
         }
     }
@@ -452,7 +469,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 None => {
                     let k_ = if o.e.fras == "gudsljus" { "" } else { kontur };
                     // över axeln: förgrundsfiguren som mörk siluett
-                    if axel_idx == Some(*i) { w!(objekt, r#"<g filter="url(#axel{})">{}</g>"#, ctx.fro.len(), o.rita(x, y, ctx)); } else { w!(objekt, "<g{k_}>{}</g>", o.rita(x, y, ctx)); }
+                    w!(objekt, "<g{k_}>{}</g>", o.rita(x, y, ctx));
                 }
             }
         }
@@ -503,8 +520,12 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let (w0, h0) = ((tw + fs * 1.4).min(bw - 14.0), rader.len() as f32 * lh + fs * 0.9);
         let y = if t.nere { bh - h0 - 7.0 } else { 7.0 + topp };
         // berättad av en person: annan färg + namnetikett (etiketten är inte bibeltext)
-        let fyll = if t.talare.is_some() { p("vit") } else { p("gul_ljus") };
-        w!(s_text, r#"<rect x="7" y="{}" width="{}" height="{}" fill="{fyll}" stroke="{}" stroke-width="2.5"/>"#, N(y), N(w0), N(h0), p("svart"));
+        // Guds ord: berättarröst i guldram, annars vit (person) eller gul (berättare)
+        let gud = t.talare.as_deref() == Some("Gud");
+        let fyll = if gud { p("gul_ljus") } else if t.talare.is_some() { p("vit") } else { p("gul_ljus") };
+        w!(s_text, r#"<rect x="7" y="{}" width="{}" height="{}" fill="{fyll}" stroke="{}" stroke-width="{}"/>"#, N(y), N(w0), N(h0), if gud { p("gul_mork") } else { p("svart") }, if gud { "4" } else { "2.5" });
+        // Guds ord: dubbel guldram (berättarröst, ingen gestalt)
+        if gud { w!(s_text, r#"<rect x="11" y="{}" width="{}" height="{}" fill="none" stroke="{}" stroke-width="1.2"/>"#, N(y + 4.0), N(w0 - 8.0), N(h0 - 8.0), p("gul_mork")); }
         if let Some(namn) = &t.talare {
             let lw = bredd(namn, fs * 0.7) + fs * 0.8;
             // etiketten sitter inne i rutan, nedre högra hörnet av textrutan
@@ -525,7 +546,7 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         if !o.placerad { continue; }
         let (ax, ay) = o.punkt("huvud");
         let fs_t = match rp.typ { "skrik" => fs * 1.1, "visk" => fs * 0.85, _ => fs };
-        let max = (bw * if n > 1 { 0.46 } else { 0.62 }).min(320.0);
+        let max = (bw * if n > 1 { 0.42 } else { 0.5 }).min(290.0);
         let rader = balanserad(&rp.text, fs_t, max);
         let tw = rader.iter().map(|r| bredd(r, fs_t)).fold(0.0, f32::max);
         let mut w0 = tw + fs * 1.6; let mut h0 = rader.len() as f32 * lh + fs;
@@ -551,6 +572,10 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
                 if x + w0 < 0.0 || x > bw { k += 1e7; }
                 // nära talarens huvud: helst rakt ovanför, kort svans (inte uppe i rutans kant)
                 k += ((x + w0 / 2.0) - ax).abs() * 1.2 + (ymax - y) * 1.4;
+                // lång svans kostar mycket: bubblan ska sitta vid talaren
+                let (sx, sy) = (ax.max(x + w0 * 0.2).min(x + w0 * 0.8), y + h0);
+                let svans = ((sx - ax).powi(2) + (sy - ay).powi(2)).sqrt();
+                k += (svans - bh * 0.28).max(0.0) * 9.0;
                 // läsordning: senare repliker helst till höger om/under tidigare
                 if let Some(f) = placerade.last() { if i > 0 && x + w0 < f.x && y < f.y + f.h { k += 80.0; } }
                 if k < bast.0 { bast = (k, b); }

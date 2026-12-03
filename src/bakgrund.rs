@@ -455,7 +455,10 @@ impl R<'_> {
                 let m = if grå { m.replacen(p("vit"), p(if self.vader == "aska" { "gra_mork" } else { "gra" }), 1) } else { m };
                 w!(self.s, r#"<g transform="translate({} {})" opacity=".95">{m}</g>"#, N(self.r.f() * bw), N(bh * (0.08 + self.r.f() * 0.2)));
             }
-            if self.vader == "klart" || self.vader.is_empty() { if self.r.f() < 0.5 && !natt { for _ in 0..3 { let (x, y) = (bw * (0.2 + self.r.f() * 0.5), bh * (0.1 + self.r.f() * 0.15)); w!(self.s, r#"<path d="M{} {}q4-4 8 0q4-4 8 0" stroke="{}" stroke-width="2" fill="none"/>"#, N(x), N(y), p("mork")); } } }
+            if self.vader == "klart" || self.vader.is_empty() { if self.r.f() < 0.5 && !natt { // en liten flock i plogform: fåglarna aldrig ovanpå varandra
+                let (x0, y0) = (bw * (0.2 + self.r.f() * 0.5), bh * (0.1 + self.r.f() * 0.12)); let n = 2 + (self.r.f() * 3.0) as usize;
+                for k in 0..n { let s = 0.8 + self.r.f() * 0.5; let sida = if k % 2 == 0 { 1.0 } else { -1.0 }; let steg = ((k + 1) / 2) as f32; let (x, y) = (x0 + sida * steg * 22.0, y0 + steg * 9.0 + (self.r.f() - 0.5) * 3.0);
+                    w!(self.s, r#"<path d="M{} {}q{} {} {} 0q{} {} {} 0" stroke="{}" stroke-width="2" fill="none"/>"#, N(x), N(y), N(4.0 * s), N(-4.0 * s), N(8.0 * s), N(4.0 * s), N(-4.0 * s), N(8.0 * s), p("mork")); } } }
         }
     }
     fn sasong(&self, f: &'static str) -> &'static str { match (self.arstid.mark, gron(f)) { (Some((a, _)), true) => a, _ => f } }

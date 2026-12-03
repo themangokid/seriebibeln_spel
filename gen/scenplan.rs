@@ -229,7 +229,10 @@ for ((bok, kap), verser) in &kapitel {
                 let mening: String = rest.split(|c| c == '.' || c == ':' || c == '?' || c == '!').next().unwrap_or("").to_string();
                 let mw = ord(&mening);
                 let datid = mw.iter().any(|x| TALVERB.contains(&x.as_str()) || ["var", "hade", "blev", "vågade", "gick", "kom", "såg", "visste", "förstod"].contains(&x.as_str()) || (x.len() > 4 && (x.ends_with("ade") || x.ends_with("dde") || x.ends_with("tte"))));
-                let berattande = rest.starts_with("och ") && !mw.iter().any(|x| TALORD.contains(&x.as_str())) && datid && mw.len() >= 4;
+                // "Och Mose återvände …": Och + ett namn (inte talaren) = berättelse
+                let orig: Vec<&str> = tal_text[st..].split_whitespace().take(2).collect();
+                let namn_efter_och = orig.len() == 2 && orig[0] == "Och" && (ar_namn(orig[1].trim_matches(|c: char| !c.is_alphanumeric())) || PERSONER.iter().any(|p| p.id == orig[1])) && talare.as_deref() != Some(orig[1]);
+                let berattande = (rest.starts_with("och ") && !mw.iter().any(|x| TALORD.contains(&x.as_str())) && datid && mw.len() >= 4) || namn_efter_och;
                 if rest.starts_with("och det ") || namn3 || berattande { delpunkt = delpunkt.min(st); }
             }
             if s > 0 && segs.last().map(|x| x.vers == *v && !x.tal).unwrap_or(false) && forsta == s && fore.trim().is_empty() { }
@@ -355,6 +358,8 @@ for ((bok, kap), verser) in &kapitel {
     // regissörens minne: tidigare skott, plats och samtal i scenen
     let mut skott: Vec<(String, String)> = Vec::new();
     let mut regi_plats = String::new();
+    let mut helsida_anvand = false;
+    let mut forsta_ruta_i_kap = true;
     let mut samtal: Option<(String, String)> = None;
     // gruppera segment per vers (korta berättarverser utan tal slås ihop två och två)
     let mut grupper: Vec<Vec<Seg>> = Vec::new();
@@ -422,7 +427,8 @@ for ((bok, kap), verser) in &kapitel {
         let tvasamtal = n_tal > 0 && synliga.len() == 2 && !gud_talar;
         let ge_insert = n_tal == 0 && synliga.len() <= 1 && saker.iter().any(|s| serieverk::begrepp::bibelord::bibelord(s).map(|(_, h, _)| h < 2.5).unwrap_or(false)) && har(regi::GE);
         let (mut bild, mut vinkel, mut fx): (&str, &str, Vec<&str>) = ("helbild", "", Vec::new());
-        if ny_scen { bild = "total"; if !matches!(plats, "rum" | "grotta") && synliga.len() <= 3 { vinkel = "ovanifrån"; } }
+        if ny_scen && n_tal > 0 { bild = "helbild"; }
+        else if ny_scen { bild = "total"; if !matches!(plats, "rum" | "grotta") && synliga.len() <= 3 { vinkel = "ovanifrån"; } }
         else if har(regi::VALD) { bild = "helbild"; fx.push("sned"); }
         else if har(regi::MAKT) { bild = if synliga.len() <= 2 { "halvbild" } else { "helbild" }; vinkel = "underifrån"; if har(regi::UPPENBARELSE) { fx.push("fokus"); } }
         else if har(regi::ODMJUK) && !synliga.is_empty() { bild = "helbild"; vinkel = "ovanifrån"; }
@@ -458,8 +464,17 @@ for ((bok, kap), verser) in &kapitel {
         forsta_ruta = false;
         stat_rutor += 1;
         let extra = [vinkel].iter().filter(|v| !v.is_empty()).map(|v| format!(", {v}")).chain(fx.iter().map(|x| format!(", {x}"))).collect::<String>();
-        let bred = ny_scen || text_g.split_whitespace().count() > 45 || fx.contains(&"fokus");
-        m += &format!("\nruta: {plats}, {tid}, {bild}{vader_extra}{extra}{}\n", if bred { ", bred" } else { "" });
+        // rutans storlek: vändpunkter som helsida (högst en per kapitel), öppning och uppenbarelse som halvsida,
+        // höga motiv (jätte, kors, ensam figur underifrån) som hög ruta, detaljer som små rutor
+        let vandpunkt = har(&["korsfäste", "uppstått", "uppstod", "havet klövs", "delade havet", "skapade gud människan", "ordet blev kött", "togs upp till himlen", "for upp till himlen", "himlen öppnades"]);
+        let storlek = if vandpunkt && !helsida_anvand { helsida_anvand = true; Some("helsida") }
+            else if (forsta_ruta_i_kap || fx.contains(&"fokus")) && n_tal == 0 { Some("halvsida") }
+            else if (vinkel == "underifrån" && synliga.len() == 1) || saker.iter().any(|s| matches!(s.as_str(), "kors" | "korset" | "spjut" | "stege")) || synliga.iter().any(|x| PERSONER.iter().any(|p| p.id == x.as_str() && p.utseende.contains("jättestor"))) { Some("hög") }
+            else if vinkel == "detalj" { Some("liten") }
+            else { None };
+        forsta_ruta_i_kap = false;
+        let bred = storlek.is_none() && (ny_scen || text_g.split_whitespace().count() > 45 || fx.contains(&"fokus"));
+        m += &format!("\nruta: {plats}, {tid}, {bild}{vader_extra}{extra}{}{}\n", if bred { ", bred" } else { "" }, storlek.map(|s| format!(", {s}")).unwrap_or_default());
         // pose och uttryck för den som handlar (första personen) ur verben och känslorna i berättelsen
         let pose = regi::POSE.iter().find(|(w, _)| har(&[*w])).map(|(_, p)| *p);
         let kansla = regi::KANSLA.iter().find(|(w, _)| har(&[*w])).map(|(_, k)| *k);
@@ -475,7 +490,8 @@ for ((bok, kap), verser) in &kapitel {
             m += &format!("från vänster: {}\n", rad.join(", "));
         }
         for x in &synliga { figurer.insert(x.to_string()); }
-        if gud { m += "gudsljus i luften\n"; }
+        // Gud syns aldrig i bild: hans ord blir berättarröst (textruta med namnet), aldrig en figur eller ett ljus
+        let _ = gud;
         // i arken: personerna står på däck
         if saker.iter().any(|s| s == "arkbåt") && (tl.contains("i arken") || tl.contains("ur arken") || plats == "hav") { for x in &synliga { m += &format!("{x} på arkbåt\n"); } }
         else if plats == "hav" && !synliga.is_empty() && syndaflod { if let Some(i) = m.rfind("\nruta: hav,") { m.replace_range(i..i + "\nruta: hav,".len(), "\nruta: strand,"); } }
@@ -496,11 +512,10 @@ for ((bok, kap), verser) in &kapitel {
                 let vem = s.talare.clone().unwrap_or_else(|| "okänd".into());
                 let vnr2 = if !m.contains(&format!("[{}] ", s.vers)) { format!("[{}] ", s.vers) } else { String::new() };
                 // långt tal eller okänd talare: textruta med talarens namn (alltid tydligt vem som talar)
-                if s.saker == "implicit" || t.split_whitespace().count() > 40 || s.talare.is_none() || (vem == "Gud" && t.split_whitespace().count() > 28) {
+                // bubbla bara från någon som syns i rutan; Gud, Anden, grupper och de som inte är med får en textruta med namnet
+                let syns = synliga.iter().any(|x| x.as_str() == vem.as_str());
+                if s.saker == "implicit" || t.split_whitespace().count() > 40 || s.talare.is_none() || vem == "Gud" || !syns {
                     m += &format!("text ({}): {vnr2}{t}\n", if s.talare.is_none() { "talare okänd".to_string() } else { vem.clone() });
-                } else if vem == "Gud" {
-                    m += &format!("gudsljus säger: {t}\n"); har_tal = true;
-                    if !vnr2.is_empty() { m = m.replacen(&format!("gudsljus säger: {t}\n"), &format!("text: {vnr2}\ngudsljus säger: {t}\n"), 1); }
                 } else {
                     if !vnr2.is_empty() { m += &format!("text: {}\n", vnr2.trim()); }
                     m += &format!("{vem} säger: {t}\n"); har_tal = true;

@@ -16,29 +16,73 @@ pub struct Placering<'a> { pub ruta: &'a Ruta, pub x: f32, pub y: f32, pub w: f3
 fn monster(n: usize) -> Vec<usize> {
     match n { 1 => vec![1], 2 => vec![1, 1], 3 => vec![1, 2], 4 => vec![2, 2], 5 => vec![2, 1, 2], 6 => vec![2, 2, 2], 7 => vec![2, 1, 2, 2], 8 => vec![2, 2, 2, 2], 9 => vec![3, 3, 3], _ => vec![2; n.div_ceil(2)] }
 }
+/// En rad på sidan: vanliga rutor sida vid sida (med vikt för höjden), eller en hög ruta med två staplade bredvid.
+enum Rad<'a> { Vanlig(Vec<&'a Ruta>, f32), Hog(&'a Ruta, Vec<&'a Ruta>) }
+
 pub fn placera(rutor: &[Ruta], marg: f32, glapp: f32, topp: f32) -> Vec<Placering<'_>> {
-    let m = monster(rutor.len());
-    let mut rader: Vec<Vec<&Ruta>> = Vec::new();
+    // helsida: en ruta fyller sidan
+    if rutor.len() == 1 && rutor[0].storlek == Some("helsida") {
+        return vec![Placering { ruta: &rutor[0], x: marg, y: marg + topp, w: PW - marg * 2.0, h: PH - marg * 2.0 - topp }];
+    }
+    let vanliga = rutor.iter().filter(|r| r.storlek.is_none() && !r.bred).count();
+    let m = monster(vanliga);
+    let mut rader: Vec<Rad> = Vec::new();
     let (mut i, mut mi) = (0, 0);
     while i < rutor.len() {
-        if rutor[i].bred { rader.push(vec![&rutor[i]]); i += 1; mi += 1; continue; }
+        let r = &rutor[i];
+        match r.storlek {
+            Some("halvsida") => { rader.push(Rad::Vanlig(vec![r], 2.1)); i += 1; continue; }
+            Some("hog") => {
+                // hög ruta + upp till två rutor staplade bredvid
+                let mut bredvid = Vec::new(); let mut j = i + 1;
+                while bredvid.len() < 2 && j < rutor.len() && rutor[j].storlek.is_none() && !rutor[j].bred { bredvid.push(&rutor[j]); j += 1; }
+                if bredvid.is_empty() { rader.push(Rad::Vanlig(vec![r], 1.6)); } else { rader.push(Rad::Hog(r, bredvid)); }
+                i = j; continue;
+            }
+            Some("liten") => {
+                let mut rad = vec![r]; let mut j = i + 1;
+                while rad.len() < 3 && j < rutor.len() && rutor[j].storlek == Some("liten") { rad.push(&rutor[j]); j += 1; }
+                rader.push(Rad::Vanlig(rad, 0.8)); i = j; continue;
+            }
+            _ => {}
+        }
+        if r.bred { rader.push(Rad::Vanlig(vec![r], 1.0)); i += 1; mi += 1; continue; }
         let mut n = *m.get(mi).unwrap_or(&2); mi += 1;
         let mut rad = Vec::new();
-        while n > 0 && i < rutor.len() && !rutor[i].bred { rad.push(&rutor[i]); i += 1; n -= 1; }
-        rader.push(rad);
+        while n > 0 && i < rutor.len() && !rutor[i].bred && rutor[i].storlek.is_none() { rad.push(&rutor[i]); i += 1; n -= 1; }
+        if rad.is_empty() { rad.push(&rutor[i]); i += 1; }
+        rader.push(Rad::Vanlig(rad, 1.0));
     }
-    let rh = (PH - marg * 2.0 - topp - glapp * (rader.len() as f32 - 1.0)) / rader.len() as f32;
+    let vikt = |r: &Rad| match r { Rad::Vanlig(_, v) => *v, Rad::Hog(_, b) => if b.len() == 2 { 2.0 } else { 1.4 } };
+    let total: f32 = rader.iter().map(vikt).sum();
+    let tillgang = PH - marg * 2.0 - topp - glapp * (rader.len() as f32 - 1.0);
     let mut ut = Vec::new();
+    let mut y = marg + topp;
     for (ri, rad) in rader.iter().enumerate() {
-        let y = marg + topp + ri as f32 * (rh + glapp);
-        let bw = PW - marg * 2.0 - glapp * (rad.len() as f32 - 1.0);
-        let mut x = marg;
-        for (k, r) in rad.iter().enumerate() {
-            // varierade bredder ger seriekänsla
-            let v = if rad.len() == 2 { if ri % 2 == 1 { [0.42, 0.58][k] } else { [0.58, 0.42][k] } } else { 1.0 / rad.len() as f32 };
-            ut.push(Placering { ruta: r, x, y, w: bw * v, h: rh });
-            x += bw * v + glapp;
+        let rh = tillgang * vikt(rad) / total;
+        match rad {
+            Rad::Vanlig(rad, _) => {
+                let bw = PW - marg * 2.0 - glapp * (rad.len() as f32 - 1.0);
+                let mut x = marg;
+                for (k, r) in rad.iter().enumerate() {
+                    // varierade bredder ger seriekänsla
+                    let v = if rad.len() == 2 { if ri % 2 == 1 { [0.42, 0.58][k] } else { [0.58, 0.42][k] } } else { 1.0 / rad.len() as f32 };
+                    ut.push(Placering { ruta: r, x, y, w: bw * v, h: rh });
+                    x += bw * v + glapp;
+                }
+            }
+            Rad::Hog(hog, bredvid) => {
+                let bw = PW - marg * 2.0 - glapp;
+                let (hw, sw) = (bw * 0.42, bw * 0.58);
+                let vanster = ri % 2 == 0;
+                let hx = if vanster { marg } else { marg + sw + glapp };
+                let sx = if vanster { marg + hw + glapp } else { marg };
+                ut.push(Placering { ruta: hog, x: hx, y, w: hw, h: rh });
+                let n = bredvid.len() as f32; let sh = (rh - glapp * (n - 1.0)) / n;
+                for (k, r) in bredvid.iter().enumerate() { ut.push(Placering { ruta: r, x: sx, y: y + k as f32 * (sh + glapp), w: sw, h: sh }); }
+            }
         }
+        y += rh + glapp;
     }
     ut
 }

@@ -21,7 +21,9 @@ pub struct Form {
 }
 
 pub struct Utseende { pub hud: &'static str, pub har: &'static str, pub troja: &'static str, pub byxa: &'static str, pub kvinna: bool, pub barn: bool, pub gammal: bool, pub langt_har: bool, pub kjol: bool, pub glasogon: bool, pub skagg: bool, pub hatt: Option<&'static str>,
-    pub tunika: Option<&'static str>, pub mantel: Option<&'static str>, pub duk: Option<&'static str>, pub band: &'static str }
+    pub tunika: Option<&'static str>, pub mantel: Option<&'static str>, pub duk: Option<&'static str>, pub band: &'static str,
+    /// figur 3: ögonfärg, kroppsbredd och längd, ansiktsform (rx, ry), näsa, frisyr, skäggtyp, ögonbrynens tjocklek, randig mantel
+    pub ogon: &'static str, pub bredd: f32, pub langd: f32, pub ansikte: (f32, f32), pub nasa: u8, pub frisyr: u8, pub skaggtyp: u8, pub bryn: f32, pub ranka: bool }
 
 pub fn utseende(namn: &str, m: &Mods) -> Utseende {
     let mut r = Slump::ny(namn);
@@ -43,7 +45,12 @@ pub fn utseende(namn: &str, m: &Mods) -> Utseende {
          if m.utan_duk { None } else if m.duk.is_some() || df < if kvinna { 0.9 } else { 0.55 } { Some(p(m.duk.unwrap_or(r.val(TYG)))) } else { None })
     } else { (None, None, None) };
     let band = p(r.val(&["brun_mork", "gul_mork", "rod_mork", "mork"]));
-    Utseende { tunika, mantel, duk, band,
+    // figur 3 (dras efter de gamla dragen så att alla behåller sina färger)
+    let ogon = p(m.ogon.unwrap_or(r.val(&["brun_mork", "brun_mork", "brun", "brun", "bla", "gron_mork", "gra", "mork"])));
+    let bredd = 0.88 + r.f() * 0.26; let langd = 0.93 + r.f() * 0.13;
+    let ansikte = (10.5 + r.f() * 2.5, 12.0 + r.f() * 2.2);
+    let nasa = (r.f() * 3.0) as u8; let frisyr = (r.f() * 5.0) as u8; let skaggtyp = (r.f() * 4.0) as u8; let bryn = 1.0 + r.f() * 1.2; let ranka = r.f() < 0.3;
+    Utseende { tunika, mantel, duk, band, ogon, bredd, langd, ansikte, nasa, frisyr, skaggtyp, bryn, ranka,
         hud, har, troja, byxa, kvinna, barn, gammal,
         langt_har: m.langt_har.unwrap_or(if kvinna { lh < 0.8 } else { lh < 0.1 }),
         kjol: m.kjol.unwrap_or(kvinna && kj < 0.5), glasogon: m.glasogon.unwrap_or(gl < 0.15),
