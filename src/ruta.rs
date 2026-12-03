@@ -101,7 +101,9 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         // rider på ett djur => ridpose; annars en stående variant så att folk inte står likadant
         let rider = e.rel.map(|(t, m)| t == "pa" && ruta.enheter.get(m).map(|x| matches!(x.nyckel.as_str(), "åsna" | "åsnan" | "häst" | "hästen" | "kamel" | "kamelen" | "lastdjur" | "åsnefölet")).unwrap_or(false)).unwrap_or(false);
         let variant = *["sta", "sta", "vila", "hoft", "lyssna"].get((hash(&format!("{namn}{}", ctx.fro)) % 5) as usize).unwrap_or(&"sta");
-        let pose = if rider { "rida" } else { e.pose.unwrap_or(if talar { "sta" } else { variant }) };
+        // talaren gestikulerar ibland mot den hen talar till (armen pekar framåt = dit figuren vänds)
+        let gest = if hash(&format!("{namn}{}g", ctx.fro)) % 5 < 2 { "tala" } else { "sta" };
+        let pose = if rider { "rida" } else { e.pose.unwrap_or(if talar { gest } else { variant }) };
         // närbild på en ensam talare: ansiktet rakt framifrån (tilltal), annars tre kvart
         let ensam = ruta.enheter.iter().filter(|x| x.figur.is_some()).count() == 1;
         let pose_vy = if ruta.bild == Some("narbild") && talar && ensam && !rider { format!("{pose}@fram") } else { pose.to_string() };
@@ -354,6 +356,27 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             o.placerad = true;
         }
     }
+    // ---- perspektivregel ----
+    // Allt som står på marken följer samma markplan: storleken växer linjärt med avståndet från horisonten
+    // till fötterna (h = verklig höjd × ppm × (y - horisont) / (mark - horisont)). Inga figurer ovanför
+    // horisonten, ingen jätte eller dvärg utan skäl (skala i manus, barn och djur har egen verklig höjd).
+    // Avvikelser större än 30 % rättas och räknas (PERSPEKTIV_RATTAT), så att hela Bibeln kan kontrolleras.
+    {
+        let hor = bg.horisont;
+        let djup = (mark_y - hor).max(1.0);
+        for o in ob.iter_mut() {
+            if !o.placerad || o.flyg || o.e.rel.is_some() || !pa_mark(o) || o.ligger || o.bygg { continue; }
+            if o.y < hor + bh * 0.02 { o.y = hor + bh * 0.02; PERSPEKTIV_RATTAT.fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+            let t = ((o.y - hor) / djup).clamp(0.05, 1.6);
+            let ratt = (komp_h(o.hm) * ppm * o.e.skala * vf * t).max(bh * 0.02);
+            let kvot = o.h / ratt;
+            if !(0.7..=1.43).contains(&kvot) {
+                o.h = ratt; o.w = o.h * o.aspekt * if o.ligger { 2.8 } else { 1.0 };
+                PERSPEKTIV_RATTAT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
+            PERSPEKTIV_KOLLADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
     // ---- bildutsnitt: zooma kameran mot figurernas huvuden (halvbild/närbild) ----
     let zoom = match ruta.bild { Some("total") => 0.75, Some("halvbild") => 1.45, Some("narbild") => 2.2, _ => 1.0 };
     if zoom != 1.0 {
@@ -415,11 +438,13 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             if topp < bh * 0.04 { let k = (ob[i].y - bh * 0.04) / ob[i].h.max(1.0); if k > 0.3 { ob[i].h *= k; ob[i].w *= k; } }
         }
     }
-    // ---- blickriktning: figurer vänds mot den de talar med / tittar på ----
+    // ---- blickriktning: lyssnarna vänds mot den som talar, talaren mot närmaste andra person ----
+    let talare_i: Vec<usize> = ruta.repliker.iter().filter_map(|r| idx(r.vem)).filter(|&i| ob[i].figur && ob[i].placerad).collect();
     for i in 0..ob.len() {
         if !ob[i].figur || ob[i].e.vand != 0 || !ob[i].placerad { continue; }
         if ob[i].e.rel.map(|r| r.0 == "pa").unwrap_or(false) && ob[i].rel.map(|m| !ob[m].figur).unwrap_or(false) { continue; }
-        let mal = ob[i].e.titta.and_then(idx).or_else(|| {
+        let narmaste_talare = talare_i.iter().copied().filter(|&q| q != i).min_by(|&a, &b| (ob[a].x - ob[i].x).abs().total_cmp(&(ob[b].x - ob[i].x).abs()));
+        let mal = ob[i].e.titta.and_then(idx).or(if talare_i.contains(&i) { None } else { narmaste_talare }).or_else(|| {
             let mut andra: Vec<usize> = (0..ob.len()).filter(|&q| q != i && ob[q].placerad && ob[q].halls.is_none() && ob[q].rel.is_none()).collect();
             andra.sort_by(|&a, &b| (ob[a].x - ob[i].x).abs().total_cmp(&(ob[b].x - ob[i].x).abs()));
             andra.iter().copied().find(|&q| ob[q].figur).or(andra.first().copied())
@@ -514,11 +539,21 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
     let mut placerade: Vec<Bubbla> = Vec::new();
     let (mut s_kontur, mut s_fyll, mut s_text) = (String::new(), String::new(), String::new());
     let mut topp = 0.0;
+    let mut botten = 0.0;
+    // ansikten som text helst inte ska täcka
+    let ansikten0: Vec<Bubbla> = ob.iter().filter(|o| o.placerad && o.figur).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = o.h * 0.16; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
     for t in &ruta.texter {
         let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
         let tw = rader.iter().map(|r| bredd(r, fs * 0.95)).fold(0.0, f32::max);
         let (w0, h0) = ((tw + fs * 1.4).min(bw - 14.0), rader.len() as f32 * lh + fs * 0.9);
-        let y = if t.nere { bh - h0 - 7.0 } else { 7.0 + topp };
+        // berättartext uppe; täcker den ett ansikte och rutan saknar repliker läggs den nertill i stället
+        let uppe = Bubbla { x: 7.0, y: 7.0 + topp, w: w0, h: h0 };
+        let kroppar: Vec<Bubbla> = ob.iter().filter(|o| o.placerad && o.figur).map(|o| Bubbla { x: o.x - o.w * 0.5, y: o.y - o.h, w: o.w, h: o.h }).collect();
+        let nere_b = Bubbla { x: 7.0, y: bh - h0 - 7.0 - botten, w: w0, h: h0 };
+        let flytta = !t.nere && ruta.repliker.is_empty() && ansikten0.iter().any(|a| krock(&uppe, a, 2.0) > 0.0) && !kroppar.iter().any(|k| krock(&nere_b, k, 0.0) > 0.0);
+        let nere = t.nere || flytta;
+        let y = if nere { bh - h0 - 7.0 - botten } else { 7.0 + topp };
+        if nere { botten += h0 + 4.0; }
         // berättad av en person: annan färg + namnetikett (etiketten är inte bibeltext)
         // Guds ord: berättarröst i guldram, annars vit (person) eller gul (berättare)
         let gud = t.talare.as_deref() == Some("Gud");
@@ -535,7 +570,7 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         for (i, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(7.0 + fs * 0.7), if i == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
         s_text.push_str("</text>");
         placerade.push(Bubbla { x: 7.0, y, w: w0, h: h0 });
-        if !t.nere { topp += h0 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }; }
+        if !nere { topp += h0 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }; }
     }
     // ansikten som bubblor helst inte ska täcka
     let ansikten: Vec<Bubbla> = ob.iter().filter(|o| o.placerad).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = if o.figur { o.h * 0.16 } else { o.h * 0.25 }; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
@@ -711,3 +746,7 @@ pub fn ljussida(svg: &str, vand: f32, ljus: f32) -> String {
     let inne = if byt { svg.replace(r#"data-sk="b">"#, r#"data-sk="b" display="none">"#).replace(r#"data-sk="f" display="none">"#, r#"data-sk="f">"#) } else { svg.to_string() };
     format!(r#"<g data-skugga="{}">{inne}</g>"#, skugga as i32)
 }
+
+/// Räknare för perspektivregeln (skrivs ut efter en körning).
+pub static PERSPEKTIV_RATTAT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+pub static PERSPEKTIV_KOLLADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);

@@ -138,7 +138,7 @@ impl R<'_> {
                     let kr = if gron(f) { p(*self.r.val(self.arstid.krona)) } else { p(f) };
                     w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(x - t * 0.04), N(y0 - t * 0.5), N(t * 0.08), N(t * 0.5), p("brun_mork"));
                     if !(self.arstid.kala && gron(f)) || self.r.f() < 0.3 {
-                        w!(self.s, r#"<g fill="{kr}"><circle cx="{}" cy="{}" r="{}"/><circle cx="{}" cy="{}" r="{}"/><circle cx="{}" cy="{}" r="{}"/></g>"#, N(x), N(y0 - t * 0.7), N(t * 0.3), N(x - t * 0.2), N(y0 - t * 0.5), N(t * 0.22), N(x + t * 0.2), N(y0 - t * 0.52), N(t * 0.22));
+                        self.tradart(x, y0, t, kr);
                     }
                     x += t * (0.38 + self.r.f() * 0.25);
                 }
@@ -319,6 +319,29 @@ impl R<'_> {
                 for rad in 0..5 { let t = rad as f32 / 4.0; let y = y0 + 6.0 + (bh - y0) * t * t * 0.9; let s = 0.4 + t * 1.2; let mut x = (rad % 2) as f32 * 20.0 * s; while x < bw { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N(x - s), N(y - 16.0 * s), N(2.0 * s), N(16.0 * s), p("brun"), N(x), N(y - 16.0 * s), N(8.0 * s), p("gron"), N(x + 3.0 * s), N(y - 11.0 * s), N(2.6 * s), p("lila")); x += (42.0 * s).max(6.0); } }
             }
             Stadsvy => self.stadsvy(),
+            Valvrum(fx) => {
+                let (bw, bh) = (self.bw, self.bh);
+                let gy = self.y(self.m.mark - 0.04);
+                // putsade stenblock (få, stora)
+                w!(self.s, r#"<g stroke="{}" stroke-width="1.5" opacity=".35" fill="none">"#, p("brun_ljus"));
+                let mut y = bh * 0.1; let mut rad = 0;
+                while y < gy { let mut x = if rad % 2 == 0 { 0.0 } else { -bw * 0.06 }; while x < bw { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="3"/>"#, N(x), N(y), N(bw * 0.12), N(bh * 0.07)); x += bw * 0.12; } y += bh * 0.07; rad += 1; }
+                self.s.push_str("</g>");
+                // välvd öppning: utsikt (himmel, kullar), djupt murlivs på skuggsidan
+                let (ox, ow, oy, oh) = (bw * fx, bw * 0.2, bh * 0.18, bh * 0.34);
+                let valv = format!("M{} {}V{}A{} {} 0 0 1 {} {}V{}Z", N(ox), N(oy + oh), N(oy + ow * 0.5), N(ow * 0.5), N(ow * 0.5), N(ox + ow), N(oy + ow * 0.5), N(oy + oh));
+                w!(self.s, r#"<path d="{valv}" fill="{}"/><path d="M{} {}Q{} {} {} {}V{}H{}Z" fill="{}"/>"#, p(if self.natt { "bla_mork" } else { "himmel" }), N(ox), N(oy + oh * 0.75), N(ox + ow * 0.5), N(oy + oh * 0.6), N(ox + ow), N(oy + oh * 0.72), N(oy + oh), N(ox), p("oliv"));
+                let lv = if self.ljus > 0.0 { ox } else { ox + ow - ow * 0.12 };
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".5"/><path d="{valv}" fill="none" stroke="{}" stroke-width="6"/>"#, N(lv), N(oy + ow * 0.4), N(ow * 0.12), N(oh - ow * 0.4), p("brun_ljus"), p("sand_ljus"));
+                // nisch med oljelampa och sken
+                let (nx, ny) = (bw * if fx > 0.5 { 0.16 } else { 0.78 }, bh * 0.36);
+                w!(self.s, r#"<circle cx="{}" cy="{}" r="{}" fill="{}" opacity=".25"/><path d="M{} {}v{}a{} {} 0 0 1 {} 0v{}Z" fill="{}"/><path d="M{} {}q{} {} {} 0z" fill="{}"/><path d="M{} {}q-2-5 0-9q2 4 0 9z" fill="{}"/>"#,
+                    N(nx + bw * 0.03), N(ny - bh * 0.03), N(bh * 0.07), p("gul_ljus"), N(nx), N(ny), N(-bh * 0.06), N(bw * 0.03), N(bw * 0.03), N(bw * 0.06), N(bh * 0.06), p("brun_ljus"),
+                    N(nx + bw * 0.012), N(ny - 2.0), N(bw * 0.018), N(6.0), N(bw * 0.036), p("brun"), N(nx + bw * 0.03), N(ny - 4.0), p("orange"));
+                // takbjälkar
+                for k in 0..6 { w!(self.s, r#"<rect x="{}" y="0" width="{}" height="{}" fill="{}"/>"#, N(bw * (k as f32 / 6.0) + bw * 0.03), N(bw * 0.05), N(bh * 0.06), p("brun_mork")); }
+                w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#, N(bh * 0.06), N(bw), N(bh * 0.015), p("brun"));
+            }
             Flodband => { let t = self.mark_topp; let fro = format!("{}", self.r.f()); flod(&mut self.s, bw, bh, t, &fro); }
             Lerhus(y, h) => {
                 let (y0, hh) = (self.y(y), self.d(h));
@@ -558,6 +581,35 @@ impl R<'_> {
             let s = bh * (0.012 + 0.03 * ((y - self.y(0.74)) / (bh * 0.2)));
             let s2 = s * 0.62;
             w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N(x - s * 0.12), N(y - s), N(s * 0.24), N(s), p("brun_mork"), N(x), N(y - s * 1.3), N(s), p("oliv"), N(x - l * s * 0.42), N(y - s * 1.15), N(s2), p("gron_mork"));
+        }
+    }
+    /// Ett träd i bakgrunden: ek (rund), oliv (bred och platt, gröngrå), cypress (smal och spetsig) eller fikon
+    /// (breda flikar). Skuggsidan bort från solen, en högdager mot solen. 3–6 enkla former per träd.
+    fn tradart(&mut self, x: f32, y0: f32, t: f32, kr: &str) {
+        let l = self.ljus;
+        let mork = p("gron_mork");
+        let art = (self.r.f() * 4.0) as u8;
+        match art {
+            1 => { // oliv
+                let k = p("oliv");
+                w!(self.s, r#"<path d="M{} {}q{} {} {} {}" stroke="{}" stroke-width="{}" fill="none"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{k}"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{k}"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{mork}" opacity=".35"/>"#,
+                    N(x), N(y0 - t * 0.02), N(t * 0.06), N(-t * 0.2), N(-t * 0.02), N(-t * 0.42), p("brun_mork"), N(t * 0.07),
+                    N(x), N(y0 - t * 0.55), N(t * 0.4), N(t * 0.2), N(x + l * t * 0.16), N(y0 - t * 0.68), N(t * 0.24), N(t * 0.14), N(x - l * t * 0.16), N(y0 - t * 0.5), N(t * 0.26), N(t * 0.13));
+            }
+            2 => { // cypress
+                w!(self.s, r#"<path d="M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}Z" fill="{mork}"/><path d="M{} {}C{} {} {} {} {} {}" stroke="{}" stroke-width="{}" fill="none" opacity=".5"/>"#,
+                    N(x), N(y0 - t * 1.25), N(x + t * 0.2), N(y0 - t * 0.8), N(x + t * 0.16), N(y0 - t * 0.2), N(x), N(y0 - t * 0.12), N(x - t * 0.16), N(y0 - t * 0.2), N(x - t * 0.2), N(y0 - t * 0.8), N(x), N(y0 - t * 1.25),
+                    N(x + l * t * 0.06), N(y0 - t * 1.1), N(x + l * t * 0.14), N(y0 - t * 0.8), N(x + l * t * 0.1), N(y0 - t * 0.4), N(x + l * t * 0.04), N(y0 - t * 0.2), p("gron"), N(t * 0.05));
+            }
+            3 => { // fikon
+                for (dx, dy, r) in [(-0.22f32, -0.5f32, 0.2f32), (0.22, -0.52, 0.2), (0.0, -0.7, 0.24), (-0.1, -0.45, 0.18), (0.12, -0.42, 0.17)] { w!(self.s, r#"<circle cx="{}" cy="{}" r="{}" fill="{kr}"/>"#, N(x + dx * t), N(y0 + dy * t), N(r * t)); }
+                w!(self.s, r#"<circle cx="{}" cy="{}" r="{}" fill="{mork}" opacity=".35"/>"#, N(x - l * t * 0.2), N(y0 - t * 0.46), N(t * 0.18));
+            }
+            _ => { // ek: rund krona
+                w!(self.s, r#"<g fill="{kr}"><circle cx="{}" cy="{}" r="{}"/><circle cx="{}" cy="{}" r="{}"/><circle cx="{}" cy="{}" r="{}"/></g><circle cx="{}" cy="{}" r="{}" fill="{mork}" opacity=".35"/><circle cx="{}" cy="{}" r="{}" fill="{}" opacity=".45"/>"#,
+                    N(x), N(y0 - t * 0.7), N(t * 0.3), N(x - t * 0.2), N(y0 - t * 0.5), N(t * 0.22), N(x + t * 0.2), N(y0 - t * 0.52), N(t * 0.22),
+                    N(x - l * t * 0.18), N(y0 - t * 0.5), N(t * 0.18), N(x + l * t * 0.1), N(y0 - t * 0.8), N(t * 0.1), p("gron_ljus"));
+            }
         }
     }
     fn sasong(&self, f: &'static str) -> &'static str { match (self.arstid.mark, gron(f)) { (Some((a, _)), true) => a, _ => f } }

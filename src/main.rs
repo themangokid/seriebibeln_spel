@@ -89,6 +89,8 @@ fn main() {
             std::fs::write(ut.join("serie.html"), html(&serie.titel, &serie.sidor, &bib.licenser(&serie.anvanda_set))).expect("html");
             if med_png { serie.sidor.par_iter().enumerate().for_each(|(i, s)| std::fs::write(ut.join(format!("sida-{:02}.png", i + 1)), png(s, 1000)).expect("png")); }
             for v in &serie.varningar { eprintln!("varning: {v}"); }
+            let (pr, pk) = (serieverk::ruta::PERSPEKTIV_RATTAT.load(std::sync::atomic::Ordering::Relaxed), serieverk::ruta::PERSPEKTIV_KOLLADE.load(std::sync::atomic::Ordering::Relaxed));
+            println!("perspektiv: {pk} figurer/föremål på marken, {pr} rättade");
             let kb = serie.sidor.iter().map(|s| s.len()).sum::<usize>() / 1024;
             println!("{} sidor, {} rutor, {} KB SVG – bibliotek {:.1} ms, ritat {:.1} ms, totalt {:.0} ms -> {}",
                 serie.sidor.len(), serie.rutor, kb, (t1 - t0).as_secs_f64() * 1e3, (t2 - t1).as_secs_f64() * 1e3, t0.elapsed().as_secs_f64() * 1e3, ut.display());

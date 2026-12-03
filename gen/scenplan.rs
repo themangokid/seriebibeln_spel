@@ -364,6 +364,7 @@ for ((bok, kap), verser) in &kapitel {
     let mut skott: Vec<(String, String)> = Vec::new();
     let mut regi_plats = String::new();
     let mut helsida_anvand = false;
+    let mut kap_rubrik = false;
     let mut forsta_ruta_i_kap = true;
     let mut samtal: Option<(String, String)> = None;
     // gruppera segment per vers (korta berättarverser utan tal slås ihop två och två)
@@ -492,7 +493,7 @@ for ((bok, kap), verser) in &kapitel {
         // pose och uttryck för den som handlar (första personen) ur verben och känslorna i berättelsen
         let pose = regi::POSE.iter().find(|(w, _)| har(&[*w])).map(|(_, p)| *p);
         let kansla = regi::KANSLA.iter().find(|(w, _)| har(&[*w])).map(|(_, k)| *k);
-        if bild == "total" { m += &format!("text nere: {} {kap}\n", boknamn.get(bok).cloned().unwrap_or(bok.clone())); }
+        if bild == "total" && !kap_rubrik { kap_rubrik = true; m += &format!("text nere: {} {kap}\n", boknamn.get(bok).cloned().unwrap_or(bok.clone())); }
         if !synliga.is_empty() || !saker.is_empty() {
             let rad: Vec<String> = synliga.iter().enumerate().map(|(i, x)| {
                 let mut mods: Vec<&str> = if i == 0 { pose.iter().chain(kansla.iter()).copied().collect() } else { kansla.filter(|_| i < 2 && n_tal == 0).into_iter().collect() };

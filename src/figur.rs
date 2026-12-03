@@ -44,7 +44,8 @@ pub fn pose(namn: &str) -> Pose {
         "vila" => p((5., 0.), (-5., 0.), (-14., -48.), (14., 48.), 0.),
         "hoft" => p((6., 0.), (-3., 0.), (10., 10.), (-38., 78.), 2.),
         "lyssna" => p((3., 0.), (-7., 0.), (22., 35.), (-6., 6.), -2.),
-        _ => p((4., 0.), (-4., 0.), (10., 8.), (-10., 8.), 0.),
+        "tala" => p((4., 0.), (-4., 0.), (38., 62.), (-6., 12.), 0.),
+        _ => p((4., 0.), (-4., 0.), (6., 14.), (-4., 12.), 0.),
     }
 }
 
@@ -55,6 +56,7 @@ fn handtyp(pose: &str) -> (&'static str, &'static str) {
         "vinka" | "armar_upp" | "hoppa" => ("oppen", if pose == "vinka" { "slapp" } else { "oppen" }),
         "be" => ("oppen", "oppen"),
         "halla" | "rida" => ("grepp", "slapp"),
+        "tala" => ("oppen", "slapp"),
         "tanka" => ("knuten", "slapp"),
         "springa" => ("knuten", "knuten"),
         "hoft" => ("slapp", "knuten"),
@@ -82,10 +84,11 @@ fn skelett(ps: &Pose, k: &Kropp, vy: &str) -> Skelett {
     let tre = vy == "tre";
     // tre kvart: axlar och höfter syns smalare, bakre leden ligger bakom kroppen
     let (fa, fh) = if tre { (0.62, 0.45) } else { (1.0, 1.0) };
-    let ax = (k.ax - k.arm[0] * 0.5) * fa;
+    let _ = fa;
+    let (ax_f, ax_b) = if tre { (k.ax * 0.86 - k.arm[0] * 0.55, k.ax * 0.80 - k.arm[0] * 0.5) } else { (k.ax - k.arm[0] * 0.3, k.ax - k.arm[0] * 0.3) };
     let hx = (k.ho - k.ben[0] * 0.5) * fh;
     let hals = upp(-31.0, if tre { 1.0 } else { 0.0 });
-    let (axel_f, axel_b) = (upp(-25.8, ax), upp(-25.8, -ax));
+    let (axel_f, axel_b) = (upp(-25.8, ax_f), upp(-25.8, -ax_b));
     let huvud = upp(-31.5 - 11.6 * k.hs / 0.66, if tre { 2.2 } else { 0.0 });
     let (hoft_f, hoft_b) = ((hoft.0 + hx, hoft.1), (hoft.0 - hx, hoft.1));
     let kna_f = led(hoft_f, L_LAR, ps.ben_f.0); let fot_f = led(kna_f, L_SKEN, ps.ben_f.0 + ps.ben_f.1);
@@ -256,7 +259,7 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
         if mork { skugga(s, &d, 0.16); }
         hs
     };
-    arm_lem(&mut s, k.axel_b, k.armb_b, k.hand_b, true, ht_b, true);
+    if tre { arm_lem(&mut s, k.axel_b, k.armb_b, k.hand_b, true, ht_b, true); }
     // 2. bakre ben (döljs av djuret när figuren rider)
     let ben_farg = if lang_plagg { u.hud } else { u.byxa };
     // sittande i långt plagg: tyget ligger över låret och hänger ner från knät
@@ -439,6 +442,8 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     let h = rita_huvud(&u, vy, uttryck);
     w!(s, r#"<g transform="translate({} {}) scale({})">{h}</g>"#, N(hc.0), N(hc.1), N(hsk));
     // 8. främre arm överst; handen även separat för föremål i handen
+    // framifrån och bakifrån hänger båda armarna utanför bålen: rita även den andra ovanpå kläderna
+    if !tre { arm_lem(&mut s, k.axel_b, k.armb_b, k.hand_b, false, ht_b, true); }
     let hand_svg = arm_lem(&mut s, k.axel_f, k.armb_f, k.hand_f, false, ht_f, false);
     let hand_svg = format!("{hand_svg}");
 
