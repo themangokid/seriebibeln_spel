@@ -14,6 +14,8 @@ pub const STORLEK: &[(&str, f32)] = &[
     ("liten", 0.65), ("litet", 0.65), ("lilla", 0.65), ("små", 0.65), ("pytteliten", 0.4), ("pyttesmå", 0.4),
 ];
 pub const MILJOORD: &[(&str, &str)] = &[
+    ("templet", "tempel"), ("tempel", "tempel"), ("tabernaklet", "tabernakel"), ("uppenbarelsetältet", "tabernakel"), ("sinai", "sinai"), ("horeb", "sinai"),
+    ("galileiska sjön", "galilee"), ("genesarets sjö", "galilee"), ("jordan", "jordan"), ("vingård", "vingard"), ("vingården", "vingard"),
     ("äng", "ang"), ("ängen", "ang"), ("trädgård", "ang"), ("lustgård", "ang"), ("utomhus", "ang"), ("park", "park"), ("parken", "park"),
     ("skog", "skog"), ("skogen", "skog"), ("skogsstig", "skogsstig"), ("stig", "skogsstig"), ("stad", "stad"), ("staden", "stad"), ("gata", "gata"), ("gatan", "gata"),
     ("by", "by"), ("byn", "by"), ("hamn", "hamn"), ("hamnen", "hamn"), ("bondgård", "bondgard"), ("gård", "bondgard"), ("åker", "aker"), ("fält", "aker"),
@@ -50,4 +52,8 @@ pub const KVINNLIGT: &[&str] = &[
 /// längd för förlängbara former (t.ex. orm): faktor
 pub const LANGD: &[(&str, f32)] = &[("kort", 0.6), ("lång", 1.8), ("långa", 1.8), ("långt", 1.8), ("jättelång", 3.0), ("enormt lång", 4.0)];
 /// bildutsnitt (kamera): hur nära figurerna är
+/// kameravinkel: hög (ovanifrån), låg (underifrån), över axeln, detalj (insert)
+pub const VINKELORD: &[(&str, &str)] = &[("ovanifrån", "hog"), ("fågelperspektiv", "hog"), ("högvinkel", "hog"), ("underifrån", "lag"), ("grodperspektiv", "lag"), ("lågvinkel", "lag"), ("överaxel", "axel"), ("detalj", "detalj"), ("insert", "detalj")];
+/// bildeffekter som kan kombineras med vinkeln
+pub const BILDEFFEKTORD: &[(&str, &str)] = &[("siluett", "siluett"), ("sned", "sned"), ("lutning", "sned"), ("fokus", "fokus"), ("fokuslinjer", "fokus")];
 pub const BILDORD: &[(&str, &str)] = &[("total", "total"), ("totalbild", "total"), ("helbild", "helbild"), ("halvbild", "halvbild"), ("närbild", "narbild"), ("närbilden", "narbild"), ("closeup", "narbild")];

@@ -38,6 +38,8 @@ pub struct Ruta {
     pub rad: usize, pub miljo: Option<&'static str>, pub tid: &'static str, pub bred: bool, pub vader: Option<&'static str>, pub arstid: Option<&'static str>,
     /// bildutsnitt: total, helbild, halvbild, närbild
     pub bild: Option<&'static str>,
+    /// kameravinkel (hog, lag, axel, detalj) och bildeffekter (siluett, sned, fokus)
+    pub vinkel: Option<&'static str>, pub bildeffekter: Vec<&'static str>,
     pub enheter: Vec<Enhet>, pub repliker: Vec<Replik>, pub texter: Vec<Textruta>, pub pilar: Vec<Pil>, pub effekter: Vec<Effekt>, pub ljud: Vec<Ljud>,
 }
 #[derive(Clone, Debug, Default)]
@@ -198,7 +200,9 @@ pub fn tolka(text: &str) -> Dokument {
         let mut r = Ruta { rad, tid: "dag", ..Default::default() };
         for w in spec.split(|c: char| c == ',' || c.is_whitespace()).filter(|x| !x.is_empty()) {
             let w = lc(w);
-            if let Some(m) = ur(MILJOORD, &w) { r.miljo = Some(m) } else if let Some(t) = ur(TIDORD, &w) { r.tid = t } else if let Some(v) = ur(VADERORD, &w) { r.vader = Some(v) } else if let Some(a) = ur(ARSTIDORD, &w) { r.arstid = Some(a) } else if w == "bred" || w == "hel" { r.bred = true } else if let Some(b) = ur(BILDORD, &w) { r.bild = Some(b) }
+            // miljöns id ("oken", "sjo", "aker" …) gäller också, inte bara svenska ord
+            let id = MILJOORD.iter().find(|(_, id)| *id == w.as_str()).map(|x| x.1);
+            if let Some(m) = ur(MILJOORD, &w).or(id) { r.miljo = Some(m) } else if let Some(t) = ur(TIDORD, &w) { r.tid = t } else if let Some(v) = ur(VADERORD, &w) { r.vader = Some(v) } else if let Some(a) = ur(ARSTIDORD, &w) { r.arstid = Some(a) } else if w == "bred" || w == "hel" { r.bred = true } else if let Some(b) = ur(BILDORD, &w) { r.bild = Some(b) } else if let Some(v) = ur(VINKELORD, &w) { r.vinkel = Some(v) } else if let Some(x) = ur(BILDEFFEKTORD, &w) { r.bildeffekter.push(x) }
         }
         r
     }

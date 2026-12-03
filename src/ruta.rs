@@ -167,9 +167,13 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let miljo = if ctx.biblisk { match miljo { "by" => "antik_by", "stad" | "gata" => "antik_stad", "rum" | "kok" | "sovrum" | "hall" => "antik_rum", m => m } } else { miljo };
     let utan_sol = ruta.enheter.iter().any(|e| matches!(e.nyckel.as_str(), "sol" | "måne"));
     let med_flod = ruta.enheter.iter().any(|e| FLODORD.contains(&e.nyckel.as_str()));
-    let bg = crate::bakgrund::bakgrund_med(bw, bh, miljo, ruta.tid, ruta.vader.unwrap_or(ctx.vader), ruta.arstid.unwrap_or(ctx.arstid), &ctx.fro, utan_sol, med_flod);
+    // kameravinkel: ovanifrån lyfter horisonten (mycket mark, små figurer), underifrån sänker den (himmel, stora figurer)
+    let vinkel = ruta.vinkel.unwrap_or("");
+    let skift = match vinkel { "hog" => 0.3, "lag" => -0.2, _ => 0.0 };
+    let tid = if ruta.bildeffekter.contains(&"siluett") && ruta.tid == "dag" { "kvall" } else { ruta.tid };
+    let bg = crate::bakgrund::bakgrund_med(bw, bh, miljo, tid, ruta.vader.unwrap_or(ctx.vader), ruta.arstid.unwrap_or(ctx.arstid), &ctx.fro, utan_sol, med_flod, skift);
     ctx.krona = bg.krona; ctx.kala = bg.kala;
-    let mark_y = bg.mark_y;
+    let mark_y = if vinkel == "hog" { (bg.mark_y + bh * 0.2).min(bh * 0.86) } else { bg.mark_y };
     let mut ob: Vec<Obj> = Vec::new();
     let mut av_id = vec![usize::MAX; ruta.enheter.len()];
     for e in &ruta.enheter { if let Some(o) = skapa(e, ruta, ctx) { av_id[e.id] = ob.len(); ob.push(o); } }
@@ -193,6 +197,9 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         if o.ligger { o.w = o.h; o.h *= 0.36; }
         o.vand = if o.e.vand != 0 { o.e.vand as f32 } else { 1.0 };
     }
+    // vinkelns storlek: ovanifrån ser allt mindre ut, underifrån tornar det upp sig
+    let vf = match vinkel { "hog" => 0.6, "lag" => 1.32, _ => 1.0 };
+    if vf != 1.0 { for o in ob.iter_mut() { o.h *= vf; o.w *= vf; } }
     let vatten = bg.vatten_y.is_some();
     // ---- markraden ----
     let mut rad: Vec<usize> = (0..ob.len()).filter(|&i| {
@@ -246,7 +253,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         let o = &mut ob[i];
         o.h /= z; o.w /= z; o.y = y; o.z_djup = z;
         let n = bygg.len() as f32;
-        o.x = (bw * (k as f32 + 0.5) / n + (r.f() - 0.5) * bw * 0.15 / n).clamp(o.w * 0.3, bw - o.w * 0.3);
+        o.x = (bw * (k as f32 + 0.5) / n + (r.f() - 0.5) * bw * 0.15 / n).max(o.w * 0.3).min((bw - o.w * 0.3).max(o.w * 0.3));
         o.placerad = true;
     }
     let fram: Vec<usize> = (0..ob.len()).filter(|&i| pa_mark(&ob[i]) && ob[i].e.djup > 0).collect();
@@ -286,7 +293,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let folk_x: Vec<f32> = ob.iter().filter(|o| o.figur && o.placerad).map(|o| o.x).collect();
     let folk_mitt = if folk_x.is_empty() { None } else { Some(folk_x.iter().sum::<f32>() / folk_x.len() as f32) };
     for (k, &i) in luft.iter().enumerate() { let mut r = Slump::ny(&format!("l{}{}", ctx.fro, i)); let o = &mut ob[i];
-        if o.e.fras == "gudsljus" { if let Some(fm) = folk_mitt { o.x = if fm < bw / 2.0 { bw * 0.8 } else { bw * 0.2 }; o.y = bh * 0.14 + o.h; o.flyg = true; o.placerad = true; continue; } } o.x = (bw * (k + 1) as f32 / (luft.len() + 1) as f32 + (r.f() - 0.5) * 60.0).clamp(o.w / 2.0, bw - o.w / 2.0); o.y = bh * (0.18 + (k % 2) as f32 * 0.08) + o.h; o.flyg = true; o.placerad = true; }
+        if o.e.fras == "gudsljus" { if let Some(fm) = folk_mitt { o.x = if fm < bw / 2.0 { bw * 0.8 } else { bw * 0.2 }; o.y = bh * 0.14 + o.h; o.flyg = true; o.placerad = true; continue; } } o.x = (bw * (k + 1) as f32 / (luft.len() + 1) as f32 + (r.f() - 0.5) * 60.0).max(o.w / 2.0).min((bw - o.w / 2.0).max(o.w / 2.0)); o.y = bh * (0.18 + (k % 2) as f32 * 0.08) + o.h; o.flyg = true; o.placerad = true; }
     // ---- relationer (kedjor löses i flera varv) ----
     let ob_vand: Vec<f32> = ob.iter().map(|o| o.vand).collect();
     for _ in 0..3 {
@@ -349,6 +356,48 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             }
         }
     }
+    // Gudsljuset efter zoomen: alltid i bild, högt upp på motsatt sida om personerna, samma storlek i alla utsnitt
+    {
+        let fx: Vec<f32> = ob.iter().filter(|o| o.figur && o.placerad).map(|o| o.x).collect();
+        let mitt = if fx.is_empty() { bw / 2.0 } else { fx.iter().sum::<f32>() / fx.len() as f32 };
+        for o in ob.iter_mut().filter(|o| o.e.fras == "gudsljus" && o.placerad) {
+            o.h = bh * 0.3; o.w = o.h * o.aspekt;
+            o.x = if mitt < bw / 2.0 { bw * 0.8 } else { bw * 0.2 };
+            o.y = bh * 0.1 + o.h;
+        }
+    }
+    // ---- över axeln: lyssnaren i förgrunden (stor, mörk, beskuren av kanten), talaren mitt i bilden ----
+    let mut axel_idx: Option<usize> = None;
+    if vinkel == "axel" {
+        let figs: Vec<usize> = (0..ob.len()).filter(|&i| ob[i].placerad && ob[i].figur && ob[i].rel.is_none()).collect();
+        let talare = ruta.repliker.first().and_then(|r| idx(r.vem)).filter(|i| figs.contains(i)).or(figs.first().copied());
+        if let (Some(t), true) = (talare, figs.len() >= 2) {
+            let lyss = *figs.iter().find(|&&i| i != t).unwrap();
+            let vanster = ob[lyss].x < ob[t].x; // 180°-regeln: lyssnaren behåller sin sida
+            let (th, lh) = (ob[t].h, ob[lyss].h);
+            { let o = &mut ob[t]; let k = (bh * 0.62) / th; o.h *= k; o.w *= k; o.x = if vanster { bw * 0.64 } else { bw * 0.36 }; o.y = bh * 0.97; }
+            { let o = &mut ob[lyss]; let k = (bh * 1.55) / lh; o.h *= k; o.w *= k; o.x = if vanster { bw * 0.08 } else { bw * 0.92 }; o.y = bh * 1.32; }
+            for &i in &figs { if i != t && i != lyss { ob[i].placerad = false; } }
+            axel_idx = Some(lyss);
+        }
+    }
+    // ---- detalj (insert): ett föremål stort i bild, resten bort ----
+    if vinkel == "detalj" {
+        if let Some(d) = (0..ob.len()).find(|&i| ob[i].placerad && !ob[i].figur && ob[i].rel.is_none() && ob[i].e.fras != "gudsljus") {
+            let k = (bh * 0.5) / ob[d].h.max(1.0);
+            let k = k.min((bw * 0.7) / ob[d].w.max(1.0));
+            let o = &mut ob[d]; o.h *= k; o.w *= k; o.x = bw / 2.0; o.y = bh * 0.86; o.flyg = false;
+            for i in 0..ob.len() { if i != d && ob[i].rel != Some(d) && ob[i].e.fras != "gudsljus" { ob[i].placerad = false; } }
+        }
+    }
+    // huvudet ska vara i bild: en för stor figur (jätte, låg vinkel) krymps så att hjässan får plats
+    if zoom <= 1.0 {
+        for i in 0..ob.len() {
+            if !ob[i].figur || !ob[i].placerad || axel_idx == Some(i) || ob[i].rel.is_some() { continue; }
+            let topp = ob[i].y - ob[i].h;
+            if topp < bh * 0.04 { let k = (ob[i].y - bh * 0.04) / ob[i].h.max(1.0); if k > 0.3 { ob[i].h *= k; ob[i].w *= k; } }
+        }
+    }
     // ---- blickriktning: figurer vänds mot den de talar med / tittar på ----
     for i in 0..ob.len() {
         if !ob[i].figur || ob[i].e.vand != 0 || !ob[i].placerad { continue; }
@@ -400,7 +449,11 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             }) } else { None };
             match kopia {
                 Some(f) => { let s = o.h / f.h; let v = if k % 2 == 1 { -o.vand } else { o.vand }; w!(objekt, r#"<g{kontur}><g transform="translate({} {}) scale({} {})">{}</g></g>"#, N(x), N(y), (s * v * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, f.svg); }
-                None => { let k_ = if o.e.fras == "gudsljus" { "" } else { kontur }; w!(objekt, "<g{k_}>{}</g>", o.rita(x, y, ctx)); }
+                None => {
+                    let k_ = if o.e.fras == "gudsljus" { "" } else { kontur };
+                    // över axeln: förgrundsfiguren som mörk siluett
+                    if axel_idx == Some(*i) { w!(objekt, r#"<g filter="url(#axel{})">{}</g>"#, ctx.fro.len(), o.rita(x, y, ctx)); } else { w!(objekt, "<g{k_}>{}</g>", o.rita(x, y, ctx)); }
+                }
             }
         }
         // handen över det som hålls (fingrarna runt föremålet, inte bakom)
@@ -410,7 +463,31 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let ef = effekter(ruta, &ob, &idx, bw, bh, ctx);
     let pi = pilar(ruta, &ob, &idx);
     let bu = bubblor(ruta, &ob, &idx, bw, bh);
-    format!("<g>{}</g><g>{objekt_bak}</g>{}<g>{objekt}</g><g>{}</g>{}<g>{ef}</g><g>{pi}</g>{bu}", bg.svg, bg.mellan, bg.forgrund, bg.overlay)
+    let fx = &ruta.bildeffekter;
+    let siluett = fx.contains(&"siluett");
+    let mut pre = String::new();
+    if siluett { w!(pre, r#"<filter id="siluett{}" x="-5%" y="-5%" width="110%" height="110%"><feFlood flood-color="{}"/><feComposite in2="SourceAlpha" operator="in"/></filter>"#, ctx.fro.len(), p("mork")); }
+    let objekt = if siluett { format!(r#"<g filter="url(#siluett{})">{objekt}</g>"#, ctx.fro.len()) } else { objekt };
+    // detalj: bakgrunden tonas bort (skärpedjup)
+    let tona = if vinkel == "detalj" { format!(r#"<rect width="{}" height="{}" fill="{}" opacity=".45"/>"#, N(bw), N(bh), p("vit")) } else { String::new() };
+    // fokuslinjer: strålar från kanten mot motivet (uppenbarelse, under, dramatik)
+    let mut fokus = String::new();
+    if fx.contains(&"fokus") {
+        let mal = (0..ob.len()).filter(|&i| ob[i].placerad).max_by(|&a, &b| ob[a].h.total_cmp(&ob[b].h)).map(|i| ob[i].punkt("huvud")).unwrap_or((bw / 2.0, bh / 2.0));
+        let mut r = Slump::ny(&format!("fokus{}", ctx.fro));
+        let n = 56; let rad = (bw * bw + bh * bh).sqrt();
+        w!(fokus, r#"<g fill="{}" opacity=".7">"#, p("svart"));
+        for i in 0..n {
+            let a = i as f32 / n as f32 * std::f32::consts::TAU + r.f() * 0.05; let inner = rad * (0.34 + r.f() * 0.12); let b = 0.010 + r.f() * 0.012;
+            w!(fokus, r#"<path d="M{} {}L{} {}L{} {}Z"/>"#, N(mal.0 + a.cos() * inner), N(mal.1 + a.sin() * inner), N(mal.0 + (a - b).cos() * rad), N(mal.1 + (a - b).sin() * rad), N(mal.0 + (a + b).cos() * rad), N(mal.1 + (a + b).sin() * rad));
+        }
+        fokus.push_str("</g>");
+    }
+    if axel_idx.is_some() { w!(pre, r#"<filter id="axel{}"><feFlood flood-color="{}"/><feComposite in2="SourceAlpha" operator="in"/></filter>"#, ctx.fro.len(), p("mork")); }
+    let scen = format!("<g>{}</g>{tona}<g>{objekt_bak}</g>{}<g>{objekt}</g><g>{}</g>{}", bg.svg, bg.mellan, bg.forgrund, bg.overlay);
+    // sned (dutch angle): bilden lutar och skalas upp så att rutan fortfarande täcks
+    let scen = if fx.contains(&"sned") { let a = if ctx.fro.len() % 2 == 0 { 9.0 } else { -9.0 }; format!(r#"<g transform="translate({} {}) rotate({a}) scale(1.17) translate({} {})">{scen}</g>"#, N(bw / 2.0), N(bh / 2.0), N(-bw / 2.0), N(-bh / 2.0)) } else { scen };
+    format!("{pre}{scen}{fokus}<g>{ef}</g><g>{pi}</g>{bu}")
 }
 
 // ---------- bubblor ----------
@@ -591,7 +668,7 @@ fn effekter(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f
         let fs = (bw * 0.09).min(26.0 + 90.0 / n.max(3.0));
         let rad = (bredd(&lj.text.to_uppercase(), fs) * 0.62 + fs * 0.6).max(fs * 1.2);
         let (mut x, mut y) = o.map(|o| (o.x, o.y - o.h - rad * 0.55)).unwrap_or((bw / 2.0, bh * 0.4));
-        x = x.clamp(rad * 0.8, bw - rad * 0.8); y = y.max(rad * 0.7 + fs * 0.35);
+        x = x.max(rad * 0.8).min((bw - rad * 0.8).max(rad * 0.8)); y = y.max(rad * 0.7 + fs * 0.35);
         w!(s, r#"<path d="{}" fill="{}" stroke="{sv}" stroke-width="3"/>"#, stjarna(x, y - fs * 0.35, rad, 11, 0.72), p("gul"));
         s += &txt(x, y, &lj.text.to_uppercase(), fs, p("rod"), -8.0);
     }

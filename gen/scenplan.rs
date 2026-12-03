@@ -11,6 +11,8 @@ serieverk = { path = ".." }
 mod reg;
 #[path = "../design/bibel/rattelser.rs"]
 mod ratt;
+#[path = "../design/bibel/regi.rs"]
+mod regi;
 use reg::{PERSONER, PLATSORD, ROLLER, TALORD, TALVERB, TIDSORD};
 use serieverk::begrepp::{grundform, ORDLISTA, Form as BForm};
 
@@ -122,6 +124,7 @@ for l in lines("../bibel/data/talare_ext.tsv").unwrap_or_default().iter().skip(1
     let (Ok(k), Ok(v)) = (f[1].parse::<u32>(), f[2].parse::<u32>()) else { continue };
     ext.entry((f[0].to_string(), k, v)).or_default().push((f[4].to_string(), f[5].to_string(), f[7].to_string(), f[8].to_string()));
 }
+let ext_bocker: HashSet<String> = ext.keys().map(|k| k.0.clone()).collect();
 let mut ext_kon: HashMap<String, String> = HashMap::new();
 for v in ext.values() { for (t, _, _, k) in v { if !k.is_empty() { ext_kon.entry(t.clone()).or_insert(k.clone()); } } }
 let mut stat_ext: BTreeMap<&str, usize> = BTreeMap::new();
@@ -131,6 +134,7 @@ let mut auto_namn: BTreeSet<String> = BTreeSet::new();
 let mut manus_alla = String::new();
 let mut per_bok: Vec<(String, String)> = Vec::new(); // (bok, manus) för leverans bok för bok
 let mut stat_rattade = 0usize;
+let mut stat_skott: BTreeMap<String, usize> = BTreeMap::new();
 let mut stat_tal = 0usize; let mut stat_ber = 0usize; let mut stat_rutor = 0usize;
 let mut bitar_kontroll: Vec<(String, String)> = Vec::new(); // (ref, exakt text) för ordkontroll
 let t0 = std::time::Instant::now();
@@ -155,7 +159,10 @@ for ((bok, kap), verser) in &kapitel {
             let Some(k) = text[s..slut].find(':') else { continue };
             let klausul = &text[s..s + k];
             let w = ord(klausul);
-            if w.iter().any(|x| TALVERB.contains(&x.as_str())) && !w.iter().any(|x| TALORD.contains(&x.as_str())) && !w.iter().any(|x| x == "sagt" || x == "säger") {
+            let sista_talverb = w.iter().rposition(|x| TALVERB.contains(&x.as_str()));
+            let sista_sagt = w.iter().rposition(|x| x == "sagt");
+            let nastlat = match (sista_sagt, sista_talverb) { (Some(a), Some(b)) => a > b, (Some(_), None) => true, _ => false };
+            if sista_talverb.is_some() && !w.iter().any(|x| TALORD.contains(&x.as_str())) && !nastlat {
                 intros.push((s, s + k + 1));
             }
         }
@@ -219,7 +226,11 @@ for ((bok, kap), verser) in &kapitel {
             for st in tal_text.match_indices(". ").map(|(i, _)| i + 2).chain(tal_text.match_indices("! ").map(|(i, _)| i + 2)).chain(tal_text.match_indices("? ").map(|(i, _)| i + 2)) {
                 let rest = tal_text[st..].to_lowercase();
                 let namn3 = talare.as_ref().map(|t| PERSONER.iter().find(|p| p.id == t).map(|p| p.alias.iter().any(|(al, _, _, _)| rest.starts_with(&format!("och {al} ")) || rest.starts_with(&format!("{al} såg")))).unwrap_or(false)).unwrap_or(false);
-                if rest.starts_with("och det ") || namn3 { delpunkt = delpunkt.min(st); }
+                let mening: String = rest.split(|c| c == '.' || c == ':' || c == '?' || c == '!').next().unwrap_or("").to_string();
+                let mw = ord(&mening);
+                let datid = mw.iter().any(|x| TALVERB.contains(&x.as_str()) || ["var", "hade", "blev", "vågade", "gick", "kom", "såg", "visste", "förstod"].contains(&x.as_str()) || (x.len() > 4 && (x.ends_with("ade") || x.ends_with("dde") || x.ends_with("tte"))));
+                let berattande = rest.starts_with("och ") && !mw.iter().any(|x| TALORD.contains(&x.as_str())) && datid && mw.len() >= 4;
+                if rest.starts_with("och det ") || namn3 || berattande { delpunkt = delpunkt.min(st); }
             }
             if s > 0 && segs.last().map(|x| x.vers == *v && !x.tal).unwrap_or(false) && forsta == s && fore.trim().is_empty() { }
             segs.push(Seg { vers: *v, tal: false, talare: None, till: None, text: klausul.to_string(), saker: "hög", not: String::new() });
@@ -245,7 +256,11 @@ for ((bok, kap), verser) in &kapitel {
     let mut implisita: HashSet<usize> = HashSet::new();
     let versnr: Vec<u32> = verser.iter().map(|(v, _)| *v).collect();
     for v in versnr {
-        let Some(rad) = ext.get(&(bok.clone(), *kap, v)) else { continue };
+        let Some(rad) = ext.get(&(bok.clone(), *kap, v)) else {
+            // källorna har ingen talare här: en replik som bara antogs fortsätta från förra versen är berättelse
+            if ext_bocker.contains(bok.as_str()) { let forsta = (0..segs.len()).find(|&i| segs[i].vers == v); for i in forsta.into_iter() { if segs[i].tal { segs[i].tal = false; segs[i].talare = None; segs[i].not.clear(); segs[i].saker = "hög"; *stat_ext.entry("fortsatt tal → berättelse (ingen talare i källorna)").or_default() += 1; } } }
+            continue;
+        };
         let anvandbar = |m: &str| m != "okänd";
         let huvud: Vec<&(String, String, String, String)> = rad.iter().filter(|r| !matches!(r.1.as_str(), "Alternate" | "Potential" | "Rare") && anvandbar(&r.2)).collect();
         let alla: Vec<&String> = rad.iter().filter(|r| anvandbar(&r.2)).map(|r| &r.0).collect();
@@ -256,6 +271,30 @@ for ((bok, kap), verser) in &kapitel {
                 let idx: Vec<usize> = (0..segs.len()).filter(|&i| segs[i].vers == v).collect();
                 for i in idx { segs[i].tal = true; segs[i].talare = Some(r.0.clone()); segs[i].saker = "implicit"; segs[i].not.clear(); implisita.insert(i); }
                 *stat_ext.entry("implicit: hela versen är talarens ord").or_default() += 1;
+            }
+            continue;
+        }
+        // samtal mellan två (Dialogue): replikerna växlar; ett namn i anföringssatsen avgör, "han" i en bisats efter den andres namn = den andre
+        let par: Vec<String> = { let mut v: Vec<String> = Vec::new(); for r in &huvud { if !v.contains(&r.0) && !r.0.contains(" och ") { v.push(r.0.clone()); } } v };
+        if par.len() == 2 && tal_idx.len() >= 2 && huvud.iter().any(|r| r.1 == "Dialogue" || r.1 == "Normal") {
+            let mut vantad = 0usize; // index i par för nästa replik
+            for &i in &tal_idx {
+                let intro = if i > 0 && !segs[i - 1].tal && segs[i - 1].vers == v { segs[i - 1].text.clone() } else { String::new() };
+                let l = intro.to_lowercase();
+                let mut delar: Vec<&str> = vec![l.as_str()];
+                for sep in [" att ", " som ", " när ", " eftersom "] { if let Some(sista) = delar.last().copied() { if let Some(p) = sista.rfind(sep) { delar.pop(); delar.push(&sista[..p]); delar.push(&sista[p + sep.len()..]); } } }
+                let subjekt_i = |t: &str| -> Option<String> { let a = aktorer(t, bok, *kap); a.iter().find(|(pos, id)| { let f = format!(" {}", &t[..*pos]); par.contains(id) && ![" till ", " på "].iter().any(|p| f.ends_with(p)) }).map(|(_, id)| id.clone()) };
+                let sista = delar.last().copied().unwrap_or("");
+                let vald = if let Some(x) = subjekt_i(sista) { Some(x) }
+                    else if delar.len() > 1 && (sista.contains("han ") || sista.contains("hon ")) { delar[..delar.len() - 1].iter().find_map(|d| subjekt_i(d)).map(|x| if x == par[0] { par[1].clone() } else { par[0].clone() }) }
+                    else { None };
+                let t = vald.unwrap_or_else(|| par[vantad % 2].clone());
+                if segs[i].talare.as_deref() == Some(t.as_str()) { *stat_ext.entry("bekräftad av källorna").or_default() += 1; } else {
+                    andringar.push(format!("{bok} {kap}:{v}\t{}\t{}\t{}", segs[i].talare.clone().unwrap_or_else(|| "okänd".into()), t, segs[i].text.split_whitespace().take(10).collect::<Vec<_>>().join(" ")));
+                    *stat_ext.entry("ändrad enligt källorna (samtal)").or_default() += 1;
+                }
+                vantad = if t == par[0] { 1 } else { 0 };
+                segs[i].talare = Some(t); segs[i].saker = "hög"; segs[i].not.clear();
             }
             continue;
         }
@@ -270,7 +309,7 @@ for ((bok, kap), verser) in &kapitel {
                 anvanda.push(r.0.clone());
                 *stat_ext.entry("ändrad enligt källorna").or_default() += 1;
                 // flera som talar tillsammans ("Orpa och Rut") visas som textruta med båda namnen
-                if r.0.contains(" och ") { segs[i].saker = "implicit"; implisita.insert(i); }
+                if r.0.contains(" och ") || r.0.contains(" m.fl.") { segs[i].saker = "implicit"; implisita.insert(i); }
             } else { *stat_ext.entry("källan har bara osäkra/okända talare").or_default() += 1; }
         }
     }
@@ -313,6 +352,10 @@ for ((bok, kap), verser) in &kapitel {
     let mut vi = 0usize;
     let mut forsta_ruta = true;
     let mut forra_med: Vec<String> = Vec::new();
+    // regissörens minne: tidigare skott, plats och samtal i scenen
+    let mut skott: Vec<(String, String)> = Vec::new();
+    let mut regi_plats = String::new();
+    let mut samtal: Option<(String, String)> = None;
     // gruppera segment per vers (korta berättarverser utan tal slås ihop två och två)
     let mut grupper: Vec<Vec<Seg>> = Vec::new();
     for (v, _) in verser {
@@ -371,13 +414,64 @@ for ((bok, kap), verser) in &kapitel {
             }
         }
         let n_tal = g.iter().filter(|s| s.tal).count();
-        let bild = if forsta_ruta { "total" } else if n_tal > 0 && synliga.len() == 1 && saker.is_empty() { "närbild" } else if n_tal > 0 && synliga.len() == 2 { "halvbild" } else { "helbild" };
+        // ---------- regi: skott, vinkel, effekt ----------
+        let har = |l: &[&str]| { let t = format!(" {tl} "); l.iter().any(|w| t.contains(&format!(" {w}"))) };
+        let ny_scen = forsta_ruta || plats != regi_plats;
+        let gud_talar = g.iter().any(|s| s.tal && s.talare.as_deref() == Some("Gud"));
+        let talare_i_rutan: Vec<String> = g.iter().filter(|s| s.tal).filter_map(|s| s.talare.clone()).collect();
+        let tvasamtal = n_tal > 0 && synliga.len() == 2 && !gud_talar;
+        let ge_insert = n_tal == 0 && synliga.len() <= 1 && saker.iter().any(|s| serieverk::begrepp::bibelord::bibelord(s).map(|(_, h, _)| h < 2.5).unwrap_or(false)) && har(regi::GE);
+        let (mut bild, mut vinkel, mut fx): (&str, &str, Vec<&str>) = ("helbild", "", Vec::new());
+        if ny_scen { bild = "total"; if !matches!(plats, "rum" | "grotta") && synliga.len() <= 3 { vinkel = "ovanifrån"; } }
+        else if har(regi::VALD) { bild = "helbild"; fx.push("sned"); }
+        else if har(regi::MAKT) { bild = if synliga.len() <= 2 { "halvbild" } else { "helbild" }; vinkel = "underifrån"; if har(regi::UPPENBARELSE) { fx.push("fokus"); } }
+        else if har(regi::ODMJUK) && !synliga.is_empty() { bild = "helbild"; vinkel = "ovanifrån"; }
+        else if gud_talar && !synliga.is_empty() { bild = if synliga.len() == 1 { "halvbild" } else { "helbild" }; vinkel = "ovanifrån"; }
+        else if ge_insert && skott.last().map(|s| s.1 != "detalj").unwrap_or(true) { bild = "helbild"; vinkel = "detalj"; }
+        else if tvasamtal {
+            let par = { let mut p = vec![synliga[0].to_string(), synliga[1].to_string()]; p.sort(); (p[0].clone(), p[1].clone()) };
+            // samma par fortsätter prata: skott/motskott över axeln
+            if samtal.as_ref() == Some(&par) { bild = "halvbild"; vinkel = "överaxel"; } else { bild = "halvbild"; }
+            samtal = Some(par);
+        }
+        else if n_tal > 0 && synliga.len() == 1 { bild = "närbild"; }
+        else if n_tal > 0 { bild = "halvbild"; }
+        // berättelse utan repliker: växla avstånd; resa sig/stå = underifrån, förflyttning = helbild
+        else if !synliga.is_empty() {
+            if har(&["stod upp", "reste sig", "steg fram", "stod ", "trädde fram"]) && synliga.len() <= 2 { bild = "halvbild"; vinkel = "underifrån"; }
+            else if har(&["gick", "kom ", "drog", "vandrade", "for ", "flydde", "sprang"]) { bild = "helbild"; }
+            else if synliga.len() <= 2 { bild = ["halvbild", "närbild", "helbild"][skott.len() % 3]; }
+        }
+        if !tvasamtal { samtal = None; }
+        if (har(regi::NATT) && har(regi::ELD)) && skott.last().map(|s| !s.1.contains("siluett")).unwrap_or(true) && !synliga.is_empty() { fx.push("siluett"); }
+        // variation: aldrig tre likadana skott i rad
+        let nu = (bild.to_string(), format!("{vinkel}{}", fx.join("")));
+        if skott.len() >= 2 && skott[skott.len() - 1] == nu && skott[skott.len() - 2] == nu {
+            bild = match bild { "närbild" => "halvbild", "halvbild" => if synliga.len() == 1 { "närbild" } else { "helbild" }, "helbild" => "halvbild", b => b };
+            if vinkel == "överaxel" { vinkel = ""; }
+        }
+        // talaren i närbild/över axeln ska synas: inga bubblor från någon som inte är med
+        let _ = &talare_i_rutan;
+        skott.push((bild.to_string(), format!("{vinkel}{}", fx.join(""))));
+        regi_plats = plats.to_string();
+        *stat_skott.entry(format!("{bild}{}{}", if vinkel.is_empty() { String::new() } else { format!("+{vinkel}") }, fx.iter().map(|x| format!("+{x}")).collect::<String>())).or_default() += 1;
         forsta_ruta = false;
         stat_rutor += 1;
-        m += &format!("\nruta: {plats}, {tid}, {bild}{vader_extra}{}\n", if text_g.split_whitespace().count() > 45 { ", bred" } else { "" });
+        let extra = [vinkel].iter().filter(|v| !v.is_empty()).map(|v| format!(", {v}")).chain(fx.iter().map(|x| format!(", {x}"))).collect::<String>();
+        let bred = ny_scen || text_g.split_whitespace().count() > 45 || fx.contains(&"fokus");
+        m += &format!("\nruta: {plats}, {tid}, {bild}{vader_extra}{extra}{}\n", if bred { ", bred" } else { "" });
+        // pose och uttryck för den som handlar (första personen) ur verben och känslorna i berättelsen
+        let pose = regi::POSE.iter().find(|(w, _)| har(&[*w])).map(|(_, p)| *p);
+        let kansla = regi::KANSLA.iter().find(|(w, _)| har(&[*w])).map(|(_, k)| *k);
         if bild == "total" { m += &format!("text nere: {} {kap}\n", boknamn.get(bok).cloned().unwrap_or(bok.clone())); }
         if !synliga.is_empty() || !saker.is_empty() {
-            let rad: Vec<String> = synliga.iter().map(|x| if pronomen(x) == "de" { format!("3 {x}") } else { x.to_string() }).chain(saker.iter().cloned()).collect();
+            let rad: Vec<String> = synliga.iter().enumerate().map(|(i, x)| {
+                let mut mods: Vec<&str> = if i == 0 { pose.iter().chain(kansla.iter()).copied().collect() } else { kansla.filter(|_| i < 2 && n_tal == 0).into_iter().collect() };
+                // jättar (Goliat) ritas större
+                if PERSONER.iter().any(|p| p.id == x.as_str() && p.utseende.contains("jättestor")) { mods.push("jättestor"); }
+                let namn = if pronomen(x) == "de" { format!("3 {x}") } else { x.to_string() };
+                if mods.is_empty() { namn } else { format!("{namn} ({})", mods.join(", ")) }
+            }).chain(saker.iter().cloned()).collect();
             m += &format!("från vänster: {}\n", rad.join(", "));
         }
         for x in &synliga { figurer.insert(x.to_string()); }
@@ -466,6 +560,7 @@ println!("scenplan {:.0} ms, rendering {:.0} ms, totalt {:.1} s", (t1 - t0).as_s
 println!("noter att granska: {} (medel/låg säkerhet om talare), saknade bilder: {}", noter.len(), varn.len());
 for n in noter.iter().take(12) { println!("  {n}"); }
 println!("talare ur öppna källor (Glyssen/Clear): {stat_ext:?}, segment som blev talarens ord/gruppens textruta: {implisita_tot}");
+{ let mut v: Vec<(&String, &usize)> = stat_skott.iter().collect(); v.sort_by(|a, b| b.1.cmp(a.1)); println!("skott: {}", v.iter().take(14).map(|(k, n)| format!("{k} {n}")).collect::<Vec<_>>().join(", ")); }
 println!("rättelser från granskningen använda: {stat_rattade} av {}", ratt::RATTELSER.len());
 println!("namn utanför registret som fick allmän figur: {} (t.ex. {})", auto_namn.len(), auto_namn.iter().take(12).cloned().collect::<Vec<_>>().join(", "));
 println!("saknade textdelar i serien: {}", saknas.len());

@@ -29,20 +29,21 @@ pub const PERSONER: &[Person] = &[
     Person { id: "Petrus", pronomen: "han", utseende: "man, gammal, skägg, brun tunika, blå mantel, vit huvudduk", alias: &[a!("petrus"), a!("simon petrus"), a!("kefas")] },
     Person { id: "Maria", pronomen: "hon", utseende: "kvinna, blå tunika, vit slöja", alias: &[a!("maria")] },
     Person { id: "Marta", pronomen: "hon", utseende: "kvinna, rod tunika, vit slöja", alias: &[a!("marta")] },
+    Person { id: "Goliat", pronomen: "han", utseende: "man, jättestor, skägg, brun tunika, svart mantel", alias: &[a!("goliat"), a!("filistén"), a!("filisteen")] },
     Person { id: "Laglärd", pronomen: "han", utseende: "man, gammal, skägg, lila tunika, grön huvudduk", alias: &[a!("en laglärd"), a!("laglärd")] },
 ];
 
 /// Talverb i dåtid som inleder en replik (i meningens början). "sagt", "säger" räknas som citat inne i tal.
 /// ord som oftast är verb/småord i bibeltexten och inte ska ritas som föremål
-pub const TVETYDIGA: &[&str] = &["får", "åt", "var", "vet", "bär", "slog", "lov", "ro", "must", "vad", "rätt", "hjälp", "tål", "jord", "jorden", "marken", "mark", "land", "landet", "himlen", "himmel", "himlens", "hjärta", "hjärtat", "hjärtan", "and", "ande", "anden", "andar", "plan", "djup", "djupet", "torra", "torr", "val", "tåg", "stoft", "stoftet", "present", "penna", "soffa", "spöke", "väska", "ljus", "ljuset", "himlarna", "djur", "djuren", "boll", "vattnet", "vatten", "vattnen", "berg", "berget", "bergen", "plats"];
-pub const TALVERB: &[&str] = &["sa", "sade", "svarade", "frågade", "ropade", "talade", "befallde", "skrek", "bad", "förbannade", "välsignade", "kallade", "fortsatte", "tillade", "viskade", "klagade"];
+pub const TVETYDIGA: &[&str] = &["får", "åt", "var", "vet", "bär", "slog", "lov", "ro", "must", "vad", "rätt", "hjälp", "tål", "jord", "jorden", "marken", "mark", "land", "landet", "himlen", "himmel", "himlens", "hjärta", "hjärtat", "hjärtan", "and", "ande", "anden", "andar", "plan", "djup", "djupet", "torra", "torr", "val", "tåg", "stoft", "stoftet", "present", "penna", "soffa", "spöke", "väska", "ljus", "ljuset", "himlarna", "djur", "djuren", "boll", "koppar", "kopparn", "skenor", "vattnet", "vatten", "vattnen", "berg", "berget", "bergen", "plats"];
+pub const TALVERB: &[&str] = &["sa", "sade", "svarade", "frågade", "ropade", "talade", "befallde", "skrek", "bad", "förbannade", "välsignade", "kallade", "fortsatte", "tillade", "viskade", "klagade", "säger", "svarar", "frågar", "ropar"];
 /// ord som visar att texten är ett tal (första/andra person) – används för att anta fortsatt tal
 pub const TALORD: &[&str] = &["jag", "mig", "min", "mitt", "mina", "du", "dig", "din", "ditt", "dina", "ni", "er", "ert", "era", "vi", "oss", "vår", "vårt", "våra"];
 /// plats ur ord i texten (första träff i avsnittet vinner)
 pub const PLATSORD: &[(&str, &str)] = &[
     ("lustgård", "ang"), ("trädgård", "ang"), ("eden", "ang"), ("öknen", "oken"), ("öken", "oken"), ("staden", "stad"), ("jerusalem", "stad"),
-    ("templet", "stad"), ("huset", "rum"), ("hus", "rum"), ("tältet", "ang"), ("berget", "berg"), ("havet", "hav"), ("sjön", "sjo"), ("floden", "ang"), ("arken", "ang"),
-    ("båten", "sjo"), ("synagogan", "rum"), ("åkern", "aker"), ("fältet", "aker"), ("marken", "ang"), ("fälten", "aker"), ("betesmarken", "ang"), ("vingården", "ang"), ("grav", "grotta"), ("graven", "grotta"),
+    ("templet", "tempel"), ("tabernaklet", "tabernakel"), ("uppenbarelsetältet", "tabernakel"), ("tälthyddan", "tabernakel"), ("sinai", "sinai"), ("horeb", "sinai"), ("jordan", "jordan"), ("jordanfloden", "jordan"), ("huset", "rum"), ("hus", "rum"), ("tältet", "ang"), ("berget", "berg"), ("havet", "hav"), ("floden", "ang"), ("arken", "ang"),
+    ("båten", "sjo"), ("synagogan", "rum"), ("åkern", "aker"), ("fältet", "aker"), ("marken", "ang"), ("fälten", "aker"), ("betesmarken", "ang"), ("vingården", "vingard"), ("vingård", "vingard"), ("sjön", "galilee"), ("genesarets", "galilee"), ("grav", "grotta"), ("graven", "grotta"),
 ];
 /// tid ur ord i texten
 pub const TIDSORD: &[(&str, &str)] = &[("kväll", "kvall"), ("natt", "natt"), ("natten", "natt"), ("mörker", "natt"), ("mörkret", "natt"), ("morgon", "morgon"), ("svalkades", "kvall")];
@@ -64,5 +65,8 @@ pub const ROLLER: &[(&str, &str, &str, &str)] = &[
     ("judarna", "Judarna", "man", "de"), ("israels barn", "Israels barn", "man", "de"), ("hela folket", "Folket", "man", "de"), ("skaran", "Folket", "man", "de"),
     ("tjänarna", "Tjänarna", "man", "de"), ("vakterna", "Vakterna", "man, röd tunika", "de"), ("herdarna", "Herdarna", "man, herde", "de"), ("herdar", "Herdarna", "man, herde", "de"),
     ("lärjungar", "Lärjungarna", "man, sand tunika", "de"), ("präster", "Prästerna", "man, vit tunika, vit huvudduk, skägg", "de"), ("prästerna", "Prästerna", "man, vit tunika, vit huvudduk, skägg", "de"),
-    ("soldater", "Soldaterna", "man, röd tunika", "de"), ("vise män", "De vise männen", "man, lila mantel, skägg", "de"), ("de vise männen", "De vise männen", "man, lila mantel, skägg", "de"),
+    ("soldater", "Soldaterna", "man, röd tunika", "de"),
+    ("filistéerna", "Filistéerna", "man, röd tunika, skägg", "de"), ("filisteerna", "Filistéerna", "man, röd tunika, skägg", "de"), ("israeliterna", "Israeliterna", "man, sand tunika", "de"),
+    ("israels män", "Israeliterna", "man, sand tunika", "de"), ("egyptierna", "Egyptierna", "man, vit tunika, barhuvad", "de"), ("amalekiterna", "Amalekiterna", "man, svart mantel", "de"),
+    ("hären", "Soldaterna", "man, röd tunika", "de"), ("härarna", "Soldaterna", "man, röd tunika", "de"), ("härar", "Soldaterna", "man, röd tunika", "de"), ("kaldéerna", "Kaldéerna", "man, lila mantel, skägg", "de"), ("vise män", "De vise männen", "man, lila mantel, skägg", "de"), ("de vise männen", "De vise männen", "man, lila mantel, skägg", "de"),
 ];

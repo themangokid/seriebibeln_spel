@@ -25,7 +25,7 @@ pub struct Bakgrund {
 pub fn finns(miljo: &str) -> bool { MILJOER.iter().any(|m| m.namn == miljo) }
 pub fn alla() -> impl Iterator<Item = &'static str> { MILJOER.iter().map(|m| m.namn) }
 
-struct R<'a> { s: String, bw: f32, bh: f32, r: Slump, tid: &'a str, natt: bool, utan_sol: bool, arstid: &'a seed::Arstid, himmel: (&'static str, &'static str), mark_topp: f32, m: &'a Miljo, vader: &'a str, mellan: String, staket_y: Option<f32> }
+struct R<'a> { s: String, bw: f32, bh: f32, r: Slump, tid: &'a str, natt: bool, utan_sol: bool, arstid: &'a seed::Arstid, himmel: (&'static str, &'static str), mark_topp: f32, m: &'a Miljo, vader: &'a str, mellan: String, staket_y: Option<f32>, skift: f32 }
 
 /// En kantig sten: oregelbunden mångkant med ljus ovansida och mörk skuggsida, tunn mörk kant (som stenikonen).
 pub fn sten(s: &mut String, x: f32, y: f32, r: f32, fro: f32) {
@@ -89,7 +89,10 @@ pub fn flod(s: &mut String, bw: f32, bh: f32, topp: f32, fro: &str) {
 fn gron(f: &str) -> bool { f.starts_with("gron") || f == "lime" || f == "oliv" }
 
 impl R<'_> {
-    fn y(&self, a: f32) -> f32 { a * self.bh }
+    /// kamerans höjd: skift > 0 lyfter horisonten (ovanifrån), < 0 sänker den (underifrån)
+    fn y(&self, a: f32) -> f32 { (a - self.skift) * self.bh }
+    /// storlek (höjd, amplitud): följer inte kameran
+    fn d(&self, a: f32) -> f32 { a * self.bh }
     fn kontur_linje(&mut self, y: f32, amp: f32, steg: f32) -> String {
         // mjuk profil från vänster till höger
         let mut d = format!("M0 {}", N(y + (self.r.f() - 0.5) * amp));
@@ -103,7 +106,7 @@ impl R<'_> {
             Himmel(a, b) => self.himmel_lager(a, b),
             Fyllning(f) => { w!(self.s, r#"<rect width="{}" height="{}" fill="{}"/>"#, N(bw), N(bh), p(f)); self.himmel = (f, f); }
             Berg(y, h, f, sno) => {
-                let (y0, hh) = (self.y(y), self.y(h));
+                let (y0, hh) = (self.y(y), self.d(h));
                 let n = 5 + (self.r.f() * 3.0) as usize;
                 let mut pts = vec![(0.0, y0 - hh * (0.3 + self.r.f() * 0.3))];
                 for i in 0..n { let x = bw * (i as f32 + 0.5 + (self.r.f() - 0.5) * 0.5) / n as f32; pts.push((x, y0 - hh * (0.45 + self.r.f() * 0.55))); pts.push((x + bw / n as f32 * 0.5, y0 - hh * (0.15 + self.r.f() * 0.3))); }
@@ -118,15 +121,15 @@ impl R<'_> {
                     }
                 }
             }
-            Kullar(y, a, f) => { let f = self.sasong(f); let d = self.kontur_linje(self.y(y), self.y(a), bw / 2.5); w!(self.s, r#"<path d="{d}L{} {}L0 {}Z" fill="{}"/>"#, N(bw), N(bh), N(bh), p(f)); }
+            Kullar(y, a, f) => { let f = self.sasong(f); let d = self.kontur_linje(self.y(y), self.d(a), bw / 2.5); w!(self.s, r#"<path d="{d}L{} {}L0 {}Z" fill="{}"/>"#, N(bw), N(bh), N(bh), p(f)); }
             Granrad(y, h, f) => {
-                let (y0, hh) = (self.y(y), self.y(h));
+                let (y0, hh) = (self.y(y), self.d(h));
                 let mut x = -hh * 0.2;
                 while x < bw + hh * 0.2 { let t = hh * (0.6 + self.r.f() * 0.4); let b = t * 0.32; w!(self.s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{}"/>"#, N(x - b), N(y0), N(x), N(y0 - t), N(x + b), N(y0), p(f)); if self.arstid.sno { w!(self.s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{}"/>"#, N(x - b * 0.35), N(y0 - t * 0.65), N(x), N(y0 - t), N(x + b * 0.35), N(y0 - t * 0.65), p("vit")); } x += t * (0.35 + self.r.f() * 0.25); }
                 w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#, N(y0 - 1.0), N(bw), N(bh - y0 + 1.0), p(f));
             }
             Lovrad(y, h, f) => {
-                let (y0, hh) = (self.y(y), self.y(h));
+                let (y0, hh) = (self.y(y), self.d(h));
                 let mut x = -hh * 0.2;
                 while x < bw + hh * 0.3 {
                     let t = hh * (0.6 + self.r.f() * 0.4);
@@ -140,7 +143,7 @@ impl R<'_> {
                 w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#, N(y0 - 1.0), N(bw), N(bh - y0 + 1.0), p(if gron(f) { self.sasong("gron_mork") } else { f }));
             }
             Skyline(y, h) => {
-                let (y0, hh) = (self.y(y), self.y(h));
+                let (y0, hh) = (self.y(y), self.d(h));
                 let mut x = -10.0;
                 while x < bw {
                     let (hw, ht) = (hh * (0.3 + self.r.f() * 0.35), hh * (0.45 + self.r.f() * 0.55));
@@ -154,7 +157,7 @@ impl R<'_> {
                 }
             }
             Byhus(y, h) => {
-                let (y0, hh) = (self.y(y), self.y(h));
+                let (y0, hh) = (self.y(y), self.d(h));
                 let mut x = self.r.f() * hh;
                 while x < bw {
                     let (hw, ht) = (hh * (0.8 + self.r.f() * 0.5), hh * (0.5 + self.r.f() * 0.3));
@@ -279,8 +282,43 @@ impl R<'_> {
                     if k % 3 == 1 { w!(self.s, r#"<path d="M{} {}v{}h{}v{}h{}v{}h{}v{}Z" fill="{}"/>"#, N(x - 3.0), N(y), N(-h * 0.7), N(-h * 0.2), N(-h * 0.15), N(h * 0.2), N(-h * 0.25), N(6.0), N(h * 0.25), p("gra")); }
                     else { w!(self.s, r#"<path d="M{} {}v{}a{} {} 0 0 1 {} 0v{}Z" fill="{}"/>"#, N(x - h * 0.3), N(y), N(-h * 0.7), N(h * 0.3), N(h * 0.3), N(h * 0.6), N(h * 0.7), p("gra")); } }
             }
+            Tempel(y, h) => {
+                // templet: hög fasad med portik (pelare), fris, trappa; tempelhuset av ljus sten med guld
+                let (y0, hh) = (self.y(y), self.d(h));
+                let (bx, bwid) = (bw * 0.2, bw * 0.6);
+                let (sten, sten_m, guld) = (p("sand_ljus"), p("sand"), p("gul"));
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{sten}"/>"#, N(bx), N(y0 - hh), N(bwid), N(hh));
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{guld}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{sten_m}"/>"#, N(bx - 6.0), N(y0 - hh - 8.0), N(bwid + 12.0), N(8.0), N(bx), N(y0 - hh * 0.86), N(bwid), N(hh * 0.05));
+                // portöppning med förhänge
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".85"/>"#, N(bw / 2.0 - bwid * 0.12), N(y0 - hh * 0.62), N(bwid * 0.24), N(hh * 0.62), p("mork"), N(bw / 2.0 - bwid * 0.1), N(y0 - hh * 0.6), N(bwid * 0.2), N(hh * 0.6), p("lila"));
+                // två stora pelare vid ingången (Jakin och Boas, 1 Kung 7:21)
+                for sx in [-0.2f32, 0.2] { let cx = bw / 2.0 + bwid * sx; w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{guld}"/>"#, N(cx - hh * 0.04), N(y0 - hh * 0.8), N(hh * 0.08), N(hh * 0.8), p("gul_mork"), N(cx - hh * 0.06), N(y0 - hh * 0.84), N(hh * 0.12), N(hh * 0.05)); }
+                // trappa
+                for k in 0..3 { let t = k as f32; w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(bx - 10.0 - t * 12.0), N(y0 - 4.0 + t * 4.0), N(bwid + 20.0 + t * 24.0), N(5.0), p(if k % 2 == 0 { "sand" } else { "sand_ljus" })); }
+            }
+            Pelare(y, h) => {
+                // pelarhall i förgrunden till vänster och höger (ramar in bilden)
+                let (y0, hh) = (self.y(y), self.d(h));
+                for (x, b) in [(bw * 0.04, hh * 0.09), (bw * 0.96, hh * 0.09)] { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(x - b / 2.0), N(y0 - hh), N(b), N(hh), p("sand_ljus"), N(x - b * 0.7), N(y0 - hh - 6.0), N(b * 1.4), N(8.0), p("sand"), N(x - b * 0.7), N(y0 - 4.0), N(b * 1.4), N(6.0), p("sand")); }
+            }
+            Tabernakel(y, h) => {
+                // förgårdens vita linneförhängen på stolpar, uppenbarelsetältet (mörkt täcke) bakom, port av färgat garn (2 Mos 26–27)
+                let (y0, hh) = (self.y(y), self.d(h));
+                let ht = hh * 0.95; let tx = bw * 0.36;
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><path d="M{} {}L{} {}L{} {}L{} {}Z" fill="{}"/>"#, N(tx), N(y0 - ht - hh * 0.1), N(bw * 0.28), N(ht), p("brun_mork"), N(tx - 6.0), N(y0 - ht - hh * 0.1), N(tx + bw * 0.14), N(y0 - ht - hh * 0.3), N(tx + bw * 0.28 + 6.0), N(y0 - ht - hh * 0.1), N(tx), N(y0 - ht - hh * 0.1), p("rod_mork"));
+                let hl = hh * 0.42;
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(bw * 0.04), N(y0 - hl), N(bw * 0.92), N(hl), p("vit"));
+                let mut x = bw * 0.04; while x <= bw * 0.97 { w!(self.s, r#"<rect x="{}" y="{}" width="4" height="{}" fill="{}"/>"#, N(x - 2.0), N(y0 - hl - 3.0), N(hl + 3.0), p("sand")); x += (bw * 0.92 / 10.0).max(8.0); }
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><path d="M{} {}h{}M{} {}h{}" stroke="{}" stroke-width="3"/>"#, N(bw * 0.42), N(y0 - hl), N(bw * 0.16), N(hl), p("bla"), N(bw * 0.42), N(y0 - hl * 0.66), N(bw * 0.16), N(bw * 0.42), N(y0 - hl * 0.33), N(bw * 0.16), p("rod"));
+            }
+            Vinrader => {
+                // vinrankor på stöd i rader mot horisonten
+                let y0 = self.mark_topp;
+                for rad in 0..5 { let t = rad as f32 / 4.0; let y = y0 + 6.0 + (bh - y0) * t * t * 0.9; let s = 0.4 + t * 1.2; let mut x = (rad % 2) as f32 * 20.0 * s; while x < bw { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N(x - s), N(y - 16.0 * s), N(2.0 * s), N(16.0 * s), p("brun"), N(x), N(y - 16.0 * s), N(8.0 * s), p("gron"), N(x + 3.0 * s), N(y - 11.0 * s), N(2.6 * s), p("lila")); x += (42.0 * s).max(6.0); } }
+            }
+            Flodband => { let t = self.mark_topp; let fro = format!("{}", self.r.f()); flod(&mut self.s, bw, bh, t, &fro); }
             Lerhus(y, h) => {
-                let (y0, hh) = (self.y(y), self.y(h));
+                let (y0, hh) = (self.y(y), self.d(h));
                 let mut x = -self.r.f() * hh * 0.5;
                 while x < bw {
                     let (hw, ht) = (hh * (0.7 + self.r.f() * 0.8), hh * (0.45 + self.r.f() * 0.45));
@@ -302,7 +340,7 @@ impl R<'_> {
                     w!(self.s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{f}"/><path d="M{} {}h{}v{}h{}Z" fill="{v}"/><path d="M{} {}h{}v{}h{}Z" fill="{f}"/>"#, N(x), N(y0 - h * 0.55), N(x + h * 0.5), N(y0 - h), N(x + h), N(y0 - h * 0.55), N(x), N(y0 - h * 0.55), N(h), N(h * 0.55), N(-h), N(x + h * 0.35), N(y0 - h * 0.35), N(h * 0.3), N(h * 0.35), N(-h * 0.3), v = p("vit")); }
             }
             Slottsmur(y, h) => {
-                let (y0, hh) = (self.y(y), self.y(h)); let mh = hh * 0.55; let st = p("gra");
+                let (y0, hh) = (self.y(y), self.d(h)); let mh = hh * 0.55; let st = p("gra");
                 w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{st}"/>"#, N(y0 - mh), N(bw), N(mh));
                 let mut x = 0.0; while x < bw { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{st}"/>"#, N(x), N(y0 - mh - hh * 0.07), N(hh * 0.07), N(hh * 0.07)); x += hh * 0.14; }
                 for tx in [0.15f32, 0.85] { let x = bw * tx; let tb = hh * 0.22;
@@ -449,14 +487,14 @@ fn vader_overlag(s: &mut String, vader: &str, bw: f32, bh: f32, r: &mut Slump) {
     }
 }
 
-pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool) -> Bakgrund { bakgrund_med(bw, bh, miljo, tid, vader, arstid, fro, utan_sol, false) }
+pub fn bakgrund(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool) -> Bakgrund { bakgrund_med(bw, bh, miljo, tid, vader, arstid, fro, utan_sol, false, 0.0) }
 
 /// som `bakgrund`, med en egenritad flod genom landskapet
-pub fn bakgrund_med(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool, med_flod: bool) -> Bakgrund {
+pub fn bakgrund_med(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arstid: &str, fro: &str, utan_sol: bool, med_flod: bool, skift: f32) -> Bakgrund {
     let m = MILJOER.iter().find(|x| x.namn == miljo).unwrap_or(&MILJOER[0]);
     let t = TIDER.iter().find(|x| x.namn == tid).unwrap_or(&TIDER[0]);
     let a = ARSTIDER.iter().find(|x| x.namn == arstid).unwrap_or(&ARSTIDER[0]);
-    let mut r = R { s: String::new(), bw, bh, r: Slump::ny(&format!("{fro}{miljo}{}", hash(tid))), tid, natt: t.natt, utan_sol, arstid: a, himmel: ("himmel", "bla_ljus"), mark_topp: bh * m.mark, m, vader, mellan: String::new(), staket_y: None };
+    let mut r = R { s: String::new(), bw, bh, r: Slump::ny(&format!("{fro}{miljo}{}", hash(tid))), tid, natt: t.natt, utan_sol, arstid: a, himmel: ("himmel", "bla_ljus"), mark_topp: bh * (m.mark - skift), m, vader, mellan: String::new(), staket_y: None, skift };
     for l in m.lager { r.lager(l); }
     if med_flod && !m.inne && m.vatten.is_none() { let hz = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) }; let t = r.mark_topp - (r.mark_topp - hz) * 0.45; flod(&mut r.s, bw, bh, t, fro); }
     let mut ov = String::new();
@@ -501,6 +539,6 @@ pub fn bakgrund_med(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arsti
     };
     if n > 0 && vader != "regn" && vader != "sno" { w!(ov, r#"<g fill="{}" opacity="{po}">"#, p(pf)); for _ in 0..n { w!(ov, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(pr.f() * bw), N(bh * (0.15 + pr.f() * 0.7)), N(0.8 + pr.f() * 1.4)); } ov.push_str("</g>"); }
     // horisonten: inomhus ögonhöjd, utomhus strax över marklinjen (där kullar/hav möter himlen)
-    let horisont = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) };
-    Bakgrund { svg: r.s, mark_y: bh * m.mark, overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont, forgrund: fg, mellan: r.mellan, staket_y: r.staket_y }
+    let horisont = if m.inne { bh * (0.42 - skift) } else { bh * ((m.mark - 0.2).max(0.35) - skift) };
+    Bakgrund { svg: r.s, mark_y: bh * (m.mark - skift).min(0.97), overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont, forgrund: fg, mellan: r.mellan, staket_y: r.staket_y }
 }

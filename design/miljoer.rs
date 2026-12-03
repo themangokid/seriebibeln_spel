@@ -54,6 +54,16 @@ pub enum Lager {
     Gravstenar,
     /// rad av lertegelhus med platta tak: y (fot), höjd
     Lerhus(f32, f32),
+    /// templet: fasad med portik, pelare och trappa: y (fot), höjd
+    Tempel(f32, f32),
+    /// pelarrad (förgård/pelarhall): y, höjd
+    Pelare(f32, f32),
+    /// tabernaklet: förgårdens linneförhängen och uppenbarelsetältet bakom: y (fot), höjd
+    Tabernakel(f32, f32),
+    /// vinrader i perspektiv
+    Vinrader,
+    /// flod genom landskapet (Jordan)
+    Flodband,
     /// pariserhjul + tält
     Nojesfalt,
     /// slottsmur med torn: y, höjd
@@ -132,6 +142,12 @@ pub const MILJOER: &[Miljo] = &[
     Miljo { namn: "manen", mark: 0.8, inne: false, vatten: None, lager: &[Himmel("svart", "bla_mork"), Planeter, Manyta(0.66)] },
     // ---------- antiken (används automatiskt med "epok: biblisk") ----------
     Miljo { namn: "antik_by", mark: 0.8, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.55, 0.07, "oliv"), Dis(0.2), Lerhus(0.68, 0.2), Lovrad(0.69, 0.1, "oliv"), Mark(0.68, "sand_ljus", "sand"), Stig("sand"), Stenar, Gras] },
+    Miljo { namn: "tempel", mark: 0.84, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.58, 0.05, "oliv"), Dis(0.15), Tempel(0.74, 0.46), Mark(0.74, "sand_ljus", "sand"), Pelare(0.76, 0.5)] },
+    Miljo { namn: "tabernakel", mark: 0.82, inne: false, vatten: None, lager: &[HIMMEL, Berg(0.6, 0.22, "brun_ljus", false), Dis(0.2), Mark(0.66, "sand_ljus", "sand"), Tabernakel(0.7, 0.3), Stenar] },
+    Miljo { namn: "sinai", mark: 0.82, inne: false, vatten: None, lager: &[Himmel("gra", "gra_mork"), Berg(0.7, 0.62, "brun", false), Dis(0.2), Mark(0.72, "sand_ljus", "sand"), Stenar] },
+    Miljo { namn: "galilee", mark: 0.84, inne: false, vatten: Some(0.66), lager: &[HIMMEL, Kullar(0.5, 0.06, "oliv"), Dis(0.25), Hav(0.56, 0.74), Mark(0.74, "sand_ljus", "oliv"), Stenar, Gras] },
+    Miljo { namn: "jordan", mark: 0.8, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.56, 0.07, "oliv"), Dis(0.2), Mark(0.66, "sand_ljus", "oliv"), Flodband, Gras, Stenar] },
+    Miljo { namn: "vingard", mark: 0.82, inne: false, vatten: None, lager: &[HIMMEL, Kullar(0.56, 0.06, "oliv"), Dis(0.15), Mark(0.64, "brun_ljus", "oliv"), Vinrader, Gras] },
     Miljo { namn: "antik_stad", mark: 0.82, inne: false, vatten: None, lager: &[HIMMEL, Slottsmur(0.6, 0.3), Dis(0.25), Lerhus(0.66, 0.26), Lerhus(0.72, 0.3), Mark(0.7, "sand_ljus", "sand"), Stenar] },
     Miljo { namn: "antik_rum", mark: 0.78, inne: true, vatten: None, lager: &[Vagg("sand"), Fonster(0.62), Golv(0.74, "gra_ljus", Sten)] },
     Miljo { namn: "vit", mark: 0.86, inne: false, vatten: None, lager: &[Fyllning("vit")] },
