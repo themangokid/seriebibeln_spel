@@ -3,6 +3,8 @@
 mod seed;
 #[path = "../design/sprak.rs"]
 pub mod sprak;
+#[path = "../design/bibelord.rs"]
+pub mod bibelord;
 mod gen { include!("gen/uppslag.rs"); }
 pub use seed::{Form, Ord, Plats, ORDLISTA};
 use crate::pack::{Bibliotek, Ikon};

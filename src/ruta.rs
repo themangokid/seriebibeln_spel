@@ -40,6 +40,11 @@ struct Obj<'a> {
 impl<'a> Obj<'a> {
     fn lokal(&self) -> Option<&Form> { if let Grafik::Form(f) = &self.g { Some(f) } else { None } }
     /// punkt relativt fotpunkt i px
+    /// sadelpunkt på ett egenritat djur (Form.hand), om det har en
+    fn sadel(&self) -> Option<(f32, f32)> {
+        if self.figur { return None; }
+        match &self.g { Grafik::Form(f) if f.hand.1 < 0.0 => { let k = self.h / f.h; Some((self.x + f.hand.0 * k * self.vand, self.y + f.hand.1 * k)) } _ => None }
+    }
     fn punkt(&self, vad: &str) -> (f32, f32) {
         match self.lokal() {
             Some(f) => {
@@ -86,7 +91,7 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         // namnlösa figurer ("rövare") får eget utseende per exemplar
         let namn = if namn0.ends_with('#') { format!("{namn0}{}", e.id) } else { namn0.clone() };
         // rider på ett djur => ridpose; annars en stående variant så att folk inte står likadant
-        let rider = e.rel.map(|(t, m)| t == "pa" && ruta.enheter.get(m).map(|x| matches!(x.nyckel.as_str(), "åsna" | "häst" | "kamel" | "lastdjur")).unwrap_or(false)).unwrap_or(false);
+        let rider = e.rel.map(|(t, m)| t == "pa" && ruta.enheter.get(m).map(|x| matches!(x.nyckel.as_str(), "åsna" | "åsnan" | "häst" | "hästen" | "kamel" | "kamelen" | "lastdjur" | "åsnefölet")).unwrap_or(false)).unwrap_or(false);
         let variant = *["sta", "sta", "vila", "hoft", "lyssna"].get((hash(&format!("{namn}{}", ctx.fro)) % 5) as usize).unwrap_or(&"sta");
         let pose = if rider { "rida" } else { e.pose.unwrap_or(if talar { "sta" } else { variant }) };
         let f = former::figur(&namn, mods, pose, e.uttryck.unwrap_or(if talar { "prata" } else { "neutral" }));
@@ -97,6 +102,17 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
         return Some(o);
     }
     if FLODORD.contains(&e.nyckel.as_str()) { return None; }
+    if ctx.biblisk {
+        let hit = crate::begrepp::bibelord::bibelord(&e.nyckel).or_else(|| crate::begrepp::bibelord::bibelord(&e.fras));
+        if let Some((namn, h, plats)) = hit {
+            if let Some(f) = crate::bibliskt::form_for(namn, &format!("{}{}{}", e.nyckel, ctx.fro, e.id)) {
+                let a = f.w / f.h; let person = matches!(namn, "angel" | "kerub");
+                let mut o = ny(Grafik::Form(f), h, a, plats, person);
+                o.bygg = h >= 4.0;
+                return Some(o);
+            }
+        }
+    }
     let b = sla_upp(&e.fras, ctx.bib);
     let fro = format!("{}{}{}", e.nyckel, ctx.fro, e.id);
     let form = match b.form {
@@ -163,7 +179,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let har_text = !ruta.repliker.is_empty() || !ruta.texter.is_empty();
     let pa_mark = |o: &Obj| o.e.rel.is_none() && o.plats != Plats::Luft && !(o.e.luft && o.plats != Plats::Pinne);
     let har_folk = ob.iter().any(|o| o.figur);
-    let bak_bygg = |o: &Obj| o.bygg && o.e.rel.is_none() && o.e.djup == 0 && (har_folk || bg.staket_y.is_some() || ob.len() > 1);
+    let bak_bygg = |o: &Obj| o.bygg && o.e.rel.is_none() && o.e.djup == 0 && (har_folk || bg.staket_y.is_some() || ob.len() > 1) && !(bg.vatten_y.is_some() && o.plats == Plats::Flyter);
     let bak_bygg_v: Vec<bool> = ob.iter().map(|o| bak_bygg(o)).collect();
     let max_h = ob.iter().enumerate().filter(|(i, o)| pa_mark(o) && !bak_bygg_v[*i]).map(|(_, o)| o).map(|o| komp_h(o.hm) * o.e.skala).fold(1.7f32, f32::max);
     let ppm = ((mark_y - bh * 0.06) / max_h).min((mark_y - bh * if har_text { 0.36 } else { 0.2 }) / 1.7);
@@ -280,6 +296,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             let Some(m) = idx(mal) else { continue };
             if !ob[m].placerad || m == i { continue; }
             let (mx, my, mh, mw, mhm, mfig, krona) = (ob[m].x, ob[m].y, ob[m].h, ob[m].w, ob[m].hm, ob[m].figur, ob[m].krona());
+            let sadel = ob[m].sadel();
             let syskon: Vec<usize> = (0..ob.len()).filter(|&q| ob[q].e.rel.map(|r| r.1 == mal && r.0 == typ).unwrap_or(false)).collect();
             let (si, sn) = (syskon.iter().position(|&q| q == i).unwrap_or(0), syskon.len());
             let o = &mut ob[i];
@@ -295,7 +312,11 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                     // en person på ett djur behåller sin storlek: höften på ryggen (~68 % upp), en bit bak från huvudet,
                     // benet hänger längs djurets sida. Djurikonerna tittar åt vänster, så ryttaren vänds samma väg.
                     let dv = ob_vand.get(m).copied().unwrap_or(1.0);
-                    o.x = mx + mw * 0.08 * dv; o.y = my - mh * 0.68 + o.h * 0.46; o.z = 1.0; o.vand = -dv;
+                    let rida = mhm < 3.0;
+                    let sid = if sn > 1 { (si as f32 - (sn - 1) as f32 / 2.0) * o.w * 1.05 } else { 0.0 };
+                    match sadel { Some((sx, sy)) => { o.x = sx + sid; o.y = sy + if rida { o.h * 0.46 } else { 0.0 }; } None => { o.x = mx + mw * 0.08 * dv + sid; o.y = my - mh * 0.68 + if rida { o.h * 0.46 } else { 0.0 }; } }
+                    if !rida { o.vand = 1.0; }
+                    o.z = 1.0; o.vand = -dv;
                 }
                 "pa" | "i" if typ == "pa" || mfig => {
                     o.h = o.h.min(mh * if mhm > 2.5 { 0.45 } else { 0.7 }); o.w = o.h * o.aspekt;

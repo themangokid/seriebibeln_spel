@@ -157,6 +157,8 @@ fn enhet_spec(txt: &str, figurer: &mut BTreeMap<String, FigurDef>) -> Enhet {
         else if w == "vänd" { e.vand = -1; }
         else if !fran_mods { rest.push(w0.clone()); }
     }
+    // "guld", "silver" … ensamma: substantivet, inte en färg
+    if rest.is_empty() && e.farg.is_some() && !ord.is_empty() { if let Some(sista) = ord.iter().rev().find(|w| fargord(&lc(w)).is_some()) { rest.push(sista.clone()); e.farg = None; } }
     let namn = rest.join(" ");
     let nyck = lc(&namn);
     e.namn = namn.clone();
