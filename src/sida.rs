@@ -107,6 +107,7 @@ pub fn rita_sida(sida: &Sida, si: usize, doc: &Dokument, bib: &Bibliotek) -> Sid
     let k = ctx.stil.kontur;
     if k > 0.0 { w!(defs, r#"<filter id="kontur" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="{k}" result="d"/><feFlood flood-color="{}"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"#, p("svart")); }
     for id in &ctx.anvanda { let ik = &bib.ikoner[*id as usize]; w!(defs, r#"<symbol id="{}" viewBox="0 0 {} {}" overflow="visible">{}</symbol>"#, bib.sym_id(ik), ik.w, ik.h, ik.kropp); }
+    defs.push_str(&crate::text::glyf_defs(&kropp));
     defs.push_str("</defs>");
     let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {pw} {ph}" width="{pw}" height="{ph}"><rect width="{pw}" height="{ph}" fill="#fff"/>{defs}{kropp}</svg>"##, pw = PW, ph = PH);
     let varningar = ctx.varningar.into_iter().map(|v| format!("sida {}: {v}", si + 1)).collect();

@@ -1,5 +1,32 @@
 //! Textmätning med riktiga teckenbredder (genererade från typsnittet) och radbrytning.
 mod gen { include!("gen/bredder.rs"); }
+mod glyf { include!("gen/glyfer.rs"); }
+
+/// Bibeltext som former: en rad ritas med bokstävernas konturer (`<use>` av glyfer som sidan definierar en gång),
+/// så att den ser exakt likadan ut och har exakt den uppmätta bredden i alla visare, även utan typsnittet.
+/// `mitten`: x är radens mitt. `kursiv`: lutad 12° (samma bredd). None om något tecken saknar kontur.
+pub fn kontur_rad(rad: &str, x: f32, y: f32, fs: f32, mitten: bool, kursiv: bool) -> Option<String> {
+    let mut delar = String::new();
+    let mut cum: u32 = 0;
+    for c in rad.chars() {
+        let i = glyf::GLYFER.binary_search_by(|(k, _, _)| k.cmp(&c)).ok()?;
+        let (_, adv, d) = glyf::GLYFER[i];
+        if !d.is_empty() { delar.push_str(&format!(r##"<use href="#q{:x}" x="{cum}"/>"##, c as u32)); }
+        cum += adv as u32;
+    }
+    let s = fs / 1000.0;
+    let x0 = if mitten { x - cum as f32 * s / 2.0 } else { x };
+    Some(format!(r#"<g transform="translate({} {}) scale({}){}">{delar}</g>"#, crate::svg::N(x0), crate::svg::N(y), (s * 100000.0).round() / 100000.0, if kursiv { " skewX(-12)" } else { "" }))
+}
+
+/// Definitionerna för de glyfer som sidan använder (läggs i sidans <defs>).
+pub fn glyf_defs(svg: &str) -> String {
+    let mut ids: Vec<u32> = svg.match_indices("href=\"#q").filter_map(|(i, _)| { let r = &svg[i + 8..]; u32::from_str_radix(&r[..r.find('"')?], 16).ok() }).collect();
+    ids.sort(); ids.dedup();
+    let mut ut = String::new();
+    for id in ids { if let Some(c) = char::from_u32(id) { if let Ok(i) = glyf::GLYFER.binary_search_by(|(k, _, _)| k.cmp(&c)) { ut.push_str(&format!(r#"<path id="q{:x}" d="{}"/>"#, id, glyf::GLYFER[i].2)); } } }
+    ut
+}
 pub use gen::TYPSNITT;
 
 pub fn bredd_em(c: char) -> f32 {

@@ -208,7 +208,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let bak_bygg_v: Vec<bool> = ob.iter().map(|o| bak_bygg(o)).collect();
     let max_h = ob.iter().enumerate().filter(|(i, o)| pa_mark(o) && !bak_bygg_v[*i]).map(|(_, o)| o).map(|o| komp_h(o.hm) * o.e.skala).fold(1.7f32, f32::max);
     // plats ovanför huvudena: minst lika mycket som berättarrutorna uppe faktiskt tar (mätt med samma radbrytning)
-    let text_topp = if har_text { (bh * 0.27).max(7.0 + textblock_h(ruta, bw) + bh * 0.05) } else { bh * 0.13 };
+    let text_topp = if har_text { (bh * 0.27).max(7.0 + textblock_h(ruta, bw, bh) + bh * 0.05) } else { bh * 0.13 };
     let ppm = ((mark_y - bh * 0.06) / max_h).min(((mark_y - text_topp) / 1.7).max(bh * 0.1));
     for o in ob.iter_mut() {
         o.h = (komp_h(o.hm) * ppm * o.e.skala).max(bh * 0.06);
@@ -457,7 +457,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             let (ax, ay) = (if mal.len() == 1 { bw / 3.0 } else { bw / 2.0 }, bh * if zoom > 2.0 { 0.45 } else { 0.4 });
             // huvudena får inte hamna under berättarrutorna: sänk siktpunkten så att hjässan ligger under texten
             let hz = mal.iter().map(|&i| ob[i].h).sum::<f32>() / mal.len() as f32 * zoom;
-            let ay = ay.max(7.0 + textblock_h(ruta, bw) + hz * 0.17 + 6.0);
+            let ay = ay.max(7.0 + textblock_h(ruta, bw, bh) + hz * 0.17 + 6.0);
             for o in ob.iter_mut().filter(|o| o.placerad) {
                 o.x = ax + (o.x - cx) * zoom; o.y = ay + (o.y - cy) * zoom; o.h *= zoom; o.w *= zoom;
             }
@@ -665,7 +665,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let mut objekt = if siluett { format!(r#"<g filter="url(#siluett{})">{objekt}</g>"#, ctx.fro.len()) } else { objekt };
     // scendump: bakgrundens möbler (x0, x1, topp, fot) för djupkontrollen
     for &(x0, x1, topp, fot) in &bg.hinder { w!(objekt, r#"<g data-h="{},{},{},{}"/>"#, N(x0), N(x1), N(topp), N(fot)); }
-    w!(objekt, r#"<g data-mark="{},{},{}"/>"#, N(bg.horisont), N(bh), if bg.inne { 1 } else { 0 });
+    w!(objekt, r#"<g data-mark="{},{},{},{}"/>"#, N(bg.horisont), N(bh), if bg.inne { 1 } else { 0 }, N(bw));
     // detalj: bakgrunden tonas bort (skärpedjup)
     let tona = if vinkel == "detalj" { format!(r#"<rect width="{}" height="{}" fill="{}" opacity=".45"/>"#, N(bw), N(bh), p("vit")) } else { String::new() };
     // fokuslinjer: strålar från kanten mot motivet (uppenbarelse, under, dramatik)
@@ -701,8 +701,13 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
     let mut textrutor: Vec<Bubbla> = Vec::new();
     // ansikten som text helst inte ska täcka
     let ansikten0: Vec<Bubbla> = ob.iter().filter(|o| o.placerad && o.figur).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = o.h * 0.16; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
+    let fs_bubbla = fs;
+    {
+    let fs = text_fs(ruta, bw, bh);
+    let lh = fs * 1.18;
     for t in &ruta.texter {
-        let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
+        let rader = textrader(&t.text, fs, bw);
+        if !samma_ord(&rader, &t.text) { granska(fro, ruta, "TEXT_ÄNDRAD", 1.0); }
         let tw = rader.iter().map(|r| bredd(r, fs * 0.95)).fold(0.0, f32::max);
         let (w0, h0) = ((tw + fs * 1.4).min(bw - 14.0), rader.len() as f32 * lh + fs * 0.9);
         // berättartext uppe; täcker den ett ansikte och rutan saknar repliker läggs den nertill i stället
@@ -726,12 +731,17 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
             // etiketten sitter inne i rutan, nedre högra hörnet av textrutan
             w!(s_text, r#"<g class="etikett"><rect x="{}" y="{}" width="{}" height="{}" rx="4" fill="{}"/><text x="{}" y="{}" font-size="{}" fill="{}">{}</text></g>"#, N(w0 - lw + 3.0), N(y + h0 - fs * 0.5), N(lw), N(fs * 0.95), p("bla_mork"), N(w0 - lw + 3.0 + fs * 0.4), N(y + h0 + fs * 0.27), N(fs * 0.7), p("vit"), esc(namn));
         }
-        w!(s_text, r#"<text x="{x}" y="{}" font-size="{}" font-style="italic">"#, N(y + fs * 0.45 + lh * 0.8), N(fs * 0.95), x = N(7.0 + fs * 0.7));
-        for (i, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(7.0 + fs * 0.7), if i == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
-        s_text.push_str("</text>");
+        // bibeltexten: konturer (syns likadant överallt) + osynlig riktig text ovanpå (sökbar, kopierbar)
+        let (tx, ty0) = (7.0 + fs * 0.7, y + fs * 0.45 + lh * 0.8);
+        let former: Option<Vec<String>> = rader.iter().enumerate().map(|(i, r)| crate::text::kontur_rad(r, tx, ty0 + i as f32 * lh, fs * 0.95, false, true)).collect();
+        w!(s_text, r#"<g data-tb="{},{},{},{}">{}<text x="{x}" y="{}" font-size="{}" font-style="italic"{}>"#, N(7.0), N(y), N(w0), N(h0), former.as_ref().map(|f| f.concat()).unwrap_or_default(), N(ty0), N(fs * 0.95), if former.is_some() { r#" fill-opacity="0""# } else { "" }, x = N(tx));
+        for (i, r) in rader.iter().enumerate() { s_text.push_str(&textrad(tx, if i == 0 { 0.0 } else { lh }, r, fs * 0.95)); }
+        s_text.push_str("</text></g>");
         placerade.push(Bubbla { x: 7.0, y, w: w0, h: h0 });
         if !nere { topp += h0 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }; }
     }
+    }
+    let fs = fs_bubbla;
     for a in &ansikten0 {
         if textrutor.iter().any(|t| krock(t, a, 0.0) > a.w * a.h * 0.25) { granska(fro, ruta, "textruta_över_huvud", 1.0); break; }
     }
@@ -750,13 +760,23 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
     let ansikten: Vec<Bubbla> = ob.iter().filter(|o| o.placerad).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = if o.figur { o.h * 0.16 } else { o.h * 0.25 }; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
     let n = ruta.repliker.len();
     for (i, rp) in ruta.repliker.iter().enumerate() {
-        let Some(oi) = idx(rp.vem) else { continue };
+        let Some(oi) = idx(rp.vem) else { granska(fro, ruta, "REPLIK_SAKNAS", 1.0); continue };
         let o = &ob[oi];
-        if !o.placerad { continue; }
+        if !o.placerad { granska(fro, ruta, "REPLIK_SAKNAS", 1.0); continue; }
         let (ax, ay) = o.punkt("huvud");
-        let fs_t = match rp.typ { "skrik" => fs * 1.1, "visk" => fs * 0.85, _ => fs };
-        let max = (bw * if n > 1 { 0.42 } else { 0.5 }).min(290.0);
-        let rader = balanserad(&rp.text, fs_t, max);
+        let mut fs_t = match rp.typ { "skrik" => fs * 1.1, "visk" => fs * 0.85, _ => fs };
+        let mut max = (bw * if n > 1 { 0.42 } else { 0.5 }).min(290.0);
+        let mut rader = balanserad(&rp.text, fs_t, max);
+        // GUDS ORD SKA RYMMAS: bredare bubbla först, sedan mindre text, tills bubblan ryms i rutan
+        for _ in 0..40 {
+            let tw = rader.iter().map(|r| bredd(r, fs_t)).fold(0.0, f32::max);
+            let h = rader.len() as f32 * fs_t * 1.18 + fs;
+            if (tw + fs * 3.0 <= bw - 8.0 && h + fs * 1.2 <= (bh - 8.0 - topp) * 0.95) || fs_t <= 6.0 { break; }
+            if max < bw * 0.85 - fs * 3.0 && tw + fs * 3.0 <= bw - 8.0 { max = (max * 1.25).min(bw * 0.85 - fs * 3.0); } else { fs_t *= 0.94; }
+            rader = balanserad(&rp.text, fs_t, max);
+        }
+        if !samma_ord(&rader, &rp.text) { granska(fro, ruta, "TEXT_ÄNDRAD", 1.0); }
+        let lh = fs_t * 1.18;
         let tw = rader.iter().map(|r| bredd(r, fs_t)).fold(0.0, f32::max);
         let mut w0 = tw + fs * 1.6; let mut h0 = rader.len() as f32 * lh + fs;
         if rp.typ == "tanke" { w0 += fs; h0 += fs * 0.6; }
@@ -811,7 +831,8 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
                 b.y = (ay - h0 * 0.6).clamp(ymin.min(bh - h0 - 4.0), (bh - h0 - 4.0).max(ymin));
             }
         }
-        let (bx, by) = (b.x, b.y);
+        // bubblan (och därmed Guds ord) ligger alltid helt inne i rutan
+        let (bx, by) = (b.x.clamp(4.0, (bw - 4.0 - w0).max(4.0)), b.y.clamp(4.0, (bh - 4.0 - h0).max(4.0)));
         if placerade.iter().any(|p| krock(&b, p, 0.0) > w0 * h0 * 0.08) { granska(fro, ruta, "bubbla_över_text", 0.7); }
         if ansikten.iter().filter(|a| ((a.x + a.w / 2.0 - ax).powi(2) + (a.y + a.h / 2.0 - ay).powi(2)).sqrt() > huvud_r * 1.5).any(|a| krock(&b, a, 0.0) > a.w * a.h * 0.3) { granska(fro, ruta, "bubbla_över_ansikte", 0.8); }
         placerade.push(b);
@@ -857,9 +878,10 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let streck = if rp.typ == "visk" { r#" stroke-dasharray="6 5""# } else { "" };
         w!(s_kontur, "<g{streck}>{form}</g>"); s_fyll.push_str(&form);
         let y0 = cy - (rader.len() as f32 - 1.0) * lh / 2.0 + fs_t * 0.35;
-        w!(s_text, r#"<text x="{x}" y="{}" text-anchor="middle" font-size="{}"{}>"#, N(y0), N(fs_t), if rp.typ == "visk" { r#" font-style="italic""# } else { "" }, x = N(cx));
-        for (k, r) in rader.iter().enumerate() { w!(s_text, r#"<tspan x="{}" dy="{}">{}</tspan>"#, N(cx), if k == 0 { 0.0 } else { (lh * 10.0).round() / 10.0 }, esc(r)); }
-        s_text.push_str("</text>");
+        let former: Option<Vec<String>> = rader.iter().enumerate().map(|(k, r)| crate::text::kontur_rad(r, cx, y0 + k as f32 * lh, fs_t, true, rp.typ == "visk")).collect();
+        w!(s_text, r#"<g data-tb="{},{},{},{}">{}<text x="{x}" y="{}" text-anchor="middle" font-size="{}"{}{}>"#, N(bx), N(by), N(w0), N(h0), former.as_ref().map(|f| f.concat()).unwrap_or_default(), N(y0), N(fs_t), if rp.typ == "visk" { r#" font-style="italic""# } else { "" }, if former.is_some() { r#" fill-opacity="0""# } else { "" }, x = N(cx));
+        for (k, r) in rader.iter().enumerate() { s_text.push_str(&textrad(cx, if k == 0 { 0.0 } else { lh }, r, fs_t)); }
+        s_text.push_str("</text></g>");
     }
     format!(r##"<g stroke="{s}" stroke-width="5" fill="{s}" stroke-linejoin="round">{s_kontur}</g><g fill="#fff">{s_fyll}</g><g fill="{s}" font-family="{}" font-weight="700">{s_text}</g>"##, esc(&font()), s = p("svart"))
 }
@@ -967,13 +989,35 @@ pub fn granska(fro: &str, ruta: &Ruta, regel: &'static str, grad: f32) {
 }
 
 /// Höjden på berättarrutorna som ligger uppe i rutan (samma mått som i bubblor()).
-fn textblock_h(ruta: &Ruta, bw: f32) -> f32 {
-    let fs = (bw * 0.034).clamp(13.0, 21.0);
-    let lh = fs * 1.18;
-    ruta.texter.iter().filter(|t| !t.nere).map(|t| {
-        let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
-        rader.len() as f32 * lh + fs * 0.9 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }
-    }).sum()
+fn textblock_h(ruta: &Ruta, bw: f32, bh: f32) -> f32 {
+    let fs = text_fs(ruta, bw, bh);
+    ruta.texter.iter().filter(|t| !t.nere).map(|t| texthojd(&t.text, fs, bw) + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }).sum()
+}
+
+/// Raderna sagda i följd är exakt samma ord som texten (radbrytningen får inte tappa eller ändra något).
+fn samma_ord(rader: &[String], text: &str) -> bool { rader.join(" ").split_whitespace().eq(text.split_whitespace()) }
+
+/// Radbrytning av berättartext (bibeltext) vid teckenstorlek fs (texten ritas i fs × 0.95).
+fn textrader(t: &str, fs: f32, bw: f32) -> Vec<String> { crate::text::radbryt(t, fs * 0.95, bw * 0.92 - fs * 1.4) }
+fn texthojd(t: &str, fs: f32, bw: f32) -> f32 { textrader(t, fs, bw).len() as f32 * fs * 1.18 + fs * 0.9 }
+
+/// GUDS ORD SKA ALLTID RYMMAS I RUTAN: berättarrutornas teckenstorlek krymps tills alla rader ryms på bredden
+/// (även ett långt ord) och alla rutor tillsammans ryms på höjden, med plats kvar för bilden.
+fn text_fs(ruta: &Ruta, bw: f32, bh: f32) -> f32 {
+    let mut fs = (bw * 0.034).clamp(13.0, 21.0);
+    for _ in 0..40 {
+        let bredast = ruta.texter.iter().flat_map(|t| textrader(&t.text, fs, bw)).map(|r| bredd(&r, fs * 0.95)).fold(0.0, f32::max);
+        let hojd: f32 = ruta.texter.iter().map(|t| texthojd(&t.text, fs, bw) + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }).sum();
+        if (bredast <= bw - 14.0 - fs * 1.4 && hojd <= (bh - 14.0) * 0.9) || fs <= 6.0 { break; }
+        fs *= 0.94;
+    }
+    fs
+}
+
+/// En rad bibeltext: textLength låser radens bredd till det uppmätta måttet, så att raden aldrig blir bredare
+/// än sin ruta – även om läsaren saknar typsnittet och ett bredare reservtypsnitt används.
+fn textrad(x: f32, dy: f32, rad: &str, fs: f32) -> String {
+    format!(r#"<tspan x="{}" dy="{}" textLength="{}" lengthAdjust="spacingAndGlyphs">{}</tspan>"#, N(x), (dy * 10.0).round() / 10.0, N(bredd(rad, fs)), esc(rad))
 }
 
 /// Skalar alla stroke-width i en SVG-bit med k. Figurer ritas i egen skala och zoomas; utan detta blir

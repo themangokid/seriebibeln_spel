@@ -106,3 +106,12 @@ Byggt efter hur 2.5D-spel gör (Y-sortering/målarens algoritm med pivot vid fö
 - Scenplanen gör grupper ur texten ("steg i båten", "red på åsnan", "satte sig på tronen") – bara när subjektet och lägesverbet står i samma sats, och "han/hon" bara om exakt en synlig person passar.
 - **Kontroll** `rx dev/checks/djup.rs [katalog]`: läser scendumpen (`data-o`, `data-h`, `data-mark`) och räknar djupordning, grupp_delad, utanför, i_möbel, framför_byggnad, svävar, trängsel. Övningsscener som inte finns i Bibeln: `dev/ovning/ovning.txt` (båtar, bord, ryttare, bänk, behållare). Hela Bibeln: 289 → 1 fel. Kontrollen är testad med planterade fel.
 Kvar: personer som inte nämns vid namn i rutan (Mark 4:1 "han" = Jesus saknas i bild), fler lägesuttryck ("hade med sig i båten"), saker i händerna/på marken som är för stora, trängsel nära kanten.
+
+## v2.22 – BIBELTEXTEN GÅR ALDRIG UTANFÖR RUTAN (allvarligast)
+Orsak till att text gick utanför: sidorna angav typsnittet Comic Neue men bäddade inte in det. Saknar läsaren det används ett bredare reservtypsnitt, och raderna (uppmätta för Comic Neue) blev bredare än rutan.
+- **Bokstäverna ritas som former** (`gen/glyfer.rs` → `src/gen/glyfer.rs`, konturer ur Comic Neue Bold; sidan definierar varje använd bokstav en gång). Texten ser då exakt likadan ut i alla visare. Den riktiga texten ligger kvar osynlig ovanpå, så den kan sökas och kopieras.
+- Varje rad har dessutom `textLength` (låst bredd) som extra skydd.
+- **Allt ryms**: berättarrutornas text krymps tills alla rader ryms på bredden (även långa ord) och alla rutor på höjden. Pratbubblor blir först bredare och sedan mindre tills de ryms. Bubblor flyttas alltid helt in i rutan.
+- **Ordalydelsen**: radbrytningen kontrolleras ord för ord mot texten (TEXT_ÄNDRAD), och varje replik måste ritas (REPLIK_SAKNAS). Båda ligger på 0.
+- Kontroller: `rx dev/checks/text.rs [katalog]` (alla 91 204 rader i hela Bibeln: ruta_utanför, rad_för_bred, rad_utanför, rad_olåst, rad_utan_kontur = 0). `rx dev/checks/text_webblasare.rs [katalog] [antal]` mäter raderna i headless Chrome, med rätt typsnitt och med ett bredare reservtypsnitt: 0 utanför. Utan låsningen hittar den 133 fel på 11 sidor, så kontrollen fungerar.
+- Kostnad: 984 → 1 209 MB SVG, ritning 6,3 → 7,3 s.

@@ -4,6 +4,7 @@ let start = std::time::Instant::now();
 let steg: Vec<(&str, String)> = vec![
     ("hämta källor", "rx dev/hamta.rs".into()),
     ("gen typsnitt", "rx gen/typsnitt.rs".into()),
+    ("gen glyfer", "rx gen/glyfer.rs".into()),
     ("gen bibliotek", "rx gen/bibliotek.rs".into()),
     ("gen uppslag", "rx gen/uppslag.rs".into()),
     ("enhetstester", "cargo test --release -q".into()),
@@ -18,6 +19,7 @@ let steg: Vec<(&str, String)> = vec![
     ("gen bibel (PDF-kontroll)", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel_pdf.rs || echo hoppar över: ingen PDF".into()),
     ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into()),
     ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
+    ("bibeltext i rutan", "rx dev/checks/text.rs".into()),
     ("2.5D-övning", "rx dev/checks/djup.rs".into()),
     ("kontroller", "rx verify".into()),
 ];
