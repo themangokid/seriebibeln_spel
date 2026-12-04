@@ -399,8 +399,9 @@ for ((bok, kap), verser) in &kapitel {
         {
             let w: Vec<&str> = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ").leak().split(|c: char| !c.is_alphanumeric() && c != '-').filter(|s| !s.is_empty()).collect();
             for i in 1..w.len() {
-                if regi::ORTER.contains(&w[i]) && ["i", "till", "in", "mot", "vid", "nära", "utanför"].contains(&w[i - 1].to_lowercase().as_str()) { ort_nu = w[i].to_string(); }
+                if regi::ORTER.contains(&w[i]) && ["i", "till", "in", "mot", "vid", "nära", "utanför", "på", "heter", "kallas", "kallades"].contains(&w[i - 1].to_lowercase().as_str()) { ort_nu = w[i].to_string(); }
             }
+            if w.iter().any(|x| x.starts_with("gerasenernas") || x.starts_with("gadarenernas")) { ort_nu = "Gerasa".into(); }
             // Jesu hemstad nämns ofta utan namn
             if ["MAT", "MRK", "LUK", "JHN"].contains(&bok.as_str()) && w.iter().any(|x| x.starts_with("hemstad") || x.starts_with("fädernestad")) { ort_nu = "Nasaret".into(); }
         }

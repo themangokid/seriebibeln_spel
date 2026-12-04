@@ -369,6 +369,8 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         for o in ob.iter_mut() {
             if !o.placerad || o.flyg || o.e.rel.is_some() || !pa_mark(o) || o.ligger || o.bygg { continue; }
             if o.y < hor + bh * 0.02 { o.y = hor + bh * 0.02; PERSPEKTIV_RATTAT.fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+            // människor står på stranden, inte i vattnet (båt och "går på vattnet" har egen relation/flyger)
+            if o.figur { if let Some(vy) = bg.vatten_y { if o.y < vy - bh * 0.02 && o.y > hor + bh * 0.02 { o.y = vy + bh * 0.04; } } }
             let t = ((o.y - hor) / djup).clamp(0.05, 1.6);
             let ratt = (komp_h(o.hm) * ppm * o.e.skala * vf * t).max(bh * 0.02);
             let kvot = o.h / ratt;
@@ -379,6 +381,8 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             PERSPEKTIV_KOLLADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
     }
+    // ingen står i vattnet (utom i en båt eller när texten säger det, t.ex. går på vattnet)
+    if let Some(vy) = bg.vatten_y { if ob.iter().any(|o| o.placerad && o.figur && o.e.rel.is_none() && o.y < vy - bh * 0.02 && o.y > bg.horisont + bh * 0.02) { granska(&ctx.fro, ruta, "står_i_vattnet", 0.9); } }
     // ---- bildutsnitt: zooma kameran mot figurernas huvuden (halvbild/närbild) ----
     let zoom = match ruta.bild { Some("total") => 0.75, Some("halvbild") => 1.45, Some("narbild") => 2.2, _ => 1.0 };
     if zoom != 1.0 {

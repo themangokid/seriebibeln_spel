@@ -65,5 +65,6 @@ pub const ORTER: &[&str] = &[
     "Samaria", "Sykar", "Emmaus", "Nain", "Magdala", "Caesarea", "Cesarea", "Hebron", "Bet-El", "Betel", "Silo", "Gibea", "Rama", "Gilgal", "Mispa",
     "Sikem", "Beer-Seba", "Ai", "Gaza", "Askelon", "Gat", "Ekron", "Asdod", "Jisreel", "Megiddo", "Dan", "Babylon", "Ninive", "Susa", "Damaskus",
     "Antiokia", "Efesus", "Korint", "Filippi", "Tessalonike", "Berea", "Athen", "Rom", "Troas", "Ikonium", "Lystra", "Derbe", "Jafo", "Lydda",
+    "Getsemane", "Olivberget", "Betfage", "Golgata", "Dalmanuta", "Genesaret", "Idumeen", "Dekapolis",
     "Ur", "Haran", "Sodom", "Gomorra", "Egypten", "Gosen", "Sinai", "Horeb", "Kades", "Moab", "Edom", "Ammon", "Gilead", "Karmel", "Tabor", "Patmos",
 ];

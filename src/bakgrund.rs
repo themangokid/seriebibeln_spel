@@ -27,7 +27,7 @@ pub struct Bakgrund {
 pub fn finns(miljo: &str) -> bool { MILJOER.iter().any(|m| m.namn == miljo) }
 pub fn alla() -> impl Iterator<Item = &'static str> { MILJOER.iter().map(|m| m.namn) }
 
-struct R<'a> { s: String, bw: f32, bh: f32, r: Slump, tid: &'a str, natt: bool, utan_sol: bool, arstid: &'a seed::Arstid, himmel: (&'static str, &'static str), mark_topp: f32, m: &'a Miljo, vader: &'a str, mellan: String, staket_y: Option<f32>, skift: f32, ljus: f32 }
+struct R<'a> { s: String, bw: f32, bh: f32, r: Slump, tid: &'a str, natt: bool, utan_sol: bool, arstid: &'a seed::Arstid, himmel: (&'static str, &'static str), mark_topp: f32, m: &'a Miljo, vader: &'a str, mellan: String, staket_y: Option<f32>, skift: f32, ljus: f32, ort: String }
 
 /// En kantig sten: oregelbunden mångkant med ljus ovansida och mörk skuggsida, tunn mörk kant (som stenikonen).
 pub fn sten(s: &mut String, x: f32, y: f32, r: f32, fro: f32) {
@@ -421,7 +421,8 @@ impl R<'_> {
                 let mut x = -self.r.f() * hh * 0.5;
                 while x < bw {
                     let (hw, ht) = (hh * (0.7 + self.r.f() * 0.8), hh * (0.45 + self.r.f() * 0.45));
-                    let vagg = p(*self.r.val(&["sand", "sand_ljus", "brun_ljus", "orange_ljus", "gul_ljus"]));
+                    let basalt = ["Kapernaum", "Betsaida", "Korasin", "Magdala"].contains(&self.ort.as_str());
+                    let vagg = p(*self.r.val(if basalt { &["gra_mork", "mork", "gra_mork", "gra"] } else { &["sand", "sand_ljus", "brun_ljus", "orange_ljus", "gul_ljus"] }));
                     w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{vagg}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(x), N(y0 - ht), N(hw), N(ht + 1.0), N(x - 2.0), N(y0 - ht - hh * 0.05), N(hw + 4.0), N(hh * 0.05), p("brun_ljus"));
                     let d = hh * 0.12;
                     w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"/>"#, N(x + hw * 0.4), N(y0 - d * 2.0), N(d), N(d * 2.0), N(d * 0.5), p("brun_mork"));
@@ -685,6 +686,57 @@ impl R<'_> {
             }
         }
     }
+    /// Ortens kännetecken (efter bilder och arkeologi; inspiration, inte facit), ritade i bakgrunden vid horisonten.
+    fn ortdrag(&mut self, hor: f32, vatten: Option<f32>) {
+        let (bw, bh, l) = (self.bw, self.bh, self.ljus);
+        let ort = self.ort.clone();
+        match ort.as_str() {
+            // fiskebyar vid Galileiska sjön: båtar på vattnet
+            "Kapernaum" | "Betsaida" | "Magdala" | "Korasin" => if let Some(vy) = vatten {
+                for k in 0..3 { let x = bw * (0.15 + k as f32 * 0.3 + self.r.f() * 0.1); let s = bh * 0.03;
+                    w!(self.s, r#"<path d="M{} {}h{}l{} {}h{}z" fill="{}"/><path d="M{} {}v{}l{} {}z" fill="{}"/>"#, N(x - s), N(vy + s * 0.6), N(s * 2.0), N(-s * 0.4), N(s * 0.5), N(-s * 1.2), p("brun_mork"), N(x), N(vy + s * 0.6), N(-s * 1.8), N(s * 0.9), N(s * 1.5), p("vit")); }
+            },
+            // Caesarea Filippi: hög klippa med Pans grotta, nischer för statyer och källan vid foten
+            "Caesarea" | "Cesarea" => {
+                let (x0, w0) = (if l > 0.0 { bw * 0.52 } else { bw * 0.02 }, bw * 0.46);
+                w!(self.s, r#"<path d="M{} {}L{} {}L{} {}L{} {}L{} {}Z" fill="{}" stroke="{}" stroke-width="1.5"/>"#, N(x0), N(hor), N(x0 + w0 * 0.05), N(hor - bh * 0.3), N(x0 + w0 * 0.6), N(hor - bh * 0.34), N(x0 + w0), N(hor - bh * 0.26), N(x0 + w0), N(hor), p("sand"), p("brun_ljus"));
+                w!(self.s, r#"<path d="M{} {}l{} {}l{} {}M{} {}l{} {}" stroke="{}" stroke-width="1.5" fill="none" opacity=".5"/>"#, N(x0 + w0 * 0.4), N(hor - bh * 0.32), N(w0 * 0.03), N(bh * 0.1), N(-w0 * 0.02), N(bh * 0.08), N(x0 + w0 * 0.8), N(hor - bh * 0.25), N(-w0 * 0.03), N(bh * 0.12), p("brun"));
+                w!(self.s, r#"<path d="M{} {}q{} {} {} 0z" fill="{}"/>"#, N(x0 + w0 * 0.12), N(hor), N(w0 * 0.14), N(-bh * 0.2), N(w0 * 0.28), p("mork"));
+                for k in 0..4 { let nx = x0 + w0 * (0.5 + k as f32 * 0.11); w!(self.s, r#"<path d="M{} {}v{}a{} {} 0 0 1 {} 0v{}z" fill="{}"/>"#, N(nx), N(hor - bh * 0.06), N(-bh * 0.05), N(w0 * 0.03), N(w0 * 0.03), N(w0 * 0.06), N(bh * 0.05), p("brun_ljus")); }
+                w!(self.s, r#"<path d="M{} {}q{} {} {} {}" stroke="{}" stroke-width="{}" fill="none" opacity=".8"/>"#, N(x0 + w0 * 0.26), N(hor), N(-w0 * 0.1), N(bh * 0.03), N(-w0 * 0.3), N(bh * 0.06), p("bla_ljus"), N(bh * 0.012));
+            }
+            // gerasenernas land: brant sluttning ner mot sjön och gravgrottor i berget
+            "Gerasa" | "Gadara" => {
+                let x0 = if l > 0.0 { bw * 0.55 } else { 0.0 };
+                w!(self.s, r#"<path d="M{} {}C{} {} {} {} {} {}L{} {}Z" fill="{}" stroke="{}" stroke-width="1.5"/>"#, N(x0), N(hor - bh * 0.04), N(x0 + bw * 0.08), N(hor - bh * 0.06), N(x0 + bw * 0.22), N(hor - bh * 0.28), N(x0 + bw * 0.45), N(hor - bh * 0.29), N(x0 + bw * 0.45), N(hor - bh * 0.04), p("oliv"), p("gron_mork"));
+                w!(self.s, r#"<path d="M{} {}C{} {} {} {} {} {}" stroke="{}" stroke-width="{}" fill="none" opacity=".5"/>"#, N(x0 + bw * 0.05), N(hor), N(x0 + bw * 0.12), N(hor - bh * 0.03), N(x0 + bw * 0.2), N(hor - bh * 0.18), N(x0 + bw * 0.3), N(hor - bh * 0.24), p("brun_ljus"), N(bh * 0.01));
+                for k in 0..3 { let gx = x0 + bw * (0.24 + k as f32 * 0.06); let gy = hor - bh * (0.04 + k as f32 * 0.06); w!(self.s, r#"<path d="M{} {}v{}a{} {} 0 0 1 {} 0v{}z" fill="{}"/>"#, N(gx), N(gy), N(-bh * 0.03), N(bw * 0.012), N(bw * 0.012), N(bw * 0.024), N(bh * 0.03), p("mork")); }
+            }
+            // Jeriko: palmoas
+            "Jeriko" => { for k in 0..7 { let x = bw * (0.05 + k as f32 * 0.14); let h = bh * (0.1 + self.r.f() * 0.06);
+                w!(self.s, r#"<path d="M{} {}q{} {} {} {}" stroke="{}" stroke-width="{}" fill="none"/>"#, N(x), N(hor), N(bw * 0.01), N(-h * 0.5), N(0.0), N(-h), p("brun"), N(bh * 0.008));
+                for a in [-2.6f32, -2.0, -1.2, -0.6, -0.1] { w!(self.s, r#"<path d="M{} {}q{} {} {} {}" stroke="{}" stroke-width="{}" fill="none" stroke-linecap="round"/>"#, N(x), N(hor - h), N(a.cos() * h * 0.3), N(-h * 0.15), N(a.cos() * h * 0.5), N(a.sin().abs() * h * 0.1), p("gron"), N(bh * 0.01)); } } }
+            // Olivberget, Getsemane, Betania, Betfage: lunder av gamla olivträd med knotiga stammar
+            "Betania" | "Betfage" | "Getsemane" | "Olivberget" => { for k in 0..6 { let x = bw * (0.08 + k as f32 * 0.17); let s = bh * 0.05;
+                w!(self.s, r#"<path d="M{} {}c{} {} {} {} {} {}" stroke="{}" stroke-width="{}" fill="none"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".45"/>"#,
+                    N(x), N(hor), N(s * 0.3), N(-s * 0.4), N(-s * 0.3), N(-s * 0.8), N(0.0), N(-s * 1.2), p("brun_mork"), N(s * 0.25), N(x), N(hor - s * 1.5), N(s * 1.3), N(s * 0.6), p("oliv"), N(x - l * s * 0.4), N(hor - s * 1.35), N(s * 0.8), N(s * 0.35), p("gron_mork")); } }
+            // Tyrus och Sidon: hamn med segelskepp
+            "Tyrus" | "Sidon" => { let vy = vatten.unwrap_or(hor);
+                for k in 0..2 { let x = bw * (0.3 + k as f32 * 0.35); let s = bh * 0.05;
+                    w!(self.s, r#"<path d="M{} {}h{}l{} {}h{}z" fill="{}"/><path d="M{} {}v{}" stroke="{}" stroke-width="2"/><path d="M{} {}h{}v{}h{}z" fill="{}"/>"#, N(x - s * 1.4), N(vy), N(s * 2.8), N(-s * 0.5), N(s * 0.6), N(-s * 1.8), p("brun_mork"), N(x), N(vy), N(-s * 2.2), p("brun_mork"), N(x - s * 0.7), N(vy - s * 2.0), N(s * 1.4), N(s * 1.2), N(-s * 1.4), p("rod_ljus")); } }
+            // Nasaret: terrasser på kullen bakom byn
+            "Nasaret" => {
+                w!(self.s, r#"<path d="M{} {}Q{} {} {} {}Z" fill="{}"/>"#, N(bw * 0.05), N(hor), N(bw * 0.5), N(hor - bh * 0.32), N(bw * 0.95), N(hor), p("oliv"));
+                for k in 0..4 { let t = (k as f32 + 1.0) / 5.0; let y = hor - bh * 0.16 * t * 0.95; let hw = bw * 0.45 * (1.0 - t * 0.85);
+                    w!(self.s, r#"<path d="M{} {}h{}" stroke="{}" stroke-width="{}" opacity=".7"/>"#, N(bw * 0.5 - hw), N(y), N(hw * 2.0), p("brun_ljus"), N(bh * 0.005)); }
+                for k in 0..5 { let x = bw * (0.38 + k as f32 * 0.06); let y = hor - bh * (0.1 + (k % 2) as f32 * 0.03); w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width=".8"/>"#, N(x), N(y), N(bw * 0.04), N(bh * 0.025), p("sand_ljus"), p("brun_ljus")); }
+            }
+            // Jerusalem på avstånd: muren och templet på kullen
+            "Jerusalem" => { let (x0, w0) = (bw * 0.3, bw * 0.4);
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".8"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".85"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(x0), N(hor - bh * 0.04), N(w0), N(bh * 0.04), p("sand"), N(x0 + w0 * 0.4), N(hor - bh * 0.1), N(w0 * 0.2), N(bh * 0.06), p("vit"), N(x0 + w0 * 0.4), N(hor - bh * 0.105), N(w0 * 0.2), N(bh * 0.008), p("gul")); }
+            _ => {}
+        }
+    }
     fn sasong(&self, f: &'static str) -> &'static str { match (self.arstid.mark, gron(f)) { (Some((a, _)), true) => a, _ => f } }
     fn sasong_morkt(&self, f: &'static str) -> &'static str { match (self.arstid.mark, gron(f)) { (Some((_, b)), true) => b, _ => f } }
 }
@@ -721,7 +773,7 @@ pub fn bakgrund_med(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arsti
     let m = MILJOER.iter().find(|x| x.namn == miljo).unwrap_or(&MILJOER[0]);
     let t = TIDER.iter().find(|x| x.namn == tid).unwrap_or(&TIDER[0]);
     let a = ARSTIDER.iter().find(|x| x.namn == arstid).unwrap_or(&ARSTIDER[0]);
-    let mut r = R { s: String::new(), bw, bh, r: Slump::ny(&format!("{fro}{miljo}{}", hash(tid))), tid, natt: t.natt, utan_sol, arstid: a, himmel: ("himmel", "bla_ljus"), mark_topp: bh * (m.mark - skift), m, vader, mellan: String::new(), staket_y: None, skift, ljus: if hash(&format!("{fro}{miljo}ljus")) % 5 < 2 { -1.0 } else { 1.0 } };
+    let mut r = R { s: String::new(), bw, bh, r: Slump::ny(&format!("{fro}{miljo}{}", hash(tid))), tid, natt: t.natt, utan_sol, arstid: a, himmel: ("himmel", "bla_ljus"), mark_topp: bh * (m.mark - skift), m, vader, mellan: String::new(), staket_y: None, skift, ljus: if hash(&format!("{fro}{miljo}ljus")) % 5 < 2 { -1.0 } else { 1.0 }, ort: fro.to_string() };
     for l in m.lager { r.lager(l); }
     if med_flod && !m.inne && m.vatten.is_none() { let hz = if m.inne { bh * 0.42 } else { bh * (m.mark - 0.2).max(0.35) }; let t = r.mark_topp - (r.mark_topp - hz) * 0.45; flod(&mut r.s, bw, bh, t, fro); }
     let mut ov = String::new();
@@ -767,6 +819,7 @@ pub fn bakgrund_med(bw: f32, bh: f32, miljo: &str, tid: &str, vader: &str, arsti
     if n > 0 && vader != "regn" && vader != "sno" { w!(ov, r#"<g fill="{}" opacity="{po}">"#, p(pf)); for _ in 0..n { w!(ov, r#"<circle cx="{}" cy="{}" r="{}"/>"#, N(pr.f() * bw), N(bh * (0.15 + pr.f() * 0.7)), N(0.8 + pr.f() * 1.4)); } ov.push_str("</g>"); }
     // horisonten: inomhus ögonhöjd, utomhus strax över marklinjen (där kullar/hav möter himlen)
     let horisont = if m.inne { bh * (0.42 - skift) } else { bh * ((m.mark - 0.2).max(0.35) - skift) };
+    if !m.inne && miljo != "stadsvy" { let vy = m.vatten.map(|v| v * bh); r.ortdrag(horisont, vy); }
     let svg = format!(r#"<g data-ljus="{}"/>{}"#, r.ljus as i32, r.s);
     Bakgrund { svg, mark_y: bh * (m.mark - skift).min(0.97), overlay: ov, inne: m.inne, vatten_y: m.vatten.map(|v| v * bh), krona: a.krona, kala: a.kala, horisont, forgrund: fg, mellan: r.mellan, staket_y: r.staket_y, ljus: r.ljus }
 }

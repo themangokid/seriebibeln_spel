@@ -65,3 +65,14 @@ Kvar: tomma 991, snett 396, huvud kapat av kanten 321, bubbla över ansikte 298,
 - Antikt rum varierar per ort: fönstrets läge/storlek, antal bjälkar, en egen sak (hylla med krukor, förhänge, korg och örter).
 - Att göra: samma variation för fler miljöer (by, gård, tält, palats, fängelse), och unika landmärken per ort
   (t.ex. Kapernaums sjö och båtar, Jerikos palmer, Betanias olivlundar).
+
+## v2.18 – orterna i Markus (efter bilder och arkeologi, som inspiration)
+- Kapernaum, Betsaida, Korasin, Magdala: hus av svart basalt (ljus puts i fläckar), fiskebåtar på sjön.
+- Caesarea Filippi: kalkstensklippa med Pans grotta, nischer för statyer och källan vid foten (Jordans källflöde).
+- Gerasenernas land (Kursi): brant sluttning ner mot sjön med gravgrottor i berget.
+- Jeriko: palmoas. Betania/Betfage/Getsemane/Olivberget: lundar av gamla olivträd med knotiga stammar.
+- Tyrus/Sidon: hamn med segelskepp. Nasaret: kulle med terrasser och byns hus. Jerusalem på avstånd: mur och tempel.
+- Nya orter: Getsemane, Olivberget, Betfage, Golgata, Dalmanuta, Genesaret, Idumeen, Dekapolis; "heter/kallas/på" räknas.
+- Ny regel: står_i_vattnet (233 → 1): människor flyttas upp på stranden om de inte är i en båt.
+- Att göra: Golgata (klippkulle utanför muren), klippgraven med rullsten (finns som föremål), översteprästens gård
+  med eld, Pilatus pretorium, övre salen; basalt även i synagogan i Kapernaum (den första var av basalt).
