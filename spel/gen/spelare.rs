@@ -1,11 +1,17 @@
 #!/usr/bin/env rx
 //! gen: pack: spelaren i en HTML-fil – spel (Rust → WebAssembly) + genererad laddare + sida → ut/spelet.html
 //! use: html css js
+---
+[dependencies]
+flate2 = "1"
+---
 // Bygger spelet för wasm32, bäddar in det (base64) och genererar laddaren (genco) och sidan (maud, grass).
 // Laddaren anropar ett litet C-gränssnitt: init, tick, nasta, forra, spela, valj, defs, info, serie, text_ptr/len.
 let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
-let wasm = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
+let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
+// gzip (läses upp i webbläsaren med DecompressionStream): mindre fil, samma spel
+let wasm = { use std::io::Write; let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best()); e.write_all(&rå)?; e.finish()? };
 let b64 = {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut s = String::with_capacity(wasm.len() * 4 / 3 + 4);
@@ -19,7 +25,8 @@ let laddare: js::Tokens = quote! {
     var bin = atob(document.getElementById("wasm").textContent);
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-    WebAssembly.instantiate(bytes, {}).then(function (r) {
+    var packat = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    new Response(packat).arrayBuffer().then(function (buf) { return WebAssembly.instantiate(buf, {}); }).then(function (r) {
         var ex = r.instance.exports;
         var dec = new TextDecoder();
         function text() { return dec.decode(new Uint8Array(ex.memory.buffer, ex.text_ptr(), ex.text_len())); }
@@ -37,10 +44,13 @@ let laddare: js::Tokens = quote! {
         knapp("forra", function () { ex.forra(); });
         knapp("spela", function () { spela(!spelar); });
         knapp("valj", function () { ex.valj(); });
+        knapp("narmare", function () { ex.zooma(0.85); });
+        knapp("langre", function () { ex.zooma(1.18); });
+        document.getElementById("film").addEventListener("wheel", function (e) { ex.zooma(e.deltaY < 0 ? 0.92 : 1.09); e.preventDefault(); }, { passive: false });
         knapp("serie", function () {
             var o = document.getElementById("serievy");
             o.innerHTML = "<p>Ritar serien …</p>"; o.style.display = "block";
-            setTimeout(function () { ex.serie(); o.innerHTML = "<button id=\"stang\">Stäng</button><main>" + text().split("<svg ").join("<svg><defs>" + document.getElementById("defs").innerHTML + "</defs></svg><svg ") + "</main>"; document.getElementById("stang").addEventListener("click", function () { o.style.display = "none"; }); }, 30);
+            setTimeout(function () { ex.serie(); o.innerHTML = "<button id=\"stang\">Stäng</button><main>" + text() + "</main>"; document.getElementById("stang").addEventListener("click", function () { o.style.display = "none"; }); }, 30);
         });
         window.addEventListener("keydown", function (e) {
             if (bit[e.code]) { tangenter = tangenter | bit[e.code]; e.preventDefault(); }
@@ -48,6 +58,8 @@ let laddare: js::Tokens = quote! {
             else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
             else if (e.code == "Tab") { ex.valj(); e.preventDefault(); }
+            else if (e.key == "+" || e.code == "NumpadAdd") { ex.zooma(0.85); }
+            else if (e.key == "-" || e.code == "NumpadSubtract") { ex.zooma(1.18); }
         });
         window.addEventListener("keyup", function (e) { if (bit[e.code]) { tangenter = tangenter & ~bit[e.code]; if (tangenter == 0) { slapp = 128; } } });
         var forra_t = performance.now(); var n = 0;
@@ -85,12 +97,12 @@ let sida = html! {
         body {
             header {
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
-                button id="valj" { "Välj figur (Tab)" } button id="serie" { "Visa som serie" }
+                button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" }
                 span id="status" { "Laddar …" }
             }
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" {} }
             footer {
-                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur · WASD: styr den valda (skift = spring, J = hopp)" br; "Vald: " span id="valt" {} }
+                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma" br; "Vald: " span id="valt" {} }
                 div { "Dina flyttar (rättelser som kan läggas på manuset):" pre id="rattelser" {} }
             }
             div id="serievy" {}
@@ -101,4 +113,4 @@ let sida = html! {
 };
 std::fs::create_dir_all("ut")?;
 write("ut/spelet.html", &sida.into_string())?;
-println!("ut/spelet.html: wasm {} KB, sida {} KB", wasm.len() / 1024, std::fs::metadata("ut/spelet.html")?.len() / 1024);
+println!("ut/spelet.html: wasm {} KB ({} KB packat), sida {} KB", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet.html")?.len() / 1024);

@@ -20,6 +20,9 @@ let steg: Vec<(&str, String)> = vec![
     ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into()),
     ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
     ("bibeltext i rutan", "rx dev/checks/text.rs".into()),
+    ("spel: delning NT + facit", "cd spel && rx gen/nt_rapport.rs".into()),
+    ("spel: hela avsnittet", "cd spel && cargo run --release -q --bin kor -- /tmp/spel 240".into()),
+    ("spel: spelaren", "cd spel && rx gen/spelare.rs".into()),
     ("2.5D-övning", "rx dev/checks/djup.rs".into()),
     ("kontroller", "rx verify".into()),
 ];

@@ -20,6 +20,10 @@ pub struct Spel {
     pub ko: Vec<H>, pub vanta: f32, pub ombord_vantar: Vec<(usize, usize, usize)>, pub ombord_tid: f32,
     pub seg: usize, pub seg_t: f32, pub ruta: String, pub bubblor: Vec<BubblaTillstand>,
     pub klar_t: f32, pub spelar: bool, pub tona: f32, pub byte: Option<Plats>,
+    /// användarens zoom (1 = regins val; mindre = närmare)
+    pub zoom: f32,
+    /// kamerans mål och de i fokus (för felsökning och kontroller)
+    pub kam_mal: V3, pub i_fokus: Vec<usize>,
     pub valt: usize, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
     pub forsta_bild: bool,
 }
@@ -34,7 +38,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: 0, rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true };
         s.starta(0);
         s
     }
@@ -203,7 +207,10 @@ impl Spel {
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
     pub fn kamera(&mut self, dt: f32) {
         let mut intressanta: Vec<usize> = vec![];
-        if let Some(b) = self.bubblor.last() { intressanta.push(b.vem); let j = self.r.jesus; if b.vem != j && self.v.aktorer[j].synlig { intressanta.push(j); } else if let Some(n) = self.narmast_person(b.vem) { intressanta.push(n); } }
+        // den som lyssnar: talar Jesus är det lärjungarna (närmast först), annars Jesus; först därefter den som står närmast
+        if let Some(b) = self.bubblor.last() { intressanta.push(b.vem); let j = self.r.jesus;
+            if b.vem == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
+            else if self.v.aktorer[j].synlig { intressanta.push(j); } else if let Some(n) = self.narmast_person(b.vem) { intressanta.push(n); } }
         let mut roller: Vec<Roll> = vec![];
         for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
@@ -225,12 +232,20 @@ impl Spel {
         let mut fokus = v3((x0 + x1) / 2.0, y1 * 0.6, z);
         // hjorden som störtar ner: en totalbild av branten och viken (regi per handling)
         if self.takter[self.k].handlingar.iter().any(|h| matches!(h, H::Hjord)) && self.v.plats == Plats::Gerasa { fokus = v3(9.0, 3.5, -16.0); d = 34.0; }
+        d = (d * self.zoom).clamp(2.2, 80.0);
         let mut mal = v3(fokus.x, fokus.y + 1.3 + d * 0.075, fokus.z + d);
-        // ingen står precis framför kameran och skymmer: kameran backar tills alla i bild är minst 3,5 m bort
-        let halv = self.kam.synligt(d) * 0.5;
-        for a in self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person) {
-            if (a.pos.x - mal.x).abs() < halv && mal.z - a.pos.z < 3.5 && a.pos.z < mal.z + 0.5 { mal.z = a.pos.z + 3.5; }
-        }
+        // Perspektivregel: ingen i bild som inte är med i handlingen får synas mer än dubbelt så stor som de i fokus
+        // (annars skymmer en åskådare i förgrunden). Kameran backar: avstånd till åskådaren ≥ avstånd till fokus / 2,
+        // dvs. kamerans z ≥ (2·z_åskådare − z_fokus) / (2 − 1).
+        let r = 1.8;
+        let z_fokus = pts.iter().map(|p| p.z).fold(f32::MAX, f32::min); // den i fokus som är längst bort
+        let halv = self.kam.synligt(d) * 0.6;
+        // upprepas tills kameran står still: när den backar kommer nya åskådare framför den
+        for _ in 0..4 { for (i, a) in self.v.aktorer.iter().enumerate() {
+            if !a.synlig || a.slag != Slag::Person || intressanta.contains(&i) || a.ombord.is_some() { continue; }
+            if (a.pos.x - mal.x).abs() < halv && a.pos.z > z_fokus && a.pos.z < mal.z - 0.3 { let min_z = (r * a.pos.z - z_fokus) / (r - 1.0); if mal.z < min_z { mal.z = min_z.min(fokus.z + 60.0); } }
+        } }
+        self.kam_mal = mal; self.i_fokus = intressanta.clone();
         if self.forsta_bild { self.kam.pos = mal; self.forsta_bild = false; }
         let tau = 1.1;
         if (mal.x - self.kam.pos.x).abs() > 0.3 { self.kam.pos.x = mot(self.kam.pos.x, mal.x, tau, dt); }
@@ -306,16 +321,30 @@ impl Spel {
     pub fn defs() -> String { serieverk::text::alla_glyf_defs() }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
+    /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
+    pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig }
     pub fn styr_vald(&mut self, tangenter: u32) {
-        let a = self.valt.min(self.v.aktorer.len() - 1);
+        if !self.far_styras(self.valt) { return; }
+        let a = self.valt;
         let (mut dx, mut dz) = (0.0, 0.0);
         if tangenter & 1 != 0 { dz -= 1.0; } if tangenter & 2 != 0 { dx -= 1.0; } if tangenter & 4 != 0 { dz += 1.0; } if tangenter & 8 != 0 { dx += 1.0; }
+        // den som sitter i båten kliver bara ur när båten ligger vid land, och då upp på stranden (aldrig ut i sjön)
+        if (dx != 0.0 || dz != 0.0) && self.v.aktorer[a].ombord.is_some() {
+            let b = &self.v.batar[self.r.bat];
+            let land = [v3(b.pos.x + b.langd * 0.6, 0.0, b.pos.z), v3(b.pos.x, 0.0, b.pos.z + b.bredd + 0.6)].into_iter().find(|p| !i_vatten(self.v.plats, p.x, p.z));
+            match land { Some(p) if b.fart.abs() < 0.2 => { self.teleport(a, p); self.v.aktorer[a].ombord = None; } _ => return }
+        }
         let ak = &mut self.v.aktorer[a];
-        if dx != 0.0 || dz != 0.0 { ak.ombord = None; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & 32 != 0; }
+        if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & 32 != 0; }
         else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person && tangenter & 128 != 0 { ak.mal = Mal::Ingen; let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", crate::gen::manus::BOK, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); }
         if tangenter & 16 != 0 && ak.mark { ak.vy = 6.0; }
     }
-    pub fn valj_nasta(&mut self) { let n = self.v.aktorer.len(); for _ in 0..n { self.valt = (self.valt + 1) % n; if self.v.aktorer[self.valt].synlig && self.v.aktorer[self.valt].slag == Slag::Person { break; } } }
+    pub fn valj_nasta(&mut self) {
+        let n = self.v.aktorer.len();
+        let start = if self.valt >= n { n - 1 } else { self.valt };
+        for k in 1..=n { let i = (start + k) % n; if self.far_styras(i) { self.valt = i; return; } }
+        self.valt = usize::MAX;
+    }
 }
 
 fn overlapp(a: (f32, f32, f32, f32), b: (f32, f32, f32, f32)) -> f32 {
@@ -345,7 +374,8 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
 #[no_mangle] pub extern "C" fn defs() { satt_text(Spel::defs()); }
-#[no_mangle] pub extern "C" fn info() { let s = spel(); let a = &s.v.aktorer[s.valt.min(s.v.aktorer.len() - 1)]; satt_text(format!("{}\t{}/{}\t{}\t{}\t{}", s.rubrik(), s.k + 1, s.takter.len(), if s.klar() { "klar" } else { "" }, a.namn, s.rattelser.join("\n"))); }
+#[no_mangle] pub extern "C" fn info() { let s = spel(); let namn = if s.far_styras(s.valt) { let a = &s.v.aktorer[s.valt]; format!("{}{}", a.namn, if a.ombord.is_some() { " (i båten – kliver ur när båten ligger vid land)" } else { "" }) } else { "ingen (Tab väljer)".into() }; satt_text(format!("{}\t{}/{}\t{}\t{}\t{}", s.rubrik(), s.k + 1, s.takter.len(), if s.klar() { "klar" } else { "" }, namn, s.rattelser.join("\n"))); }
+#[no_mangle] pub extern "C" fn zooma(faktor: f32) { let s = spel(); s.zoom = (s.zoom * faktor).clamp(0.35, 3.0); }
 #[no_mangle] pub extern "C" fn serie() {
     let s = spel(); let (w, h) = (s.kam.w, s.kam.h);
     let mut t = Spel::ny(w, h);

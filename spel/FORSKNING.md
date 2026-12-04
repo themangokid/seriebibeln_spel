@@ -105,3 +105,11 @@ Här står vad jag läste, varifrån, och vad jag valde. Inget är uppfunnet. D�
 - Reynolds 1999: Steering Behaviors for Autonomous Characters
 - MDN: vector-effect; Mozilla Bugzilla 1420851
 - LogRocket: SVGO cost-benefit; W3C SVG 1.1 bilaga J
+
+## 12. Färdiga Rust-bibliotek (sökta via JavaScript-namnen, december 2026)
+- **oxvg:** en Rust-motsvarighet till SVGO. Den kan köras som CLI, bibliotek eller wasm och är flera gånger snabbare på vissa uppgifter. Används för exporterad serie.
+- **kurbo:** förenklar och förskjuter Bézierkurvor (Raph Levien). Används när konturerna ska förenklas.
+- **noise:** Perlin, OpenSimplex och Fbm (`noise = "0.9"`). Används för berg, moln och terräng per plats.
+- **keyframe:** easing (även egna Bézierkurvor) och tidslinjer som CSS @keyframes.
+- **spine2d:** Spine-runtime i ren Rust som fungerar i wasm. Den är bara användbar med figurer exporterade från Spine, så den används inte här eftersom figurerna genereras.
+- **brotli:** komprimerar bättre, men webbläsaren saknar uppackare för den i DecompressionStream. Därför används gzip via flate2.

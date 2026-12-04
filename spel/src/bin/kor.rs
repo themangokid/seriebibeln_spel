@@ -32,6 +32,21 @@ fn main() {
                 let g = mark_y(s.v.plats, ak.pos.x, ak.pos.z);
                 if (ak.pos.y - g).abs() > 0.2 && !i_vatten(s.v.plats, ak.pos.x, ak.pos.z) { fel.push(format!("{} {}: {} står på y={:.2}, marken {:.2}", s.rubrik(), steg, ak.namn, ak.pos.y, g)); let _ = i; }
             }
+            // bildkontroller medan någon talar: talarens huvud syns, och ingen åskådare är mer än dubbelt så stor som talaren
+            if let Some(b) = s.bubblor.last() {
+                if b.visat > 1.0 {
+                    match (huvud_av(&s.v, &s.kam, b.vem), s.kam.proj(s.v.aktorer[b.vem].pos)) {
+                        (Some((hx, hy, _)), Some((_, _, sk))) => {
+                            if hx < 0.0 || hx > w || hy < 0.0 || hy > h { fel.push(format!("{} {}: talaren {} utanför bild", s.rubrik(), steg, s.v.aktorer[b.vem].namn)); }
+                            for (j, o) in s.v.aktorer.iter().enumerate() {
+                                if j == b.vem || !o.synlig || o.slag != Slag::Person { continue; }
+                                if let Some((ox, _, so)) = s.kam.proj(o.pos) { if ox > 0.0 && ox < w && so > sk * 2.2 { fel.push(format!("{} {}: {} är {:.1} gånger så stor som talaren", s.rubrik(), steg, o.namn, so / sk)); } }
+                            }
+                        }
+                        _ => fel.push(format!("{} {}: talaren bakom kameran", s.rubrik(), steg)),
+                    }
+                }
+            }
             if s.klar() { for _ in 0..30 { s.tick(DT, false); } let bild = s.rita(DT).to_string(); serie.push_str(&format!("<figure>{}<figcaption>{}</figcaption></figure>", omslag(&bild), s.rubrik())); break; }
         }
         let t = &s.takter[k];
@@ -41,6 +56,9 @@ fn main() {
         if s.k + 1 >= s.takter.len() { break; }
         s.nasta();
     }
+    // bokstäverna en gång för hela sidan (inbäddade svg i samma dokument delar id)
+    let serie = serie.replace(&format!("<defs>{defs}</defs>"), "");
+    let serie = format!(r#"<svg width="0" height="0" style="position:absolute"><defs>{defs}</defs></svg>{serie}"#);
     let html = format!("<!DOCTYPE html><html><head><meta charset=utf-8><title>Markus 4:35–5:20</title><style>body{{background:#222;margin:0;font-family:sans-serif}}main{{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}}figure{{margin:0;background:#fff;border:3px solid #111}}figure svg{{width:100%;height:auto;display:block}}figcaption{{font-size:12px;padding:2px 6px}}</style></head><body><main>{serie}</main></body></html>");
     std::fs::write(format!("{ut}/serie.html"), html).unwrap();
     println!("{} bilder på {:.1} s ({:.1} ms/bild), {} takter, repliker visade {}/{}", n, start.elapsed().as_secs_f32(), start.elapsed().as_secs_f32() * 1000.0 / n as f32, s.takter.len(), repliker_visade, repliker);

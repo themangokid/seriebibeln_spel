@@ -132,3 +132,28 @@ Research och beslut: spel/FORSKNING.md (med källor).
   - Överför delningen av tal och berättelse till gen/scenplan.rs.
   - Fler verb i regeltabellen.
   - wasm-opt (4 MB).
+
+## v2.24 – förarbete för Nya testamentet
+- **gen/delning.rs:** samma delning av tal och berättelse för hela NT.
+  - Repliker kan fortsätta över flera verser (Bergspredikan, liknelser i dåtid), om det är samma talare i föregående, aktuell och nästa vers.
+  - Tilltal med kolon räknas som replik.
+  - Facit-verser kontrolleras (Mark 4:38, 4:39, 5:9).
+- **gen/nt_rapport.rs → ut/nt_rapport.md:**
+  - 7 958 verser, 3 637 repliker, 108 förlorade (≈3 %), 0 ändrad text.
+  - Regeltabellen täcker 4 % av berättande verser.
+  - Rapporten innehåller arbetslistan med verb och talare.
+- **Spelaren:**
+  - Jesus kan aldrig väljas eller styras.
+  - Den som sitter i båten kliver bara ur vid land.
+  - Zoom med +/−, hjulet eller knapparna.
+  - wasm gzippad: sidan 5,5 → 1,8 MB.
+- **Perspektivregel:** ingen åskådare får vara mer än 1,8 gånger så stor som de i fokus. Kameran backar tills regeln håller (upprepas till fixpunkt).
+  - `kor` kontrollerar regeln och att talaren syns: 0 fel.
+- **Storlek:**
+  - vattnet ritas med färre punkter i hela pixlar: 1,7 → 1,4 ms/bild;
+  - serien delar bokstäver per sida: 3,5 → 1,6 MB.
+- **spel/PLAN.md:** faser för hela NT, grundregler och bibliotek (oxvg, kurbo, noise, keyframe).
+- **Kvar:**
+  - Regeltabellen ska växa: fas 2 (verb, platser, roller).
+  - Engelska restetiketter i talardatan ska översättas.
+  - Samma delning ska föras in i huvudserien (gen/scenplan.rs).

@@ -80,17 +80,18 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for i in 0..n_rad {
         let (z0, z1) = (rader[i], rader[i + 1]);
         let bredd = k.synligt(k.pos.z - z1) * 0.6 + 4.0;
-        let n = 36;
+        // färre punkter i de avlägsna (tunna) banden; hela pixlar räcker för vattnet
+        let n = 10 + 26 * i / n_rad;
         let mut d = String::new();
         let mut toppar = String::new();
         for j in 0..=n {
             let x = k.pos.x - bredd + 2.0 * bredd * j as f32 / n as f32;
             let y = vag(x, z0, v.tid, storm);
-            if let Some((sx, sy, _)) = k.proj(v3(x, y, z0)) { w!(d, "{}{} {}", if j == 0 { 'M' } else { 'L' }, N(sx), N(sy)); if skum && y > 0.55 * storm { w!(toppar, "M{} {}h{}", N(sx - 3.0), N(sy), N(6.0)); } }
+            if let Some((sx, sy, _)) = k.proj(v3(x, y, z0)) { w!(d, "{}{:.0} {:.0}", if j == 0 { 'M' } else { 'L' }, sx, sy); if skum && y > 0.55 * storm { w!(toppar, "M{} {}h{}", N(sx - 3.0), N(sy), N(6.0)); } }
         }
         for j in (0..=n).rev() {
             let x = k.pos.x - bredd + 2.0 * bredd * j as f32 / n as f32;
-            if let Some((sx, sy, _)) = k.proj(v3(x, vag(x, z1, v.tid, storm), z1)) { w!(d, "L{} {}", N(sx), N(sy)); }
+            if let Some((sx, sy, _)) = k.proj(v3(x, vag(x, z1, v.tid, storm), z1)) { w!(d, "L{:.0} {:.0}", sx, sy); }
         }
         let lutn = vag(k.pos.x, z1, v.tid, storm) - vag(k.pos.x, z0, v.tid, storm);
         let c = if (i + (lutn > 0.0) as usize) % 2 == 0 { &vatten_hog } else { &vatten_lag };
