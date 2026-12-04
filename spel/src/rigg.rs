@@ -230,9 +230,26 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
     let hud_b = morkare(u.hud, 0.86);
     let tun_b = morkare(u.tunika, 0.82);
     let r = |cm: f32| cm * k;
-    // ärmen går en bit förbi armbågen (vida ärmar), så att underarmen kommer ut ur den
-    let arm = |i: usize, tun: &str, hud: &str| { let (a, e, h) = (l.axel[i], l.armb[i], l.hand[i]); let e2 = (e.0 + (h.0 - e.0) * 0.18, e.1 + (h.1 - e.1) * 0.18);
-        [(sk(e), sk(h), r(3.6), r(3.0), hud.to_string()), (sk(h), sk(h), r(3.9), r(3.9), hud.to_string()), (sk(a), sk(e2), r(5.2), r(4.8), tun.to_string())] };
+    // Armen som i Toon Boom (classical articulation): underarm + hand är en sammanhängande form (kontur först,
+    // färg ovanpå). Ärmen är ett rör ovanpå: färgen täcker axeln utan någon kontur där (ärmen hör till tunikan,
+    // så ingen söm syns över axeln), konturen ritas bara längs ärmens sidor och vid manschetten, som är rak och
+    // lite vidare än underarmen – så att armen kommer ut ur ärmen i stället för att se avkapad ut.
+    let arm = |s: &mut String, i: usize, tun: &str, hud: &str| {
+        let (a, e, h) = (l.axel[i], l.armb[i], l.hand[i]);
+        lem(s, &[(sk(e), sk(h), r(3.6), r(3.0), hud), (sk(h), sk(h), r(3.9), r(3.9), hud)], lw);
+        let m = (e.0 + (h.0 - e.0) * 0.22, e.1 + (h.1 - e.1) * 0.22); // manschetten strax nedanför armbågen
+        let (dx, dy) = (m.0 - a.0, m.1 - a.1); let len = (dx * dx + dy * dy).sqrt().max(0.01);
+        let (nx, ny) = (-dy / len, dx / len);
+        let (ra, rm) = (5.2, 5.6);
+        let p = |q: (f32, f32), n: f32| sk((q.0 + nx * n, q.1 + ny * n));
+        let (a1, a2, m1, m2) = (p(a, ra), p(a, -ra), p(m, rm), p(m, -rm));
+        let (ax, ay) = sk(a);
+        w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="{tun}"/><circle cx="{}" cy="{}" r="{}" fill="{tun}"/>"#, N(a1.0), N(a1.1), N(m1.0), N(m1.1), N(m2.0), N(m2.1), N(a2.0), N(a2.1), N(ax), N(ay), N(r(ra)));
+        // sidolinjerna börjar en bit ner på ärmen: närmast axeln ligger ärmen över tunikan och ska inte ha någon söm
+        let fr = |p: (f32, f32), q: (f32, f32)| (p.0 + (q.0 - p.0) * 0.35, p.1 + (q.1 - p.1) * 0.35);
+        let (b1, b2) = (fr(a1, m1), fr(a2, m2));
+        w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}" fill="none" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round"/>"#, N(b1.0), N(b1.1), N(m1.0), N(m1.1), N(m2.0), N(m2.1), N(b2.0), N(b2.1), N(lw));
+    };
     let ben = |s: &mut String, i: usize, hud: &str| {
         let mut d = vec![(sk(l.knä[i]), sk(l.fotled[i]), r(5.0), r(3.6), hud), (sk(l.fotled[i]), sk(l.ta[i]), r(3.2), r(2.6), "#6b4a2b")];
         // låret syns bara där inget plagg täcker det (trasor); annars ligger det dolt under tunikan
@@ -248,7 +265,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
             N(n.0), N(n.1), N(ax.0 - r(14.0) * vand), N((ax.1 + h.1) / 2.0), N(h.0), N(h.1), N(h2.0), N(h2.1), N(ax.0 + r(4.0) * vand), N((ax.1 + h2.1) / 2.0), N(n.0 + r(6.0) * vand), N(n.1), morkare(m, 0.8), N(lw));
     },
-    "bakre_arm" => { let d = arm(1, &tun_b, &hud_b); let v: Vec<_> = d.iter().map(|x| (x.0, x.1, x.2, x.3, x.4.as_str())).collect(); lem(s, &v, lw); }
+    "bakre_arm" => arm(s, 1, &tun_b, &hud_b),
     "bakre_ben" => ben(s, 1, &hud_b),
     "bar_kropp" => if u.trasor { kapsel(s, sk(l.hoft), sk(l.nacke), r(11.0), r(10.0), u.hud, lw); },
     "framre_ben" => ben(s, 0, u.hud),
@@ -297,7 +314,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         w!(s, r##"<path d="M{} {}L{} {}" stroke="{KONTUR}" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}L{} {}" stroke="#8a6040" stroke-width="{}" stroke-linecap="round"/>"##, N(b0.0), N(b0.1), N(b1.0), N(b1.1), N(r(7.0) + lw * 2.0), N(b0.0), N(b0.1), N(b1.0), N(b1.1), N(r(7.0)));
     }
     }
-    "framre_arm" => { let d = arm(0, u.tunika, u.hud); let v: Vec<_> = d.iter().map(|x| (x.0, x.1, x.2, x.3, x.4.as_str())).collect(); lem(s, &v, lw); }
+    "framre_arm" => arm(s, 0, u.tunika, u.hud),
     annat => debug_assert!(false, "okänd del i design/lager.rs: {annat}"),
     } }
 }
@@ -305,7 +322,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
 /// Huvudet i lokala cm (radie ~12), profil åt höger, roteras med `vrid` grader
 pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f32, vrid: f32, a: &Ansikte, lw: f32) {
     let lwl = lw / k;
-    w!(s, r#"<g transform="translate({} {}) rotate({}) scale({} {})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N(x), N(y), N(vrid), N(k * vand), N(k), N(lwl));
+    w!(s, r#"<g transform="translate({} {}) rotate({}) scale({:.4} {:.4})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N(x), N(y), N(vrid), k * vand, k, N(lwl));
     let har = u.har;
     // hår bak (långt/vilt)
     match u.frisyr {
@@ -403,5 +420,14 @@ mod lagertest {
             assert!(framre_ben < tunika, "{k:?}: benet ritas ovanpå tunikan");
             assert!(huvud < arm, "{k:?}: den närmre armen ritas bakom huvudet");
         }
+    }
+    /// Huvudets skala avrundas inte till en decimal (då ändrade huvudet storlek i hopp när kameran zoomade)
+    #[test]
+    fn huvudet_foljer_zoomen_mjukt() {
+        let u = Utseende { hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
+        let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+        let mut s = String::new();
+        rita_huvud(&mut s, &u, 0.0, 0.0, 0.437, 1.0, 0.0, &a, 1.0);
+        assert!(s.contains("scale(0.4370 0.4370)"), "{}", &s[..120]);
     }
 }

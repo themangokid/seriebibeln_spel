@@ -131,3 +131,7 @@ Här står vad jag läste, varifrån, och vad jag valde. Inget är uppfunnet. D�
 - Man bar på axeln (1 Mos 24:15), och kvinnor bar på huvudet.
 
 Regissören väljer ställning ur tabellen (`regi::sed`). "bad honom" (vädjade) skiljs från bön till Gud. "åt" + pronomen är en preposition, inte att äta.
+
+**Ärm och axel (rättat 2026-12-04).** Ärmens runda ände gav en kontur över axeln (en söm genom tunikan) och ett "hål" vid armbågen. Nu enligt Toon Booms classical articulation (konturen tas bort där delen överlappar, färgen täcker): ärmen är ett rör i tunikans färg utan kontur närmast axeln, med rak manschett strax nedanför armbågen. Underarm och hand är en form som kommer ut ur ärmen.
+
+**Huvudet som vickade (rättat).** Huvudet ritas i egna koordinater med `scale(k)`, och k avrundades till en decimal. 0,43 blev 0,4, så huvudet bytte storlek i hopp när kameran zoomade eller figuren gick närmare. Skalan skrivs nu med fyra decimaler (testet `huvudet_foljer_zoomen_mjukt`).
