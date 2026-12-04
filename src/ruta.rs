@@ -186,7 +186,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let vinkel = ruta.vinkel.unwrap_or("");
     let skift = match vinkel { "hog" => 0.3, "lag" => -0.2, _ => 0.0 };
     let tid = if ruta.bildeffekter.contains(&"siluett") && ruta.tid == "dag" { "kvall" } else { ruta.tid };
-    let bg = crate::bakgrund::bakgrund_med(bw, bh, miljo, tid, ruta.vader.unwrap_or(ctx.vader), ruta.arstid.unwrap_or(ctx.arstid), &ctx.fro, utan_sol, med_flod, skift);
+    let bg = crate::bakgrund::bakgrund_med(bw, bh, miljo, tid, ruta.vader.unwrap_or(ctx.vader), ruta.arstid.unwrap_or(ctx.arstid), ruta.ort.as_deref().unwrap_or(&ctx.fro), utan_sol, med_flod, skift);
     ctx.krona = bg.krona; ctx.kala = bg.kala;
     let mark_y = if vinkel == "hog" { (bg.mark_y + bh * 0.2).min(bh * 0.86) } else { bg.mark_y };
     let mut ob: Vec<Obj> = Vec::new();
@@ -550,7 +550,8 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let scen = format!("<g>{}</g>{tona}<g>{objekt_bak}</g>{}<g>{objekt}</g><g>{}</g>{}", bg.svg, bg.mellan, bg.forgrund, bg.overlay);
     // sned (dutch angle): bilden lutar och skalas upp så att rutan fortfarande täcks
     let scen = if fx.contains(&"liknelse") { format!(r##"{scen}<rect width="{}" height="{}" fill="#c89a5a" opacity=".18"/><rect x="6" y="6" width="{}" height="{}" rx="22" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-dasharray="10 6" opacity=".7"/>"##, N(bw), N(bh), N(bw - 12.0), N(bh - 12.0)) } else { scen };
-    let scen = if fx.contains(&"sned") { let a = if ctx.fro.len() % 2 == 0 { 4.0 } else { -4.0 }; format!(r#"<g transform="translate({} {}) rotate({a}) scale(1.08) translate({} {})">{scen}</g>"#, N(bw / 2.0), N(bh / 2.0), N(-bw / 2.0), N(-bh / 2.0)) } else { scen };
+    // sneda bilder används inte: även ett "sned" i manus ritas rakt
+    let scen = if false && fx.contains(&"sned") { let a = if ctx.fro.len() % 2 == 0 { 4.0 } else { -4.0 }; format!(r#"<g transform="translate({} {}) rotate({a}) scale(1.08) translate({} {})">{scen}</g>"#, N(bw / 2.0), N(bh / 2.0), N(-bw / 2.0), N(-bh / 2.0)) } else { scen };
     format!("{pre}{scen}{fokus}<g>{ef}</g><g>{pi}</g>{bu}")
 }
 

@@ -143,6 +143,8 @@ let t0 = std::time::Instant::now();
 
 // etableringsbilder: senaste kapitel per bok där en stad visades som helsida
 let mut etablerad: HashMap<String, u32> = HashMap::new();
+let mut ort_nu = String::new();
+let mut ort_bok = String::new();
 // databas: vem gör vad mot vem (bok, kap, vers, a, handling, b)
 let mut handlingsdb: Vec<String> = vec!["bok\tkap\tvers\ta\thandling\tb".into()];
 let mut stat_etablering = 0usize;
@@ -369,6 +371,8 @@ for ((bok, kap), verser) in &kapitel {
     let mut regi_plats = String::new();
     let mut helsida_anvand = false;
     let mut kap_rubrik = false;
+    // ortens namn bärs med genom kapitlen tills en ny ort nämns
+    if ort_nu.is_empty() { ort_nu = format!("{bok}{kap}"); }
     let mut sned_anvand = false;
     // pågående liknelse (Jesus berättar, inga namngivna personer i texten) och dess huvudperson
     let mut liknelse_pagar = false;
@@ -391,6 +395,15 @@ for ((bok, kap), verser) in &kapitel {
         let tl = { let b: String = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" "); if b.trim().is_empty() { String::new() } else { b.to_lowercase() } };
         // plats och tid ur texten
         let mut plats = plats_ur(&tl).unwrap_or(forra_plats);
+        if ort_bok != *bok { ort_bok = bok.to_string(); ort_nu = format!("{bok}{kap}"); }
+        {
+            let w: Vec<&str> = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ").leak().split(|c: char| !c.is_alphanumeric() && c != '-').filter(|s| !s.is_empty()).collect();
+            for i in 1..w.len() {
+                if regi::ORTER.contains(&w[i]) && ["i", "till", "in", "mot", "vid", "nära", "utanför"].contains(&w[i - 1].to_lowercase().as_str()) { ort_nu = w[i].to_string(); }
+            }
+            // Jesu hemstad nämns ofta utan namn
+            if ["MAT", "MRK", "LUK", "JHN"].contains(&bok.as_str()) && w.iter().any(|x| x.starts_with("hemstad") || x.starts_with("fädernestad")) { ort_nu = "Nasaret".into(); }
+        }
         // poesi, vishet och brev: bildspråk ("graven", "havet") byter inte plats; talaren sitter i en passande miljö
         if let Some((_, p)) = regi::FAST_PLATS.iter().find(|(b, _)| *b == bok.as_str()) { plats = p; }
         // syndafloden (1 Mos 6–9): vatten och regn, ingen flod
@@ -491,7 +504,8 @@ for ((bok, kap), verser) in &kapitel {
         if ny_scen && n_tal > 0 { bild = "helbild"; }
         else if ny_scen { bild = "total"; if !matches!(plats, "rum" | "grotta") && synliga.len() <= 3 { vinkel = "ovanifrån"; } }
         // snett perspektiv bara en gång per kapitel, vid det första våldsamma ögonblicket
-        else if har(regi::VALD) { bild = "helbild"; if !sned_anvand { fx.push("sned"); sned_anvand = true; } }
+        // våld: helbild, rak kamera (sneda bilder används inte)
+        else if har(regi::VALD) { bild = "helbild"; let _ = &mut sned_anvand; }
         else if har(regi::MAKT) { bild = if synliga.len() <= 2 { "halvbild" } else { "helbild" }; vinkel = "underifrån"; if har(regi::UPPENBARELSE) { fx.push("fokus"); } }
         else if har(regi::ODMJUK) && !synliga.is_empty() { bild = "helbild"; vinkel = "ovanifrån"; }
         else if gud_talar && !synliga.is_empty() { bild = if synliga.len() == 1 { "halvbild" } else { "helbild" }; vinkel = "ovanifrån"; }
@@ -546,6 +560,7 @@ for ((bok, kap), verser) in &kapitel {
         // totalbild i en stad: hela staden bakom personerna i stället för en tom gata
         let plats_ut = if bild == "total" && plats == "stad" { "stadsvy" } else { plats };
         m += &format!("\nruta: {plats_ut}, {tid}, {bild}{vader_extra}{extra}{}{}{}\n", if liknelse { ", liknelse" } else { "" }, if bred { ", bred" } else { "" }, storlek.map(|s| format!(", {s}")).unwrap_or_default());
+        m += &format!("ort: {ort_nu}\n");
         // pose och uttryck för den som handlar (första personen) ur verben och känslorna i berättelsen
         let pose = regi::POSE.iter().find(|(w, _)| har(&[*w])).map(|(_, p)| *p);
         let kansla = regi::KANSLA.iter().find(|(w, _)| har(&[*w])).map(|(_, k)| *k);

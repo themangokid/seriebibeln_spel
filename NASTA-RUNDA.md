@@ -55,3 +55,13 @@ Hela Bibeln: rutor med regelbrott 3 937 → 2 442 (Markus: 61 → 41 av 666). Si
 - Lagtexterna (2–4 Mos): Mose eller prästen i bild; 3 Mos vid tabernaklet; 5 Mos: Mose talar.
 - Skapelsen (bara Gud handlar) och inserts (detalj) räknas inte som lösa föremål.
 Kvar: tomma 991, snett 396, huvud kapat av kanten 321, bubbla över ansikte 298, lösa föremål 229.
+
+## v2.17
+- Inga sneda bilder alls (snett perspektiv 396 → 0); även "sned" i manus ritas rakt.
+- Ortens identitet: scenplanen skriver `ort:` (namn efter i/till/in/mot/vid/nära/utanför; Jesu "hemstad" = Nasaret;
+  annars en anonym scen per bok/kapitel). Bakgrunden sås med miljö + ort: samma ort ser likadan ut genom scenen
+  (samma ljus, samma hus), olika orter ser olika ut.
+- Synagogan varierar per ort: väggfärger, 2–3 bänksteg, 3–6 pelare, 2–4 lampor, bordets läge, galleri, golvmosaik.
+- Antikt rum varierar per ort: fönstrets läge/storlek, antal bjälkar, en egen sak (hylla med krukor, förhänge, korg och örter).
+- Att göra: samma variation för fler miljöer (by, gård, tält, palats, fängelse), och unika landmärken per ort
+  (t.ex. Kapernaums sjö och båtar, Jerikos palmer, Betanias olivlundar).

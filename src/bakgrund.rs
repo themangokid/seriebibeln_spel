@@ -323,10 +323,23 @@ impl R<'_> {
                 let (bw, bh) = (self.bw, self.bh);
                 let l = self.ljus;
                 let vagg_fot = bh * 0.56;
-                // målad puts: ockraband och rött fält (Magdala hade färgade väggar)
-                w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}" opacity=".7"/><rect y="{}" width="{}" height="{}" fill="{}" opacity=".55"/>"#, N(bh * 0.30), N(bw), N(bh * 0.05), p("orange_mork"), N(bh * 0.35), N(bw), N(bh * 0.12), p("rod_mork"));
-                // tre steg stenbänkar längs bakväggen
-                for k in 0..3 { let y = vagg_fot + k as f32 * bh * 0.045; let ins = k as f32 * bw * 0.0;
+                // varje synagoga är sin egen (ortens frö): väggfärger, antal bänksteg, pelare, lampor, bordets läge, galleri
+                let farger = [("orange_mork", "rod_mork"), ("gul_mork", "gron_mork"), ("brun", "bla_mork"), ("rod_mork", "gul_mork"), ("oliv", "orange_mork")];
+                let (fa, fb) = farger[(self.r.f() * farger.len() as f32) as usize % farger.len()];
+                let steg = 2 + (self.r.f() * 2.0) as usize;
+                let pelare = 3 + (self.r.f() * 4.0) as usize;
+                let lampor = 2 + (self.r.f() * 3.0) as usize;
+                let bord_x = 0.35 + self.r.f() * 0.3;
+                let galleri = self.r.f() < 0.4;
+                let rosett = self.r.f() < 0.6;
+                w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}" opacity=".7"/><rect y="{}" width="{}" height="{}" fill="{}" opacity=".55"/>"#, N(bh * 0.30), N(bw), N(bh * 0.05), p(fa), N(bh * 0.35), N(bw), N(bh * 0.12), p(fb));
+                if galleri {
+                    // övre galleri med räcke
+                    w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/><g stroke="{}" stroke-width="2">"#, N(bh * 0.2), N(bw), N(bh * 0.015), p("brun"), p("brun_mork"));
+                    let mut x = 0.0; while x < bw { w!(self.s, r#"<path d="M{} {}v{}"/>"#, N(x), N(bh * 0.2), N(-bh * 0.05)); x += bw / 24.0; }
+                    w!(self.s, r#"<path d="M0 {}H{}"/></g>"#, N(bh * 0.15), N(bw));
+                }
+                for k in 0..steg { let y = vagg_fot + k as f32 * bh * 0.045; let ins = k as f32 * bw * 0.0;
                     w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="1"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(ins), N(y - bh * 0.045), N(bw), N(bh * 0.045), p("gra_ljus"), p("gra"), N(ins), N(y - bh * 0.045), N(bw), N(bh * 0.008), p("vit")); }
                 let golv = vagg_fot + bh * 0.09;
                 // mosaikgolv: ljus sten, rutmönster i perspektiv och en rosett
@@ -336,11 +349,12 @@ impl R<'_> {
                 let mut yy = golv + 6.0; let mut st = 7.0; while yy < bh { w!(self.s, r#"<path d="M0 {}h{}"/>"#, N(yy), N(bw)); yy += st; st *= 1.45; }
                 self.s.push_str("</g>");
                 let (rx, ry) = (bw * 0.5, golv + (bh - golv) * 0.55);
-                for i in 0..6 { let a = i as f32 * std::f32::consts::TAU / 6.0; w!(self.s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".45" transform="rotate({} {} {})"/>"#, N(rx + a.cos() * bw * 0.035), N(ry + a.sin() * bh * 0.012), N(bw * 0.04), N(bh * 0.008), p("rod_mork"), N(a.to_degrees()), N(rx + a.cos() * bw * 0.035), N(ry + a.sin() * bh * 0.012)); }
+// mosaik i golvet: liggande ringar (platt i perspektiv), diskret
+                if rosett { for (k, f) in [(1.0f32, "rod_mork"), (0.66, "gul_mork"), (0.33, "rod_mork")] { w!(self.s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="{}" stroke-width="{}" opacity=".35"/>"#, N(rx), N(ry), N(bw * 0.12 * k), N(bh * 0.02 * k), p(f), N(bh * 0.006)); } }
                 // pelarrader (bakre rad mindre); skuggsida bort från solen/ljuset
-                for (rad, y0, h, n) in [(0, vagg_fot, bh * 0.5, 5), (1, bh * 0.98, bh * 0.98, 2)] {
+                for (rad, y0, h, n) in [(0, vagg_fot, bh * 0.5, pelare), (1, bh * 0.98, bh * 0.98, 2)] {
                     for k in 0..n {
-                        let x = if rad == 0 { bw * (0.1 + k as f32 * 0.2) } else { bw * if k == 0 { 0.06 } else { 0.94 } };
+                        let x = if rad == 0 { bw * (0.08 + k as f32 * 0.84 / (n as f32 - 1.0).max(1.0)) } else { bw * if k == 0 { 0.06 } else { 0.94 } };
                         let pw = if rad == 0 { bw * 0.045 } else { bw * 0.09 };
                         w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="1"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".35"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#,
                             N(x - pw / 2.0), N(y0 - h), N(pw), N(h), p("sand_ljus"), p("brun_ljus"),
@@ -349,7 +363,7 @@ impl R<'_> {
                     }
                 }
                 // stenbordet i mitten (Magdalastenen): menora i relief, en skriftrulle ovanpå
-                let (bx, by, bwd, bhd) = (bw * 0.5, golv + (bh - golv) * 0.25, bw * 0.16, bh * 0.1);
+                let (bx, by, bwd, bhd) = (bw * bord_x, golv + (bh - golv) * 0.25, bw * 0.16, bh * 0.1);
                 w!(self.s, r#"<path d="M{} {}h{}l{} {}h{}Z" fill="{}" stroke="{}" stroke-width="1.2"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="1.2"/>"#, N(bx - bwd / 2.0), N(by - bhd), N(bwd), N(bwd * 0.1), N(-bhd * 0.18), N(-bwd * 1.2), p("vit"), p("gra"), N(bx - bwd / 2.0), N(by - bhd), N(bwd), N(bhd), p("gra_ljus"), p("gra"));
                 let mx = bx; let my = by - bhd * 0.2;
                 w!(self.s, r#"<g stroke="{}" stroke-width="1.6" fill="none"><path d="M{} {}v{}"/>"#, p("brun"), N(mx), N(my), N(-bhd * 0.55));
@@ -358,7 +372,7 @@ impl R<'_> {
                 w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}" stroke="{}" stroke-width="1"/><rect x="{}" y="{}" width="{}" height="{}" rx="2" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" rx="2" fill="{}"/>"#,
                     N(bx - bwd * 0.32), N(by - bhd * 1.32), N(bwd * 0.64), N(bhd * 0.14), N(bhd * 0.05), p("sand_ljus"), p("brun_ljus"), N(bx - bwd * 0.38), N(by - bhd * 1.36), N(bwd * 0.08), N(bhd * 0.22), p("brun"), N(bx + bwd * 0.3), N(by - bhd * 1.36), N(bwd * 0.08), N(bhd * 0.22), p("brun"));
                 // hängande oljelampor
-                for k in 0..3 { let x = bw * (0.2 + k as f32 * 0.3); w!(self.s, r#"<path d="M{} 0v{}" stroke="{}" stroke-width="1.2"/><path d="M{} {}q{} {} {} 0z" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}" opacity=".3"/>"#, N(x), N(bh * 0.12), p("mork"), N(x - bw * 0.02), N(bh * 0.12), N(bw * 0.02), N(bh * 0.02), N(bw * 0.04), p("brun"), N(x), N(bh * 0.115), N(bh * 0.03), p("gul_ljus")); }
+                for k in 0..lampor { let x = bw * (0.15 + k as f32 * 0.7 / (lampor as f32 - 1.0).max(1.0)); w!(self.s, r#"<path d="M{} 0v{}" stroke="{}" stroke-width="1.2"/><path d="M{} {}q{} {} {} 0z" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}" opacity=".3"/>"#, N(x), N(bh * 0.12), p("mork"), N(x - bw * 0.02), N(bh * 0.12), N(bw * 0.02), N(bh * 0.02), N(bw * 0.04), p("brun"), N(x), N(bh * 0.115), N(bh * 0.03), p("gul_ljus")); }
                 // ljus från dörröppningen på solens sida
                 w!(self.s, r#"<path d="M{} 0L{} 0L{} {}L{} {}Z" fill="{}" opacity=".12"/>"#, N(bw * (0.5 + l * 0.35)), N(bw * (0.5 + l * 0.5)), N(bw * (0.5 + l * 0.2)), N(bh), N(bw * (0.5 + l * 0.02)), N(bh), p("gul_ljus"));
             }
@@ -371,7 +385,22 @@ impl R<'_> {
                 while y < gy { let mut x = if rad % 2 == 0 { 0.0 } else { -bw * 0.06 }; while x < bw { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="3"/>"#, N(x), N(y), N(bw * 0.12), N(bh * 0.07)); x += bw * 0.12; } y += bh * 0.07; rad += 1; }
                 self.s.push_str("</g>");
                 // välvd öppning: utsikt (himmel, kullar), djupt murlivs på skuggsidan
-                let (ox, ow, oy, oh) = (bw * fx, bw * 0.2, bh * 0.18, bh * 0.34);
+                let fx = (fx + (self.r.f() - 0.5) * 0.5).clamp(0.12, 0.7);
+                let (ox, ow, oy, oh) = (bw * fx, bw * (0.14 + self.r.f() * 0.1), bh * (0.14 + self.r.f() * 0.08), bh * (0.26 + self.r.f() * 0.12));
+                let sak = (self.r.f() * 3.0) as u8;
+                let sx = if fx > 0.4 { bw * 0.06 } else { bw * 0.74 };
+                match sak {
+                    0 => { // hylla med lerkrukor
+                        w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(sx), N(bh * 0.5), N(bw * 0.2), N(bh * 0.012), p("brun_mork"));
+                        for k in 0..3 { let kx = sx + bw * (0.03 + k as f32 * 0.065); w!(self.s, r#"<path d="M{} {}q{} {} 0 {}h{}q{} {} 0 {}z" fill="{}" stroke="{}" stroke-width="1"/>"#, N(kx), N(bh * 0.5), N(-bw * 0.02), N(-bh * 0.03), N(-bh * 0.06), N(bw * 0.03), N(bw * 0.02), N(bh * 0.03), N(bh * 0.06), p(if k == 1 { "orange_mork" } else { "brun_ljus" }), p("brun_mork")); }
+                    }
+                    1 => { // förhänge i en dörröppning
+                        w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><path d="M{} {}q{} {} 0 {}M{} {}q{} {} 0 {}" stroke="{}" stroke-width="2" fill="none" opacity=".5"/>"#, N(sx), N(bh * 0.25), N(bw * 0.16), N(bh * 0.55), p("rod_mork"), N(sx + bw * 0.05), N(bh * 0.26), N(bw * 0.02), N(bh * 0.25), N(bh * 0.52), N(sx + bw * 0.11), N(bh * 0.26), N(-bw * 0.02), N(bh * 0.25), N(bh * 0.52), p("brun_mork"));
+                    }
+                    _ => { // hängande korg och torkade örter
+                        w!(self.s, r#"<path d="M{} {}v{}" stroke="{}" stroke-width="1.5"/><path d="M{} {}h{}l{} {}h{}z" fill="{}" stroke="{}" stroke-width="1"/><path d="M{} {}v{}M{} {}v{}" stroke="{}" stroke-width="3"/>"#, N(sx + bw * 0.08), N(bh * 0.07), N(bh * 0.25), p("mork"), N(sx + bw * 0.04), N(bh * 0.32), N(bw * 0.08), N(-bw * 0.012), N(bh * 0.06), N(-bw * 0.056), p("gul_mork"), p("brun_mork"), N(sx + bw * 0.14), N(bh * 0.07), N(bh * 0.1), N(sx + bw * 0.16), N(bh * 0.07), N(bh * 0.08), p("oliv"));
+                    }
+                }
                 let valv = format!("M{} {}V{}A{} {} 0 0 1 {} {}V{}Z", N(ox), N(oy + oh), N(oy + ow * 0.5), N(ow * 0.5), N(ow * 0.5), N(ox + ow), N(oy + ow * 0.5), N(oy + oh));
                 w!(self.s, r#"<path d="{valv}" fill="{}"/><path d="M{} {}Q{} {} {} {}V{}H{}Z" fill="{}"/>"#, p(if self.natt { "bla_mork" } else { "himmel" }), N(ox), N(oy + oh * 0.75), N(ox + ow * 0.5), N(oy + oh * 0.6), N(ox + ow), N(oy + oh * 0.72), N(oy + oh), N(ox), p("oliv"));
                 let lv = if self.ljus > 0.0 { ox } else { ox + ow - ow * 0.12 };
@@ -382,7 +411,8 @@ impl R<'_> {
                     N(nx + bw * 0.03), N(ny - bh * 0.03), N(bh * 0.07), p("gul_ljus"), N(nx), N(ny), N(-bh * 0.06), N(bw * 0.03), N(bw * 0.03), N(bw * 0.06), N(bh * 0.06), p("brun_ljus"),
                     N(nx + bw * 0.012), N(ny - 2.0), N(bw * 0.018), N(6.0), N(bw * 0.036), p("brun"), N(nx + bw * 0.03), N(ny - 4.0), p("orange"));
                 // takbjälkar
-                for k in 0..6 { w!(self.s, r#"<rect x="{}" y="0" width="{}" height="{}" fill="{}"/>"#, N(bw * (k as f32 / 6.0) + bw * 0.03), N(bw * 0.05), N(bh * 0.06), p("brun_mork")); }
+                let nb = 4 + (self.r.f() * 4.0) as usize;
+                for k in 0..nb { w!(self.s, r#"<rect x="{}" y="0" width="{}" height="{}" fill="{}"/>"#, N(bw * (k as f32 / nb as f32) + bw * 0.03), N(bw * 0.05), N(bh * 0.06), p("brun_mork")); }
                 w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#, N(bh * 0.06), N(bw), N(bh * 0.015), p("brun"));
             }
             Flodband => { let t = self.mark_topp; let fro = format!("{}", self.r.f()); flod(&mut self.s, bw, bh, t, &fro); }

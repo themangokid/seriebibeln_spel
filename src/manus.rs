@@ -42,6 +42,8 @@ pub struct Ruta {
     pub bild: Option<&'static str>,
     /// kameravinkel (hog, lag, axel, detalj) och bildeffekter (siluett, sned, fokus)
     pub vinkel: Option<&'static str>, pub bildeffekter: Vec<&'static str>,
+    /// ortens identitet ("Kapernaum" eller en anonym scen): samma ort = samma bakgrund
+    pub ort: Option<String>,
     /// rutans storlek på sidan: helsida, halvsida, hog (lodrät, två rutor bredvid), liten (tre i rad)
     pub storlek: Option<&'static str>,
     pub enheter: Vec<Enhet>, pub repliker: Vec<Replik>, pub texter: Vec<Textruta>, pub pilar: Vec<Pil>, pub effekter: Vec<Effekt>, pub ljud: Vec<Ljud>,
@@ -325,6 +327,7 @@ pub fn tolka(text: &str) -> Dokument {
             }
             continue;
         }
+        if let Some(v) = nyckel(&rad, &["ort"]) { if let Some(rr) = ruta.as_mut() { rr.ort = Some(v.trim().to_string()); } continue; }
         if let Some(v) = nyckel(&rad, &["handling"]) {
             let vl = lc(v);
             for h in crate::handlingar::HANDLINGAR {

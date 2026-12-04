@@ -57,3 +57,13 @@ pub const FAST_PLATS: &[(&str, &str)] = &[
     ("PHM", "rum"), ("HEB", "rum"), ("JAS", "rum"), ("1PE", "rum"), ("2PE", "rum"), ("1JN", "rum"),
     ("2JN", "rum"), ("3JN", "rum"), ("JUD", "rum"),
 ];
+
+/// Orter: ett namn i texten efter i/till/in/mot/vid/från ger scenen en identitet. Samma ort ser likadan ut
+/// (samma synagoga, samma hus, samma ljus), olika orter ser olika ut även när miljön är av samma slag.
+pub const ORTER: &[&str] = &[
+    "Jerusalem", "Kapernaum", "Nasaret", "Betania", "Betlehem", "Jeriko", "Kana", "Betsaida", "Korasin", "Gerasa", "Gadara", "Tyrus", "Sidon",
+    "Samaria", "Sykar", "Emmaus", "Nain", "Magdala", "Caesarea", "Cesarea", "Hebron", "Bet-El", "Betel", "Silo", "Gibea", "Rama", "Gilgal", "Mispa",
+    "Sikem", "Beer-Seba", "Ai", "Gaza", "Askelon", "Gat", "Ekron", "Asdod", "Jisreel", "Megiddo", "Dan", "Babylon", "Ninive", "Susa", "Damaskus",
+    "Antiokia", "Efesus", "Korint", "Filippi", "Tessalonike", "Berea", "Athen", "Rom", "Troas", "Ikonium", "Lystra", "Derbe", "Jafo", "Lydda",
+    "Ur", "Haran", "Sodom", "Gomorra", "Egypten", "Gosen", "Sinai", "Horeb", "Kades", "Moab", "Edom", "Ammon", "Gilead", "Karmel", "Tabor", "Patmos",
+];
