@@ -432,7 +432,15 @@ pub fn tolka(text: &str) -> Dokument {
             if *kod == "haller" && r.enheter[m].antal > 1 && !mal.trim().starts_with(|c: char| c.is_ascii_digit()) { m = referens(r, mal, figurer, radnr, true); r.enheter[m].antal = 1; r.enheter[m].rel = None; }
             let s = referens(r, &subj, figurer, radnr, false);
             if *kod == "haller" { r.enheter[m].rel = Some(("haller", s)); if r.enheter[s].pose.is_none() { r.enheter[s].pose = Some("halla"); } }
-            else { r.enheter[s].rel = Some((statiskt(kod), m)); }
+            else {
+                r.enheter[s].rel = Some((statiskt(kod), m));
+                // en person på en sittplats (bänk, pall, stol, tron) sitter; på en säng eller bår ligger hen
+                let plats = r.enheter[m].nyckel.to_lowercase();
+                if *kod == "pa" && r.enheter[s].figur.is_some() && r.enheter[s].pose.is_none() {
+                    if ["bänk", "stenbänk", "pall", "stol", "tron"].iter().any(|p| plats.starts_with(p)) { r.enheter[s].pose = Some("sitta"); }
+                    else if ["säng", "bår", "bädd", "liggbädd"].iter().any(|p| plats.starts_with(p)) { r.enheter[s].pose = Some("ligga"); }
+                }
+            }
             klar = true; break;
         }
         if klar { continue; }

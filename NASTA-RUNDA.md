@@ -94,3 +94,15 @@ när/axel) som riktig kamera i stället för zoom, (3) vyval (fram/tre/profil/ba
   blir större i samma perspektiv. Regeln körs efter zoomen. Läsbordet står längre bak vid bänkarna.
 - Att göra: fler miljöer ska anmäla sina hinder (brunn, altare, tron, båtar, murar, tält), och i 3D-steget ska
   personerna placeras runt hindren från början i stället för att flyttas efteråt.
+
+## v2.21 – 2.5D-ramverk: baslinje, grupper, kontroll (dev/checks/djup.rs)
+Byggt efter hur 2.5D-spel gör (Y-sortering/målarens algoritm med pivot vid fötterna; barn i en förälder-nod sorteras med förälderns origo):
+- **Baslinje**: ritordningen är bara fötternas y efter alla flyttar (ingen blandning med djupnivåer). Himmel/flygande först, gudsljus sist.
+- **Grupper**: allt som står PÅ/I/håller/rider hör till en förälder. Läget sparas relativt föräldern och läggs tillbaka efter perspektiv, möbler och zoom, så barnet följer med. Barnet får förälderns sorteringsnyckel ± ett halvt steg, och samma lager (bakre/främre), så inget annat kan hamna emellan.
+- **Ytor (socklar)**: `design/ytor.rs` säger var på en sak barn står/ligger (bordsskiva, båtens botten, bänkens sits, krubbans kant) och om sakens framkant döljer barnets nedre del (båt, krubba, korg). Barnen fördelas över ytan; två båtar → barnen delas på båtarna.
+- Person på bänk/pall/stol/tron sitter; på säng/bår ligger.
+- **Marken bär**: efter zoomen står ingen ovanför horisonten (gruppen flyttas ner). Båtar ligger mellan horisont och strandkant.
+- Byggnader i bakre lagret flyttas bakåt (perspektiviskt) om någon som står bakom dem skulle ritas framför.
+- Scenplanen gör grupper ur texten ("steg i båten", "red på åsnan", "satte sig på tronen") – bara när subjektet och lägesverbet står i samma sats, och "han/hon" bara om exakt en synlig person passar.
+- **Kontroll** `rx dev/checks/djup.rs [katalog]`: läser scendumpen (`data-o`, `data-h`, `data-mark`) och räknar djupordning, grupp_delad, utanför, i_möbel, framför_byggnad, svävar, trängsel. Övningsscener som inte finns i Bibeln: `dev/ovning/ovning.txt` (båtar, bord, ryttare, bänk, behållare). Hela Bibeln: 289 → 1 fel. Kontrollen är testad med planterade fel.
+Kvar: personer som inte nämns vid namn i rutan (Mark 4:1 "han" = Jesus saknas i bild), fler lägesuttryck ("hade med sig i båten"), saker i händerna/på marken som är för stora, trängsel nära kanten.

@@ -627,6 +627,30 @@ for ((bok, kap), verser) in &kapitel {
         // i arken: personerna står på däck
         if saker.iter().any(|s| s == "arkbåt") && (tl.contains("i arken") || tl.contains("ur arken") || plats == "hav") { for x in &synliga { m += &format!("{x} på arkbåt\n"); } }
         else if plats == "hav" && !synliga.is_empty() && syndaflod { if let Some(i) = m.rfind("\nruta: hav,") { m.replace_range(i..i + "\nruta: hav,".len(), "\nruta: strand,"); } }
+        // grupper ur texten (2.5D): "steg i båten", "red på åsnan", "satt på tronen", "låg på bädden" → personen hör till saken
+        {
+            const BARARE: &[&str] = &["båt", "skepp", "åsn", "häst", "kamel", "tron", "bädd", "bår", "säng", "bänk", "stol", "vagn"];
+            const LAGESVERB: &[&str] = &["steg", "stiger", "satt", "sitter", "satte sig", "red", "rider", "låg", "ligger", "lade sig", "gick ombord", "var"];
+            let berattelse: String = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ");
+            for mening in berattelse.split(|c: char| matches!(c, '.' | ';' | ':' | '!' | '?')) {
+                let ml = format!(" {}", mening.to_lowercase());
+                for sak in saker.iter().filter(|s| BARARE.iter().any(|b| s.starts_with(b))) {
+                    for (prep, rel) in [("i", "i"), ("på", "på")] {
+                        let Some(p) = ["", "en ", "ett "].iter().find_map(|art| ml.find(&format!(" {prep} {art}{sak}"))) else { continue };
+                        // subjektet och verbet ska stå i samma sats som platsen: inget kommatecken och ingen bisats ("en som satt på tronen") emellan
+                        let samma_sats = |fran: usize| { let k = &ml[fran.min(p)..p]; !k.contains(',') && !k.contains(" som ") && LAGESVERB.iter().any(|v| k.contains(&format!(" {v}"))) };
+                        let mut vem: Vec<String> = aktorer(mening, bok, *kap).into_iter().filter(|(pos, id)| pos + 1 < p && samma_sats(pos + 1) && synliga.iter().any(|s| *s == id)).map(|(_, id)| id).collect();
+                        // "han steg i båten": bara om exakt en synlig person passar pronomenet (annars vet vi inte vem)
+                        if vem.is_empty() { if let Some((hp, h)) = [" han ", " hon "].iter().filter_map(|h| ml[..p].rfind(h).map(|i| (i, h.trim()))).max() { if samma_sats(hp) {
+                            let passar: Vec<&&String> = synliga.iter().filter(|s| pronomen(s) == h).collect();
+                            if passar.len() == 1 { vem.push(passar[0].to_string()); }
+                        } } }
+                        vem.dedup();
+                        for x in vem.iter().take(3) { let rad = format!("{x} {rel} {sak}\n"); if !m.contains(&rad) { m += &rad; } }
+                    }
+                }
+            }
+        }
         // text och repliker i läsordning (berättelse efter tal => ny ruta med samma scen)
         let scen_huvud = m.rsplit("\nruta: ").next().unwrap_or("").to_string();
         let mut har_tal = false;

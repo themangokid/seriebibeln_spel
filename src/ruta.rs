@@ -8,6 +8,7 @@ use crate::svg::{esc, hash, Slump, N};
 use crate::text::{balanserad, bredd, TYPSNITT};
 use std::collections::BTreeSet;
 use std::fmt::Write;
+#[path = "../design/ytor.rs"] mod ytor;
 macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
 pub struct Stil { pub kontur: f32, pub skugga: bool }
@@ -36,6 +37,10 @@ struct Obj<'a> {
     rel: Option<usize>, halls: Option<usize>, ligger: bool,
     /// avstånd från kameran (1 = huvudraden, större = längre bort)
     z_djup: f32,
+    /// i en grupp: läge och storlek relativt föräldern (dx/bredd, dy/höjd, h/höjd), så att barnet följer med
+    relpos: Option<(f32, f32, f32)>,
+    /// biblisk formnamn (bat, bord …): nyckel till ytor/socklar
+    slag: &'static str,
 }
 impl<'a> Obj<'a> {
     fn lokal(&self) -> Option<&Form> { if let Grafik::Form(f) = &self.g { Some(f) } else { None } }
@@ -92,7 +97,7 @@ fn figur_i_vy(e: &Enhet, ctx: &Kontext, pose: &str, uttryck: &str) -> Option<cra
 
 fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
     let talar = ruta.repliker.iter().any(|r| r.vem == e.id);
-    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, bygg: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false, z_djup: 1.0 };
+    let ny = |g: Grafik, hm: f32, aspekt: f32, plats: Plats, figur: bool| Obj { e, g, hm, aspekt, plats, figur, stor_krona: false, bygg: false, h: 0.0, w: 0.0, x: 0.0, y: 0.0, placerad: false, vand: 1.0, flyg: false, z: 0.0, rel: None, halls: None, ligger: false, z_djup: 1.0, relpos: None, slag: "" };
     if let Some((namn0, mods0)) = &e.figur {
         let mut m2 = mods0.clone(); if ctx.biblisk && mods0.byxa.is_none() { m2.biblisk = true; }
         let mods = &m2;
@@ -124,6 +129,7 @@ fn skapa<'a>(e: &'a Enhet, ruta: &Ruta, ctx: &mut Kontext) -> Option<Obj<'a>> {
                 let a = f.w / f.h; let person = matches!(namn, "angel" | "kerub");
                 let mut o = ny(Grafik::Form(f), h, a, plats, person);
                 o.bygg = h >= 4.0;
+                o.slag = namn;
                 return Some(o);
             }
         }
@@ -331,8 +337,34 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         for i in 0..ob.len() {
             let Some((typ, mal)) = ob[i].e.rel else { continue };
             if matches!(typ, "bredvid" | "vanster" | "hoger") { continue; }
-            let Some(m) = idx(mal) else { continue };
-            if !ob[m].placerad || m == i { continue; }
+            let Some(m0) = idx(mal) else { continue };
+            if !ob[m0].placerad || m0 == i { continue; }
+            // flera saker med samma namn (två båtar): barnen fördelas på dem i tur och ordning
+            let barn_av = |q: usize| ob[q].e.rel.map(|r| r.1 == mal && matches!(r.0, "pa" | "i")).unwrap_or(false);
+            let inst: Vec<usize> = (0..ob.len()).filter(|&q| q != i && ob[q].placerad && !ob[q].figur && ob[q].rel.is_none() && ob[q].e.nyckel == ob[m0].e.nyckel).collect();
+            let barn: Vec<usize> = (0..ob.len()).filter(|&q| barn_av(q)).collect();
+            let valj = |q: usize| -> usize { if inst.len() > 1 { inst[barn.iter().position(|&b| b == q).unwrap_or(0) % inst.len()] } else { m0 } };
+            let m = if matches!(typ, "pa" | "i") && inst.len() > 1 { valj(i) } else { m0 };
+            let pyta = if matches!(typ, "pa" | "i") { ytor::yta(ob[m].slag) } else { None };
+            if let Some(yt) = pyta {
+                let mina: Vec<usize> = barn.iter().copied().filter(|&q| valj(q) == m).collect();
+                let (si, sn) = (mina.iter().position(|&q| q == i).unwrap_or(0), mina.len().max(1));
+                let (mx, my, mw, mh) = (ob[m].x, ob[m].y, ob[m].w, ob[m].h);
+                let mast = matches!(ob[m].slag, "bat" | "skepp");
+                let a = if mast && sn == 1 { -0.3 } else if mast { yt.x0 + (yt.x1 - yt.x0) * si as f32 / (sn - 1) as f32 } else { yt.x0 + (yt.x1 - yt.x0) * (si as f32 + 0.5) / sn as f32 };
+                let o = &mut ob[i];
+                o.rel = Some(m);
+                let plats_b = (yt.x1 - yt.x0) * mw * 0.5 / sn as f32;
+                if !o.figur { o.h = o.h.min(mh * yt.max_h).min(plats_b * 0.95 / o.aspekt.max(0.01)); o.w = o.h * o.aspekt; }
+                let sitter = o.figur && matches!(o.e.pose, Some("sitta"));
+                o.x = mx + a * mw * 0.5;
+                o.y = if sitter { my + 2.0 } else { my - mh * yt.y };
+                // en sak i en behållare sticker upp över kanten (fisken i båten syns)
+                if !o.figur && yt.framsida { o.y = o.y.min(my - mh * yt.kant + o.h * 0.55); }
+                o.z = if yt.framsida { -1.0 } else { 1.0 };
+                o.placerad = true;
+                continue;
+            }
             let (mx, my, mh, mw, mhm, mfig, krona) = (ob[m].x, ob[m].y, ob[m].h, ob[m].w, ob[m].hm, ob[m].figur, ob[m].krona());
             let sadel = ob[m].sadel();
             let syskon: Vec<usize> = (0..ob.len()).filter(|&q| ob[q].e.rel.map(|r| r.1 == mal && r.0 == typ).unwrap_or(false)).collect();
@@ -356,6 +388,12 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                     if !rida { o.vand = 1.0; }
                     o.z = 1.0; o.vand = -dv;
                 }
+                "pa" | "i" if !o.figur && sadel.is_some() => {
+                    let (sx, sy) = sadel.unwrap();
+                    let dv = ob_vand.get(m).copied().unwrap_or(1.0);
+                    o.h = o.h.min(mh * 0.32); o.w = o.h * o.aspekt;
+                    o.x = sx + dv * mw * 0.22; o.y = sy + o.h * 0.35; o.z = 1.0;
+                }
                 "pa" | "i" if typ == "pa" || mfig => {
                     o.h = o.h.min(mh * if mhm > 2.5 { 0.45 } else { 0.7 }); o.w = o.h * o.aspekt;
                     o.x = mx + if sn > 1 { (si as f32 / (sn - 1) as f32 - 0.5) * mw * 0.6 } else { 0.0 };
@@ -366,11 +404,19 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 "over" => { o.x = mx; o.y = my - mh - bh * 0.04; o.z = 1.0; }
                 "framfor" => { o.x = mx + mw * 0.15; o.y = my + bh * 0.05; o.z = 1.0; }
                 "bakom" => { o.x = mx - mw * 0.2; o.y = my - bh * 0.04; o.z = -1.0; o.h *= 0.9; o.w *= 0.9; }
-                "haller" => { o.h = o.h.min(mh * 0.32); o.w = o.h * o.aspekt; o.halls = Some(m); o.z = 1.0; o.x = mx; o.y = my; }
+                "haller" => { o.h = o.h.min(mh * 0.32).min(mh * 0.28 / o.aspekt.max(0.01)); o.w = o.h * o.aspekt; o.halls = Some(m); o.z = 1.0; o.x = mx; o.y = my; }
                 _ => {}
             }
             o.placerad = true;
         }
+    }
+    // ---- grupper: varje barn (på, i, håller, rider, under, över …) sparar sitt läge relativt föräldern ----
+    for i in 0..ob.len() {
+        if let Some(m) = ob[i].rel { if ob[m].w > 0.0 && ob[m].h > 0.0 {
+            let (p, o) = (&ob[m], &ob[i]);
+            let rp = ((o.x - p.x) / p.w, (o.y - p.y) / p.h, o.h / p.h);
+            ob[i].relpos = Some(rp);
+        } }
     }
     // ---- perspektivregel ----
     // Allt som står på marken följer samma markplan: storleken växer linjärt med avståndet från horisonten
@@ -414,6 +460,29 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             let ay = ay.max(7.0 + textblock_h(ruta, bw) + hz * 0.17 + 6.0);
             for o in ob.iter_mut().filter(|o| o.placerad) {
                 o.x = ax + (o.x - cx) * zoom; o.y = ay + (o.y - cy) * zoom; o.h *= zoom; o.w *= zoom;
+            }
+        }
+    }
+    // ---- marken bär: efter zoomen får ingen fristående sak på marken ha foten ovanför horisonten ----
+    // (bakgrunden zoomas inte, så hela markgruppen flyttas ner tills den översta foten står på marken; ordningen i djup behålls)
+    {
+        let mark_min = bg.horisont + bh * 0.03;
+        let pa_marken = |o: &Obj| o.placerad && o.rel.is_none() && o.halls.is_none() && !o.flyg && !o.bygg && !matches!(o.plats, Plats::Vatten | Plats::Flyter);
+        let hogst = ob.iter().filter(|o| pa_marken(o)).map(|o| o.y).fold(f32::MAX, f32::min);
+        if hogst < mark_min && hogst > -1e5 {
+            let d = mark_min - hogst;
+            for o in ob.iter_mut().filter(|o| pa_marken(o)) { o.y += d; }
+            granska(&ctx.fro, ruta, "flyttad_ner_på_marken", 0.2);
+        }
+    }
+    // ---- det som flyter (båtar) ligger i vattnet: baslinjen mellan horisonten och strandkanten ----
+    if let Some(vy) = bg.vatten_y {
+        for o in ob.iter_mut().filter(|o| o.placerad && o.rel.is_none() && !o.flyg && matches!(o.plats, Plats::Flyter)) {
+            let (lo, hi) = (bg.horisont + bh * 0.02, vy - bh * 0.012);
+            if hi > lo && (o.y > hi || o.y < lo) {
+                let ny = o.y.clamp(lo, hi);
+                let k = ((ny - bg.horisont) / (o.y - bg.horisont).max(1.0)).clamp(0.3, 1.5);
+                o.y = ny; o.h *= k; o.w *= k;
             }
         }
     }
@@ -487,20 +556,53 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     }
     for i in 0..ob.len() { if let Some(m) = ob[i].halls { let (hx, hy) = ob[m].punkt("hand"); ob[i].x = hx; ob[i].y = hy + ob[i].h * 0.5; } }
 
+    // ---- byggnader i bakre lagret står bakom alla som står framför dem: baslinjen flyttas bakåt (perspektiviskt) ----
+    for b in 0..ob.len() {
+        if !(ob[b].placerad && bak_bygg_v[b] && ob[b].rel.is_none() && !ob[b].flyg) { continue; }
+        let (bx, by, bw_) = (ob[b].x, ob[b].y, ob[b].w);
+        let min_fot = (0..ob.len()).filter(|&q| q != b && ob[q].placerad && !bak_bygg_v[q] && ob[q].rel.is_none() && ob[q].halls.is_none() && !ob[q].flyg && (ob[q].x - bx).abs() < (ob[q].w + bw_) * 0.5 * 0.85).map(|q| ob[q].y).fold(f32::MAX, f32::min);
+        if min_fot < by - 6.0 && by > bg.horisont + 2.0 {
+            let ny = (min_fot - 4.0).max(bg.horisont + 2.0);
+            let k = ((ny - bg.horisont) / (by - bg.horisont)).clamp(0.25, 1.0);
+            let o = &mut ob[b]; o.y = ny; o.h *= k; o.w *= k;
+        }
+    }
+    // ---- grupper följer föräldern; innehåll hålls inom behållaren ----
+    for _ in 0..3 {
+        for i in 0..ob.len() {
+            let (Some(m), Some((dx, dy, hk))) = (ob[i].rel, ob[i].relpos) else { continue };
+            if ob[i].halls.is_some() { continue; }
+            let (px, py, pw, ph) = (ob[m].x, ob[m].y, ob[m].w, ob[m].h);
+            let typ = ob[i].e.rel.map(|r| r.0).unwrap_or("");
+            let o = &mut ob[i];
+            o.h = hk * ph; o.w = o.h * o.aspekt * if o.ligger { 2.8 } else { 1.0 };
+            o.x = px + dx * pw; o.y = py + dy * ph;
+            if matches!(typ, "pa" | "i") && !o.figur { let halv = (pw - o.w).max(0.0) / 2.0; o.x = o.x.clamp(px - halv, px + halv); }
+        }
+    }
     // ---- rita objekt i djupordning ----
-    let mut ordning: Vec<(f32, usize)> = (0..ob.len()).filter(|&i| ob[i].placerad).map(|i| {
-        let o = &ob[i];
-        let bas = o.rel.map(|m| ob[m].y + o.z * 0.5).unwrap_or(o.y);
-        (o.e.djup as f32 * 1e4 + bas + if o.halls.is_some() { 0.6 } else { 0.0 } + if o.e.fras == "gudsljus" { 1e6 } else if o.flyg && o.rel.is_none() { -5000.0 } else { 0.0 }, i)
-    }).collect();
+    let mut bak_lager: Vec<bool> = ob.iter().enumerate().map(|(i, o)| o.bygg && bak_bygg_v[i] || (o.e.djup < 0 && o.rel.is_none())).collect();
+    for _ in 0..3 { for i in 0..ob.len() { if let Some(m) = ob[i].rel.or(ob[i].halls) { if bak_lager[m] { bak_lager[i] = true; } } } }
+    // målarens algoritm: varje grupp sorteras på rotens baslinje (fötternas y); det som står längre ner (närmare) ritas sist.
+    // Ett barn får förälderns nyckel ± ett halvt steg (framför/bakom föräldern), så gruppen aldrig delas av något annat.
+    // Himmel och flygande först, gudsljus sist.
+    let rot_nyckel = |o: &Obj| o.y + if o.e.fras == "gudsljus" { 1e6 } else if o.flyg { -5000.0 } else { 0.0 };
+    let mut nyckel: Vec<f32> = ob.iter().map(|o| rot_nyckel(o)).collect();
+    for _ in 0..3 { for i in 0..ob.len() {
+        if let Some(m) = ob[i].rel { nyckel[i] = nyckel[m] + ob[i].z.signum() * 0.01 * (1.0 + ob[i].z.abs()); }
+        else if let Some(m) = ob[i].halls { nyckel[i] = nyckel[m] + 0.02; }
+    } }
+    let mut ordning: Vec<(f32, usize)> = (0..ob.len()).filter(|&i| ob[i].placerad).map(|i| (nyckel[i], i)).collect();
     ordning.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut objekt = String::new();
     let mut objekt_bak = String::new();
     let kontur = if ctx.stil.kontur > 0.0 { r#" filter="url(#kontur)""# } else { "" };
     for (_, i) in &ordning {
         let o = &ob[*i];
-        let bak_nu = o.bygg && bak_bygg_v[*i] || (o.e.djup < 0 && o.rel.is_none());
+        let bak_nu = bak_lager[*i];
         let fore = objekt.len();
+        // scendump för kontrollerna: index, x, fot-y, bredd, höjd, förälder, relation, flaggor (f = flyger, b = bakre lagret)
+        w!(objekt, r#"<g data-o="{},{},{},{},{},{},{},{}{}">"#, i, N(o.x), N(o.y), N(o.w), N(o.h), o.rel.or(o.halls).map(|m| m as i64).unwrap_or(-1), o.e.rel.map(|r| r.0).unwrap_or(if o.figur { "figur" } else { "sak" }), if o.flyg { "f" } else { "" }, if bak_nu { "b" } else { "-" });
         let n = o.e.antal.max(1);
         for k in 0..n {
             let (mut x, mut y) = (o.x, o.y);
@@ -550,6 +652,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         }
         // handen över det som hålls (fingrarna runt föremålet, inte bakom)
         if let Some(m) = o.halls { if let Some(hs) = ob[m].hand() { w!(objekt, "<g{kontur}>{hs}</g>"); } }
+        objekt.push_str("</g>");
         if bak_nu { let seg = objekt.split_off(fore); objekt_bak.push_str(&seg); }
     }
     let ef = effekter(ruta, &ob, &idx, bw, bh, ctx);
@@ -559,7 +662,10 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let siluett = fx.contains(&"siluett");
     let mut pre = String::new();
     if siluett { w!(pre, r#"<filter id="siluett{}" x="-5%" y="-5%" width="110%" height="110%"><feFlood flood-color="{}"/><feComposite in2="SourceAlpha" operator="in"/></filter>"#, ctx.fro.len(), p("mork")); }
-    let objekt = if siluett { format!(r#"<g filter="url(#siluett{})">{objekt}</g>"#, ctx.fro.len()) } else { objekt };
+    let mut objekt = if siluett { format!(r#"<g filter="url(#siluett{})">{objekt}</g>"#, ctx.fro.len()) } else { objekt };
+    // scendump: bakgrundens möbler (x0, x1, topp, fot) för djupkontrollen
+    for &(x0, x1, topp, fot) in &bg.hinder { w!(objekt, r#"<g data-h="{},{},{},{}"/>"#, N(x0), N(x1), N(topp), N(fot)); }
+    w!(objekt, r#"<g data-mark="{},{},{}"/>"#, N(bg.horisont), N(bh), if bg.inne { 1 } else { 0 });
     // detalj: bakgrunden tonas bort (skärpedjup)
     let tona = if vinkel == "detalj" { format!(r#"<rect width="{}" height="{}" fill="{}" opacity=".45"/>"#, N(bw), N(bh), p("vit")) } else { String::new() };
     // fokuslinjer: strålar från kanten mot motivet (uppenbarelse, under, dramatik)

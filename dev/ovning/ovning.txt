@@ -1,0 +1,63 @@
+titel: Övning 2.5D – scener som inte finns i bibeln
+epok: biblisk
+rutor per sida: 4
+figur: Ada = kvinna, svart hår, röd klänning
+figur: Bo = man, brunt hår, blå tunika, skägg
+figur: Cia = kvinna, ljust hår, grön klänning
+figur: Dan = man, grått hår, brun tunika
+
+ruta: sjö, morgon, bred
+text: Bo ror ut med en korg.
+från vänster: Ada, båt
+Bo i båt
+korg i båt
+Ada: Glöm inte fisken!
+
+ruta: rum
+från vänster: Ada, bord, Bo
+bröd på bord
+bägare på bord
+lampa på bord
+Bo: Vi äter.
+
+ruta: väg, middag, bred
+från vänster: Dan, åsna, Cia
+Bo på åsna
+korg på åsna
+Dan: Rid försiktigt.
+
+ruta: stad
+från vänster: Ada, Bo, Cia, Dan
+Ada håller kruka
+Bo håller stav
+Cia håller bok
+Dan håller bröd
+Cia: Allt är med.
+
+ruta: rum
+från vänster: bänk, Dan, bord
+Ada på bänk
+Cia på bänk
+kruka under bord
+Dan: Sitt kvar.
+
+ruta: äng, kväll, bred
+från vänster: Ada, Bo, Cia, Dan, tält
+bröd på bord
+eld
+Bo bakom Ada
+Dan framför tält
+Ada: Det blir natt.
+
+ruta: sjö
+från vänster: båt, båt
+Ada i båt
+Dan i båt
+fisk i båt
+Dan: Fångst!
+
+ruta: synagoga
+från vänster: Bo, Dan, Ada
+bok på bord
+Dan (sitter)
+Bo: Läs högt.

@@ -47,7 +47,7 @@ pub const BIBELORD: &[(&[&str], &str, f32, Plats)] = &[
     (&["låg till bords", "till bords", "måltid", "måltiden"], "lagbord", 0.5, Mark),
     (&["vävstol", "vävstolen", "väv", "väven"], "vavstol", 1.5, Mark),
     (&["vattenkruka", "vattenkrukan", "kruka med vatten", "krus"], "amfora", 0.6, Mark),
-    (&["båt", "båten", "båtar", "båtarna", "fiskebåt"], "bat", 1.8, Flyter),
+    (&["båt", "båten", "båtar", "båtarna", "fiskebåt"], "bat", 3.8, Flyter),
     (&["skepp", "skeppet", "skeppen", "fartyg", "fartyget"], "skepp", 4.0, Flyter),
     (&["arkbåt"], "arkbat", 7.0, Flyter),
     (&["förbundsarken", "förbundsark", "arken", "nådastolen"], "forbundsark", 1.0, Mark),

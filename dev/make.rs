@@ -18,6 +18,7 @@ let steg: Vec<(&str, String)> = vec![
     ("gen bibel (PDF-kontroll)", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel_pdf.rs || echo hoppar över: ingen PDF".into()),
     ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into()),
     ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
+    ("2.5D-övning", "rx dev/checks/djup.rs".into()),
     ("kontroller", "rx verify".into()),
 ];
 // uppslag inkluderas av kärnan: en tom stubbe gör att första bygget går igenom
