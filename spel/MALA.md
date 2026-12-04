@@ -88,3 +88,11 @@ frö (recept, ~50 byte/motiv)  →  pensel (Rust, egen, deterministisk)  →  ku
 - Watercolour Workout: stam och grenar i ett drag
 - css-tricks (färre punkter), ApexCharts render cost lab (kostnad per DOM-nod)
 - Egen mätning: gen/ritkostnad.rs → ut/ritkostnad.txt
+
+## Läge (5 dec 2026)
+
+- **M2 gjord, första omgången:** `src/pensel.rs` (inga beroenden) målar ur `design/recept.rs` i wasm vid start. KLAD:s slump, färgrymd (OKLab), ljusmodell och lövkant är porterade; blockning med opaka valörer i stället för lövrutnät.
+- **Mätt (`rx gen/mala.rs`):** 37 motiv målade på 1,6 ms; 151 kB SVG i DOM (KLAD-bakningen: 26 motiv, 3,9 s, 1164 kB). Hus 3,3 kB i stället för ~200 kB. Alla motiv inom budget (≤ 40 element, ≤ 24 kB, ≤ 1,5 ms att rastrera).
+- **Spelet:** sidan 1943 kB (förut 2155 kB) med 11 fler motiv; `klad.bin` borta ur wasm. KLAD-bakningen (`gen/klad_bak.rs`) ligger kvar som facit, utanför kedjan.
+- **M1 delvis:** opaka skuggor och budgetar i bygget är gjorda; kurvor i stället för punkter återstår.
+- **Nästa:** frö-ark att välja ur (`rx gen/mala.rs 8` → ut/pensel_fron.svg, val till design/valda.rs); kurvor; detaljnivåer; komposition (en örtagård med fler träd, buskage i grupper); berg och mark med samma pensel.

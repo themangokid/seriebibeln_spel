@@ -7,8 +7,9 @@ pub mod verb;
 pub mod varld;
 pub mod utseende;
 pub mod plats;
-pub mod klad_drag;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod klad; }
+pub mod pensel;
+#[path = "../design/recept.rs"] pub mod recept;
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
 
 use bild::{Bubbla, Textruta};
 use regi::*;
@@ -379,7 +380,7 @@ impl Spel {
         &self.ut
     }
     /// allt som ritas många gånger finns en gång här: bokstäverna och miljöns symboler (gen/miljo.rs)
-    pub fn defs() -> String { format!("{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, klad_drag::symboler(gen::klad::BYTE)) }
+    pub fn defs() -> String { format!("{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(recept::RECEPT, recept::LJUS)) }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).

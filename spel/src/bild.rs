@@ -347,8 +347,8 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     let symbol = match sort { "buske" => Some("busk"), "vass" => Some("vass"), "träd" => Some("trad"), "olivträd" => Some("oliv"), "palm" => Some("palm"), "tuva" => Some("tuva"), "sten" | "klippa" => Some("sten"), "hus" => Some("hus"), _ => None };
     if let Some(namn) = symbol {
-        // KLAD-målade motiv ("k"+namn) om de finns, annars miljo.rs:s
-        let (prefix, antal) = match crate::gen::klad::VARIANTER.iter().find(|v| v.0 == namn) { Some(v) => ("k", v.1), None => ("", crate::gen::miljo::VARIANTER.iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1)) };
+        // penselns motiv ("p"+namn, design/recept.rs) om de finns, annars miljo.rs:s
+        let (prefix, antal) = match crate::recept::RECEPT.iter().find(|v| v.0 == namn) { Some(v) => ("p", v.1), None => ("", crate::gen::miljo::VARIANTER.iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1)) };
         let variant = ((x * 7.3 + z * 13.1).abs() as usize) % antal;
         let svaj = if matches!(namn, "busk" | "trad" | "oliv" | "palm" | "vass" | "tuva") { (tid * 1.8 + x).sin() * 1.2 } else { 0.0 };
         let skala = sc / 100.0 * st;
