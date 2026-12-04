@@ -319,6 +319,49 @@ impl R<'_> {
                 for rad in 0..5 { let t = rad as f32 / 4.0; let y = y0 + 6.0 + (bh - y0) * t * t * 0.9; let s = 0.4 + t * 1.2; let mut x = (rad % 2) as f32 * 20.0 * s; while x < bw { w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, N(x - s), N(y - 16.0 * s), N(2.0 * s), N(16.0 * s), p("brun"), N(x), N(y - 16.0 * s), N(8.0 * s), p("gron"), N(x + 3.0 * s), N(y - 11.0 * s), N(2.6 * s), p("lila")); x += (42.0 * s).max(6.0); } }
             }
             Stadsvy => self.stadsvy(),
+            Synagoga => {
+                let (bw, bh) = (self.bw, self.bh);
+                let l = self.ljus;
+                let vagg_fot = bh * 0.56;
+                // målad puts: ockraband och rött fält (Magdala hade färgade väggar)
+                w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}" opacity=".7"/><rect y="{}" width="{}" height="{}" fill="{}" opacity=".55"/>"#, N(bh * 0.30), N(bw), N(bh * 0.05), p("orange_mork"), N(bh * 0.35), N(bw), N(bh * 0.12), p("rod_mork"));
+                // tre steg stenbänkar längs bakväggen
+                for k in 0..3 { let y = vagg_fot + k as f32 * bh * 0.045; let ins = k as f32 * bw * 0.0;
+                    w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="1"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#, N(ins), N(y - bh * 0.045), N(bw), N(bh * 0.045), p("gra_ljus"), p("gra"), N(ins), N(y - bh * 0.045), N(bw), N(bh * 0.008), p("vit")); }
+                let golv = vagg_fot + bh * 0.09;
+                // mosaikgolv: ljus sten, rutmönster i perspektiv och en rosett
+                w!(self.s, r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#, N(golv), N(bw), N(bh - golv), p("sand"));
+                w!(self.s, r#"<g stroke="{}" stroke-width="1.2" opacity=".35">"#, p("brun_ljus"));
+                let mut x = -bw * 0.5; while x < bw * 1.5 { w!(self.s, r#"<path d="M{} {}L{} {}"/>"#, N(bw / 2.0 + (x - bw / 2.0) * 0.35), N(golv), N(x), N(bh)); x += bw / 10.0; }
+                let mut yy = golv + 6.0; let mut st = 7.0; while yy < bh { w!(self.s, r#"<path d="M0 {}h{}"/>"#, N(yy), N(bw)); yy += st; st *= 1.45; }
+                self.s.push_str("</g>");
+                let (rx, ry) = (bw * 0.5, golv + (bh - golv) * 0.55);
+                for i in 0..6 { let a = i as f32 * std::f32::consts::TAU / 6.0; w!(self.s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".45" transform="rotate({} {} {})"/>"#, N(rx + a.cos() * bw * 0.035), N(ry + a.sin() * bh * 0.012), N(bw * 0.04), N(bh * 0.008), p("rod_mork"), N(a.to_degrees()), N(rx + a.cos() * bw * 0.035), N(ry + a.sin() * bh * 0.012)); }
+                // pelarrader (bakre rad mindre); skuggsida bort från solen/ljuset
+                for (rad, y0, h, n) in [(0, vagg_fot, bh * 0.5, 5), (1, bh * 0.98, bh * 0.98, 2)] {
+                    for k in 0..n {
+                        let x = if rad == 0 { bw * (0.1 + k as f32 * 0.2) } else { bw * if k == 0 { 0.06 } else { 0.94 } };
+                        let pw = if rad == 0 { bw * 0.045 } else { bw * 0.09 };
+                        w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="1"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".35"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}"/>"#,
+                            N(x - pw / 2.0), N(y0 - h), N(pw), N(h), p("sand_ljus"), p("brun_ljus"),
+                            N(if l > 0.0 { x - pw / 2.0 } else { x + pw * 0.15 }), N(y0 - h), N(pw * 0.35), N(h), p("brun_ljus"),
+                            N(x - pw * 0.7), N(y0 - h), N(pw * 1.4), N(h * 0.04), p("sand"), N(x - pw * 0.65), N(y0 - h * 0.03), N(pw * 1.3), N(h * 0.03), p("sand"));
+                    }
+                }
+                // stenbordet i mitten (Magdalastenen): menora i relief, en skriftrulle ovanpå
+                let (bx, by, bwd, bhd) = (bw * 0.5, golv + (bh - golv) * 0.25, bw * 0.16, bh * 0.1);
+                w!(self.s, r#"<path d="M{} {}h{}l{} {}h{}Z" fill="{}" stroke="{}" stroke-width="1.2"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="{}" stroke-width="1.2"/>"#, N(bx - bwd / 2.0), N(by - bhd), N(bwd), N(bwd * 0.1), N(-bhd * 0.18), N(-bwd * 1.2), p("vit"), p("gra"), N(bx - bwd / 2.0), N(by - bhd), N(bwd), N(bhd), p("gra_ljus"), p("gra"));
+                let mx = bx; let my = by - bhd * 0.2;
+                w!(self.s, r#"<g stroke="{}" stroke-width="1.6" fill="none"><path d="M{} {}v{}"/>"#, p("brun"), N(mx), N(my), N(-bhd * 0.55));
+                for k in 1..4 { let r = k as f32 * bwd * 0.08; w!(self.s, r#"<path d="M{} {}a{} {} 0 0 0 {} 0"/>"#, N(mx - r), N(my - bhd * 0.55), N(r), N(r), N(2.0 * r)); }
+                self.s.push_str("</g>");
+                w!(self.s, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}" stroke="{}" stroke-width="1"/><rect x="{}" y="{}" width="{}" height="{}" rx="2" fill="{}"/><rect x="{}" y="{}" width="{}" height="{}" rx="2" fill="{}"/>"#,
+                    N(bx - bwd * 0.32), N(by - bhd * 1.32), N(bwd * 0.64), N(bhd * 0.14), N(bhd * 0.05), p("sand_ljus"), p("brun_ljus"), N(bx - bwd * 0.38), N(by - bhd * 1.36), N(bwd * 0.08), N(bhd * 0.22), p("brun"), N(bx + bwd * 0.3), N(by - bhd * 1.36), N(bwd * 0.08), N(bhd * 0.22), p("brun"));
+                // hängande oljelampor
+                for k in 0..3 { let x = bw * (0.2 + k as f32 * 0.3); w!(self.s, r#"<path d="M{} 0v{}" stroke="{}" stroke-width="1.2"/><path d="M{} {}q{} {} {} 0z" fill="{}"/><circle cx="{}" cy="{}" r="{}" fill="{}" opacity=".3"/>"#, N(x), N(bh * 0.12), p("mork"), N(x - bw * 0.02), N(bh * 0.12), N(bw * 0.02), N(bh * 0.02), N(bw * 0.04), p("brun"), N(x), N(bh * 0.115), N(bh * 0.03), p("gul_ljus")); }
+                // ljus från dörröppningen på solens sida
+                w!(self.s, r#"<path d="M{} 0L{} 0L{} {}L{} {}Z" fill="{}" opacity=".12"/>"#, N(bw * (0.5 + l * 0.35)), N(bw * (0.5 + l * 0.5)), N(bw * (0.5 + l * 0.2)), N(bh), N(bw * (0.5 + l * 0.02)), N(bh), p("gul_ljus"));
+            }
             Valvrum(fx) => {
                 let (bw, bh) = (self.bw, self.bh);
                 let gy = self.y(self.m.mark - 0.04);

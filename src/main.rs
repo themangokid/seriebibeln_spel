@@ -25,6 +25,8 @@ enum Kommando {
     Katalog { ord: Vec<String> },
     /// Importera egen SVG (normaliseras till husstilen, används före biblioteken)
     Importera { fil: PathBuf, ord: String, #[arg(long)] mono: bool },
+    /// Animation: en rörelsecykel som animerad SVG (SMIL, vektor) + ett kontaktark med alla mellanlägen
+    Animera { figur: String, #[arg(long, default_value = "ga")] cykel: String, #[arg(long, default_value_t = 6)] mellan: usize, #[arg(long)] png: bool },
     /// Modellblad: figurer i vyer och poser ("Namn = beskrivning"), till ut/modell.svg/.png
     Modell { figurer: Vec<String>, #[arg(long, default_value = "sta@fram,sta@tre,sta@bak,ga,peka,halla,vinka,sitta")] poser: String, #[arg(long, default_value_t = 1600)] bredd: u32, #[arg(long)] png: bool },
 }
@@ -121,6 +123,33 @@ fn main() {
             std::fs::write(format!("{f}.svg"), &svg).expect("svg");
             std::fs::write(format!("{f}.png"), png(&svg, 960)).expect("png");
             println!("{} träffar -> {f}.svg / .png", lista.len());
+        }
+        Kommando::Animera { figur, cykel, mellan, png: med_png } => {
+            let (namn, besk) = figur.split_once('=').map(|(a, b)| (a.trim(), b.trim())).unwrap_or((figur.as_str(), ""));
+            let mut m = serieverk::manus::figur_mods(besk);
+            m.biblisk = true;
+            let nyck = serieverk::figur::cykel(&cykel);
+            let mut bilder = vec![];
+            for i in 0..nyck.len() { for j in 0..mellan { let ps = serieverk::figur::blanda_pose(&nyck[i], &nyck[(i + 1) % nyck.len()], j as f32 / mellan as f32); bilder.push(serieverk::former::figur_pose(namn, &m, &cykel, ps)); } }
+            let n = bilder.len();
+            let (cw, ch, sk) = (110.0f32, 170.0f32, 1.4f32);
+            let dur = n as f32 * 0.06;
+            // animationen: alla bilder i samma ruta, var och en synlig 1/n av tiden
+            let mut anim = String::new();
+            for (i, f) in bilder.iter().enumerate() {
+                let vals: Vec<&str> = (0..n).map(|k| if k == i { "inline" } else { "none" }).collect();
+                anim += &format!(r#"<g display="{}"><animate attributeName="display" values="{}" dur="{dur}s" repeatCount="indefinite" calcMode="discrete"/><g transform="translate({} {}) scale({sk})">{}</g></g>"#, if i == 0 { "inline" } else { "none" }, vals.join(";"), cw / 2.0, ch - 20.0, f.svg);
+            }
+            // kontaktark: alla mellanlägen bredvid varandra (för att granska rörelsen)
+            let mut ark = String::new();
+            for (i, f) in bilder.iter().enumerate() { ark += &format!(r#"<g transform="translate({} {}) scale({sk})">{}</g>"#, cw * (i + 1) as f32 + cw / 2.0, ch - 20.0, f.svg); }
+            let w = cw * (n + 1) as f32;
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {ch}" width="{w}" height="{ch}"><rect width="100%" height="100%" fill="#f4ead6"/><defs><filter id="kontur" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="#26201c"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M0 {} H{w}" stroke="#b98a5e" stroke-width="2"/><g filter="url(#kontur)">{anim}{ark}</g></svg>"##, ch - 20.0);
+            std::fs::create_dir_all("ut").ok();
+            let ut = format!("ut/animation-{cykel}.svg");
+            std::fs::write(&ut, &svg).expect("svg");
+            if med_png { std::fs::write(format!("/tmp/animation-{cykel}.png"), png(&svg, (w * 0.8) as u32)).expect("png"); }
+            println!("{n} bilder ({} nyckelposer × {mellan}) -> {ut}", nyck.len());
         }
         Kommando::Modell { figurer, poser, bredd, png: med_png } => {
             // varje rad en figur, varje kolumn en pose; samma kontur-filter som i rutorna

@@ -154,6 +154,14 @@ fn stentavlor() -> Form { let s = format!(r#"<path d="M-34 0V-44A14 14 0 0 1 -6 
 fn bord() -> Form { let s = format!(r#"<rect x="-46" y="-30" width="92" height="7" rx="2" fill="{}"/><path d="M-38 -23V0M38 -23V0" stroke="{}" stroke-width="6"/>"#, p("brun"), p("brun_mork")); form(s, 92.0, 30.0) }
 fn sang() -> Form { let s = format!(r#"<rect x="-50" y="-16" width="100" height="10" rx="3" fill="{}"/><path d="M-46 -6V0M46 -6V0" stroke="{}" stroke-width="5"/><rect x="-46" y="-24" width="70" height="9" rx="4" fill="{}"/><ellipse cx="34" cy="-21" rx="12" ry="6" fill="{}"/>"#, p("brun"), p("brun_mork"), p("rod"), p("vit")); form(s, 100.0, 26.0) }
 fn pall() -> Form { let s = format!(r#"<rect x="-18" y="-30" width="36" height="6" rx="2" fill="{}"/><path d="M-14 -24L-17 0M14 -24L17 0" stroke="{}" stroke-width="4"/>"#, p("brun"), p("brun_mork")); form(s, 36.0, 30.0) }
+/// stenbänk (synagoga, stadsport): kalksten med skuggad framkant
+fn stenbank() -> Form { let s = format!(r#"<rect x="-40" y="-16" width="80" height="16" fill="{}" stroke="{}" stroke-width="1.5"/><rect x="-42" y="-18" width="84" height="5" rx="1" fill="{}"/><rect x="-40" y="-13" width="80" height="4" fill="{}" opacity=".4"/>"#, p("gra_ljus"), p("gra"), p("vit"), p("gra")); form(s, 84.0, 18.0) }
+/// lågt bord för måltid (man låg till bords på kuddar runt det)
+fn lagbord() -> Form { let s = format!(r#"<ellipse cx="0" cy="-14" rx="40" ry="6" fill="{}" stroke="{}" stroke-width="1.5"/><path d="M-30 -12v12M30 -12v12M0 -10v10" stroke="{}" stroke-width="4"/><ellipse cx="-12" cy="-18" rx="7" ry="3" fill="{}"/><circle cx="12" cy="-19" r="4" fill="{}"/><ellipse cx="-42" cy="-3" rx="14" ry="4" fill="{}"/><ellipse cx="42" cy="-3" rx="14" ry="4" fill="{}"/>"#, p("brun"), p("brun_mork"), p("brun_mork"), p("sand_ljus"), p("rod_mork"), p("rod"), p("bla")); form(s, 110.0, 22.0) }
+/// vävstol (kvinnor vävde tyg hemma): ram, varp och en påbörjad väv
+fn vavstol() -> Form { let s = format!(r#"<path d="M-26 0V-90M26 0V-90M-30 -88H30M-28 -10H28" stroke="{}" stroke-width="4"/><g stroke="{}" stroke-width=".8" opacity=".7"><path d="M-20 -86V-12M-12 -86V-12M-4 -86V-12M4 -86V-12M12 -86V-12M20 -86V-12"/></g><rect x="-22" y="-40" width="44" height="28" fill="{}" opacity=".85"/><path d="M-22 -32H22M-22 -24H22" stroke="{}" stroke-width="1.5"/>"#, p("brun_mork"), p("sand"), p("rod_mork"), p("gul_mork")); form(s, 60.0, 92.0) }
+/// vattenkruka på huvudet/vid brunnen: hög amfora med två handtag
+fn amfora() -> Form { let s = format!(r#"<path d="M-6 -46h12l-2 6q14 8 10 24q-3 14 -14 16h0q-11 -2 -14 -16q-4 -16 10 -24z" fill="{}" stroke="{}" stroke-width="1.5"/><path d="M-6 -40q-8 0 -8 10M6 -40q8 0 8 10" stroke="{}" stroke-width="2.5" fill="none"/><path d="M-10 -24h20" stroke="{}" stroke-width="1.5" opacity=".6"/>"#, p("orange_mork"), p("brun_mork"), p("orange_mork"), p("brun")); form(s, 32.0, 46.0) }
 fn bat(stor: bool) -> Form {
     let (b, h) = if stor { (180.0, 26.0) } else { (130.0, 20.0) };
     let mut s = format!(r#"<path d="M{} {}H{}L{} 0H{}Z" fill="{}"/><path d="M{} {}H{}" stroke="{}" stroke-width="2"/>"#, N(-b / 2.0), N(-h), N(b / 2.0), N(b * 0.38), N(-b * 0.38), p("brun"), N(-b * 0.46), N(-h * 0.45), N(b * 0.46), p("brun_mork"));
@@ -284,7 +292,7 @@ pub fn form_for(namn: &str, fro: &str) -> Option<Form> {
     Some(match namn {
         "eld" => eld(fro), "svard" => svard(), "spjut" => spjut(), "bage" => bage(), "skold" => skold(), "stav" => stav(),
         "brod" => brod(), "bagare" => bagare(), "kruka" => kruka(fro), "oljelampa" => oljelampa(), "talt" => talt(fro), "altare" => altare(fro),
-        "skriftrulle" => skriftrulle(), "stentavlor" => stentavlor(), "bord" => bord(), "sang" => sang(), "pall" => pall(),
+        "skriftrulle" => skriftrulle(), "stentavlor" => stentavlor(), "bord" => bord(), "sang" => sang(), "pall" => pall(), "stenbank" => stenbank(), "lagbord" => lagbord(), "vavstol" => vavstol(), "amfora" => amfora(),
         "bat" => bat(false), "skepp" => bat(true), "arkbat" => arkbat(), "forbundsark" => forbundsark(), "horn" => horn(), "harpa" => harpa(),
         "kors" => kors(), "grav" => grav(), "brunn" => brunn(), "tron" => tron(), "stadsport" => stadsport(), "mur" => mur(),
         "krubba" => krubba(), "ljusstake" => ljusstake(), "rokelsealtare" => rokelsealtare(), "tvattfat" => tvattfat(), "krona" => krona_spira(false), "spira" => krona_spira(true),
@@ -298,7 +306,7 @@ pub fn form_for(namn: &str, fro: &str) -> Option<Form> {
     })
 }
 /// alla namn (för galleri och kontroller)
-pub const NAMN: &[&str] = &["far", "lamm", "bagge", "get", "oxe", "ko", "kalv", "asna", "hast", "kamel", "lejon", "hund", "varg", "gris", "bjorn",
+pub const NAMN: &[&str] = &["stenbank", "lagbord", "vavstol", "amfora", "far", "lamm", "bagge", "get", "oxe", "ko", "kalv", "asna", "hast", "kamel", "lejon", "hund", "varg", "gris", "bjorn",
     "eld", "svard", "spjut", "bage", "skold", "stav", "brod", "bagare", "kruka", "oljelampa", "talt", "altare", "skriftrulle", "stentavlor", "bord", "sang", "pall",
     "bat", "skepp", "arkbat", "forbundsark", "horn", "harpa", "kors", "grav", "brunn", "tron", "stadsport", "mur", "guldmynt", "silvermynt", "pung", "kare", "fisk",
     "duva", "korp", "sparv", "angel", "kerub"];

@@ -481,6 +481,15 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 }
                 else { let kol = n.min(4); x = o.x + ((k % kol) as f32 - (kol - 1) as f32 / 2.0) * o.w * 0.75; y = o.y + (k / kol) as f32 * o.h * 0.25 + (k % 2) as f32 * 3.0; }
             }
+            // besatt av en oren ande: mörkt, oroligt skuggsken bakom figuren (ondskan syns, utan att någon gestalt ritas)
+            if o.e.besatt && o.figur && k == 0 {
+                let (cx, cy) = (x, y - o.h * 0.55);
+                for (i, (rx, ry, op)) in [(0.62f32, 0.62f32, 0.22f32), (0.48, 0.52, 0.3), (0.36, 0.42, 0.38)].iter().enumerate() {
+                    w!(objekt, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity="{}"/>"#, N(cx + (i as f32 - 1.0) * o.w * 0.04), N(cy), N(o.h * rx), N(o.h * ry), p("lila_mork"), op);
+                }
+                for i in 0..5 { let a = -1.9 + i as f32 * 0.55; let (sx, sy) = (cx + a.cos() * o.h * 0.42, cy + a.sin() * o.h * 0.5);
+                    w!(objekt, r#"<path d="M{} {}q{} {} {} {}" stroke="{}" stroke-width="{}" fill="none" opacity=".55" stroke-linecap="round"/>"#, N(sx), N(sy), N(a.cos() * o.h * 0.08), N(-o.h * 0.1), N(a.cos() * o.h * 0.02), N(-o.h * 0.2), p("svart"), N(o.h * 0.025)); }
+            }
             if ctx.stil.skugga && !o.flyg && o.rel.is_none() && o.halls.is_none() {
                 w!(objekt, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{}" opacity=".18"/>"#, N(x - bg.ljus * o.w * 0.28), N(y), N(o.w * 0.55), N((o.h * 0.04).max(3.0)), p("svart"));
             }

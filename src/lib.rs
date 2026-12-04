@@ -1,5 +1,7 @@
 //! serieverk: serier och kollage av SVG från svensk text.
 //! Kärnan är ren Rust utan plattformsberoenden: samma kod körs i CLI:t och i wasm-redigeraren.
+#[path = "../design/handlingar.rs"]
+pub mod handlingar;
 pub mod bakgrund;
 pub mod begrepp;
 pub mod bibliskt;

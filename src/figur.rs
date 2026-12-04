@@ -45,6 +45,11 @@ pub fn pose(namn: &str) -> Pose {
         "hoft" => p((6., 0.), (-3., 0.), (10., 10.), (-38., 78.), 2.),
         "lyssna" => p((3., 0.), (-7., 0.), (22., 35.), (-6., 6.), -2.),
         "tala" => p((4., 0.), (-4., 0.), (38., 62.), (-6., 12.), 0.),
+        // strid: angriparen höjer armen (vapnet) över huvudet, den andre håller armen framför sig
+        "hugga" => p((22., -10.), (-16., -8.), (150., -55.), (-30., 20.), 6.),
+        "skydd" => p((-6., 4.), (-22., -6.), (95., 55.), (40., 70.), -6.),
+        // hela: armen framåt och lite nedåt mot den andre
+        "hela" => p((6., 0.), (-4., 0.), (62., 18.), (-6., 12.), 4.),
         _ => p((4., 0.), (-4., 0.), (6., 14.), (-4., 12.), 0.),
     }
 }
@@ -57,6 +62,9 @@ fn handtyp(pose: &str) -> (&'static str, &'static str) {
         "be" => ("oppen", "oppen"),
         "halla" | "rida" => ("grepp", "slapp"),
         "tala" => ("oppen", "slapp"),
+        "hela" => ("oppen", "slapp"),
+        "hugga" => ("knuten", "knuten"),
+        "skydd" => ("oppen", "oppen"),
         "tanka" => ("knuten", "slapp"),
         "springa" => ("knuten", "knuten"),
         "hoft" => ("slapp", "knuten"),
@@ -216,6 +224,14 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
         if ps.arm_f.0.abs() < 20.0 { ps.arm_f = (3.0, -11.0); }
         if ps.arm_b.0.abs() < 20.0 { ps.arm_b = (-3.0, 11.0); }
     } else if ps.arm_f.0.abs() < 20.0 { ps.arm_f = (3.0, 5.0); }
+    let _ = kb;
+    figur_med_pose(namn, mods, pose_namn, vy, ps, uttryck)
+}
+
+/// Samma figur men med en given pose (ledvinklar) – för mellanlägen i en rörelse (animation).
+pub fn figur_med_pose(namn: &str, mods: &Mods, pose_namn: &str, vy: &str, ps: Pose, uttryck: &str) -> Form {
+    let u = utseende(namn, mods);
+    let kb = kropp(&u);
     let k = skelett(&ps, &kb, vy);
     let (tre, bak) = (vy == "tre", vy == "bak");
     let biblisk = u.tunika.is_some();
@@ -296,7 +312,16 @@ pub fn figur(namn: &str, mods: &Mods, pose_namn: &str, uttryck: &str) -> Form {
     {
         let mut g = String::new();
         if let Some(d) = u.duk { w!(g, r#"<path d="M-13 -4C-19 16 -17 30 -10 36L0 33C1 18 1 10 0 6Z" fill="{d}" stroke="{LINJE}" stroke-width="1.1"/>"#); }
+        else if u.langt_har && u.kvinna && u.frisyr % 2 == 1 {
+            // fläta: hänger bakom axeln, flätade led som ovaler
+            for i in 0..6 { let t = i as f32; w!(g, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="3.4" fill="{}" stroke="{LINJE}" stroke-width=".9" transform="rotate({} {} {})"/>"#, N(-9.0 + t * 0.4), N(6.0 + t * 5.6), N(3.4 - t * 0.25), u.har, N(if i % 2 == 0 { 18.0 } else { -18.0 }), N(-9.0 + t * 0.4), N(6.0 + t * 5.6)); }
+            w!(g, r#"<path d="M-7.6 38l-1.6 4h3.2z" fill="{}"/>"#, u.band);
+        }
         else if u.langt_har { w!(g, r#"<path d="M-12 -6C-17 12 -15 26 -6 30L0 26C1 14 0 8 -1 4Z" fill="{}" stroke="{LINJE}" stroke-width="1.1"/>"#, u.har); }
+        else if !u.kvinna && !u.gammal && u.frisyr == 2 {
+            // äldre mansfrisyr: håret samlat i en knut i nacken
+            w!(g, r#"<circle cx="-11.5" cy="-1" r="4.2" fill="{}" stroke="{LINJE}" stroke-width="1"/>"#, u.har);
+        }
         if !g.is_empty() { w!(s, r#"<g transform="translate({} {}) scale({})">{g}</g>"#, N(hc.0), N(hc.1), N(hsk)); }
     }
     // 4. främre ben
@@ -594,4 +619,22 @@ fn rita_huvud(u: &Utseende, vy: &str, uttryck: &str) -> String {
         _ => {}
     }
     h
+}
+
+/// Mellanläge mellan två poser (t = 0..1), med mjuk in/ut (smoothstep).
+pub fn blanda_pose(a: &Pose, b: &Pose, t: f32) -> Pose {
+    let t = t * t * (3.0 - 2.0 * t);
+    let l = |x: f32, y: f32| x + (y - x) * t;
+    let l2 = |x: (f32, f32), y: (f32, f32)| (l(x.0, y.0), l(x.1, y.1));
+    Pose { ben_f: l2(a.ben_f, b.ben_f), ben_b: l2(a.ben_b, b.ben_b), arm_f: l2(a.arm_f, b.arm_f), arm_b: l2(a.arm_b, b.arm_b), luta: l(a.luta, b.luta) }
+}
+/// Rörelsecykler som nyckelposer (gång: kontakt → passage → kontakt med andra benet → passage).
+/// Armarna pendlar mot benen (höger arm fram när vänster ben är fram), som i en riktig gång.
+pub fn cykel(namn: &str) -> Vec<Pose> {
+    let p = |bf: (f32, f32), bb: (f32, f32), af: (f32, f32), ab: (f32, f32), luta: f32| Pose { ben_f: bf, ben_b: bb, arm_f: af, arm_b: ab, luta };
+    match namn {
+        "ga" => vec![p((22., -4.), (-20., -8.), (-18., 14.), (20., 16.), 2.), p((2., -30.), (-4., 0.), (0., 12.), (0., 12.), 2.), p((-20., -8.), (22., -4.), (20., 16.), (-18., 14.), 2.), p((-4., 0.), (2., -30.), (0., 12.), (0., 12.), 2.)],
+        "springa" => vec![p((48., -60.), (-34., -75.), (-35., 95.), (55., 85.), 8.), p((10., -95.), (-5., -20.), (10., 90.), (10., 90.), 8.), p((-34., -75.), (48., -60.), (55., 85.), (-35., 95.), 8.), p((-5., -20.), (10., -95.), (10., 90.), (10., 90.), 8.)],
+        _ => vec![pose(namn)],
+    }
 }

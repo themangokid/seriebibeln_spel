@@ -14,7 +14,7 @@ pub const STORLEK: &[(&str, f32)] = &[
     ("liten", 0.65), ("litet", 0.65), ("lilla", 0.65), ("små", 0.65), ("pytteliten", 0.4), ("pyttesmå", 0.4),
 ];
 pub const MILJOORD: &[(&str, &str)] = &[
-    ("stadsvy", "stadsvy"), ("panorama", "stadsvy"), ("templet", "tempel"), ("tempel", "tempel"), ("tabernaklet", "tabernakel"), ("uppenbarelsetältet", "tabernakel"), ("sinai", "sinai"), ("horeb", "sinai"),
+    ("stadsvy", "stadsvy"), ("synagoga", "synagoga"), ("synagogan", "synagoga"), ("panorama", "stadsvy"), ("templet", "tempel"), ("tempel", "tempel"), ("tabernaklet", "tabernakel"), ("uppenbarelsetältet", "tabernakel"), ("sinai", "sinai"), ("horeb", "sinai"),
     ("galileiska sjön", "galilee"), ("genesarets sjö", "galilee"), ("jordan", "jordan"), ("vingård", "vingard"), ("vingården", "vingard"),
     ("äng", "ang"), ("ängen", "ang"), ("trädgård", "ang"), ("lustgård", "ang"), ("utomhus", "ang"), ("park", "park"), ("parken", "park"),
     ("skog", "skog"), ("skogen", "skog"), ("skogsstig", "skogsstig"), ("stig", "skogsstig"), ("stad", "stad"), ("staden", "stad"), ("gata", "gata"), ("gatan", "gata"),

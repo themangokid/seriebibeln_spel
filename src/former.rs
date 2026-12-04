@@ -61,6 +61,8 @@ pub fn utseende(namn: &str, m: &Mods) -> Utseende {
 /// Figur (människa): se src/figur.rs (skelett med ledvinklar).
 pub fn figur(namn: &str, mods: &Mods, pose: &str, uttryck: &str) -> Form { crate::figur::figur(namn, mods, pose, uttryck) }
 pub fn ar_barn(namn: &str, m: &Mods) -> bool { utseende(namn, m).barn }
+/// Figur i en given pose (mellanläge i en rörelse), tre kvart.
+pub fn figur_pose(namn: &str, mods: &Mods, pose_namn: &str, ps: crate::figur::Pose) -> Form { crate::figur::figur_med_pose(namn, mods, pose_namn, "tre", ps, "neutral") }
 
 pub fn trad(fro: &str, gran: bool, frukt: Option<&str>, farg: Option<&str>, krona: &[&str], kala: bool) -> Form {
     let mut r = Slump::ny(fro);

@@ -20,6 +20,8 @@ pub struct Enhet {
     pub antal: u32, pub skala: f32, pub farg: Option<&'static str>, pub pose: Option<&'static str>, pub uttryck: Option<&'static str>,
     pub djup: i8, pub vand: i8, pub luft: bool, pub sida: Option<char>, pub ordning: Option<usize>,
     pub rel: Option<(&'static str, usize)>, pub titta: Option<usize>,
+    /// besatt av en oren ande: mörkt skuggsken bakom figuren
+    pub besatt: bool,
     /// förlängning för förlängbara former (1 = normal)
     pub langd: f32,
     /// Some => figur (människa): (frö för utseende, mods)
@@ -319,6 +321,31 @@ pub fn tolka(text: &str) -> Dokument {
             match ["vid", "på"].iter().find_map(|p| dela_ord(v, p)) {
                 Some((t, vid)) => { let id = referens(r, vid, figurer, radnr, false); r.ljud.push(Ljud { text: utan_citat(t), vid: Some(id) }) }
                 None => r.ljud.push(Ljud { text: utan_citat(v), vid: None }),
+            }
+            continue;
+        }
+        if let Some(v) = nyckel(&rad, &["handling"]) {
+            let vl = lc(v);
+            for h in crate::handlingar::HANDLINGAR {
+                let Some((fras, pos)) = h.fraser.iter().find_map(|f| vl.find(&format!(" {f}")).map(|p| (*f, p))) else { continue };
+                let a_txt = v[..pos].trim();
+                let b_txt = v[pos + 1 + fras.len()..].trim();
+                let a = referens(r, a_txt, figurer, radnr, false);
+                let b = if b_txt.is_empty() { None } else { Some(referens(r, b_txt, figurer, radnr, false)) };
+                if h.klass == "besatt" { r.enheter[a].besatt = true; break; }
+                if let Some(b) = b {
+                    if a != b {
+                        r.enheter[a].titta = Some(b);
+                        if h.klass != "tala" && h.klass != "folja" && h.klass != "fly" && h.klass != "jaga" { r.enheter[b].titta = Some(a); }
+                        if !h.ordning.is_empty() && r.enheter[b].rel.is_none() { r.enheter[b].rel = Some((h.ordning, a)); }
+                        if h.vand_b != 0 { r.enheter[b].vand = h.vand_b; }
+                        if !h.pose_b.is_empty() { r.enheter[b].pose = Some(h.pose_b); }
+                    }
+                }
+                if h.vand_a != 0 { r.enheter[a].vand = h.vand_a; }
+                if !h.pose_a.is_empty() { r.enheter[a].pose = Some(h.pose_a); }
+                if h.klass == "tala" && r.enheter[a].pose.is_none() { r.enheter[a].pose = Some("tala"); }
+                break;
             }
             continue;
         }

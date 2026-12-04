@@ -13,6 +13,8 @@ mod reg;
 mod ratt;
 #[path = "../design/bibel/regi.rs"]
 mod regi;
+#[path = "../design/handlingar.rs"]
+mod handlingar;
 use reg::{PERSONER, PLATSORD, ROLLER, TALORD, TALVERB, TIDSORD};
 use serieverk::begrepp::{grundform, ORDLISTA, Form as BForm};
 
@@ -141,6 +143,8 @@ let t0 = std::time::Instant::now();
 
 // etableringsbilder: senaste kapitel per bok där en stad visades som helsida
 let mut etablerad: HashMap<String, u32> = HashMap::new();
+// databas: vem gör vad mot vem (bok, kap, vers, a, handling, b)
+let mut handlingsdb: Vec<String> = vec!["bok\tkap\tvers\ta\thandling\tb".into()];
 let mut stat_etablering = 0usize;
 for ((bok, kap), verser) in &kapitel {
     // ---------- 1. segmentera: berättelse / tal ----------
@@ -365,6 +369,8 @@ for ((bok, kap), verser) in &kapitel {
     let mut regi_plats = String::new();
     let mut helsida_anvand = false;
     let mut kap_rubrik = false;
+    // besatta i kapitlet: skuggskenet följer personen tills anden far ut
+    let mut besatta: Vec<String> = Vec::new();
     let mut forsta_ruta_i_kap = true;
     let mut samtal: Option<(String, String)> = None;
     // gruppera segment per vers (korta berättarverser utan tal slås ihop två och två)
@@ -505,6 +511,51 @@ for ((bok, kap), verser) in &kapitel {
             m += &format!("från vänster: {}\n", rad.join(", "));
         }
         for x in &synliga { figurer.insert(x.to_string()); }
+        // ---------- handlingar: vem talar till vem, vem gör vad mot vem ----------
+        {
+            let vers0 = g.first().map(|s| s.vers).unwrap_or(0);
+            let syns = |x: &str| synliga.iter().any(|y| y.as_str() == x);
+            let mut rader_h: Vec<(String, &str, String)> = Vec::new();
+            // tal: mottagaren är den som nämns efter "till" i anföringen, annars den andra synliga personen
+            for s in g.iter().filter(|s| s.tal) {
+                let Some(t) = s.talare.clone() else { continue };
+                if !syns(&t) { continue; }
+                let mot = aktorer(&berattelse, bok, *kap).into_iter().map(|(_, id)| id).find(|id| *id != t && syns(id) && berattelse.to_lowercase().contains(&format!("till {}", id.to_lowercase())))
+                    .or_else(|| synliga.iter().map(|x| x.to_string()).find(|x| *x != t && synliga.len() == 2));
+                if let Some(m) = mot { if !rader_h.iter().any(|r| r.0 == t && r.1 == "talar till") { rader_h.push((t, "talar till", m)); } }
+            }
+            // handlingar i berättelsen: person före verbet gör, person efter är målet
+            let bl = berattelse.to_lowercase();
+            let pers = aktorer(&berattelse, bok, *kap);
+            for (ord, klass) in handlingar::UPPTACK {
+                let Some(pos) = bl.find(ord) else { continue };
+                let a = pers.iter().filter(|(p, id)| *p < pos && syns(id)).last().map(|x| x.1.clone());
+                let b = pers.iter().filter(|(p, id)| *p > pos && syns(id)).next().map(|x| x.1.clone());
+                let Some(a) = a else { continue };
+                let fras = handlingar::HANDLINGAR.iter().find(|h| h.klass == *klass).map(|h| h.fraser[0]).unwrap_or("");
+                if let Some(b) = b.filter(|b| *b != a) { rader_h.push((a, fras, b)); } else if matches!(*klass, "fly") { rader_h.push((a, fras, String::new())); }
+                break;
+            }
+            // besatt: personen närmast före ordet (inte Jesus)
+            if let Some(pos) = handlingar::BESATT.iter().find_map(|w| tl.find(w)).filter(|_| !["makt att", "drivit ut", "hade drivit", "hade varit", "blivit botade", "botats", "befriad", "farit ut", "for ut"].iter().any(|x| tl.contains(x))) {
+                // en enskild människa (inte en grupp, inte anden själv); hittas ingen sådan lämnas det hellre ospecificerat
+                let ok = |id: &str| id != "Jesus" && id != "Satan" && pronomen(id) != "de" && !id.to_lowercase().contains("and");
+                if let Some(a) = pers.iter().filter(|(p, id)| *p <= pos + 30 && syns(id) && ok(id)).last().map(|x| x.1.clone()) { rader_h.push((a, "är besatt", String::new())); }
+                // "en man med en oren ande" utan namn: mannen ställs in i rutan
+                else if ["en man", "en kvinna", "en pojke", "en flicka"].iter().any(|x| tl[..pos.min(tl.len())].rfind(x).map(|q| pos - q < 40).unwrap_or(false)) {
+                    let vem = if tl.contains("en kvinna") { "Kvinnan" } else if tl.contains("en pojke") { "Pojken" } else if tl.contains("en flicka") { "Flickan" } else { "Mannen" };
+                    figurer.insert(vem.to_string());
+                    rader_h.push((vem.to_string(), "är besatt", String::new()));
+                }
+            }
+            for (a, v, _) in &rader_h { if *v == "är besatt" && !besatta.contains(a) { besatta.push(a.clone()); } }
+            for b in besatta.clone() { if syns(&b) && !rader_h.iter().any(|r| r.0 == b && r.1 == "är besatt") { rader_h.push((b, "är besatt", String::new())); } }
+            if ["for ut ur", "far ut ur", "farit ut", "for ut", "blev ren", "blev frisk"].iter().any(|x| tl.contains(x)) { besatta.clear(); }
+            for (a, v, b) in &rader_h {
+                m += &format!("handling: {a} {v}{}\n", if b.is_empty() { String::new() } else { format!(" {b}") });
+                handlingsdb.push(format!("{bok}\t{kap}\t{vers0}\t{a}\t{v}\t{b}"));
+            }
+        }
         // Gud syns aldrig i bild: hans ord blir berättarröst (textruta med namnet), aldrig en figur eller ett ljus
         let _ = gud;
         // i arken: personerna står på däck
@@ -586,6 +637,8 @@ write(format!("../bibel/manus/{namn}-noter.tsv"), format!("ref\tsäkerhet\tförs
 if alla { write("../bibel/manus/ALLA-andrade-talare.tsv", format!("ref\tmin gissning\tenligt källorna\ttalets början\n{}\n", andringar.join("\n")))?; }
 let varn: Vec<&String> = serie.varningar.iter().filter(|v| v.contains("ingen bild")).collect();
 println!("etableringsbilder (stadsvy): {stat_etablering}");
+std::fs::write("../bibel/data/handlingar.tsv", handlingsdb.join("\n") + "\n")?;
+println!("handlingar (vem gör vad mot vem): {} rader -> ../bibel/data/handlingar.tsv", handlingsdb.len() - 1);
 println!("{} kapitel, {} verser, {} ord → {} rutor, {} sidor ({} repliker, {} berättardelar)", kapitel.len(), kapitel.iter().map(|(_, v)| v.len()).sum::<usize>(), ord_tot, stat_rutor, serie.sidor.len(), stat_tal, stat_ber);
 println!("scenplan {:.0} ms, rendering {:.0} ms, totalt {:.1} s", (t1 - t0).as_secs_f64() * 1e3, rendertid.as_secs_f64() * 1e3, t0.elapsed().as_secs_f64());
 println!("noter att granska: {} (medel/låg säkerhet om talare), saknade bilder: {}", noter.len(), varn.len());
