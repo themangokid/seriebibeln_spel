@@ -135,3 +135,12 @@ Regissören väljer ställning ur tabellen (`regi::sed`). "bad honom" (vädjade)
 **Ärm och axel (rättat 2026-12-04).** Ärmens runda ände gav en kontur över axeln (en söm genom tunikan) och ett "hål" vid armbågen. Nu enligt Toon Booms classical articulation (konturen tas bort där delen överlappar, färgen täcker): ärmen är ett rör i tunikans färg utan kontur närmast axeln, med rak manschett strax nedanför armbågen. Underarm och hand är en form som kommer ut ur ärmen.
 
 **Huvudet som vickade (rättat).** Huvudet ritas i egna koordinater med `scale(k)`, och k avrundades till en decimal. 0,43 blev 0,4, så huvudet bytte storlek i hopp när kameran zoomade eller figuren gick närmare. Skalan skrivs nu med fyra decimaler (testet `huvudet_foljer_zoomen_mjukt`).
+
+## 14. Miljöer, texturer och tider (2026-12-04)
+
+- **Former:** `gen/miljo.rs` genererar 36 symboler: buskar, träd, olivträd, moln, stenar och hus, med markmönster för sand, gräs och sten. De ligger en gång i `<defs>` (~69 kB) och ritas med `<use>`.
+  - Buskar och trädkronor är flera klumpar med polärt brus. Konturerna ritas först och färgen ovanpå, samma teknik som för lederna. Ljusa klumpar sitter uppe till vänster och klipps till formen.
+  - Moln är överlappande cirklar med mörkare bas (lexaloffle cloud generator; Erkaman/cloud_gen gör vektormoln som SVG).
+- **Textur:** feTurbulence är litet men kostar beräkning för varje oktav (css-tricks). Vi ritar om varje bildruta, så vi använder ett mönster, som kan återanvändas i alla storlekar utan att filen växer (sitepoint).
+- **Blinkningar:** ögat stängt 120 ms. En blinkning varar i snitt 100–150 ms enligt UCL och 100–400 ms enligt Harvard Database of Useful Biological Numbers (Wikipedia/Blink). Tiden mellan blinkningar är log-normal med medel 5,2 s och sd 3,1 s, kraftigt högerskev (PubMed 21345986).
+- **Rörelse:** buskar och träd svajar ±1,2° med ungefär 3,5 s per sväng. Molnen driver med olika fart efter avstånd. Dyningen går 40 % långsammare utan storm.

@@ -48,15 +48,16 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     let botten = blanda_farg(blanda_rgb((0xd8, 0xe9, 0xf2), (0xf2, 0xa8, 0x6a), kv), (0x5a, 0x60, 0x66), storm);
     w!(s, r#"<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{topp}"/><stop offset="1" stop-color="{botten}"/></linearGradient></defs><rect width="{}" height="{}" fill="url(#himmel)"/>"#, N(w_), N(h_));
     if kv > 0.3 && storm < 0.5 { if let Some((x, y, _)) = k.proj(v3(k.pos.x - 60.0, 14.0, -300.0)) { w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#ffd38a" opacity=".9"/>"##, N(x), N(y), N(w_ * 0.035)); } }
-    // moln
+    // moln: åtta olika former (gen/miljo.rs), varje moln med egen storlek, sträckning, höjd och fart
     let mut sl = Slump::ny("moln");
-    for i in 0..7 {
-        let (mx, my) = (sl.mellan(-200.0, 200.0) + (v.tid * 0.6 * (1.0 + storm * 4.0)), sl.mellan(18.0, 40.0));
-        if let Some((x, y, sc)) = k.proj(v3(k.pos.x + ((mx - k.pos.x * 0.5).rem_euclid(400.0) - 200.0), my, -260.0)) {
-            let c = blanda_farg((0xff, 0xff, 0xff), (0x4a, 0x4e, 0x56), storm);
-            let r = sc * sl.mellan(6.0, 11.0);
-            w!(s, r#"<g fill="{c}" opacity="{}"><ellipse cx="{}" cy="{}" rx="{}" ry="{}"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}"/></g>"#, N(0.75 + storm * 0.2), N(x), N(y), N(r * 2.2), N(r * 0.8), N(x + r * 0.9), N(y - r * 0.5), N(r * 1.2), N(r * 0.8));
-            let _ = i;
+    let c = blanda_farg((0xff, 0xff, 0xff), (0x4a, 0x4e, 0x56), storm);
+    for i in 0..9 {
+        let (avst, fart) = (sl.mellan(220.0, 420.0), sl.mellan(0.25, 0.9) * (1.0 + storm * 4.0));
+        let (mx, my) = (sl.mellan(-260.0, 260.0) + v.tid * fart, sl.mellan(20.0, 55.0));
+        let (bx, by) = (sl.mellan(0.7, 1.5), sl.mellan(0.6, 1.1));
+        if let Some((x, y, sc)) = k.proj(v3(k.pos.x + ((mx - k.pos.x * 0.5).rem_euclid(520.0) - 260.0), my, -avst)) {
+            let skala = sc * 0.05;
+            w!(s, r##"<use href="#moln{}" transform="translate({} {}) scale({:.4} {:.4})" color="{c}" opacity="{}"/>"##, i % 8, N(x), N(y), skala * bx, skala * by, N(0.85 + storm * 0.1));
         }
     }
     // avlägsna berg: höjden är en funktion av världens x (fraktalt Perlinbrus), så bergen står still när kameran
@@ -106,14 +107,16 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     let gras = blanda_farg(blanda_rgb((0x8a, 0xa8, 0x5a), (0x7a, 0x7a, 0x50), kv), (0x4a, 0x56, 0x3a), storm);
     let klippa = "#a8957a"; let klippa_m = "#7d6a52";
     match v.plats {
-        Plats::Strand => { poly(&mut s, k, &[v3(-500.0, 0.0, -6.0), v3(500.0, 0.0, -6.0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)], &sand, ""); }
+        Plats::Strand => { let p = [v3(-500.0, 0.0, -6.0), v3(500.0, 0.0, -6.0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)]; poly(&mut s, k, &p, &sand, ""); mark_monster(&mut s, k, &p, "m_sand"); }
         Plats::Sjo => {}
         Plats::Typ(t) => {
             let pt = &crate::plats::PLATSER[t as usize];
             let hex = |i: usize| u8::from_str_radix(&pt.mark[i..i + 2], 16).unwrap_or(128);
             let mark = blanda_farg(blanda_rgb((hex(1), hex(3), hex(5)), (0xc0, 0x8a, 0x68), kv * 0.5), (0x6a, 0x66, 0x5a), storm);
             let z0 = if pt.vatten { -14.0 } else { -400.0 };
-            poly(&mut s, k, &[v3(-500.0, 0.0, z0), v3(500.0, 0.0, z0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)], &mark, "");
+            let p = [v3(-500.0, 0.0, z0), v3(500.0, 0.0, z0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)];
+            poly(&mut s, k, &p, &mark, "");
+            mark_monster(&mut s, k, &p, match pt.namn { "flod" | "örtagård" | "berg" => "m_gras", "fängelse" | "syn i himlen" | "hus" | "synagoga" => "m_sten", _ => "m_sand" });
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
             if pt.inne {
                 let vagg = blanda_farg(blanda_rgb((0xc8, 0xb0, 0x88), (0x8a, 0x6a, 0x50), kv), (0x5a, 0x50, 0x46), storm);
@@ -160,7 +163,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                     w!(s, r##"<path d="M{} {}Q{} {} {} {}Z" fill="#1c1410"/>"##, N(sx - rw * 0.35), N(sy), N(sx), N(sy - rh * 1.4), N(sx + rw * 0.35), N(sy));
                 }
             }
-            D::Sak(sort, x, z, st) => rita_sak(&mut s, k, sort, *x, *z, *st),
+            D::Sak(sort, x, z, st) => rita_sak(&mut s, k, sort, *x, *z, *st, v.tid),
             D::Foremal(i) => { let (p, sort, _) = v.foremal[*i]; if let Some((sx, sy, sc)) = k.proj(p) { rita_foremal(&mut s, sort, sx, sy, sc); } }
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
@@ -335,8 +338,17 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
 }
 
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
-fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32) {
+fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
+    let symbol = match sort { "buske" | "vass" => Some("busk"), "träd" => Some("trad"), "olivträd" => Some("oliv"), "sten" | "klippa" => Some("sten"), "hus" => Some("hus"), _ => None };
+    if let Some(namn) = symbol {
+        let antal = crate::gen::miljo::VARIANTER.iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1);
+        let variant = ((x * 7.3 + z * 13.1).abs() as usize) % antal;
+        let svaj = if matches!(namn, "busk" | "trad" | "oliv") { (tid * 1.8 + x).sin() * 1.2 } else { 0.0 };
+        let skala = sc / 100.0 * st;
+        w!(s, r##"<use href="#{namn}{variant}" transform="translate({} {}) skewX({}) scale({:.4})"/>"##, N(sx), N(sy), N(svaj), skala);
+        return;
+    }
     let m = |v: f32| v * sc * st;
     let ram = format!(r#" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round""#, N((sc * 0.04).clamp(0.6, 2.5)));
     match sort {
@@ -365,4 +377,15 @@ fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32) {
         _ => ("#d8a860", format!("M{} {}Q{} {} {} {}Z", N(sx - m(0.16)), N(sy), N(sx), N(sy - m(0.2)), N(sx + m(0.16)), N(sy))),
     };
     w!(s, r#"<path d="{d}" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw));
+}
+
+/// markens mönster (gen/miljo.rs: m_sand, m_gras, m_sten) ovanpå grundfärgen; mönstret förskjuts med kameran så
+/// att det följer marken i sidled i stället för att ligga still på skärmen
+fn mark_monster(s: &mut String, k: &Kamera, p: &[V3], id: &str) {
+    let mut d = String::new();
+    let q = klipp_nara(p, k.pos.z - 0.3);
+    if q.len() < 3 { return; }
+    for (i, v) in q.iter().enumerate() { if let Some((x, y, _)) = k.proj(*v) { w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(x), N(y)); } }
+    let dx = -(k.pos.x * k.f / 20.0).rem_euclid(120.0);
+    w!(s, r##"<pattern id="{id}x" href="#{id}" patternTransform="translate({} 0)"/><path d="{d}Z" fill="url(#{id}x)"/>"##, N(dx));
 }

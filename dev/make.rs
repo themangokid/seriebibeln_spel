@@ -21,6 +21,7 @@ let steg: Vec<(&str, String)> = vec![
     ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
     ("bibeltext i rutan", "rx dev/checks/text.rs".into()),
     ("spel: rollista", "cd spel && rx gen/rollista.rs".into()),
+    ("spel: miljöns symboler", "cd spel && rx gen/miljo.rs".into()),
     ("spel: Markus som takter", "cd spel && rx gen/manus.rs MRK 1:1-16:20".into()),
     ("spel: delning NT + facit", "cd spel && rx gen/nt_rapport.rs".into()),
     ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into()),

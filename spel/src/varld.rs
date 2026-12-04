@@ -78,6 +78,8 @@ pub fn mark_y(plats: Plats, x: f32, z: f32) -> f32 {
 }
 /// vattnets höjd: summa av Gerstnervågor (GPU Gems kap. 1), förstärkta av stormen
 pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
+    // lugnare dyning när det inte stormar (vågorna gick för fort)
+    let t = t * (0.6 + storm * 0.4);
     let a = 0.08 + storm * 0.85;
     let mut h = 0.0;
     for (i, (kx, kz, w, amp)) in [(0.55f32, 0.12f32, 1.3f32, 0.5f32), (0.31, -0.2, 0.9, 0.7), (0.9, 0.35, 2.1, 0.25), (0.17, 0.05, 0.6, 1.0)].iter().enumerate() {
@@ -329,7 +331,7 @@ impl Varld {
             a.blend = (a.blend + dt / 0.25).min(1.0);
             let steg = if a.klipp == Klipp::Springa { 2.8 } else { 1.5 };
             a.fas += fart * dt / steg;
-            a.blink -= dt; if a.blink < -0.12 { a.blink = 2.0 + (a.fas * 7.3).fract() * 3.5; }
+            a.blink -= dt; if a.blink < -0.12 { a.blink = blinkpaus(self.tid, a.pos.x + a.pos.z * 3.1); }
             a.slap = mot(a.slap, (fart * 6.0).min(14.0), 0.35, dt);
         }
     }
@@ -338,4 +340,14 @@ impl Varld {
         let mal = crate::rigg::klipp(a.klipp, self.tid + i as f32 * 0.7, a.fas);
         a.forra.blanda(&mal, jamn(a.blend))
     }
+}
+
+/// Tid till nästa blinkning: log-normalfördelad med medel 5,2 s och standardavvikelse 3,1 s (spontana blinkningar
+/// är kraftigt högerskeva, PubMed 21345986), 0,8–20 s. Ögat är stängt 120 ms (Wikipedia/Blink: 100–150 ms).
+/// Slumpen kommer ur tid och plats, så varje figur blinkar i sin egen otakt.
+pub fn blinkpaus(tid: f32, salt: f32) -> f32 {
+    let h = |x: f32| ((x.sin() * 43758.547).fract()).abs().max(1e-4);
+    let (u1, u2) = (h(tid * 12.989 + salt * 78.233), h(tid * 39.346 + salt * 11.135));
+    let z = (-2.0 * u1.ln()).sqrt() * (std::f32::consts::TAU * u2).cos();
+    (1.4966 + 0.5515 * z).exp().clamp(0.8, 20.0)
 }

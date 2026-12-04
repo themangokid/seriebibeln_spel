@@ -7,7 +7,7 @@ pub mod verb;
 pub mod varld;
 pub mod utseende;
 pub mod plats;
-pub mod gen { pub mod manus; pub mod rollista; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
 
 use bild::{Bubbla, Textruta};
 use regi::*;
@@ -377,7 +377,8 @@ impl Spel {
         if self.klar() && self.serie[self.k].is_none() { self.serie[self.k] = Some(self.ut.clone()); }
         &self.ut
     }
-    pub fn defs() -> String { serieverk::text::alla_glyf_defs() }
+    /// allt som ritas många gånger finns en gång här: bokstäverna och miljöns symboler (gen/miljo.rs)
+    pub fn defs() -> String { format!("{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER) }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
