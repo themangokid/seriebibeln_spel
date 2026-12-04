@@ -115,3 +115,20 @@ Orsak till att text gick utanför: sidorna angav typsnittet Comic Neue men bädd
 - **Ordalydelsen**: radbrytningen kontrolleras ord för ord mot texten (TEXT_ÄNDRAD), och varje replik måste ritas (REPLIK_SAKNAS). Båda ligger på 0.
 - Kontroller: `rx dev/checks/text.rs [katalog]` (alla 91 204 rader i hela Bibeln: ruta_utanför, rad_för_bred, rad_utanför, rad_olåst, rad_utan_kontur = 0). `rx dev/checks/text_webblasare.rs [katalog] [antal]` mäter raderna i headless Chrome, med rätt typsnitt och med ett bredare reservtypsnitt: 0 utanför. Utan låsningen hittar den 133 fel på 11 sidor, så kontrollen fungerar.
 - Kostnad: 984 → 1 209 MB SVG, ritning 6,3 → 7,3 s.
+
+## v2.23 – spelet (spel/): spelmotor för serien, filmen och redigeraren
+Research och beslut: spel/FORSKNING.md (med källor).
+- **Värld:** 3D i meter med en nålhålskamera. Rapier 3D används för mark, klippor, karaktärskontroller (snäpp till marken, hopp) och kedjelänkar som går sönder.
+- **Figurer:** skelett med gång i fyra nyckelposer, tvåbens-IK och åtta munformer.
+- **Rörelser och vatten:** styrbeteenden (söka, fly, separation), Gerstnervågor och partiklar (regn, skum, mörker, stänk).
+- **Regi:** takter ur texten och en regeltabell verb → handling, med subjekt per sats (fokus, "den andra", grupp och ärvt subjekt).
+- **Bild:** kamera med död zon, iscensättning (ingen skymmer samtalet) och bubblor som följer talaren. Text som bokstavskonturer.
+- **Tal och berättelse delas rätt:** gen/manus.rs. Mark 4:39 "Tig! Var stilla!" | "Då lade sig vinden …". Huvudmanuset har fortfarande felet.
+- **Kör:** `cargo run --release --bin kor` (hela avsnittet utan webbläsare: 27 takter, repliker 11/11, 0 fel, 1,7 ms/bild). `rx gen/spelare.rs` ger ut/spelet.html.
+- **Kvar:**
+  - Himlen blir kvällslila i Gerasa.
+  - Mannen knäböjer ibland framför en lärjunge i stället för framför Jesus (målpunkt).
+  - Några svin fastnar vid kanten.
+  - Överför delningen av tal och berättelse till gen/scenplan.rs.
+  - Fler verb i regeltabellen.
+  - wasm-opt (4 MB).

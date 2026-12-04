@@ -1,0 +1,317 @@
+//! Skelett, rörelser och figurer (efter Spine: ben i ett träd, ritordning över delarna).
+//! Gången är fyra nyckelposer per steg (kontakt, ner, passage, upp) gånger två. Fötterna sätts med tvåbens-IK
+//! (cosinussatsen). Munnen har de åtta standardformerna (A–G, X). Mantlar släpar efter (följdrörelse).
+//! Riggen är i cm med origo på marken under höften, y uppåt, figuren tittar åt +x.
+use serieverk::svg::N;
+use std::fmt::Write;
+macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
+
+pub const KONTUR: &str = "#2a211c";
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Pose {
+    pub hx: f32, pub hy: f32, pub kropp: f32, pub hals: f32,
+    /// [främre, bakre] × [axel, armbåge, hand] i grader, 0 = rakt ner, + = framåt
+    pub arm: [[f32; 3]; 2],
+    /// [främre, bakre] × [höft, knä, fot]; knä + = böjt bakåt
+    pub ben: [[f32; 3]; 2],
+    /// hela kroppens vridning (ligga = -90)
+    pub rot: f32,
+    /// fötterna ställs på marken
+    pub planta: bool,
+}
+impl Pose {
+    pub fn blanda(&self, o: &Pose, t: f32) -> Pose {
+        let l = |a: f32, b: f32| a + (b - a) * t;
+        let mut p = *self;
+        p.hx = l(self.hx, o.hx); p.hy = l(self.hy, o.hy); p.kropp = l(self.kropp, o.kropp); p.hals = l(self.hals, o.hals); p.rot = l(self.rot, o.rot);
+        for s in 0..2 { for j in 0..3 { p.arm[s][j] = l(self.arm[s][j], o.arm[s][j]); p.ben[s][j] = l(self.ben[s][j], o.ben[s][j]); } }
+        p.planta = if t < 0.5 { self.planta } else { o.planta };
+        p
+    }
+}
+
+/// Rörelser som tidsfunktioner (t i sekunder, fas 0..1 för cykler)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka }
+
+fn p(arm: [[f32; 3]; 2], ben: [[f32; 3]; 2], kropp: f32, hy: f32) -> Pose { Pose { arm, ben, kropp, hy, planta: true, ..Default::default() } }
+
+/// Gångens nyckelposer för ett steg: (höft A, knä A, fot A, höft B, knä B, fot B, höjd)
+const GA_NYCKLAR: [[f32; 7]; 4] = [
+    [24.0, 4.0, -12.0, -22.0, 8.0, 18.0, 0.0],   // kontakt
+    [18.0, 18.0, 0.0, -14.0, 35.0, 25.0, -3.0],  // ner
+    [0.0, 6.0, 0.0, 10.0, 55.0, 10.0, 1.0],      // passage
+    [-12.0, 2.0, 20.0, 26.0, 20.0, -8.0, 3.0],   // upp
+];
+fn cykel(n: &[[f32; 7]; 4], fas: f32, amp: f32) -> ([f32; 3], [f32; 3], f32) {
+    let f = fas.rem_euclid(1.0) * 8.0;
+    let (steg, del) = (f as usize, f.fract());
+    let k = |i: usize| -> ([f32; 3], [f32; 3], f32) {
+        let r = n[i % 4];
+        let (a, b) = ([r[0] * amp, r[1] * amp, r[2]], [r[3] * amp, r[4] * amp, r[5]]);
+        if (i / 4) % 2 == 0 { (a, b, r[6] * amp) } else { (b, a, r[6] * amp) }
+    };
+    let (a0, b0, h0) = k(steg); let (a1, b1, h1) = k(steg + 1);
+    let l = |x: [f32; 3], y: [f32; 3]| [x[0] + (y[0] - x[0]) * del, x[1] + (y[1] - x[1]) * del, x[2] + (y[2] - x[2]) * del];
+    (l(a0, a1), l(b0, b1), h0 + (h1 - h0) * del)
+}
+
+pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
+    let andas = (t * 1.7).sin();
+    match k {
+        Klipp::Sta => p([[6.0 + andas, -12.0, 0.0], [-5.0 - andas, -10.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], 1.0 + andas * 0.6, 0.0),
+        Klipp::Ga => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.0); p([[-b[0] * 0.8, -18.0, 0.0], [-a[0] * 0.8, -15.0, 0.0]], [a, b], 4.0, h) }
+        Klipp::Springa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.6); p([[-b[0] * 1.1, -85.0, 0.0], [-a[0] * 1.1, -80.0, 0.0]], [[a[0], a[1] * 1.4, a[2]], [b[0], b[1] * 1.4, b[2]]], 15.0, h * 1.5) }
+        Klipp::Sitta => { let mut q = p([[25.0, -40.0, 0.0], [20.0, -40.0, 0.0]], [[88.0, 88.0, 0.0], [84.0, 92.0, 0.0]], 4.0 + andas * 0.5, -44.0); q.planta = false; q }
+        Klipp::SittaMark => { let mut q = p([[30.0, -30.0, 0.0], [20.0, -30.0, 0.0]], [[80.0, 30.0, 0.0], [75.0, 40.0, 0.0]], 8.0, -80.0); q.planta = false; q }
+        Klipp::Knaboja => p([[55.0, -35.0, 0.0], [50.0, -35.0, 0.0]], [[2.0, 92.0, 30.0], [-2.0, 92.0, 30.0]], 14.0, 0.0),
+        Klipp::Ligga => { let mut q = p([[4.0, -8.0, 0.0], [-4.0, -8.0, 0.0]], [[6.0, 10.0, 0.0], [2.0, 6.0, 0.0]], 0.0, 0.0); q.rot = -88.0 + andas * 0.6; q }
+        Klipp::Befalla => p([[150.0, -10.0, 0.0], [-12.0, -10.0, 0.0]], [[8.0, 2.0, 0.0], [-10.0, 4.0, 0.0]], -6.0, 0.0),
+        Klipp::Tala => p([[38.0 + andas * 6.0, -55.0, 0.0], [-6.0, -12.0, 0.0]], [[4.0, 3.0, 0.0], [-4.0, 3.0, 0.0]], 2.0, 0.0),
+        Klipp::Be => p([[70.0, -30.0, 0.0], [64.0, -34.0, 0.0]], [[4.0, 6.0, 0.0], [-4.0, 6.0, 0.0]], 16.0, 0.0),
+        Klipp::Rad => p([[115.0, -105.0, 0.0], [100.0, -100.0, 0.0]], [[6.0, 14.0, 0.0], [-8.0, 14.0, 0.0]], -10.0, -3.0),
+        Klipp::Skrika => p([[-40.0, -20.0, 0.0], [60.0, -10.0, 0.0]], [[10.0, 6.0, 0.0], [-12.0, 6.0, 0.0]], -10.0, 0.0),
+        Klipp::Vacka => p([[62.0 + (t * 14.0).sin() * 10.0, -15.0, 0.0], [40.0, -20.0, 0.0]], [[14.0, 20.0, 0.0], [-18.0, 16.0, 0.0]], 32.0, -4.0),
+        Klipp::Hoppa => { let mut q = p([[70.0, -60.0, 0.0], [60.0, -60.0, 0.0]], [[40.0, 80.0, 0.0], [30.0, 85.0, 0.0]], 10.0, 0.0); q.planta = false; q }
+        Klipp::Peka => p([[85.0, -4.0, 0.0], [-8.0, -12.0, 0.0]], [[6.0, 3.0, 0.0], [-6.0, 3.0, 0.0]], 0.0, 0.0),
+    }
+}
+
+/// Riggens leder i cm (figuren tittar åt +x)
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Leder { pub hoft: (f32, f32), pub nacke: (f32, f32), pub huvud: (f32, f32), pub huvud_v: f32,
+    pub axel: [(f32, f32); 2], pub armb: [(f32, f32); 2], pub hand: [(f32, f32); 2],
+    pub knä: [(f32, f32); 2], pub fotled: [(f32, f32); 2], pub ta: [(f32, f32); 2] }
+
+fn rikt(grader: f32) -> (f32, f32) { let a = grader.to_radians(); (a.sin(), -a.cos()) }
+fn plus(a: (f32, f32), d: (f32, f32), l: f32) -> (f32, f32) { (a.0 + d.0 * l, a.1 + d.1 * l) }
+
+pub const LAR: f32 = 44.0; pub const SKEN: f32 = 44.0; pub const FOT: f32 = 21.0;
+pub const OVERARM: f32 = 29.0; pub const UNDERARM: f32 = 25.0; pub const RYGG: f32 = 50.0;
+
+/// Tvåbens-IK i 2D med cosinussatsen (Juckett): vinklar (från lodrätt nedåt) för ben 1 och 2 så att änden når målet.
+/// `bak` väljer böjriktning (knän bakåt, armbågar framåt).
+pub fn ik2(rot: (f32, f32), mal: (f32, f32), l1: f32, l2: f32, bak: bool) -> (f32, f32) {
+    let (dx, dy) = (mal.0 - rot.0, mal.1 - rot.1);
+    let d = (dx * dx + dy * dy).sqrt().clamp((l1 - l2).abs() + 0.01, l1 + l2 - 0.01);
+    let bas = dx.atan2(-dy).to_degrees(); // 0 = nedåt
+    let a1 = ((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d)).clamp(-1.0, 1.0).acos().to_degrees();
+    let a2 = ((l1 * l1 + l2 * l2 - d * d) / (2.0 * l1 * l2)).clamp(-1.0, 1.0).acos().to_degrees();
+    if bak { (bas + a1, bas + a1 - (180.0 - a2)) } else { (bas - a1, bas - a1 + (180.0 - a2)) }
+}
+
+pub fn leder(p: &Pose) -> Leder {
+    let mut l = Leder::default();
+    let hoft = (p.hx, 95.0 + p.hy);
+    l.hoft = hoft;
+    let rygg = (p.kropp.to_radians().sin(), p.kropp.to_radians().cos());
+    l.nacke = plus(hoft, rygg, RYGG);
+    let hv = p.kropp + p.hals;
+    l.huvud_v = hv;
+    l.huvud = plus(l.nacke, (hv.to_radians().sin(), hv.to_radians().cos()), 13.0);
+    for s in 0..2 {
+        let ax = plus(plus(l.nacke, rygg, -5.0), (1.0, 0.0), if s == 0 { 2.5 } else { -3.0 });
+        l.axel[s] = ax;
+        let a1 = p.kropp + p.arm[s][0];
+        l.armb[s] = plus(ax, rikt(a1), OVERARM);
+        l.hand[s] = plus(l.armb[s], rikt(a1 - p.arm[s][1]), UNDERARM);
+        let hp = plus(hoft, (1.0, 0.0), if s == 0 { 2.0 } else { -2.0 });
+        let t = p.ben[s][0];
+        l.knä[s] = plus(hp, rikt(t), LAR);
+        let sk = t - p.ben[s][1];
+        l.fotled[s] = plus(l.knä[s], rikt(sk), SKEN);
+        l.ta[s] = plus(l.fotled[s], rikt(sk + 90.0 + p.ben[s][2]), FOT);
+    }
+    if p.rot.abs() > 0.1 {
+        let (s, c) = p.rot.to_radians().sin_cos();
+        let r = |q: (f32, f32)| { let (x, y) = (q.0 - hoft.0, q.1 - hoft.1); (hoft.0 + x * c - y * s, hoft.1 + x * s + y * c) };
+        l.nacke = r(l.nacke); l.huvud = r(l.huvud); l.huvud_v -= p.rot;
+        for s_ in 0..2 { l.axel[s_] = r(l.axel[s_]); l.armb[s_] = r(l.armb[s_]); l.hand[s_] = r(l.hand[s_]); l.knä[s_] = r(l.knä[s_]); l.fotled[s_] = r(l.fotled[s_]); l.ta[s_] = r(l.ta[s_]); }
+    }
+    // ställ på marken: lägsta punkten (fot, tå, knä, huvud) på y = 0
+    if p.planta || p.rot.abs() > 0.1 {
+        let mut lag = f32::MAX;
+        for s in 0..2 { for q in [l.fotled[s].1 - 6.0, l.ta[s].1 - 3.0, l.knä[s].1 - 6.0, l.hand[s].1 - 4.0] { lag = lag.min(q); } }
+        lag = lag.min(l.huvud.1 - 13.0).min(l.hoft.1 - 12.0);
+        let d = -lag;
+        let fl = |q: &mut (f32, f32)| q.1 += d;
+        fl(&mut l.hoft); fl(&mut l.nacke); fl(&mut l.huvud);
+        for s in 0..2 { fl(&mut l.axel[s]); fl(&mut l.armb[s]); fl(&mut l.hand[s]); fl(&mut l.knä[s]); fl(&mut l.fotled[s]); fl(&mut l.ta[s]); }
+    }
+    l
+}
+
+/// Utseende
+#[derive(Clone, Debug)]
+pub struct Utseende {
+    pub hud: &'static str, pub har: &'static str, pub frisyr: Frisyr, pub skagg: bool,
+    pub tunika: &'static str, pub mantel: Option<&'static str>, pub balte: &'static str, pub trasor: bool, pub alder: f32,
+}
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Frisyr { Kort, Lang, Vild, Lockig }
+
+/// Munformerna (Toon Boom/Rhubarb): A m b p, B s d k t i, C e, D a ä, E o å, F u y ö, G f v, X tyst
+pub fn munform(c: char) -> u8 {
+    match c.to_lowercase().next().unwrap_or(' ') {
+        'm' | 'b' | 'p' => 0, 's' | 'd' | 'j' | 'i' | 'k' | 't' | 'n' | 'l' | 'r' | 'g' | 'h' | 'c' | 'z' | 'x' | 'q' => 1,
+        'e' | 'é' => 2, 'a' | 'ä' => 3, 'o' | 'å' => 4, 'u' | 'y' | 'ö' | 'w' => 5, 'f' | 'v' => 6, _ => 7,
+    }
+}
+
+pub struct Ansikte { pub mun: u8, pub blink: bool, pub min: i8 /* -1 rädd, 0, 1 sträng */, pub sover: bool }
+
+fn kapsel(s: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32, fyll: &str, lw: f32) {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let l = (dx * dx + dy * dy).sqrt().max(0.01);
+    let (nx, ny) = (-dy / l, dx / l);
+    w!(s, r#"<path d="M{} {}L{} {}A{} {} 0 0 1 {} {}L{} {}A{} {} 0 0 1 {} {}Z" fill="{fyll}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
+        N(a.0 + nx * ra), N(a.1 + ny * ra), N(b.0 + nx * rb), N(b.1 + ny * rb), N(rb), N(rb), N(b.0 - nx * rb), N(b.1 - ny * rb), N(a.0 - nx * ra), N(a.1 - ny * ra), N(ra), N(ra), N(a.0 + nx * ra), N(a.1 + ny * ra), N(lw));
+}
+fn morkare(c: &str, k: f32) -> String {
+    let h = c.trim_start_matches('#');
+    if h.len() != 6 { return c.to_string(); }
+    let v = |i: usize| (u8::from_str_radix(&h[i..i + 2], 16).unwrap_or(0) as f32 * k).min(255.0) as u8;
+    format!("#{:02x}{:02x}{:02x}", v(0), v(2), v(4))
+}
+
+/// Ritar en person. `x, y` = fötternas skärmläge, `k` = px per cm, `vand` = ±1. `mantel_slap` = mantelns eftersläpning (cm).
+pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k: f32, vand: f32, a: &Ansikte, mantel_slap: f32, lw: f32) {
+    let l = leder(pose);
+    let sk = |q: (f32, f32)| (x + q.0 * k * vand, y - q.1 * k);
+    let hud_b = morkare(u.hud, 0.86);
+    let tun_b = morkare(u.tunika, 0.82);
+    let r = |cm: f32| cm * k;
+    // 1. mantel bak
+    if let Some(m) = u.mantel {
+        let ax = sk(l.axel[1]); let h = sk((l.hoft.0 - 10.0 - mantel_slap, (l.knä[1].1 - 18.0).max(8.0)));
+        let h2 = sk((l.hoft.0 + 4.0 - mantel_slap * 0.6, (l.knä[0].1 - 16.0).max(10.0)));
+        let n = sk(plus(l.nacke, (0.0, 1.0), -2.0));
+        w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
+            N(n.0), N(n.1), N(ax.0 - r(14.0) * vand), N((ax.1 + h.1) / 2.0), N(h.0), N(h.1), N(h2.0), N(h2.1), N(ax.0 + r(4.0) * vand), N((ax.1 + h2.1) / 2.0), N(n.0 + r(6.0) * vand), N(n.1), morkare(m, 0.8), N(lw));
+    }
+    // 2. bakre arm, 3. bakre ben
+    kapsel(s, sk(l.axel[1]), sk(l.armb[1]), r(5.0), r(4.5), &tun_b, lw);
+    kapsel(s, sk(l.armb[1]), sk(l.hand[1]), r(3.6), r(3.0), &hud_b, lw);
+    kapsel(s, sk(l.hand[1]), sk(l.hand[1]), r(3.8), r(3.8), &hud_b, lw);
+    let ben = |s: &mut String, i: usize, hud: &str| {
+        kapsel(s, sk(l.knä[i]), sk(l.fotled[i]), r(5.0), r(3.6), hud, lw);
+        kapsel(s, sk(l.fotled[i]), sk(l.ta[i]), r(3.2), r(2.6), "#6b4a2b", lw);
+        if u.trasor { kapsel(s, sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), hud, lw); }
+    };
+    ben(s, 1, &hud_b);
+    // 4. tunika: axlar → midja → fåll som följer knäna
+    if !u.trasor {
+        let (n, a0, a1) = (l.nacke, l.axel[0], l.axel[1]);
+        let fåll = |i: usize| { let k_ = l.knä[i]; let f = l.fotled[i]; (k_.0 + (f.0 - k_.0) * 0.45, k_.1 + (f.1 - k_.1) * 0.45) };
+        let midja_f = plus(l.hoft, (1.0, 0.0), 12.0); let midja_b = plus(l.hoft, (1.0, 0.0), -12.0);
+        let (fa, fb) = (fåll(0), fåll(1));
+        let (fram, bak) = if fa.0 > fb.0 { (fa, fb) } else { (fb, fa) };
+        let pts = [plus(n, (1.0, 0.0), 6.0), plus(a0, (1.0, 0.0), 5.0), midja_f, (fram.0 + 7.0, fram.1), (bak.0 - 7.0, bak.1), midja_b, plus(a1, (1.0, 0.0), -6.0), plus(n, (1.0, 0.0), -5.0)];
+        let mut d = String::new();
+        for (i, q) in pts.iter().enumerate() { let (px, py) = sk(*q); w!(d, "{}{} {}", if i == 0 { "M" } else { "L" }, N(px), N(py)); }
+        w!(s, r#"<path d="{d}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, u.tunika, N(lw));
+        // veck och skugga (ljuset från vänster/ovan)
+        let (m0, m1) = (sk(l.hoft), sk((fram.0 * 0.5 + bak.0 * 0.5, fram.1)));
+        w!(s, r#"<path d="M{} {}L{} {}" stroke="{tun_b}" stroke-width="{}" fill="none"/>"#, N(m0.0), N(m0.1), N(m1.0), N(m1.1), N(lw * 0.8));
+        let (b0, b1) = (sk(midja_b), sk(midja_f));
+        w!(s, r#"<path d="M{} {}L{} {}" stroke="{}" stroke-width="{}" stroke-linecap="round"/>"#, N(b0.0), N(b0.1), N(b1.0), N(b1.1), u.balte, N(r(3.2)));
+    } else {
+        // trasor: höftskynke och bar överkropp
+        kapsel(s, sk(l.hoft), sk(l.nacke), r(11.0), r(10.0), u.hud, lw);
+        let (h0, h1) = (sk(plus(l.hoft, (1.0, 0.0), -12.0)), sk(plus(l.hoft, (1.0, 0.0), 12.0)));
+        let (k0, k1) = (sk(plus(l.knä[1], (0.0, 1.0), 14.0)), sk(plus(l.knä[0], (0.0, 1.0), 12.0)));
+        w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}L{} {}L{} {}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
+            N(h0.0), N(h0.1), N(h1.0), N(h1.1), N(k1.0), N(k1.1), N((k0.0 + k1.0) / 2.0), N((k0.1 + k1.1) / 2.0 - r(5.0)), N(k0.0), N(k0.1), N(h0.0), N(h0.1), u.tunika, N(lw));
+    }
+    // 5. främre ben
+    ben(s, 0, u.hud);
+    // 6. mantel fram: band över främre axeln
+    if let Some(m) = u.mantel {
+        let (a0, h) = (sk(plus(l.axel[0], (0.0, 1.0), 3.0)), sk((l.hoft.0 - 6.0 - mantel_slap * 0.4, l.hoft.1 - 22.0)));
+        let a1 = sk(plus(l.axel[0], (1.0, 0.0), -9.0));
+        w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{m}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
+            N(a1.0), N(a1.1), N(a1.0 - r(4.0) * vand), N((a1.1 + h.1) / 2.0), N(h.0), N(h.1), N(h.0 + r(9.0) * vand), N(h.1 - r(6.0)), N(a0.0 + r(2.0) * vand), N((a0.1 + h.1) / 2.0), N(a0.0), N(a0.1), N(lw));
+    }
+    // 7. hals och huvud
+    kapsel(s, sk(l.nacke), sk(plus(l.nacke, (l.huvud_v.to_radians().sin(), l.huvud_v.to_radians().cos()), 7.0)), r(4.2), r(4.0), u.hud, lw);
+    let (hx, hy) = sk(l.huvud);
+    rita_huvud(s, u, hx, hy, k, vand, -(l.huvud_v) * vand, a, lw);
+    // 8. främre arm
+    kapsel(s, sk(l.axel[0]), sk(l.armb[0]), r(5.2), r(4.6), u.tunika, lw);
+    kapsel(s, sk(l.armb[0]), sk(l.hand[0]), r(3.7), r(3.1), u.hud, lw);
+    kapsel(s, sk(l.hand[0]), sk(l.hand[0]), r(4.0), r(4.0), u.hud, lw);
+}
+
+/// Huvudet i lokala cm (radie ~12), profil åt höger, roteras med `vrid` grader
+pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f32, vrid: f32, a: &Ansikte, lw: f32) {
+    let lwl = lw / k;
+    w!(s, r#"<g transform="translate({} {}) rotate({}) scale({} {})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N(x), N(y), N(vrid), N(k * vand), N(k), N(lwl));
+    let har = u.har;
+    // hår bak (långt/vilt)
+    match u.frisyr {
+        Frisyr::Lang => { w!(s, r#"<path d="M-6 -12Q-16 -8 -15 6Q-15 16 -9 20L-3 16Q-5 6 -2 -2Z" fill="{har}"/>"#); }
+        Frisyr::Vild => { w!(s, r#"<path d="M-4 -13L-14 -14L-11 -7L-19 -2L-12 2L-17 10L-9 9L-11 18L-3 13L-2 0Z" fill="{har}"/>"#); }
+        _ => {}
+    }
+    // skalle och öra
+    w!(s, r#"<ellipse cx="0" cy="0" rx="10.5" ry="12" fill="{}"/>"#, u.hud);
+    w!(s, r#"<path d="M9 -2Q13 0 12.5 3L10 4Z" fill="{}"/>"#, u.hud); // näsa
+    w!(s, r#"<ellipse cx="-2" cy="1" rx="2.2" ry="3" fill="{}"/>"#, morkare(u.hud, 0.9));
+    // skägg
+    if u.skagg { w!(s, r#"<path d="M-3 4Q-2 14 5 15Q10 15 11 8L9 8Q6 9 4 7Q1 7 -1 3Z" fill="{har}"/>"#); }
+    // hår topp
+    match u.frisyr {
+        Frisyr::Kort => { w!(s, r#"<path d="M-10 -2Q-12 -13 0 -13Q9 -13 10 -6Q4 -9 -2 -7Q-4 -3 -6 0Z" fill="{har}"/>"#); }
+        Frisyr::Lockig => { w!(s, r#"<path d="M-10 0Q-13 -6 -9 -10Q-7 -15 -1 -13Q4 -16 8 -11Q12 -9 9 -6Q4 -9 -2 -7Q-4 -2 -6 1Z" fill="{har}"/>"#); }
+        Frisyr::Lang => { w!(s, r#"<path d="M-10 0Q-12 -13 0 -13Q9 -13 10 -6Q4 -9 -1 -8Q-3 -4 -5 1Z" fill="{har}"/>"#); }
+        Frisyr::Vild => { w!(s, r#"<path d="M-10 0L-13 -9L-7 -10L-6 -16L-1 -12L3 -17L5 -11L11 -10L9 -6Q4 -9 -1 -8Q-3 -4 -5 1Z" fill="{har}"/>"#); }
+    }
+    // öga, ögonbryn
+    if a.blink || a.sover { w!(s, r#"<path d="M4 -2Q6 -0.5 8 -2" fill="none"/>"#); }
+    else {
+        w!(s, r##"<ellipse cx="6" cy="-2" rx="2.1" ry="2.5" fill="#fff" stroke-width="{}"/><circle cx="{}" cy="-1.8" r="1.2" fill="{KONTUR}" stroke="none"/>"##, N(lwl * 0.6), if a.min < 0 { "6.8" } else { "7" });
+    }
+    let bryn = match a.min { -1 => "M3 -6L8 -7", 1 => "M3 -7L8 -5", _ => "M3 -6Q6 -7.5 9 -6" };
+    w!(s, r#"<path d="{bryn}" fill="none" stroke="{har}" stroke-width="{}"/>"#, N(lwl * 1.2));
+    // munnen
+    let mun = match if a.sover { 7 } else { a.mun } {
+        0 => r#"<path d="M5.5 7.5L9.5 7.2" fill="none"/>"#,
+        1 => r##"<path d="M5.5 7Q7.5 8.4 9.6 7L9.4 8Q7.5 9.4 5.6 8Z" fill="#5a2420"/>"##,
+        2 => r##"<path d="M5.4 6.8Q7.5 7.6 9.8 6.6Q9.4 9.2 7.4 9.4Q5.8 9.2 5.4 6.8Z" fill="#5a2420"/>"##,
+        3 => r##"<path d="M5.2 6.5Q7.6 7 10 6.3Q9.8 10.6 7.5 10.8Q5.4 10.4 5.2 6.5Z" fill="#5a2420"/>"##,
+        4 => r##"<ellipse cx="7.8" cy="8.2" rx="1.6" ry="2" fill="#5a2420"/>"##,
+        5 => r##"<ellipse cx="8.2" cy="8" rx="1" ry="1.2" fill="#5a2420"/>"##,
+        6 => r#"<path d="M5.5 7.4Q7.5 8.6 9.8 7.4" fill="none"/>"#,
+        _ => if a.min < 0 { r#"<path d="M5.6 8.2Q7.5 7 9.4 8.2" fill="none"/>"# } else { r#"<path d="M5.6 7.6Q7.5 8.6 9.4 7.4" fill="none"/>"# },
+    };
+    s.push_str(mun);
+    s.push_str("</g>");
+}
+
+/// Ett svin: kropp, huvud med tryne, fyra ben i trav (diagonala par), knorr.
+pub fn rita_svin(s: &mut String, x: f32, y: f32, k: f32, vand: f32, fas: f32, fart: f32, lw: f32, farg: &str) {
+    let sk = |cx: f32, cy: f32| (x + cx * k * vand, y - cy * k);
+    let amp = (fart * 9.0).min(28.0);
+    let mork = morkare(farg, 0.75);
+    for (i, (bx, ph)) in [(-28.0f32, 0.5f32), (26.0, 0.0), (-24.0, 0.0), (30.0, 0.5)].iter().enumerate() {
+        let a = ((fas + ph) * std::f32::consts::TAU).sin() * amp;
+        let top = sk(*bx, 30.0);
+        let fot = sk(bx + a * 0.5, 2.0);
+        kapsel(s, top, fot, 4.0 * k, 3.0 * k, if i < 2 { &mork } else { farg }, lw);
+        if i == 1 { // kroppen mellan bakre och främre benparet
+            let (cx, cy) = sk(0.0, 44.0);
+            w!(s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{farg}" stroke="{KONTUR}" stroke-width="{}"/>"#, N(cx), N(cy), N(48.0 * k), N(21.0 * k), N(lw));
+            let (hx, hy) = sk(50.0, 46.0);
+            w!(s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{farg}" stroke="{KONTUR}" stroke-width="{}"/>"#, N(hx), N(hy), N(16.0 * k), N(13.0 * k), N(lw));
+            let (tx, ty) = sk(66.0, 42.0);
+            w!(s, r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{mork}" stroke="{KONTUR}" stroke-width="{}"/>"#, N(tx), N(ty), N(4.0 * k), N(6.0 * k), N(lw));
+            let (ex, ey) = sk(54.0, 50.0);
+            w!(s, r#"<circle cx="{}" cy="{}" r="{}" fill="{KONTUR}"/>"#, N(ex), N(ey), N(1.6 * k));
+            let (o0, o1, o2) = (sk(44.0, 56.0), sk(40.0, 68.0), sk(50.0, 58.0));
+            w!(s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{mork}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(o0.0), N(o0.1), N(o1.0), N(o1.1), N(o2.0), N(o2.1), N(lw));
+            let (t0, t1, t2) = (sk(-48.0, 50.0), sk(-58.0, 56.0), sk(-54.0, 46.0));
+            w!(s, r#"<path d="M{} {}Q{} {} {} {}" fill="none" stroke="{KONTUR}" stroke-width="{}" stroke-linecap="round"/>"#, N(t0.0), N(t0.1), N(t1.0), N(t1.1), N(t2.0), N(t2.1), N(lw));
+        }
+    }
+}

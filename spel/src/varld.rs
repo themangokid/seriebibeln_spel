@@ -1,0 +1,331 @@
+//! Världen: platser, fysik (Rapier), aktörer med karaktärskontroller och styrbeteenden (Reynolds),
+//! båtar som gungar på Gerstnervågor, partiklar (regn, skum, mörker, stänk) och saker som går sönder (kedjor).
+use crate::rigg::{Klipp, Pose, Utseende};
+use crate::v3::*;
+use rapier3d::control::{CharacterLength, KinematicCharacterController};
+use rapier3d::prelude::*;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Plats { Strand, Sjo, Gerasa }
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Slag { Person, Svin }
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Mal { Ingen, Punkt(V3), Aktor(usize, f32), FlyFran(usize), Riktning(V3) }
+
+pub struct Aktor {
+    pub namn: String, pub slag: Slag, pub ut: Utseende,
+    pub pos: V3, pub vel: V3, pub vy: f32, pub vand: f32, pub mark: bool,
+    pub kropp: RigidBodyHandle,
+    pub mal: Mal, pub springer: bool, pub framme: bool,
+    pub klipp: Klipp, pub over: Option<Klipp>, pub forra: Pose, pub blend: f32, pub fas: f32,
+    pub ombord: Option<(usize, V3)>, pub titta: Option<usize>,
+    pub mun: u8, pub blink: f32, pub min: i8, pub sover: bool, pub talar: bool,
+    pub besatt: f32, pub synlig: bool, pub sjunker: f32, pub slap: f32, pub kedjor: bool,
+}
+
+pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
+
+#[derive(Clone, Copy)]
+pub struct Partikel { pub pos: V3, pub vel: V3, pub liv: f32, pub max: f32, pub typ: u8, pub r: f32 }
+pub const REGN: u8 = 0; pub const SKUM: u8 = 1; pub const MORKER: u8 = 2; pub const STANK: u8 = 3; pub const DAMM: u8 = 4;
+
+pub struct Bit { pub kropp: RigidBodyHandle, pub agare: usize }
+
+pub struct Fysik {
+    pub kroppar: RigidBodySet, pub kolliderare: ColliderSet, pub leder: ImpulseJointSet, pub multi: MultibodyJointSet,
+    pub ip: IntegrationParameters, pub pl: PhysicsPipeline, pub isl: IslandManager, pub bf: DefaultBroadPhase, pub nf: NarrowPhase, pub ccd: CCDSolver,
+    pub kontroll: KinematicCharacterController,
+}
+impl Fysik {
+    fn ny() -> Fysik {
+        let mut kontroll = KinematicCharacterController::default();
+        kontroll.snap_to_ground = Some(CharacterLength::Absolute(0.3));
+        kontroll.max_slope_climb_angle = 50f32.to_radians();
+        kontroll.offset = CharacterLength::Absolute(0.02);
+        Fysik { kroppar: RigidBodySet::new(), kolliderare: ColliderSet::new(), leder: ImpulseJointSet::new(), multi: MultibodyJointSet::new(),
+            ip: IntegrationParameters::default(), pl: PhysicsPipeline::new(), isl: IslandManager::new(), bf: DefaultBroadPhase::new(), nf: NarrowPhase::new(), ccd: CCDSolver::new(), kontroll }
+    }
+}
+
+pub struct Varld {
+    pub fys: Fysik, pub aktorer: Vec<Aktor>, pub batar: Vec<Bat>, pub partiklar: Vec<Partikel>, pub bitar: Vec<Bit>,
+    pub plats: Plats, pub storm: f32, pub storm_mal: f32, pub tid: f32, pub kvall: f32, pub blixt: f32, pub slump: Slump,
+    pub morker_fran: Option<(usize, Vec<usize>, f32)>,
+}
+
+// ---------------- platsernas mark ----------------
+/// Gerasa: stranden (x > 0, z > -14), sjön till vänster och i viken framför klippan, platån (y = 9) bakom (z < -22).
+pub fn i_vatten(plats: Plats, x: f32, z: f32) -> bool {
+    match plats {
+        Plats::Sjo => true,
+        Plats::Strand => z < -6.0,
+        Plats::Gerasa => x < -2.0 || (z < -8.0 && z > -22.0 && x < 22.0),
+    }
+}
+pub fn mark_y(plats: Plats, x: f32, z: f32) -> f32 {
+    match plats {
+        Plats::Gerasa if z <= -22.0 && x > -6.0 => 9.0,
+        Plats::Gerasa if x >= 22.0 && z < -12.0 => (9.0 * ((-12.0 - z) / 10.0)).clamp(0.0, 9.0),
+        _ => 0.0,
+    }
+}
+/// vattnets höjd: summa av Gerstnervågor (GPU Gems kap. 1), förstärkta av stormen
+pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
+    let a = 0.08 + storm * 0.85;
+    let mut h = 0.0;
+    for (i, (kx, kz, w, amp)) in [(0.55f32, 0.12f32, 1.3f32, 0.5f32), (0.31, -0.2, 0.9, 0.7), (0.9, 0.35, 2.1, 0.25), (0.17, 0.05, 0.6, 1.0)].iter().enumerate() {
+        h += amp * a * (kx * x + kz * z - w * t + i as f32 * 1.7).sin();
+    }
+    h
+}
+
+impl Varld {
+    pub fn ny(plats: Plats, fro: &str) -> Varld {
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None };
+        v.bygg_mark();
+        v
+    }
+    /// statiska kolliderare för platsen (marken, platån, sluttningen, gravklipporna, en botten under vattnet)
+    pub fn bygg_mark(&mut self) {
+        let f = &mut self.fys;
+        let mut lagg = |b: ColliderBuilder| { f.kolliderare.insert(b.build()); };
+        lagg(ColliderBuilder::cuboid(400.0, 0.5, 400.0).translation(Vector::new(0.0, -2.2, 0.0))); // botten under vattnet
+        match self.plats {
+            Plats::Strand => { lagg(ColliderBuilder::cuboid(200.0, 0.5, 43.0).translation(Vector::new(0.0, -0.5, 37.0))); }
+            Plats::Sjo => {}
+            Plats::Gerasa => {
+                lagg(ColliderBuilder::cuboid(101.0, 0.5, 34.0).translation(Vector::new(99.0, -0.5, 26.0)));
+                lagg(ColliderBuilder::cuboid(89.0, 0.5, 7.0).translation(Vector::new(111.0, -0.5, -15.0)));
+                lagg(ColliderBuilder::cuboid(60.0, 4.5, 30.0).translation(Vector::new(54.0, 4.5, -52.0)));
+                for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lagg(ColliderBuilder::ball(r).translation(Vector::new(x, r * 0.5, z))); }
+            }
+        }
+    }
+    pub fn ny_aktor(&mut self, namn: &str, slag: Slag, ut: Utseende, pos: V3) -> usize {
+        let (hh, r) = if slag == Slag::Person { (0.55, 0.28) } else { (0.2, 0.32) };
+        let kropp = self.fys.kroppar.insert(RigidBodyBuilder::kinematic_position_based().translation(Vector::new(pos.x, pos.y + hh + r, pos.z)).build());
+        self.fys.kolliderare.insert_with_parent(ColliderBuilder::capsule_y(hh, r).build(), kropp, &mut self.fys.kroppar);
+        let vand = 1.0;
+        self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
+            klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false });
+        self.aktorer.len() - 1
+    }
+    pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
+        self.batar.push(Bat { pos, roll: 0.0, mal_x: None, fart: 0.0, langd: if liten { 5.0 } else { 8.2 }, bredd: if liten { 1.6 } else { 2.3 }, liten });
+        self.batar.len() - 1
+    }
+    /// platser ombord: i rader längs båten, aktern (bakre änden) först
+    pub fn bat_plats(&self, b: usize, nr: usize) -> V3 {
+        let bat = &self.batar[b];
+        let rad = (nr / 2) as f32; let sida = if nr % 2 == 0 { 0.35 } else { -0.35 };
+        v3(-bat.langd * 0.36 + rad * 1.3, 0.25, sida * bat.bredd)
+    }
+    /// kedjor på handlederna: länkar som dynamiska kroppar sammanfogade med leder
+    pub fn ge_kedjor(&mut self, a: usize) {
+        self.aktorer[a].kedjor = true;
+        let p = self.aktorer[a].pos;
+        for i in 0..7 {
+            let h = self.fys.kroppar.insert(RigidBodyBuilder::dynamic().translation(Vector::new(p.x + 0.2, p.y + 1.0 - i as f32 * 0.09, p.z + 0.1)).linear_damping(0.6).build());
+            self.fys.kolliderare.insert_with_parent(ColliderBuilder::ball(0.035).density(6.0).collision_groups(InteractionGroups::new(Group::GROUP_2, Group::GROUP_1)).build(), h, &mut self.fys.kroppar);
+            self.bitar.push(Bit { kropp: h, agare: a });
+        }
+    }
+    /// kedjorna slits: länkarna får en impuls och faller (förfrakturerat: hela kedjan byts mot lösa länkar)
+    pub fn bryt_kedjor(&mut self, a: usize) {
+        self.aktorer[a].kedjor = false;
+        let mut s = self.slump.clone();
+        for b in self.bitar.iter_mut().filter(|b| b.agare == a) {
+            b.agare = usize::MAX;
+            if let Some(k) = self.fys.kroppar.get_mut(b.kropp) { k.apply_impulse(Vector::new(s.mellan(-0.08, 0.08), s.mellan(0.05, 0.15), s.mellan(-0.05, 0.08)), true); }
+        }
+        self.slump = s;
+    }
+
+    // ---------------- ett tidssteg ----------------
+    pub fn steg(&mut self, dt: f32) {
+        self.tid += dt;
+        self.storm = mot(self.storm, self.storm_mal, if self.storm_mal < self.storm { 0.6 } else { 3.0 }, dt);
+        self.blixt = (self.blixt - dt * 3.0).max(0.0);
+        if self.storm > 0.6 && self.slump.f() < dt * 0.25 { self.blixt = 1.0; }
+        self.styr(dt);
+        self.flytta_batar(dt);
+        self.flytta_aktorer(dt);
+        self.fysik_steg(dt);
+        self.partiklar_steg(dt);
+        self.animera(dt);
+    }
+    /// styrbeteenden: söka/ankomst, förfölja, fly, separation (Reynolds 1999)
+    fn styr(&mut self, dt: f32) {
+        let n = self.aktorer.len();
+        let poser: Vec<(V3, Slag, bool)> = self.aktorer.iter().map(|a| (a.pos, a.slag, a.synlig && a.ombord.is_none())).collect();
+        for i in 0..n {
+            let a = &self.aktorer[i];
+            if a.ombord.is_some() || a.sjunker > 0.0 { continue; }
+            let max = match (a.slag, a.springer) { (Slag::Svin, true) => 6.5, (Slag::Svin, false) => 0.9, (_, true) => 4.2, _ => 1.35 };
+            let mut onskad = V3::default();
+            let mut framme = true;
+            match a.mal {
+                Mal::Punkt(_) | Mal::Aktor(_, _) => {
+                    let (p, stopp) = match a.mal { Mal::Aktor(j, d) => { let q = poser[j].0; let r = (a.pos - q).plan(); (q + r.norm() * d, 0.15) } Mal::Punkt(p) => (p, 0.15), _ => unreachable!() };
+                    let d = (p - a.pos).plan();
+                    let l = d.len();
+                    if l > stopp { framme = false; let fart = (max * (l / 1.2).min(1.0)).max(0.5); onskad = d.norm() * fart; }
+                }
+                Mal::FlyFran(j) => { let d = (a.pos - poser[j].0).plan(); framme = false; onskad = d.norm() * max; }
+                Mal::Riktning(r) => { framme = false; onskad = r.norm() * max; }
+                _ => {}
+            }
+            // separation från grannar
+            let mut sep = V3::default();
+            for (j, (q, sl, syns)) in poser.iter().enumerate() {
+                if j == i || !*syns || *sl != a.slag && a.slag == Slag::Svin { continue; }
+                let d = (a.pos - *q).plan(); let l = d.len();
+                let r = if a.slag == Slag::Svin { 1.1 } else { 0.75 };
+                if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * 1.6); }
+            }
+            let a = &mut self.aktorer[i];
+            let mal_v = onskad + sep;
+            a.vel.x = mot(a.vel.x, mal_v.x, 0.18, dt); a.vel.z = mot(a.vel.z, mal_v.z, 0.18, dt);
+            a.framme = framme;
+            if framme && sep.len() < 0.05 && matches!(a.mal, Mal::Punkt(_) | Mal::Aktor(_, _)) { a.vel.x *= 0.8; a.vel.z *= 0.8; }
+        }
+    }
+    fn flytta_batar(&mut self, dt: f32) {
+        let (t, s) = (self.tid, self.storm);
+        for b in &mut self.batar {
+            // båten styr mot målet (ankomst: saktar in sista biten), fören åt färdriktningen i x
+            if let Some((mx, mz)) = b.mal_x {
+                let (dx, dz) = (mx - b.pos.x, mz - b.pos.z); let l = (dx * dx + dz * dz).sqrt();
+                b.fart = mot(b.fart, (l / 4.0).min(1.0) * 2.6, 1.5, dt);
+                if l > 0.05 { b.pos.x += dx / l * b.fart * dt; b.pos.z += dz / l * b.fart * dt; }
+                if l < 0.15 { b.mal_x = None; }
+            } else { b.fart = mot(b.fart, 0.0, 0.8, dt); }
+            let h0 = vag(b.pos.x - b.langd * 0.4, b.pos.z, t, s); let h1 = vag(b.pos.x + b.langd * 0.4, b.pos.z, t, s);
+            b.pos.y = (h0 + h1) * 0.5;
+            b.roll = ((h1 - h0) / (b.langd * 0.8)).atan().to_degrees() * 0.8;
+        }
+    }
+    fn flytta_aktorer(&mut self, dt: f32) {
+        let g = 18.0;
+        for i in 0..self.aktorer.len() {
+            if let Some((b, lokal)) = self.aktorer[i].ombord {
+                let bat = &self.batar[b];
+                let (s, c) = bat.roll.to_radians().sin_cos();
+                // den som sover ligger på en dyna på det upphöjda akterdäcket (syns över relingen)
+                let ly = if self.aktorer[i].sover { 0.72 } else { lokal.y };
+                let p = v3(bat.pos.x + lokal.x * c, bat.pos.y + ly + lokal.x * s, bat.pos.z + lokal.z);
+                let a = &mut self.aktorer[i];
+                a.vel = v3(bat.fart, 0.0, 0.0); a.pos = p; a.mark = true;
+                if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(p.x, p.y + 0.83, p.z)); }
+                continue;
+            }
+            if self.aktorer[i].sjunker > 0.0 {
+                let a = &mut self.aktorer[i];
+                a.sjunker += dt; a.pos.y -= dt * 0.5; a.vel = a.vel * 0.9;
+                if a.sjunker > 3.0 { a.synlig = false; }
+                continue;
+            }
+            let (hh, r) = if self.aktorer[i].slag == Slag::Person { (0.55f32, 0.28f32) } else { (0.2, 0.32) };
+            // människor går inte ut i sjön: steget stoppas vid strandkanten (djuren som störtar ner gör det)
+            {
+                let plats = self.plats;
+                let a = &mut self.aktorer[i];
+                if a.slag == Slag::Person && a.mark {
+                    if i_vatten(plats, a.pos.x + a.vel.x * dt * 6.0, a.pos.z) { a.vel.x = 0.0; }
+                    if i_vatten(plats, a.pos.x, a.pos.z + a.vel.z * dt * 6.0) { a.vel.z = 0.0; }
+                }
+            }
+            let a = &self.aktorer[i];
+            let onskad = Vector::new(a.vel.x * dt, (a.vy - g * dt) * dt, a.vel.z * dt);
+            let kropp = a.kropp;
+            let pos = *self.fys.kroppar[kropp].position();
+            let form = SharedShape::capsule_y(hh, r);
+            let qp = self.fys.bf.as_query_pipeline(self.fys.nf.query_dispatcher(), &self.fys.kroppar, &self.fys.kolliderare, QueryFilter::new().exclude_rigid_body(kropp).groups(InteractionGroups::new(Group::GROUP_1, Group::GROUP_1)));
+            let rorelse = self.fys.kontroll.move_shape(dt, &qp, &*form, &pos, onskad, |_| {});
+            let ny = pos.translation.vector + rorelse.translation;
+            self.fys.kroppar[kropp].set_next_kinematic_translation(ny);
+            let a = &mut self.aktorer[i];
+            a.mark = rorelse.grounded;
+            a.vy = if rorelse.grounded { 0.0 } else { a.vy - g * dt };
+            a.pos = v3(ny.x, ny.y - hh - r, ny.z);
+            // i vattnet (svinen som störtar ner): sjunker och drunknar
+            if i_vatten(self.plats, a.pos.x, a.pos.z) && a.pos.y < -0.4 && a.sjunker == 0.0 { a.sjunker = 0.01; let p = a.pos; self.stank(p, 26); }
+        }
+    }
+    /// en fysiksteg utan rörelse, så att kollisionsvärlden finns innan någon går (annars faller alla första bilden)
+    pub fn forbered(&mut self) { self.fysik_steg(1e-4); }
+    fn fysik_steg(&mut self, dt: f32) {
+        // kedjelänkar som fortfarande sitter fast följer handleden (fjäder mot handens läge)
+        for b in &self.bitar {
+            if b.agare == usize::MAX { continue; }
+            let a = &self.aktorer[b.agare];
+            let mal = a.pos + v3(0.28 * a.vand, 0.95, 0.12);
+            if let Some(k) = self.fys.kroppar.get_mut(b.kropp) {
+                let p = k.translation();
+                let d = Vector::new(mal.x - p.x, mal.y - p.y, mal.z - p.z);
+                if d.norm() > 0.12 { k.apply_impulse(d * 0.004, true); }
+            }
+        }
+        let f = &mut self.fys;
+        f.ip.dt = dt;
+        f.pl.step(&Vector::new(0.0, -9.81, 0.0), &f.ip, &mut f.isl, &mut f.bf, &mut f.nf, &mut f.kroppar, &mut f.kolliderare, &mut f.leder, &mut f.multi, &mut f.ccd, &(), &());
+    }
+    pub fn stank(&mut self, p: V3, n: usize) {
+        for _ in 0..n { let v = v3(self.slump.mellan(-2.0, 2.0), self.slump.mellan(2.0, 5.5), self.slump.mellan(-1.0, 1.0)); self.partiklar.push(Partikel { pos: p + v3(0.0, 0.1, 0.0), vel: v, liv: 0.0, max: self.slump.mellan(0.6, 1.2), typ: STANK, r: self.slump.mellan(0.04, 0.1) }); }
+    }
+    fn partiklar_steg(&mut self, dt: f32) {
+        let mut s = self.slump.clone();
+        let (storm, plats) = (self.storm, self.plats);
+        // regn kring kameran (läggs i en låda kring båtarna/aktörerna)
+        let mitt = self.batar.first().map(|b| b.pos).or(self.aktorer.first().map(|a| a.pos)).unwrap_or_default();
+        let n_regn = (storm * 900.0 * dt) as usize;
+        for _ in 0..n_regn { self.partiklar.push(Partikel { pos: mitt + v3(s.mellan(-14.0, 14.0), s.mellan(6.0, 10.0), s.mellan(-10.0, 8.0)), vel: v3(-6.0 * storm, -14.0, 0.0), liv: 0.0, max: 1.2, typ: REGN, r: 0.0 }); }
+        // skum på vågtopparna kring båtarna
+        for b in &self.batar { if storm > 0.3 && s.f() < dt * 25.0 * storm { let x = b.pos.x + s.mellan(-b.langd, b.langd); self.partiklar.push(Partikel { pos: v3(x, vag(x, b.pos.z + 1.4, self.tid, storm) + 0.2, b.pos.z + b.bredd * 0.6), vel: v3(s.mellan(-2.0, 1.0), s.mellan(1.5, 4.0), s.mellan(0.0, 1.0)), liv: 0.0, max: 0.9, typ: SKUM, r: s.mellan(0.05, 0.14) }); } }
+        // mörker kring den besatte; när andarna far ut strömmar mörkret till svinen
+        for (i, a) in self.aktorer.iter().enumerate() {
+            if a.besatt > 0.05 && a.synlig && s.f() < dt * (if self.morker_fran.is_some() { 40.0 } else { 9.0 }) * a.besatt {
+                let mal = match &self.morker_fran { Some((fran, till, _)) if *fran == i && !till.is_empty() => Some(till[(s.u() as usize) % till.len()]), _ => None };
+                let vel = match mal { Some(j) => (self.aktorer[j].pos + v3(0.0, 0.6, 0.0) - a.pos).norm() * 7.0, None => v3(s.mellan(-0.3, 0.3), s.mellan(0.3, 0.8), s.mellan(-0.2, 0.2)) };
+                // mörkret syns som tunna slöjor kring kroppen, inte ett moln som döljer honom
+                let sida = if s.f() < 0.5 { -1.0 } else { 1.0 };
+                self.partiklar.push(Partikel { pos: a.pos + v3(sida * s.mellan(0.25, 0.45), s.mellan(0.4, 1.8), -0.3), vel, liv: 0.0, max: if mal.is_some() { 2.4 } else { 1.1 }, typ: MORKER, r: s.mellan(0.05, 0.12) });
+            }
+        }
+        self.slump = s;
+        let tid = self.tid;
+        self.partiklar.retain_mut(|p| {
+            p.liv += dt;
+            if p.typ == STANK || p.typ == SKUM { p.vel.y -= 9.8 * dt; }
+            if p.typ == MORKER { p.vel = p.vel * (1.0 - dt * 0.2); }
+            p.pos = p.pos + p.vel * dt;
+            let golv = if i_vatten(plats, p.pos.x, p.pos.z) { vag(p.pos.x, p.pos.z, tid, storm) } else { mark_y(plats, p.pos.x, p.pos.z) };
+            p.liv < p.max && !(p.typ == REGN && p.pos.y < golv)
+        });
+        if self.partiklar.len() > 2500 { let n = self.partiklar.len() - 2500; self.partiklar.drain(0..n); }
+    }
+    fn animera(&mut self, dt: f32) {
+        let tid = self.tid;
+        let poser: Vec<V3> = self.aktorer.iter().map(|a| a.pos).collect();
+        for (i, a) in self.aktorer.iter_mut().enumerate() {
+            let fart = a.vel.plan().len();
+            if fart > 0.15 && a.ombord.is_none() { a.vand = if a.vel.x.abs() > 0.05 { a.vel.x.signum() } else { a.vand }; }
+            else if let Some(j) = a.titta { let dx = poser[j].x - a.pos.x; if dx.abs() > 0.1 { a.vand = dx.signum(); } }
+            let ny = if a.sover { Klipp::Ligga } else if a.ombord.is_none() && fart > 2.4 { Klipp::Springa } else if a.ombord.is_none() && fart > 0.25 { Klipp::Ga } else if let Some(o) = a.over { o } else if a.talar { Klipp::Tala } else { Klipp::Sta };
+            if ny != a.klipp { a.forra = a.forra.blanda(&crate::rigg::klipp(a.klipp, tid + i as f32 * 0.7, a.fas), jamn(a.blend)); a.klipp = ny; a.blend = 0.0; }
+            a.blend = (a.blend + dt / 0.25).min(1.0);
+            let steg = if a.klipp == Klipp::Springa { 2.8 } else { 1.5 };
+            a.fas += fart * dt / steg;
+            a.blink -= dt; if a.blink < -0.12 { a.blink = 2.0 + (a.fas * 7.3).fract() * 3.5; }
+            a.slap = mot(a.slap, (fart * 6.0).min(14.0), 0.35, dt);
+        }
+    }
+    pub fn pose(&self, i: usize) -> Pose {
+        let a = &self.aktorer[i];
+        let mal = crate::rigg::klipp(a.klipp, self.tid + i as f32 * 0.7, a.fas);
+        a.forra.blanda(&mal, jamn(a.blend))
+    }
+}

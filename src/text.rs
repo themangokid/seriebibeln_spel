@@ -27,6 +27,8 @@ pub fn glyf_defs(svg: &str) -> String {
     for id in ids { if let Some(c) = char::from_u32(id) { if let Ok(i) = glyf::GLYFER.binary_search_by(|(k, _, _)| k.cmp(&c)) { ut.push_str(&format!(r#"<path id="q{:x}" d="{}"/>"#, id, glyf::GLYFER[i].2)); } } }
     ut
 }
+/// Alla glyfers definitioner (för spelet, som ritar text i varje bild och definierar bokstäverna en gång).
+pub fn alla_glyf_defs() -> String { glyf::GLYFER.iter().filter(|g| !g.2.is_empty()).map(|(c, _, d)| format!(r#"<path id="q{:x}" d="{}"/>"#, *c as u32, d)).collect() }
 pub use gen::TYPSNITT;
 
 pub fn bredd_em(c: char) -> f32 {
