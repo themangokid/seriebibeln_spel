@@ -55,5 +55,5 @@ pub const LANGD: &[(&str, f32)] = &[("kort", 0.6), ("lång", 1.8), ("långa", 1.
 /// kameravinkel: hög (ovanifrån), låg (underifrån), över axeln, detalj (insert)
 pub const VINKELORD: &[(&str, &str)] = &[("ovanifrån", "hog"), ("fågelperspektiv", "hog"), ("högvinkel", "hog"), ("underifrån", "lag"), ("grodperspektiv", "lag"), ("lågvinkel", "lag"), ("överaxel", "axel"), ("detalj", "detalj"), ("insert", "detalj")];
 /// bildeffekter som kan kombineras med vinkeln
-pub const BILDEFFEKTORD: &[(&str, &str)] = &[("siluett", "siluett"), ("sned", "sned"), ("lutning", "sned"), ("fokus", "fokus"), ("fokuslinjer", "fokus")];
+pub const BILDEFFEKTORD: &[(&str, &str)] = &[("siluett", "siluett"), ("sned", "sned"), ("lutning", "sned"), ("fokus", "fokus"), ("fokuslinjer", "fokus"), ("liknelse", "liknelse")];
 pub const BILDORD: &[(&str, &str)] = &[("total", "total"), ("totalbild", "total"), ("helbild", "helbild"), ("halvbild", "halvbild"), ("närbild", "narbild"), ("närbilden", "narbild"), ("closeup", "narbild")];

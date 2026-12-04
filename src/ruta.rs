@@ -201,7 +201,9 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     let bak_bygg = |o: &Obj| o.bygg && o.e.rel.is_none() && o.e.djup == 0 && (har_folk || bg.staket_y.is_some() || ob.len() > 1) && !(bg.vatten_y.is_some() && o.plats == Plats::Flyter);
     let bak_bygg_v: Vec<bool> = ob.iter().map(|o| bak_bygg(o)).collect();
     let max_h = ob.iter().enumerate().filter(|(i, o)| pa_mark(o) && !bak_bygg_v[*i]).map(|(_, o)| o).map(|o| komp_h(o.hm) * o.e.skala).fold(1.7f32, f32::max);
-    let ppm = ((mark_y - bh * 0.06) / max_h).min((mark_y - bh * if har_text { 0.27 } else { 0.13 }) / 1.7);
+    // plats ovanför huvudena: minst lika mycket som berättarrutorna uppe faktiskt tar (mätt med samma radbrytning)
+    let text_topp = if har_text { (bh * 0.27).max(7.0 + textblock_h(ruta, bw) + bh * 0.05) } else { bh * 0.13 };
+    let ppm = ((mark_y - bh * 0.06) / max_h).min(((mark_y - text_topp) / 1.7).max(bh * 0.1));
     for o in ob.iter_mut() {
         o.h = (komp_h(o.hm) * ppm * o.e.skala).max(bh * 0.06);
         if o.figur { o.h = o.h.max(bh * if o.hm < 1.5 { 0.28 } else { 0.36 } * o.e.skala); }
@@ -389,6 +391,9 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             let cy = mal.iter().map(|&i| ob[i].y - ob[i].h * 0.85).sum::<f32>() / mal.len() as f32;
             // huvudena hamnar på övre tredjedelslinjen (plats för bubblor ovanför)
             let (ax, ay) = (if mal.len() == 1 { bw / 3.0 } else { bw / 2.0 }, bh * if zoom > 2.0 { 0.45 } else { 0.4 });
+            // huvudena får inte hamna under berättarrutorna: sänk siktpunkten så att hjässan ligger under texten
+            let hz = mal.iter().map(|&i| ob[i].h).sum::<f32>() / mal.len() as f32 * zoom;
+            let ay = ay.max(7.0 + textblock_h(ruta, bw) + hz * 0.17 + 6.0);
             for o in ob.iter_mut().filter(|o| o.placerad) {
                 o.x = ax + (o.x - cx) * zoom; o.y = ay + (o.y - cy) * zoom; o.h *= zoom; o.w *= zoom;
             }
@@ -482,6 +487,13 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 else { let kol = n.min(4); x = o.x + ((k % kol) as f32 - (kol - 1) as f32 / 2.0) * o.w * 0.75; y = o.y + (k / kol) as f32 * o.h * 0.25 + (k % 2) as f32 * 3.0; }
             }
             // besatt av en oren ande: mörkt, oroligt skuggsken bakom figuren (ondskan syns, utan att någon gestalt ritas)
+            if o.figur && matches!(o.e.pose, Some("sitta")) && o.e.rel.is_none() {
+                let (sh, sw) = (o.h * 0.3, o.w * 0.62);
+                let sx = x - o.vand * o.w * 0.08;
+                w!(objekt, r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}" stroke="{}" stroke-width="{}"/><rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity=".35"/>"#,
+                    N(sx - sw / 2.0), N(y - sh), N(sw), N(sh), N(sh * 0.12), p(if ctx.biblisk { "gra_ljus" } else { "brun" }), p("gra"), N((o.h * 0.012).max(1.0)),
+                    N(if bg.ljus > 0.0 { sx - sw / 2.0 } else { sx + sw * 0.25 }), N(y - sh), N(sw * 0.25), N(sh), p("gra"));
+            }
             if o.e.besatt && o.figur && k == 0 {
                 let (cx, cy) = (x, y - o.h * 0.55);
                 for (i, (rx, ry, op)) in [(0.62f32, 0.62f32, 0.22f32), (0.48, 0.52, 0.3), (0.36, 0.42, 0.38)].iter().enumerate() {
@@ -537,6 +549,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     if axel_idx.is_some() { w!(pre, r#"<filter id="axel{}"><feFlood flood-color="{}"/><feComposite in2="SourceAlpha" operator="in"/></filter>"#, ctx.fro.len(), p("mork")); }
     let scen = format!("<g>{}</g>{tona}<g>{objekt_bak}</g>{}<g>{objekt}</g><g>{}</g>{}", bg.svg, bg.mellan, bg.forgrund, bg.overlay);
     // sned (dutch angle): bilden lutar och skalas upp så att rutan fortfarande täcks
+    let scen = if fx.contains(&"liknelse") { format!(r##"{scen}<rect width="{}" height="{}" fill="#c89a5a" opacity=".18"/><rect x="6" y="6" width="{}" height="{}" rx="22" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-dasharray="10 6" opacity=".7"/>"##, N(bw), N(bh), N(bw - 12.0), N(bh - 12.0)) } else { scen };
     let scen = if fx.contains(&"sned") { let a = if ctx.fro.len() % 2 == 0 { 4.0 } else { -4.0 }; format!(r#"<g transform="translate({} {}) rotate({a}) scale(1.08) translate({} {})">{scen}</g>"#, N(bw / 2.0), N(bh / 2.0), N(-bw / 2.0), N(-bh / 2.0)) } else { scen };
     format!("{pre}{scen}{fokus}<g>{ef}</g><g>{pi}</g>{bu}")
 }
@@ -591,7 +604,8 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
     else if !ob.iter().any(|o| o.placerad && o.figur) && ob.iter().any(|o| o.placerad && !o.bygg) { granska(fro, ruta, "lösa_föremål_utan_personer", 0.7); }
     if ruta.bildeffekter.contains(&"sned") { granska(fro, ruta, "snett_perspektiv", 0.3); }
     for o in ob.iter().filter(|o| o.placerad && o.figur) {
-        if matches!(o.e.pose, Some("sitta")) && o.e.rel.is_none() { granska(fro, ruta, "sitter_i_luften", 1.0); break; }
+        // sittande utan föremål får en sittsten i ritningen; här räknas bara de som sitter på något som inte bär (djur/vatten)
+        if matches!(o.e.pose, Some("sitta")) && o.e.rel.is_none() && o.y < bh * 0.5 { granska(fro, ruta, "sitter_i_luften", 1.0); break; }
     }
     let maxfig = ob.iter().filter(|o| o.placerad && o.figur).map(|o| o.h).fold(0.0f32, f32::max);
     if maxfig > 0.0 { for o in ob.iter().filter(|o| o.placerad && !o.figur && !o.bygg && o.hm < 1.2) { if o.h > maxfig * 1.1 { granska(fro, ruta, "föremål_större_än_person", o.h / maxfig); break; } } }
@@ -787,4 +801,14 @@ pub static GRANSKNING: std::sync::Mutex<Vec<(String, &'static str, f32, String)>
 pub fn granska(fro: &str, ruta: &Ruta, regel: &'static str, grad: f32) {
     let text: String = ruta.texter.first().map(|t| t.text.chars().take(50).collect()).or_else(|| ruta.repliker.first().map(|r| r.text.chars().take(50).collect())).unwrap_or_default();
     if let Ok(mut g) = GRANSKNING.lock() { g.push((fro.to_string(), regel, grad, text)); }
+}
+
+/// Höjden på berättarrutorna som ligger uppe i rutan (samma mått som i bubblor()).
+fn textblock_h(ruta: &Ruta, bw: f32) -> f32 {
+    let fs = (bw * 0.034).clamp(13.0, 21.0);
+    let lh = fs * 1.18;
+    ruta.texter.iter().filter(|t| !t.nere).map(|t| {
+        let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
+        rader.len() as f32 * lh + fs * 0.9 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }
+    }).sum()
 }

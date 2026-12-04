@@ -369,6 +369,11 @@ for ((bok, kap), verser) in &kapitel {
     let mut regi_plats = String::new();
     let mut helsida_anvand = false;
     let mut kap_rubrik = false;
+    let mut sned_anvand = false;
+    // pågående liknelse (Jesus berättar, inga namngivna personer i texten) och dess huvudperson
+    let mut liknelse_pagar = false;
+    let mut liknelse_vem = String::from("Mannen");
+    let mut liknelse_plats: &str = "antik_by";
     // besatta i kapitlet: skuggskenet följer personen tills anden far ut
     let mut besatta: Vec<String> = Vec::new();
     let mut forsta_ruta_i_kap = true;
@@ -386,6 +391,8 @@ for ((bok, kap), verser) in &kapitel {
         let tl = { let b: String = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" "); if b.trim().is_empty() { String::new() } else { b.to_lowercase() } };
         // plats och tid ur texten
         let mut plats = plats_ur(&tl).unwrap_or(forra_plats);
+        // poesi, vishet och brev: bildspråk ("graven", "havet") byter inte plats; talaren sitter i en passande miljö
+        if let Some((_, p)) = regi::FAST_PLATS.iter().find(|(b, _)| *b == bok.as_str()) { plats = p; }
         // syndafloden (1 Mos 6–9): vatten och regn, ingen flod
         let mut vader_extra = "";
         let syndaflod = *bok == "GEN" && (6..=9).contains(kap);
@@ -399,11 +406,45 @@ for ((bok, kap), verser) in &kapitel {
         let berattelse: String = g.iter().filter(|s| !s.tal).map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ");
         for (_, id) in aktorer(&berattelse, bok, *kap) { if !med.contains(&id) { med.push(id); } }
         let bw = ord(&berattelse);
+        // i en pågående liknelse syftar "han/hon" på liknelsens person, inte på folket runt Jesus
+        if liknelse_pagar && med.iter().all(|x| x == "Gud") && ["MAT", "MRK", "LUK", "JHN"].contains(&bok.as_str()) && bw.iter().any(|w| ["han", "hon", "honom", "henne", "sig"].contains(&w.as_str())) { med.push(liknelse_vem.clone()); }
         if med.iter().all(|x| x == "Gud") && bw.iter().any(|w| ["de", "dem", "han", "hon", "honom", "henne", "sig"].contains(&w.as_str())) {
             for x in &forra_med { if x != "Gud" && !med.contains(x) { med.push(x.clone()); } }
         }
+        // ---------- ingen tom ruta: någon ska alltid finnas i bild ----------
+        // 1) någon berättar en liknelse/bild (tal av en person som inte syns): liknelsens folk i en egen bildvärld
+        // 2) poesi, vishet, profeter och brev: bokens talare
+        // 3) berättelse som nämner folk: folket
+        let mut liknelse = liknelse_pagar && med.len() == 1 && med[0] == liknelse_vem;
+        if med.iter().all(|x| x == "Gud") {
+            let tal_av_osynlig = g.iter().any(|s| s.tal && s.talare.as_deref().map(|t| t != "Gud").unwrap_or(false));
+            let hel = tl.to_string();
+            let evangelium = ["MAT", "MRK", "LUK", "JHN"].contains(&bok.as_str());
+            if evangelium && (tal_av_osynlig || liknelse_pagar || forra_med.iter().any(|x| x == "Jesus")) {
+                if let Some(v) = regi::LIKNELSEFOLK.iter().find(|(o, _)| hel.contains(o)).map(|x| x.1) { liknelse_vem = v.to_string(); }
+                med.push(liknelse_vem.clone());
+                liknelse = true;
+            } else if let Some((_, t)) = regi::BOKTALARE.iter().find(|(b, _)| *b == bok.as_str()) {
+                med.push(t.to_string());
+                // den som tilltalas: "min son" (Ordspråksboken), "bröder" (breven)
+                if hel.contains("min son") || hel.contains("mina söner") { med.push("Sonen".to_string()); }
+                else if hel.contains("bröder") { med.push("Församlingen".to_string()); }
+            } else if ord(&hel).iter().any(|w| regi::FOLKORD.contains(&w.as_str())) {
+                med.push("Folket".to_string());
+            }
+        }
+        if liknelse {
+            let w = ord(&tl);
+            let har = |l: &[&str]| w.iter().any(|x| l.iter().any(|y| x.starts_with(y)));
+            plats = if har(&["så", "sådd", "jord", "åker", "skörd", "säd", "senapskorn", "törne"]) { "aker" } else if har(&["vingård", "vinträd"]) { "vingard" } else if har(&["får", "herde", "hjord"]) { "ang" } else if har(&["hus", "lampa", "ljus", "mynt", "drachm"]) { "rum" } else if har(&["fisk", "nät", "hav"]) { "galilee" } else if liknelse_pagar { liknelse_plats } else { "antik_by" };
+            liknelse_plats = plats;
+        }
+        if !liknelse { liknelse_vem = String::from("Mannen"); }
+        // "sa en liknelse" / "lärde dem i liknelser": de följande rutorna utan namn är liknelsens värld
+        liknelse_pagar = liknelse || (tl.contains("liknelse") && !tl.contains("frågade"));
         med.truncate(4);
-        forra_med = med.clone();
+        // liknelsens folk är inte "de förra" i berättelsen: Jesus står kvar som den som talar
+        if !liknelse { forra_med = med.clone(); }
         let gud = med.iter().any(|x| x == "Gud");
         let synliga: Vec<&String> = med.iter().filter(|x| *x != "Gud").collect();
         // föremål ur ordlistan (berättelsen först), inte personer
@@ -437,11 +478,16 @@ for ((bok, kap), verser) in &kapitel {
         let gud_talar = g.iter().any(|s| s.tal && s.talare.as_deref() == Some("Gud"));
         let talare_i_rutan: Vec<String> = g.iter().filter(|s| s.tal).filter_map(|s| s.talare.clone()).collect();
         let tvasamtal = n_tal > 0 && synliga.len() == 2 && !gud_talar;
+        // bildspråk i poesi och brev: inga landmärken (grav, berg, båt …) inne i talarens rum
+        if regi::FAST_PLATS.iter().any(|(b, _)| *b == bok.as_str()) { saker.retain(|s| serieverk::begrepp::bibelord::bibelord(s).map(|(_, h, _)| h < 1.6).unwrap_or(true)); }
+        // solen finns redan på himlen; ett äpple i en sädesåker är fel bild
+        saker.retain(|s| !s.starts_with("sol") && !(plats == "aker" && s.starts_with("frukt")));
         let ge_insert = n_tal == 0 && synliga.len() <= 1 && saker.iter().any(|s| serieverk::begrepp::bibelord::bibelord(s).map(|(_, h, _)| h < 2.5).unwrap_or(false)) && har(regi::GE);
         let (mut bild, mut vinkel, mut fx): (&str, &str, Vec<&str>) = ("helbild", "", Vec::new());
         if ny_scen && n_tal > 0 { bild = "helbild"; }
         else if ny_scen { bild = "total"; if !matches!(plats, "rum" | "grotta") && synliga.len() <= 3 { vinkel = "ovanifrån"; } }
-        else if har(regi::VALD) { bild = "helbild"; fx.push("sned"); }
+        // snett perspektiv bara en gång per kapitel, vid det första våldsamma ögonblicket
+        else if har(regi::VALD) { bild = "helbild"; if !sned_anvand { fx.push("sned"); sned_anvand = true; } }
         else if har(regi::MAKT) { bild = if synliga.len() <= 2 { "halvbild" } else { "helbild" }; vinkel = "underifrån"; if har(regi::UPPENBARELSE) { fx.push("fokus"); } }
         else if har(regi::ODMJUK) && !synliga.is_empty() { bild = "helbild"; vinkel = "ovanifrån"; }
         else if gud_talar && !synliga.is_empty() { bild = if synliga.len() == 1 { "halvbild" } else { "helbild" }; vinkel = "ovanifrån"; }
@@ -495,7 +541,7 @@ for ((bok, kap), verser) in &kapitel {
         }
         // totalbild i en stad: hela staden bakom personerna i stället för en tom gata
         let plats_ut = if bild == "total" && plats == "stad" { "stadsvy" } else { plats };
-        m += &format!("\nruta: {plats_ut}, {tid}, {bild}{vader_extra}{extra}{}{}\n", if bred { ", bred" } else { "" }, storlek.map(|s| format!(", {s}")).unwrap_or_default());
+        m += &format!("\nruta: {plats_ut}, {tid}, {bild}{vader_extra}{extra}{}{}{}\n", if liknelse { ", liknelse" } else { "" }, if bred { ", bred" } else { "" }, storlek.map(|s| format!(", {s}")).unwrap_or_default());
         // pose och uttryck för den som handlar (första personen) ur verben och känslorna i berättelsen
         let pose = regi::POSE.iter().find(|(w, _)| har(&[*w])).map(|(_, p)| *p);
         let kansla = regi::KANSLA.iter().find(|(w, _)| har(&[*w])).map(|(_, k)| *k);

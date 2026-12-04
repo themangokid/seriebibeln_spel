@@ -34,3 +34,14 @@ Redan klart (v2.12): handlingssystem (bibel/data/handlingar.tsv), besatt-skugga,
 - Ordning framåt: (1) tomma rutor + liknelser (egen bildvärld) – störst siffra, (2) textrutor/svansar,
   (3) rörelser från CMU motion capture (BVH från GitHub, fri användning men datan får inte säljas vidare),
   (4) handbibliotek (öppen hand gjord om i v2.13 som första steg).
+
+## v2.15 (körd utan granskning, att dubbelkolla)
+Hela Bibeln: rutor med regelbrott 13 559 → 3 937.
+- tomma rutor 7 848 → 1 568: liknelser blir en egen bildvärld (varm ton, streckad rundad ram, liknelsens person i
+  passande miljö: åker/vingård/äng/hus/sjö), poesi/vishet/profeter/brev visar bokens talare (Salomo undervisar
+  "min son", Paulus skriver till "bröder"), berättelser som nämner folk visar folket.
+- poesi och brev: bildspråk byter inte plats (Ordspråksboken i ett rum, inte i en grav); inga landmärken i rummet.
+- textruta över huvud 1 785 → 161: plats ovanför huvudena mäts efter berättarrutorna, zoom sänker siktpunkten.
+- snett perspektiv 844 → 396: högst en gång per kapitel. Sittande utan stol får en sittsten (0 i luften).
+- solen som föremål och äpplen i sädesåkern tas bort.
+Kvar: lösa föremål 869, lång svans 576, svans över huvud 367, huvud kapat av kanten 320, tomma 1 568.

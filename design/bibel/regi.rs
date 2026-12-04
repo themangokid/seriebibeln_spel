@@ -27,3 +27,33 @@ pub const KANSLA: &[(&str, &str)] = &[
     ("gladde", "glad"), ("glädje", "glad"), ("jublade", "glad"), ("log", "glad"), ("rädd", "rädd"), ("fruktade", "rädd"), ("förskräck", "rädd"), ("bävade", "rädd"),
     ("förundra", "förvånad"), ("häpna", "förvånad"), ("förvåna", "förvånad"),
 ];
+
+/// Vem som "talar" i böcker utan handling (poesi, vishet, profeter, brev): visas när en ruta annars blir tom,
+/// i en miljö som passar (undervisar, ber, skriver). Psalmerna: psalmisten med harpa.
+pub const BOKTALARE: &[(&str, &str)] = &[
+    ("PSA", "David"), ("PRO", "Salomo"), ("ECC", "Predikaren"), ("SNG", "Salomo"), ("JOB", "Job"), ("LAM", "Jeremia"),
+    ("ISA", "Jesaja"), ("JER", "Jeremia"), ("EZK", "Hesekiel"), ("DAN", "Daniel"), ("HOS", "Hosea"), ("JOL", "Joel"), ("AMO", "Amos"),
+    ("OBA", "Obadja"), ("JON", "Jona"), ("MIC", "Mika"), ("NAM", "Nahum"), ("HAB", "Habackuk"), ("ZEP", "Sefanja"), ("HAG", "Haggai"),
+    ("ZEC", "Sakarja"), ("MAL", "Malaki"),
+    ("ROM", "Paulus"), ("1CO", "Paulus"), ("2CO", "Paulus"), ("GAL", "Paulus"), ("EPH", "Paulus"), ("PHP", "Paulus"), ("COL", "Paulus"),
+    ("1TH", "Paulus"), ("2TH", "Paulus"), ("1TI", "Paulus"), ("2TI", "Paulus"), ("TIT", "Paulus"), ("PHM", "Paulus"), ("HEB", "Brevskrivaren"),
+    ("JAS", "Jakob"), ("1PE", "Petrus"), ("2PE", "Petrus"), ("1JN", "Johannes"), ("2JN", "Johannes"), ("3JN", "Johannes"), ("JUD", "Judas"), ("REV", "Johannes"),
+];
+/// Personer i liknelser och bilder: första ordet som finns i texten blir liknelsens huvudperson.
+pub const LIKNELSEFOLK: &[(&str, &str)] = &[
+    ("såningsmannen", "Såningsmannen"), ("en såningsman", "Såningsmannen"), ("en man som sådde", "Såningsmannen"), ("bonden", "Bonden"), ("herden", "Herden"), ("fadern", "Fadern"),
+    ("sonen", "Sonen"), ("kvinnan", "Kvinnan"), ("en kvinna", "Kvinnan"), ("änkan", "Änkan"), ("kungen", "Kungen"), ("tjänaren", "Tjänaren"),
+    ("tjänarna", "Tjänarna"), ("köpmannen", "Köpmannen"), ("fiskaren", "Fiskaren"), ("domaren", "Domaren"), ("den rike", "Den rike"),
+    ("vingårdsmannen", "Vingårdsmannen"), ("arbetarna", "Arbetarna"), ("jungfrurna", "Jungfrurna"), ("en man", "Mannen"),
+];
+/// Ord som visar att det finns folk i en ruta utan namngivna personer.
+pub const FOLKORD: &[&str] = &["folket", "folk", "alla", "människor", "människorna", "israeliterna", "männen", "kvinnorna", "barnen", "de", "dem", "man"];
+
+/// Böcker där bildspråket inte ska flytta scenen: fast miljö för talaren.
+pub const FAST_PLATS: &[(&str, &str)] = &[
+    ("PSA", "ang"), ("PRO", "rum"), ("ECC", "rum"), ("SNG", "vingard"), ("LAM", "antik_stad"),
+    ("ROM", "rum"), ("1CO", "rum"), ("2CO", "rum"), ("GAL", "rum"), ("EPH", "rum"), ("PHP", "rum"),
+    ("COL", "rum"), ("1TH", "rum"), ("2TH", "rum"), ("1TI", "rum"), ("2TI", "rum"), ("TIT", "rum"),
+    ("PHM", "rum"), ("HEB", "rum"), ("JAS", "rum"), ("1PE", "rum"), ("2PE", "rum"), ("1JN", "rum"),
+    ("2JN", "rum"), ("3JN", "rum"), ("JUD", "rum"),
+];
