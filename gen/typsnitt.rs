@@ -45,7 +45,7 @@ cp("kalla/@fontsource__comic-neue/files/comic-neue-latin-700-normal.woff2", "lib
 let face = ttf_parser::Face::parse(&ut, 0).map_err(|e| format!("ttf: {e}")).map_err(|e| std::io::Error::other(e))?;
 let upem = face.units_per_em() as f64;
 let mut tecken: Vec<char> = (' '..='~').chain("åäöÅÄÖéÉüÜáÁóÓíúèàêëïñç–—…’‘“”«»§°´`\u{ad}".chars()).collect();
-tecken.sort(); // binärsökning i kärnan kräver sorterad tabell
+tecken.sort(); tecken.dedup(); // binärsökning i kärnan kräver sorterad tabell utan dubbletter
 let mut rader = Vec::new();
 let mut sum = 0.0f64; let mut antal = 0.0f64;
 for c in tecken {

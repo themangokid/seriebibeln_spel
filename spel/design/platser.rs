@@ -18,13 +18,13 @@ macro_rules! p { ($n:expr, [$($o:expr),*], $v:expr, $i:expr, $b:expr, $m:expr, $
     PlatsTyp { namn: $n, ord: &[$($o),*], vatten: $v, inne: $i, berg: $b, mark: $m, fro: $f, saker: &[$($s),*], bygge: $by } } }
 
 pub const PLATSER: &[PlatsTyp] = &[
-    p!("sjöstrand", ["sjön", "stranden", "strand", "båten", "båt", "fiskare", "näten"], true, false, (46.0, 260.0), "#d8b98a", 1, ["båt", "nät"], "Strand"),
+    p!("sjöstrand", ["sjön", "stranden", "strand", "båten", "båt", "fiskare", "näten"], true, false, (46.0, 260.0), "#d8b98a", 1, ["båt", "nät", "vass", "tuva"], "Strand"),
     p!("på sjön", ["for över", "på sjön", "över sjön", "seglade", "rodde"], true, false, (46.0, 260.0), "#d8b98a", 2, ["båt"], "Sjo"),
     p!("gravar vid sjön", ["gravarna", "gadarenernas", "gerasenernas", "gergesenernas"], true, false, (52.0, 200.0), "#b89a6a", 3, ["grav", "klippa"], "Gerasa"),
-    p!("berg", ["berget", "bergen", "olivberget", "berg"], false, false, (70.0, 160.0), "#a89a6a", 4, ["sten", "buske"], ""),
+    p!("berg", ["berget", "bergen", "olivberget", "berg"], false, false, (70.0, 160.0), "#a89a6a", 4, ["sten", "buske", "tuva"], ""),
     p!("öken", ["öknen", "ödemarken", "öde plats", "öde trakt", "ödemark"], false, false, (30.0, 320.0), "#d9c08a", 5, ["sten"], ""),
-    p!("flod", ["jordan", "floden", "älven"], true, false, (36.0, 240.0), "#a8a070", 6, ["vass"], ""),
-    p!("väg", ["vägen", "vägkanten", "på väg", "landsvägen"], false, false, (40.0, 220.0), "#c8a878", 7, ["sten", "träd"], ""),
+    p!("flod", ["jordan", "floden", "älven"], true, false, (36.0, 240.0), "#a8a070", 6, ["vass", "tuva", "träd"], ""),
+    p!("väg", ["vägen", "vägkanten", "på väg", "landsvägen"], false, false, (40.0, 220.0), "#c8a878", 7, ["sten", "träd", "tuva", "palm"], ""),
     p!("stad", ["staden", "städerna", "byn", "byarna", "gatan", "gatorna", "torget", "torgen", "porten", "stadsporten",
         // städer och byar i NT (namnet med lägesprepositionen före: "in i Kapernaum", "till Jerusalem")
         "kapernaum", "jerusalem", "betlehem", "nasaret", "betania", "jeriko", "samaria", "betsaida", "kana", "nain", "emmaus", "sykar",
@@ -33,7 +33,7 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("synagoga", ["synagogan", "synagogor", "synagogorna"], false, true, (0.0, 1.0), "#b8a07a", 10, ["bänk", "skriftrulle"], ""),
     p!("templet", ["templet", "tempelplatsen", "pelarhallen", "helgedomen", "tempelgården"], false, false, (20.0, 300.0), "#e0d0a8", 11, ["pelare", "trappa"], ""),
     p!("palats", ["gården", "gård", "palatset", "pretoriet", "domsätet", "borgen", "kasernen", "landshövdingens"], false, false, (20.0, 300.0), "#c8b898", 12, ["pelare", "eld"], ""),
-    p!("örtagård", ["örtagården", "getsemane", "trädgården", "trädgård"], false, false, (44.0, 180.0), "#7a8a5a", 13, ["olivträd"], ""),
+    p!("örtagård", ["örtagården", "getsemane", "trädgården", "trädgård"], false, false, (44.0, 180.0), "#7a8a5a", 13, ["olivträd", "tuva", "sten"], ""),
     p!("golgata", ["golgata", "dödskalleplatsen", "korset", "korsfäste", "korsfästa"], false, false, (40.0, 200.0), "#a8946a", 14, ["kors"], ""),
     p!("grav", ["graven", "gravkammaren", "gravöppningen", "stenen från graven"], false, false, (40.0, 200.0), "#a89a7a", 15, ["grav", "sten"], ""),
     p!("fängelse", ["fängelset", "fängelsets", "stocken"], false, true, (0.0, 1.0), "#6a6258", 16, ["kedja"], ""),

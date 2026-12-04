@@ -345,15 +345,16 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
-    let symbol = match sort { "buske" | "vass" => Some("busk"), "träd" => Some("trad"), "olivträd" => Some("oliv"), "sten" | "klippa" => Some("sten"), "hus" => Some("hus"), _ => None };
+    let symbol = match sort { "buske" => Some("busk"), "vass" => Some("vass"), "träd" => Some("trad"), "olivträd" => Some("oliv"), "palm" => Some("palm"), "tuva" => Some("tuva"), "sten" | "klippa" => Some("sten"), "hus" => Some("hus"), _ => None };
     if let Some(namn) = symbol {
-        let antal = crate::gen::miljo::VARIANTER.iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1);
+        // KLAD-målade motiv ("k"+namn) om de finns, annars miljo.rs:s
+        let (prefix, antal) = match crate::gen::klad::VARIANTER.iter().find(|v| v.0 == namn) { Some(v) => ("k", v.1), None => ("", crate::gen::miljo::VARIANTER.iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1)) };
         let variant = ((x * 7.3 + z * 13.1).abs() as usize) % antal;
-        let svaj = if matches!(namn, "busk" | "trad" | "oliv") { (tid * 1.8 + x).sin() * 1.2 } else { 0.0 };
+        let svaj = if matches!(namn, "busk" | "trad" | "oliv" | "palm" | "vass" | "tuva") { (tid * 1.8 + x).sin() * 1.2 } else { 0.0 };
         let skala = sc / 100.0 * st;
-        let bredd = match namn { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "sten" => 70.0, _ => 330.0 } * skala;
+        let bredd = match namn { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, _ => 330.0 } * skala;
         w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx + bredd * 0.08), N(sy), N(bredd), N(bredd * 0.22));
-        w!(s, r##"<use href="#{namn}{variant}" transform="translate({} {}) skewX({}) scale({:.4})"/>"##, N(sx), N(sy), N(svaj), skala);
+        w!(s, r##"<use href="#{prefix}{namn}{variant}" transform="translate({} {}) skewX({}) scale({:.4})"/>"##, N(sx), N(sy), N(svaj), skala);
         return;
     }
     let m = |v: f32| v * sc * st;

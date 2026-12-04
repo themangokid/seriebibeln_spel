@@ -66,7 +66,6 @@ pub const BREDD: &[(char, u16)] = &[
     ('^', 526),
     ('_', 516),
     ('`', 205),
-    ('`', 205),
     ('a', 508),
     ('b', 525),
     ('c', 470),
@@ -134,5 +133,5 @@ pub const BREDD: &[(char, u16)] = &[
     ('”', 369),
     ('…', 666),
 ];
-pub const SNITT: u16 = 490;
+pub const SNITT: u16 = 492;
 pub const TYPSNITT: &str = "Comic Neue";
