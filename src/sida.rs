@@ -51,7 +51,8 @@ pub fn placera(rutor: &[Ruta], marg: f32, glapp: f32, topp: f32) -> Vec<Placerin
         let mut rad = Vec::new();
         while n > 0 && i < rutor.len() && !rutor[i].bred && rutor[i].storlek.is_none() { rad.push(&rutor[i]); i += 1; n -= 1; }
         if rad.is_empty() { rad.push(&rutor[i]); i += 1; }
-        rader.push(Rad::Vanlig(rad, 1.0));
+        let v = rad.iter().map(|r| crate::manus::textlast(r, rad.len())).fold(1.0f32, f32::max);
+        rader.push(Rad::Vanlig(rad, v));
     }
     let vikt = |r: &Rad| match r { Rad::Vanlig(_, v) => *v, Rad::Hog(_, b) => if b.len() == 2 { 2.0 } else { 1.4 } };
     let total: f32 = rader.iter().map(vikt).sum();

@@ -31,7 +31,7 @@ pub const KANSLA: &[(&str, &str)] = &[
 /// Vem som "talar" i böcker utan handling (poesi, vishet, profeter, brev): visas när en ruta annars blir tom,
 /// i en miljö som passar (undervisar, ber, skriver). Psalmerna: psalmisten med harpa.
 pub const BOKTALARE: &[(&str, &str)] = &[
-    ("PSA", "David"), ("PRO", "Salomo"), ("ECC", "Predikaren"), ("SNG", "Salomo"), ("JOB", "Job"), ("LAM", "Jeremia"),
+    ("DEU", "Mose"), ("PSA", "David"), ("PRO", "Salomo"), ("ECC", "Predikaren"), ("SNG", "Salomo"), ("JOB", "Job"), ("LAM", "Jeremia"),
     ("ISA", "Jesaja"), ("JER", "Jeremia"), ("EZK", "Hesekiel"), ("DAN", "Daniel"), ("HOS", "Hosea"), ("JOL", "Joel"), ("AMO", "Amos"),
     ("OBA", "Obadja"), ("JON", "Jona"), ("MIC", "Mika"), ("NAM", "Nahum"), ("HAB", "Habackuk"), ("ZEP", "Sefanja"), ("HAG", "Haggai"),
     ("ZEC", "Sakarja"), ("MAL", "Malaki"),
@@ -51,7 +51,7 @@ pub const FOLKORD: &[&str] = &["folket", "folk", "alla", "människor", "människ
 
 /// Böcker där bildspråket inte ska flytta scenen: fast miljö för talaren.
 pub const FAST_PLATS: &[(&str, &str)] = &[
-    ("PSA", "ang"), ("PRO", "rum"), ("ECC", "rum"), ("SNG", "vingard"), ("LAM", "antik_stad"),
+    ("LEV", "tabernakel"), ("PSA", "ang"), ("PRO", "rum"), ("ECC", "rum"), ("SNG", "vingard"), ("LAM", "antik_stad"),
     ("ROM", "rum"), ("1CO", "rum"), ("2CO", "rum"), ("GAL", "rum"), ("EPH", "rum"), ("PHP", "rum"),
     ("COL", "rum"), ("1TH", "rum"), ("2TH", "rum"), ("1TI", "rum"), ("2TI", "rum"), ("TIT", "rum"),
     ("PHM", "rum"), ("HEB", "rum"), ("JAS", "rum"), ("1PE", "rum"), ("2PE", "rum"), ("1JN", "rum"),

@@ -418,12 +418,16 @@ for ((bok, kap), verser) in &kapitel {
         let mut liknelse = liknelse_pagar && med.len() == 1 && med[0] == liknelse_vem;
         if med.iter().all(|x| x == "Gud") {
             let tal_av_osynlig = g.iter().any(|s| s.tal && s.talare.as_deref().map(|t| t != "Gud").unwrap_or(false));
-            let hel = tl.to_string();
+            // hela rutans text (även tal), gemener: lagtexter och liknelser är tal, inte berättelse
+            let hel = g.iter().map(|s| s.text.to_lowercase()).collect::<Vec<_>>().join(" ");
             let evangelium = ["MAT", "MRK", "LUK", "JHN"].contains(&bok.as_str());
             if evangelium && (tal_av_osynlig || liknelse_pagar || forra_med.iter().any(|x| x == "Jesus")) {
                 if let Some(v) = regi::LIKNELSEFOLK.iter().find(|(o, _)| hel.contains(o)).map(|x| x.1) { liknelse_vem = v.to_string(); }
                 med.push(liknelse_vem.clone());
                 liknelse = true;
+            } else if ["EXO", "LEV", "NUM"].contains(&bok.as_str()) && ["herren", "gud", "offer", "präst", "altar", "du ska", "ni ska"].iter().any(|w| hel.contains(w)) {
+                // lagtexterna: den som tar emot (Mose) eller den som utför (prästen vid altaret), aldrig lösa föremål
+                med.push(if ["präst", "offer", "altar", "brännoffer", "rökelse"].iter().any(|w| hel.contains(w)) { "Prästen".to_string() } else { "Mose".to_string() });
             } else if let Some((_, t)) = regi::BOKTALARE.iter().find(|(b, _)| *b == bok.as_str()) {
                 med.push(t.to_string());
                 // den som tilltalas: "min son" (Ordspråksboken), "bröder" (breven)

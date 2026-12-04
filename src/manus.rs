@@ -195,7 +195,8 @@ pub fn tolka(text: &str) -> Dokument {
 
     fn spar(doc: &mut Dokument, sida: &mut Option<Sida>, ruta: &mut Option<Ruta>) {
         if let Some(r) = ruta.take() {
-            let plats = |r: &Ruta| match r.storlek { Some("halvsida") => 2.5, Some("hog") => 2.0, Some("liten") => 0.67, _ => 1.0 };
+            // rutor med mycket text tar mer plats: berättarröst och repliker ska få rum ovanför huvudena
+            let plats = |r: &Ruta| match r.storlek { Some("halvsida") => 2.5, Some("hog") => 2.0, Some("liten") => 0.67, _ => textlast(r, 1) };
             if r.storlek == Some("helsida") {
                 if let Some(s) = sida.take() { if !s.rutor.is_empty() { doc.sidor.push(s); } }
                 doc.sidor.push(Sida { rutor: vec![r], manuell: true });
@@ -460,4 +461,11 @@ mod tests {
         assert!(r.enheter.iter().any(|e| e.nyckel == "äpple" && e.antal == 3), "{:?}", r.enheter.iter().map(|e| (&e.nyckel, e.antal, e.rel)).collect::<Vec<_>>());
         assert_eq!(r.effekter[0].typ, "hjärtan");
     }
+}
+
+/// Hur mycket plats en ruta behöver för sin text, som vikt (1 = vanlig ruta, upp till 2,2).
+/// Uppskattning: antal tecken i berättartext och repliker, och hur många rutor som delar raden.
+pub fn textlast(r: &Ruta, per_rad: usize) -> f32 {
+    let tecken: usize = r.texter.iter().map(|t| t.text.chars().count()).sum::<usize>() + r.repliker.iter().map(|p| p.text.chars().count() * 3 / 2).sum::<usize>();
+    (1.0 + (tecken as f32 * per_rad.max(1) as f32 - 150.0) / 260.0).clamp(1.0, 2.2)
 }

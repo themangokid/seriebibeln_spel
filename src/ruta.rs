@@ -601,7 +601,8 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
     }
     for a in &ansikten0 { if a.y < -a.h * 0.25 || a.x + a.w < 0.0 || a.x > bw { granska(fro, ruta, "huvud_kapat_av_kanten", 0.8); break; } }
     if !ob.iter().any(|o| o.placerad) { granska(fro, ruta, "tom_ruta", 0.6); }
-    else if !ob.iter().any(|o| o.placerad && o.figur) && ob.iter().any(|o| o.placerad && !o.bygg) { granska(fro, ruta, "lösa_föremål_utan_personer", 0.7); }
+    // en insert (detalj) av ett föremål är avsiktlig; annars ska föremål höra till någon
+    else if ruta.vinkel != Some("detalj") && !ruta.texter.iter().any(|t| t.text.contains("Gud") || t.text.contains("HERREN")) && !ob.iter().any(|o| o.placerad && o.figur) && ob.iter().any(|o| o.placerad && !o.bygg) { granska(fro, ruta, "lösa_föremål_utan_personer", 0.7); }
     if ruta.bildeffekter.contains(&"sned") { granska(fro, ruta, "snett_perspektiv", 0.3); }
     for o in ob.iter().filter(|o| o.placerad && o.figur) {
         // sittande utan föremål får en sittsten i ritningen; här räknas bara de som sitter på något som inte bär (djur/vatten)
@@ -632,8 +633,10 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let ymax = { let ovan = ay - huvud_r - h0 - fs * 0.9; if ovan < ymin + fs { (ay - h0 * 0.5).max(ymin) } else { ovan } };
         let eget = Bubbla { x: ax - huvud_r * 1.1, y: ay - huvud_r * 1.2, w: huvud_r * 2.2, h: huvud_r * 2.6 };
         let mut bast = (f32::MAX, Bubbla { x: 4.0, y: ymin, w: w0, h: h0 });
-        for yi in 0..12 {
-            let y = ymin + (ymax - ymin) * yi as f32 / 11.0;
+        // även lägen bredvid huvudet prövas, så att en bubbla aldrig behöver en lång svans tvärs över rutan
+        let ymax2 = (ay - h0 * 0.5).max(ymax).min(bh - h0 - 4.0).max(ymin);
+        for yi in 0..16 {
+            let y = ymin + (ymax2 - ymin) * yi as f32 / 15.0;
             for xi in 0..13 {
                 let x = 4.0 + (bw - w0 - 8.0).max(0.0) * xi as f32 / 12.0;
                 let b = Bubbla { x, y, w: w0, h: h0 };
@@ -643,18 +646,38 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
                 k += krock(&b, &eget, 4.0) * 400.0;
                 if x + w0 < 0.0 || x > bw { k += 1e7; }
                 // nära talarens huvud: helst rakt ovanför, kort svans (inte uppe i rutans kant)
-                k += ((x + w0 / 2.0) - ax).abs() * 1.2 + (ymax - y) * 1.4;
+                k += ((x + w0 / 2.0) - ax).abs() * 1.2 + (ymax - y).max(0.0) * 1.4 + (y - ymax).max(0.0) * 0.6;
+                // svansen som den faktiskt ritas (ovanför: från underkanten, bredvid: från sidan)
+                let (sx, sy) = if y + h0 > ay - huvud_r {
+                    (if ax > x + w0 { x + w0 } else if ax < x { x } else { ax.clamp(x + w0 * 0.2, x + w0 * 0.8) }, ay.clamp(y + h0 * 0.3, y + h0 * 0.8))
+                } else { (ax.max(x + w0 * 0.2).min(x + w0 * 0.8), y + h0) };
+                let svans = ((sx - ax).powi(2) + (sy - ay).powi(2)).sqrt() - huvud_r;
                 // lång svans kostar mycket: bubblan ska sitta vid talaren
-                let (sx, sy) = (ax.max(x + w0 * 0.2).min(x + w0 * 0.8), y + h0);
-                let svans = ((sx - ax).powi(2) + (sy - ay).powi(2)).sqrt();
-                k += (svans - bh * 0.28).max(0.0) * 9.0;
+                k += (svans - bh * 0.18).max(0.0) * 30.0;
+                // svansen får inte gå över någon annans ansikte
+                for a in ansikten.iter().filter(|a| ((a.x + a.w / 2.0 - ax).powi(2) + (a.y + a.h / 2.0 - ay).powi(2)).sqrt() > huvud_r * 1.5) {
+                    let (c0, c1, r) = (a.x + a.w / 2.0, a.y + a.h / 2.0, a.w / 2.0);
+                    let t = (((c0 - sx) * (ax - sx) + (c1 - sy) * (ay - sy)) / ((ax - sx).powi(2) + (ay - sy).powi(2)).max(1.0)).clamp(0.0, 1.0);
+                    if ((sx + (ax - sx) * t - c0).powi(2) + (sy + (ay - sy) * t - c1).powi(2)).sqrt() < r { k += 600.0; }
+                }
                 // läsordning: senare repliker helst till höger om/under tidigare
                 if let Some(f) = placerade.last() { if i > 0 && x + w0 < f.x && y < f.y + f.h { k += 80.0; } }
                 if k < bast.0 { bast = (k, b); }
             }
         }
-        let b = bast.1;
+        let mut b = bast.1;
+        // reservregel: blev svansen ändå lång ställs bubblan direkt bredvid talarens huvud (den sida som får plats)
+        {
+            let (sx, sy) = (ax.clamp(b.x, b.x + w0), ay.clamp(b.y, b.y + h0));
+            if ((sx - ax).powi(2) + (sy - ay).powi(2)).sqrt() - huvud_r > bh * 0.22 {
+                let hoger = ax + huvud_r * 1.3 + w0 < bw - 4.0;
+                b.x = if hoger { ax + huvud_r * 1.3 } else { (ax - huvud_r * 1.3 - w0).max(4.0) };
+                b.y = (ay - h0 * 0.6).clamp(ymin.min(bh - h0 - 4.0), (bh - h0 - 4.0).max(ymin));
+            }
+        }
         let (bx, by) = (b.x, b.y);
+        if placerade.iter().any(|p| krock(&b, p, 0.0) > w0 * h0 * 0.08) { granska(fro, ruta, "bubbla_över_text", 0.7); }
+        if ansikten.iter().filter(|a| ((a.x + a.w / 2.0 - ax).powi(2) + (a.y + a.h / 2.0 - ay).powi(2)).sqrt() > huvud_r * 1.5).any(|a| krock(&b, a, 0.0) > a.w * a.h * 0.3) { granska(fro, ruta, "bubbla_över_ansikte", 0.8); }
         placerade.push(b);
         let (cx, cy) = (bx + w0 / 2.0, by + h0 / 2.0);
         // svansen startar på bubblans kant närmast talaren och slutar vid huvudets kant (munnen), aldrig mitt i luften
@@ -663,7 +686,11 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
             if ax > bx + w0 { (bx + w0 - 2.0, (ay).clamp(by + h0 * 0.3, by + h0 * 0.8)) } else if ax < bx { (bx + 2.0, (ay).clamp(by + h0 * 0.3, by + h0 * 0.8)) } else { (ax.clamp(bx + w0 * 0.2, bx + w0 * 0.8), by + h0 - 2.0) }
         } else { (ax.clamp(bx + w0 * 0.2, bx + w0 * 0.8), by + h0 - 2.0) };
         let (dx, dy) = (ax - sx, ay - sy); let dl = (dx * dx + dy * dy).sqrt().max(1.0);
+        // talaren utanför bild: svansen pekar ut mot kanten (kort), som i tecknade serier
+        let utanfor = ax < 0.0 || ax > bw || ay < 0.0 || ay > bh;
         let sl = (dl - huvud_r * 0.95).max(fs * 0.7);
+        let sl = if utanfor { sl.min(bh * 0.12).min(fs * 3.0) } else { sl };
+        if utanfor { granska(fro, ruta, "talare_utanför_bild", 0.5); }
         let (tx, ty) = (sx + dx / dl * sl, sy + dy / dl * sl);
         if rp.typ != "tanke" && sl > bh * 0.3 { granska(fro, ruta, "lång_svans", sl / bh); }
         // svansen får inte passera över någon annans ansikte

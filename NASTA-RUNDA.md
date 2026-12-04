@@ -45,3 +45,13 @@ Hela Bibeln: rutor med regelbrott 13 559 → 3 937.
 - snett perspektiv 844 → 396: högst en gång per kapitel. Sittande utan stol får en sittsten (0 i luften).
 - solen som föremål och äpplen i sädesåkern tas bort.
 Kvar: lösa föremål 869, lång svans 576, svans över huvud 367, huvud kapat av kanten 320, tomma 1 568.
+
+## v2.16 (körd utan granskning, att dubbelkolla)
+Hela Bibeln: rutor med regelbrott 3 937 → 2 442 (Markus: 61 → 41 av 666). Sidor 5 938 → ~6 900 (mer plats åt text).
+- Pratbubblor: prövar lägen bredvid huvudet, svansens verkliga längd kostar, svans över annans ansikte kostar;
+  reservregel ställer bubblan direkt bredvid talaren. Lång svans 576 → 0, svans över huvud 367 → 84.
+  Talare utanför bild: kort svans mot kanten. Nya regler: bubbla_över_ansikte (298), bubbla_över_text.
+- Rutor med mycket text blir högre (textlast) och tar mer plats på sidan.
+- Lagtexterna (2–4 Mos): Mose eller prästen i bild; 3 Mos vid tabernaklet; 5 Mos: Mose talar.
+- Skapelsen (bara Gud handlar) och inserts (detalj) räknas inte som lösa föremål.
+Kvar: tomma 991, snett 396, huvud kapat av kanten 321, bubbla över ansikte 298, lösa föremål 229.
