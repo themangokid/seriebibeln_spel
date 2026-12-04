@@ -1,0 +1,109 @@
+//! Probe: hur mycket av Nya testamentet den riktiga regissören (regi::takter_ur) gör till handling.
+//! Läser verser.tsv + talare_ext.tsv, delar varje vers med gen/delning.rs, kör regissören bok för bok
+//! och räknar verser med handling – berättande böcker och brev var för sig – samt vilka handlingar som används.
+//! Skriver ut/tackning.md och en rad per bok med en laddstapel.
+#[path = "../gen/delning.rs"]
+mod delning;
+use spel::regi::{takter_ur, H};
+use std::collections::{BTreeMap, HashMap};
+
+const BERATTANDE: &[&str] = &["MAT", "MRK", "LUK", "JHN", "ACT", "REV"];
+const BREV: &[&str] = &["ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD"];
+
+fn stapel(andel: f32) -> String {
+    let n = (andel * 20.0).round() as usize;
+    format!("{}{} {:>3.0} %", "█".repeat(n.min(20)), "░".repeat(20 - n.min(20)), andel * 100.0)
+}
+
+fn namn(h: &H) -> &'static str {
+    match h {
+        H::Plats(_) => "Plats", H::KlivI(_) => "KlivI", H::KlivUr(_) => "KlivUr", H::Fard(_) => "Fard", H::Storm(_) => "Storm",
+        H::Over(..) => "Over", H::Sova(..) => "Sova", H::Min(..) => "Min", H::GaTill(..) => "GaTill", H::Kom(_) => "Kom",
+        H::Vand(..) => "Vand", H::Fly(_) => "Fly", H::Hjord => "Hjord", H::Ande => "Ande", H::Kla(_) => "Kla",
+        H::Bryt(_) => "Bryt", H::Visa(_) => "Visa", H::GaBort(_) => "GaBort",
+    }
+}
+
+fn k_prov(k: u32, v: u32) -> bool { (k * 31 + v) % 53 == 0 }
+
+/// kroppslig = något syns röra sig (inte bara att någon vänder sig mot den som talar)
+fn kroppslig(h: &H) -> bool { !matches!(h, H::Plats(_) | H::Vand(..)) }
+
+fn main() {
+    let verser = std::fs::read_to_string("../../bibel/data/verser.tsv").expect("verser.tsv");
+    let talare = std::fs::read_to_string("../../bibel/data/talare_ext.tsv").expect("talare_ext.tsv");
+    let mut tal: HashMap<(String, u32, u32), Vec<String>> = HashMap::new();
+    for r in talare.lines().skip(1) {
+        let d: Vec<&str> = r.split('\t').collect();
+        if d.len() > 4 && !d[4].is_empty() {
+            if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { tal.entry((d[0].to_string(), k, v)).or_default().push(d[4].to_string()); }
+        }
+    }
+    let mut md = String::from("# Täckning: regissören över Nya testamentet\n\nVerser med berättelse (inte bara replik) där regissören ger minst en handling. *Kroppslig* = något mer än plats/vända sig.\n\n| bok | slag | verser m. berättelse | någon handling | kroppslig handling |\n|---|---|---|---|---|\n");
+    let mut sum: BTreeMap<&str, (usize, usize, usize)> = BTreeMap::new();
+    let mut histo: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut utan: HashMap<String, usize> = HashMap::new();
+    let mut prov: Vec<String> = vec![];
+    // talarkontroll: regissörens talare (Vand(a, _)) mot talardatan, bara för Jesus (enda rollen som finns i hela NT)
+    let (mut ratt, mut fel, mut fel_ex) = (0usize, 0usize, vec![]);
+    for bok in BERATTANDE.iter().chain(BREV) {
+        let slag = if BERATTANDE.contains(bok) { "berättelse" } else { "brev" };
+        let mut rader = vec![];
+        let mut fort: Option<String> = None;
+        for l in verser.lines() {
+            let c: Vec<&str> = l.split('\t').collect();
+            if c.len() < 4 || c[0] != *bok { continue; }
+            let (k, v): (u32, u32) = (c[1].parse().unwrap(), c[2].parse().unwrap());
+            let t = tal.get(&(bok.to_string(), k, v)).cloned().unwrap_or_default();
+            let nasta = tal.get(&(bok.to_string(), k, v + 1)).map(|n| n.iter().any(|x| t.contains(x))).unwrap_or(false);
+            let (delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
+            fort = f2;
+            rader.push((k, v, delar));
+        }
+        let takter = takter_ur(rader.into_iter());
+        let (mut n, mut nh, mut nk) = (0, 0, 0);
+        for (i, t) in takter.iter().enumerate() {
+            let ber: String = t.delar.iter().filter(|d| !d.tal).map(|d| d.text.as_str()).collect::<Vec<_>>().join(" ");
+            if ber.trim().is_empty() { continue; }
+            n += 1;
+            // första taktens plats är satt av regissören själv, räknas inte
+            let h: Vec<&H> = t.handlingar.iter().filter(|h| !(i == 0 && matches!(h, H::Plats(_)))).collect();
+            if !h.is_empty() { nh += 1; }
+            if h.iter().any(|h| kroppslig(h)) { nk += 1; } else if slag == "berättelse" {
+                for w in ber.to_lowercase().split(|c: char| !c.is_alphanumeric()) {
+                    if w.len() > 3 && (w.ends_with("ade") || w.ends_with("de") && !w.ends_with("nde") || w.ends_with("te") || w.ends_with("tt")) { *utan.entry(w.to_string()).or_default() += 1; }
+                }
+            }
+            if slag == "berättelse" && (k_prov(t.kap, t.vers)) { prov.push(format!("{bok} {}:{} {:?}\n    {}", t.kap, t.vers, h, ber.chars().take(160).collect::<String>())); }
+            let vem: Vec<&str> = t.delar.iter().filter(|d| d.tal).map(|d| d.vem.as_str()).collect();
+            if let Some(H::Vand(a, _)) = h.iter().find(|x| matches!(x, H::Vand(..))) { if !vem.is_empty() {
+                let jesus_talar = vem.contains(&"Jesus");
+                if (*a == spel::regi::Roll::Jesus) == jesus_talar { ratt += 1 } else { fel += 1; if fel_ex.len() < 12 { fel_ex.push(format!("{bok} {}:{} regi {:?}, data {:?}: {}", t.kap, t.vers, a, vem, ber.chars().take(90).collect::<String>())); } }
+            } }
+            for x in h { *histo.entry(namn(x)).or_default() += 1; }
+        }
+        let e = sum.entry(slag).or_default(); e.0 += n; e.1 += nh; e.2 += nk;
+        md.push_str(&format!("| {bok} | {slag} | {n} | {nh} ({:.0} %) | {nk} ({:.0} %) |\n", nh as f32 * 100.0 / n.max(1) as f32, nk as f32 * 100.0 / n.max(1) as f32));
+        println!("{bok:>4} {slag:<10} kropp {}", stapel(nk as f32 / n.max(1) as f32));
+    }
+    md.push_str("\n## Summa\n\n```\n");
+    for (slag, (n, nh, nk)) in &sum {
+        let rad = format!("{slag:<10} handling {}   kroppslig {}   ({n} verser)\n", stapel(*nh as f32 / *n as f32), stapel(*nk as f32 / *n as f32));
+        print!("{rad}"); md.push_str(&rad);
+    }
+    let rad = format!("talare (Jesus/inte Jesus) {}   ({fel} fel av {})\n", stapel(ratt as f32 / (ratt + fel).max(1) as f32), ratt + fel);
+    print!("{rad}"); md.push_str(&rad);
+    md.push_str("```\n\nFel talare, exempel:\n\n");
+    for e in &fel_ex { md.push_str(&format!("- {e}\n")); }
+    md.push_str("\n## Handlingar som används\n\n");
+    let mut hl: Vec<_> = histo.into_iter().collect(); hl.sort_by(|a, b| b.1.cmp(&a.1));
+    for (h, n) in &hl { md.push_str(&format!("{h} ({n}) · ")); }
+    md.push_str("\n\n## Vanligaste dåtidsord i berättande verser utan kroppslig handling (arbetslista)\n\n");
+    let mut ul: Vec<_> = utan.into_iter().collect(); ul.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    for (w, n) in ul.iter().take(120) { md.push_str(&format!("{w} ({n}) · ")); }
+    md.push_str("\n\n## Stickprov (var 53:e vers i berättande böcker) – granska för hand\n\n```\n");
+    for p in &prov { md.push_str(p); md.push('\n'); }
+    md.push_str("```\n");
+    std::fs::create_dir_all("ut").unwrap();
+    std::fs::write("ut/tackning.md", md).unwrap();
+}

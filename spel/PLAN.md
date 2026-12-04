@@ -100,7 +100,7 @@ Arbetslistan finns i rapporten:
 | Fysik | matter.js, planck | **rapier3d** | används |
 | SVG-optimering | SVGO | **oxvg** (port av SVGO) | för exporterad serie, inte i spelet |
 | Kurvor, förenkling, offset | paper.js, bezier.js | **kurbo** (simplify, offset) | när figurernas konturer förfinas |
-| Brus för terräng och moln | simplex-noise | **noise** (Perlin, Simplex, Fbm) | för platstabellen (berg, moln) |
+| Brus för terräng och moln | simplex-noise | **noise** (Perlin, Simplex, Fbm) | **infört** för bergen (v2.25); platstabellen i session 2 |
 | Easing och tidslinjer | GSAP, anime.js | **keyframe** | om rörelserna behöver fler kurvor än egna `jamn` |
 | Skelett från redigerare | spine-ts | spine2d, rusty_spine | inte nu: våra figurer är genererade, inte ritade i Spine |
 | Komprimering | pako, brotli-wasm | **flate2** (gzip) | används; webbläsaren packar upp gzip själv |

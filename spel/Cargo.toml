@@ -7,6 +7,7 @@ edition = "2021"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+noise = { version = "0.9", default-features = false }
 rapier3d = { version = "0.27", default-features = false, features = ["dim3", "f32"] }
 serieverk = { path = "..", default-features = false }
 

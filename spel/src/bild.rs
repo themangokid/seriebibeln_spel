@@ -58,14 +58,17 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             let _ = i;
         }
     }
-    // avlägsna berg (frö: samma berg varje gång)
-    let mut sb = Slump::ny("berg");
+    // avlägsna berg: höjden är en funktion av världens x (fraktalt Perlinbrus), så bergen står still när kameran
+    // panorerar – förut började en slumpvandring om vid bildkanten i varje bild och bergen gled.
+    use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
+    let brus = Fbm::<Perlin>::new(7).set_octaves(4);
     for lager in 0..2 {
         let z = -420.0 + lager as f32 * 120.0;
         let mut pts = vec![v3(k.pos.x - 900.0, -2.0, z)];
         let mut x = k.pos.x - 900.0 - (k.pos.x % 60.0);
-        let mut yv = 20.0;
-        while x < k.pos.x + 900.0 { yv = (yv + sb.mellan(-9.0, 9.0)).clamp(6.0, 46.0 - lager as f32 * 14.0); pts.push(v3(x, yv, z)); x += 45.0; }
+        let mut yv;
+        let topp = 46.0 - lager as f32 * 14.0;
+        while x < k.pos.x + 900.0 { let b = brus.get([x as f64 / 260.0, lager as f64 * 9.7]) as f32; yv = (6.0 + (b * 0.5 + 0.5) * (topp - 6.0)).clamp(6.0, topp); pts.push(v3(x, yv, z)); x += 45.0; }
         pts.push(v3(k.pos.x + 900.0, -2.0, z));
         let c = blanda_farg(blanda_rgb((0x9a, 0xaa, 0xbc), (0x8a, 0x6a, 0x7a), kv), (0x4a, 0x50, 0x58), storm);
         poly(&mut s, k, &pts, &c, if lager == 0 { r#" opacity=".7""# } else { "" });

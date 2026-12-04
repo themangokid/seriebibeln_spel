@@ -12,7 +12,7 @@ pub enum Roll { Jesus, Larjungar, Mannen, Herdar, Folket, Svin }
 pub enum H {
     Plats(Plats), KlivI(Roll), KlivUr(Roll), Fard(f32), Storm(f32),
     Over(Roll, Option<Klipp>), Sova(Roll, bool), Min(Roll, i8),
-    GaTill(Roll, Roll, f32, bool), Kom(Roll), Fly(Roll), Hjord, Ande, Kla(Roll), Bryt(Roll), Visa(Roll), GaBort(Roll),
+    GaTill(Roll, Roll, f32, bool), Kom(Roll), Vand(Roll, Roll), Fly(Roll), Hjord, Ande, Kla(Roll), Bryt(Roll), Visa(Roll), GaBort(Roll),
 }
 
 #[derive(Clone, Debug)]
@@ -58,6 +58,67 @@ fn regler(m: &str, sub: Roll, ut: &mut Vec<H>) {
     if har("förundrade") { ut.push(H::Min(Roll::Folket, -1)); }
 }
 
+/// en nekad sats beskriver något som inte händer
+fn nekad(sats: &str) -> bool { [" inte ", " ingen ", " inget ", " inga ", " aldrig ", " ej ", " icke "].iter().any(|n| sats.contains(n)) }
+/// Personer och grupper (ord som kan vara subjekt för en människas handling)
+const PERSONORD: &[&str] = &["jesus", "han", "hon", "de", "vi", "jag", "du", "ni", "man", "mannen", "männen", "kvinnan", "kvinnorna", "folket", "folk", "lärjungarna", "lärjungar", "fariseerna", "skriftlärda", "översteprästerna", "barnet", "barnen", "soldaterna", "apostlarna", "ängeln", "änglarna", "anden", "andarna", "herden", "herdarna", "alla", "ingen", "någon", "somliga", "många", "judarna", "bröderna", "petrus", "johannes", "jakob", "andreas", "paulus", "pilatus", "herodes", "maria", "marta"];
+/// Är subjektet för verbet på plats `i` en sak? Svensk ordföljd: subjektet står strax före verbet ("vågorna slog")
+/// eller strax efter (omvänd ordföljd: "Då lade sig vinden"). En bestämd form (‑en, ‑et, ‑na) som inte är en person är en sak.
+fn sak_subjekt(ord: &[&str], i: usize) -> bool {
+    let bestamd_sak = |w: &str| !PERSONORD.contains(&w) && w.len() > 3 && (w.ends_with("en") || w.ends_with("et") || w.ends_with("na")) && crate::verb::sla_upp(w).is_none();
+    let fore = if i > 0 { Some(ord[i - 1]) } else { None };
+    let efter: Vec<&str> = ord.iter().skip(i + 1).take(2).copied().filter(|w| *w != "sig" && *w != "upp" && *w != "ut").collect();
+    match fore {
+        Some(w) if PERSONORD.contains(&w) => false,
+        Some("den" | "det" | "detta" | "dessa" | "vilket") => true, // "så att den höll på att fyllas"
+        Some(w) if bestamd_sak(w) => true,
+        _ => efter.first().map(|w| bestamd_sak(w) && !PERSONORD.contains(w)).unwrap_or(false) && i <= 2,
+    }
+}
+
+/// Verbtabellens handling → spelets handlingar (närmaste rörelse som motorn kan; se src/verb.rs)
+fn fran_verb(g: crate::verb::Gor, sub: Roll, obj: Roll, ut: &mut Vec<H>) {
+    use crate::verb::Gor::*;
+    let over = |k: Klipp| H::Over(sub, Some(k));
+    let tillagg: Vec<H> = match g {
+        TalaTill | Lyssna | Tanka => vec![H::Vand(sub, obj)],
+        Undervisa => vec![H::Vand(sub, obj), over(Klipp::Tala)],
+        Befalla => vec![over(Klipp::Befalla), H::Min(sub, 1)],
+        Peka => vec![H::Vand(sub, obj), over(Klipp::Peka)],
+        Ropa => vec![over(Klipp::Skrika)],
+        Komma | Folja => vec![H::GaTill(sub, obj, 1.8, false)],
+        Ga => vec![H::GaTill(sub, obj, 2.5, false)],
+        Springa => vec![H::GaTill(sub, obj, 1.3, true)],
+        GaBort => vec![H::GaBort(sub)],
+        Fly => vec![H::Fly(sub)],
+        Samlas => vec![H::Kom(sub)],
+        KlivaI => vec![H::KlivI(sub)],
+        KlivaUr => vec![H::KlivUr(sub)],
+        Fara => vec![H::Fard(40.0)],
+        Sitta => vec![over(Klipp::SittaMark)],
+        Ligga => vec![over(Klipp::Ligga)],
+        Sta => vec![H::Over(sub, None)],
+        ResaSig => vec![H::Sova(sub, false), H::Over(sub, None)],
+        Knaboja | Falla | Tillbe => vec![H::GaTill(sub, obj, 1.2, false), over(Klipp::Knaboja)],
+        Sova => vec![H::Sova(sub, true)],
+        Vakna => vec![H::Sova(sub, false)],
+        Radd => vec![over(Klipp::Rad), H::Min(sub, -1)],
+        Glad => vec![H::Min(sub, 2)],
+        Grata | Forundrad => vec![H::Min(sub, -1)],
+        Arg => vec![H::Min(sub, 1)],
+        Rora | Bota | Ge | Ta | Smorja | Tvatta | Kyssa | Omfamna | Dopa => vec![H::GaTill(sub, obj, 0.8, false), over(Klipp::Peka)],
+        Bara | Bryta | Skriva | Lasa => vec![over(Klipp::Be)],
+        Kasta | Sla => vec![H::GaTill(sub, obj, 0.9, false), over(Klipp::Befalla)],
+        Ata | Dricka => vec![over(Klipp::SittaMark)],
+        Gripa | Binda => vec![H::GaTill(sub, obj, 0.7, true)],
+        Doda => vec![H::Over(obj, Some(Klipp::Ligga))],
+        Be | Bedja => vec![over(Klipp::Be)],
+        Valsigna => vec![over(Klipp::Befalla)],
+    };
+    // samma subjekt får inte gå till sig självt
+    for t in tillagg { if !matches!(t, H::GaTill(a, b, _, _) | H::Vand(a, b) if a == b) { ut.push(t); } }
+}
+
 /// Vem texten talar om just nu: den i fokus (den senast namngivna personen som gör något), den andra personen
 /// i samtalet, och gruppen som "de" syftar på.
 struct Fokus { fokus: Roll, andra: Roll, grupp: Roll, forra: Roll }
@@ -84,32 +145,64 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
         kand.push((i, r));
     }
     // "de" är pronomen, inte artikel ("de onda andarna", "de som …")
-    if let Some(i) = ord.iter().enumerate().position(|(j, o)| *o == "de" && !ord.get(j + 1).map(|n| ["onda", "orena", "andra", "som", "tolv"].contains(n)).unwrap_or(false)) { kand.push((i, f.grupp)); }
+    if let Some(i) = ord.iter().enumerate().position(|(j, o)| *o == "de" && !ord.get(j + 1).map(|n| ["onda", "orena", "andra", "tolv"].contains(n)).unwrap_or(false)) { kand.push((i, f.grupp)); }
     // objekt ("för honom", "till jesus") är inte subjekt: bara ord före verbet räknas när satsen börjar med en bisats
     kand.sort_by_key(|k| k.0);
     kand.first().map(|k| k.1)
 }
 
 pub fn takter() -> Vec<Takt> {
+    takter_ur(crate::gen::manus::TAKTER.iter().map(|(k, v, d)| (*k, *v, d.iter().map(|x| (x.0.to_string(), x.1.to_string(), x.2.to_string())).collect())))
+}
+
+/// Platsen ur texten (tills platstabellen finns): sjö och båt → stranden, gravar och berg vid sjön → Gerasa.
+pub fn plats_ur(text: &str) -> Option<Plats> {
+    let t = text.to_lowercase();
+    if t.contains("gravarna") || t.contains("gadarenernas") || t.contains("gerasenernas") { Some(Plats::Gerasa) } else if t.contains("sjön") || t.contains("båt") { Some(Plats::Strand) } else { None }
+}
+
+/// Takter ur vilken text som helst: (kapitel, vers, delar) där del = ("ber"|"tal", talare, text)
+pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>) -> Vec<Takt> {
     let mut ut = vec![];
     let mut f = Fokus { fokus: Roll::Jesus, andra: Roll::Larjungar, grupp: Roll::Larjungar, forra: Roll::Jesus };
-    for (kap, vers, delar) in crate::gen::manus::TAKTER {
+    let mut forsta = true;
+    for (kap, vers, delar) in rader {
+        let (kap, vers) = (&kap, &vers);
         let mut h = vec![];
-        for d in delar.iter().filter(|d| d.0 == "ber") {
-            for m in d.2.split_inclusive(|c| matches!(c, '.' | ':' | '!' | '?')) {
+        for (di, d) in delar.iter().enumerate().filter(|d| d.1.0 == "ber") {
+            // talardatan är facit: meningen som leder in en replik ("…och sa:") har repliken talare som subjekt
+            let leder_in = delar.get(di + 1).filter(|n| n.0 == "tal").map(|n| rost(&n.1));
+            let antal = d.2.split_inclusive(|c| matches!(c, '.' | ':' | '!' | '?')).count();
+            for (mi, m) in d.2.split_inclusive(|c| matches!(c, '.' | ':' | '!' | '?')).enumerate() {
+                let facit = if mi + 1 == antal && m.trim_end().ends_with(':') { leder_in } else { None };
                 let ml = format!(" {} ", m.to_lowercase());
                 for sats in ml.split(',') {
                     let sats = format!(" {} ", sats.trim());
                     // en ny person som kommer in i berättelsen blir den i fokus
                     if sats.contains(" en man ") { f.satt(Roll::Mannen); }
-                    let sub = subjekt(&sats, &ml, &f).unwrap_or(f.forra);
+                    // en att-sats ("att han skulle få följa med honom") handlar om föregående sats subjekt
+                    let sub = if let Some(t) = facit { t } else if sats.trim_start().starts_with("att ") { f.forra } else { subjekt(&sats, &ml, &f).unwrap_or(f.forra) };
+                    // den som sist talade ensam är "han" i nästa mening (5:9 Legion svarar → 5:10 "han bad honom")
+                    if facit.is_some() && matches!(sub, Roll::Jesus | Roll::Mannen) { f.satt(sub); }
                     f.forra = sub;
                     if sats.starts_with(" ") && sub != Roll::Svin && sub != Roll::Larjungar && sub != Roll::Folket && sub != Roll::Herdar {
                         // den som namnges som subjekt hamnar i fokus
                         if sats.contains(" jesus ") && sub == Roll::Jesus { f.satt(Roll::Jesus); }
                         if sub == Roll::Mannen && !sats.contains(" han ") { f.satt(Roll::Mannen); }
                     }
+                    let fore = h.len();
                     regler(&sats, sub, &mut h);
+                    // verbtabellen: om ingen frasregel gav något, tar verben i satsen över
+                    // Sammanhanget avgör: nekade satser ("ingen kunde binda honom") ger ingen handling, och ett verb
+                    // vars subjekt är en sak ("vågorna slog in i båten", "vinden lade sig") är ingen människas handling.
+                    if h.len() == fore && !nekad(&sats) {
+                        let obj = if sub == Roll::Jesus { f.andra } else { Roll::Jesus };
+                        let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+                        for (i, w) in ord.iter().enumerate() {
+                            if let Some(vb) = crate::verb::sla_upp(w) { if !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h); } }
+                        }
+                    }
+                    h.dedup_by(|a, b| format!("{a:?}") == format!("{b:?}"));
                     // en grupp som vänder sig till "honom" (folket, lärjungarna) talar med Jesus: han blir den i fokus
                     if matches!(sub, Roll::Folket | Roll::Larjungar) && sats.contains(" honom ") { f.satt(Roll::Jesus); }
                     // gruppen uppdateras efter satsen ("sänt iväg folket" gör inte folket till "de" i samma sats)
@@ -117,8 +210,9 @@ pub fn takter() -> Vec<Takt> {
                 }
             }
         }
-        if *kap == 4 && *vers == 35 { h.insert(0, H::Plats(Plats::Strand)); }
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.to_string(), text: d.2.to_string() }).collect(), handlingar: h });
+        // första takten får en plats ur sin egen text (inga specialfall per vers)
+        if forsta { forsta = false; let hela: String = delar.iter().map(|d| d.2.as_str()).collect(); if !h.iter().any(|x| matches!(x, H::Plats(_))) { h.insert(0, H::Plats(plats_ur(&hela).unwrap_or(Plats::Strand))); } }
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h });
     }
     ut
 }

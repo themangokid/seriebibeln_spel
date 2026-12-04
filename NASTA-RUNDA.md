@@ -133,6 +133,16 @@ Research och beslut: spel/FORSKNING.md (med källor).
   - Fler verb i regeltabellen.
   - wasm-opt (4 MB).
 
+## v2.25 – session 1: ord, verb, regissör, täckning
+- `spel/src/verb.rs`: 74 verb, 464 former → handling (Gor). Sammanhang: nekad sats, sak som subjekt, att-sats ärver subjekt.
+- `regi::takter_ur`: regissören för vilken text som helst; platsen ur texten (inget specialfall för 4:35).
+- Talardatan är facit för meningen som leder in en replik: talare rätt 72 % → 98 % över NT.
+- `examples/tackning.rs` → `ut/tackning.md`: berättande böcker 88 % verser med handling, 52 % kroppslig; brev 35 % (fel – ska bli författarens röst).
+- `noise`: bergen är Fbm(världens x); förut gled de när kameran panorerade. Ren kompilering 2,1 s, wasm +32 kB.
+- `gen/framsteg.rs` → `spel/FRAMSTEG.md` med staplar ur proberna.
+- **Nästa (session 2):** rollista av riktiga personer i stället för Mark 5:s sex roller (Petrus, Herodes, Satan blir i dag "folket"),
+  utseende per person, kroppslösa röster (Gud), breven som författarens röst, platstabell, huvudseriens 4:39.
+
 ## v2.24 – förarbete för Nya testamentet
 - **gen/delning.rs:** samma delning av tal och berättelse för hela NT.
   - Repliker kan fortsätta över flera verser (Bergspredikan, liknelser i dåtid), om det är samma talare i föregående, aktuell och nästa vers.

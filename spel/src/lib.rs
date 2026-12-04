@@ -3,6 +3,7 @@ pub mod bild;
 pub mod regi;
 pub mod rigg;
 pub mod v3;
+pub mod verb;
 pub mod varld;
 pub mod gen { pub mod manus; }
 
@@ -22,6 +23,7 @@ pub struct Spel {
     pub klar_t: f32, pub spelar: bool, pub tona: f32, pub byte: Option<Plats>,
     /// användarens zoom (1 = regins val; mindre = närmare)
     pub zoom: f32,
+    pub ko_vantat: f32,
     /// kamerans mål och de i fokus (för felsökning och kontroller)
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
     pub valt: usize, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
@@ -38,7 +40,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true };
         s.starta(0);
         s
     }
@@ -74,7 +76,8 @@ impl Spel {
     fn kan_koras(&self, h: &H) -> bool {
         if self.vanta > 0.0 || self.byte.is_some() { return false; }
         match h {
-            H::Over(r, Some(Klipp::Knaboja | Klipp::Be | Klipp::SittaMark)) => self.roller(*r).iter().all(|&a| self.v.aktorer[a].framme && !self.ombord_vantar.iter().any(|o| o.0 == a)),
+            // den som är på väg någonstans gör det först; den som sitter i båten är redan "framme"
+            H::Over(r, Some(Klipp::Knaboja | Klipp::Be | Klipp::SittaMark)) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| (self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some()) && !self.ombord_vantar.iter().any(|o| o.0 == a)),
             // man kliver ur först när båten ligger still vid stranden; båten far först när alla är ombord
             H::KlivUr(_) => { let b = &self.v.batar[self.r.bat]; b.mal_x.is_none() && b.fart.abs() < 0.3 }
             H::Fard(_) => self.ombord_vantar.is_empty(),
@@ -111,7 +114,7 @@ impl Spel {
             H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
             H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
-            H::GaTill(r, t, d, spring) => { let mal = self.roller(t)[0]; for (n, a) in self.roller(r).into_iter().enumerate() { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
+            H::GaTill(r, t, d, spring) => { let Some(&mal) = self.roller(t).first() else { return }; for (n, a) in self.roller(r).into_iter().enumerate() { if a == mal || self.v.aktorer[a].ombord.is_some() || self.v.aktorer[mal].ombord.is_some() && self.v.aktorer[a].ombord.is_none() { continue; } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
             H::Kom(r) => { let j = self.r.jesus; for (n, a) in self.roller(r).into_iter().enumerate() { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(j, 3.4 + n as f32 * 0.55); ak.framme = false; } }
             H::Fly(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.springer = true; ak.mal = Mal::Riktning(v3(1.0, 0.0, -0.15)); },
             H::Hjord => { let mut s = Slump::ny("hjord"); for a in self.roller(Roll::Svin) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.springer = true; ak.mal = Mal::Riktning(v3(s.mellan(-0.35, 0.2), 0.0, 1.0)); } }
@@ -119,6 +122,7 @@ impl Spel {
             H::Kla(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.ut.trasor = false; ak.ut.tunika = "#d8cdb0"; ak.ut.frisyr = rigg::Frisyr::Lang; ak.besatt = 0.0; ak.min = 0; },
             H::Bryt(r) => for a in self.roller(r) { self.v.bryt_kedjor(a); },
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
+            H::Vand(r, t) => { if let Some(&m) = self.roller(t).first() { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
         }
     }
@@ -154,7 +158,9 @@ impl Spel {
         }
         if self.tona > 0.0 { self.tona = (self.tona - dt / 0.6).max(0.0); }
         self.vanta = (self.vanta - dt).max(0.0);
-        while let Some(h) = self.ko.first().cloned() { if self.kan_koras(&h) { self.ko.remove(0); self.kor(h); } else { break; } }
+        // kön: en handling som väntar längre än 6 s körs ändå (robust: en takt fastnar aldrig)
+        self.ko_vantat += dt;
+        while let Some(h) = self.ko.first().cloned() { if self.kan_koras(&h) { self.ko.remove(0); self.kor(h); self.ko_vantat = 0.0; } else { break; } }
         // ombordstigning: framme vid båten → in i båten
         if self.ombord_vantar.is_empty() { self.ombord_tid = 0.0; } else { self.ombord_tid += dt; }
         let mut i = 0;

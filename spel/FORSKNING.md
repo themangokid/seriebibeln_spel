@@ -110,6 +110,9 @@ Här står vad jag läste, varifrån, och vad jag valde. Inget är uppfunnet. D�
 - **oxvg:** en Rust-motsvarighet till SVGO. Den kan köras som CLI, bibliotek eller wasm och är flera gånger snabbare på vissa uppgifter. Används för exporterad serie.
 - **kurbo:** förenklar och förskjuter Bézierkurvor (Raph Levien). Används när konturerna ska förenklas.
 - **noise:** Perlin, OpenSimplex och Fbm (`noise = "0.9"`). Används för berg, moln och terräng per plats.
+  Mätt 2026-12-04: ren kompilering 2,1 s (beroenden num-traits, rand, rand_xorshift), wasm +32 kB (4,20 → 4,24 MB före gzip).
+  Infört för bergen: höjd = Fbm(världens x). Det rättar ett fel: slumpvandringen började om vid bildkanten i varje
+  bild, så bergen gled när kameran panorerade.
 - **keyframe:** easing (även egna Bézierkurvor) och tidslinjer som CSS @keyframes.
 - **spine2d:** Spine-runtime i ren Rust som fungerar i wasm. Den är bara användbar med figurer exporterade från Spine, så den används inte här eftersom figurerna genereras.
 - **brotli:** komprimerar bättre, men webbläsaren saknar uppackare för den i DecompressionStream. Därför används gzip via flate2.
