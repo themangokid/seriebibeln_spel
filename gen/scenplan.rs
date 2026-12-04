@@ -15,6 +15,9 @@ mod ratt;
 mod regi;
 #[path = "../design/handlingar.rs"]
 mod handlingar;
+// samma regel för var en replik slutar som spelet använder (spel/gen/delning.rs, kontrollerad mot facit i nt_rapport)
+#[path = "../spel/gen/delning.rs"]
+mod delning;
 use reg::{PERSONER, PLATSORD, ROLLER, TALORD, TALVERB, TIDSORD};
 use serieverk::begrepp::{grundform, ORDLISTA, Form as BForm};
 
@@ -242,7 +245,9 @@ for ((bok, kap), verser) in &kapitel {
                 let orig: Vec<&str> = tal_text[st..].split_whitespace().take(2).collect();
                 let namn_efter_och = orig.len() == 2 && orig[0] == "Och" && (ar_namn(orig[1].trim_matches(|c: char| !c.is_alphanumeric())) || PERSONER.iter().any(|p| p.id == orig[1])) && talare.as_deref() != Some(orig[1]);
                 let berattande = (rest.starts_with("och ") && !mw.iter().any(|x| TALORD.contains(&x.as_str())) && datid && mw.len() >= 4) || namn_efter_och;
-                if rest.starts_with("och det ") || namn3 || berattande { delpunkt = delpunkt.min(st); }
+                // "Då lade sig vinden …" (Mark 4:39): Då/Och/Men/Sedan + verb i dåtid utan jag/du = berättelse igen
+                let mening_orig: String = delning::meningar(&tal_text[st..]).into_iter().next().unwrap_or_default();
+                if rest.starts_with("och det ") || namn3 || berattande || delning::berattande(&mening_orig) { delpunkt = delpunkt.min(st); }
             }
             if s > 0 && segs.last().map(|x| x.vers == *v && !x.tal).unwrap_or(false) && forsta == s && fore.trim().is_empty() { }
             segs.push(Seg { vers: *v, tal: false, talare: None, till: None, text: klausul.to_string(), saker: "hög", not: String::new() });

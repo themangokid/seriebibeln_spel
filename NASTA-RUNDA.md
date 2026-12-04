@@ -133,6 +133,17 @@ Research och beslut: spel/FORSKNING.md (med källor).
   - Fler verb i regeltabellen.
   - wasm-opt (4 MB).
 
+## v2.26 – session 2: roller, utseende, röster, brev, platser
+- **Talardatan rättad** (gen/talare_ext.rs): rollord matchas bara i huvudfrasen och före stavningslikheten. Förr blev "Jews, the" → "Jesus" (50+ repliker), tjänsteflickan → "Översteprästen", Herodias dotter → "Herodias". 1 066 rader bytte namn (467 i NT). Johannes döparen, Judas Iskariot och de olika Maria har egna namn.
+- `gen/rollista.rs` → `src/gen/rollista.rs`: 228 roller i NT (person, grupp, röst, ande, djur, sak). `Roll` är nu ett index i listan; de sex gamla är konstanter.
+- `src/utseende.rs` + `design/roller.rs`: utseende ur beskrivning + frö. Riggen har huvudduk, slöja, krona, hjälm, kvinnors långa dräkt och glad min. `examples/galleri.rs` → `ut/rollgalleri.svg`.
+- Röster utan kropp: ingen mun, ingen svans; Guds röst som ljus ovanifrån. En talare som saknas i scenen får aldrig någon annans mun (förr föll den tillbaka på Jesus).
+- Breven: författarens röst (`regi::brev`, KJV: Hebreerbrevet = Paulus) – 0 kroppsliga handlingar ur brevtext.
+- `design/platser.rs` + `src/plats.rs`: 18 platstyper med lägesprepositioner; bergen ur platsens brusfrö. `examples/platser.rs` → 67 % av berättande verser får en plats.
+- Huvudserien använder delning.rs regel för var en replik slutar: 4:39 rättad, 81 repliker i hela Bibeln fick berättelse utbruten. Facit 4/4 (ny: 1 Mos 47:1).
+- Ny ärlig mätning: subjektsupplösningen utan talardata 64 %.
+- **Nästa (session 3):** generisk scen ur platstabellen, nya handlingar (bära, äta, ge, ta, glad), hela Markus huvudlöst med 0 fel, spelaren laddar en bok.
+
 ## v2.25 – session 1: ord, verb, regissör, täckning
 - `spel/src/verb.rs`: 74 verb, 464 former → handling (Gor). Sammanhang: nekad sats, sak som subjekt, att-sats ärver subjekt.
 - `regi::takter_ur`: regissören för vilken text som helst; platsen ur texten (inget specialfall för 4:35).

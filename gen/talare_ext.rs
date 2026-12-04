@@ -79,20 +79,55 @@ let oversatt = |id: &str, b: &str, k: u32| -> (String, &'static str) {
     let mut ut: Vec<String> = Vec::new(); let mut metod = "tabell";
     for d in &delar {
         let bas = d.split(',').next().unwrap_or(d).trim();
-        // "Job's wife", "Pharaoh's servants": ägare + relation → "Jobs hustru", "Faraos tjänare"
-        if let Some((agare, rel)) = bas.split_once("'s ") {
-            const REL: &[(&str, &str)] = &[("wife", "hustru"), ("servants", "tjänare"), ("servant", "tjänare"), ("chief servant", "främste tjänare"), ("mother", "mor"), ("father", "far"), ("brothers", "bröder"), ("brother", "bror"), ("sons", "söner"), ("son", "son"), ("daughters", "döttrar"), ("daughter", "dotter"), ("men", "män"), ("messengers", "budbärare"), ("messenger", "budbärare"), ("officials", "ämbetsmän"), ("officers", "befälhavare"), ("army", "här"), ("friends", "vänner"), ("friend", "vän"), ("family", "familj"), ("disciples", "lärjungar"), ("enemies", "fiender"), ("supporters", "anhängare"), ("companion", "följeslagare"), ("advisers", "rådgivare"), ("concubine", "bihustru"), ("mother-in-law", "svärmor"), ("father-in-law", "svärfar")];
+        // huvudfrasen: det som står före första bestämningen ("servant girl at high priest's courtyard" → "servant girl",
+        // "Jews who had believed Jesus" → "Jews"). Rollord matchas bara här – förr matchades de var som helst i hela id:t,
+        // så tjänsteflickan blev "Översteprästen" och "Jews, the" blev "Jesus" (stavningslikhet).
+        let huvud = {
+            // parenteser tas bort, inte allt efter dem ("Canaanite (Syrophoenician) mother of …" → "Canaanite mother")
+            let mut h = String::new(); let mut djup = 0;
+            for c in bas.chars() { match c { '(' => djup += 1, ')' => djup -= 1, _ if djup == 0 => h.push(c), _ => {} } }
+            let mut h = h.split_whitespace().collect::<Vec<_>>().join(" ");
+            let hel = h.to_lowercase();
+            for sep in [" at ", " of ", " in ", " from ", " on ", " with ", " who ", " to ", " for ", " about ", " concerning ", " before ", " near ", " crying ", " standing ", " coming ", " flying ", " praying ", " like ", " without ", " told "] { if let Some(i) = h.find(sep) { h.truncate(i); } }
+            let l = h.to_lowercase();
+            let l = ["a ", "the ", "another ", "some ", "other "].iter().fold(l, |l, p| l.strip_prefix(p).map(|s| s.to_string()).unwrap_or(l));
+            (l.trim().to_string(), ["a ", "the ", "another ", "some ", "other "].iter().fold(hel.clone(), |l, p| l.strip_prefix(p).map(|s| s.to_string()).unwrap_or(l)))
+        };
+        let (huvud, hel) = huvud;
+        // rollord som hela ord i huvudfrasen; det som slutar sist (huvudordet står sist på engelska), sedan det längsta
+        let roll_i_huvud = || -> Option<&'static str> {
+            // först nycklar som hela frasen börjar med ("teachers of religious law", "man of god", "daughter of zion"), längst först
+            if let Some((_, sv)) = tab::ROLL_EN_SV.iter().filter(|(n, _)| n.contains(' ') && hel.starts_with(n) && hel[n.len()..].chars().next().map(|c| !c.is_alphanumeric()).unwrap_or(true)).max_by_key(|(n, _)| n.len()) { return Some(sv); }
+            let ord: Vec<&str> = huvud.split(|c: char| !c.is_alphanumeric() && c != '-').filter(|w| !w.is_empty()).collect();
+            let mut bast: Option<(usize, usize, &'static str)> = None;
+            for (nyck, sv) in tab::ROLL_EN_SV.iter() {
+                let n: Vec<&str> = nyck.split_whitespace().collect();
+                if n.is_empty() || n.len() > ord.len() { continue; }
+                for i in 0..=ord.len() - n.len() { if ord[i..i + n.len()] == n[..] { let slut = i + n.len(); if bast.map(|b| (slut, n.len()) > (b.0, b.1)).unwrap_or(true) { bast = Some((slut, n.len(), *sv)); } } }
+            }
+            bast.map(|b| b.2)
+        };
+        // "Job's wife", "Pharaoh's servants", "Jairus' wife": ägare + relation → "Jobs hustru", "Faraos tjänare"
+        let agarform = bas.split_once("'s ").or_else(|| bas.split_once("' "));
+        if let Some((agare, rel)) = agarform {
+            const REL: &[(&str, &str)] = &[("wife", "hustru"), ("servants", "tjänare"), ("servant", "tjänare"), ("chief servant", "främste tjänare"), ("mother", "mor"), ("father", "far"), ("brothers", "bröder"), ("brother", "bror"), ("sons", "söner"), ("son", "son"), ("daughters", "döttrar"), ("daughter", "dotter"), ("men", "män"), ("messengers", "budbärare"), ("messenger", "budbärare"), ("officials", "ämbetsmän"), ("officers", "befälhavare"), ("army", "här"), ("friends", "vänner"), ("friend", "vän"), ("family", "familj"), ("disciples", "lärjungar"), ("enemies", "fiender"), ("supporters", "anhängare"), ("companion", "följeslagare"), ("advisers", "rådgivare"), ("concubine", "bihustru"), ("mother-in-law", "svärmor"), ("father-in-law", "svärfar"), ("traveling companions", "reskamrater"), ("wife", "hustru")];
             let rel_l = rel.to_lowercase();
             if let Some((_, sv_rel)) = REL.iter().find(|(e, _)| rel_l.starts_with(e)) {
-                let agare_sv = tab::NAMN_EN_SV.iter().find(|(e, _)| *e == agare).map(|(_, s)| s.to_string()).unwrap_or_else(|| agare.to_string());
-                let gen = if agare_sv.ends_with('s') || agare_sv.ends_with('x') || agare_sv.ends_with('z') { agare_sv.clone() } else { format!("{agare_sv}s") };
+                // ägaren är ett namn ("Job") eller en roll ("high priest" → Översteprästen)
+                let agare_sv = tab::NAMN_EN_SV.iter().find(|(e, _)| *e == agare).map(|(_, s)| s.to_string())
+                    .or_else(|| tab::ROLL_EN_SV.iter().find(|(e, _)| *e == agare.to_lowercase()).map(|(_, s)| s.to_string()))
+                    .unwrap_or_else(|| agare.to_string());
+                let gen = if agare_sv == "Jesus" { "Jesu".to_string() } else if agare_sv.ends_with('s')|| agare_sv.ends_with('x') || agare_sv.ends_with('z') { agare_sv.clone() } else { format!("{agare_sv}s") };
                 ut.push(format!("{gen} {sv_rel}")); if metod == "tabell" { metod = "roll"; } continue;
             }
         }
         let utan_par = bas.split('(').next().unwrap_or(bas).trim();
+        if let Some((_, sv)) = tab::NAMN_EN_SV.iter().find(|(en, _)| *en == d.trim()) { ut.push(sv.to_string()); continue; }
         let lc = id.to_lowercase();
         if let Some((_, sv)) = tab::NAMN_EN_SV.iter().find(|(en, _)| *en == bas || *en == utan_par) { ut.push(sv.to_string()); continue; }
         if let Some((_, sv)) = tab::NAMN_EN_SV.iter().find(|(en, _)| utan_par.split_whitespace().next() == Some(*en) && en.chars().next().map(|c| c.is_uppercase()).unwrap_or(false)) { ut.push(sv.to_string()); continue; }
+        // roller och grupper före stavningslikheten: "Jews" är inte "Jesus", "Greeks" är en grupp
+        if let Some(sv) = roll_i_huvud() { ut.push(sv.to_string()); if metod == "tabell" { metod = "roll"; } continue; }
         // egennamn: jämför med namnen i kapitlet (och grannkapitlen)
         // första ordet ("Bildad the Shuhite" → Bildad, "Jairus (synagogue leader)" → Jairus)
         let utan_par = utan_par.split_whitespace().next().unwrap_or(utan_par).trim_end_matches("'s");
@@ -102,7 +137,7 @@ let oversatt = |id: &str, b: &str, k: u32| -> (String, &'static str) {
             for (runda, kapl) in [vec![k, k.saturating_sub(1), k + 1], alla_kap].into_iter().enumerate() { if bast.is_some() { break; } let _ = runda; for kk in kapl { if let Some(ns) = namn_kap.get(&(b.to_string(), kk)) { for n in ns { let (a, c) = (norm(utan_par), norm(n)); let s = 1.0 - lev(&a, &c) as f32 / a.len().max(c.len()).max(1) as f32; if s >= 0.6 && bast.as_ref().map(|x| s > x.0).unwrap_or(true) { bast = Some((s, n.clone())); } } } } }
             if let Some((_, n)) = bast { ut.push(n); metod = "likhet"; continue; }
         }
-        if let Some((_, sv)) = tab::ROLL_EN_SV.iter().find(|(nyck, _)| lc.contains(nyck)) { ut.push(sv.to_string()); if metod == "tabell" { metod = "roll"; } continue; }
+        let _ = &lc;
         // folkgrupper i plural ("Ammonites", "Greeks", "Danites"): en grupp
         if bas.ends_with('s') || bas.contains("ites") { ut.push("Männen".to_string()); if metod == "tabell" { metod = "roll"; } continue; }
         ut.push(format!("{utan_par} (eng)")); metod = "okänd";

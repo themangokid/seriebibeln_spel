@@ -8,7 +8,7 @@ Allt nedan är uppmätt av proberna; inget är skattat.
 
 ```
 Session 1 – grund: ord, verb, regissör, täckning     ████████████████████ 100 %
-Session 2 – gestalter, utseende, platser, röster     ░░░░░░░░░░░░░░░░░░░░   0 %
+Session 2 – gestalter, utseende, platser, röster     ████████████████████ 100 %
 Session 3 – generiska scener och hela Markus         ░░░░░░░░░░░░░░░░░░░░   0 %
 ```
 
@@ -24,13 +24,14 @@ Session 3 – generiska scener och hela Markus         ░░░░░░░░�
 
 ### Session 2 – gestalter, utseende, platser, röster
 
-- [ ] Rollistan av riktiga personer (namn ur personer.rs) i stället för Mark 5:s sex roller
-- [ ] Utseende per person ur beskrivningen + frö; grupper som flockar
-- [ ] Kroppslösa röster: Gud, rösten från himlen (aldrig i bild)
-- [ ] Breven som författarens röst – inga kroppsliga handlingar ur brevtext
-- [ ] Engelska talaretiketter i datan översatta
-- [ ] Platstabell med frön (noise) för terräng och himmel
-- [ ] Huvudserien: 4:39 rättad med delningen
+- [x] Talardatan rättad: rollord bara i huvudfrasen ("Jews" blev "Jesus", tjänsteflickan blev "Översteprästen")
+- [x] Rollistan: 228 roller i NT i stället för Mark 5:s sex (gen/rollista.rs)
+- [x] Utseende per roll ur beskrivning + frö: huvudduk, slöja, krona, hjälm, kvinnors dräkt, glad min
+- [x] Kroppslösa röster: Gud, rösten, Skriften – ingen mun, ingen svans; Guds röst som ljus ovanifrån
+- [x] Breven som författarens röst (KJV vid osäkerhet: Hebreerbrevet = Paulus)
+- [x] Engelska talaretiketter i NT: alla översatta
+- [x] Platstabell (design/platser.rs) med lägesprepositioner och brusfrön
+- [x] Huvudserien: 4:39 rättad – samma replikregel som spelet (delning.rs)
 
 ### Session 3 – generiska scener och hela Markus
 
@@ -42,8 +43,10 @@ Session 3 – generiska scener och hela Markus         ░░░░░░░░�
 
 ```
 ordalydelsen oförändrad (NT, alla verser)    ████████████████████ 100 %
-repliker som talardatan har och som visas    ███████████████████░  97 %   (108 av 3745 saknas)
+repliker som talardatan har och som visas    ███████████████████░  97 %   (112 av 3745 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
+regissörens talare = datans (exakt roll)     ████████████████████  99 %
+subjektsupplösningen ensam                   █████████████░░░░░░░  64 %   (utan talardata: "han", namn, rollord)
 ```
 
 ## Förståelse av orden
@@ -53,7 +56,8 @@ kända ord, NT berättelse                     ███████████
 kända ord, GT                                ██████████████░░░░░░  68 %
 berättande verser med någon handling         ██████████████████░░  88 %
 berättande verser med kroppslig handling     ██████████░░░░░░░░░░  52 %
-brevverser med kroppslig handling            ███████░░░░░░░░░░░░░  35 %   (ska bli 0: brev är författarens röst)
+brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
+berättande verser med känd plats             █████████████░░░░░░░  67 %
 ```
 
-Källor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`.
+Källor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`.

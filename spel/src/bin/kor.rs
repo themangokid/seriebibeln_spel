@@ -19,7 +19,7 @@ fn main() {
     loop {
         let k = s.k;
         let mut steg = 0;
-        let mut sett: Vec<usize> = vec![];
+        let mut sett: Vec<Option<usize>> = vec![];
         while s.k == k && steg < 60 * 45 {
             s.tick(DT, false);
             let bild = s.rita(DT).to_string();
@@ -34,12 +34,18 @@ fn main() {
             }
             // bildkontroller medan någon talar: talarens huvud syns, och ingen åskådare är mer än dubbelt så stor som talaren
             if let Some(b) = s.bubblor.last() {
-                if b.visat > 1.0 {
-                    match (huvud_av(&s.v, &s.kam, b.vem), s.kam.proj(s.v.aktorer[b.vem].pos)) {
+                if b.visat > 1.0 && b.vem.is_none() {
+                    // en röst utan mun måste vara en röst utan kropp (Gud, rösten, Skriften) – aldrig en person som saknas i scenen
+                    let vem = s.takter[s.k].delar.iter().filter(|d| d.tal).find(|d| d.text == b.text).map(|d| d.vem.clone()).unwrap_or_default();
+                    let r = spel::regi::rost(&vem);
+                    if !matches!(r.info().slag, spel::regi::RollSlag::Rost | spel::regi::RollSlag::Sak) { fel.push(format!("{} {}: {vem} talar men finns inte i scenen", s.rubrik(), steg)); }
+                }
+                if let (true, Some(bv)) = (b.visat > 1.0, b.vem) {
+                    match (huvud_av(&s.v, &s.kam, bv), s.kam.proj(s.v.aktorer[bv].pos)) {
                         (Some((hx, hy, _)), Some((_, _, sk))) => {
-                            if hx < 0.0 || hx > w || hy < 0.0 || hy > h { fel.push(format!("{} {}: talaren {} utanför bild", s.rubrik(), steg, s.v.aktorer[b.vem].namn)); }
+                            if hx < 0.0 || hx > w || hy < 0.0 || hy > h { fel.push(format!("{} {}: talaren {} utanför bild", s.rubrik(), steg, s.v.aktorer[bv].namn)); }
                             for (j, o) in s.v.aktorer.iter().enumerate() {
-                                if j == b.vem || !o.synlig || o.slag != Slag::Person { continue; }
+                                if j == bv || !o.synlig || o.slag != Slag::Person { continue; }
                                 if let Some((ox, _, so)) = s.kam.proj(o.pos) { if ox > 0.0 && ox < w && so > sk * 2.2 { fel.push(format!("{} {}: {} är {:.1} gånger så stor som talaren", s.rubrik(), steg, o.namn, so / sk)); } }
                             }
                         }

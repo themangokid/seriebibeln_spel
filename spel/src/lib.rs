@@ -5,7 +5,9 @@ pub mod rigg;
 pub mod v3;
 pub mod verb;
 pub mod varld;
-pub mod gen { pub mod manus; }
+pub mod utseende;
+pub mod plats;
+pub mod gen { pub mod manus; pub mod rollista; }
 
 use bild::{Bubbla, Textruta};
 use regi::*;
@@ -13,7 +15,8 @@ use rigg::Klipp;
 use v3::*;
 use varld::*;
 
-pub struct BubblaTillstand { pub vem: usize, pub text: String, pub visat: f32, pub lage: (f32, f32), pub mork: bool, pub ny: bool }
+/// `vem = None`: en röst utan kropp (Gud, rösten från himlen, Skriften) – ingen mun talar, bubblan har ingen svans
+pub struct BubblaTillstand { pub vem: Option<usize>, pub text: String, pub visat: f32, pub lage: (f32, f32), pub mork: bool, pub himmel: bool, pub ny: bool }
 
 pub struct Spel {
     pub takter: Vec<Takt>, pub k: usize, pub tt: f32,
@@ -130,10 +133,13 @@ impl Spel {
         let ak = &mut self.v.aktorer[a]; ak.pos = p; ak.vy = 0.0; ak.vel = V3::default();
         if let Some(kb) = self.v.fys.kroppar.get_mut(ak.kropp) { kb.set_translation(rapier3d::prelude::Vector::new(p.x, p.y + 0.83, p.z), true); kb.set_next_kinematic_translation(rapier3d::prelude::Vector::new(p.x, p.y + 0.83, p.z)); }
     }
-    /// talaren: vems mun repliken kommer ur (en grupp talar genom den som står närmast kameran)
-    pub fn rost_aktor(&self, vem: &str) -> usize {
-        let alla = self.roller(rost(vem));
-        alla.iter().copied().filter(|&a| self.v.aktorer[a].synlig).max_by(|&a, &b| self.v.aktorer[a].pos.z.total_cmp(&self.v.aktorer[b].pos.z)).unwrap_or(self.r.jesus)
+    /// talaren: vems mun repliken kommer ur (en grupp talar genom den som står närmast kameran).
+    /// En röst utan kropp har ingen mun (None). En talare som inte står i scenen får inte heller någon annans mun –
+    /// förr föll en okänd talare tillbaka på Jesus, vilket hade lagt fel ord i hans mun.
+    pub fn rost_aktor(&self, vem: &str) -> Option<usize> {
+        let r = rost(vem);
+        if matches!(r.info().slag, regi::RollSlag::Rost | regi::RollSlag::Sak) { return None; }
+        self.roller(r).iter().copied().filter(|&a| self.v.aktorer[a].synlig).max_by(|&a, &b| self.v.aktorer[a].pos.z.total_cmp(&self.v.aktorer[b].pos.z))
     }
     pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && self.klar_t > 1.2 }
 
@@ -179,8 +185,9 @@ impl Spel {
             if self.seg_t == 0.0 {
                 if d.tal {
                     let vem = self.rost_aktor(&d.vem);
-                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: d.vem == "De onda andarna", ny: true });
-                    self.iscensatt(vem);
+                    let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
+                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && d.vem == "Gud", ny: true });
+                    if let Some(v) = vem { self.iscensatt(v); }
                     if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
                 } else {
                     if self.ruta.is_empty() { self.ruta = format!("[{}] {}", self.takter[self.k].vers, d.text); } else { self.ruta.push(' '); self.ruta.push_str(&d.text); }
@@ -192,16 +199,19 @@ impl Spel {
             if d.tal {
                 let b = self.bubblor.last_mut().unwrap();
                 b.visat = (self.seg_t * 15.0).min(n);
-                let a = b.vem;
                 let c = d.text.chars().nth(b.visat as usize).unwrap_or(' ');
+                let (visat, vem) = (b.visat, b.vem);
+                // en röst utan kropp: alla synliga lyssnar uppåt/mot kameran, ingen mun rör sig
+                if let Some(a) = vem {
                 self.mun_t -= dt;
-                if self.mun_t <= 0.0 { self.v.aktorer[a].mun = if b.visat >= n { 7 } else { rigg::munform(c) }; self.mun_t = 0.07; }
-                self.v.aktorer[a].talar = b.visat < n;
+                if self.mun_t <= 0.0 { self.v.aktorer[a].mun = if visat >= n { 7 } else { rigg::munform(c) }; self.mun_t = 0.07; }
+                self.v.aktorer[a].talar = visat < n;
                 // lyssnarna vänder sig mot talaren
                 let ax = self.v.aktorer[a].pos.x;
                 for (j, l) in self.v.aktorer.iter_mut().enumerate() { if j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
+                }
             }
-            if self.seg_t >= tid { if d.tal { let a = self.bubblor.last().unwrap().vem; self.v.aktorer[a].talar = false; self.v.aktorer[a].mun = 7; } self.seg += 1; self.seg_t = 0.0; }
+            if self.seg_t >= tid { if d.tal { if let Some(a) = self.bubblor.last().unwrap().vem { self.v.aktorer[a].talar = false; self.v.aktorer[a].mun = 7; } } self.seg += 1; self.seg_t = 0.0; }
         } else { self.klar_t += dt; }
         // de som flyr ut ur bilden försvinner
         let kx = self.kam.pos.x;
@@ -214,9 +224,9 @@ impl Spel {
     pub fn kamera(&mut self, dt: f32) {
         let mut intressanta: Vec<usize> = vec![];
         // den som lyssnar: talar Jesus är det lärjungarna (närmast först), annars Jesus; först därefter den som står närmast
-        if let Some(b) = self.bubblor.last() { intressanta.push(b.vem); let j = self.r.jesus;
-            if b.vem == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
-            else if self.v.aktorer[j].synlig { intressanta.push(j); } else if let Some(n) = self.narmast_person(b.vem) { intressanta.push(n); } }
+        if let Some((b, bv)) = self.bubblor.last().and_then(|b| b.vem.map(|v| (b, v))) { let _ = b; intressanta.push(bv); let j = self.r.jesus;
+            if bv == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
+            else if self.v.aktorer[j].synlig { intressanta.push(j); } else if let Some(n) = self.narmast_person(bv) { intressanta.push(n); } }
         let mut roller: Vec<Roll> = vec![];
         for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
@@ -294,9 +304,10 @@ impl Spel {
         let mut ut = vec![];
         let mut tagna: Vec<(f32, f32, f32, f32)> = vec![(10.0, 10.0, w * 0.64, if self.ruta.is_empty() { 0.0 } else { h * 0.16 })];
         for (bi, b) in self.bubblor.iter_mut().enumerate() {
-            let Some(hd) = huvud_av(&self.v, &self.kam, b.vem) else { continue };
             let (bw, bh, _, _) = bild::bubbla_matt(&b.text, w, h);
-            let (hx, hy, hr) = hd;
+            // röst utan kropp: "huvudet" är en punkt ovanför bildens mitt, och bubblan får ingen svans
+            let hd = match b.vem { Some(v) => match huvud_av(&self.v, &self.kam, v) { Some(x) => Some(x), None => continue }, None => None };
+            let (hx, hy, hr) = hd.unwrap_or((w / 2.0, -h * 0.1, 0.0));
             let kand = [(hx - bw * 0.85, hy - hr * 1.6 - bh), (hx - bw / 2.0, hy - hr * 1.8 - bh), (hx - bw * 0.15, hy - hr * 1.6 - bh), (hx - hr * 1.6 - bw, hy - bh / 2.0), (hx + hr * 1.6, hy - bh / 2.0), (hx - bw / 2.0, hy + hr * 1.8)];
             let mut bast = (f32::MAX, kand[0]);
             for (ki, (x, y)) in kand.iter().enumerate() {
@@ -310,7 +321,7 @@ impl Spel {
             if b.ny { b.lage = bast.1; b.ny = false; } else { b.lage.0 = mot(b.lage.0, bast.1 .0, 0.25, dt); b.lage.1 = mot(b.lage.1, bast.1 .1, 0.25, dt); }
             tagna.push((b.lage.0, b.lage.1, bw, bh));
             let _ = bi;
-            ut.push(Bubbla { huvud: hd, text: b.text.clone(), visat: b.visat as usize, mork: b.mork, lage: b.lage, id: b.vem as u32 });
+            ut.push(Bubbla { huvud: hd, text: b.text.clone(), visat: b.visat as usize, mork: b.mork, himmel: b.himmel, lage: b.lage, id: b.vem.map(|v| v as u32).unwrap_or(u32::MAX) });
         }
         ut
     }

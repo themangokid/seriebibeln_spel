@@ -1,0 +1,42 @@
+// SEED: platstyper i Nya testamentet. En plats känns igen på ord i berättelsen (gemener, hela ord eller ordbörjan;
+// längsta träffen vinner) och gäller tills texten nämner en ny. Terrängen är brus (noise::Fbm) med typens frö,
+// höjd och skala, så två platser av samma typ ser lika ut men inte identiska. `bygge` = motorns färdiga byggare
+// (tom = byggs generiskt ur tabellen, session 3). "syn i himlen": tronen visas, men aldrig den som sitter på den (Gud).
+pub struct PlatsTyp {
+    pub namn: &'static str,
+    pub ord: &'static [&'static str],
+    pub vatten: bool,
+    pub inne: bool,
+    /// avlägsna bergs höjd (m) och våglängd (m)
+    pub berg: (f32, f32),
+    pub mark: &'static str,
+    pub fro: u32,
+    pub saker: &'static [&'static str],
+    pub bygge: &'static str,
+}
+macro_rules! p { ($n:expr, [$($o:expr),*], $v:expr, $i:expr, $b:expr, $m:expr, $f:expr, [$($s:expr),*], $by:expr) => {
+    PlatsTyp { namn: $n, ord: &[$($o),*], vatten: $v, inne: $i, berg: $b, mark: $m, fro: $f, saker: &[$($s),*], bygge: $by } } }
+
+pub const PLATSER: &[PlatsTyp] = &[
+    p!("sjöstrand", ["sjön", "stranden", "strand", "båten", "båt", "fiskare", "näten"], true, false, (46.0, 260.0), "#d8b98a", 1, ["båt", "nät"], "Strand"),
+    p!("på sjön", ["for över", "på sjön", "över sjön", "seglade", "rodde"], true, false, (46.0, 260.0), "#d8b98a", 2, ["båt"], "Sjo"),
+    p!("gravar vid sjön", ["gravarna", "gadarenernas", "gerasenernas", "gergesenernas"], true, false, (52.0, 200.0), "#b89a6a", 3, ["grav", "klippa"], "Gerasa"),
+    p!("berg", ["berget", "bergen", "olivberget", "berg"], false, false, (70.0, 160.0), "#a89a6a", 4, ["sten", "buske"], ""),
+    p!("öken", ["öknen", "ödemarken", "öde plats", "öde trakt", "ödemark"], false, false, (30.0, 320.0), "#d9c08a", 5, ["sten"], ""),
+    p!("flod", ["jordan", "floden", "älven"], true, false, (36.0, 240.0), "#a8a070", 6, ["vass"], ""),
+    p!("väg", ["vägen", "vägkanten", "på väg", "landsvägen"], false, false, (40.0, 220.0), "#c8a878", 7, ["sten", "träd"], ""),
+    p!("stad", ["staden", "städerna", "byn", "byarna", "gatan", "gatorna", "torget", "torgen", "porten", "stadsporten",
+        // städer och byar i NT (namnet med lägesprepositionen före: "in i Kapernaum", "till Jerusalem")
+        "kapernaum", "jerusalem", "betlehem", "nasaret", "betania", "jeriko", "samaria", "betsaida", "kana", "nain", "emmaus", "sykar",
+        "antiokia", "damaskus", "joppe", "lydda", "cesarea", "filippi", "tessalonike", "berea", "aten", "korint", "efesus", "troas", "ikonium", "lystra", "derbe", "rom", "tyrus", "sidon"], false, false, (30.0, 260.0), "#c8b088", 8, ["hus", "mur"], ""),
+    p!("hus", ["huset", "hus", "rummet", "salen", "övre salen", "till bords", "taket", "gästrummet"], false, true, (0.0, 1.0), "#9a7a5a", 9, ["bord", "lampa"], ""),
+    p!("synagoga", ["synagogan", "synagogor", "synagogorna"], false, true, (0.0, 1.0), "#b8a07a", 10, ["bänk", "skriftrulle"], ""),
+    p!("templet", ["templet", "tempelplatsen", "pelarhallen", "helgedomen", "tempelgården"], false, false, (20.0, 300.0), "#e0d0a8", 11, ["pelare", "trappa"], ""),
+    p!("palats", ["gården", "palatset", "pretoriet", "domsätet", "borgen", "kasernen", "landshövdingens"], false, false, (20.0, 300.0), "#c8b898", 12, ["pelare", "eld"], ""),
+    p!("örtagård", ["örtagården", "getsemane", "trädgården", "trädgård"], false, false, (44.0, 180.0), "#7a8a5a", 13, ["olivträd"], ""),
+    p!("golgata", ["golgata", "dödskalleplatsen", "korset", "korsfäste", "korsfästa"], false, false, (40.0, 200.0), "#a8946a", 14, ["kors"], ""),
+    p!("grav", ["graven", "gravkammaren", "gravöppningen", "stenen från graven"], false, false, (40.0, 200.0), "#a89a7a", 15, ["grav", "sten"], ""),
+    p!("fängelse", ["fängelset", "fängelsets", "stocken"], false, true, (0.0, 1.0), "#6a6258", 16, ["kedja"], ""),
+    p!("havet", ["skeppet", "havet", "fartyget", "seglade", "ankrade"], true, false, (10.0, 400.0), "#c8b08a", 17, ["skepp"], ""),
+    p!("syn i himlen", ["tronen", "tronens", "lammet", "de fyra levande väsendena", "himlen öppnad"], false, false, (0.0, 1.0), "#f4ead0", 18, ["moln", "tron"], ""),
+];

@@ -9,7 +9,8 @@ use std::fmt::Write;
 macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
 /// En bubbla som visas: talarens huvud (skärm), text (hela), visade tecken, stil
-pub struct Bubbla { pub huvud: (f32, f32, f32), pub text: String, pub visat: usize, pub mork: bool, pub lage: (f32, f32), pub id: u32 }
+/// `huvud = None`: röst utan kropp (ingen svans). `himmel`: Guds röst – ljus ruta med strålar uppåt, aldrig en gestalt.
+pub struct Bubbla { pub huvud: Option<(f32, f32, f32)>, pub text: String, pub visat: usize, pub mork: bool, pub himmel: bool, pub lage: (f32, f32), pub id: u32 }
 pub struct Textruta { pub text: String, pub visat: usize }
 
 fn klipp_nara(poly: &[V3], zmax: f32) -> Vec<V3> {
@@ -60,15 +61,14 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     // avlägsna berg: höjden är en funktion av världens x (fraktalt Perlinbrus), så bergen står still när kameran
     // panorerar – förut började en slumpvandring om vid bildkanten i varje bild och bergen gled.
-    use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
-    let brus = Fbm::<Perlin>::new(7).set_octaves(4);
+    let typ = crate::plats::typ_for(v.plats);
+    let brus = crate::plats::berg_brus(typ);
     for lager in 0..2 {
         let z = -420.0 + lager as f32 * 120.0;
         let mut pts = vec![v3(k.pos.x - 900.0, -2.0, z)];
         let mut x = k.pos.x - 900.0 - (k.pos.x % 60.0);
         let mut yv;
-        let topp = 46.0 - lager as f32 * 14.0;
-        while x < k.pos.x + 900.0 { let b = brus.get([x as f64 / 260.0, lager as f64 * 9.7]) as f32; yv = (6.0 + (b * 0.5 + 0.5) * (topp - 6.0)).clamp(6.0, topp); pts.push(v3(x, yv, z)); x += 45.0; }
+        while x < k.pos.x + 900.0 { yv = crate::plats::berg_hojd(&brus, typ, x, lager as u32); pts.push(v3(x, yv, z)); x += 45.0; }
         pts.push(v3(k.pos.x + 900.0, -2.0, z));
         let c = blanda_farg(blanda_rgb((0x9a, 0xaa, 0xbc), (0x8a, 0x6a, 0x7a), kv), (0x4a, 0x50, 0x58), storm);
         poly(&mut s, k, &pts, &c, if lager == 0 { r#" opacity=".7""# } else { "" });
@@ -289,14 +289,16 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
     let (bw, bh, rader, fs) = bubbla_matt(&b.text, w, h);
     let (x, y) = (b.lage.0.clamp(4.0, w - bw - 4.0), b.lage.1.clamp(4.0, h - bh - 4.0));
     let (cx, cy) = (x + bw / 2.0, y + bh / 2.0);
-    let (hx, hy, hr) = b.huvud;
+    let (hx, hy, hr) = b.huvud.unwrap_or((cx, y - 1.0, 0.0));
     // svansen: från bubblans kant mot munnen, slutar vid huvudets kant
     let (dx, dy) = (hx - cx, hy - cy); let l = (dx * dx + dy * dy).sqrt().max(1.0);
     let (tx, ty) = (hx - dx / l * hr * 1.1, hy - dy / l * hr * 1.1);
     let (sx, sy) = (cx + dx / l * (bw * 0.3).min(l), cy + dy / l * (bh * 0.35).min(l));
     let (nx, ny) = (-dy / l * fs * 0.7, dx / l * fs * 0.7);
-    let (fyll, linje, text) = if b.mork { ("#2a2228", "#0c080a", "#f4eef0") } else { ("#ffffff", KONTUR, KONTUR) };
-    let svans = format!("M{} {}L{} {}L{} {}Z", N(sx - nx), N(sy - ny), N(tx), N(ty), N(sx + nx), N(sy + ny));
+    let (fyll, linje, text) = if b.mork { ("#2a2228", "#0c080a", "#f4eef0") } else if b.himmel { ("#fff7dc", "#c9a440", KONTUR) } else { ("#ffffff", KONTUR, KONTUR) };
+    // strålar från rutans överkant: rösten kommer ovanifrån, ingen kropp
+    if b.himmel { for i in 0..5 { let sx = x + bw * (0.1 + 0.2 * i as f32); w!(s, r##"<path d="M{} {}L{} {}" stroke="#e8c860" stroke-width="{}" stroke-linecap="round" opacity=".8"/>"##, N(sx), N(y - 3.0), N(sx + (i as f32 - 2.0) * fs * 0.4), N((y - fs * 1.6).max(0.0)), N(fs * 0.18)); } }
+    let svans = if b.huvud.is_none() { String::new() } else { format!("M{} {}L{} {}L{} {}Z", N(sx - nx), N(sy - ny), N(tx), N(ty), N(sx + nx), N(sy + ny)) };
     let kropp = if b.mork {
         // taggig bubbla för de onda andarnas röst
         let mut d = String::new(); let n = 18;

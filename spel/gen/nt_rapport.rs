@@ -69,6 +69,8 @@ check!(tä == 0, "ordalydelsen ändrades i {tä} verser");
 let facit: &[(&str, u32, u32, &[(&str, &str)])] = &[
     ("MRK", 4, 39, &[("ber", "Då stod han upp och befallde strängt vinden och sa till sjön:"), ("tal", "Tig! Var stilla!"), ("ber", "Då lade sig vinden och det blev alldeles stilla.")]),
     ("MRK", 5, 9, &[("ber", "Och han frågade honom:"), ("tal", "Vad är ditt namn?"), ("ber", "Och han svarade och sa:"), ("tal", "Mitt namn är Legion, för vi är många.")]),
+    // "Och de är nu …": "de" är ett pronomen, inget dåtidsverb – repliken fortsätter (rättat 2026-12-04)
+    ("GEN", 47, 1, &[("ber", "Josef kom och berättade detta för farao och sa:"), ("tal", "Min far och mina bröder har kommit från Kanaans land med sina får och sin nötboskap och allt vad de äger. Och de är nu i landet Gosen.")]),
     ("MRK", 4, 38, &[("ber", "Men han själv låg i aktern och sov på en dyna. Då väckte de honom och sa till honom:"), ("tal", "Mästare, bryr du dig inte om att vi går under?")]),
 ];
 let mut facitfel = 0;

@@ -12,13 +12,14 @@ const SESSIONER: &[(&str, &[(&str, bool)])] = &[
         ("Avsnittet 0 fel, facit 3/3, spelaren byggd", true),
     ]),
     ("Session 2 – gestalter, utseende, platser, röster", &[
-        ("Rollistan av riktiga personer (namn ur personer.rs) i stället för Mark 5:s sex roller", false),
-        ("Utseende per person ur beskrivningen + frö; grupper som flockar", false),
-        ("Kroppslösa röster: Gud, rösten från himlen (aldrig i bild)", false),
-        ("Breven som författarens röst – inga kroppsliga handlingar ur brevtext", false),
-        ("Engelska talaretiketter i datan översatta", false),
-        ("Platstabell med frön (noise) för terräng och himmel", false),
-        ("Huvudserien: 4:39 rättad med delningen", false),
+        ("Talardatan rättad: rollord bara i huvudfrasen (\"Jews\" blev \"Jesus\", tjänsteflickan blev \"Översteprästen\")", true),
+        ("Rollistan: 228 roller i NT i stället för Mark 5:s sex (gen/rollista.rs)", true),
+        ("Utseende per roll ur beskrivning + frö: huvudduk, slöja, krona, hjälm, kvinnors dräkt, glad min", true),
+        ("Kroppslösa röster: Gud, rösten, Skriften – ingen mun, ingen svans; Guds röst som ljus ovanifrån", true),
+        ("Breven som författarens röst (KJV vid osäkerhet: Hebreerbrevet = Paulus)", true),
+        ("Engelska talaretiketter i NT: alla översatta", true),
+        ("Platstabell (design/platser.rs) med lägesprepositioner och brusfrön", true),
+        ("Huvudserien: 4:39 rättad – samma replikregel som spelet (delning.rs)", true),
     ]),
     ("Session 3 – generiska scener och hela Markus", &[
         ("Scen byggd ur platstabellen", false),
@@ -43,6 +44,11 @@ let gt = rad(&ord, "| GT (allt)").rsplit(' ').nth(2).and_then(|x| x.parse::<f32>
 let nt_ber = if nt_ber > 0.0 { nt_ber } else { rad(&ord, "| NT berättelse").rsplit(' ').nth(2).and_then(|x| x.parse().ok()).unwrap_or(0.0) };
 let ber = rad(&tack, "berättelse ");
 let brev = rad(&tack, "brev ");
+let platser = read("ut/platser.md")?;
+let pct0 = |l: &str| -> f32 { l.split('%').next().and_then(|s| s.split_whitespace().last()).and_then(|x| x.parse().ok()).unwrap_or(0.0) };
+let blind = pct0(&rad(&tack, "subjekt utan talardata"));
+let exakt = pct0(&rad(&tack, "talare (exakt roll)"));
+let plats = pct0(&rad(&platser, "alla plats känd"));
 let talare = rad(&tack, "talare ");
 let pct = |l: &str, n: usize| -> f32 { l.split('%').nth(n).and_then(|s| s.split_whitespace().last()).and_then(|x| x.parse().ok()).unwrap_or(0.0) };
 let (b_h, b_k, br_k, t_r) = (pct(&ber, 0), pct(&ber, 1), pct(&brev, 1), pct(&talare, 0));
@@ -64,13 +70,16 @@ md.push_str("\n## Texten rätt återgiven (viktigast)\n\n```\n");
 md.push_str(&format!("{:<44} {}\n", "ordalydelsen oförändrad (NT, alla verser)", stapel(if andrad == 0.0 { 1.0 } else { 0.0 })));
 md.push_str(&format!("{:<44} {}   ({forl} av {} saknas)\n", "repliker som talardatan har och som visas", stapel(repl / (repl + forl)), repl + forl));
 md.push_str(&format!("{:<44} {}\n", "regissörens talare = datans (Jesus/annan)", stapel(t_r / 100.0)));
+md.push_str(&format!("{:<44} {}\n", "regissörens talare = datans (exakt roll)", stapel(exakt / 100.0)));
+md.push_str(&format!("{:<44} {}   (utan talardata: \"han\", namn, rollord)\n", "subjektsupplösningen ensam", stapel(blind / 100.0)));
 md.push_str("```\n\n## Förståelse av orden\n\n```\n");
 md.push_str(&format!("{:<44} {}\n", "kända ord, NT berättelse", stapel(nt_ber / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "kända ord, GT", stapel(gt / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "berättande verser med någon handling", stapel(b_h / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "berättande verser med kroppslig handling", stapel(b_k / 100.0)));
-md.push_str(&format!("{:<44} {}   (ska bli 0: brev är författarens röst)\n", "brevverser med kroppslig handling", stapel(br_k / 100.0)));
-md.push_str("```\n\nKällor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`.\n");
+md.push_str(&format!("{:<44} {}   (brev är författarens röst)\n", "brevverser med kroppslig handling", stapel(br_k / 100.0)));
+md.push_str(&format!("{:<44} {}\n", "berättande verser med känd plats", stapel(plats / 100.0)));
+md.push_str("```\n\nKällor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`.\n");
 write("FRAMSTEG.md", &md)?;
 println!("{}", md.split("## Förståelse").next().unwrap_or("").lines().filter(|l| l.contains('%')).collect::<Vec<_>>().join("\n"));
 check!(t_r > 90.0 && andrad == 0.0, "talare {t_r} % eller ändrad text {andrad}");

@@ -4,7 +4,7 @@
 //! Skriver ut/tackning.md och en rad per bok med en laddstapel.
 #[path = "../gen/delning.rs"]
 mod delning;
-use spel::regi::{takter_ur, H};
+use spel::regi::{takter_ur, takter_ur_med, H};
 use std::collections::{BTreeMap, HashMap};
 
 const BERATTANDE: &[&str] = &["MAT", "MRK", "LUK", "JHN", "ACT", "REV"];
@@ -44,8 +44,13 @@ fn main() {
     let mut histo: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut utan: HashMap<String, usize> = HashMap::new();
     let mut prov: Vec<String> = vec![];
+    let (mut blind_ok, mut blind_n) = (0usize, 0usize);
+    let mut blind_ex: Vec<String> = vec![];
+    let mut blind_fel: BTreeMap<String, usize> = BTreeMap::new();
     // talarkontroll: regissörens talare (Vand(a, _)) mot talardatan, bara för Jesus (enda rollen som finns i hela NT)
     let (mut ratt, mut fel, mut fel_ex) = (0usize, 0usize, vec![]);
+    // exakt: regissörens talare är samma roll som talardatans (Petrus = Petrus, inte bara "inte Jesus")
+    let (mut exakt, mut exakt_n, mut exakt_ex) = (0usize, 0usize, vec![]);
     for bok in BERATTANDE.iter().chain(BREV) {
         let slag = if BERATTANDE.contains(bok) { "berättelse" } else { "brev" };
         let mut rader = vec![];
@@ -58,13 +63,23 @@ fn main() {
             let nasta = tal.get(&(bok.to_string(), k, v + 1)).map(|n| n.iter().any(|x| t.contains(x))).unwrap_or(false);
             let (delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
             fort = f2;
+            // breven: författarens röst (regi::brev), ordalydelsen oförändrad
+            let delar = match spel::regi::brev(bok) { Some(f) => spel::regi::som_brev(f, delar), None => delar };
             rader.push((k, v, delar));
         }
+        let blind = takter_ur_med(rader.clone().into_iter(), false);
         let takter = takter_ur(rader.into_iter());
+        // subjektsupplösningen ensam (utan talardatan): stämmer den som leder in repliken med datan?
+        for t in &blind {
+            let vem: Vec<&str> = t.delar.iter().filter(|d| d.tal).map(|d| d.vem.as_str()).collect();
+            if let (Some(H::Vand(a, _)), false) = (t.handlingar.iter().find(|x| matches!(x, H::Vand(..))), vem.is_empty()) {
+                blind_n += 1; if vem.iter().any(|v| spel::regi::rost(v) == *a || (v.contains(" och ") && v.split(" och ").any(|d| d == a.namn()))) { blind_ok += 1; } else { *blind_fel.entry(format!("{:?} → {}", a, vem[0])).or_default() += 1; if blind_ex.len() < 40 && (t.kap * 7 + t.vers) % 5 == 0 { blind_ex.push(format!("{bok} {}:{} gissade {:?}, data {:?}: {}", t.kap, t.vers, a, vem, t.delar.iter().filter(|d| !d.tal).map(|d| d.text.as_str()).collect::<Vec<_>>().join(" ").chars().take(100).collect::<String>())); } }
+            }
+        }
         let (mut n, mut nh, mut nk) = (0, 0, 0);
         for (i, t) in takter.iter().enumerate() {
             let ber: String = t.delar.iter().filter(|d| !d.tal).map(|d| d.text.as_str()).collect::<Vec<_>>().join(" ");
-            if ber.trim().is_empty() { continue; }
+            if ber.trim().is_empty() && slag != "brev" { continue; }
             n += 1;
             // första taktens plats är satt av regissören själv, räknas inte
             let h: Vec<&H> = t.handlingar.iter().filter(|h| !(i == 0 && matches!(h, H::Plats(_)))).collect();
@@ -78,6 +93,8 @@ fn main() {
             let vem: Vec<&str> = t.delar.iter().filter(|d| d.tal).map(|d| d.vem.as_str()).collect();
             if let Some(H::Vand(a, _)) = h.iter().find(|x| matches!(x, H::Vand(..))) { if !vem.is_empty() {
                 let jesus_talar = vem.contains(&"Jesus");
+                exakt_n += 1;
+                if vem.iter().any(|v| spel::regi::rost(v) == *a) { exakt += 1 } else if exakt_ex.len() < 15 { exakt_ex.push(format!("{bok} {}:{} regi {:?}, data {:?}: {}", t.kap, t.vers, a, vem, ber.chars().take(90).collect::<String>())); }
                 if (*a == spel::regi::Roll::Jesus) == jesus_talar { ratt += 1 } else { fel += 1; if fel_ex.len() < 12 { fel_ex.push(format!("{bok} {}:{} regi {:?}, data {:?}: {}", t.kap, t.vers, a, vem, ber.chars().take(90).collect::<String>())); } }
             } }
             for x in h { *histo.entry(namn(x)).or_default() += 1; }
@@ -93,7 +110,17 @@ fn main() {
     }
     let rad = format!("talare (Jesus/inte Jesus) {}   ({fel} fel av {})\n", stapel(ratt as f32 / (ratt + fel).max(1) as f32), ratt + fel);
     print!("{rad}"); md.push_str(&rad);
-    md.push_str("```\n\nFel talare, exempel:\n\n");
+    let rad = format!("talare (exakt roll)        {}   ({} fel av {exakt_n})\n", stapel(exakt as f32 / exakt_n.max(1) as f32), exakt_n - exakt);
+    print!("{rad}"); md.push_str(&rad);
+    let rad = format!("subjekt utan talardata     {}   (hur väl \"han\", namn och rollord löses ensamma)\n", stapel(blind_ok as f32 / blind_n.max(1) as f32));
+    print!("{rad}"); md.push_str(&rad);
+    md.push_str("```\n\n## Subjektsupplösningen utan talardata: vanligaste förväxlingar\n\n");
+    let mut bf: Vec<_> = blind_fel.iter().collect(); bf.sort_by(|a, b| b.1.cmp(a.1));
+    for (k, n) in bf.iter().take(25) { md.push_str(&format!("{k} ({n}) · ")); }
+    md.push_str("\n\n"); for e in &blind_ex { md.push_str(&format!("- {e}\n")); }
+    md.push_str("\n```\n\nFel roll (exakt), exempel:\n\n");
+    for e in &exakt_ex { md.push_str(&format!("- {e}\n")); }
+    md.push_str("\nFel talare (Jesus/annan), exempel:\n\n");
     for e in &fel_ex { md.push_str(&format!("- {e}\n")); }
     md.push_str("\n## Handlingar som används\n\n");
     let mut hl: Vec<_> = histo.into_iter().collect(); hl.sort_by(|a, b| b.1.cmp(&a.1));

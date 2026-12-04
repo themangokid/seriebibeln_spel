@@ -147,7 +147,11 @@ pub fn leder(p: &Pose) -> Leder {
 pub struct Utseende {
     pub hud: &'static str, pub har: &'static str, pub frisyr: Frisyr, pub skagg: bool,
     pub tunika: &'static str, pub mantel: Option<&'static str>, pub balte: &'static str, pub trasor: bool, pub alder: f32,
+    pub huvud: Huvud, pub kvinna: bool,
 }
+/// Huvudbonad: huvudduk (män), slöja (kvinnor), krona (kungar, drottningar), hjälm (soldater)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Huvud { Bar, Duk(&'static str), Sloja(&'static str), Krona, Hjalm }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Frisyr { Kort, Lang, Vild, Lockig }
 
@@ -159,7 +163,7 @@ pub fn munform(c: char) -> u8 {
     }
 }
 
-pub struct Ansikte { pub mun: u8, pub blink: bool, pub min: i8 /* -1 rädd, 0, 1 sträng */, pub sover: bool }
+pub struct Ansikte { pub mun: u8, pub blink: bool, pub min: i8 /* -1 rädd, 0, 1 sträng, 2 glad */, pub sover: bool }
 
 fn kapsel(s: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32, fyll: &str, lw: f32) {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
@@ -203,7 +207,8 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
     // 4. tunika: axlar → midja → fåll som följer knäna
     if !u.trasor {
         let (n, a0, a1) = (l.nacke, l.axel[0], l.axel[1]);
-        let fåll = |i: usize| { let k_ = l.knä[i]; let f = l.fotled[i]; (k_.0 + (f.0 - k_.0) * 0.45, k_.1 + (f.1 - k_.1) * 0.45) };
+        let lang = if u.kvinna { 0.9 } else { 0.45 };
+        let fåll = |i: usize| { let k_ = l.knä[i]; let f = l.fotled[i]; (k_.0 + (f.0 - k_.0) * lang, k_.1 + (f.1 - k_.1) * lang) };
         let midja_f = plus(l.hoft, (1.0, 0.0), 12.0); let midja_b = plus(l.hoft, (1.0, 0.0), -12.0);
         let (fa, fb) = (fåll(0), fåll(1));
         let (fram, bak) = if fa.0 > fb.0 { (fa, fb) } else { (fb, fa) };
@@ -267,12 +272,20 @@ pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f3
         Frisyr::Lang => { w!(s, r#"<path d="M-10 0Q-12 -13 0 -13Q9 -13 10 -6Q4 -9 -1 -8Q-3 -4 -5 1Z" fill="{har}"/>"#); }
         Frisyr::Vild => { w!(s, r#"<path d="M-10 0L-13 -9L-7 -10L-6 -16L-1 -12L3 -17L5 -11L11 -10L9 -6Q4 -9 -1 -8Q-3 -4 -5 1Z" fill="{har}"/>"#); }
     }
+    // huvudbonad över håret
+    match u.huvud {
+        Huvud::Bar => {}
+        Huvud::Duk(c) => { w!(s, r#"<path d="M-11 2Q-14 -14 0 -15Q11 -15 11 -5L8 -6Q0 -9 -4 -4L-6 6L-12 18L-16 10Z" fill="{c}"/><path d="M-10 -6Q0 -12 10 -7" fill="none" stroke="{}" stroke-width="2"/>"#, morkare(c, 0.7)); }
+        Huvud::Sloja(c) => { w!(s, r#"<path d="M-12 4Q-15 -14 0 -15Q11 -15 11 -5L8 -6Q0 -9 -5 -4L-7 8L-6 24L-18 22L-16 8Z" fill="{c}"/>"#); }
+        Huvud::Krona => { s.push_str(r##"<path d="M-9 -10L-9 -17L-5 -13L-1 -19L3 -13L7 -17L7 -9Q0 -12 -9 -10Z" fill="#e0b23a"/>"##); }
+        Huvud::Hjalm => { s.push_str(r##"<path d="M-11 0Q-12 -15 0 -15Q11 -15 11 -3L7 -4Q0 -7 -6 -2L-7 4Z" fill="#8a8a86"/><path d="M-8 -14Q0 -22 8 -14" fill="none" stroke="#a8322a" stroke-width="3"/>"##); }
+    }
     // öga, ögonbryn
     if a.blink || a.sover { w!(s, r#"<path d="M4 -2Q6 -0.5 8 -2" fill="none"/>"#); }
     else {
         w!(s, r##"<ellipse cx="6" cy="-2" rx="2.1" ry="2.5" fill="#fff" stroke-width="{}"/><circle cx="{}" cy="-1.8" r="1.2" fill="{KONTUR}" stroke="none"/>"##, N(lwl * 0.6), if a.min < 0 { "6.8" } else { "7" });
     }
-    let bryn = match a.min { -1 => "M3 -6L8 -7", 1 => "M3 -7L8 -5", _ => "M3 -6Q6 -7.5 9 -6" };
+    let bryn = match a.min { -1 => "M3 -6L8 -7", 1 => "M3 -7L8 -5", 2 => "M3 -7Q6 -9 9 -7", _ => "M3 -6Q6 -7.5 9 -6" };
     w!(s, r#"<path d="{bryn}" fill="none" stroke="{har}" stroke-width="{}"/>"#, N(lwl * 1.2));
     // munnen
     let mun = match if a.sover { 7 } else { a.mun } {
@@ -283,6 +296,7 @@ pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f3
         4 => r##"<ellipse cx="7.8" cy="8.2" rx="1.6" ry="2" fill="#5a2420"/>"##,
         5 => r##"<ellipse cx="8.2" cy="8" rx="1" ry="1.2" fill="#5a2420"/>"##,
         6 => r#"<path d="M5.5 7.4Q7.5 8.6 9.8 7.4" fill="none"/>"#,
+        _ if a.min >= 2 => r#"<path d="M5.2 6.6Q7.5 9.6 10 6.4" fill="none"/>"#,
         _ => if a.min < 0 { r#"<path d="M5.6 8.2Q7.5 7 9.4 8.2" fill="none"/>"# } else { r#"<path d="M5.6 7.6Q7.5 8.6 9.4 7.4" fill="none"/>"# },
     };
     s.push_str(mun);

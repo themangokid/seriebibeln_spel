@@ -10,7 +10,8 @@ pub const PRON: &[&str] = &["jag", "du", "vi", "ni", "mig", "dig", "oss", "er", 
 pub fn berattande(m: &str) -> bool {
     let ord: Vec<String> = m.split_whitespace().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase()).collect();
     if ord.len() < 3 || !["då", "och", "men", "sedan"].contains(&ord[0].as_str()) { return false; }
-    let v = &ord[1];
+    // "Och de förde honom …": efter ett subjektspronomen står verbet på tredje plats ("de" är inget dåtidsverb)
+    let v = if ["han", "hon", "de", "den", "det", "man"].contains(&ord[1].as_str()) { &ord[2] } else { &ord[1] };
     let datid = v.ends_with("de") || v.ends_with("te") || ["blev", "kom", "gick", "lade", "stod", "sa", "for", "var", "såg", "tog", "drog", "steg", "sprang", "föll"].contains(&v.as_str());
     datid && !ord.iter().any(|w| PRON.contains(&w.as_str()))
 }
