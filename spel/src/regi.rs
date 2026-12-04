@@ -62,7 +62,8 @@ fn regler(m: &str, sub: Roll, ut: &mut Vec<H>) {
     if har("kedjor") && (har("avslitna") || har("brutits")) { ut.push(H::Bryt(Roll::Mannen)); ut.push(H::Over(Roll::Mannen, Some(Klipp::Skrika))); }
     if har("skrek") { ut.push(H::Over(sub, Some(Klipp::Skrika))); }
     if har("sprang") && har("föll ner") { ut.push(H::GaTill(sub, Roll::Jesus, 1.3, true)); ut.push(H::Over(sub, Some(Klipp::Knaboja))); }
-    else if har("föll ner") { ut.push(H::Over(sub, Some(Klipp::Knaboja))); }
+    // föll ner och bad: hur man föll ner står i tabellen över vad som var normalt (på jorden = på ansiktet)
+    else if har("föll ner") { ut.push(H::Over(sub, Some(if har(" bad") || har("tillbad") { match sed("be", m, false) { Klipp::BeLyft => Klipp::Knaboja, k => k } } else { Klipp::Knaboja }))); }
     if (har(" bad ") || har("be honom")) && sub != Roll::Jesus { ut.push(H::Over(sub, Some(Klipp::Be))); }
     if har("följa med") && sub != Roll::Jesus { ut.push(H::GaTill(sub, Roll::Jesus, 1.4, false)); }
     if har("svinhjord") { ut.push(H::Visa(Roll::Svin)); ut.push(H::Visa(Roll::Herdar)); }
@@ -83,6 +84,8 @@ const PERSONORD: &[&str] = &["jesus", "han", "hon", "de", "vi", "jag", "du", "ni
 /// Är subjektet för verbet på plats `i` en sak? Svensk ordföljd: subjektet står strax före verbet ("vågorna slog")
 /// eller strax efter (omvänd ordföljd: "Då lade sig vinden"). En bestämd form (‑en, ‑et, ‑na) som inte är en person är en sak.
 fn sak_subjekt(ord: &[&str], i: usize) -> bool {
+    // "åt" är oftast en preposition ("skrattade åt honom", "tog honom åt sidan", "en båt åt honom"), inte "åt mat"
+    if ord[i] == "åt" && ord.get(i + 1).map(|n| matches!(*n, "honom" | "henne" | "dem" | "sig" | "mig" | "oss" | "er" | "dig" | "sidan" | "alla" | "folket" | "jesus" | "var" | "varandra" | "de" | "den" | "det")).unwrap_or(false) { return true; }
     let bestamd_sak = |w: &str| !PERSONORD.contains(&w) && w.len() > 3 && (w.ends_with("en") || w.ends_with("et") || w.ends_with("na")) && crate::verb::sla_upp(w).is_none();
     let fore = if i > 0 { Some(ord[i - 1]) } else { None };
     let efter: Vec<&str> = ord.iter().skip(i + 1).take(2).copied().filter(|w| *w != "sig" && *w != "upp" && *w != "ut").collect();
@@ -95,7 +98,26 @@ fn sak_subjekt(ord: &[&str], i: usize) -> bool {
 }
 
 /// Verbtabellens handling → spelets handlingar (närmaste rörelse som motorn kan; se src/verb.rs)
-fn fran_verb(g: crate::verb::Gor, sub: Roll, obj: Roll, ut: &mut Vec<H>) {
+#[path = "../design/normalt.rs"]
+mod normalt;
+/// Kroppsställningen för en handling ur tabellen över vad som var normalt (design/normalt.rs, med källor):
+/// första raden vars ord finns i takten (eller "inne" när platsen är inomhus) gäller.
+pub fn sed(handling: &str, text: &str, inne: bool) -> Klipp {
+    let t = text.to_lowercase();
+    let rad = normalt::SEDER.iter().filter(|s| s.handling == handling).find(|s| s.nar.is_empty() || s.nar.iter().any(|n| if *n == "inne" { inne } else { t.contains(n) }));
+    match rad.map(|r| r.pose).unwrap_or("Sta") {
+        "LiggaTillBords" => Klipp::LiggaTillBords, "SittaAta" => Klipp::Ata, "AtaSta" => Klipp::AtaSta, "Prostrera" => Klipp::Prostrera,
+        "Knaboja" => Klipp::Knaboja, "BeLyft" => Klipp::BeLyft, "Be" => Klipp::Be, "BaraHuvud" => Klipp::BaraHuvud, "BaraAxel" => Klipp::BaraAxel,
+        "Bara" => Klipp::Bara, _ => Klipp::Sta,
+    }
+}
+/// "bad" är tvetydigt: "bad honom" (vädjade till någon) eller "gick upp på berget för att be" (bön till Gud)
+fn vadjar(sats: &str) -> bool {
+    let o: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    o.windows(2).any(|w| matches!(w[0], "bad" | "ber" | "bönföll" | "vädjade") && matches!(w[1], "honom" | "henne" | "dem" | "jesus" | "mig" | "oss"))
+}
+
+fn fran_verb(g: crate::verb::Gor, sub: Roll, obj: Roll, ut: &mut Vec<H>, sats: &str, takt: &str, inne: bool) {
     use crate::verb::Gor::*;
     let over = |k: Klipp| H::Over(sub, Some(k));
     // Jesus och lärjungarna är redan tillsammans: att han "kom" eller "gick" är inte att gå fram till dem
@@ -131,13 +153,17 @@ fn fran_verb(g: crate::verb::Gor, sub: Roll, obj: Roll, ut: &mut Vec<H>) {
         Ge => vec![H::GaTill(sub, obj, 0.9, false), over(Klipp::Ge)],
         Kyssa | Omfamna => vec![H::GaTill(sub, obj, 0.5, false), over(Klipp::Ge)],
         Ta | Skriva => vec![over(Klipp::Ta)],
-        Bara | Lasa => vec![over(Klipp::Bara)],
+        Bara => vec![over(sed("bära", takt, inne))],
+        Lasa => vec![over(Klipp::Bara)],
         Bryta => vec![over(Klipp::Ge)],
         Kasta | Sla => vec![H::GaTill(sub, obj, 0.9, false), over(Klipp::Befalla)],
-        Ata | Dricka => vec![over(Klipp::Ata)],
+        Ata | Dricka => vec![over(sed("äta", takt, inne))],
         Gripa | Binda => vec![H::GaTill(sub, obj, 0.7, true)],
         Doda => vec![H::Over(obj, Some(Klipp::Ligga))],
-        Be | Bedja => vec![over(Klipp::Be)],
+        Bedja if vadjar(sats) => vec![over(sed("vädja", takt, inne))],
+        Bedja => vec![over(sed("be", takt, inne))],
+        // fasta är ingen kroppsställning
+        Be => vec![],
         Valsigna => vec![over(Klipp::Befalla)],
     };
     // samma subjekt får inte gå till sig självt
@@ -253,6 +279,9 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
     for (kap, vers, delar) in rader.into_iter() {
         let (kap, vers) = (&kap, &vers);
         let mut h = vec![];
+        // hela taktens text och om platsen är inomhus: tabellen över vad som är normalt läser dem (sed)
+        let takt_text: String = delar.iter().map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
+        let inne = matches!(plats_byte(&berattat(&delar)).or(nu), Some(Plats::Typ(t)) if crate::plats::PLATSER[t as usize].inne);
         for (di, d) in delar.iter().enumerate().filter(|d| d.1.0 == "ber") {
             // talardatan är facit: meningen som leder in en replik ("…och sa:") har repliken talare som subjekt
             let leder_in = delar.get(di + 1).filter(|n| n.0 == "tal").map(|n| rost(&n.1));
@@ -290,7 +319,7 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                         let obj = if sub == Roll::Jesus { if sats.contains(" dem") { f.grupp } else { f.andra } } else { Roll::Jesus };
                         let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
                         for (i, w) in ord.iter().enumerate() {
-                            if let Some(vb) = crate::verb::sla_upp(w) { if !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h); } }
+                            if let Some(vb) = crate::verb::sla_upp(w) { if !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h, &sats, &takt_text, inne); } }
                         }
                     }
                     h.dedup_by(|a, b| format!("{a:?}") == format!("{b:?}"));

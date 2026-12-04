@@ -7,6 +7,9 @@ use std::fmt::Write;
 macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
 pub const KONTUR: &str = "#2a211c";
+#[path = "../design/lager.rs"]
+mod lager;
+use lager::LAGER;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Pose {
@@ -33,7 +36,7 @@ impl Pose {
 
 /// Rörelser som tidsfunktioner (t i sekunder, fas 0..1 för cykler)
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora }
+pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora, AtaSta, LiggaTillBords, BeLyft, Prostrera, BaraAxel, BaraHuvud }
 
 fn p(arm: [[f32; 3]; 2], ben: [[f32; 3]; 2], kropp: f32, hy: f32) -> Pose { Pose { arm, ben, kropp, hy, planta: true, ..Default::default() } }
 
@@ -81,6 +84,20 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         Klipp::Bara => p([[40.0, -80.0, 0.0], [36.0, -84.0, 0.0]], [[5.0, 4.0, 0.0], [-5.0, 4.0, 0.0]], -4.0 + andas * 0.4, 0.0),
         // äta: sitter på marken med handen mot munnen (handen går upp och ner)
         Klipp::Ata => { let mut q = p([[30.0 + (t * 2.2).sin().max(0.0) * 25.0, -120.0, 0.0], [20.0, -30.0, 0.0]], [[80.0, 30.0, 0.0], [75.0, 40.0, 0.0]], 8.0, -80.0); q.planta = false; q }
+        // äta stående (påsken i hast, ax på vägen): handen upp till munnen och ner igen
+        Klipp::AtaSta => p([[25.0 + (t * 2.2).sin().max(0.0) * 20.0, -125.0, 0.0], [10.0, -25.0, 0.0]], [[4.0, 3.0, 0.0], [-4.0, 3.0, 0.0]], 3.0, 0.0),
+        // ligga till bords: på vänster sida, uppstödd på armbågen, äter med höger hand, benen bort från bordet
+        // (i bild från sidan: sitter på marken/bädden, överkroppen lutad bakåt, bakre armen stöder mot underlaget)
+        Klipp::LiggaTillBords => { let mut q = p([[30.0 + (t * 2.0).sin().max(0.0) * 25.0, -115.0, 0.0], [-35.0, 5.0, 0.0]], [[85.0, 15.0, 0.0], [80.0, 25.0, 0.0]], -32.0, -84.0); q.hals = 30.0; q.planta = false; q }
+        // be stående med lyfta händer och blicken uppåt (1 Tim 2:8, Joh 17:1)
+        Klipp::BeLyft => { let mut q = p([[155.0, -20.0, 0.0], [125.0, -30.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], -5.0, 0.0); q.hals = -18.0; q }
+        // falla ner på sitt ansikte: på knä, överkroppen ner mot marken, armarna framåt på marken
+        // (sitter på hälarna, böjer sig fram tills pannan nästan når marken, händerna i marken framför)
+        Klipp::Prostrera => { let mut q = p([[25.0, 5.0, 0.0], [15.0, 5.0, 0.0]], [[85.0, 160.0, 0.0], [80.0, 160.0, 0.0]], 70.0, -62.0); q.hals = 10.0; q.planta = false; q }
+        // bära på axeln (kors, bädd): främre handen håller vid axeln, lätt framåtlutad
+        Klipp::BaraAxel => p([[155.0, -165.0, 0.0], [20.0, -20.0, 0.0]], [[5.0, 4.0, 0.0], [-5.0, 4.0, 0.0]], 10.0, 0.0),
+        // bära på huvudet (kruka, korg): ena handen uppe och stöder bördan, rak rygg
+        Klipp::BaraHuvud => p([[170.0, -35.0, 0.0], [-6.0, -12.0, 0.0]], [[4.0, 3.0, 0.0], [-4.0, 3.0, 0.0]], -2.0, 0.0),
         // röra vid: främre handen fram, lägre än att peka (bota, smörja, tvätta, döpa)
         Klipp::Rora => p([[68.0, -22.0, 0.0], [-6.0, -12.0, 0.0]], [[8.0, 6.0, 0.0], [-6.0, 4.0, 0.0]], 10.0, 0.0),
     }
@@ -173,13 +190,32 @@ pub fn munform(c: char) -> u8 {
 
 pub struct Ansikte { pub mun: u8, pub blink: bool, pub min: i8 /* -1 rädd, 0, 1 sträng, 2 glad */, pub sover: bool }
 
-fn kapsel(s: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32, fyll: &str, lw: f32) {
+/// En avsmalnande kapsel (lem) som path-data.
+fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    // en punkt (handen): en cirkel med två bågar (en båge till samma punkt ritas inte i SVG)
+    if dx.abs() + dy.abs() < 0.01 { let r = ra.max(rb); w!(d, "M{} {}a{} {} 0 1 0 {} 0a{} {} 0 1 0 {} 0Z", N(a.0 - r), N(a.1), N(r), N(r), N(2.0 * r), N(r), N(r), N(-2.0 * r)); return; }
     let l = (dx * dx + dy * dy).sqrt().max(0.01);
     let (nx, ny) = (-dy / l, dx / l);
-    w!(s, r#"<path d="M{} {}L{} {}A{} {} 0 0 1 {} {}L{} {}A{} {} 0 0 1 {} {}Z" fill="{fyll}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
-        N(a.0 + nx * ra), N(a.1 + ny * ra), N(b.0 + nx * rb), N(b.1 + ny * rb), N(rb), N(rb), N(b.0 - nx * rb), N(b.1 - ny * rb), N(a.0 - nx * ra), N(a.1 - ny * ra), N(ra), N(ra), N(a.0 + nx * ra), N(a.1 + ny * ra), N(lw));
+    w!(d, "M{} {}L{} {}A{} {} 0 0 1 {} {}L{} {}A{} {} 0 0 1 {} {}Z",
+        N(a.0 + nx * ra), N(a.1 + ny * ra), N(b.0 + nx * rb), N(b.1 + ny * rb), N(rb), N(rb), N(b.0 - nx * rb), N(b.1 - ny * rb), N(a.0 - nx * ra), N(a.1 - ny * ra), N(ra), N(ra), N(a.0 + nx * ra), N(a.1 + ny * ra));
 }
+/// En hel lem (överarm + underarm + hand, eller ben + fot) ritad som i Toon Boom: först konturlagret för alla
+/// delar (en path, konturfärg, linjen utanför formen), sedan färglagret ovanpå (en path per färg). Färgen täcker
+/// konturen där delarna möts, så leden syns inte som skarvar – armen blir en sammanhängande form.
+fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f32) {
+    let mut kontur = String::new();
+    for (a, b, ra, rb, _) in delar { kapsel_d(&mut kontur, *a, *b, *ra, *rb); }
+    w!(s, r#"<path d="{kontur}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0));
+    let mut farger: Vec<&str> = vec![];
+    for d in delar { if !farger.contains(&d.4) { farger.push(d.4); } }
+    for c in farger {
+        let mut d = String::new();
+        for (a, b, ra, rb, _) in delar.iter().filter(|x| x.4 == c) { kapsel_d(&mut d, *a, *b, *ra, *rb); }
+        w!(s, r#"<path d="{d}" fill="{c}"/>"#);
+    }
+}
+fn kapsel(s: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32, fyll: &str, lw: f32) { lem(s, &[(a, b, ra, rb, fyll)], lw); }
 fn morkare(c: &str, k: f32) -> String {
     let h = c.trim_start_matches('#');
     if h.len() != 6 { return c.to_string(); }
@@ -194,26 +230,30 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
     let hud_b = morkare(u.hud, 0.86);
     let tun_b = morkare(u.tunika, 0.82);
     let r = |cm: f32| cm * k;
-    // 1. mantel bak
-    if let Some(m) = u.mantel {
+    // ärmen går en bit förbi armbågen (vida ärmar), så att underarmen kommer ut ur den
+    let arm = |i: usize, tun: &str, hud: &str| { let (a, e, h) = (l.axel[i], l.armb[i], l.hand[i]); let e2 = (e.0 + (h.0 - e.0) * 0.18, e.1 + (h.1 - e.1) * 0.18);
+        [(sk(e), sk(h), r(3.6), r(3.0), hud.to_string()), (sk(h), sk(h), r(3.9), r(3.9), hud.to_string()), (sk(a), sk(e2), r(5.2), r(4.8), tun.to_string())] };
+    let ben = |s: &mut String, i: usize, hud: &str| {
+        let mut d = vec![(sk(l.knä[i]), sk(l.fotled[i]), r(5.0), r(3.6), hud), (sk(l.fotled[i]), sk(l.ta[i]), r(3.2), r(2.6), "#6b4a2b")];
+        // låret syns bara där inget plagg täcker det (trasor); annars ligger det dolt under tunikan
+        if u.trasor { d.insert(0, (sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), hud)); }
+        lem(s, &d, lw);
+    };
+    // delarna i den ordning som design/lager.rs anger (längst bak först)
+    for (del, _) in LAGER { match *del {
+    "mantel_bak" => if let Some(m) = u.mantel {
         let ax = sk(l.axel[1]); let h = sk((l.hoft.0 - 10.0 - mantel_slap, (l.knä[1].1 - 18.0).max(8.0)));
         let h2 = sk((l.hoft.0 + 4.0 - mantel_slap * 0.6, (l.knä[0].1 - 16.0).max(10.0)));
         let n = sk(plus(l.nacke, (0.0, 1.0), -2.0));
         w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
             N(n.0), N(n.1), N(ax.0 - r(14.0) * vand), N((ax.1 + h.1) / 2.0), N(h.0), N(h.1), N(h2.0), N(h2.1), N(ax.0 + r(4.0) * vand), N((ax.1 + h2.1) / 2.0), N(n.0 + r(6.0) * vand), N(n.1), morkare(m, 0.8), N(lw));
-    }
-    // 2. bakre arm, 3. bakre ben
-    kapsel(s, sk(l.axel[1]), sk(l.armb[1]), r(5.0), r(4.5), &tun_b, lw);
-    kapsel(s, sk(l.armb[1]), sk(l.hand[1]), r(3.6), r(3.0), &hud_b, lw);
-    kapsel(s, sk(l.hand[1]), sk(l.hand[1]), r(3.8), r(3.8), &hud_b, lw);
-    let ben = |s: &mut String, i: usize, hud: &str| {
-        kapsel(s, sk(l.knä[i]), sk(l.fotled[i]), r(5.0), r(3.6), hud, lw);
-        kapsel(s, sk(l.fotled[i]), sk(l.ta[i]), r(3.2), r(2.6), "#6b4a2b", lw);
-        if u.trasor { kapsel(s, sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), hud, lw); }
-    };
-    ben(s, 1, &hud_b);
-    // 4. tunika: axlar → midja → fåll som följer knäna
-    if !u.trasor {
+    },
+    "bakre_arm" => { let d = arm(1, &tun_b, &hud_b); let v: Vec<_> = d.iter().map(|x| (x.0, x.1, x.2, x.3, x.4.as_str())).collect(); lem(s, &v, lw); }
+    "bakre_ben" => ben(s, 1, &hud_b),
+    "bar_kropp" => if u.trasor { kapsel(s, sk(l.hoft), sk(l.nacke), r(11.0), r(10.0), u.hud, lw); },
+    "framre_ben" => ben(s, 0, u.hud),
+    // tunika: axlar → midja → fåll som följer knäna (täcker båda låren)
+    "plagg" => if !u.trasor {
         let (n, a0, a1) = (l.nacke, l.axel[0], l.axel[1]);
         let lang = if u.kvinna { 0.9 } else { 0.45 };
         let fåll = |i: usize| { let k_ = l.knä[i]; let f = l.fotled[i]; (k_.0 + (f.0 - k_.0) * lang, k_.1 + (f.1 - k_.1) * lang) };
@@ -230,30 +270,36 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         let (b0, b1) = (sk(midja_b), sk(midja_f));
         w!(s, r#"<path d="M{} {}L{} {}" stroke="{}" stroke-width="{}" stroke-linecap="round"/>"#, N(b0.0), N(b0.1), N(b1.0), N(b1.1), u.balte, N(r(3.2)));
     } else {
-        // trasor: höftskynke och bar överkropp
-        kapsel(s, sk(l.hoft), sk(l.nacke), r(11.0), r(10.0), u.hud, lw);
+        // trasor: höftskynke över låren
         let (h0, h1) = (sk(plus(l.hoft, (1.0, 0.0), -12.0)), sk(plus(l.hoft, (1.0, 0.0), 12.0)));
         let (k0, k1) = (sk(plus(l.knä[1], (0.0, 1.0), 14.0)), sk(plus(l.knä[0], (0.0, 1.0), 12.0)));
         w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}L{} {}L{} {}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
             N(h0.0), N(h0.1), N(h1.0), N(h1.1), N(k1.0), N(k1.1), N((k0.0 + k1.0) / 2.0), N((k0.1 + k1.1) / 2.0 - r(5.0)), N(k0.0), N(k0.1), N(h0.0), N(h0.1), u.tunika, N(lw));
-    }
-    // 5. främre ben
-    ben(s, 0, u.hud);
-    // 6. mantel fram: band över främre axeln
-    if let Some(m) = u.mantel {
+    },
+    // mantelns band över den närmre axeln
+    "mantel_fram" => if let Some(m) = u.mantel {
         let (a0, h) = (sk(plus(l.axel[0], (0.0, 1.0), 3.0)), sk((l.hoft.0 - 6.0 - mantel_slap * 0.4, l.hoft.1 - 22.0)));
         let a1 = sk(plus(l.axel[0], (1.0, 0.0), -9.0));
         w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{m}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
             N(a1.0), N(a1.1), N(a1.0 - r(4.0) * vand), N((a1.1 + h.1) / 2.0), N(h.0), N(h.1), N(h.0 + r(9.0) * vand), N(h.1 - r(6.0)), N(a0.0 + r(2.0) * vand), N((a0.1 + h.1) / 2.0), N(a0.0), N(a0.1), N(lw));
+    },
+    "hals" => kapsel(s, sk(l.nacke), sk(plus(l.nacke, (l.huvud_v.to_radians().sin(), l.huvud_v.to_radians().cos()), 7.0)), r(4.2), r(4.0), u.hud, lw),
+    "huvud" => { let (hx, hy) = sk(l.huvud); rita_huvud(s, u, hx, hy, k, vand, -(l.huvud_v) * vand, a, lw); }
+    // bördan (kruka på huvudet, bjälke på axeln) – syns bara i de poserna
+    "borda" => {
+    if pose.arm[0][0] > 165.0 && pose.arm[0][1] > -40.0 && pose.kropp.abs() < 5.0 {
+        let (hx, hy) = sk(plus(l.huvud, (0.0, 1.0), 13.0));
+        w!(s, r##"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="#b0683a" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(hx - r(8.0)), N(hy), N(hx - r(11.0)), N(hy - r(12.0)), N(hx - r(4.0)), N(hy - r(20.0)), N(hx + r(4.0)), N(hy - r(20.0)), N(hx + r(11.0)), N(hy - r(12.0)), N(hx + r(8.0)), N(hy), N(lw));
     }
-    // 7. hals och huvud
-    kapsel(s, sk(l.nacke), sk(plus(l.nacke, (l.huvud_v.to_radians().sin(), l.huvud_v.to_radians().cos()), 7.0)), r(4.2), r(4.0), u.hud, lw);
-    let (hx, hy) = sk(l.huvud);
-    rita_huvud(s, u, hx, hy, k, vand, -(l.huvud_v) * vand, a, lw);
-    // 8. främre arm
-    kapsel(s, sk(l.axel[0]), sk(l.armb[0]), r(5.2), r(4.6), u.tunika, lw);
-    kapsel(s, sk(l.armb[0]), sk(l.hand[0]), r(3.7), r(3.1), u.hud, lw);
-    kapsel(s, sk(l.hand[0]), sk(l.hand[0]), r(4.0), r(4.0), u.hud, lw);
+    if pose.arm[0][1] < -160.0 {
+        let a = l.axel[0];
+        let (b0, b1) = (sk((a.0 - 42.0, a.1 - 22.0)), sk((a.0 + 38.0, a.1 + 5.0)));
+        w!(s, r##"<path d="M{} {}L{} {}" stroke="{KONTUR}" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}L{} {}" stroke="#8a6040" stroke-width="{}" stroke-linecap="round"/>"##, N(b0.0), N(b0.1), N(b1.0), N(b1.1), N(r(7.0) + lw * 2.0), N(b0.0), N(b0.1), N(b1.0), N(b1.1), N(r(7.0)));
+    }
+    }
+    "framre_arm" => { let d = arm(0, u.tunika, u.hud); let v: Vec<_> = d.iter().map(|x| (x.0, x.1, x.2, x.3, x.4.as_str())).collect(); lem(s, &v, lw); }
+    annat => debug_assert!(false, "okänd del i design/lager.rs: {annat}"),
+    } }
 }
 
 /// Huvudet i lokala cm (radie ~12), profil åt höger, roteras med `vrid` grader
@@ -334,6 +380,28 @@ pub fn rita_svin(s: &mut String, x: f32, y: f32, k: f32, vand: f32, fas: f32, fa
             w!(s, r#"<path d="M{} {}L{} {}L{} {}Z" fill="{mork}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(o0.0), N(o0.1), N(o1.0), N(o1.1), N(o2.0), N(o2.1), N(lw));
             let (t0, t1, t2) = (sk(-48.0, 50.0), sk(-58.0, 56.0), sk(-54.0, 46.0));
             w!(s, r#"<path d="M{} {}Q{} {} {} {}" fill="none" stroke="{KONTUR}" stroke-width="{}" stroke-linecap="round"/>"#, N(t0.0), N(t0.1), N(t1.0), N(t1.1), N(t2.0), N(t2.1), N(lw));
+        }
+    }
+}
+
+#[cfg(test)]
+mod lagertest {
+    use super::*;
+    /// Lagerordningen (design/lager.rs) håller: benen ritas före tunikan, så att tunikan täcker låren och bara
+    /// underbenen syns; den närmre armen ritas efter huvudet.
+    #[test]
+    fn ben_under_tunikan_arm_framfor() {
+        let u = Utseende { hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
+        let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+        for k in [Klipp::Sta, Klipp::Ga, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Prostrera, Klipp::LiggaTillBords] {
+            let mut s = String::new();
+            rita_person(&mut s, &u, &klipp(k, 0.3, 0.2), 0.0, 0.0, 1.0, 1.0, &a, 0.0, 1.0);
+            let framre_ben = s.find("fill=\"#111111\"").expect("ben");
+            let tunika = s.find("fill=\"#222222\" stroke").expect("tunika");
+            let huvud = s.find("<ellipse cx=\"0\" cy=\"0\"").expect("huvud");
+            let arm = s.rfind("fill=\"#222222\"/>").expect("ärm");
+            assert!(framre_ben < tunika, "{k:?}: benet ritas ovanpå tunikan");
+            assert!(huvud < arm, "{k:?}: den närmre armen ritas bakom huvudet");
         }
     }
 }

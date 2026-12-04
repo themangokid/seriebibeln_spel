@@ -116,3 +116,18 @@ Här står vad jag läste, varifrån, och vad jag valde. Inget är uppfunnet. D�
 - **keyframe:** easing (även egna Bézierkurvor) och tidslinjer som CSS @keyframes.
 - **spine2d:** Spine-runtime i ren Rust som fungerar i wasm. Den är bara användbar med figurer exporterade från Spine, så den används inte här eftersom figurerna genereras.
 - **brotli:** komprimerar bättre, men webbläsaren saknar uppackare för den i DecompressionStream. Därför används gzip via flate2.
+
+## 13. Leder, lager och vad som var normalt (2026-12-04)
+
+**Leder.** Toon Boom Harmony ritar konturen i ett eget lager (Line Art) och färgen i ett annat (Colour Art), och täcker lederna med en färglapp (Patch/Auto Patch) så att skarven inte syns. Vi gör samma sak: `rigg::lem` ritar först konturen för hela armen eller benet som en path, sedan färgen ovanpå. Handen är en riktig cirkel. Källor: docs.toonboom.com (Art Layers, Patch Articulation, Auto-Patch).
+
+**Lager.** Toon Boom (översta lagret syns framför), Spine (ritordningen är en uttrycklig lista; mantelns bakre del först; kläder över en del behöver en egen plats i listan) och Godot (den bortre armen bakom höften och bålen) säger samma sak. Ordningen står i `design/lager.rs`; `rigg::rita_person` ritar i den ordningen. Benen ligger under tunikan och syns bara nedanför fållen. Testet `lagertest` kontrollerar det för stå, gå, sitta, knäböja, falla ner och ligga till bords.
+
+**Normalt.** `design/normalt.rs` säger hur man åt, bad och bar, med källa för varje rad:
+- Man låg till bords vid måltider (WOL, biblicaltraining "Triclinium").
+- Påsken åts stående, i hast (2 Mos 12:11).
+- Man åt också gående (Mark 2:23).
+- Man stod ofta och bad, med lyfta händer (Mark 11:25, 1 Tim 2:8), knäföll (Luk 22:41) eller föll på sitt ansikte (Matt 26:39).
+- Man bar på axeln (1 Mos 24:15), och kvinnor bar på huvudet.
+
+Regissören väljer ställning ur tabellen (`regi::sed`). "bad honom" (vädjade) skiljs från bön till Gud. "åt" + pronomen är en preposition, inte att äta.

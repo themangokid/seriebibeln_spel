@@ -24,7 +24,7 @@ fn main() {
     // de nya rörelserna (ge, ta, bära, äta, röra vid, glad min) på en figur, sista raden
     let y = rader as f32 * bh + 40.0 + bh - 30.0;
     let u = utseende_ur("man, skägg, brun tunika, vit huvudduk", "prov").unwrap();
-    for (i, (k, min)) in [(Klipp::Sta, 2i8), (Klipp::Ge, 0), (Klipp::Ta, 0), (Klipp::Bara, 0), (Klipp::Ata, 0), (Klipp::Rora, 0), (Klipp::Peka, 0), (Klipp::Be, 0)].iter().enumerate() {
+    for (i, (k, min)) in [(Klipp::Sta, 2i8), (Klipp::Ge, 0), (Klipp::Ta, 0), (Klipp::Bara, 0), (Klipp::Ata, 0), (Klipp::AtaSta, 0), (Klipp::LiggaTillBords, 0), (Klipp::BeLyft, 0), (Klipp::Prostrera, 0), (Klipp::BaraAxel, 0), (Klipp::BaraHuvud, 0), (Klipp::Rora, 0)].iter().enumerate() {
         let x = i as f32 * bw + bw / 2.0;
         rita_person(&mut s, &u, &klipp(*k, 0.5, 0.0), x, y, 0.85, 1.0, &Ansikte { mun: 7, blink: false, min: *min, sover: false }, 0.0, 1.2);
         s.push_str(&format!(r#"<text x="{x}" y="{}" font-size="10" text-anchor="middle">{:?}{}</text>"#, y + 16.0, k, if *min == 2 { " (glad)" } else { "" }));
