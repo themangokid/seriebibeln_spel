@@ -138,11 +138,12 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32) }
+    enum D { Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
+    for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { for (sort, x, z, st) in crate::plats::saker(t as usize) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     lista.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -160,9 +161,17 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 }
             }
             D::Sak(sort, x, z, st) => rita_sak(&mut s, k, sort, *x, *z, *st),
+            D::Foremal(i) => { let (p, sort, _) = v.foremal[*i]; if let Some((sx, sy, sc)) = k.proj(p) { rita_foremal(&mut s, sort, sx, sy, sc); } }
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
+        }
+    }
+    // ---- markör över Jesus: en liten gyllene pil ovanför huvudet, så att man alltid ser vem han är ----
+    for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.namn == "Jesus" && a.sjunker == 0.0) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02, a.pos.z)) {
+            let r = (0.16 * sc).clamp(5.0, 20.0);
+            w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(1.0, 2.5)));
         }
     }
     // ---- partiklar ----
@@ -343,4 +352,17 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32) {
         "trappa" => { for i in 0..4 { let f = i as f32; w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#e2d6b8"{ram}/>"##, N(sx - m(4.0 - f * 0.4)), N(sy - m(0.3 * (f + 1.0))), N(m(8.0 - f * 0.8)), N(m(0.3))); } }
         _ => {}
     }
+}
+
+/// Lösa föremål (kan plockas upp med E): fotpunkt (sx, sy), sc = px per meter.
+fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32) {
+    let m = |v: f32| v * sc;
+    let lw = (sc * 0.02).clamp(0.6, 2.0);
+    let (f, d) = match sort {
+        "sten" => ("#a8957a", format!("M{} {}Q{} {} {} {}Q{} {} {} {}Z", N(sx - m(0.18)), N(sy), N(sx - m(0.12)), N(sy - m(0.2)), N(sx), N(sy - m(0.17)), N(sx + m(0.2)), N(sy - m(0.15)), N(sx + m(0.17)), N(sy))),
+        "kruka" => ("#b0683a", format!("M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z", N(sx - m(0.1)), N(sy), N(sx - m(0.18)), N(sy - m(0.2)), N(sx - m(0.06)), N(sy - m(0.36)), N(sx + m(0.06)), N(sy - m(0.36)), N(sx + m(0.18)), N(sy - m(0.2)), N(sx + m(0.1)), N(sy))),
+        "korg" => ("#c8a060", format!("M{} {}L{} {}L{} {}L{} {}Z", N(sx - m(0.16)), N(sy), N(sx - m(0.22)), N(sy - m(0.22)), N(sx + m(0.22)), N(sy - m(0.22)), N(sx + m(0.16)), N(sy))),
+        _ => ("#d8a860", format!("M{} {}Q{} {} {} {}Z", N(sx - m(0.16)), N(sy), N(sx), N(sy - m(0.2)), N(sx + m(0.16)), N(sy))),
+    };
+    w!(s, r#"<path d="{d}" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw));
 }

@@ -63,7 +63,7 @@ fn cykel(n: &[[f32; 7]; 4], fas: f32, amp: f32) -> ([f32; 3], [f32; 3], f32) {
 pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
     let andas = (t * 1.7).sin();
     match k {
-        Klipp::Sta => p([[6.0 + andas, -12.0, 0.0], [-5.0 - andas, -10.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], 1.0 + andas * 0.6, 0.0),
+        Klipp::Sta => p([[6.0 + andas, -12.0, 0.0], [3.0 - andas, -10.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], 1.0 + andas * 0.6, 0.0),
         Klipp::Ga => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.0); p([[-b[0] * 0.8, -18.0, 0.0], [-a[0] * 0.8, -15.0, 0.0]], [a, b], 4.0, h) }
         Klipp::Springa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.6); p([[-b[0] * 1.1, -85.0, 0.0], [-a[0] * 1.1, -80.0, 0.0]], [[a[0], a[1] * 1.4, a[2]], [b[0], b[1] * 1.4, b[2]]], 15.0, h * 1.5) }
         Klipp::Sitta => { let mut q = p([[25.0, -40.0, 0.0], [20.0, -40.0, 0.0]], [[88.0, 88.0, 0.0], [84.0, 92.0, 0.0]], 4.0 + andas * 0.5, -44.0); q.planta = false; q }
@@ -197,7 +197,9 @@ fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
     if dx.abs() + dy.abs() < 0.01 { let r = ra.max(rb); w!(d, "M{} {}a{} {} 0 1 0 {} 0a{} {} 0 1 0 {} 0Z", N(a.0 - r), N(a.1), N(r), N(r), N(2.0 * r), N(r), N(r), N(-2.0 * r)); return; }
     let l = (dx * dx + dy * dy).sqrt().max(0.01);
     let (nx, ny) = (-dy / l, dx / l);
-    w!(d, "M{} {}L{} {}A{} {} 0 0 1 {} {}L{} {}A{} {} 0 0 1 {} {}Z",
+    // ändarna buktar utåt: i skärmkoordinater (y nedåt) går bågen från +n via riktningen till −n moturs, alltså
+    // sweep = 0. Med sweep = 1 buktade båda ändarna inåt och gav hack vid häl, tå och ärmslut.
+    w!(d, "M{} {}L{} {}A{} {} 0 0 0 {} {}L{} {}A{} {} 0 0 0 {} {}Z",
         N(a.0 + nx * ra), N(a.1 + ny * ra), N(b.0 + nx * rb), N(b.1 + ny * rb), N(rb), N(rb), N(b.0 - nx * rb), N(b.1 - ny * rb), N(a.0 - nx * ra), N(a.1 - ny * ra), N(ra), N(ra), N(a.0 + nx * ra), N(a.1 + ny * ra));
 }
 /// En hel lem (överarm + underarm + hand, eller ben + fot) ritad som i Toon Boom: först konturlagret för alla
@@ -251,7 +253,12 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}" fill="none" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round"/>"#, N(b1.0), N(b1.1), N(m1.0), N(m1.1), N(m2.0), N(m2.1), N(b2.0), N(b2.1), N(lw));
     };
     let ben = |s: &mut String, i: usize, hud: &str| {
-        let mut d = vec![(sk(l.knä[i]), sk(l.fotled[i]), r(5.0), r(3.6), hud), (sk(l.fotled[i]), sk(l.ta[i]), r(3.2), r(2.6), "#6b4a2b")];
+        // foten är en sko från hälen (bakom fotleden) till tån: hälen fyller hörnet mellan underben och fot, så att
+        // det inte blir något hack bakom hälen (två rundade delar som möts i rät vinkel lämnar annars ett hack)
+        let (fl, ta) = (l.fotled[i], l.ta[i]);
+        let (dx, dy) = (ta.0 - fl.0, ta.1 - fl.1); let len = (dx * dx + dy * dy).sqrt().max(0.01);
+        let hal = (fl.0 - dx / len * 3.4, fl.1 - dy / len * 3.4 - 0.8);
+        let mut d = vec![(sk(l.knä[i]), sk(fl), r(5.0), r(3.8), hud), (sk(hal), sk(ta), r(3.6), r(2.6), "#6b4a2b")];
         // låret syns bara där inget plagg täcker det (trasor); annars ligger det dolt under tunikan
         if u.trasor { d.insert(0, (sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), hud)); }
         lem(s, &d, lw);

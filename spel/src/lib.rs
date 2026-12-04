@@ -31,6 +31,8 @@ pub struct Spel {
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
     pub valt: usize, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
     pub forsta_bild: bool,
+    /// sekunder kvar som kameran följer den figur spelaren styr; E-tangentens förra läge
+    pub styr_t: f32, pub e_nere: bool,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -50,7 +52,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
         s.starta(0);
         s
     }
@@ -238,12 +240,16 @@ impl Spel {
         let kx = self.kam.pos.x;
         for a in &mut self.v.aktorer { if matches!(a.mal, Mal::Riktning(_)) && a.slag == Slag::Person && (a.pos.x - kx).abs() > 60.0 { a.synlig = false; } }
         self.v.steg(dt);
-        if self.spelar && self.klar() && self.klar_t > 2.2 { self.nasta(); }
+        for f in self.v.foremal.iter_mut() { if let Some(a) = f.2 { let ak = &self.v.aktorer[a]; f.0 = v3(ak.pos.x + 0.35 * ak.vand, ak.pos.y + 0.95, ak.pos.z + 0.05); } }
+        // spelet går av sig självt: takten stannar kvar 2,2 s efter att allt visats, längre när det som händer är svårt
+        if self.spelar && self.klar() && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) { self.nasta(); }
     }
 
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
     pub fn kamera(&mut self, dt: f32) {
         let mut intressanta: Vec<usize> = vec![];
+        self.styr_t = (self.styr_t - dt).max(0.0);
+        let foljer = self.styr_t > 0.0 && self.far_styras(self.valt);
         // den som lyssnar: talar Jesus är det lärjungarna (närmast först), annars Jesus; först därefter den som står närmast
         if let Some((b, bv)) = self.bubblor.last().and_then(|b| b.vem.map(|v| (b, v))) { let _ = b; intressanta.push(bv); let j = self.r.jesus;
             if bv == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
@@ -253,6 +259,7 @@ impl Spel {
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
         if intressanta.is_empty() { intressanta.push(self.r.jesus); intressanta.extend(self.r.larj.iter()); }
         intressanta.retain(|&a| self.v.aktorer[a].synlig);
+        if foljer { intressanta = vec![self.valt]; }
         let pts: Vec<V3> = intressanta.iter().map(|&a| self.v.aktorer[a].pos).collect();
         if pts.is_empty() { return; }
         let (mut x0, mut x1, mut y1, mut zs) = (f32::MAX, f32::MIN, 0.0f32, 0.0);
@@ -378,6 +385,15 @@ impl Spel {
     pub fn styr_vald(&mut self, tangenter: u32) {
         if !self.far_styras(self.valt) { return; }
         let a = self.valt;
+        // E (bit 64): plocka upp det närmaste föremålet inom 1,3 m, eller släppa det man bär
+        if tangenter & 64 != 0 && !self.e_nere {
+            let p = self.v.aktorer[a].pos;
+            if let Some(f) = self.v.foremal.iter_mut().find(|f| f.2 == Some(a)) { f.2 = None; f.0 = v3(p.x + 0.4 * self.v.aktorer[a].vand, 0.0, p.z); }
+            else if let Some(f) = self.v.foremal.iter_mut().filter(|f| f.2.is_none()).min_by(|x, y| (x.0 - p).plan().len().total_cmp(&(y.0 - p).plan().len())) { if (f.0 - p).plan().len() < 1.3 { f.2 = Some(a); } }
+        }
+        self.e_nere = tangenter & 64 != 0;
+        // när spelaren styr följer kameran den valda figuren (man kan gå långt bort, i förgrund och bakgrund)
+        if tangenter & 15 != 0 { self.styr_t = 2.5; }
         let (mut dx, mut dz) = (0.0, 0.0);
         if tangenter & 1 != 0 { dz -= 1.0; } if tangenter & 2 != 0 { dx -= 1.0; } if tangenter & 4 != 0 { dz += 1.0; } if tangenter & 8 != 0 { dx += 1.0; }
         // den som sitter i båten kliver bara ur när båten ligger vid land, och då upp på stranden (aldrig ut i sjön)

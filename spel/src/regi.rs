@@ -238,6 +238,14 @@ pub fn som_brev(forfattare: &str, delar: Vec<(String, String, String)>) -> Vec<(
     delar.into_iter().map(|(typ, vem, text)| if typ == "ber" { ("tal".to_string(), forfattare.to_string(), text) } else { (typ, vem, text) }).collect()
 }
 
+#[path = "../design/dramatik.rs"]
+mod dramatik_tab;
+/// Extra paus (s) för en takt när spelet går av sig självt (design/dramatik.rs): den största träffen gäller.
+pub fn dramatik(t: &Takt) -> f32 {
+    let text: String = t.delar.iter().map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" ");
+    dramatik_tab::DRAMATIK.iter().filter(|(o, _)| text.contains(o)).map(|x| x.1).fold(0.0, f32::max)
+}
+
 pub fn takter() -> Vec<Takt> {
     takter_ur(crate::gen::manus::TAKTER.iter().map(|(k, v, d)| (*k, *v, d.iter().map(|x| (x.0.to_string(), x.1.to_string(), x.2.to_string())).collect())))
 }

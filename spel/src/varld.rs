@@ -55,6 +55,8 @@ pub struct Varld {
     pub fys: Fysik, pub aktorer: Vec<Aktor>, pub batar: Vec<Bat>, pub partiklar: Vec<Partikel>, pub bitar: Vec<Bit>,
     pub plats: Plats, pub storm: f32, pub storm_mal: f32, pub tid: f32, pub kvall: f32, pub blixt: f32, pub slump: Slump,
     pub morker_fran: Option<(usize, Vec<usize>, f32)>,
+    /// lösa föremål som spelaren kan plocka upp (E): (plats, sort, bärs av aktör)
+    pub foremal: Vec<(V3, &'static str, Option<usize>)>,
 }
 
 // ---------------- platsernas mark ----------------
@@ -86,7 +88,10 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![] };
+        // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
+        let mut fs = Slump::ny(&format!("{plats:?}"));
+        for i in 0..8 { let (x, z) = (fs.mellan(-18.0, 18.0), fs.mellan(-3.5, 6.0)); if !i_vatten(plats, x, z) && mark_y(plats, x, z) == 0.0 { v.foremal.push((v3(x, 0.0, z), ["sten", "kruka", "korg", "bröd"][i % 4], None)); } }
         v.bygg_mark();
         v
     }

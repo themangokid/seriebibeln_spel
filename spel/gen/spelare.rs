@@ -38,7 +38,7 @@ let laddare: js::Tokens = quote! {
         var valt = document.getElementById("valt");
         var ratt = document.getElementById("rattelser");
         var tangenter = 0; var slapp = 0; var spelar = false;
-        var bit = { "KeyW": 1, "KeyA": 2, "KeyS": 4, "KeyD": 8, "KeyJ": 16, "ShiftLeft": 32, "ShiftRight": 32 };
+        var bit = { "KeyW": 1, "KeyA": 2, "KeyS": 4, "KeyD": 8, "KeyJ": 16, "ShiftLeft": 32, "ShiftRight": 32, "KeyE": 64 };
         function knapp(id, f) { document.getElementById(id).addEventListener("click", function (e) { f(); e.target.blur(); }); }
         function spela(pa) { spelar = pa; ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
         knapp("nasta", function () { ex.nasta(); });
@@ -68,6 +68,9 @@ let laddare: js::Tokens = quote! {
             else if (e.key == "+" || e.code == "NumpadAdd") { ex.zooma(0.85); }
             else if (e.key == "-" || e.code == "NumpadSubtract") { ex.zooma(1.18); }
         });
+        var meny = document.getElementById("meny");
+        document.querySelectorAll("#meny button[data-bok]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; spela(true); }); });
+        document.getElementById("menyknapp").addEventListener("click", function (e) { spela(false); meny.style.display = "flex"; e.target.blur(); });
         window.addEventListener("keyup", function (e) { if (bit[e.code]) { tangenter = tangenter & ~bit[e.code]; if (tangenter == 0) { slapp = 128; } } });
         var forra_t = performance.now(); var n = 0;
         function bild(t) {
@@ -92,22 +95,39 @@ header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; f
 #film { width: 100%; max-width: 1280px; display: block; margin: 0 auto; background: #000; aspect-ratio: 16 / 9; }
 footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85rem; opacity: .8; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   pre { white-space: pre-wrap; margin: 0; } }
+#meny { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(20, 16, 12, .92);
+  section { max-width: 900px; padding: 1.5rem 2rem; background: #2a231c; border: 2px solid #6a5a48; border-radius: 12px; }
+  h1 { margin: 0 0 .3rem; font-size: 2rem; } p { opacity: .85; }
+  .bocker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .4rem; margin: 1rem 0; }
+  .bocker button { text-align: left; } .bocker button:disabled { opacity: .35; cursor: default; }
+  .styr { font-size: .9rem; opacity: .8; } }
 #serievy { display: none; position: fixed; inset: 0; overflow: auto; background: #111; padding: 1rem;
   main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   figure { margin: 0; background: #fff; color: #222; } svg { width: 100%; height: auto; display: block; }
   figcaption { font-size: .8rem; padding: 2px 6px; } button { margin-bottom: .6rem; } }
 "#)?;
+// böckerna i menyn: Nya testamentets ordning, namnen ur bocker.tsv (bara de som är gjorda går att välja)
+const NT: &[&str] = &["MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"];
+let bocker_tsv = read("../../bibel/data/bocker.tsv")?;
+let nt_bocker: Vec<(String, String)> = NT.iter().map(|k| (k.to_string(), bocker_tsv.lines().find(|l| l.starts_with(&format!("{k}\t"))).and_then(|l| l.split('\t').nth(1)).unwrap_or(k).to_string())).collect();
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
-        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Markusevangeliet – spelet" } style { (PreEscaped(stil)) } }
+        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Bibeln – spelet" } style { (PreEscaped(stil)) } }
         body {
             header {
+                button id="menyknapp" { "☰ Meny" }
                 select id="kapitel" {}
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
                 button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" }
                 span id="status" { "Laddar …" }
             }
+            div id="meny" { section {
+                h1 { "Bibeln – spelet" }
+                p { "Varje vers ordagrant ur Svenska Reformationsbibeln. Spelet går av sig självt; du kan när som helst ta en figur och gå omkring." }
+                div class="bocker" { @for (kod, namn) in &nt_bocker { @if kod == "MRK" { button data-bok=(kod) { (namn) } } @else { button disabled title="kommer senare" { (namn) } } } }
+                p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · WASD: gå, skift: spring, J: hoppa · E: plocka upp / släpp · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
+            } }
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" {} }
             footer {
                 div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel" br; "Vald: " span id="valt" {} }
