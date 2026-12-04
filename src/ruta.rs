@@ -461,6 +461,17 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
             if topp < bh * 0.04 { let k = (ob[i].y - bh * 0.04) / ob[i].h.max(1.0); if k > 0.3 { ob[i].h *= k; ob[i].w *= k; } }
         }
     }
+    // ---- ingen står ovanpå en möbel i bakgrunden: fötterna flyttas fram framför den (efter zoomen) ----
+    for o in ob.iter_mut().filter(|o| o.placerad && o.figur && o.e.rel.is_none() && !o.flyg) {
+        for &(x0, x1, topp, fot) in &bg.hinder {
+            if o.x > x0 - o.w * 0.2 && o.x < x1 + o.w * 0.2 && o.y > topp - 2.0 && o.y < fot + 4.0 {
+                let ny = fot + 6.0 + bh * 0.03;
+                let k = ((ny - bg.horisont) / (o.y - bg.horisont).max(1.0)).clamp(1.0, 1.6);
+                o.y = ny; o.h *= k; o.w *= k;
+                granska(&ctx.fro, ruta, "flyttad_framför_möbel", 0.2);
+            }
+        }
+    }
     // ---- blickriktning: lyssnarna vänds mot den som talar, talaren mot närmaste andra person ----
     let talare_i: Vec<usize> = ruta.repliker.iter().filter_map(|r| idx(r.vem)).filter(|&i| ob[i].figur && ob[i].placerad).collect();
     for i in 0..ob.len() {

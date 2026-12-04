@@ -87,3 +87,10 @@ Kvar: tomma 991, snett 396, huvud kapat av kanten 321, bubbla över ansikte 298,
 Nästa 3D-steg: (1) djup-raderna (bak/fram, byggnader, djur) i samma rum, (2) kameran per bildtyp (total/hel/halv/
 när/axel) som riktig kamera i stället för zoom, (3) vyval (fram/tre/profil/bak) från vinkeln mot kameran,
 (4) skala linjer även i föremål/djur, (5) visa namnlösa personer som texten pekar på (den lame, de skriftlärda).
+
+## v2.20
+- Bakgrunden anmäler möbler och väggar som står på golvet (`hinder`: läsbordet och bänkstegen i synagogan,
+  väggen i det antika rummet). Ingen får stå ovanpå dem: fötterna flyttas fram på golvet framför och figuren
+  blir större i samma perspektiv. Regeln körs efter zoomen. Läsbordet står längre bak vid bänkarna.
+- Att göra: fler miljöer ska anmäla sina hinder (brunn, altare, tron, båtar, murar, tält), och i 3D-steget ska
+  personerna placeras runt hindren från början i stället för att flyttas efteråt.
