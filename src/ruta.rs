@@ -233,18 +233,32 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
         rad.insert(if typ == "vanster" { pos } else { pos + 1 }, i);
     }
     let plats_b = |o: &Obj| o.w * if o.e.antal > 1 && o.e.rel.is_none() { (o.e.antal.min(4) as f32) * if o.figur { 1.08 } else { 0.75 } + 0.25 } else { 1.0 };
-    let mut tot: f32 = rad.iter().map(|&i| plats_b(&ob[i])).sum();
-    if tot > bw * 0.94 { let k = bw * 0.94 / tot; for o in ob.iter_mut() { o.h *= k; o.w *= k; } tot = bw * 0.94; }
-    let glapp = (bw - tot) / (rad.len() as f32 + 1.0);
-    let horisont_rad = bg.horisont;
+    // ---- 3D: huvudraden står i ett rum (meter) och fotograferas av en kamera (se scen3d.rs) ----
+    let kam = crate::scen3d::Kamera::ny(ppm, mark_y, bg.horisont, bw);
+    // 180-gradersregeln: utan uttrycklig ordning står varje person på samma sida i alla rutor på orten
+    if let Some(ort) = ruta.ort.as_deref() {
+        if rad.iter().all(|&i| ob[i].e.ordning.is_none() && ob[i].e.sida.is_none() && ob[i].e.rel.is_none()) {
+            rad.sort_by_key(|&i| crate::scen3d::sidrang(ort, &ob[i].e.namn));
+        }
+    }
+    // bredd i meter (på djupet 1) och mellanrum: två som talar med varandra står ca 1 m isär, andra lite tätare
+    let bredd_m: Vec<f32> = rad.iter().map(|&i| plats_b(&ob[i]) / ppm).collect();
+    let glapp_m: Vec<f32> = rad.windows(2).map(|w| {
+        let (a, b) = (&ob[w[0]], &ob[w[1]]);
+        let samtal = a.figur && b.figur && (a.e.titta == Some(b.e.id) || b.e.titta == Some(a.e.id));
+        if samtal { 0.9 } else if a.figur && b.figur { 0.45 } else { 0.35 }
+    }).chain(std::iter::once(0.0)).collect();
+    let tot_m: f32 = bredd_m.iter().sum::<f32>() + glapp_m.iter().sum::<f32>();
+    // får raden inte plats flyttas den bakåt (samma perspektiv för alla), i stället för att krympas på markraden
+    let djup = crate::scen3d::djup_for(&kam, tot_m, bw, 0.92);
+    let mut xs = crate::scen3d::rad_x(&bredd_m, &glapp_m);
     let ensam_figur = rad.len() == 1 && ob[rad[0]].figur;
-    let mut x = glapp;
+    if ensam_figur { xs[0] = (bw / 3.0 - kam.cx) * djup / kam.f; }
     for (n, &i) in rad.iter().enumerate() {
-        let b = plats_b(&ob[i]);
         let o = &mut ob[i];
-        o.x = if ensam_figur { bw / 3.0 } else { x + b / 2.0 }; x += b + glapp;
-        let z = if o.hm > 3.0 { 1.12 } else if n % 2 == 1 { 0.96 } else { 1.0 };
-        o.y = horisont_rad + (mark_y - horisont_rad) / z; o.h /= z; o.w /= z;
+        let z = djup * if o.hm > 3.0 { 1.12 } else if n % 2 == 1 { 0.96 } else { 1.0 };
+        let (sx, fy, _) = kam.projicera(xs[n] * z / djup, z, o.hm);
+        o.x = sx; o.y = fy; o.h /= z; o.w /= z; o.z_djup = z;
         o.placerad = true;
     }
     // ---- djup, vatten, vägg, luft ----
@@ -515,7 +529,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
                 former::figur(&format!("{nm}{}", k * 7 + o.e.id as u32), &md, pose, "neutral")
             }) } else { None };
             match kopia {
-                Some(f) => { let s = o.h / f.h; let v = if k % 2 == 1 { -o.vand } else { o.vand }; w!(objekt, r#"<g{kontur}><g transform="translate({} {}) scale({} {})">{}</g></g>"#, N(x), N(y), (s * v * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, ljussida(&f.svg, v, bg.ljus)); }
+                Some(f) => { let s = o.h / f.h; let v = if k % 2 == 1 { -o.vand } else { o.vand }; w!(objekt, r#"<g{kontur}><g transform="translate({} {}) scale({} {})">{}</g></g>"#, N(x), N(y), (s * v * 1000.0).round() / 1000.0, (s * 1000.0).round() / 1000.0, skala_linjer(&ljussida(&f.svg, v, bg.ljus), (1.45 / s).clamp(0.3, 2.5))); }
                 None => {
                     let k_ = if o.e.fras == "gudsljus" { "" } else { kontur };
                     // över axeln: förgrundsfiguren som mörk siluett
@@ -843,4 +857,23 @@ fn textblock_h(ruta: &Ruta, bw: f32) -> f32 {
         let rader = crate::text::radbryt(&t.text, fs * 0.95, bw * 0.92 - fs * 1.4);
         rader.len() as f32 * lh + fs * 0.9 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }
     }).sum()
+}
+
+/// Skalar alla stroke-width i en SVG-bit med k. Figurer ritas i egen skala och zoomas; utan detta blir
+/// konturer extremt tjocka i närbilder och försvinner i totalbilder. Ytterkonturen (filtret) ligger utanför
+/// skalningen och är redan konstant.
+pub fn skala_linjer(svg: &str, k: f32) -> String {
+    if (k - 1.0).abs() < 0.03 { return svg.to_string(); }
+    let mut ut = String::with_capacity(svg.len());
+    let mut rest = svg;
+    while let Some(p) = rest.find("stroke-width=\"") {
+        let (fore, efter) = rest.split_at(p + 14);
+        ut.push_str(fore);
+        let slut = efter.find('"').unwrap_or(0);
+        let v: f32 = efter[..slut].parse().unwrap_or(1.0);
+        ut.push_str(&crate::svg::N(v * k).to_string());
+        rest = &efter[slut..];
+    }
+    ut.push_str(rest);
+    ut
 }

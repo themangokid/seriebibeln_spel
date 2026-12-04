@@ -76,3 +76,14 @@ Kvar: tomma 991, snett 396, huvud kapat av kanten 321, bubbla över ansikte 298,
 - Ny regel: står_i_vattnet (233 → 1): människor flyttas upp på stranden om de inte är i en båt.
 - Att göra: Golgata (klippkulle utanför muren), klippgraven med rullsten (finns som föremål), översteprästens gård
   med eld, Pilatus pretorium, övre salen; basalt även i synagogan i Kapernaum (den första var av basalt).
+
+## v2.19 – första steget mot 3D (src/scen3d.rs)
+- Huvudraden står i ett rum i meter och fotograferas av en hålkamera (kalibrerad mot rutans markrad och horisont).
+  Blir raden för bred flyttas den bakåt i stället för att krympas på markraden → perspektivrättningar 2 437 → 575.
+- Avstånd i meter: två som talar med varandra ~0,9 m isär, andra 0,45 m.
+- 180-gradersregeln: utan uttrycklig ordning står varje person på samma sida i alla rutor på samma ort.
+- Linjetjocklek: inre linjer i figurer skalas mot zoomen (konstant på skärmen); ytterkonturen var redan konstant.
+- Tid: hela Bibeln 10,3 s (2 kärnor), 975 MB SVG.
+Nästa 3D-steg: (1) djup-raderna (bak/fram, byggnader, djur) i samma rum, (2) kameran per bildtyp (total/hel/halv/
+när/axel) som riktig kamera i stället för zoom, (3) vyval (fram/tre/profil/bak) från vinkeln mot kameran,
+(4) skala linjer även i föremål/djur, (5) visa namnlösa personer som texten pekar på (den lame, de skriftlärda).

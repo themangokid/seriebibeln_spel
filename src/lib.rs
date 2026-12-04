@@ -11,6 +11,7 @@ pub mod manus;
 pub mod pack;
 pub mod palett;
 pub mod ruta;
+pub mod scen3d;
 pub mod sida;
 pub mod sok;
 pub mod svg;
