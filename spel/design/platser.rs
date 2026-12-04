@@ -32,7 +32,7 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("hus", ["huset", "hus", "rummet", "salen", "övre salen", "till bords", "taket", "gästrummet"], false, true, (0.0, 1.0), "#9a7a5a", 9, ["bord", "lampa"], ""),
     p!("synagoga", ["synagogan", "synagogor", "synagogorna"], false, true, (0.0, 1.0), "#b8a07a", 10, ["bänk", "skriftrulle"], ""),
     p!("templet", ["templet", "tempelplatsen", "pelarhallen", "helgedomen", "tempelgården"], false, false, (20.0, 300.0), "#e0d0a8", 11, ["pelare", "trappa"], ""),
-    p!("palats", ["gården", "palatset", "pretoriet", "domsätet", "borgen", "kasernen", "landshövdingens"], false, false, (20.0, 300.0), "#c8b898", 12, ["pelare", "eld"], ""),
+    p!("palats", ["gården", "gård", "palatset", "pretoriet", "domsätet", "borgen", "kasernen", "landshövdingens"], false, false, (20.0, 300.0), "#c8b898", 12, ["pelare", "eld"], ""),
     p!("örtagård", ["örtagården", "getsemane", "trädgården", "trädgård"], false, false, (44.0, 180.0), "#7a8a5a", 13, ["olivträd"], ""),
     p!("golgata", ["golgata", "dödskalleplatsen", "korset", "korsfäste", "korsfästa"], false, false, (40.0, 200.0), "#a8946a", 14, ["kors"], ""),
     p!("grav", ["graven", "gravkammaren", "gravöppningen", "stenen från graven"], false, false, (40.0, 200.0), "#a89a7a", 15, ["grav", "sten"], ""),

@@ -74,7 +74,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         poly(&mut s, k, &pts, &c, if lager == 0 { r#" opacity=".7""# } else { "" });
     }
     // ---- sjön: band av Gerstnervågor, längst bort först ----
-    let n_rad = 26;
+    let n_rad = if matches!(v.plats, Plats::Typ(t) if !crate::plats::PLATSER[t as usize].vatten) { 0 } else { 26 };
     let zn = k.pos.z - 0.8;
     let rader: Vec<f32> = (0..=n_rad).map(|i| { let t = i as f32 / n_rad as f32; -260.0 + (zn + 260.0) * (1.0 - (1.0 - t).powf(2.6)) }).collect();
     let vatten_hog = blanda_farg(blanda_rgb((0x3f, 0x7f, 0xb8), (0x5a, 0x5a, 0x8a), kv), (0x2a, 0x3a, 0x44), storm);
@@ -108,6 +108,19 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     match v.plats {
         Plats::Strand => { poly(&mut s, k, &[v3(-500.0, 0.0, -6.0), v3(500.0, 0.0, -6.0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)], &sand, ""); }
         Plats::Sjo => {}
+        Plats::Typ(t) => {
+            let pt = &crate::plats::PLATSER[t as usize];
+            let hex = |i: usize| u8::from_str_radix(&pt.mark[i..i + 2], 16).unwrap_or(128);
+            let mark = blanda_farg(blanda_rgb((hex(1), hex(3), hex(5)), (0xc0, 0x8a, 0x68), kv * 0.5), (0x6a, 0x66, 0x5a), storm);
+            let z0 = if pt.vatten { -14.0 } else { -400.0 };
+            poly(&mut s, k, &[v3(-500.0, 0.0, z0), v3(500.0, 0.0, z0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)], &mark, "");
+            // inomhus: en bakvägg som täcker himlen, och golvet framför den
+            if pt.inne {
+                let vagg = blanda_farg(blanda_rgb((0xc8, 0xb0, 0x88), (0x8a, 0x6a, 0x50), kv), (0x5a, 0x50, 0x46), storm);
+                poly(&mut s, k, &[v3(-200.0, 0.0, -10.0), v3(200.0, 0.0, -10.0), v3(200.0, 60.0, -10.0), v3(-200.0, 60.0, -10.0)], &vagg, &format!(r#" stroke="{KONTUR}" stroke-width="1.5""#));
+                for x in [-18.0f32, -6.0, 6.0, 18.0] { poly(&mut s, k, &[v3(x - 0.15, 0.0, -9.95), v3(x + 0.15, 0.0, -9.95), v3(x + 0.15, 60.0, -9.95), v3(x - 0.15, 60.0, -9.95)], "#7a5a3a", ""); }
+            }
+        }
         Plats::Gerasa => {
             // platån: ovansida och klippvägg mot viken, sluttning ner till stranden till höger
             // platåns ovansida syns bara om kameran är högre än platån (annars skymmer klippväggen den)
@@ -125,11 +138,12 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize) }
+    enum D { Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32) }
     let mut lista: Vec<(f32, D)> = vec![];
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
+    if let Plats::Typ(t) = v.plats { for (sort, x, z, st) in crate::plats::saker(t as usize) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     lista.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, d) in &lista {
@@ -145,6 +159,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                     w!(s, r##"<path d="M{} {}Q{} {} {} {}Z" fill="#1c1410"/>"##, N(sx - rw * 0.35), N(sy), N(sx), N(sy - rh * 1.4), N(sx + rw * 0.35), N(sy));
                 }
             }
+            D::Sak(sort, x, z, st) => rita_sak(&mut s, k, sort, *x, *z, *st),
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
@@ -308,4 +323,24 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
     w!(s, r#"<g><path d="{kropp}" stroke="{linje}" stroke-width="5" fill="{linje}"/><path d="{svans}" stroke="{linje}" stroke-width="5" fill="{linje}" stroke-linejoin="round"/><path d="{kropp}" fill="{fyll}"/><path d="{svans}" fill="{fyll}"/>"#);
     textrader(s, &rader, b.visat, cx, y + fs * 0.5 + fs * 0.95, fs, true, false, text);
     s.push_str("</g>");
+}
+
+/// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
+fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32) {
+    let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
+    let m = |v: f32| v * sc * st;
+    let ram = format!(r#" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round""#, N((sc * 0.04).clamp(0.6, 2.5)));
+    match sort {
+        "hus" => { w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#d8c4a0"{ram}/><rect x="{}" y="{}" width="{}" height="{}" fill="#c2ab84"{ram}/><rect x="{}" y="{}" width="{}" height="{}" fill="#3a2a1e"/>"##, N(sx - m(3.0)), N(sy - m(3.4)), N(m(6.0)), N(m(3.4)), N(sx - m(3.2)), N(sy - m(3.6)), N(m(6.4)), N(m(0.3)), N(sx - m(0.5)), N(sy - m(1.8)), N(m(1.0)), N(m(1.8))); }
+        "mur" => { w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#c8b48c"{ram}/>"##, N(sx - m(5.0)), N(sy - m(2.2)), N(m(10.0)), N(m(2.2))); }
+        "pelare" => { w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#eee4cc"{ram}/><rect x="{}" y="{}" width="{}" height="{}" fill="#e2d6b8"{ram}/>"##, N(sx - m(0.35)), N(sy - m(5.5)), N(m(0.7)), N(m(5.5)), N(sx - m(0.55)), N(sy - m(5.8)), N(m(1.1)), N(m(0.35))); }
+        "träd" | "olivträd" => { let (kr, f) = if sort == "olivträd" { (1.6, "#7a8a5a") } else { (2.0, "#5a7a42") }; w!(s, r##"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="#6b4a2b"{ram}/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{f}"{ram}/>"##, N(sx - m(0.25)), N(sy), N(sx - m(0.15)), N(sy - m(2.6)), N(sx + m(0.15)), N(sy - m(2.6)), N(sx + m(0.3)), N(sy), N(sx), N(sy - m(3.0)), N(m(kr)), N(m(kr * 0.7))); }
+        "sten" | "klippa" => { w!(s, r##"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="#a8957a"{ram}/>"##, N(sx - m(0.9)), N(sy), N(sx - m(0.6)), N(sy - m(1.1)), N(sx), N(sy - m(0.9)), N(sx + m(1.0)), N(sy - m(0.8)), N(sx + m(0.9)), N(sy)); }
+        "buske" | "vass" => { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#6a8a4a"{ram}/>"##, N(sx), N(sy - m(0.4)), N(m(0.9)), N(m(0.5))); }
+        "bord" | "bänk" => { w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#8a6a44"{ram}/><rect x="{}" y="{}" width="{}" height="{}" fill="#6b4a2b"/><rect x="{}" y="{}" width="{}" height="{}" fill="#6b4a2b"/>"##, N(sx - m(1.2)), N(sy - m(0.8)), N(m(2.4)), N(m(0.15)), N(sx - m(1.0)), N(sy - m(0.65)), N(m(0.12)), N(m(0.65)), N(sx + m(0.88)), N(sy - m(0.65)), N(m(0.12)), N(m(0.65))); }
+        "grav" => { w!(s, r##"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="#a8957a"{ram}/><path d="M{} {}Q{} {} {} {}Z" fill="#1c1410"/>"##, N(sx - m(2.0)), N(sy), N(sx - m(1.8)), N(sy - m(2.6)), N(sx), N(sy - m(2.5)), N(sx + m(2.2)), N(sy - m(2.2)), N(sx + m(2.0)), N(sy), N(sx - m(0.6)), N(sy), N(sx), N(sy - m(2.0)), N(sx + m(0.6)), N(sy)); }
+        "eld" => { w!(s, r##"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="#e8902a"/>"##, N(sx - m(0.4)), N(sy), N(sx - m(0.3)), N(sy - m(0.6)), N(sx), N(sy - m(1.0)), N(sx + m(0.3)), N(sy - m(0.6)), N(sx + m(0.4)), N(sy)); }
+        "trappa" => { for i in 0..4 { let f = i as f32; w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#e2d6b8"{ram}/>"##, N(sx - m(4.0 - f * 0.4)), N(sy - m(0.3 * (f + 1.0))), N(m(8.0 - f * 0.8)), N(m(0.3))); } }
+        _ => {}
+    }
 }

@@ -32,13 +32,7 @@ fn kroppslig(h: &H) -> bool { !matches!(h, H::Plats(_) | H::Vand(..)) }
 fn main() {
     let verser = std::fs::read_to_string("../../bibel/data/verser.tsv").expect("verser.tsv");
     let talare = std::fs::read_to_string("../../bibel/data/talare_ext.tsv").expect("talare_ext.tsv");
-    let mut tal: HashMap<(String, u32, u32), Vec<String>> = HashMap::new();
-    for r in talare.lines().skip(1) {
-        let d: Vec<&str> = r.split('\t').collect();
-        if d.len() > 4 && !d[4].is_empty() {
-            if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { tal.entry((d[0].to_string(), k, v)).or_default().push(d[4].to_string()); }
-        }
-    }
+    let tal = delning::talare_per_vers(&talare);
     let mut md = String::from("# Täckning: regissören över Nya testamentet\n\nVerser med berättelse (inte bara replik) där regissören ger minst en handling. *Kroppslig* = något mer än plats/vända sig.\n\n| bok | slag | verser m. berättelse | någon handling | kroppslig handling |\n|---|---|---|---|---|\n");
     let mut sum: BTreeMap<&str, (usize, usize, usize)> = BTreeMap::new();
     let mut histo: BTreeMap<&'static str, usize> = BTreeMap::new();

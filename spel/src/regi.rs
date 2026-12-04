@@ -58,7 +58,6 @@ fn regler(m: &str, sub: Roll, ut: &mut Vec<H>) {
     if har("stod han upp") || har("stod upp") { ut.push(H::Sova(sub, false)); ut.push(H::Over(sub, None)); }
     if har("befallde") { ut.push(H::Over(sub, Some(Klipp::Befalla))); ut.push(H::Min(sub, 1)); }
     if har("förskräckta") || har("blev rädda") || har("så rädda") { ut.push(H::Over(sub, Some(Klipp::Rad))); ut.push(H::Min(sub, -1)); }
-    if har("andra sidan av sjön") { ut.push(H::Plats(Plats::Gerasa)); }
     if har("oren ande") && har("emot honom") { ut.push(H::Visa(Roll::Mannen)); ut.push(H::GaTill(Roll::Mannen, Roll::Jesus, 4.5, false)); }
     if har("kedjor") && (har("avslitna") || har("brutits")) { ut.push(H::Bryt(Roll::Mannen)); ut.push(H::Over(Roll::Mannen, Some(Klipp::Skrika))); }
     if har("skrek") { ut.push(H::Over(sub, Some(Klipp::Skrika))); }
@@ -99,6 +98,9 @@ fn sak_subjekt(ord: &[&str], i: usize) -> bool {
 fn fran_verb(g: crate::verb::Gor, sub: Roll, obj: Roll, ut: &mut Vec<H>) {
     use crate::verb::Gor::*;
     let over = |k: Klipp| H::Over(sub, Some(k));
+    // Jesus och lärjungarna är redan tillsammans: att han "kom" eller "gick" är inte att gå fram till dem
+    let tillsammans = (sub == Roll::Jesus && obj == Roll::Larjungar) || (sub == Roll::Larjungar && obj == Roll::Jesus && matches!(g, Ga | Folja));
+    if tillsammans && matches!(g, Komma | Folja | Ga) { ut.push(H::Vand(sub, obj)); return; }
     let tillagg: Vec<H> = match g {
         TalaTill | Lyssna | Tanka => vec![H::Vand(sub, obj)],
         Undervisa => vec![H::Vand(sub, obj), over(Klipp::Tala)],
@@ -125,10 +127,14 @@ fn fran_verb(g: crate::verb::Gor, sub: Roll, obj: Roll, ut: &mut Vec<H>) {
         Glad => vec![H::Min(sub, 2)],
         Grata | Forundrad => vec![H::Min(sub, -1)],
         Arg => vec![H::Min(sub, 1)],
-        Rora | Bota | Ge | Ta | Smorja | Tvatta | Kyssa | Omfamna | Dopa => vec![H::GaTill(sub, obj, 0.8, false), over(Klipp::Peka)],
-        Bara | Bryta | Skriva | Lasa => vec![over(Klipp::Be)],
+        Rora | Bota | Smorja | Tvatta | Dopa => vec![H::GaTill(sub, obj, 0.8, false), over(Klipp::Rora)],
+        Ge => vec![H::GaTill(sub, obj, 0.9, false), over(Klipp::Ge)],
+        Kyssa | Omfamna => vec![H::GaTill(sub, obj, 0.5, false), over(Klipp::Ge)],
+        Ta | Skriva => vec![over(Klipp::Ta)],
+        Bara | Lasa => vec![over(Klipp::Bara)],
+        Bryta => vec![over(Klipp::Ge)],
         Kasta | Sla => vec![H::GaTill(sub, obj, 0.9, false), over(Klipp::Befalla)],
-        Ata | Dricka => vec![over(Klipp::SittaMark)],
+        Ata | Dricka => vec![over(Klipp::Ata)],
         Gripa | Binda => vec![H::GaTill(sub, obj, 0.7, true)],
         Doda => vec![H::Over(obj, Some(Klipp::Ligga))],
         Be | Bedja => vec![over(Klipp::Be)],
@@ -163,6 +169,8 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
     if let Some(i) = pos(&["andarna", "anden"]) { kand.push((i, Roll::Mannen)); }
     if let Some(i) = pos(&["hjorden", "svinen"]) { kand.push((i, Roll::Svin)); }
     if let Some(i) = pos(&["lärjungar", "lärjungarna"]) { kand.push((i, Roll::Larjungar)); }
+    // obestämda grupper ("Då kom några till honom", "många samlades") är folk, inte lärjungarna
+    if let Some(i) = pos(&["några", "många", "somliga", "folkskaran", "folkskara", "skaran"]) { kand.push((i, Roll::Folket)); }
     // namn och rollord ur rollistan ("Petrus", "Pilatus", "hövitsmannen", "fariséerna"). "herren" är tvetydigt i NT
     // (Gud eller Jesus) och "jesu" är genitiv ("Jesu lärjungar"): de räknas inte.
     for (ri, r) in ROLLER.iter().enumerate().skip(6) {
@@ -208,7 +216,23 @@ pub fn takter() -> Vec<Takt> {
     takter_ur(crate::gen::manus::TAKTER.iter().map(|(k, v, d)| (*k, *v, d.iter().map(|x| (x.0.to_string(), x.1.to_string(), x.2.to_string())).collect())))
 }
 
-/// Platsen ur texten (tills platstabellen finns): sjö och båt → stranden, gravar och berg vid sjön → Gerasa.
+/// Platsbyte: en sats med ett rörelse- eller lägesverb och en plats ("gick in i synagogan", "var i öknen",
+/// "kom över … in i gadarenernas land"). Satser utan sådant verb ("höll till uppe i bergen", "störtade ner i sjön")
+/// byter inte plats, så en scen ligger kvar där den är.
+pub fn plats_byte(text: &str) -> Option<Plats> {
+    const VERB: &[&str] = &["gick", "kom", "for", "drog", "steg", "begav", "vandrade", "återvände", "seglade", "reste", "rodde", "anlände", "ledde", "förde", "fördes", "leddes", "var", "satt", "låg", "bodde", "stannade", "kommit", "gått", "farit", "följde", "fördes"];
+    // den sista platsen berättelsen går till i takten ("kom de till Jerusalem. Och Jesus gick in i templet" → templet)
+    let mut sist = None;
+    for sats in text.split(|c| matches!(c, ',' | '.' | ':' | ';' | '!' | '?')) {
+        let l = sats.to_lowercase();
+        // "kvinnor som hade gått upp med honom till Jerusalem" är bakgrund, ingen förflyttning nu
+        if l.contains("som hade ") || l.contains("som hade\n") { continue; }
+        if l.split(|c: char| !c.is_alphanumeric()).any(|w| VERB.contains(&w)) { if let Some(p) = plats_ur(sats) { sist = Some(p); } }
+    }
+    sist
+}
+
+/// Platsen ur texten: platstabellen (design/platser.rs) → motorns plats.
 pub fn plats_ur(text: &str) -> Option<Plats> {
     crate::plats::plats_i(text).and_then(crate::plats::byggare)
 }
@@ -218,10 +242,15 @@ pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, Str
 
 /// `facit = false` stänger av talardatan som facit, så att proben kan mäta hur bra subjektsupplösningen själv är.
 pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> {
+    let rader: Vec<_> = rader.collect();
+    let berattat = |d: &[(String, String, String)]| d.iter().filter(|x| x.0 == "ber").map(|x| x.2.as_str()).collect::<Vec<_>>().join(" ");
+    // texten före den första platsen ("Detta är begynnelsen …") spelas där berättelsen sedan börjar
+    let forsta_plats = rader.iter().find_map(|(_, _, d)| plats_byte(&berattat(d)).or_else(|| plats_ur(&berattat(d))));
+    let mut nu: Option<Plats> = None;
     let mut ut = vec![];
     let mut f = Fokus { fokus: Roll::Jesus, andra: Roll::Larjungar, grupp: Roll::Larjungar, forra: Roll::Jesus, hon: Roll::ur_namn("Kvinnan").unwrap_or(Roll::Folket) };
     let mut forsta = true;
-    for (kap, vers, delar) in rader {
+    for (kap, vers, delar) in rader.into_iter() {
         let (kap, vers) = (&kap, &vers);
         let mut h = vec![];
         for (di, d) in delar.iter().enumerate().filter(|d| d.1.0 == "ber") {
@@ -231,7 +260,9 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
             for (mi, m) in d.2.split_inclusive(|c| matches!(c, '.' | ':' | '!' | '?')).enumerate() {
                 let facit = if facit_pa && mi + 1 == antal && m.trim_end().ends_with(':') { leder_in } else { None };
                 let ml = format!(" {} ", m.to_lowercase());
-                for sats in ml.split(',') {
+                // satser: vid komma och vid " där " ("firade ner bädden där den lame låg": den lame är subjekt i bisatsen)
+                let satser: Vec<String> = ml.split(',').flat_map(|s| { let d: Vec<&str> = s.split(" där ").collect(); d.iter().enumerate().map(|(i, x)| if i > 0 { format!(" där {x}") } else { x.to_string() }).collect::<Vec<_>>() }).collect();
+                for sats in satser.iter().map(|s| s.as_str()) {
                     let sats = format!(" {} ", sats.trim());
                     // en ny person som kommer in i berättelsen blir den i fokus
                     if sats.contains(" en man ") { f.satt(Roll::Mannen); }
@@ -253,8 +284,10 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                     // verbtabellen: om ingen frasregel gav något, tar verben i satsen över
                     // Sammanhanget avgör: nekade satser ("ingen kunde binda honom") ger ingen handling, och ett verb
                     // vars subjekt är en sak ("vågorna slog in i båten", "vinden lade sig") är ingen människas handling.
-                    if h.len() == fore && !nekad(&sats) {
-                        let obj = if sub == Roll::Jesus { f.andra } else { Roll::Jesus };
+                    // en sats som byter plats ("kom över … in i gadarenernas land") är en resa, inte att gå fram till någon
+                    if h.len() == fore && !nekad(&sats) && plats_byte(&sats).is_none() {
+                        // Jesus talar "till dem" = till gruppen; annars till den andre i samtalet
+                        let obj = if sub == Roll::Jesus { if sats.contains(" dem") { f.grupp } else { f.andra } } else { Roll::Jesus };
                         let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
                         for (i, w) in ord.iter().enumerate() {
                             if let Some(vb) = crate::verb::sla_upp(w) { if !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h); } }
@@ -265,11 +298,28 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                     if sub.grupp() && sats.contains(" honom ") { f.satt(Roll::Jesus); }
                     // gruppen uppdateras efter satsen ("sänt iväg folket" gör inte folket till "de" i samma sats)
                     if sats.contains("staden") || sats.contains("de som skötte") { f.grupp = Roll::Folket; }
+                    // en grupp som nämns (även som objekt: "för sina lärjungar förklarade han") blir "de" i nästa sats –
+                    // utom den som skickas iväg ("när de hade sänt iväg folket, tog de honom med i båten")
+                    {
+                        let ow: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+                        for (i, w) in ow.iter().enumerate() {
+                            let g = match *w { "lärjungar" | "lärjungarna" | "apostlarna" | "de tolv" => Some(Roll::Larjungar), "folket" | "folkskaran" | "folkmassan" | "skaran" => Some(Roll::Folket), _ => None };
+                            let iväg = ow[i.saturating_sub(3)..i].iter().any(|x| matches!(*x, "iväg" | "bort" | "lämnat" | "lämnade" | "skickat"));
+                            if let (Some(g), false) = (g, iväg) { if sub != g { f.grupp = g; } }
+                        }
+                    }
                 }
             }
         }
-        // första takten får en plats ur sin egen text (inga specialfall per vers)
-        if forsta { forsta = false; let hela: String = delar.iter().map(|d| d.2.as_str()).collect(); if !h.iter().any(|x| matches!(x, H::Plats(_))) { h.insert(0, H::Plats(plats_ur(&hela).unwrap_or(Plats::Strand))); } }
+        // platsen: första takten får en plats; sedan byts den bara när berättelsen säger att någon går dit
+        // ("gick in i synagogan", "kom till Betania") – inte när en plats bara nämns ("berättade det i staden")
+        let byte = plats_byte(&berattat(&delar));
+        if forsta {
+            forsta = false;
+            let hela: String = delar.iter().map(|d| d.2.as_str()).collect();
+            let p = byte.or_else(|| plats_ur(&hela)).or(forsta_plats).unwrap_or(Plats::Strand);
+            h.insert(0, H::Plats(p)); nu = Some(p);
+        } else if let Some(p) = byte { if Some(p) != nu { h.insert(0, H::Plats(p)); nu = Some(p); } }
         ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h });
     }
     ut
@@ -279,14 +329,53 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
 fn ut(hud: &'static str, har: &'static str, frisyr: Frisyr, skagg: bool, tunika: &'static str, mantel: Option<&'static str>, balte: &'static str) -> Utseende {
     Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false }
 }
-pub struct Rollista { pub jesus: usize, pub larj: Vec<usize>, pub mannen: Option<usize>, pub herdar: Vec<usize>, pub folket: Vec<usize>, pub svin: Vec<usize>, pub bat: usize, pub smabatar: Vec<usize> }
+/// `bat = usize::MAX` på platser utan båt. `ovriga`: alla andra roller i scenen (Petrus, fariséerna, kvinnan …).
+pub struct Rollista { pub jesus: usize, pub larj: Vec<usize>, pub mannen: Option<usize>, pub herdar: Vec<usize>, pub folket: Vec<usize>, pub svin: Vec<usize>, pub bat: usize, pub smabatar: Vec<usize>, pub ovriga: Vec<(Roll, Vec<usize>)> }
+impl Rollista { pub fn har_bat(&self) -> bool { self.bat != usize::MAX } }
 impl Rollista {
     pub fn alla(&self, r: Roll) -> Vec<usize> {
-        match r { Roll::Jesus => vec![self.jesus], Roll::Larjungar => self.larj.clone(), Roll::Mannen => self.mannen.into_iter().collect(), Roll::Herdar => self.herdar.clone(), Roll::Folket => self.folket.clone(), Roll::Svin => self.svin.clone(), _ => vec![] }
+        match r { Roll::Jesus => vec![self.jesus], Roll::Larjungar => self.larj.clone(), Roll::Mannen => self.mannen.into_iter().collect(), Roll::Herdar => self.herdar.clone(), Roll::Folket => self.folket.clone(), Roll::Svin => self.svin.clone(), _ => self.ovriga.iter().find(|o| o.0 == r).map(|o| o.1.clone()).unwrap_or_default() }
     }
 }
 
-pub fn bygg_plats(v: &mut Varld, plats: Plats) -> Rollista {
+/// Alla roller i scenen som börjar vid takt `k` (till nästa platsbyte): de som talar och de som handlar.
+pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
+    let mut ut: Vec<Roll> = vec![];
+    for (j, t) in takter.iter().enumerate().skip(k) {
+        if j > k && matches!(t.handlingar.first(), Some(H::Plats(_))) { break; }
+        for d in t.delar.iter().filter(|d| d.tal) { ut.push(rost(&d.vem)); }
+        // de som berättelsen nämner vid namn eller rollord ("den lame", "Petrus") är med i scenen
+        for d in t.delar.iter().filter(|d| !d.tal) {
+            let l = d.text.to_lowercase();
+            let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+            for (ri, r) in ROLLER.iter().enumerate().skip(6) {
+                if !matches!(r.slag, RollSlag::Person | RollSlag::Grupp) { continue; }
+                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu")).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); ord.windows(aw.len()).any(|w| w == aw.as_slice()) }) { ut.push(Roll(ri as u16)); }
+            }
+        }
+        for h in &t.handlingar { match h {
+            H::Over(r, _) | H::Sova(r, _) | H::Min(r, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) => ut.push(*r),
+            // den man går till eller vänder sig mot kommer inte in i scenen bara för det (lärjungarna är inte med vid dopet)
+            H::GaTill(a, _, _, _) | H::Vand(a, _) => ut.push(*a),
+            H::Hjord => ut.push(Roll::Svin), H::Ande => ut.push(Roll::Mannen),
+            _ => {}
+        } }
+    }
+    let mut sett = vec![]; ut.retain(|r| if sett.contains(r) { false } else { sett.push(*r); true });
+    ut
+}
+
+/// Bygger platsen och ställer ut rollerna. `roller` = alla som är med i scenen (talare och de som handlar);
+/// de som Strand/Gerasa inte redan har ställs ut generiskt med utseende ur rollistan.
+/// Seglar scenen som börjar vid takt `k` ut på sjön (en Färd innan nästa platsbyte)?
+pub fn scenen_seglar(takter: &[Takt], k: usize) -> bool {
+    takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.handlingar.iter().any(|h| matches!(h, H::Fard(_))))
+}
+/// Som bygg_plats, med vetskap om scenen ska ut på sjön.
+pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Rollista {
+    bygg_plats(v, plats, &scenens_roller(takter, k), scenen_seglar(takter, k))
+}
+pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) -> Rollista {
     let jesus_ut = ut("#e0b48a", "#5a3a22", Frisyr::Lang, true, "#f3efe4", Some("#3d63a8"), "#b08a4a");
     let larj_ut = [
         ut("#c99a72", "#9a9a92", Frisyr::Kort, true, "#8a6a44", Some("#c8913a"), "#4a3424"),   // Petrus
@@ -294,15 +383,29 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats) -> Rollista {
         ut("#b98a62", "#24180f", Frisyr::Kort, true, "#a8553a", Some("#7a5a3a"), "#2e1e14"),   // Jakob
         ut("#e2b892", "#6a3f20", Frisyr::Lockig, false, "#d9c79a", Some("#5a7f8a"), "#6a4a2a"), // Johannes
     ];
-    let mut r = Rollista { jesus: 0, larj: vec![], mannen: None, herdar: vec![], folket: vec![], svin: vec![], bat: 0, smabatar: vec![] };
+    let mut r = Rollista { jesus: 0, larj: vec![], mannen: None, herdar: vec![], folket: vec![], svin: vec![], bat: usize::MAX, smabatar: vec![], ovriga: vec![] };
     match plats {
+        Plats::Typ(t) => {
+            v.kvall = 0.0;
+            let inne = crate::plats::PLATSER[t as usize].inne;
+            // Jesus finns alltid som aktör (kameran och lyssnarna utgår från honom) men syns bara om han är med i scenen
+            r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(-1.5, 0.0, 0.0));
+            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-4.0 - i as f32 * 1.3, 0.0, -1.2 + (i % 2) as f32 * 1.4)); r.larj.push(a); } }
+            if roller.contains(&Roll::Folket) {
+                for i in 0..if inne { 4 } else { 7 } { let u = crate::utseende::utseende_ur("man", &format!("Folket#{i}")).unwrap(); let a = v.ny_aktor("Folket", Slag::Person, u, v3(3.0 + i as f32 * 1.4, 0.0, -2.6 - (i % 3) as f32 * 1.1)); r.folket.push(a); }
+            }
+            if roller.contains(&Roll::Mannen) { let u = crate::utseende::utseende_ur("man, skägg", "Mannen").unwrap(); let m = v.ny_aktor("Mannen", Slag::Person, u, v3(1.6, 0.0, 0.4)); v.aktorer[m].vand = -1.0; r.mannen = Some(m); }
+        }
         Plats::Strand => {
             v.kvall = 1.0;
             r.bat = v.ny_bat(v3(0.0, 0.0, -8.0), false);
             for (i, x) in [-14.0f32, 10.0, 22.0].iter().enumerate() { let b = v.ny_bat(v3(*x, 0.0, -13.0 - i as f32 * 4.0), true); r.smabatar.push(b); }
-            r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(0.0, 0.0, -8.0));
-            v.aktorer[r.jesus].ombord = Some((r.bat, v.bat_plats(r.bat, 0)));
-            for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-3.0 + i as f32 * 1.4, 0.0, -2.5 - (i % 2) as f32)); r.larj.push(a); }
+            // Jesus sitter i båten bara när scenen ska ut på sjön (Mark 4:35–36); annars står han på stranden
+            r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, if seglar { v3(0.0, 0.0, -8.0) } else { v3(-1.5, 0.0, -1.0) });
+            if seglar { v.aktorer[r.jesus].ombord = Some((r.bat, v.bat_plats(r.bat, 0))); }
+            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-3.0 + i as f32 * 1.4, 0.0, -2.5 - (i % 2) as f32)); r.larj.push(a); } }
             let folk = ["#9a6a4a", "#7a8a5a", "#b89a6a", "#6a5a7a", "#a87a4a", "#8a5a3a", "#5a6a7a"];
             for (i, t) in folk.iter().enumerate() {
                 let fr = [Frisyr::Kort, Frisyr::Lockig, Frisyr::Lang][i % 3];
@@ -310,7 +413,17 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats) -> Rollista {
                 r.folket.push(a);
             }
         }
-        Plats::Gerasa | Plats::Sjo => {
+        // ute på sjön: båten ligger still mitt i bild, Jesus och lärjungarna ombord
+        Plats::Sjo => {
+            v.kvall = 0.3;
+            r.bat = v.ny_bat(v3(0.0, 0.0, -6.0), false);
+            r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(0.0, 0.0, -6.0));
+            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            for u in larj_ut.iter() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(0.0, 0.0, -6.0)); r.larj.push(a); }
+            let mut alla = vec![r.jesus]; alla.extend(r.larj.iter());
+            for (n, a) in alla.iter().enumerate() { let p = v.bat_plats(r.bat, if n == 0 { 0 } else { n + 1 }); v.aktorer[*a].ombord = Some((r.bat, p)); }
+        }
+        Plats::Gerasa => {
             v.kvall = 0.0;
             r.bat = v.ny_bat(v3(-34.0, 0.0, 0.0), false);
             v.batar[r.bat].mal_x = Some((-6.2, 0.0));
@@ -342,7 +455,34 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats) -> Rollista {
             }
         }
     }
+    stall_ut_ovriga(v, &mut r, roller);
     r
+}
+
+/// Alla roller med kropp som inte är någon av de sex fasta: personer en och en till höger om mitten, grupper
+/// som en flock bakom dem. Utseendet kommer ur rollistan (utseende_ur), samma person ser alltid likadan ut.
+fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll]) {
+    let (mut np, mut ng) = (0usize, 0usize);
+    // de fasta rollerna som platsens egen byggare inte har (en besatt man vid stranden i Mark 3:11, folk i båten …)
+    if roller.contains(&Roll::Mannen) && r.mannen.is_none() { let u = crate::utseende::utseende_ur("man, skägg", "Mannen").unwrap(); let m = v.ny_aktor("Mannen", Slag::Person, u, v3(1.6, 0.0, 0.4)); v.aktorer[m].vand = -1.0; r.mannen = Some(m); np += 1; }
+    if roller.contains(&Roll::Folket) && r.folket.is_empty() { for i in 0..6 { let u = crate::utseende::utseende_ur("man", &format!("Folket#{i}")).unwrap(); let a = v.ny_aktor("Folket", Slag::Person, u, v3(3.0 + i as f32 * 1.4, 0.0, -2.6 - (i % 3) as f32 * 1.1)); r.folket.push(a); } ng += 1; }
+    if roller.contains(&Roll::Larjungar) && r.larj.is_empty() { for i in 0..4 { let u = crate::utseende::utseende_ur("man, skägg", &format!("Lärjungarna#{i}")).unwrap(); let a = v.ny_aktor("Lärjungarna", Slag::Person, u, v3(-4.0 - i as f32 * 1.3, 0.0, -1.2 + (i % 2) as f32 * 1.4)); r.larj.push(a); } }
+    for &roll in roller {
+        if roll.0 < 6 || r.ovriga.iter().any(|o| o.0 == roll) { continue; }
+        let info = roll.info();
+        let medlemmar = match info.slag { RollSlag::Person => 1, RollSlag::Grupp => 4, _ => 0 };
+        if medlemmar == 0 { continue; }
+        let mut aktorer = vec![];
+        for m in 0..medlemmar {
+            let Some(u) = crate::utseende::utseende_ur(info.besk, &if m == 0 { info.namn.to_string() } else { format!("{}#{m}", info.namn) }) else { continue };
+            let pos = if medlemmar == 1 { let p = v3(2.2 + np as f32 * 1.6, 0.0, 0.6 - (np % 2) as f32 * 1.2); p } else { v3(6.0 + ng as f32 * 4.5 + m as f32 * 1.1, 0.0, -3.2 - (m % 2) as f32 * 1.0) };
+            let a = v.ny_aktor(info.namn, Slag::Person, u, pos);
+            v.aktorer[a].vand = -1.0;
+            aktorer.push(a);
+        }
+        if medlemmar == 1 { np += 1; } else { ng += 1; }
+        r.ovriga.push((roll, aktorer));
+    }
 }
 
 /// Kamerans mål för en takt: vad ska synas, hur nära

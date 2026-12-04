@@ -8,8 +8,7 @@ const BOCKER: &[&str] = &["MAT", "MRK", "LUK", "JHN", "ACT", "REV"];
 fn stapel(a: f32) -> String { let n = ((a * 20.0).round() as usize).min(20); format!("{}{} {:>3.0} %", "█".repeat(n), "░".repeat(20 - n), a * 100.0) }
 fn main() {
     let verser = std::fs::read_to_string("../../bibel/data/verser.tsv").unwrap();
-    let mut tal: HashMap<(String, u32, u32), Vec<String>> = HashMap::new();
-    for r in std::fs::read_to_string("../../bibel/data/talare_ext.tsv").unwrap().lines().skip(1) { let d: Vec<&str> = r.split('\t').collect(); if d.len() > 4 && !d[4].is_empty() { if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { tal.entry((d[0].to_string(), k, v)).or_default().push(d[4].to_string()); } } }
+    let tal = delning::talare_per_vers(&std::fs::read_to_string("../../bibel/data/talare_ext.tsv").unwrap());
     let mut per_typ: BTreeMap<&str, usize> = BTreeMap::new();
     let mut md = String::from("# Platser i NT:s berättande böcker\n\n```\n");
     let (mut alla, mut kanda) = (0, 0);

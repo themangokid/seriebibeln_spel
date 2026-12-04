@@ -9,7 +9,7 @@ Allt nedan är uppmätt av proberna; inget är skattat.
 ```
 Session 1 – grund: ord, verb, regissör, täckning     ████████████████████ 100 %
 Session 2 – gestalter, utseende, platser, röster     ████████████████████ 100 %
-Session 3 – generiska scener och hela Markus         ░░░░░░░░░░░░░░░░░░░░   0 %
+Session 3 – generiska scener och hela Markus         ████████████████████ 100 %
 ```
 
 ### Session 1 – grund: ord, verb, regissör, täckning
@@ -35,18 +35,23 @@ Session 3 – generiska scener och hela Markus         ░░░░░░░░�
 
 ### Session 3 – generiska scener och hela Markus
 
-- [ ] Scen byggd ur platstabellen
-- [ ] Nya handlingar: glad min, bära, äta, ge, ta
-- [ ] Hela Markus huvudlöst med 0 fel; spelaren laddar en bok
+- [x] Platsbyte per takt: rörelseverb + plats, den sista platsen i takten (39 byten i Markus)
+- [x] Generisk scen ur platstabellen: mark, vatten, inomhusväggar, saker (hus, pelare, träd, sten, bord …)
+- [x] Rollerna i scenen ställs ut ur rollistan; den man bara går till dras inte in
+- [x] Nya rörelser: ge, ta, bära, äta, röra vid; glad min
+- [x] En läsare av talardatan för alla (Glyssens osäkra 'Rare'/'Potential' blir inte repliker)
+- [x] Kameran klipper till en talare utanför bild; perspektivregeln gäller den verkliga kameran
+- [x] Hela Markus huvudlöst: 678 takter, 0 fel; spelaren: kapitelval och serie per kapitel
 
 ## Texten rätt återgiven (viktigast)
 
 ```
 ordalydelsen oförändrad (NT, alla verser)    ████████████████████ 100 %
-repliker som talardatan har och som visas    ███████████████████░  97 %   (112 av 3745 saknas)
+repliker som talardatan har och som visas    ████████████████████  99 %   (35 av 3508 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
 regissörens talare = datans (exakt roll)     ████████████████████  99 %
-subjektsupplösningen ensam                   █████████████░░░░░░░  64 %   (utan talardata: "han", namn, rollord)
+subjektsupplösningen ensam                   █████████████░░░░░░░  65 %   (utan talardata: "han", namn, rollord)
+Markus spelat: repliker som visas helt       ████████████████████ 100 %   (416/416, 678 takter, 0 fel)
 ```
 
 ## Förståelse av orden
@@ -54,10 +59,10 @@ subjektsupplösningen ensam                   ███████████�
 ```
 kända ord, NT berättelse                     ███████████████░░░░░  73 %
 kända ord, GT                                ██████████████░░░░░░  68 %
-berättande verser med någon handling         ██████████████████░░  88 %
-berättande verser med kroppslig handling     ██████████░░░░░░░░░░  52 %
+berättande verser med någon handling         █████████████████░░░  87 %
+berättande verser med kroppslig handling     ██████████░░░░░░░░░░  49 %
 brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
-berättande verser med känd plats             █████████████░░░░░░░  67 %
+berättande verser med känd plats             ██████████████░░░░░░  69 %
 ```
 
 Källor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`.

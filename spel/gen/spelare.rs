@@ -6,7 +6,8 @@
 flate2 = "1"
 ---
 // Bygger spelet för wasm32, bäddar in det (base64) och genererar laddaren (genco) och sidan (maud, grass).
-// Laddaren anropar ett litet C-gränssnitt: init, tick, nasta, forra, spela, valj, defs, info, serie, text_ptr/len.
+// Laddaren anropar ett litet C-gränssnitt: init, tick, nasta, forra, spela, valj, defs, info, serie, kapitel,
+// kapitel_antal, kapitel_nu, zooma, text_ptr/len.
 let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
 let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
@@ -44,6 +45,10 @@ let laddare: js::Tokens = quote! {
         knapp("forra", function () { ex.forra(); });
         knapp("spela", function () { spela(!spelar); });
         knapp("valj", function () { ex.valj(); });
+        var kapval = document.getElementById("kapitel");
+        for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); }
+        function kap(n) { if (n >= 1 && n <= ex.kapitel_antal()) { status.textContent = "Går till kapitel " + n + " …"; setTimeout(function () { ex.kapitel(n); kapval.value = n; }, 10); } }
+        kapval.addEventListener("change", function () { kap(parseInt(kapval.value)); kapval.blur(); });
         knapp("narmare", function () { ex.zooma(0.85); });
         knapp("langre", function () { ex.zooma(1.18); });
         document.getElementById("film").addEventListener("wheel", function (e) { ex.zooma(e.deltaY < 0 ? 0.92 : 1.09); e.preventDefault(); }, { passive: false });
@@ -57,6 +62,8 @@ let laddare: js::Tokens = quote! {
             else if (e.code == "Space" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
             else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
+            else if (e.code == "PageDown") { kap(ex.kapitel_nu() + 1); e.preventDefault(); }
+            else if (e.code == "PageUp") { kap(ex.kapitel_nu() - 1); e.preventDefault(); }
             else if (e.code == "Tab") { ex.valj(); e.preventDefault(); }
             else if (e.key == "+" || e.code == "NumpadAdd") { ex.zooma(0.85); }
             else if (e.key == "-" || e.code == "NumpadSubtract") { ex.zooma(1.18); }
@@ -68,7 +75,7 @@ let laddare: js::Tokens = quote! {
             ex.tick(dt, tangenter | slapp); slapp = 0;
             scen.innerHTML = text();
             n = n + 1;
-            if (n % 10 == 0) { ex.info(); var d = text().split("\t"); status.textContent = d[0] + "  ·  takt " + d[1] + (d[2] ? "  ·  klar – tryck Nästa" : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
+            if (n % 10 == 0) { ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); status.textContent = d[0] + "  ·  takt " + d[1] + (d[2] ? "  ·  klar – tryck Nästa" : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -93,16 +100,17 @@ footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
-        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Markus 4:35–5:20 – spelet" } style { (PreEscaped(stil)) } }
+        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Markusevangeliet – spelet" } style { (PreEscaped(stil)) } }
         body {
             header {
+                select id="kapitel" {}
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
                 button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" }
                 span id="status" { "Laddar …" }
             }
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" {} }
             footer {
-                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma" br; "Vald: " span id="valt" {} }
+                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel" br; "Vald: " span id="valt" {} }
                 div { "Dina flyttar (rättelser som kan läggas på manuset):" pre id="rattelser" {} }
             }
             div id="serievy" {}

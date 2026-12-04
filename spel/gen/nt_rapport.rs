@@ -10,8 +10,7 @@ let talare = read("../../bibel/data/talare_ext.tsv")?;
 let regi = read("src/regi.rs")?;
 let monster: Vec<String> = regi.split("har(\"").skip(1).filter_map(|s| s.split('"').next()).map(|s| s.to_string()).filter(|s| s.len() > 2).collect();
 // talare per vers
-let mut tal: std::collections::HashMap<(String, u32, u32), Vec<String>> = Default::default();
-for r in talare.lines() { let d: Vec<&str> = r.split('\t').collect(); if d.len() > 4 && !d[4].is_empty() { if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { tal.entry((d[0].to_string(), k, v)).or_default().push(d[4].to_string()); } } }
+let tal = delning::talare_per_vers(&talare);
 let mut rad = String::from("# Nya testamentet som takter – rapport\n\n| bok | verser | repliker | talare | förlorade | ändrad text | verser med handling |\n|---|---|---|---|---|---|---|\n");
 let (mut tv, mut tr, mut tf, mut tä, mut th) = (0, 0, 0, 0, 0);
 let mut verb: std::collections::HashMap<String, usize> = Default::default();

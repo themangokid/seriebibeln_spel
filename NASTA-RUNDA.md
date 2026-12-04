@@ -133,6 +133,18 @@ Research och beslut: spel/FORSKNING.md (med källor).
   - Fler verb i regeltabellen.
   - wasm-opt (4 MB).
 
+## v2.27 – session 3: generiska scener, hela Markus
+- Hela Markus som takter (`gen/manus.rs MRK 1:1-16:20`). Platsbyte per takt: rörelse-/lägesverb + plats, sista platsen i takten vinner, bakgrundssatser ("som hade gått") flyttar inte scenen. 39 byten i Markus.
+- `Plats::Typ(i)`: vilken plats som helst ur platstabellen – mark, vatten längst bak, inomhusväggar, saker (hus, mur, pelare, träd, sten, bord, eld, trappa, grav). Inga kors, ingen tron (Gud ritas aldrig).
+- Scenens roller ställs ut ur rollistan (`scenens_roller`): talare, de som handlar och de som nämns. Den man bara går till eller vänder sig mot dras inte in (inga lärjungar vid dopet).
+- Egen byggare för "ute på sjön"; Jesus sitter i båten bara när scenen seglar (`scenen_seglar`).
+- Nya rörelser: Ge, Ta, Bara, Ata, Rora (+ glad min). Verbtabellen använder dem.
+- `delning::talare_per_vers`: en läsare av talardatan för alla generatorer; Glyssens 'Rare' räknas aldrig, 'Potential' bara när talet fortsätter. 202 NT-verser med berättelse som annars blev repliker (t.ex. Mark 5:14).
+- Kameran: klipper till en talare utanför bild; perspektivregeln gäller den verkliga kameran inom 20 m från fokus. Två som går mot varandra jagar inte varandra över kartan.
+- `kor … alla`: hela Markus, 678 takter, 416/416 repliker, 0 fel. Spelaren: kapitellista, PgUp/PgDn, serien per kapitel, hopp utan att spola från början.
+- **Kända gränser:** korsfästelsen visas utan kors (Jesus står); "Johannes" i Mark 1 blir aposteln, inte döparen; subjektsupplösningen ensam 65 %.
+- **Nästa:** fler böcker (Matteus, Lukas, Johannes, Apg) i samma kedja; hängande/korsfäst pose med respekt; namn per kapitel (Johannes döparen före 6:29); bättre "han" (65 %).
+
 ## v2.26 – session 2: roller, utseende, röster, brev, platser
 - **Talardatan rättad** (gen/talare_ext.rs): rollord matchas bara i huvudfrasen och före stavningslikheten. Förr blev "Jews, the" → "Jesus" (50+ repliker), tjänsteflickan → "Översteprästen", Herodias dotter → "Herodias". 1 066 rader bytte namn (467 i NT). Johannes döparen, Judas Iskariot och de olika Maria har egna namn.
 - `gen/rollista.rs` → `src/gen/rollista.rs`: 228 roller i NT (person, grupp, röst, ande, djur, sak). `Roll` är nu ett index i listan; de sex gamla är konstanter.

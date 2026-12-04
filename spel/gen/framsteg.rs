@@ -22,9 +22,13 @@ const SESSIONER: &[(&str, &[(&str, bool)])] = &[
         ("Huvudserien: 4:39 rättad – samma replikregel som spelet (delning.rs)", true),
     ]),
     ("Session 3 – generiska scener och hela Markus", &[
-        ("Scen byggd ur platstabellen", false),
-        ("Nya handlingar: glad min, bära, äta, ge, ta", false),
-        ("Hela Markus huvudlöst med 0 fel; spelaren laddar en bok", false),
+        ("Platsbyte per takt: rörelseverb + plats, den sista platsen i takten (39 byten i Markus)", true),
+        ("Generisk scen ur platstabellen: mark, vatten, inomhusväggar, saker (hus, pelare, träd, sten, bord …)", true),
+        ("Rollerna i scenen ställs ut ur rollistan; den man bara går till dras inte in", true),
+        ("Nya rörelser: ge, ta, bära, äta, röra vid; glad min", true),
+        ("En läsare av talardatan för alla (Glyssens osäkra 'Rare'/'Potential' blir inte repliker)", true),
+        ("Kameran klipper till en talare utanför bild; perspektivregeln gäller den verkliga kameran", true),
+        ("Hela Markus huvudlöst: 678 takter, 0 fel; spelaren: kapitelval och serie per kapitel", true),
     ]),
 ];
 
@@ -49,6 +53,10 @@ let pct0 = |l: &str| -> f32 { l.split('%').next().and_then(|s| s.split_whitespac
 let blind = pct0(&rad(&tack, "subjekt utan talardata"));
 let exakt = pct0(&rad(&tack, "talare (exakt roll)"));
 let plats = pct0(&rad(&platser, "alla plats känd"));
+let bok = read("ut/kor_bok.txt").unwrap_or_default();
+let bokv = |k: &str| bok.lines().find(|l| l.starts_with(k)).and_then(|l| l.split_whitespace().nth(1)).unwrap_or("?").to_string();
+let (bok_takter, bok_repl, bok_fel) = (bokv("takter"), bokv("repliker"), bokv("fel"));
+let bok_andel = bok_repl.split_once('/').and_then(|(a, b)| Some(a.parse::<f32>().ok()? / b.parse::<f32>().ok()?)).unwrap_or(0.0);
 let talare = rad(&tack, "talare ");
 let pct = |l: &str, n: usize| -> f32 { l.split('%').nth(n).and_then(|s| s.split_whitespace().last()).and_then(|x| x.parse().ok()).unwrap_or(0.0) };
 let (b_h, b_k, br_k, t_r) = (pct(&ber, 0), pct(&ber, 1), pct(&brev, 1), pct(&talare, 0));
@@ -72,6 +80,7 @@ md.push_str(&format!("{:<44} {}   ({forl} av {} saknas)\n", "repliker som talard
 md.push_str(&format!("{:<44} {}\n", "regissörens talare = datans (Jesus/annan)", stapel(t_r / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "regissörens talare = datans (exakt roll)", stapel(exakt / 100.0)));
 md.push_str(&format!("{:<44} {}   (utan talardata: \"han\", namn, rollord)\n", "subjektsupplösningen ensam", stapel(blind / 100.0)));
+md.push_str(&format!("{:<44} {}   ({bok_repl}, {bok_takter} takter, {bok_fel} fel)\n", "Markus spelat: repliker som visas helt", stapel(bok_andel)));
 md.push_str("```\n\n## Förståelse av orden\n\n```\n");
 md.push_str(&format!("{:<44} {}\n", "kända ord, NT berättelse", stapel(nt_ber / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "kända ord, GT", stapel(gt / 100.0)));

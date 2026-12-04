@@ -14,6 +14,7 @@ let kv = |s: &str| -> (u32, u32) { let (k, v) = s.split_once(':').unwrap(); (k.p
 let (f, t) = (kv(fr), kv(till));
 let verser = read("../../bibel/data/verser.tsv")?;
 let talare = read("../../bibel/data/talare_ext.tsv")?;
+let per_vers = delning::talare_per_vers(&talare);
 let mut fortsatter: Option<String> = None;
 let mut rader = Vec::new();
 let mut fel = 0;
@@ -23,8 +24,8 @@ for l in verser.lines() {
     let (k, v): (u32, u32) = (c[1].parse()?, c[2].parse()?);
     if (k, v) < f || (k, v) > t { continue; }
     let text = c[3];
-    let tal: Vec<String> = talare.lines().filter(|r| { let d: Vec<&str> = r.split('\t').collect(); d.len() > 4 && d[0] == bok && d[1] == k.to_string() && d[2] == v.to_string() && !d[4].is_empty() }).map(|r| r.split('\t').nth(4).unwrap().to_string()).collect();
-    let nasta = talare.lines().any(|r| { let d: Vec<&str> = r.split('\t').collect(); d.len() > 4 && d[0] == bok && d[1] == k.to_string() && d[2] == (v + 1).to_string() && tal.iter().any(|x| x == d[4]) });
+    let tal: Vec<String> = per_vers.get(&(bok.clone(), k, v)).cloned().unwrap_or_default();
+    let nasta = per_vers.get(&(bok.clone(), k, v + 1)).map(|n| n.iter().any(|x| tal.contains(x))).unwrap_or(false);
     let (delar, f2) = delning::dela(text, &tal, fortsatter.as_deref(), nasta);
     fortsatter = f2;
     let ihop: String = delar.iter().map(|d| d.2.as_str()).collect();

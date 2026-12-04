@@ -17,8 +17,7 @@ let alias: std::collections::HashSet<String> = personer.split("a!(\"").skip(1).f
 let orter: std::collections::HashSet<String> = regi.split("ORTER").nth(1).unwrap_or("").split('"').skip(1).step_by(2).take(400).map(|s| s.to_lowercase()).collect();
 let sakord: std::collections::HashSet<String> = saker.split('"').skip(1).step_by(2).map(|s| s.to_lowercase()).filter(|s| s.len() > 2 && !s.contains(' ')).collect();
 let verbform: std::collections::HashSet<String> = verb::VERB.iter().flat_map(|v| v.former.iter().map(|f| f.to_string())).collect();
-let mut tal: std::collections::HashMap<(String, u32, u32), Vec<String>> = Default::default();
-for r in talare.lines() { let d: Vec<&str> = r.split('\t').collect(); if d.len() > 4 && !d[4].is_empty() { if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { tal.entry((d[0].to_string(), k, v)).or_default().push(d[4].to_string()); } } }
+let tal = delning::talare_per_vers(&talare);
 #[derive(Default)] struct K { totalt: usize, funktion: usize, person: usize, ort: usize, sak: usize, verb: usize }
 let (mut gt, mut nt_ber, mut nt_tal) = (K::default(), K::default(), K::default());
 let mut okanda_ber: std::collections::HashMap<String, usize> = Default::default();

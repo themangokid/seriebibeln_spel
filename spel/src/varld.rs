@@ -6,7 +6,9 @@ use rapier3d::control::{CharacterLength, KinematicCharacterController};
 use rapier3d::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Plats { Strand, Sjo, Gerasa }
+/// Strand, Sjo och Gerasa har egna byggare (båtar, klippa, gravar); Typ(i) är en plats ur platstabellen
+/// (design/platser.rs) som byggs generiskt: plan mark, ev. vatten längst bak, inne = väggar.
+pub enum Plats { Strand, Sjo, Gerasa, Typ(u8) }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Slag { Person, Svin }
@@ -62,6 +64,7 @@ pub fn i_vatten(plats: Plats, x: f32, z: f32) -> bool {
         Plats::Sjo => true,
         Plats::Strand => z < -6.0,
         Plats::Gerasa => x < -2.0 || (z < -8.0 && z > -22.0 && x < 22.0),
+        Plats::Typ(t) => crate::plats::PLATSER[t as usize].vatten && z < -14.0,
     }
 }
 pub fn mark_y(plats: Plats, x: f32, z: f32) -> f32 {
@@ -95,6 +98,8 @@ impl Varld {
         match self.plats {
             Plats::Strand => { lagg(ColliderBuilder::cuboid(200.0, 0.5, 43.0).translation(Vector::new(0.0, -0.5, 37.0))); }
             Plats::Sjo => {}
+            // land från vattenkanten (z = -14) eller långt bort fram till kameran
+            Plats::Typ(t) => { let zmin = if crate::plats::PLATSER[t as usize].vatten { -14.0 } else { -120.0 }; lagg(ColliderBuilder::cuboid(400.0, 0.5, (80.0 - zmin) / 2.0).translation(Vector::new(0.0, -0.5, (80.0 + zmin) / 2.0))); }
             Plats::Gerasa => {
                 lagg(ColliderBuilder::cuboid(101.0, 0.5, 34.0).translation(Vector::new(99.0, -0.5, 26.0)));
                 lagg(ColliderBuilder::cuboid(89.0, 0.5, 7.0).translation(Vector::new(111.0, -0.5, -15.0)));

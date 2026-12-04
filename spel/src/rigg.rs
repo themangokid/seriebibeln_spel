@@ -33,7 +33,7 @@ impl Pose {
 
 /// Rörelser som tidsfunktioner (t i sekunder, fas 0..1 för cykler)
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka }
+pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora }
 
 fn p(arm: [[f32; 3]; 2], ben: [[f32; 3]; 2], kropp: f32, hy: f32) -> Pose { Pose { arm, ben, kropp, hy, planta: true, ..Default::default() } }
 
@@ -75,6 +75,14 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         Klipp::Vacka => p([[62.0 + (t * 14.0).sin() * 10.0, -15.0, 0.0], [40.0, -20.0, 0.0]], [[14.0, 20.0, 0.0], [-18.0, 16.0, 0.0]], 32.0, -4.0),
         Klipp::Hoppa => { let mut q = p([[70.0, -60.0, 0.0], [60.0, -60.0, 0.0]], [[40.0, 80.0, 0.0], [30.0, 85.0, 0.0]], 10.0, 0.0); q.planta = false; q }
         Klipp::Peka => p([[85.0, -4.0, 0.0], [-8.0, -12.0, 0.0]], [[6.0, 3.0, 0.0], [-6.0, 3.0, 0.0]], 0.0, 0.0),
+        // ge: båda händerna fram med något i dem; ta: framåtlutad, räcker ner; bära: armarna böjda framför bröstet
+        Klipp::Ge => p([[75.0, -10.0, 0.0], [70.0, -15.0, 0.0]], [[6.0, 4.0, 0.0], [-6.0, 4.0, 0.0]], 6.0, 0.0),
+        Klipp::Ta => p([[52.0, -5.0, 0.0], [46.0, -5.0, 0.0]], [[10.0, 22.0, 0.0], [-6.0, 18.0, 0.0]], 24.0, -3.0),
+        Klipp::Bara => p([[40.0, -80.0, 0.0], [36.0, -84.0, 0.0]], [[5.0, 4.0, 0.0], [-5.0, 4.0, 0.0]], -4.0 + andas * 0.4, 0.0),
+        // äta: sitter på marken med handen mot munnen (handen går upp och ner)
+        Klipp::Ata => { let mut q = p([[30.0 + (t * 2.2).sin().max(0.0) * 25.0, -120.0, 0.0], [20.0, -30.0, 0.0]], [[80.0, 30.0, 0.0], [75.0, 40.0, 0.0]], 8.0, -80.0); q.planta = false; q }
+        // röra vid: främre handen fram, lägre än att peka (bota, smörja, tvätta, döpa)
+        Klipp::Rora => p([[68.0, -22.0, 0.0], [-6.0, -12.0, 0.0]], [[8.0, 6.0, 0.0], [-6.0, 4.0, 0.0]], 10.0, 0.0),
     }
 }
 

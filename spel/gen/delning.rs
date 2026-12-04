@@ -64,3 +64,22 @@ pub fn dela(text: &str, tal: &[String], fortsatter: Option<&str>, nasta_samma: b
     }
     (delar, i_tal)
 }
+
+/// Talarna per vers ur talare_ext.tsv, i ordning. Glyssens osäkra tolkningar ("Rare", "Potential": t.ex. att
+/// herdarnas berättelse i Mark 5:14 skulle vara en replik) räknas inte – annars blir berättelse en replik.
+/// Samma läsare används av alla generatorer och prober, så regeln finns på ett ställe.
+pub fn talare_per_vers(tsv: &str) -> std::collections::HashMap<(String, u32, u32), Vec<String>> {
+    let mut m: std::collections::HashMap<(String, u32, u32), Vec<String>> = std::collections::HashMap::new();
+    for r in tsv.lines().skip(1) {
+        let d: Vec<&str> = r.split('\t').collect();
+        if d.len() < 6 || d[4].is_empty() || matches!(d[5], "Rare" | "Potential") { continue; }
+        if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { m.entry((d[0].to_string(), k, v)).or_default().push(d[4].to_string()); }
+    }
+    // "Potential" räknas när samma talare redan talar i versen före (ett tal som fortsätter, t.ex. Joh 3:16–21,
+    // som KJV:s rödtextutgåvor ger åt Jesus); ensam är den bara en möjlig tolkning och räknas inte.
+    let mut pot: Vec<(String, u32, u32, String)> = vec![];
+    for r in tsv.lines().skip(1) { let d: Vec<&str> = r.split('\t').collect(); if d.len() >= 6 && d[5] == "Potential" && !d[4].is_empty() { if let (Ok(k), Ok(v)) = (d[1].parse(), d[2].parse()) { pot.push((d[0].to_string(), k, v, d[4].to_string())); } } }
+    pot.sort_by_key(|p| (p.0.clone(), p.1, p.2));
+    for (b, k, v, vem) in pot { if m.get(&(b.clone(), k, v.wrapping_sub(1))).map(|f| f.contains(&vem)).unwrap_or(false) { let e = m.entry((b, k, v)).or_default(); if !e.contains(&vem) { e.push(vem); } } }
+    m
+}
