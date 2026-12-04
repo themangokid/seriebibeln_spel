@@ -144,3 +144,10 @@ Regissören väljer ställning ur tabellen (`regi::sed`). "bad honom" (vädjade)
 - **Textur:** feTurbulence är litet men kostar beräkning för varje oktav (css-tricks). Vi ritar om varje bildruta, så vi använder ett mönster, som kan återanvändas i alla storlekar utan att filen växer (sitepoint).
 - **Blinkningar:** ögat stängt 120 ms. En blinkning varar i snitt 100–150 ms enligt UCL och 100–400 ms enligt Harvard Database of Useful Biological Numbers (Wikipedia/Blink). Tiden mellan blinkningar är log-normal med medel 5,2 s och sd 3,1 s, kraftigt högerskev (PubMed 21345986).
 - **Rörelse:** buskar och träd svajar ±1,2° med ungefär 3,5 s per sväng. Molnen driver med olika fart efter avstånd. Dyningen går 40 % långsammare utan storm.
+
+**Övergångar (2026-12-04).**
+- **Kontaktskugga:** en radiell gradient `#kontakt`, mörkast närmast marken, under figurer och saker. En förankrande skugga ska bli allt mörkare ju närmare marken (O'Reilly, Grounding Objects with Shadows). Drop- och kontaktskuggor är olika saker (strawberry.squarespace).
+- **Dis vid horisonten:** luftperspektiv, med lägre kontrast, kallare toner och mindre detaljer på avstånd (LibreTexts). Horisontens hårda linje mjukas upp av dis (naturephotographers.network).
+- **Vägg mot golv:** mörk gradient `#ao`.
+- **Land mot vatten:** våt sand `#vat` och en skumkant.
+- **Foten av buskar och träd:** grästuvor.

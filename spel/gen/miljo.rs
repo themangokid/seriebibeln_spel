@@ -67,7 +67,14 @@ fn busk(s: &mut Slump, farger: (&str, &str, &str)) -> String {
     for _ in 0..antal { let (x, y) = (s.m(-0.5, 0.15) * r, -h * s.m(0.5, 0.85)); let (rx, ry) = (r * s.m(0.18, 0.28), h * s.m(0.12, 0.2)); ut.push_str(&format!(r#"<path d="{}" fill="{}"/>"#, mjuk(&klump(s, x, y, rx, ry, 10, 0.2, false)), farger.1)); }
     ut.push_str(&bladstreck(s, 0.0, -h * 0.45, r, h * 0.4, 8, farger.2));
     ut.push_str("</g>");
+    ut.push_str(&tuvor(s, r * 1.1, farger.2));
     ut
+}
+/// grässtrån runt foten (övergången mot marken)
+fn tuvor(s: &mut Slump, bredd: f32, farg: &str) -> String {
+    let mut d = String::new();
+    for _ in 0..9 { let x = s.m(-1.0, 1.0) * bredd; let hh = s.m(8.0, 20.0); d.push_str(&format!("M{} 2l{} {}M{} 2l{} {}", n(x), n(s.m(-5.0, 1.0)), n(-hh), n(x + 3.0), n(s.m(-1.0, 5.0)), n(-hh * 0.8))); }
+    format!(r#"<path d="{d}" stroke="{farg}" stroke-width="2.5" stroke-linecap="round" fill="none"/>"#)
 }
 fn trad(s: &mut Slump, oliv: bool) -> String {
     let h = if oliv { s.m(260.0, 380.0) } else { s.m(380.0, 560.0) };
@@ -77,6 +84,7 @@ fn trad(s: &mut Slump, oliv: bool) -> String {
     let mut ut = format!(r#"<path d="M-14 0C-12 {} {} {} {} {}L{} {}C{} {} 12 {} 14 0Z" fill="{stam}" stroke="{KONTUR}" stroke-width="3" stroke-linejoin="round"/>"#,
         n(-h * 0.3), n(bx - 10.0), n(-h * 0.45), n(bx - 6.0), n(-h * 0.6), n(bx + 6.0), n(-h * 0.6), n(bx + 10.0), n(-h * 0.45), n(-h * 0.3));
     let toppar: Vec<(f32, f32)> = (0..s.m(3.0, 5.0) as usize).map(|i| (bx + s.m(-1.0, 1.0) * h * 0.28 + (i as f32 - 1.5) * h * 0.08, -h * s.m(0.62, 0.9))).collect();
+    ut.push_str(&tuvor(s, 34.0, if oliv { "#6a7a52" } else { "#3e5a30" }));
     for t in &toppar { ut.push_str(&format!(r#"<path d="M{} {}Q{} {} {} {}" fill="none" stroke="{stam}" stroke-width="7" stroke-linecap="round"/>"#, n(bx), n(-h * 0.55), n((bx + t.0) / 2.0), n(t.1 * 0.85), n(t.0), n(t.1))); }
     for (i, t) in toppar.iter().enumerate() {
         let (rx, ry) = (h * s.m(0.16, 0.24), h * s.m(0.11, 0.16));
@@ -146,6 +154,7 @@ lagg("oliv", (0..VARIANTER).map(|_| trad(&mut s, true)).collect(), &mut defs);
 lagg("moln", (0..8).map(|_| moln(&mut s)).collect(), &mut defs);
 lagg("sten", (0..VARIANTER).map(|_| sten(&mut s)).collect(), &mut defs);
 lagg("hus", (0..4).map(|_| hus(&mut s)).collect(), &mut defs);
+defs.push_str(r##"<radialGradient id="kontakt"><stop offset="0" stop-opacity=".38"/><stop offset=".55" stop-opacity=".18"/><stop offset="1" stop-opacity="0"/></radialGradient><linearGradient id="dis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".55" stop-color="currentColor" stop-opacity=".75"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><linearGradient id="ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity="0"/><stop offset="1" stop-opacity=".28"/></linearGradient><linearGradient id="vat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a30" stop-opacity=".35"/><stop offset="1" stop-color="#5a4a30" stop-opacity="0"/></linearGradient>"##);
 defs.push_str(&monster("m_sand", &mut s, "#a08660", false));
 defs.push_str(&monster("m_gras", &mut s, "#5a7a42", true));
 defs.push_str(&monster("m_sten", &mut s, "#7d6a52", false));
