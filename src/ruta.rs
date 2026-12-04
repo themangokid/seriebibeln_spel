@@ -513,7 +513,7 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     }
     let ef = effekter(ruta, &ob, &idx, bw, bh, ctx);
     let pi = pilar(ruta, &ob, &idx);
-    let bu = bubblor(ruta, &ob, &idx, bw, bh);
+    let bu = bubblor(ruta, &ob, &idx, bw, bh, &ctx.fro.clone());
     let fx = &ruta.bildeffekter;
     let siluett = fx.contains(&"siluett");
     let mut pre = String::new();
@@ -537,18 +537,19 @@ pub fn rita_ruta(ruta: &Ruta, bw: f32, bh: f32, ctx: &mut Kontext) -> String {
     if axel_idx.is_some() { w!(pre, r#"<filter id="axel{}"><feFlood flood-color="{}"/><feComposite in2="SourceAlpha" operator="in"/></filter>"#, ctx.fro.len(), p("mork")); }
     let scen = format!("<g>{}</g>{tona}<g>{objekt_bak}</g>{}<g>{objekt}</g><g>{}</g>{}", bg.svg, bg.mellan, bg.forgrund, bg.overlay);
     // sned (dutch angle): bilden lutar och skalas upp så att rutan fortfarande täcks
-    let scen = if fx.contains(&"sned") { let a = if ctx.fro.len() % 2 == 0 { 9.0 } else { -9.0 }; format!(r#"<g transform="translate({} {}) rotate({a}) scale(1.17) translate({} {})">{scen}</g>"#, N(bw / 2.0), N(bh / 2.0), N(-bw / 2.0), N(-bh / 2.0)) } else { scen };
+    let scen = if fx.contains(&"sned") { let a = if ctx.fro.len() % 2 == 0 { 4.0 } else { -4.0 }; format!(r#"<g transform="translate({} {}) rotate({a}) scale(1.08) translate({} {})">{scen}</g>"#, N(bw / 2.0), N(bh / 2.0), N(-bw / 2.0), N(-bh / 2.0)) } else { scen };
     format!("{pre}{scen}{fokus}<g>{ef}</g><g>{pi}</g>{bu}")
 }
 
 // ---------- bubblor ----------
-fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f32, bh: f32) -> String {
+fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f32, bh: f32, fro: &str) -> String {
     let fs = (bw * 0.034).clamp(13.0, 21.0);
     let lh = fs * 1.18;
     let mut placerade: Vec<Bubbla> = Vec::new();
     let (mut s_kontur, mut s_fyll, mut s_text) = (String::new(), String::new(), String::new());
     let mut topp = 0.0;
     let mut botten = 0.0;
+    let mut textrutor: Vec<Bubbla> = Vec::new();
     // ansikten som text helst inte ska täcka
     let ansikten0: Vec<Bubbla> = ob.iter().filter(|o| o.placerad && o.figur).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = o.h * 0.16; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
     for t in &ruta.texter {
@@ -563,6 +564,7 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let nere = t.nere || flytta;
         let y = if nere { bh - h0 - 7.0 - botten } else { 7.0 + topp };
         if nere { botten += h0 + 4.0; }
+        textrutor.push(Bubbla { x: 7.0, y, w: w0, h: h0 });
         // berättad av en person: annan färg + namnetikett (etiketten är inte bibeltext)
         // Guds ord: berättarröst i guldram, annars vit (person) eller gul (berättare)
         let gud = t.talare.as_deref() == Some("Gud");
@@ -581,6 +583,18 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         placerade.push(Bubbla { x: 7.0, y, w: w0, h: h0 });
         if !nere { topp += h0 + 4.0 + if t.talare.is_some() { fs * 0.5 } else { 0.0 }; }
     }
+    for a in &ansikten0 {
+        if textrutor.iter().any(|t| krock(t, a, 0.0) > a.w * a.h * 0.25) { granska(fro, ruta, "textruta_över_huvud", 1.0); break; }
+    }
+    for a in &ansikten0 { if a.y < -a.h * 0.25 || a.x + a.w < 0.0 || a.x > bw { granska(fro, ruta, "huvud_kapat_av_kanten", 0.8); break; } }
+    if !ob.iter().any(|o| o.placerad) { granska(fro, ruta, "tom_ruta", 0.6); }
+    else if !ob.iter().any(|o| o.placerad && o.figur) && ob.iter().any(|o| o.placerad && !o.bygg) { granska(fro, ruta, "lösa_föremål_utan_personer", 0.7); }
+    if ruta.bildeffekter.contains(&"sned") { granska(fro, ruta, "snett_perspektiv", 0.3); }
+    for o in ob.iter().filter(|o| o.placerad && o.figur) {
+        if matches!(o.e.pose, Some("sitta")) && o.e.rel.is_none() { granska(fro, ruta, "sitter_i_luften", 1.0); break; }
+    }
+    let maxfig = ob.iter().filter(|o| o.placerad && o.figur).map(|o| o.h).fold(0.0f32, f32::max);
+    if maxfig > 0.0 { for o in ob.iter().filter(|o| o.placerad && !o.figur && !o.bygg && o.hm < 1.2) { if o.h > maxfig * 1.1 { granska(fro, ruta, "föremål_större_än_person", o.h / maxfig); break; } } }
     // ansikten som bubblor helst inte ska täcka
     let ansikten: Vec<Bubbla> = ob.iter().filter(|o| o.placerad).map(|o| { let (hx, hy) = o.punkt("huvud"); let r = if o.figur { o.h * 0.16 } else { o.h * 0.25 }; Bubbla { x: hx - r, y: hy - r, w: 2.0 * r, h: 2.0 * r } }).collect();
     let n = ruta.repliker.len();
@@ -637,6 +651,13 @@ fn bubblor(ruta: &Ruta, ob: &[Obj], idx: &dyn Fn(usize) -> Option<usize>, bw: f3
         let (dx, dy) = (ax - sx, ay - sy); let dl = (dx * dx + dy * dy).sqrt().max(1.0);
         let sl = (dl - huvud_r * 0.95).max(fs * 0.7);
         let (tx, ty) = (sx + dx / dl * sl, sy + dy / dl * sl);
+        if rp.typ != "tanke" && sl > bh * 0.3 { granska(fro, ruta, "lång_svans", sl / bh); }
+        // svansen får inte passera över någon annans ansikte
+        for a in ansikten.iter().filter(|a| ((a.x + a.w / 2.0 - ax).powi(2) + (a.y + a.h / 2.0 - ay).powi(2)).sqrt() > huvud_r * 1.5) {
+            let (cx0, cy0, r) = (a.x + a.w / 2.0, a.y + a.h / 2.0, a.w / 2.0);
+            let t = (((cx0 - sx) * (tx - sx) + (cy0 - sy) * (ty - sy)) / ((tx - sx).powi(2) + (ty - sy).powi(2)).max(1.0)).clamp(0.0, 1.0);
+            if ((sx + (tx - sx) * t - cx0).powi(2) + (sy + (ty - sy) * t - cy0).powi(2)).sqrt() < r * 0.8 { granska(fro, ruta, "svans_över_huvud", 1.0); break; }
+        }
         let (nx, ny) = (-dy / dl, dx / dl); let bas = fs * 0.55;
         let mut form = String::new();
         match rp.typ {
@@ -759,3 +780,11 @@ pub fn ljussida(svg: &str, vand: f32, ljus: f32) -> String {
 /// Räknare för perspektivregeln (skrivs ut efter en körning).
 pub static PERSPEKTIV_RATTAT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 pub static PERSPEKTIV_KOLLADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Seriegranskaren: varje regel som en ruta bryter mot sparas (sida-ruta, regel, grad, textens början).
+/// Reglerna kommer från granskningen (NASTA-RUNDA.md); main skriver dem till ut/granskning.tsv och .html.
+pub static GRANSKNING: std::sync::Mutex<Vec<(String, &'static str, f32, String)>> = std::sync::Mutex::new(Vec::new());
+pub fn granska(fro: &str, ruta: &Ruta, regel: &'static str, grad: f32) {
+    let text: String = ruta.texter.first().map(|t| t.text.chars().take(50).collect()).or_else(|| ruta.repliker.first().map(|r| r.text.chars().take(50).collect())).unwrap_or_default();
+    if let Ok(mut g) = GRANSKNING.lock() { g.push((fro.to_string(), regel, grad, text)); }
+}

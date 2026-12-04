@@ -163,11 +163,8 @@ fn hand(typ: &str, vid: P2, riktning: P2, skala: f32, hud: &str, spegel: bool) -
     let fl = "#8a5a3a";
     match typ {
         "oppen" => {
-            w!(h, r#"<path d="M0 -2.1L4.2 -2.6L4.4 2.5L0 2Z" fill="{hud}" stroke="{LINJE}" stroke-width=".55"/>"#);
-            for (y0, y1, l) in [(-1.8f32, -2.8f32, 4.4f32), (-0.6, -0.9, 4.9), (0.6, 1.0, 4.6), (1.7, 2.8, 3.7)] {
-                w!(h, r#"<path d="{}" fill="{hud}" stroke="{LINJE}" stroke-width=".5"/>"#, lem_form(&[(4.0, y0), (4.0 + l, y1)], &[1.25, 1.05]));
-            }
-            w!(h, r#"<path d="{}" fill="{hud}" stroke="{LINJE}" stroke-width=".55"/>"#, lem_form(&[(0.8, -1.8), (3.0, -4.0), (5.0, -5.4)], &[2.1, 1.5, 1.2]));
+            w!(h, r#"<path d="M0 -2.1L4.4 -2.7Q8.6 -3.4 8.9 -1.2Q9.1 0.6 8.6 1.8Q7.9 3.2 4.6 2.7L0 2Z" fill="{hud}" stroke="{LINJE}" stroke-width=".55" stroke-linejoin="round"/><path d="M5.6 -0.9L8.4 -1.1M5.6 0.8L8.2 1.1" stroke="{LINJE}" stroke-width=".4" opacity=".55" stroke-linecap="round"/>"#);
+            w!(h, r#"<path d="M1 -1.9Q3.2 -4.4 5.4 -4.6Q6 -4 4.6 -2.6Z" fill="{hud}" stroke="{LINJE}" stroke-width=".5" stroke-linejoin="round"/>"#);
         }
         "peka" => {
             w!(h, r#"<path d="{}" fill="{hud}" stroke="{LINJE}" stroke-width=".5"/>"#, lem_form(&[(4.0, -1.5), (9.6, -1.7)], &[1.35, 1.15]));

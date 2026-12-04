@@ -24,3 +24,13 @@ Buggar att fixa (med exempel från granskningen):
 14. Bakifrån: huvudet är en platt oval; ge hår/nacke och öron.
 
 Redan klart (v2.12): handlingssystem (bibel/data/handlingar.tsv), besatt-skugga, synagoga, 31 personer, ljusregel, perspektivregel, etableringsbilder, Markus som HTML.
+
+## Mätbart sedan v2.13 (seriegranskaren + fasta testsidor)
+- `serieverk rita` skriver granskning.tsv och granskning.html (de 100 värsta rutorna) bredvid sidorna.
+- `rx dev/testsidor.rs ETIKETT` ritar samma 10 kapitel och gör ut/testsidor/jamfor.html (före | efter).
+- Baslinje hela Bibeln (v2.13): 13 559 av 29 462 rutor har minst ett regelbrott:
+  tom_ruta 7 848, lösa_föremål_utan_personer 2 925, textruta_över_huvud 1 311, snett_perspektiv 844,
+  lång_svans 554, svans_över_huvud 348, huvud_kapat_av_kanten 323, sitter_i_luften 109, föremål_större_än_person 27.
+- Ordning framåt: (1) tomma rutor + liknelser (egen bildvärld) – störst siffra, (2) textrutor/svansar,
+  (3) rörelser från CMU motion capture (BVH från GitHub, fri användning men datan får inte säljas vidare),
+  (4) handbibliotek (öppen hand gjord om i v2.13 som första steg).

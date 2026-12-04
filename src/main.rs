@@ -93,6 +93,19 @@ fn main() {
             for v in &serie.varningar { eprintln!("varning: {v}"); }
             let (pr, pk) = (serieverk::ruta::PERSPEKTIV_RATTAT.load(std::sync::atomic::Ordering::Relaxed), serieverk::ruta::PERSPEKTIV_KOLLADE.load(std::sync::atomic::Ordering::Relaxed));
             println!("perspektiv: {pk} figurer/föremål på marken, {pr} rättade");
+            // seriegranskaren: regelbrott per ruta, värst först, och en sida att bläddra i
+            let mut g = serieverk::ruta::GRANSKNING.lock().unwrap().clone();
+            g.sort_by(|a, b| b.2.total_cmp(&a.2));
+            let mut antal: std::collections::BTreeMap<&str, usize> = Default::default();
+            for r in &g { *antal.entry(r.1).or_default() += 1; }
+            let rutor_med_fel: std::collections::BTreeSet<&str> = g.iter().map(|r| r.0.as_str()).collect();
+            println!("granskning: {} regelbrott i {} rutor: {}", g.len(), rutor_med_fel.len(), antal.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join(", "));
+            let mut tsv = String::from("sida\truta\tregel\tgrad\ttext\n");
+            for (fro, regel, grad, text) in &g { let (si, ri) = fro.split_once('-').unwrap_or((fro, "0")); tsv += &format!("{}\t{}\t{regel}\t{grad:.2}\t{text}\n", si.parse::<usize>().unwrap_or(0) + 1, ri.parse::<usize>().unwrap_or(0) + 1); }
+            std::fs::write(ut.join("granskning.tsv"), &tsv).ok();
+            let mut html = String::from("<!doctype html><meta charset=utf-8><title>Granskning</title><style>body{font-family:sans-serif;background:#eee}figure{display:inline-block;margin:6px;background:#fff;padding:6px;width:420px;vertical-align:top}img{width:100%}</style><h1>De värsta rutorna</h1>");
+            for (fro, regel, grad, text) in g.iter().take(100) { let (si, ri) = fro.split_once('-').unwrap_or((fro, "0")); let s = si.parse::<usize>().unwrap_or(0) + 1; html += &format!("<figure><img src=\"sida-{s:02}.svg\"><figcaption><b>{regel}</b> ({grad:.2}) – sida {s}, ruta {}<br><small>{}</small></figcaption></figure>", ri.parse::<usize>().unwrap_or(0) + 1, text.replace('<', "&lt;")); }
+            std::fs::write(ut.join("granskning.html"), html).ok();
             let kb = serie.sidor.iter().map(|s| s.len()).sum::<usize>() / 1024;
             println!("{} sidor, {} rutor, {} KB SVG – bibliotek {:.1} ms, ritat {:.1} ms, totalt {:.0} ms -> {}",
                 serie.sidor.len(), serie.rutor, kb, (t1 - t0).as_secs_f64() * 1e3, (t2 - t1).as_secs_f64() * 1e3, t0.elapsed().as_secs_f64() * 1e3, ut.display());
