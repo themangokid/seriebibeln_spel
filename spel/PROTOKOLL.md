@@ -9,7 +9,7 @@ Diagrammet (`protokoll.mmd` genereras ur blocket nedan, ritas till `ut/protokoll
 
 ```mermaid
 flowchart TD
-  G0["En gång för hela Bibeln<br/>inventera föremål, djur, platser i alla 66 böcker<br/>→ vad är återanvändbart (generator) och vad är unikt (recept)"]
+  G0["En gång för hela Bibeln<br/>ordlistan byggs ut: föremål, djur, platser i alla 66 böcker<br/>→ vad är återanvändbart (generator) och vad är unikt (recept)"]
   G0 --> A1
 
   subgraph A["A · Läsa och förstå boken"]
@@ -30,20 +30,21 @@ flowchart TD
 
   subgraph C["C · Handling, tal och regi"]
     C1["C1 Verb → handlingar<br/>nya rörelser i riggen när de saknas"]
-    C2["C2 Tal<br/>tal och berättelse delas · rätt talare · bubblor · röster"]
-    C3["C3 Regi<br/>texten bestämmer · seriens plan fyller i<br/>otydligt byte → svart bild med berättartext<br/>kamera, scenbyten, syner och liknelser"]
+    C2["C2 Tal<br/>tal och berättelse delas · rätt talare (talardatan)<br/>bubblor · röster · granskningslista för talare"]
+    C3["C3 Regi<br/>texten bestämmer · seriens plan fyller i<br/>otydligt byte → svart bild med berättartext<br/>kamera, scenbyten, syner och liknelser, dramatiska pauser"]
     C1 --> C2 --> C3
   end
 
   subgraph D["D · Prov utan ögon"]
     D1["D1 Fysik för hela boken: 0 fel<br/>ingen svävar, ingen i vattnet, talaren syns<br/>alla repliker visas, rätt storlek"]
-    D2["D2 Texten oförändrad · talare mot facit<br/>inga Markus-antaganden · budgetar"]
-    D1 --> D2
+    D2["D2 Texten oförändrad (även mot PDF:en) · talare mot facit<br/>inga Markus-antaganden · budgetar"]
+    D3["D3 Serien: texten i rutan · djup · ljus<br/>inga tomma rutor, inga kapade huvuden"]
+    D1 --> D2 --> D3
   end
 
   subgraph E["E · Granskning som Markus"]
-    E1["E1 Bild per scen, kapitel för kapitel<br/>rätt personer · rätt plats · föremålen syns<br/>storlek, hållning, händer, bubblor"]
-    E2["E2 Rätta i tabeller, aldrig per bild"]
+    E1["E1 Spelet: bild per scen · serien: testsidor och stickprov<br/>rätt personer · rätt plats · föremålen syns<br/>storlek, hållning, händer, bubblor"]
+    E2["E2 Rätta i tabeller, aldrig per bild<br/>användarens flyttar i spelet blir rader, sedan regler"]
     E3["E3 Referens för bokens viktiga scener"]
     E1 --> E2 --> E3
   end
@@ -51,11 +52,11 @@ flowchart TD
   A4 --> B1
   B4 --> C1
   C3 --> D1
-  D2 -- fel --> B1
-  D2 --> E1
+  D3 -- fel --> B1
+  D3 --> E1
   E2 -- saknas en tillgång --> B1
   E2 -- fel regi --> C1
-  E3 --> F["F · Leverans<br/>spelet (manus per bok), serien<br/>logg, FRAMSTEG, incheckning"]
+  E3 --> F["F · Leverans<br/>spelet (manus per bok) · serien (HTML per bok)<br/>kedjan, logg, FRAMSTEG, incheckning"]
   F --> U{"Användaren granskar<br/>(pilot: Apg 1)"}
   U -- ändringar --> P["Protokollet förfinas"] --> A1
   U -- godkänt --> N["Nästa kapitel / nästa bok"]
@@ -66,12 +67,12 @@ flowchart TD
 ### En gång för hela Bibeln
 | Steg | Program | Klart när |
 |---|---|---|
-| Inventering av föremål, djur och platser i alla böcker, med antal och böcker | **byggs**: `gen/inventering.rs` → `ut/inventering.md` | varje sak har "återanvändbar" (≥ 3 böcker eller ≥ 10 ställen) eller "unik" |
+| Inventering av föremål, djur och platser i alla böcker, med antal och böcker | `spel/gen/ordlista.rs` (finns: varje ord i Bibeln mot personer, orter, saker, verb) **byggs ut** med föremål per bok → `ut/inventering.md` | varje sak har "återanvändbar" (≥ 3 böcker eller ≥ 10 ställen) eller "unik" |
 
 ### A · Läsa och förstå
 | Steg | Program | Klart när |
 |---|---|---|
-| A1 Bokprotokoll: kapitel, scener (platsbyten), talare, roller, verb utan regel, nämnda saker, svåra ställen (syner, under, Gud talar) | **byggs**: `verk bok BOK` → `protokoll/BOK.md` | genererat, inget skrivet för hand |
+| A1 Bokprotokoll: kapitel, scener (platsbyten), talare, roller, verb utan regel, nämnda saker, svåra ställen (syner, under, Gud talar) | **byggs**: `verk bok BOK` → `protokoll/BOK.md`, ur det som `spel/gen/nt_rapport.rs` (NT, verb och talare) och `gen/scenplan.rs` (seriens plan) redan räknar | genererat, inget skrivet för hand |
 | A2 Kapitlens sort: berättelse / tal / bara text | samma | varje kapitel har en sort |
 | A3 Behovslista: roller, platser och orter, föremål, djur, rörelser, effekter | samma + `ut/inventering.md` | varje behov har en rad: finns / saknas |
 | A4 Sök och verifiera hur det såg ut | WebSearch → `FORSKNING.md` | varje ny tillgång har minst en källa |
@@ -79,33 +80,39 @@ flowchart TD
 ### B · Tillgångar
 | Steg | Program och frö | Klart när |
 |---|---|---|
-| B1 Roller och utseende | `gen/rollista.rs`, `design/roller.rs`, `src/utseende.rs`, `examples/galleri.rs` | alla talare har roll; röster utan kropp; Gud aldrig figur |
+| B1 Roller och utseende | `gen/rollista.rs`, `design/roller.rs`, `src/utseende.rs`, `src/rigg.rs`, ritordning `design/lager.rs`, `examples/galleri.rs`, `verk led` | alla talare har roll; röster utan kropp; Gud aldrig figur |
 | B2 Platser och orter | `design/platser.rs`, `design/serieplats.rs`, `design/bokplats.rs`, `src/plats.rs`; orter ur seriens plan (`ort:`) | varje scen har en plats; samma ort ser likadan ut |
-| B3 Föremål och djur | `design/recept.rs`, `src/pensel.rs`, `verk mala`, `verk ark`, `design/mangd.rs`, `design/normalt.rs` (mått); KLAD som facit (`gen/klad_bak.rs`) | minst tre målningsomgångar; inom budget (`verk mala`); verklig storlek |
+| B3 Föremål och djur | `design/recept.rs`, `src/pensel.rs`, `src/forankrat.rs`, `verk mala`, `verk ark`, `dev/svep.rs`, `design/mangd.rs`, `design/normalt.rs` (mått), symboler `gen/miljo.rs`, kostnad `gen/ritkostnad.rs`; KLAD som lärare: `gen/klad_bak.rs`, `design/klad_motiv.rs`, `src/klad_drag.rs`, stilar `gen/klad_stil.rs` och `gen/klad_gravyr.rs` | minst tre målningsomgångar; inom budget (`verk mala`); verklig storlek |
 | B4 Fysik för tillgångarna | `src/varld.rs` (Rapier), ytor och hinder | står på marken, sitter på något, går sönder där texten säger |
 
 ### C · Handling, tal och regi
 | Steg | Program och frö | Klart när |
 |---|---|---|
 | C1 Verb → handlingar, nya rörelser | `src/verb.rs`, `src/rigg.rs`, `verk led` | bokens vanligaste verb har handling |
-| C2 Tal | `gen/delning.rs`, talardatan (`talare_ext.tsv`), bubblor | alla repliker visas, talaren rätt |
-| C3 Regi | `src/regi.rs` (`takter_ur_plan`), `verk takt BOK K:V-K:V` | texten bestämmer, seriens plan fyller i, otydligt → svart bild med text |
+| C2 Tal | `gen/delning.rs`, talardatan (`gen/talare_ext.rs` → `talare_ext.tsv`), granskningslista `gen/talare_xlsx.rs`, bubblor | alla repliker visas, talaren rätt |
+| C3 Regi | `src/regi.rs` (`takter_ur_plan`), `verk takt BOK K:V-K:V`, pauser `design/dramatik.rs`, tid `verk tid` | texten bestämmer, seriens plan fyller i, otydligt → svart bild med text |
 
 ### D · Prov utan ögon
 | Steg | Program | Klart när |
 |---|---|---|
-| D1 Fysik för hela boken | `rx dev/fysik.rs 0 BOK` (`kor … BOK alla`) | 0 fel |
-| D2 Text, talare, budgetar | `dev/checks/*` (`rx verify`), `examples/bibel.rs`, `examples/tackning.rs`, `dev/checks/markusfritt.rs`, `dev/stada.rs` | allt grönt |
+| D1 Fysik för hela boken | `rx dev/fysik.rs 0 BOK` (kör `src/bin/kor.rs`: `kor … BOK alla`) | 0 fel |
+| D2 Text, talare, budgetar | `dev/checks/*` (`rx verify`), `examples/bibel.rs`, `examples/tackning.rs`, `dev/checks/markusfritt.rs`, `dev/stada.rs`, `verk mangd`; texten mot den satta PDF:en `gen/bibel_pdf.rs` | allt grönt |
+| D3 Serien | `gen/scenplan.rs` → `bibel/manus/bocker`; `dev/checks/text.rs` och `dev/checks/text_webblasare.rs` (texten i rutan, allvarligast), `dev/checks/djup.rs`, `dev/checks/ljus.rs`, `dev/checks/layout.rs`, `dev/checks/exempel.rs`, `dev/checks/hastighet.rs` | 0 fel |
 
 ### E · Granskning som Markus
 | Steg | Program | Klart när |
 |---|---|---|
-| E1 Bild per scen | `rx dev/scen.rs BOK K:V-K:V` → `ut/scen/*.png`; spelet: `rx dev/sida.rs BOK` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
-| E2 Rätta | tabellerna i `design/` | rättelsen är en regel, inte en bild |
+| E1 Bild per scen | spelet: `rx dev/scen.rs BOK K:V-K:V` (kör `verk scen`, verktyget `src/bin/verk.rs`) → `ut/scen/*.png`, `rx dev/sida.rs BOK` (Chrome via `dev/webblasare.rs`); serien: `dev/testsidor.rs` (före/efter), `dev/stickprov.rs`, miljögalleriet `gen/miljoer.rs`; felsökning: `examples/folk.rs`, `examples/ram.rs`, `examples/takter.rs`, `verk spara` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
+| E2 Rätta | tabellerna i `design/`; användarens flyttar i spelet (Tab + WASD) samlas i `Spel::rattelser` – **byggs**: sparas som rader i en rättelsetabell som läggs på manuset | rättelsen är en regel, inte en bild |
 | E3 Referens | `verk takt BOK K:V-K:V ut/takt_ref_BOK.txt` | nyckelscenerna låsta |
 
 ### F · Leverans
-`rx gen/spelare.rs` (spelet + `ut/manus/`), serien, `LOGG.md`, `FRAMSTEG.md` (`rx gen/framsteg.rs`), incheckning.
+`rx gen/spelare.rs` (spelet + `ut/manus/` via `verk manus`), serien `gen/bibel_html.rs` (HTML per bok + zip), kedjan `dev/make.rs`, `LOGG.md`, `FRAMSTEG.md` (`rx gen/framsteg.rs`), incheckning.
+
+## Det som inte görs per bok (grunden, redan byggd)
+- Seriens bokstäver och bredder: `gen/glyfer.rs`, `gen/typsnitt.rs`. Ikonbiblioteket: `dev/hamta.rs`, `gen/bibliotek.rs`, `gen/uppslag.rs`, `gen/lite.rs`. Redigeraren: `gen/redigerare.rs`. Ett exempelmanus: `gen/bibelscen.rs`.
+- Spelets gamla väg: `spel/gen/manus.rs` kompilerar in Markus (startbok i spelet och Markus-referensen). Ska gå samma väg som övriga böcker (`verk manus`) – spärrhaken `dev/checks/markusfritt.rs` håller det från att växa.
+- Kontrollen `dev/checks/protokoll.rs` fäller kedjan om ett verktyg i projektet inte står i det här protokollet, eller om en sökväg här inte finns. Dokumenten: `dev/checks/dokument.rs`.
 
 ## Regler som gäller i varje steg
 - Ordalydelsen ändras aldrig; texten på skärmen är det man kan lita på.

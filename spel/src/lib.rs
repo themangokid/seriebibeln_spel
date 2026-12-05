@@ -440,7 +440,7 @@ impl Spel {
         }
         let ak = &mut self.v.aktorer[a];
         if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & 32 != 0; }
-        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person && tangenter & 128 != 0 { ak.mal = Mal::Ingen; let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", crate::gen::manus::BOK, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); }
+        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person && tangenter & 128 != 0 { ak.mal = Mal::Ingen; let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); }
         if tangenter & 16 != 0 && ak.mark { ak.vy = 6.0; }
     }
     pub fn valj_nasta(&mut self) {

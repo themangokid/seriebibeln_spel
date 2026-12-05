@@ -6,6 +6,7 @@
 let tak: &[(&str, usize, &str)] = &[
     ("Markusevangeliet", 0, "bokens namn ur boklistan (bokens_namn)"),
     ("\"MRK\"", 0, "boken är en parameter (Spel::bok, verk/kor BOK)"),
+    ("gen::manus::BOK", 1, "bara som startvärde i Spel::med_takter; annars self.bok"),
     ("unwrap_or(Plats::Strand)", 0, "reservplats per bok (design/bokplats.rs)"),
     ("Plats::Strand)", 1, "Strand bara som Markus-ingång (takter_ur_med)"),
     ("Roll::Jesus", 18,"huvudpersonen ur texten (huvud), Jesus bara där han är med"),
