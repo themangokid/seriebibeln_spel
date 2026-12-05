@@ -19,14 +19,14 @@ let s = |extra: &[&'static str]| -> Vec<&'static str> { KARNA.iter().chain(SPEL)
 // (namn, kommando, indata, med i snabbläget)
 let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("hämta källor", "rx dev/hamta.rs".into(), vec!["dev/hamta.rs"], true),
-    ("gen typsnitt", "rx gen/typsnitt.rs".into(), vec!["gen/typsnitt.rs"], true),
-    ("gen glyfer", "rx gen/glyfer.rs".into(), vec!["gen/glyfer.rs", "lib/comic-neue-700.ttf"], true),
-    ("gen bibliotek", "rx gen/bibliotek.rs".into(), k(&[]), true),
-    ("gen uppslag", "rx gen/uppslag.rs".into(), k(&[]), true),
-    ("enhetstester", "cargo test --release -q".into(), k(&[]), true),
+    ("gen typsnitt", "rx gen/typsnitt.rs".into(), vec!["gen/typsnitt.rs"], false),
+    ("gen glyfer", "rx gen/glyfer.rs".into(), vec!["gen/glyfer.rs", "lib/comic-neue-700.ttf"], false),
+    ("gen bibliotek", "rx gen/bibliotek.rs".into(), k(&[]), false),
+    ("gen uppslag", "rx gen/uppslag.rs".into(), k(&[]), false),
+    ("enhetstester", "cargo test --release -q".into(), k(&[]), false),
     ("bygg CLI", "cargo build --release -q".into(), k(&[]), false),
-    ("gen miljöer", "rx gen/miljoer.rs".into(), k(&[]), true),
-    ("gen lite", "rx gen/lite.rs".into(), k(&[]), true),
+    ("gen miljöer", "rx gen/miljoer.rs".into(), k(&[]), false),
+    ("gen lite", "rx gen/lite.rs".into(), k(&[]), false),
     ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into(), k(&[]), false),
     ("gen redigerare", "rx gen/redigerare.rs".into(), k(&[]), false),
     ("demo", "target/release/serieverk rita exempel/demo.txt --png".into(), k(&[]), false),
@@ -34,8 +34,8 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // bibeln: importen kräver PDF:en i ../bibel/kalla/srb.pdf (hoppas över annars)
     ("gen bibel (PDF-kontroll)", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel_pdf.rs || echo hoppar över: ingen PDF".into(), k(&["../bibel/kalla/srb.pdf"]), false),
     ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into(), k(&["../bibel/kalla/usx/*"]), true),
-    ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into(), k(BIBEL), true),
-    ("bibeltext i rutan", "rx dev/checks/text.rs".into(), k(BIBEL), true),
+    ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into(), k(BIBEL), false),
+    ("bibeltext i rutan", "rx dev/checks/text.rs".into(), k(BIBEL), false),
     ("spel: rollista", "cd spel && rx gen/rollista.rs".into(), s(&[]), true),
     ("spel: miljöns symboler", "cd spel && rx gen/miljo.rs".into(), s(&[]), true),
     ("spel: penseln målar motiven", "cd spel && rx gen/mala.rs".into(), s(&[]), true),
@@ -47,17 +47,16 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into(), s(&[]), true),
     ("spel: täckning NT (regissören)", "cd spel && ./target/snabb/examples/tackning".into(), s(&[]), true),
     ("spel: platser NT", "cd spel && ./target/snabb/examples/platser".into(), s(&[]), true),
-    ("spel: avsnittet Mark 4:35–5:20", "cd spel && ./target/snabb/kor /tmp/spel 240".into(), s(&[]), false),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
-    ("spel: hela Markus", "cd spel && ./target/snabb/kor /tmp/spel 90 alla".into(), s(&[]), true),
+    ("spel: referenser (granskade avsnitt, alla böcker)", "cd spel && rx dev/referenser.rs".into(), s(&["spel/ut/ref/*.txt"]), true),
     // fysik för hela böcker, 4 per körning i rotation (aldrig provade och äldre kod först); fel står i ut/fysik_bocker.tsv
     ("spel: fysik per bok (rotation)", "cd spel && rx dev/fysik.rs 4 | tail -1".into(), vec![], false),
     ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into(), s(&["spel/ut/fysik_bocker.tsv", "spel/ut/bibel_prov.md"]), true),
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
     ("spel: spelsidan i Chrome (4 böcker)", "cd spel && rx dev/sida.rs | tail -1".into(), s(&["spel/dev/sida.rs", "spel/dev/webblasare.rs"]), false),
-    ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), true),
+    ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), false),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
-    ("storlekar (städar själv över budget)", "rx dev/stada.rs auto | tail -3".into(), vec![], true),
+    ("storlekar (städar själv över budget)", "rx dev/stada.rs auto | tail -3".into(), vec![], false),
 ];
 // uppslag inkluderas av kärnan: en tom stubbe gör att första bygget går igenom
 if !exists("src/gen/uppslag.rs") { write("src/gen/uppslag.rs", "pub const UPPSLAG: &[&str] = &[];\n")?; }

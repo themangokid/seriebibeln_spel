@@ -75,6 +75,8 @@ Tanken: Rust-program som byggs **en gång** och är tillräckligt dynamiska för
 - **Första exemplet (gjort):** penselns reglage (lövstorlek, budget, gräs, ojämnhet) är parametrar: `verk mala oliv fro=0..6 lov=1.3 budget=0.7` → kontaktark på 4,5 ms. Kedjan `rx spel/dev/svep.rs alla lov=1.2` kör verktyget för alla 8 sorter × 12 frön: 96 motiv på 34 ms, inget kompileras. Kedjan i stort: `rx dev/make.rs snabb` efter en ändring i spelet = 18 s (förut ~6 min), oförändrat = 0 s.
 - **Om ett verktyg inte är dynamiskt nog** för det som provas → lägg till parametern (en gång), inte en kopia av koden.
 
+- *Om ett steg bara gäller en bok eller den gamla serien* → det hör inte hemma i den snabba kedjan: referenser för alla böcker (`spel/dev/referenser.rs`, under 1 s), fysik för hela böcker i rotationen (hela kedjan), seriens verktyg och storleksmätningen bara i hela kedjan. 5 dec: snabba kedjan efter en kodändring 48 → 9 s, utan ändring 13 → 0 s.
+
 ## 5. Läget nu (5 december 2026) – kända problem, inte lösta
 
 | problem | storlek | åtgärd när den behövs |

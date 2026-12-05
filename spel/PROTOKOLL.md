@@ -25,7 +25,7 @@ flowchart TD
   subgraph B["B · Tillgångar (i beroendeordning)"]
     B1["B1 Roller<br/>varje talare och den som handlar: roll + utseende<br/>grupper · röster · djur<br/>Gud syns aldrig · Jesus aldrig spelbar"]
     B2["B2 Platser och orter<br/>platstyp, mark, vatten, inomhus, landmärken<br/>ytor och hinder (sitta, stå på)"]
-    B3["B3 Föremål och djur<br/>återanvändbart → generator med parametrar<br/>unikt → eget recept · verkliga mått<br/>målas med penseln (KLAD som lärare), SVG, tre detaljnivåer"]
+    B3["B3 Föremål och djur som platshållare<br/>rätt mått och form, inte målade än<br/>återanvändbart → generator · unikt → eget recept"]
     B4["B4 Fysik för tillgångarna<br/>kolliderare · ytor · det som går sönder<br/>vatten, storm, eld, ljus"]
     B1 --> B2 --> B3 --> B4
   end
@@ -51,11 +51,13 @@ flowchart TD
     E1 --> E2 --> E3
   end
 
+  M["M · Måla (när fysik och regi håller)<br/>penseln, KLAD som lärare, SVG, tre detaljnivåer<br/>minst tre omgångar · parallellt, en sak i taget"]
+
   A4 --> B1
   B4 --> C1
   C3 --> D1
   D3 -- fel --> B1
-  D3 --> E1
+  D3 --> M --> E1
   E2 -- saknas en tillgång --> B1
   E2 -- fel regi --> C1
   E3 --> F["F · Leverans<br/>spelet (manus per bok)<br/>serien = skärmbilder ur spelet<br/>kedjan, logg, FRAMSTEG, incheckning"]
@@ -63,6 +65,11 @@ flowchart TD
   U -- ändringar --> P["Protokollet förfinas"] --> A1
   U -- godkänt --> N["Nästa kapitel / nästa bok"]
 ```
+
+## Arbetets takt
+- **A görs en gång per bok.** B–E görs **kapitel för kapitel** (`kor … BOK K:1-K:999`, `rx dev/scen.rs BOK K:1-K:999`, sekunder i stället för minuter); fysiken för hela boken (`rx dev/fysik.rs 0 BOK`) är provet när alla kapitel är klara.
+- **Det som inte ändrats körs inte om:** kedjan hoppar över oförändrade steg; fysiken per bok körs om bara när koden ändrats (kodens hash i `ut/fysik_bocker.tsv`).
+- **Bokprotokollet är arbetslistan:** det som saknas (roll, plats, föremål, verb) står där som rader, och raderna försvinner när de är gjorda.
 
 ## Steg i detalj (vad, med vilket program, när det är klart)
 
@@ -84,8 +91,12 @@ flowchart TD
 |---|---|---|
 | B1 Roller och utseende | `gen/rollista.rs`, `design/roller.rs`, `src/utseende.rs`, `src/rigg.rs`, ritordning `design/lager.rs`, `examples/galleri.rs`, `verk led` | alla talare har roll; röster utan kropp; Gud aldrig figur |
 | B2 Platser och orter | `design/platser.rs`, `design/serieplats.rs`, `design/bokplats.rs`, `src/plats.rs`; orter ur seriens plan (`ort:`) | varje scen har en plats; samma ort ser likadan ut |
-| B3 Föremål och djur | `design/recept.rs`, `src/pensel.rs`, `src/forankrat.rs`, `verk mala`, `verk ark`, `dev/svep.rs`, `design/mangd.rs`, `design/normalt.rs` (mått), symboler `gen/miljo.rs`, kostnad `gen/ritkostnad.rs`; KLAD som lärare: `gen/klad_bak.rs`, `design/klad_motiv.rs`, `src/klad_drag.rs`, stilar `gen/klad_stil.rs` och `gen/klad_gravyr.rs` | minst tre målningsomgångar; inom budget (`verk mala`); verklig storlek |
+| B3 Föremål och djur (platshållare först: rätt mått och form; målas i steg M när fysik och regi håller) | `design/recept.rs`, `src/pensel.rs`, `src/forankrat.rs`, `verk mala`, `verk ark`, `dev/svep.rs`, `design/mangd.rs`, `design/normalt.rs` (mått), symboler `gen/miljo.rs`, kostnad `gen/ritkostnad.rs`; KLAD som lärare: `gen/klad_bak.rs`, `design/klad_motiv.rs`, `src/klad_drag.rs`, stilar `gen/klad_stil.rs` och `gen/klad_gravyr.rs` | minst tre målningsomgångar; inom budget (`verk mala`); verklig storlek |
 | B4 Fysik för tillgångarna | `src/varld.rs` (Rapier), ytor och hinder | står på marken, sitter på något, går sönder där texten säger |
+
+### M · Måla (efter D, före E)
+Platshållarna målas när kapitlets fysik och regi håller – annars målas det som sedan flyttas eller tas bort.
+Varje sak målas för sig och parallellt (`verk mala SORT`, `dev/svep.rs`), minst tre omgångar, inom budget.
 
 ### C · Handling, tal och regi
 | Steg | Program och frö | Klart när |
@@ -106,7 +117,7 @@ flowchart TD
 |---|---|---|
 | E1 Bild per scen | spelet: `rx dev/scen.rs BOK K:V-K:V` (kör `verk scen`, verktyget `src/bin/verk.rs`) → `ut/scen/*.png`, `rx dev/sida.rs BOK` (Chrome via `dev/webblasare.rs`); felsökning: `examples/folk.rs`, `examples/ram.rs`, `examples/takter.rs`, `verk spara` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
 | E2 Rätta | tabellerna i `design/`; användarens flyttar i spelet (Tab + WASD) samlas i `Spel::rattelser` – **byggs**: sparas som rader i en rättelsetabell som läggs på manuset | rättelsen är en regel, inte en bild |
-| E3 Referens | `verk takt BOK K:V-K:V ut/takt_ref_BOK.txt` | nyckelscenerna låsta |
+| E3 Referens | `rx dev/referenser.rs ny BOK K:V-K:V` → `ut/ref/BOK_K.V-K.V.txt`; kedjan jämför alla referenser i alla böcker på under en sekund (`rx dev/referenser.rs`) | nyckelscenerna låsta |
 
 ### F · Leverans
 `rx gen/spelare.rs` (spelet + `ut/manus/` via `verk manus`); serien = skärmbilder ur det färdiga spelet ("Visa som serie" per kapitel, `verk scen`); kedjan `dev/make.rs`, `LOGG.md`, `FRAMSTEG.md` (`rx gen/framsteg.rs`), incheckning.
