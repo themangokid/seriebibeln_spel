@@ -61,7 +61,7 @@ impl Spel {
         s.starta(0);
         s
     }
-    pub fn rubrik(&self) -> String { let t = &self.takter[self.k]; format!("Markusevangeliet {}:{}", t.kap, t.vers) }
+    pub fn rubrik(&self) -> String { let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(gen::manus::BOK), t.kap, t.vers) }
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
@@ -476,3 +476,8 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn text_ptr() -> *const u8 { unsafe { TEXT.as_ptr() } }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn text_len() -> usize { unsafe { TEXT.len() } }
+
+/// bokens svenska namn ur boklistan (../bibel/data/bocker.tsv: id, namn, förkortning)
+pub fn bokens_namn(id: &str) -> &'static str {
+    include_str!("../../../bibel/data/bocker.tsv").lines().find_map(|l| { let mut f = l.split('\t'); (f.next()? == id).then(|| f.next()).flatten() }).unwrap_or("")
+}
