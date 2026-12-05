@@ -1,7 +1,13 @@
-# Bildoptimering för objekt i Bibeln (eget flöde, utanför protokollet)
+# Ikonverkstan – en avstickare, inte ett protokoll
 
-Användarens anvisning 2026-12-05. Ett eget flöde som matar in föremål i det stora systemet, så att resten av
-Bibeln kan befolkas utan att allt görs från noll. Hör inte till protokollet än; flyttas in när det fungerar.
+Användarens anvisning 2026-12-05 (namnet 2026-12-05): en egen komponent vid sidan av huvudprotokollet. Den görs en gång
+(och körs om vid behov) och matar föremål in i det stora systemet; den upprepas inte per bok. Tidigare namn: Bildoptimering.
+
+**Kör hela verkstan** (från `spel/`, under en sekund per steg):
+1. `rx gen/ikongrupper.rs` – 41 670 ikoner → biblisk / kontrollera / modern (arkiv) …
+2. `rsk gen/ikonstil.rs biblisk` – de bibliska i spelets stil, bara vektorer → `ut/ikoner/stil/`
+3. `rsk gen/ikontackning.rs` – vilket bibelord som får vilken ikon (`ut/ikoner/ordikon.tsv`) och hur mycket av Bibeln det täcker (`ut/ikoner/TACKNING.md`)
+4. `rsk gen/ikongalleri.rs` – original bredvid spelets stil att granska (`ut/ikoner/galleri_urval.html`, `galleri_alla.html`)
 
 ## 1. Uppsökning (research)
 - Utgångspunkt: vår egen inventering (`verk bok` → 268 föremål i hela Bibeln, plus platser och djur).

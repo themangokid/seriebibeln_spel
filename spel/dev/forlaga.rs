@@ -1,5 +1,5 @@
 #!/usr/bin/env rsk
-//! Bildoptimering för objekt i Bibeln (spel/BILDOPTIMERING.md): en förlaga (pixlar) → silhuett (vektor) → KLAD målar
+//! Ikonverkstan (spel/IKONVERKSTAN.md): en förlaga (pixlar) → silhuett (vektor) → KLAD målar
 //! → jämförelse original | målat | original med vår kontur, och överlappet i siffror (IoU).
 //! rsk dev/forlaga.rs BILD X Y B H NAMN [FÄRG]   (rutan X Y B H i bilden; den största mörka formen är föremålet)
 //! Valfritt (samma bild): huvud=X,Y,B,H (ett huvud i profil ersätter kroppens; hålen blir öga och mun),
