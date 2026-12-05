@@ -47,6 +47,7 @@ Baslinjeenhet för spelet: en vanlig bärbar dator i Chrome, en kärna. Mätning
 - *Om något upprepas* → `<symbol>` en gång + `<use>` (som Photoshops smarta objekt).
 - *Om något kan räknas fram* → spara receptet (frö + parametrar), inte resultatet (37 motiv: 151 kB SVG ur några hundra byte recept).
 - *Om ut/ eller target/ går över varningen* → rensa: gamla renderingar, oanvända profiler (`spel/target/debug` 443 MB används inte av kedjan).
+- *Städa:* `rx dev/stada.rs` (sista steget i kedjan) rapporterar storlekarna; `rx dev/stada.rs rensa` tar bort debug-byggen, spelets release-bygge och rx-cachen över 1 GB. Spelets prov och tester körs med `--profile snabb`, aldrig `cargo test` utan profil (det skapar ett debug-bygge på ~450 MB). 5 dec: 3,8 GB → 1,2 GB.
 - *Om en genererad fil är stor och kan återskapas* → in i .gitignore, inte i repot.
 - *Om hela Bibeln renderas* → per kapitel, på begäran, inte allt på en gång (ut/bibeln är redan 344 MB).
 
@@ -83,7 +84,8 @@ Tanken: Rust-program som byggs **en gång** och är tillräckligt dynamiska för
 | spelsidan: wasm 4,4 MB (1,45 MB packat), sida 1,9 MB | under felgränsen, nära varningen | strömning per bok innan fler böcker |
 | ut/bibeln 344 MB | under felgränsen | per kapitel på begäran; i .gitignore |
 | byggkataloger ~3,8 GB (target 0,8 + spel/target 1,6 + ~/.rx 1,4) | över varningen | rensa spel/target/debug; `cargo clean -p` för gamla profiler |
-| varje motiv ritas med full detalj även långt bort | lunden når bara 30 m djupt | detaljnivåer (nästa steg) |
+| ~~varje motiv i full detalj långt bort~~ | löst: tre nivåer (nära/mellan/fjärran), synavstånd per sort, inget under 8 px | – |
+| penselns symboler i sidan: 445 kB (61 motiv × 3 nivåer) | under ritbudgeten, men växer med varje ny sort | måla en nivå först när den behövs (vid första användning), eller färre varianter per nivå |
 
 ## Källor
 - Knuth, *Structured Programming with go to Statements* (1974); Facebook, *The Mature Optimization Handbook*

@@ -23,7 +23,8 @@ let defs = pensel::symboler(recept::RECEPT, recept::LJUS);
 let svg_ms = t1.elapsed().as_secs_f64() * 1000.0;
 
 // 2) per motiv: element, kB, ritkostnad i normal skala
-let skala = |n: &str| match n { "trad" | "palm" => 0.5, "oliv" => 0.6, "hus" => 0.45, _ => 1.0 };
+// normal storlek i bilden (stora motiv står längre bort än figurerna, aldrig i full skala)
+let skala = |n: &str| match n { "trad" | "palm" => 0.5, "oliv" => 0.6, "hus" | "klippa" | "trappa" | "grav" => 0.45, "mur" | "pelare" | "kors" => 0.6, _ => 1.0 };
 let mut rader = vec![]; let mut text = String::new(); let mut fel = vec![];
 for (namn, m) in &motiv {
     let inne = klad_drag::motiv_svg(m);

@@ -96,3 +96,20 @@ frö (recept, ~50 byte/motiv)  →  pensel (Rust, egen, deterministisk)  →  ku
 - **Spelet:** sidan 1943 kB (förut 2155 kB) med 11 fler motiv; `klad.bin` borta ur wasm. KLAD-bakningen (`gen/klad_bak.rs`) ligger kvar som facit, utanför kedjan.
 - **M1 delvis:** opaka skuggor och budgetar i bygget är gjorda; kurvor i stället för punkter återstår.
 - **Nästa:** frö-ark att välja ur (`rx gen/mala.rs 8` → ut/pensel_fron.svg, val till design/valda.rs); kurvor; detaljnivåer; komposition (en örtagård med fler träd, buskage i grupper); berg och mark med samma pensel.
+
+## Strategierna vi kommit fram till (samlade 5 dec 2026)
+
+1. **Recept, inte drag.** Ett motiv = sort + frö + färger + reglage (några byte). Dragen räknas fram i wasm vid start; samma frö ger samma bild.
+2. **Måla som en människa.** Stort först (silhuett, 2–3 opaka valörer), accenter bara i silhuetten och där ljus möter skugga, tusch sist. En budget per motiv, inte en täthet per yta.
+3. **Det dyra är överlapp och antal element**, inte punkterna (mätt i gen/ritkostnad.rs). Opakt, samma färg i ett element, inga stora halvgenomskinliga lager.
+4. **Förankra allt i världen.** Ingen egen parallaxfaktor: projektionen ger rätt fart. Mönster på skärmen ger duschdörrseffekten.
+5. **Rimliga mängder med källa** (design/mangd.rs): täthet per hektar, antal ur texten (tre kors), rader (pelare). `verk mangd` kontrollerar rimlighet och budget.
+6. **Detaljnivåer:** samma recept i tre nivåer (nära, mellan, fjärran). Fjärran = bara blockningen. Så kan en lund gå djupt utan att bilden blir dyr.
+7. **Delbibliotek och variationer (Photoshops smarta objekt):** måla en del en gång (stam, krona, dörr, fönster), återanvänd med spegling, sträckning, böjning, omfärgning, beskärning. `<symbol>` + `<use>`.
+8. **Unikt mot återanvändbart:** det du beskrivit särskilt (ett visst berg, en viss plats) är ett eget fast recept och varieras aldrig automatiskt; träd, buskar, stenar är baser som varieras.
+9. **Din hand som frö:** dina drag (SVG eller punkter) mäts – vingel, tryck, riktning, längd, lyft – och blir penselns handstil och frö. Ingen kopia av bilden.
+10. **KLAD som lärare och facit,** penseln som verktyget: KLAD:s algoritmer porteras när de behövs, KLAD själv jämför.
+11. **Iterera över tiden, överarbeta inte en bild.** Många förslag (frö-ark), behåll de bästa, nästa omgång börjar därifrån.
+12. **Färdiga verktyg + rx-kedjor:** tal, färger, frön och reglage är parametrar (`verk mala …`, `rx dev/svep.rs …`); kompilera bara för nytt beteende, då med profilen snabb.
+13. **Budgetar med varning och fel i bygget, mät först, optimera bara det som går över** (STRATEGI.md).
+14. **Grafikkort senare:** samma recept, annan rastrering.

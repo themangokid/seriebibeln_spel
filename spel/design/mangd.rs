@@ -44,7 +44,7 @@ pub const MANGD: &[Mangd] = &[
 ];
 
 /// budget för en bild (en kamera i normalläge): saker och ungefärliga SVG-element
-pub const MAX_SAKER_I_BILD: usize = 70;
+pub const MAX_SAKER_I_BILD: usize = 220;
 pub const MAX_ELEMENT_I_BILD: usize = 1400;
 /// ungefärliga element per sak (gen/mala.rs mäter penselns motiv; övriga ritas med ett fåtal)
 pub fn element(sort: &str) -> usize { match sort { "buske" => 17, "träd" => 24, "olivträd" => 27, "palm" => 17, "vass" => 12, "sten" | "klippa" => 9, "hus" => 26, "tuva" => 5, _ => 3 } }

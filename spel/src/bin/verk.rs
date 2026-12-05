@@ -6,6 +6,7 @@
 //!   verk tid K:V-K:V [LÄSFART]  var tiden går: regi, fysik (tick) och bild (rita) per takt, i ms
 //!   verk mala SORT [fro=A..B] [lov= budget= gras= ojamn=] [farg=#a,#b] [ut=FIL]
 //!                               måla ett motiv med valfria frön och reglage → kontaktark (SVG) + element/kB per frö
+//!   verk ark [SORT,SORT…] [frön=4] [detalj=0] [ut=FIL]  alla (eller valda) sorter i ett ark, varje motiv anpassat till sin ruta
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -104,7 +105,7 @@ fn main() {
                 let Some((k, v)) = x.split_once('=') else { continue };
                 let f = || v.parse::<f32>().unwrap_or(1.0);
                 match k {
-                    "lov" => reg.lov = f(), "budget" => reg.budget = f(), "gras" => reg.gras = f(), "ojamn" => reg.ojamn = f(),
+                    "detalj" => reg.detalj = v.parse().unwrap_or(0), "lov" => reg.lov = f(), "budget" => reg.budget = f(), "gras" => reg.gras = f(), "ojamn" => reg.ojamn = f(),
                     "fro" => { let (p, q) = v.split_once("..").unwrap_or((v, v)); fran = p.parse().unwrap_or(0); till = q.parse::<u64>().map(|q| q.max(fran + 1)).unwrap_or(fran + 1); }
                     "farg" => farger = v.split(',').map(|s| s.to_string()).collect(),
                     "ut" => ut = v.to_string(),
@@ -125,18 +126,44 @@ fn main() {
             std::fs::write(&ut, svg).unwrap();
             println!("→ {ut}  ({sort}, frön {fran}..{till}, {reg:?})");
         }
+        Some("ark") => {
+            use spel::pensel::{self, drag::Del};
+            let valda: Option<Vec<String>> = a.get(1).filter(|s| !s.contains('=')).map(|s| s.split(',').map(|x| x.to_string()).collect());
+            let opt = |k: &str| a.iter().find_map(|x| x.strip_prefix(&format!("{k}=")).map(|s| s.to_string()));
+            let fron: usize = opt("fron").and_then(|s| s.parse().ok()).unwrap_or(4);
+            let detalj: u8 = opt("detalj").and_then(|s| s.parse().ok()).unwrap_or(0);
+            let ut = opt("ut").unwrap_or("/tmp/ark/alla.svg".into());
+            let recept: Vec<_> = spel::recept::RECEPT.iter().filter(|r| valda.as_ref().map(|v| v.iter().any(|x| x == r.0)).unwrap_or(true)).collect();
+            let (cw, ch) = (260.0f32, 220.0f32);
+            let mut svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#e8dcc0"/>"##, 110.0 + fron as f32 * cw, recept.len() as f32 * ch);
+            for (rad, (namn, _, farger)) in recept.iter().enumerate() {
+                svg.push_str(&format!(r##"<text x="8" y="{}" font-size="20" fill="#444">{namn}</text>"##, rad as f32 * ch + ch / 2.0));
+                for i in 0..fron {
+                    let m = pensel::mala_med(namn, farger, pensel::fro(namn, i), spel::recept::LJUS, pensel::Reglage { detalj, ..Default::default() });
+                    // motivets utsträckning → skala som fyller rutan
+                    let mut bb = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+                    let mut ta = |p: (f32, f32)| { bb = (bb.0.min(p.0), bb.1.min(p.1), bb.2.max(p.0), bb.3.max(p.1)); };
+                    for d in &m.delar { match d { Del::Yta { ringar, .. } => ringar.iter().flatten().for_each(|p| ta(*p)), Del::Band { pkt, .. } => pkt.iter().for_each(|p| ta((p.0, p.1))), Del::Blad { a, b, .. } => { ta(*a); ta(*b); } } }
+                    let s = ((cw - 30.0) / (bb.2 - bb.0).max(1.0)).min((ch - 30.0) / (bb.3 - bb.1).max(1.0));
+                    let (x, y) = (110.0 + i as f32 * cw + cw / 2.0 - (bb.0 + bb.2) / 2.0 * s, rad as f32 * ch + ch - 15.0 - bb.3 * s);
+                    svg.push_str(&format!(r##"<g transform="translate({x:.1} {y:.1}) scale({s:.4})">{}</g>"##, pensel::drag::motiv_svg(&m)));
+                }
+            }
+            svg.push_str("</svg>");
+            std::fs::write(&ut, svg).unwrap();
+            println!("→ {ut} ({} sorter × {fron} frön, detalj {detalj})", recept.len());
+        }
         Some("mangd") => {
-            use spel::plats::{mangd::{self, Hur}, saker, sakernas_z, PLATSER};
+            use spel::plats::{mangd::{self, Hur}, saker, sakernas_z_for, PLATSER};
             let mut fel = vec![];
             println!("{:<13} {:<12} {:>22} {:>9}   källa", "plats", "sort", "rimligt (låg–hög)", "placerat");
             for (ti, t) in PLATSER.iter().enumerate().filter(|t| t.1.bygge.is_empty()) {
                 // placerat på en lång sträcka (utom scenens mitt): täthet per hektar, eller antal
                 let alla = saker(ti, -3000.0, 3000.0);
-                let (za, zb) = sakernas_z(t);
                 for r in mangd::MANGD.iter().filter(|r| r.plats == t.namn) {
                     let n = alla.iter().filter(|s| s.0 == r.sort).count() as f32;
                     let (rimligt, placerat, ok) = match r.hur {
-                        Hur::Tathet(l, _, h) => { let ha = (6000.0 - 14.0) * (zb - za) / 10_000.0; let d = n / ha; (format!("{l:.0}–{h:.0} /ha"), format!("{d:.0} /ha"), d >= l * 0.85 && d <= h * 1.15) }
+                        Hur::Tathet(l, _, h) => { let (za, zb) = sakernas_z_for(t, r.sort); let ha = (6000.0 - 14.0) * (zb - za) / 10_000.0; let d = n / ha; (format!("{l:.0}–{h:.0} /ha"), format!("{d:.0} /ha"), d >= l * 0.85 && d <= h * 1.15) }
                         Hur::Antal(l, _, h) => (format!("{l}–{h} st"), format!("{n:.0} st"), n >= l as f32 && n <= h as f32),
                         Hur::Rad(steg) => (format!("var {steg} m"), format!("{n:.0} st"), n > 0.0),
                     };
@@ -147,9 +174,10 @@ fn main() {
                 let mut mest = (0usize, 0usize);
                 for kx in [0.0f32, 37.0, 150.0, -420.0] {
                     let mut k = spel::v3::Kamera::ny(1280.0, 720.0); k.pos.x = kx;
-                    let halv = k.synligt(k.djup(spel::v3::v3(0.0, 0.0, -30.0))) / 2.0 + 12.0;
-                    let syns: Vec<_> = saker(ti, kx - halv, kx + halv).into_iter().filter(|s| k.proj(spel::v3::v3(s.1, 0.0, s.2)).map(|p| p.0 > -150.0 && p.0 < 1430.0).unwrap_or(false)).collect();
-                    let el: usize = syns.iter().map(|s| mangd::element(s.0)).sum();
+                    let halv = k.synligt(k.djup(spel::v3::v3(0.0, 0.0, -90.0))) / 2.0 + 12.0;
+                    let syns: Vec<_> = saker(ti, kx - halv, kx + halv).into_iter().filter(|s| k.proj(spel::v3::v3(s.1, 0.0, s.2)).map(|p| p.0 > -150.0 && p.0 < 1430.0 && spel::recept::motiv_for(s.0).map(|m| spel::recept::bredd(m) * p.2 / 100.0 * s.3 * 2.0 >= spel::recept::MIN_PX).unwrap_or(true)).unwrap_or(false)).collect();
+                    // element med detaljnivå: samma val som bilden gör (recept::niva efter bredden på skärmen)
+                    let el: usize = syns.iter().map(|s| match spel::recept::motiv_for(s.0) { Some(m) => { let sc = k.proj(spel::v3::v3(s.1, 0.0, s.2)).map(|p| p.2).unwrap_or(1.0); let px = spel::recept::bredd(m) * sc / 100.0 * s.3 * 2.0; if px < spel::recept::MIN_PX { 0 } else { spel::recept::element(m, spel::recept::niva(px)) } } None => mangd::element(s.0) }).sum();
                     if syns.len() > mest.0 { mest = (syns.len(), el); }
                 }
                 if mest.0 > 0 { println!("{:<13} {:<12} {:>22} {:>9}   ≈ {} element", t.namn, "(en bild)", format!("högst {} saker", mangd::MAX_SAKER_I_BILD), format!("{} st", mest.0), mest.1); }

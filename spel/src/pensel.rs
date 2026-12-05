@@ -46,8 +46,9 @@ pub type P = (f32, f32);
 /// penselns reglage: skalor kring receptets värden (1 = som receptet). Styrs från kommandoraden (verk mala)
 /// så att man provar utan att kompilera.
 #[derive(Clone, Copy, Debug)]
-pub struct Reglage { pub lov: f32, pub budget: f32, pub gras: f32, pub ojamn: f32 }
-impl Default for Reglage { fn default() -> Self { Reglage { lov: 1.0, budget: 1.0, gras: 1.0, ojamn: 1.0 } } }
+/// `detalj`: 0 nära (allt), 1 mellan (färre accenter, lite gräs), 2 fjärran (bara blockningen: silhuett och valörer)
+pub struct Reglage { pub lov: f32, pub budget: f32, pub gras: f32, pub ojamn: f32, pub detalj: u8 }
+impl Default for Reglage { fn default() -> Self { Reglage { lov: 1.0, budget: 1.0, gras: 1.0, ojamn: 1.0, detalj: 0 } } }
 pub struct Duk { pub palett: Vec<[u8; 4]>, pub delar: Vec<Del>, pub ljus: P, pub reg: Reglage }
 impl Duk {
     pub fn ny(ljus: P) -> Self { let l = (ljus.0 * ljus.0 + ljus.1 * ljus.1).sqrt().max(1e-4); Duk { reg: Reglage::default(), palett: vec![], delar: vec![], ljus: (ljus.0 / l, ljus.1 / l) } }
@@ -57,6 +58,8 @@ impl Duk {
         let r = rgb(q);
         match self.palett.iter().position(|p| *p == r) { Some(i) => i as u8, None => { self.palett.push(r); (self.palett.len() - 1) as u8 } }
     }
+    /// en yta med flera varv (hål)
+    pub fn ytor(&mut self, ringar: Vec<Vec<P>>, c: Lab) { let f = self.farg(c); self.delar.push(Del::Yta { farg: f, ringar }); }
     pub fn yta(&mut self, p: Vec<P>, c: Lab) { let f = self.farg(c); self.delar.push(Del::Yta { farg: f, ringar: vec![p] }); }
     pub fn band(&mut self, p: Vec<(f32, f32, f32)>, c: Lab) { let f = self.farg(c); self.delar.push(Del::Band { farg: f, pkt: p }); }
     pub fn blad(&mut self, a: P, b: P, w: f32, c: Lab) { let f = self.farg(c); self.delar.push(Del::Blad { farg: f, a, b, w }); }
@@ -98,7 +101,7 @@ fn ton_farg(v: &Valorer, t: f32) -> Lab { if t < 0.5 { mix(v.skugga, v.mitt, t *
 // ---------------- penseltag ----------------
 /// lövverk: blockning (skugga hela formen, mitt och ljus ovanpå mot ljuset) + kantlöv i silhuetten + accentlöv i ljusgränsen
 pub fn lovverk(d: &mut Duk, r: &mut Rng, klumpar: &[Vec<P>], v: &Valorer, blad: f32, budget: usize) {
-    let (blad, budget) = (blad * d.reg.lov, (budget as f32 * d.reg.budget).round() as usize);
+    let (blad, budget) = (blad * d.reg.lov * if d.reg.detalj == 1 { 1.3 } else { 1.0 }, (budget as f32 * d.reg.budget * if d.reg.detalj == 1 { 0.35 } else { 1.0 }).round() as usize);
     let (x0, x1) = klumpar.iter().flatten().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.0), a.1.max(p.0)));
     let (y0, y1) = klumpar.iter().flatten().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.1), a.1.max(p.1)));
     let massa = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0);
@@ -107,6 +110,7 @@ pub fn lovverk(d: &mut Duk, r: &mut Rng, klumpar: &[Vec<P>], v: &Valorer, blad: 
     for k in klumpar { d.yta(k.clone(), v.skugga); }
     for k in klumpar { let rr = (massa.2 + massa.3) * 0.06; d.yta(krymp(k, 0.82, (l.0 * rr, l.1 * rr)), mix(v.skugga, v.mitt, 0.85)); }
     for k in klumpar { let c = mitt(k); if ton(l, c, massa) > 0.45 { let rr = (massa.2 + massa.3) * 0.16; d.yta(krymp(k, 0.5, (l.0 * rr, l.1 * rr)), mix(v.mitt, v.ljus, 0.7)); } }
+    if d.reg.detalj >= 2 { return; }
     // 2 kantlöv: längs silhuetten (punkter på en klumps kant som inte ligger inne i en annan), mest mot ljuset och himlen
     let start = d.delar.len();
     let mut kant: Vec<(P, P)> = vec![];
@@ -153,6 +157,8 @@ fn lov(d: &mut Duk, r: &mut Rng, p: P, n: P, storlek: f32, c: Lab) {
 }
 /// tusch längs en sluten form: avbrutna drag, tyngst på skuggsidan, inga drag på den mest belysta sidan
 pub fn tusch(d: &mut Duk, r: &mut Rng, p: &[P], vikt: f32, c: Lab) {
+    if d.reg.detalj >= 2 { return; }
+    let vikt = vikt * if d.reg.detalj == 1 { 1.4 } else { 1.0 };
     let m = mitt(p); let l = d.ljus;
     let n = p.len();
     let mut drag: Vec<(f32, f32, f32)> = vec![];
@@ -171,7 +177,7 @@ pub fn tusch(d: &mut Duk, r: &mut Rng, p: &[P], vikt: f32, c: Lab) {
 }
 /// grässtrån vid foten: från roten (bred) till spetsen, lutar och böjer sig; mörk rot, ljus spets i två toner
 pub fn gras(d: &mut Duk, r: &mut Rng, bredd: f32, hojd: f32, antal: usize, v: &Valorer, vind: f32) {
-    let antal = (antal as f32 * d.reg.gras).round() as usize;
+    let antal = (antal as f32 * d.reg.gras * [1.0, 0.4, 0.0][d.reg.detalj.min(2) as usize]).round() as usize;
     let start = d.delar.len();
     for _ in 0..antal {
         let x = r.s() * bredd; let h = hojd * r.m(0.5, 1.2); let lut = (vind + r.s() * 14.0).to_radians();
@@ -240,7 +246,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
                 let t = fi as f32 / n as f32; let c = ton_farg(&v, 0.2 + t * 0.7);
                 let start = d.delar.len();
                 d.band(fr.clone(), c);
-                for (j, p) in fr.iter().enumerate().skip(1).step_by(2) {
+                for (j, p) in fr.iter().enumerate().skip(1).step_by([2, 4, 99][d.reg.detalj.min(2) as usize]) {
                     let q = fr[j - 1]; let (dx, dy) = (p.0 - q.0, p.1 - q.1); let m = (dx * dx + dy * dy).sqrt().max(1e-3);
                     let lang = 44.0 * (1.0 - j as f32 / fr.len() as f32 * 0.6);
                     for sida in [-1.0f32, 1.0] { let nn = (-dy / m * sida + dx / m * 0.5, dx / m * sida + dy / m * 0.5 + 0.5); d.blad((p.0, p.1), (p.0 + nn.0 * lang, p.1 + nn.1 * lang), 4.5, c); }
@@ -284,7 +290,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(varn.clone(), mix(v.mitt, v.ljus, 0.22));
             // putsens accenter: några korta drag i ljusare och mörkare ton, mest nära skuggkanten och nere vid marken
             let start = d.delar.len();
-            for _ in 0..9 { let x = if r.f() < 0.5 { sx + r.s() * 40.0 } else { r.s() * b * 0.45 }; let y = -h * r.m(0.05, 0.9); let l = r.m(18.0, 40.0); let c = if r.f() < 0.5 { mix(v.mitt, v.ljus, 0.18) } else { mix(v.skugga, v.mitt, 0.8) }; let dy = r.s() * 1.5; d.band(vec![(x, y, 0.3), (x + l * 0.5, y + dy, r.m(1.2, 2.2)), (x + l, y + dy * 2.0, 0.3)], c); }
+            for _ in 0..[9, 0, 0][d.reg.detalj.min(2) as usize] { let x = if r.f() < 0.5 { sx + r.s() * 40.0 } else { r.s() * b * 0.45 }; let y = -h * r.m(0.05, 0.9); let l = r.m(18.0, 40.0); let c = if r.f() < 0.5 { mix(v.mitt, v.ljus, 0.18) } else { mix(v.skugga, v.mitt, 0.8) }; let dy = r.s() * 1.5; d.band(vec![(x, y, 0.3), (x + l * 0.5, y + dy, r.m(1.2, 2.2)), (x + l, y + dy * 2.0, 0.3)], c); }
             d.samla(start);
             let dx = r.m(-0.3, 0.15) * b;
             let mut dorr = vec![(dx - 42.0, 0.0), (dx - 42.0, -130.0)];
@@ -301,15 +307,191 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             tusch(&mut d, &mut r, &dorr, 2.4, tuschfarg);
             gras(&mut d, &mut r, b * 0.55, 12.0, 14, &marken, 6.0);
         }
+        "mur" => {
+            let v = valorer(f(0));
+            let (b, h) = (r.m(400.0, 700.0), r.m(110.0, 170.0));
+            let n = 9; let mut kont = vec![(-b / 2.0, 0.0)];
+            for i in 0..=n { kont.push((-b / 2.0 + b * i as f32 / n as f32, -h + r.s() * 7.0)); }
+            kont.push((b / 2.0, 0.0));
+            d.yta(kont.clone(), v.mitt);
+            d.yta(rekt(-b / 2.0, -h * 0.22, b / 2.0, 0.0), mix(v.skugga, v.mitt, 0.55));
+            for i in 0..(b / 70.0) as usize { let x = -b / 2.0 + i as f32 * 70.0; let t = rekt(x + 2.0, -h - 6.0 + r.s() * 3.0, x + 68.0, -h + 14.0); d.yta(t.clone(), mix(v.mitt, v.ljus, 0.25 + r.f() * 0.2)); d.yta(rekt(x + 2.0, -h + 9.0, x + 68.0, -h + 14.0), mix(v.skugga, v.mitt, 0.5)); }
+            // fogar: några skift och stötfogar, bara på en del av muren (sparsamt)
+            let start = d.delar.len();
+            let rader = (h / 30.0) as usize;
+            for j in 1..rader { let y = -h + 14.0 + j as f32 * (h - 14.0) / rader as f32; let x0 = -b / 2.0 + r.m(0.0, b * 0.3); let x1 = x0 + r.m(b * 0.25, b * 0.6); d.band(vec![(x0, y, 0.3), ((x0 + x1) / 2.0, y + r.s(), 1.4), (x1.min(b / 2.0), y, 0.3)], mix(v.skugga, v.mitt, 0.25));
+                for _ in 0..3 { let x = r.m(x0, x1.min(b / 2.0)); let hh = (h - 14.0) / rader as f32; d.band(vec![(x, y, 1.2), (x + r.s() * 2.0, y - hh, 1.0)], mix(v.skugga, v.mitt, 0.25)); } }
+            for _ in 0..[9, 4, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.48, b * 0.35); let y = -h * r.m(0.25, 0.8); let (sw, sh) = (r.m(34.0, 64.0), r.m(18.0, 26.0)); let ton = r.f(); let c = if ton < 0.5 { mix(v.skugga, v.mitt, 0.55 + ton * 0.5) } else { mix(v.mitt, v.ljus, (ton - 0.5) * 0.5) }; let mut s = klump(&mut r, (x + sw / 2.0, y + sh / 2.0), sw / 2.0, sh / 2.0, 10, 0.05); for q in s.iter_mut() { q.0 = q.0.clamp(x, x + sw); q.1 = q.1.clamp(y, y + sh); } d.yta(s, c); }
+            d.samla(start);
+            tusch(&mut d, &mut r, &kont, 2.6, tuschfarg);
+            gras(&mut d, &mut r, b * 0.5, 12.0, 10, &marken, 6.0);
+        }
+        "pelare" => {
+            let v = valorer(f(0));
+            let (h, w) = (r.m(520.0, 600.0), r.m(60.0, 80.0));
+            let skaft = rekt(-w / 2.0, -h + 44.0, w / 2.0, -34.0);
+            d.yta(skaft.clone(), v.mitt);
+            d.yta(rekt(w * 0.12, -h + 44.0, w / 2.0, -34.0), mix(v.skugga, v.mitt, 0.45));
+            d.yta(rekt(-w * 0.38, -h + 44.0, -w * 0.12, -34.0), mix(v.mitt, v.ljus, 0.5));
+            if d.reg.detalj == 0 { for i in [-0.25f32, 0.0, 0.25] { d.band(vec![(w * i, -h + 50.0, 1.2), (w * i, -40.0, 1.2)], mix(v.skugga, v.mitt, 0.6)); } }
+            let kap = vec![(-w * 0.55, -h + 44.0), (-w * 0.8, -h + 22.0), (w * 0.8, -h + 22.0), (w * 0.55, -h + 44.0)];
+            d.yta(kap.clone(), mix(v.mitt, v.ljus, 0.3));
+            d.yta(rekt(-w / 2.0, -h + 44.0, w / 2.0, -h + 56.0), v.skugga);
+            let abak = rekt(-w * 0.85, -h, w * 0.85, -h + 22.0);
+            d.yta(abak.clone(), mix(v.mitt, v.ljus, 0.55));
+            let bas = rekt(-w * 0.8, -34.0, w * 0.8, 0.0);
+            d.yta(bas.clone(), v.mitt); d.yta(rekt(-w * 0.8, -12.0, w * 0.8, 0.0), mix(v.skugga, v.mitt, 0.5));
+            for f in [&skaft, &kap, &abak, &bas] { tusch(&mut d, &mut r, f, 2.2, tuschfarg); }
+        }
+        "bord" | "bank" => {
+            let v = valorer(f(0));
+            let bank = sort == "bank";
+            let (b, h, t) = if bank { (r.m(180.0, 230.0), r.m(42.0, 50.0), 9.0) } else { (r.m(220.0, 270.0), r.m(70.0, 82.0), 11.0) };
+            // bakre ben (mörka), skivan, främre ben
+            for x in [-b * 0.38, b * 0.38] { d.yta(rekt(x - 4.0, -h + t, x + 4.0, -3.0), v.skugga); }
+            let skiva = rekt(-b / 2.0, -h, b / 2.0, -h + t);
+            d.yta(skiva.clone(), v.mitt); d.yta(rekt(-b / 2.0, -h, b / 2.0, -h + t * 0.35), mix(v.mitt, v.ljus, 0.6));
+            let mut ben = vec![];
+            for x in [-b * 0.44, b * 0.44] { let bn = rekt(x - 5.0, -h + t, x + 5.0, 0.0); d.yta(bn.clone(), mix(v.skugga, v.mitt, 0.6)); d.yta(rekt(x - 5.0, -h + t, x - 1.0, 0.0), v.mitt); ben.push(bn); }
+            if d.reg.detalj == 0 { for _ in 0..3 { let y = -h + r.m(3.0, t - 3.0); let x0 = r.m(-b * 0.45, 0.0); d.band(vec![(x0, y, 0.2), (x0 + b * 0.3, y, 0.7), (x0 + b * 0.5, y, 0.2)], mix(v.skugga, v.mitt, 0.5)); } }
+            tusch(&mut d, &mut r, &skiva, 2.0, tuschfarg);
+            for bn in &ben { tusch(&mut d, &mut r, bn, 1.6, tuschfarg); }
+        }
+        "grav" => {
+            let (v, stenv) = (valorer(f(0)), valorer(f(0)));
+            let (b, h) = (r.m(420.0, 520.0), r.m(280.0, 340.0));
+            let mut klippa = klump(&mut r, (0.0, -h * 0.5), b / 2.0, h * 0.55, 22, 0.1); for q in klippa.iter_mut() { q.1 = q.1.min(2.0); }
+            d.yta(klippa.clone(), v.skugga);
+            let l = d.ljus;
+            d.yta(krymp(&klippa, 0.88, (l.0 * b * 0.04, l.1 * h * 0.05)), v.mitt);
+            d.yta(krymp(&klippa, 0.55, (l.0 * b * 0.14, l.1 * h * 0.2)), mix(v.mitt, v.ljus, 0.3));
+            // ingången: mörk båge, och den rullade stenen bredvid (Mark 16:3–4)
+            let dx = r.m(-b * 0.2, -b * 0.05);
+            let mut port = vec![(dx - 38.0, 0.0), (dx - 38.0, -80.0)];
+            for i in 0..=6 { let a = 3.14159 * (1.0 - i as f32 / 6.0); port.push((dx + a.cos() * 38.0, -80.0 - a.sin() * 30.0)); }
+            port.push((dx + 38.0, 0.0));
+            d.yta(port.clone(), lab("#1e1712"));
+            let sc = (dx + 120.0, -62.0);
+            let skiva = klump(&mut r, sc, 64.0, 64.0, 18, 0.03);
+            d.yta(skiva.clone(), stenv.skugga); d.yta(krymp(&skiva, 0.8, (l.0 * 8.0, l.1 * 8.0)), stenv.mitt); d.yta(krymp(&skiva, 0.35, (l.0 * 18.0, l.1 * 18.0)), mix(stenv.mitt, stenv.ljus, 0.5));
+            if d.reg.detalj == 0 { for _ in 0..3 { let x = r.s() * b * 0.3; let y = -h * r.m(0.3, 0.7); d.band(vec![(x, y, 0.2), (x + r.s() * 14.0, y + 10.0, 1.2), (x + r.s() * 20.0, y + 22.0, 0.2)], v.skugga); } }
+            tusch(&mut d, &mut r, &klippa, 3.0, tuschfarg); tusch(&mut d, &mut r, &port, 2.2, tuschfarg); tusch(&mut d, &mut r, &skiva, 2.4, tuschfarg);
+            gras(&mut d, &mut r, b * 0.5, 12.0, 10, &marken, 6.0);
+        }
+        "eld" => {
+            let (stenv, tra) = (valorer("#8a8070"), valorer(f(1)));
+            let b = r.m(70.0, 90.0);
+            // stenringen bak, vedträn, lågorna (mörk – orange – gul), stenringen fram
+            for i in 0..4 { let x = -b * 0.6 + i as f32 * b * 0.4; let s = klump(&mut r, (x, -10.0), 13.0, 9.0, 10, 0.15); d.yta(s, mix(stenv.skugga, stenv.mitt, 0.5)); }
+            for (a, c) in [(-0.35f32, tra.skugga), (0.4, tra.mitt), (0.0, mix(tra.skugga, tra.mitt, 0.5))] { let (dx, dy) = (a.cos() * b * 0.5, a.sin() * b * 0.5); d.band(vec![(-dx, -6.0 - dy * 0.3, 5.0), (dx, -6.0 + dy * 0.3, 5.0)], c); }
+            let h = r.m(70.0, 100.0);
+            d.yta(laga((0.0, -8.0), b * 0.75, h, r.s() * 0.15), lab("#c0441c"));
+            d.yta(laga((r.s() * 4.0, -8.0), b * 0.5, h * 0.72, r.s() * 0.2), lab("#ec8a24"));
+            d.yta(laga((r.s() * 4.0, -8.0), b * 0.26, h * 0.42, r.s() * 0.2), lab("#ffd65a"));
+            if d.reg.detalj == 0 { for _ in 0..4 { let (x, y) = (r.s() * b * 0.4, -h * r.m(0.9, 1.4)); d.blad((x, y), (x + r.s() * 3.0, y - 5.0), 1.4, lab("#ffb040")); } }
+            for i in 0..3 { let x = -b * 0.45 + i as f32 * b * 0.45; let s = klump(&mut r, (x, -4.0), 15.0, 10.0, 10, 0.15); d.yta(s.clone(), stenv.mitt); d.yta(krymp(&s, 0.5, (-4.0, -3.0)), mix(stenv.mitt, stenv.ljus, 0.4)); }
+        }
+        "trappa" => {
+            let v = valorer(f(0));
+            let (b, steg, n) = (r.m(500.0, 760.0), r.m(18.0, 24.0), 4 + (r.f() * 2.5) as usize);
+            for i in 0..n { let w = b - i as f32 * 36.0; let (y0, y1) = (-(i as f32 + 1.0) * steg, -(i as f32) * steg);
+                d.yta(rekt(-w / 2.0, y0, w / 2.0, y1), mix(v.skugga, tuschfarg, 0.3));
+                d.yta(rekt(-w / 2.0, y0, w / 2.0, y0 + steg * 0.35), mix(v.mitt, v.ljus, 0.4));
+                d.yta(rekt(w / 2.0 - 30.0, y0 + steg * 0.35, w / 2.0, y1), v.skugga);
+                tusch(&mut d, &mut r, &rekt(-w / 2.0, y0, w / 2.0, y1), 3.4, tuschfarg); }
+        }
+        "kors" => {
+            let (tra, sten) = (valorer(f(0)), valorer("#9a8a70"));
+            let (h, b) = (r.m(330.0, 380.0), r.m(170.0, 200.0));
+            let lod = rekt(-11.0, -h, 11.0, 0.0);
+            d.yta(lod.clone(), tra.mitt); d.yta(rekt(3.0, -h, 11.0, 0.0), tra.skugga);
+            let y = -h * 0.82;
+            let tvar = rekt(-b / 2.0, y - 10.0, b / 2.0, y + 10.0);
+            d.yta(tvar.clone(), tra.mitt); d.yta(rekt(-b / 2.0, y + 3.0, b / 2.0, y + 10.0), tra.skugga); d.yta(rekt(-b / 2.0, y - 10.0, b / 2.0, y - 6.0), mix(tra.mitt, tra.ljus, 0.5));
+            if d.reg.detalj == 0 { for _ in 0..3 { let x = r.m(-8.0, 2.0); let y0 = -h * r.m(0.1, 0.7); d.band(vec![(x, y0, 0.2), (x + r.s(), y0 - 40.0, 0.8), (x, y0 - 80.0, 0.2)], tra.skugga); } }
+            tusch(&mut d, &mut r, &lod, 2.4, tuschfarg); tusch(&mut d, &mut r, &tvar, 2.4, tuschfarg);
+            for i in 0..5 { let x = -36.0 + i as f32 * 18.0; let s = klump(&mut r, (x, -8.0), 13.0, 10.0, 10, 0.2); d.yta(s.clone(), sten.mitt); d.yta(krymp(&s, 0.5, (-4.0, -3.0)), mix(sten.mitt, sten.ljus, 0.4)); }
+        }
+        "kedja" => {
+            let v = valorer(f(0));
+            let n = 7; let mut y = -160.0;
+            d.ytor(ring((0.0, y), 12.0, 12.0, 3.5, 14), v.skugga);
+            for i in 0..n { y += 15.0; let x = (i as f32 * 0.5).sin() * 3.0;
+                if i % 2 == 0 { let rr = ring((x, y), 7.0, 10.0, 2.6, 12); d.ytor(rr, mix(v.mitt, v.ljus, 0.3)); }
+                else { d.yta(rekt(x - 1.8, y - 10.0, x + 1.8, y + 10.0), v.skugga); } }
+        }
+        "lampa" => {
+            let (lera, tra) = (valorer(f(0)), valorer(f(1)));
+            let h = r.m(110.0, 140.0);
+            d.band(vec![(0.0, 0.0, 3.0), (0.0, -h, 2.4)], tra.skugga);
+            for s in [-1.0f32, 1.0] { d.band(vec![(0.0, -12.0, 2.0), (s * 18.0, 0.0, 2.2)], tra.skugga); }
+            let kropp = klump(&mut r, (0.0, -h - 6.0), 14.0, 6.0, 12, 0.05);
+            d.yta(kropp.clone(), lera.mitt); d.yta(krymp(&kropp, 0.5, (-3.0, -2.0)), mix(lera.mitt, lera.ljus, 0.5));
+            d.yta(laga((10.0, -h - 9.0), 7.0, 16.0, 0.1), lab("#ec8a24")); d.yta(laga((10.0, -h - 9.0), 3.5, 9.0, 0.1), lab("#ffe08a"));
+            tusch(&mut d, &mut r, &kropp, 1.4, tuschfarg);
+        }
+        "skriftrulle" => {
+            let (perg, tra) = (valorer(f(0)), valorer(f(1)));
+            let (b, h) = (r.m(50.0, 60.0), r.m(32.0, 38.0));
+            let ark = rekt(-b / 2.0, -h - 4.0, b / 2.0, -4.0);
+            d.yta(ark.clone(), perg.mitt);
+            if d.reg.detalj == 0 { for j in 0..4 { let y = -h + 4.0 + j as f32 * (h - 10.0) / 4.0; d.band(vec![(-b * 0.38, y, 0.4), (b * 0.38, y, 0.4)], mix(perg.skugga, perg.mitt, 0.3)); } }
+            for x in [-b / 2.0, b / 2.0] { let rr = rekt(x - 3.5, -h - 6.0, x + 3.5, -2.0); d.yta(rr.clone(), mix(perg.mitt, perg.skugga, 0.4)); for y in [-h - 9.0, 1.0] { d.yta(klump(&mut r, (x, y), 4.0, 3.0, 8, 0.0), tra.mitt); } d.band(vec![(x, -h - 12.0, 1.5), (x, 4.0, 1.5)], tra.skugga); tusch(&mut d, &mut r, &rr, 1.0, tuschfarg); }
+            tusch(&mut d, &mut r, &ark, 1.2, tuschfarg);
+        }
+        "tron" => {
+            let v = valorer(f(0));
+            // tronen visas, aldrig den som sitter på den (Gud kan man inte se)
+            for i in 0..2 { let w = 260.0 - i as f32 * 40.0; let y0 = -(i as f32 + 1.0) * 22.0; d.yta(rekt(-w / 2.0, y0, w / 2.0, y0 + 22.0), mix(v.skugga, v.mitt, 0.5)); d.yta(rekt(-w / 2.0, y0, w / 2.0, y0 + 6.0), mix(v.mitt, v.ljus, 0.5)); }
+            let mut rygg = vec![(-70.0, -100.0), (-70.0, -250.0)];
+            for i in 0..=8 { let a = 3.14159 * (1.0 - i as f32 / 8.0); rygg.push((a.cos() * 70.0, -250.0 - a.sin() * 40.0)); }
+            rygg.push((70.0, -100.0));
+            d.yta(rygg.clone(), v.mitt); d.yta(krymp(&rygg, 0.7, (-6.0, -6.0)), mix(v.mitt, v.ljus, 0.4));
+            let sits = rekt(-90.0, -110.0, 90.0, -44.0);
+            d.yta(sits.clone(), v.mitt); d.yta(rekt(-90.0, -110.0, 90.0, -98.0), mix(v.mitt, v.ljus, 0.6)); d.yta(rekt(30.0, -98.0, 90.0, -44.0), mix(v.skugga, v.mitt, 0.5));
+            if d.reg.detalj == 0 { for (x, y, c) in [(0.0f32, -230.0f32, "#3a6ac0"), (-40.0, -150.0, "#b02a3a"), (40.0, -150.0, "#2a9a5a")] { d.yta(klump(&mut r, (x, y), 7.0, 7.0, 8, 0.0), lab(c)); } }
+            tusch(&mut d, &mut r, &rygg, 2.4, tuschfarg); tusch(&mut d, &mut r, &sits, 2.4, tuschfarg);
+        }
+        "klippa" => {
+            let v = valorer(f(0));
+            let (b, h) = (r.m(300.0, 560.0), r.m(200.0, 380.0));
+            let mut hela: Vec<Vec<P>> = vec![];
+            for i in 0..3 { let t = i as f32 - 1.0; let (rx, ry) = (b * r.m(0.25, 0.35), h * r.m(0.35, 0.5)); let mut k = klump(&mut r, (t * b * 0.3, -h * (0.35 + 0.15 * (1.0 - t.abs()))), rx, ry, 18, 0.12); for q in k.iter_mut() { q.1 = q.1.min(2.0); } hela.push(k); }
+            let l = d.ljus;
+            hela.sort_by(|a, b| mitt(a).1.total_cmp(&mitt(b).1));
+            for k in &hela { d.yta(k.clone(), v.skugga); d.yta(krymp(k, 0.86, (l.0 * 10.0, l.1 * 12.0)), v.mitt); d.yta(krymp(k, 0.42, (l.0 * 30.0, l.1 * 40.0)), mix(v.mitt, v.ljus, 0.25)); tusch(&mut d, &mut r, k, 3.0, tuschfarg); }
+            if d.reg.detalj == 0 { for _ in 0..4 { let x = r.s() * b * 0.35; let y = -h * r.m(0.2, 0.7); d.band(vec![(x - 40.0, y, 0.3), (x, y + r.s() * 4.0, 1.6), (x + 40.0, y + 2.0, 0.3)], v.skugga); } }
+            gras(&mut d, &mut r, b * 0.5, 12.0, 8, &marken, 6.0);
+        }
         _ => {}
     }
     d.motiv(String::new())
 }
 
+/// en rektangel (x0, y0) – (x1, y1) som sluten form
+pub fn rekt(x0: f32, y0: f32, x1: f32, y1: f32) -> Vec<P> { vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)] }
+/// en ring (yta med hål): yttre varv åt ena hållet, inre åt andra (fyllregeln nonzero ger hålet)
+pub fn ring(c: P, rx: f32, ry: f32, tjock: f32, n: usize) -> Vec<Vec<P>> {
+    let yttre: Vec<P> = (0..n).map(|i| { let a = i as f32 / n as f32 * 6.283; (c.0 + a.cos() * rx, c.1 + a.sin() * ry) }).collect();
+    let inre: Vec<P> = (0..n).rev().map(|i| { let a = i as f32 / n as f32 * 6.283; (c.0 + a.cos() * (rx - tjock).max(0.5), c.1 + a.sin() * (ry - tjock).max(0.5)) }).collect();
+    vec![yttre, inre]
+}
+/// en låga: droppform från basen (bred) till spetsen, lutar lite
+pub fn laga(bas: P, bredd: f32, hojd: f32, lut: f32) -> Vec<P> {
+    let n = 10; let mut v = vec![];
+    for i in 0..=n { let t = i as f32 / n as f32; let w = bredd * (1.0 - t).powf(0.7) * (t * 3.14).sin().max(0.0).powf(0.3); v.push((bas.0 - w * 0.5 + lut * t * t * hojd, bas.1 - hojd * t)); }
+    for i in (0..n).rev() { let t = i as f32 / n as f32; let w = bredd * (1.0 - t).powf(0.7) * (t * 3.14).sin().max(0.0).powf(0.3); v.push((bas.0 + w * 0.5 + lut * t * t * hojd, bas.1 - hojd * t)); }
+    v
+}
+
 /// alla recept → symboler "p{namn}{i}" (anropas en gång vid start)
 pub fn symboler(recept: &[(&str, usize, &[&str])], ljus: P) -> String {
     let mut ut = String::new();
-    for (namn, antal, farger) in recept { for i in 0..*antal { let mut m = mala(namn, farger, fro(namn, i), ljus); m.namn = format!("p{namn}{i}"); ut.push_str(&format!(r#"<symbol id="{}" overflow="visible">{}</symbol>"#, m.namn, drag::motiv_svg(&m))); } }
+    for (namn, antal, farger) in recept { for i in 0..*antal { for (niva, slut) in ["", "m", "f"].iter().enumerate() {
+        let reg = Reglage { detalj: niva as u8, ..Reglage::default() };
+        let mut m = mala_med(namn, farger, fro(namn, i), ljus, reg); m.namn = format!("p{namn}{i}{slut}");
+        ut.push_str(&format!(r#"<symbol id="{}" overflow="visible">{}</symbol>"#, m.namn, drag::motiv_svg(&m)));
+    } } }
     ut
 }
 /// fröet för ett motiv: namnet och varianten (samma varje gång)

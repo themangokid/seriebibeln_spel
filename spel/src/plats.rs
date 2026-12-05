@@ -32,7 +32,9 @@ pub fn byggare(typ: usize) -> Option<crate::varld::Plats> {
     Some(match PLATSER[typ].bygge { "Strand" => Plats::Strand, "Sjo" => Plats::Sjo, "Gerasa" => Plats::Gerasa, _ => Plats::Typ(typ as u8) })
 }
 /// var sakerna står: z-spannet (inne vid bakväggen, vid vatten på stranden, annars ute på marken)
-pub fn sakernas_z(t: &PlatsTyp) -> (f32, f32) { if t.inne { (-9.0, -7.0) } else if t.vatten { (-12.0, -4.0) } else { (-30.0, -5.0) } }
+/// z-spannet för en viss sort: aldrig längre bort än sortens synavstånd
+pub fn sakernas_z_for(t: &PlatsTyp, sort: &str) -> (f32, f32) { let (za, zb) = sakernas_z(t); (za.max(-crate::recept::synavstand(sort)), zb) }
+pub fn sakernas_z(t: &PlatsTyp) -> (f32, f32) { if t.inne { (-9.0, -7.0) } else if t.vatten { (-12.0, -4.0) } else { (-90.0, -5.0) } }
 
 /// saker på en generisk plats inom [x0, x1]: (sort, x, z, storlek), ur mängdtabellen (design/mangd.rs).
 /// Täthet: världen delas i celler om 12 m, varje cell får sina saker ur sitt eget frö (samma ställe ser alltid
@@ -43,9 +45,9 @@ pub fn saker(typ: usize, x0: f32, x1: f32) -> Vec<(&'static str, f32, f32, f32)>
     use mangd::Hur;
     const CELL: f32 = 12.0;
     let t = &PLATSER[typ];
-    let (za, zb) = sakernas_z(t);
     let mut ut = vec![];
     for (ri, r) in mangd::MANGD.iter().enumerate().filter(|r| r.1.plats == t.namn) {
+        let (za, zb) = sakernas_z_for(t, r.sort);
         match r.hur {
             Hur::Tathet(_, per_ha, _) => {
                 let per_cell = per_ha * CELL * (zb - za) / 10_000.0;

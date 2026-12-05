@@ -53,6 +53,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
     ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), true),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
+    ("storlekar", "rx dev/stada.rs | tail -1".into(), vec![], true),
 ];
 // uppslag inkluderas av kärnan: en tom stubbe gör att första bygget går igenom
 if !exists("src/gen/uppslag.rs") { write("src/gen/uppslag.rs", "pub const UPPSLAG: &[&str] = &[];\n")?; }
