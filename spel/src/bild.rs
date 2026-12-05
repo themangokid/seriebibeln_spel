@@ -271,8 +271,16 @@ pub fn rita_bat(s: &mut String, v: &Varld, k: &Kamera, i: usize, del: u8) {
             let top = pts(&|u| p(u, reling(u), b.bredd / 2.0 * smal(u)), false);
             let bot = pts(&|u| p(u, -0.05, b.bredd / 2.0 * smal(u) * 0.8), true);
             w!(s, r##"<path d="{top}{}Z" fill="#8a5a34" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, bot.replacen('M', "L", 1), N(lw));
-            let plank = pts(&|u| p(u, reling(u) * 0.5, b.bredd / 2.0 * smal(u) * 0.95), false);
-            w!(s, r##"<path d="{plank}" stroke="#6a4226" stroke-width="{}" fill="none"/>"##, N(lw * 0.8));
+            // målad som penselns motiv: skugga längs nedre bordgångarna (bort från himlens ljus), en ljus övre bordgång,
+            // bordgångarnas linjer emellan – byggda ur båtens egna punkter, så de följer rullningen
+            let nedre = pts(&|u| p(u, reling(u) * 0.38, b.bredd / 2.0 * smal(u) * 0.9), false);
+            w!(s, r##"<path d="{nedre}{}Z" fill="#6a4226"/>"##, bot.replacen('M', "L", 1));
+            let ovre_a = pts(&|u| p(u, reling(u) - 0.07, b.bredd / 2.0 * smal(u)), false);
+            let ovre_b = pts(&|u| p(u, reling(u) * 0.78, b.bredd / 2.0 * smal(u) * 0.98), true);
+            w!(s, r##"<path d="{ovre_a}{}Z" fill="#9a663c"/>"##, ovre_b.replacen('M', "L", 1));
+            let mut plankor = String::new();
+            for f in [0.78f32, 0.58, 0.38] { plankor.push_str(&pts(&|u| p(u, reling(u) * f, b.bredd / 2.0 * smal(u) * (0.9 + f * 0.1)), false)); }
+            w!(s, r##"<path d="{plankor}" stroke="#4e321c" stroke-width="{}" fill="none"/>"##, N(lw * 0.7));
             let list = pts(&|u| p(u, reling(u) - 0.06, b.bredd / 2.0 * smal(u)), false);
             w!(s, r##"<path d="{list}" stroke="#b07a48" stroke-width="{}" fill="none"/>"##, N(lw * 1.2));
         }
@@ -379,15 +387,14 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
 
 /// Lösa föremål (kan plockas upp med E): fotpunkt (sx, sy), sc = px per meter.
 fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32) {
-    let m = |v: f32| v * sc;
-    let lw = (sc * 0.02).clamp(0.6, 2.0);
-    let (f, d) = match sort {
-        "sten" => ("#a8957a", format!("M{} {}Q{} {} {} {}Q{} {} {} {}Z", N(sx - m(0.18)), N(sy), N(sx - m(0.12)), N(sy - m(0.2)), N(sx), N(sy - m(0.17)), N(sx + m(0.2)), N(sy - m(0.15)), N(sx + m(0.17)), N(sy))),
-        "kruka" => ("#b0683a", format!("M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z", N(sx - m(0.1)), N(sy), N(sx - m(0.18)), N(sy - m(0.2)), N(sx - m(0.06)), N(sy - m(0.36)), N(sx + m(0.06)), N(sy - m(0.36)), N(sx + m(0.18)), N(sy - m(0.2)), N(sx + m(0.1)), N(sy))),
-        "korg" => ("#c8a060", format!("M{} {}L{} {}L{} {}L{} {}Z", N(sx - m(0.16)), N(sy), N(sx - m(0.22)), N(sy - m(0.22)), N(sx + m(0.22)), N(sy - m(0.22)), N(sx + m(0.16)), N(sy))),
-        _ => ("#d8a860", format!("M{} {}Q{} {} {} {}Z", N(sx - m(0.16)), N(sy), N(sx), N(sy - m(0.2)), N(sx + m(0.16)), N(sy))),
-    };
-    w!(s, r#"<path d="{d}" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw));
+    // penselns motiv (cm); en lös sten är en liten variant av stenmotivet
+    let (namn, skala) = match sort { "sten" => ("sten", 0.35), "bröd" => ("brod", 1.0), annat => (crate::recept::motiv_for(annat).unwrap_or("kruka"), 1.0) };
+    let k = sc / 100.0 * skala;
+    let px = crate::recept::bredd(namn) * k * 2.0;
+    if px < 3.0 { return; }
+    let niva = ["", "m", "f"][crate::recept::niva(px)];
+    let var = ((sx * 0.37).abs() as usize) % 2;
+    w!(s, r##"<use href="#p{namn}{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), k);
 }
 
 /// markens stora fläckar, ljusare och mörkare än grunden: ellipser på marken, projicerade med perspektiv

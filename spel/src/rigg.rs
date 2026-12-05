@@ -217,7 +217,19 @@ fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f
         w!(s, r#"<path d="{d}" fill="{c}"/>"#);
     }
 }
+/// en lins från a till b, bredast på mitten (w = halva bredden): veck, ljuskanter. Skärmkoordinater.
+fn lins(d: &mut String, a: (f32, f32), b: (f32, f32), w: f32) {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt().max(0.01);
+    let (nx, ny) = (-dy / l * w * 2.0, dx / l * w * 2.0); let (mx, my) = ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+    w!(d, "M{} {}Q{} {} {} {}Q{} {} {} {}Z", N(a.0), N(a.1), N(mx + nx), N(my + ny), N(b.0), N(b.1), N(mx - nx), N(my - ny), N(a.0), N(a.1));
+}
 fn kapsel(s: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32, fyll: &str, lw: f32) { lem(s, &[(a, b, ra, rb, fyll)], lw); }
+/// blanda c mot en annan färg (t = 0..1): ljuspunkter i mörkt hår blir varmare, inte bara ljusare
+fn blanda(c: &str, mot: (f32, f32, f32), t: f32) -> String {
+    let h = c.trim_start_matches('#'); if h.len() != 6 { return c.to_string(); }
+    let v = |i: usize, m: f32| (u8::from_str_radix(&h[i..i + 2], 16).unwrap_or(0) as f32 * (1.0 - t) + m * t) as u8;
+    format!("#{:02x}{:02x}{:02x}", v(0, mot.0), v(2, mot.1), v(4, mot.2))
+}
 fn morkare(c: &str, k: f32) -> String {
     let h = c.trim_start_matches('#');
     if h.len() != 6 { return c.to_string(); }
@@ -285,12 +297,21 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         let (fa, fb) = (fåll(0), fåll(1));
         let (fram, bak) = if fa.0 > fb.0 { (fa, fb) } else { (fb, fa) };
         let pts = [plus(n, (1.0, 0.0), 6.0), plus(a0, (1.0, 0.0), 5.0), midja_f, (fram.0 + 7.0, fram.1), (bak.0 - 7.0, bak.1), midja_b, plus(a1, (1.0, 0.0), -6.0), plus(n, (1.0, 0.0), -5.0)];
-        let mut d = String::new();
-        for (i, q) in pts.iter().enumerate() { let (px, py) = sk(*q); w!(d, "{}{} {}", if i == 0 { "M" } else { "L" }, N(px), N(py)); }
-        w!(s, r#"<path d="{d}Z" fill="{}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, u.tunika, N(lw));
-        // veck och skugga (ljuset från vänster/ovan)
-        let (m0, m1) = (sk(l.hoft), sk((fram.0 * 0.5 + bak.0 * 0.5, fram.1)));
-        w!(s, r#"<path d="M{} {}L{} {}" stroke="{tun_b}" stroke-width="{}" fill="none"/>"#, N(m0.0), N(m0.1), N(m1.0), N(m1.1), N(lw * 0.8));
+        // målad som penselns motiv: 1 skuggtonen över hela plagget (med kontur), 2 grundfärgen något mindre och
+        // förskjuten mot ljuset (skärmens övre vänster, oavsett vart figuren vänder sig), 3 en ljuskant på sidan mot
+        // ljuset, 4 veck från höften mot varje fåll – de följer benen när man går
+        let sp: Vec<(f32, f32)> = pts.iter().map(|q| sk(*q)).collect();
+        let c = (sp.iter().map(|q| q.0).sum::<f32>() / sp.len() as f32, sp.iter().map(|q| q.1).sum::<f32>() / sp.len() as f32);
+        let mut d = String::new(); let mut dm = String::new();
+        for (i, q) in sp.iter().enumerate() { w!(d, "{}{} {}", if i == 0 { "M" } else { "L" }, N(q.0), N(q.1)); w!(dm, "{}{} {}", if i == 0 { "M" } else { "L" }, N(c.0 + (q.0 - c.0) * 0.82 - r(2.2)), N(c.1 + (q.1 - c.1) * 0.9 - r(1.4))); }
+        w!(s, r#"<path d="{d}Z" fill="{tun_b}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/><path d="{dm}Z" fill="{}"/>"#, N(lw), u.tunika);
+        let ljus_t = morkare(u.tunika, 1.14);
+        let (kant_a, kant_b) = if sp[1].0 < sp[6].0 { (sp[1], sp[2]) } else { (sp[6], sp[5]) };
+        let mut dl = String::new(); lins(&mut dl, (kant_a.0 + r(2.2), kant_a.1 + r(1.5)), (kant_b.0 + r(1.5), kant_b.1 - r(2.0)), r(1.1));
+        w!(s, r#"<path d="{dl}" fill="{ljus_t}"/>"#);
+        let mut dv = String::new();
+        for i in 0..2 { let h = sk(plus(l.hoft, (1.0, 0.0), if i == 0 { 5.0 } else { -5.0 })); let f = sk(fåll(i)); let f = (h.0 + (f.0 - h.0) * 0.92, h.1 + (f.1 - h.1) * 0.92); lins(&mut dv, (h.0, h.1 + r(4.0)), f, r(1.2)); }
+        w!(s, r#"<path d="{dv}" fill="{}"/>"#, morkare(u.tunika, 0.62));
         let (b0, b1) = (sk(midja_b), sk(midja_f));
         w!(s, r#"<path d="M{} {}L{} {}" stroke="{}" stroke-width="{}" stroke-linecap="round"/>"#, N(b0.0), N(b0.1), N(b1.0), N(b1.1), u.balte, N(r(3.2)));
     } else {
@@ -306,6 +327,10 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         let a1 = sk(plus(l.axel[0], (1.0, 0.0), -9.0));
         w!(s, r#"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="{m}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#,
             N(a1.0), N(a1.1), N(a1.0 - r(4.0) * vand), N((a1.1 + h.1) / 2.0), N(h.0), N(h.1), N(h.0 + r(9.0) * vand), N(h.1 - r(6.0)), N(a0.0 + r(2.0) * vand), N((a0.1 + h.1) / 2.0), N(a0.0), N(a0.1), N(lw));
+        let (mut dl, mut dv) = (String::new(), String::new());
+        lins(&mut dl, (a1.0 + r(1.5) * vand, a1.1 + r(3.0)), (h.0 + r(2.0) * vand, h.1 - r(4.0)), r(1.0));
+        lins(&mut dv, (a0.0 - r(1.0) * vand, a0.1 + r(4.0)), (h.0 + r(5.0) * vand, h.1 - r(5.0)), r(0.8));
+        w!(s, r#"<path d="{dl}" fill="{}"/><path d="{dv}" fill="{}"/>"#, morkare(m, 1.15), morkare(m, 0.72));
     },
     "hals" => kapsel(s, sk(l.nacke), sk(plus(l.nacke, (l.huvud_v.to_radians().sin(), l.huvud_v.to_radians().cos()), 7.0)), r(4.2), r(4.0), u.hud, lw),
     "huvud" => { let (hx, hy) = sk(l.huvud); rita_huvud(s, u, hx, hy, k, vand, -(l.huvud_v) * vand, a, lw); }
@@ -313,7 +338,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
     "borda" => {
     if pose.arm[0][0] > 165.0 && pose.arm[0][1] > -40.0 && pose.kropp.abs() < 5.0 {
         let (hx, hy) = sk(plus(l.huvud, (0.0, 1.0), 13.0));
-        w!(s, r##"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="#b0683a" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(hx - r(8.0)), N(hy), N(hx - r(11.0)), N(hy - r(12.0)), N(hx - r(4.0)), N(hy - r(20.0)), N(hx + r(4.0)), N(hy - r(20.0)), N(hx + r(11.0)), N(hy - r(12.0)), N(hx + r(8.0)), N(hy), N(lw));
+        w!(s, r##"<use href="#pkruka0" transform="translate({} {}) scale({:.4})"/>"##, N(hx), N(hy), k * 0.6);
     }
     if pose.arm[0][1] < -160.0 {
         let a = l.axel[0];
@@ -340,15 +365,22 @@ pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f3
     // skalle och öra
     w!(s, r#"<ellipse cx="0" cy="0" rx="10.5" ry="12" fill="{}"/>"#, u.hud);
     w!(s, r#"<path d="M9 -2Q13 0 12.5 3L10 4Z" fill="{}"/>"#, u.hud); // näsa
+    // skugga under käken och bakhuvudets nedre del (ljuset ovanifrån), utan kontur
+    w!(s, r#"<path d="M-9.5 3Q-5 11.5 5 11.6Q9.5 11 10.5 7Q5 9.6 -1 8.6Q-6 7.2 -9.5 3Z" fill="{}" stroke="none"/>"#, morkare(u.hud, 0.86));
     w!(s, r#"<ellipse cx="-2" cy="1" rx="2.2" ry="3" fill="{}"/>"#, morkare(u.hud, 0.9));
     // skägg
-    if u.skagg { w!(s, r#"<path d="M-3 4Q-2 14 5 15Q10 15 11 8L9 8Q6 9 4 7Q1 7 -1 3Z" fill="{har}"/>"#); }
+    if u.skagg { w!(s, r#"<path d="M-3 4Q-2 14 5 15Q10 15 11 8L9 8Q6 9 4 7Q1 7 -1 3Z" fill="{har}"/><path d="M0 7Q1.5 11 5 13M3 8Q5 11 8.5 12" fill="none" stroke="{}" stroke-width="{}"/>"#, morkare(har, 0.7), N(lwl * 0.7)); }
     // hår topp
     match u.frisyr {
         Frisyr::Kort => { w!(s, r#"<path d="M-10 -2Q-12 -13 0 -13Q9 -13 10 -6Q4 -9 -2 -7Q-4 -3 -6 0Z" fill="{har}"/>"#); }
         Frisyr::Lockig => { w!(s, r#"<path d="M-10 0Q-13 -6 -9 -10Q-7 -15 -1 -13Q4 -16 8 -11Q12 -9 9 -6Q4 -9 -2 -7Q-4 -2 -6 1Z" fill="{har}"/>"#); }
         Frisyr::Lang => { w!(s, r#"<path d="M-10 0Q-12 -13 0 -13Q9 -13 10 -6Q4 -9 -1 -8Q-3 -4 -5 1Z" fill="{har}"/>"#); }
         Frisyr::Vild => { w!(s, r#"<path d="M-10 0L-13 -9L-7 -10L-6 -16L-1 -12L3 -17L5 -11L11 -10L9 -6Q4 -9 -1 -8Q-3 -4 -5 1Z" fill="{har}"/>"#); }
+    }
+    // hårslingor på sidan mot ljuset (skärmens vänster: i huvudets egna koordinater -vand)
+    if matches!(u.huvud, Huvud::Bar | Huvud::Krona) {
+        let slinga = if vand > 0.0 { "M-8 -6Q-6 -11 -1 -12M-9 -2Q-9 -7 -6 -9" } else { "M1 -12Q5 -12.5 8 -9M-2 -10Q2 -11.5 5 -10.5" };
+        w!(s, r#"<path d="{slinga}" fill="none" stroke="{}" stroke-width="{}"/>"#, blanda(har, (176.0, 132.0, 92.0), 0.45), N(lwl * 0.9));
     }
     // huvudbonad över håret
     match u.huvud {

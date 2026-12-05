@@ -28,6 +28,9 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("tron", 1, &["#c8a040"]),
     ("klippa", 3, &["#a8957a"]),
     ("moln", 8, &["#ffffff"]),
+    ("kruka", 3, &["#b0683a"]),
+    ("korg", 3, &["#c8a060"]),
+    ("brod", 2, &["#c8904a"]),
     ("vagg", 4, &["#c8b088"]),
 ];
 
@@ -43,12 +46,12 @@ pub const MAX_MALA_MS: f64 = 200.0;
 pub fn motiv_for(sort: &str) -> Option<&'static str> {
     Some(match sort { "buske" => "busk", "vass" => "vass", "träd" => "trad", "olivträd" => "oliv", "palm" => "palm", "tuva" => "tuva", "sten" => "sten", "klippa" => "klippa", "hus" => "hus",
         "mur" => "mur", "pelare" => "pelare", "bord" => "bord", "bänk" => "bank", "grav" => "grav", "eld" => "eld", "trappa" => "trappa", "kors" => "kors", "kedja" => "kedja", "lampa" => "lampa",
-        "skriftrulle" => "skriftrulle", "tron" => "tron", _ => return None })
+        "skriftrulle" => "skriftrulle", "tron" => "tron", "kruka" => "kruka", "korg" => "korg", "bröd" => "brod", _ => return None })
 }
 /// kontaktskuggans halva bredd i cm (ungefär motivets halva bredd)
 pub fn bredd(motiv: &str) -> f32 {
     match motiv { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, "klippa" => 220.0, "hus" => 330.0, "mur" => 280.0,
-        "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, _ => 100.0 }
+        "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0, _ => 100.0 }
 }
 /// hur långt bort (m bakom scenen) en sort placeras: små saker syns inte långt bort, där tar markens drag över
 pub fn synavstand(sort: &str) -> f32 { match sort { "tuva" => 30.0, "sten" => 55.0, "vass" => 50.0, "buske" => 70.0, _ => 90.0 } }

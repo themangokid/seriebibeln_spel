@@ -478,6 +478,40 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             for _ in 0..[6, 2, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(100.0, 420.0); let l = r.m(20.0, 50.0); let f = d.ton(3); d.delar.push(Del::Band { farg: f, pkt: vec![(x, y, 0.3), (x + l / 2.0, y + r.s() * 2.0, 1.6), (x + l, y, 0.3)] }); }
             d.samla(start);
         }
+        "kruka" => {
+            // lerkruka: buk, hals, mynning, två handtag; skugga, mitt mot ljuset, en ljus stråle på buken
+            let v = valorer(f(0)); let l = d.ljus;
+            let (h, b) = (r.m(36.0, 44.0), r.m(26.0, 32.0));
+            let mut kropp = vec![(-b * 0.28, 0.0)];
+            for i in 0..=10 { let t = i as f32 / 10.0; let y = -h * t; let w = b * 0.5 * ((t * 3.14 * 0.85).sin() * 0.85 + 0.25) * if t > 0.8 { 0.55 } else { 1.0 }; kropp.push((-w, y)); }
+            for i in (0..=10).rev() { let t = i as f32 / 10.0; let y = -h * t; let w = b * 0.5 * ((t * 3.14 * 0.85).sin() * 0.85 + 0.25) * if t > 0.8 { 0.55 } else { 1.0 }; kropp.push((w, y)); }
+            kropp.push((b * 0.28, 0.0));
+            d.yta(kropp.clone(), v.skugga);
+            d.yta(krymp(&kropp, 0.84, (l.0 * 2.5, l.1 * 1.5)), v.mitt);
+            d.band(vec![(-b * 0.22, -h * 0.7, 0.3), (-b * 0.27, -h * 0.45, 2.0), (-b * 0.2, -h * 0.22, 0.3)], mix(v.mitt, v.ljus, 0.7));
+            d.yta(rekt(-b * 0.16, -h - 1.5, b * 0.16, -h + 1.5), lab("#2a1a12"));
+            for s in [-1.0f32, 1.0] { d.band(vec![(s * b * 0.14, -h * 0.9, 2.2), (s * b * 0.42, -h * 0.82, 2.4), (s * b * 0.4, -h * 0.64, 2.2)], mix(v.skugga, v.mitt, 0.5)); }
+            if d.reg.detalj == 0 { d.band(vec![(-b * 0.38, -h * 0.55, 0.3), (0.0, -h * 0.5, 0.8), (b * 0.38, -h * 0.55, 0.3)], v.skugga); }
+            tusch(&mut d, &mut r, &kropp, 1.4, tuschfarg);
+        }
+        "korg" => {
+            // flätad korg: fyra varv i två toner, några spjälor, ljus kant; ibland bröd i
+            let v = valorer(f(0));
+            let (b, h) = (r.m(40.0, 50.0), r.m(24.0, 30.0));
+            let kropp = vec![(-b * 0.38, 0.0), (-b * 0.5, -h), (b * 0.5, -h), (b * 0.38, 0.0)];
+            if r.f() < 0.6 { let br = valorer("#c8904a"); for i in 0..3 { let x = -b * 0.25 + i as f32 * b * 0.25; let k = klump(&mut r, (x, -h - 2.0), 7.0, 5.0, 10, 0.08); d.yta(k.clone(), br.mitt); d.yta(krymp(&k, 0.5, (-1.5, -1.5)), br.ljus); } }
+            d.yta(kropp.clone(), v.mitt);
+            for j in 0..4 { let y0 = -h * (j as f32 + 1.0) / 4.0; let y1 = y0 + h / 4.0; let w0 = b * (0.38 + 0.12 * (j as f32 + 1.0) / 4.0); let w1 = b * (0.38 + 0.12 * j as f32 / 4.0); d.yta(vec![(-w1, y1), (-w0, y0), (w0, y0), (w1, y1)], if j % 2 == 0 { mix(v.skugga, v.mitt, 0.4) } else { v.mitt }); }
+            if d.reg.detalj == 0 { for i in 0..5 { let t = i as f32 / 4.0 - 0.5; d.band(vec![(t * b * 0.8, -h + 1.0, 0.8), (t * b * 0.65, -1.0, 0.8)], v.skugga); } }
+            d.yta(rekt(-b * 0.52, -h - 2.0, b * 0.52, -h + 2.0), mix(v.mitt, v.ljus, 0.5));
+            tusch(&mut d, &mut r, &kropp, 1.4, tuschfarg);
+        }
+        "brod" => {
+            // runda platta bröd i en hög, med skåror
+            let v = valorer(f(0)); let l = d.ljus;
+            for i in 0..3 { let y = -4.0 - i as f32 * 5.0; let x = r.s() * 3.0; let k = klump(&mut r, (x, y), 14.0 - i as f32, 5.0, 14, 0.05);
+                d.yta(k.clone(), v.skugga); d.yta(krymp(&k, 0.8, (l.0 * 2.0, l.1 * 1.5)), v.mitt); d.yta(krymp(&k, 0.4, (l.0 * 4.0, l.1 * 2.5)), mix(v.mitt, v.ljus, 0.6)); tusch(&mut d, &mut r, &k, 1.0, tuschfarg); }
+        }
         "klippa" => {
             let v = valorer(f(0));
             let (b, h) = (r.m(300.0, 560.0), r.m(200.0, 380.0));
