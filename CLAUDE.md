@@ -19,6 +19,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - rx/rsk: bara Rust, generatorer, ingen handskriven JS/CSS/HTML/JSON/bash. JS-bibliotek får bara sökas efter, aldrig användas.
 
 ## Arbetssätt (användarens ord, 2026-12)
+- **Extremt effektivt, men inte slarvigt** (2026-12-05). Att lägga till saker som hela Bibeln senare använder är INTE ineffektivt. Det farliga är det som inte går att automatisera: varje tillägg ska vara generellt, i tabeller och kedjat, så att påsen kan knytas ihop och resten av Bibeln göras snabbt. Fråga för varje tillägg: går det här att köra för alla 66 böcker utan att jag rör det igen?
 - **Generella rx-program för hela Bibeln, inte Markus-lösningar.** Boken är alltid en parameter (`verk BOK …`, `kor … BOK`, `dev/scen.rs BOK K:V`). Spärrhaken `dev/checks/markusfritt.rs` får inte gå upp.
 - Färdiga kompilerade verktyg som styrs av parametrar och kedjas med rx-skript – inte omkompilering, inte engångsskript.
 - Mät först. Avbryt det som tar för lång tid. Tre saker är oacceptabla: gigabyte data, extrem bygg-/renderingstid, ett segt spel. Budgetar och om-så-regler: `STRATEGI.md`.
