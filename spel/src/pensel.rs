@@ -43,9 +43,14 @@ pub fn valorer(hex: &str) -> Valorer { let m = lab(hex); let d = |s: [f32; 3]| [
 
 // ---------------- duken: palett + delar ----------------
 pub type P = (f32, f32);
-pub struct Duk { pub palett: Vec<[u8; 4]>, pub delar: Vec<Del>, pub ljus: P }
+/// penselns reglage: skalor kring receptets värden (1 = som receptet). Styrs från kommandoraden (verk mala)
+/// så att man provar utan att kompilera.
+#[derive(Clone, Copy, Debug)]
+pub struct Reglage { pub lov: f32, pub budget: f32, pub gras: f32, pub ojamn: f32 }
+impl Default for Reglage { fn default() -> Self { Reglage { lov: 1.0, budget: 1.0, gras: 1.0, ojamn: 1.0 } } }
+pub struct Duk { pub palett: Vec<[u8; 4]>, pub delar: Vec<Del>, pub ljus: P, pub reg: Reglage }
 impl Duk {
-    pub fn ny(ljus: P) -> Self { let l = (ljus.0 * ljus.0 + ljus.1 * ljus.1).sqrt().max(1e-4); Duk { palett: vec![], delar: vec![], ljus: (ljus.0 / l, ljus.1 / l) } }
+    pub fn ny(ljus: P) -> Self { let l = (ljus.0 * ljus.0 + ljus.1 * ljus.1).sqrt().max(1e-4); Duk { reg: Reglage::default(), palett: vec![], delar: vec![], ljus: (ljus.0 / l, ljus.1 / l) } }
     /// färger avrundas till ett fåtal steg så paletten (och antalet element) hålls litet
     pub fn farg(&mut self, c: Lab) -> u8 {
         let q = [(c[0] * 40.0).round() / 40.0, (c[1] * 80.0).round() / 80.0, (c[2] * 80.0).round() / 80.0];
@@ -63,6 +68,7 @@ impl Duk {
 // ---------------- former ----------------
 /// klumpig sluten form (polärt brus); n punkter
 pub fn klump(r: &mut Rng, c: P, rx: f32, ry: f32, n: usize, ojamn: f32) -> Vec<P> {
+    let ojamn = ojamn * OJAMN.with(|o| o.get());
     let fas = [r.m(0.0, 6.283), r.m(0.0, 6.283), r.m(0.0, 6.283)];
     (0..n).map(|i| { let a = i as f32 / n as f32 * 6.283; let k = 1.0 + ojamn * ((a * 2.0 + fas[0]).sin() * 0.5 + (a * 3.0 + fas[1]).sin() * 0.3 + (a * 5.0 + fas[2]).sin() * 0.2); (c.0 + a.cos() * rx * k, c.1 + a.sin() * ry * k) }).collect()
 }
@@ -92,6 +98,7 @@ fn ton_farg(v: &Valorer, t: f32) -> Lab { if t < 0.5 { mix(v.skugga, v.mitt, t *
 // ---------------- penseltag ----------------
 /// lövverk: blockning (skugga hela formen, mitt och ljus ovanpå mot ljuset) + kantlöv i silhuetten + accentlöv i ljusgränsen
 pub fn lovverk(d: &mut Duk, r: &mut Rng, klumpar: &[Vec<P>], v: &Valorer, blad: f32, budget: usize) {
+    let (blad, budget) = (blad * d.reg.lov, (budget as f32 * d.reg.budget).round() as usize);
     let (x0, x1) = klumpar.iter().flatten().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.0), a.1.max(p.0)));
     let (y0, y1) = klumpar.iter().flatten().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.1), a.1.max(p.1)));
     let massa = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0);
@@ -164,6 +171,7 @@ pub fn tusch(d: &mut Duk, r: &mut Rng, p: &[P], vikt: f32, c: Lab) {
 }
 /// grässtrån vid foten: från roten (bred) till spetsen, lutar och böjer sig; mörk rot, ljus spets i två toner
 pub fn gras(d: &mut Duk, r: &mut Rng, bredd: f32, hojd: f32, antal: usize, v: &Valorer, vind: f32) {
+    let antal = (antal as f32 * d.reg.gras).round() as usize;
     let start = d.delar.len();
     for _ in 0..antal {
         let x = r.s() * bredd; let h = hojd * r.m(0.5, 1.2); let lut = (vind + r.s() * 14.0).to_radians();
@@ -177,9 +185,13 @@ pub fn gras(d: &mut Duk, r: &mut Rng, bredd: f32, hojd: f32, antal: usize, v: &V
 
 // ---------------- motiven ----------------
 /// ett motiv ur sitt recept; `fro` gör varianterna
-pub fn mala(sort: &str, farger: &[&str], fro: u64, ljus: P) -> Motiv {
+std::thread_local! { static OJAMN: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) }; }
+pub fn mala(sort: &str, farger: &[&str], fro: u64, ljus: P) -> Motiv { mala_med(sort, farger, fro, ljus, Reglage::default()) }
+/// som `mala`, med reglagen (verk mala sort lov=1.3 budget=0.6 …)
+pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) -> Motiv {
+    OJAMN.with(|o| o.set(reg.ojamn));
     let mut r = Rng::ny(fro);
-    let mut d = Duk::ny(ljus);
+    let mut d = Duk::ny(ljus); d.reg = reg;
     let f = |i: usize| farger[i % farger.len()];
     let tuschfarg = lab("#2a211c");
     let marken = valorer("#6a7a3e");

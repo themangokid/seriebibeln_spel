@@ -4,6 +4,8 @@
 //!   verk takt K:V-K:V [REF]     regissörens handlingar per vers; med REF: diff mot en sparad referens (fel → exit 1)
 //!   verk spara K:V-K:V [NAMN]   var aktörerna står vid varje takts början (för den som sjunker eller driver iväg)
 //!   verk tid K:V-K:V [LÄSFART]  var tiden går: regi, fysik (tick) och bild (rita) per takt, i ms
+//!   verk mala SORT [fro=A..B] [lov= budget= gras= ojamn=] [farg=#a,#b] [ut=FIL]
+//!                               måla ett motiv med valfria frön och reglage → kontaktark (SVG) + element/kB per frö
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -90,6 +92,38 @@ fn main() {
             }
             let takter = s.takter.len() as f64;
             println!("{} takter, {} bilder ({:.0} s speltid): regi {:.0} ms, fysik {:.0} ms ({:.3} ms/bild), rita {:.0} ms ({:.2} ms/ritad bild)", takter, n, n as f64 / 60.0, regi * 1e3, tick * 1e3, tick * 1e3 / n as f64, rita * 1e3, rita * 1e3 / (n / 4) as f64);
+        }
+        Some("mala") => {
+            use spel::pensel;
+            let sort = a.get(1).cloned().unwrap_or("busk".into());
+            let mut reg = pensel::Reglage::default();
+            let (mut fran, mut till) = (0u64, 8u64);
+            let mut farger: Vec<String> = spel::recept::RECEPT.iter().find(|r| r.0 == sort).map(|r| r.2.iter().map(|s| s.to_string()).collect()).unwrap_or(vec!["#5a7a42".into()]);
+            let mut ut = format!("/tmp/mala-{sort}.svg");
+            for x in &a[2..] {
+                let Some((k, v)) = x.split_once('=') else { continue };
+                let f = || v.parse::<f32>().unwrap_or(1.0);
+                match k {
+                    "lov" => reg.lov = f(), "budget" => reg.budget = f(), "gras" => reg.gras = f(), "ojamn" => reg.ojamn = f(),
+                    "fro" => { let (p, q) = v.split_once("..").unwrap_or((v, v)); fran = p.parse().unwrap_or(0); till = q.parse::<u64>().map(|q| q.max(fran + 1)).unwrap_or(fran + 1); }
+                    "farg" => farger = v.split(',').map(|s| s.to_string()).collect(),
+                    "ut" => ut = v.to_string(),
+                    _ => eprintln!("okänt reglage {k}"),
+                }
+            }
+            let fargref: Vec<&str> = farger.iter().map(|s| s.as_str()).collect();
+            let skala = match sort.as_str() { "trad" | "palm" => 0.5, "oliv" => 0.6, "hus" => 0.45, _ => 1.0 };
+            let n = (till - fran) as usize; let kol = n.min(6);
+            let mut svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#e8dcc0"/>"##, kol * 300, (n + kol - 1) / kol * 300);
+            for (i, fro) in (fran..till).enumerate() {
+                let m = pensel::mala_med(&sort, &fargref, pensel::fro(&sort, fro as usize), spel::recept::LJUS, reg);
+                let inne = pensel::drag::motiv_svg(&m);
+                println!("frö {fro:>3}: {:>3} element, {:>5.1} kB", inne.matches("<path").count(), inne.len() as f32 / 1024.0);
+                svg.push_str(&format!(r##"<g transform="translate({} {}) scale({skala})">{inne}</g><text x="{}" y="{}" font-size="18" fill="#555">{fro}</text>"##, (i % kol) * 300 + 150, (i / kol) * 300 + 260, (i % kol) * 300 + 10, (i / kol) * 300 + 290));
+            }
+            svg.push_str("</svg>");
+            std::fs::write(&ut, svg).unwrap();
+            println!("→ {ut}  ({sort}, frön {fran}..{till}, {reg:?})");
         }
         Some("mangd") => {
             use spel::plats::{mangd::{self, Hur}, saker, sakernas_z, PLATSER};
