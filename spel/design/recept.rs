@@ -27,6 +27,8 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("skriftrulle", 1, &["#e8dcb8", "#8a6a44"]),
     ("tron", 1, &["#c8a040"]),
     ("klippa", 3, &["#a8957a"]),
+    ("moln", 8, &["#ffffff"]),
+    ("vagg", 4, &["#c8b088"]),
 ];
 
 /// budgetar per motiv (provet gen/mala.rs stoppar bygget om de överskrids)

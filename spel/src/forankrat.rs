@@ -48,6 +48,26 @@ pub fn markdrag(k: &Kamera, z_min: f32, z_max: f32, salt: u64, per_cell: f32) ->
     ut
 }
 
+// ---------------- markens fläckar ----------------
+/// stora ljusare och mörkare fläckar på marken (som en målare blockar in en åker): en eller ingen per cell om
+/// 18 m (nära) eller 40 m (långt bort). (mitt, radie i x, radie i z, ljus?) i världen.
+pub fn flackar(k: &Kamera, z_min: f32, z_max: f32, salt: u64) -> Vec<(V3, f32, f32, bool)> {
+    let mut ut = vec![];
+    for (bi, &(zn, zf, cell)) in [(9.0f32, -30.0f32, 18.0f32), (-30.0, -260.0, 40.0)].iter().enumerate() {
+        let (zn, zf) = (zn.min(z_max), zf.max(z_min)); if zn <= zf { continue; }
+        let d = k.djup(v3(0.0, 0.0, zf)); if d <= 0.3 { continue; }
+        let halv = k.synligt(d) / 2.0 + cell * 2.0;
+        for iz in (zf / cell).floor() as i64..(zn / cell).ceil() as i64 { for ix in ((k.pos.x - halv) / cell).floor() as i64..((k.pos.x + halv) / cell).ceil() as i64 {
+            let mut t = Tal(hash(ix, iz, salt ^ 0xF1AC ^ bi as u64));
+            if t.f() < 0.35 { continue; }
+            let p = v3((ix as f32 + t.f()) * cell, 0.0, (iz as f32 + t.f()) * cell);
+            if p.z > zn || p.z <= zf { continue; }
+            ut.push((p, cell * t.m(0.25, 0.5), cell * t.m(0.12, 0.25), t.f() < 0.5));
+        } }
+    }
+    ut
+}
+
 // ---------------- moln ----------------
 /// molnen ligger i världen och driver med vinden; mönstret upprepas var L:e meter (L större än synfältet
 /// på molnens avstånd, så att ett moln aldrig byter plats i bild). (variant, läge, sträckning x, y)
@@ -68,10 +88,10 @@ pub fn moln(k: &Kamera, tid: f32, storm: f32) -> Vec<(usize, V3, f32, f32)> {
 }
 
 // ---------------- berg ----------------
-pub const BERG_STEG: f32 = 45.0;
+pub const BERG_STEG: f32 = 15.0;
 /// bergens kontur: höjden i fasta världspunkter (rutnät med steget BERG_STEG), täcker synfältet
 pub fn berg(k: &Kamera, z: f32, hojd: impl Fn(f32) -> f32) -> Vec<V3> {
-    let halv = k.synligt(k.djup(v3(0.0, 0.0, z))) / 2.0 + BERG_STEG * 2.0;
+    let halv = k.synligt(k.djup(v3(0.0, 0.0, z))) / 2.0 + 100.0; // fast marginal: hörnen hamnar alltid utanför bild
     let mut p = vec![v3(k.pos.x - halv - BERG_STEG * 2.0, -2.0, z)];
     for x in rutnat(k.pos.x - halv, k.pos.x + halv, BERG_STEG) { p.push(v3(x, hojd(x), z)); }
     p.push(v3(k.pos.x + halv + BERG_STEG * 2.0, -2.0, z));
@@ -101,6 +121,10 @@ mod prov {
     #[test]
     fn markdragen_ligger_still_i_varlden() {
         for dx in [0.37f32, 3.0, 9.0] { lika(markdrag(&kam(0.0), -260.0, 9.0, 11, 0.8), markdrag(&kam(dx), -260.0, 9.0, 11, 0.8), |m| m.pos.x, dx / 2.0 - 1.0, dx / 2.0 + 1.0, "markdrag"); }
+    }
+    #[test]
+    fn flackarna_ligger_still_i_varlden() {
+        for dx in [0.37f32, 3.0, 9.0] { lika(flackar(&kam(0.0), -260.0, 9.0, 4), flackar(&kam(dx), -260.0, 9.0, 4), |m| m.0.x, dx / 2.0 - 20.0, dx / 2.0 + 20.0, "fläckar"); }
     }
     #[test]
     fn molnen_ligger_still_i_varlden() {

@@ -135,7 +135,7 @@ fn main() {
             let ut = opt("ut").unwrap_or("/tmp/ark/alla.svg".into());
             let recept: Vec<_> = spel::recept::RECEPT.iter().filter(|r| valda.as_ref().map(|v| v.iter().any(|x| x == r.0)).unwrap_or(true)).collect();
             let (cw, ch) = (260.0f32, 220.0f32);
-            let mut svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#e8dcc0"/>"##, 110.0 + fron as f32 * cw, recept.len() as f32 * ch);
+            let mut svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><style>{}</style><rect width="100%" height="100%" fill="#8fb4d8"/>"##, 110.0 + fron as f32 * cw, recept.len() as f32 * ch, spel::bild::toner_dag());
             for (rad, (namn, _, farger)) in recept.iter().enumerate() {
                 svg.push_str(&format!(r##"<text x="8" y="{}" font-size="20" fill="#444">{namn}</text>"##, rad as f32 * ch + ch / 2.0));
                 for i in 0..fron {

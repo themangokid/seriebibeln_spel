@@ -135,6 +135,8 @@ pub fn motiv_svg(m: &Motiv) -> String {
             i += 1;
         }
         let c = m.palett.get(f as usize).copied().unwrap_or([0, 0, 0, 255]);
+        // tonklass (alfa 1): färgen sätts av scenen varje bild (.tN i en <style>), som ett justeringslager
+        if c[3] == 1 { ut.push_str(&format!(r##"<path class="t{}" d="{d}"/>"##, c[0])); continue; }
         let op = if c[3] < 250 { format!(r#" fill-opacity="{:.2}""#, c[3] as f32 / 255.0) } else { String::new() };
         ut.push_str(&format!(r##"<path fill="#{:02x}{:02x}{:02x}"{op} d="{d}"/>"##, c[0], c[1], c[2]));
     }

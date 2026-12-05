@@ -58,6 +58,9 @@ impl Duk {
         let r = rgb(q);
         match self.palett.iter().position(|p| *p == r) { Some(i) => i as u8, None => { self.palett.push(r); (self.palett.len() - 1) as u8 } }
     }
+    /// en tonklass i stället för en färg: scenen sätter färgen (.tN), t.ex. molnens ljus efter himlen
+    pub fn ton(&mut self, n: u8) -> u8 { let r = [n, 0, 0, 1]; match self.palett.iter().position(|p| *p == r) { Some(i) => i as u8, None => { self.palett.push(r); (self.palett.len() - 1) as u8 } } }
+    pub fn yta_t(&mut self, p: Vec<P>, n: u8) { let f = self.ton(n); self.delar.push(Del::Yta { farg: f, ringar: vec![p] }); }
     /// en yta med flera varv (hål)
     pub fn ytor(&mut self, ringar: Vec<Vec<P>>, c: Lab) { let f = self.farg(c); self.delar.push(Del::Yta { farg: f, ringar }); }
     pub fn yta(&mut self, p: Vec<P>, c: Lab) { let f = self.farg(c); self.delar.push(Del::Yta { farg: f, ringar: vec![p] }); }
@@ -451,6 +454,29 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(sits.clone(), v.mitt); d.yta(rekt(-90.0, -110.0, 90.0, -98.0), mix(v.mitt, v.ljus, 0.6)); d.yta(rekt(30.0, -98.0, 90.0, -44.0), mix(v.skugga, v.mitt, 0.5));
             if d.reg.detalj == 0 { for (x, y, c) in [(0.0f32, -230.0f32, "#3a6ac0"), (-40.0, -150.0, "#b02a3a"), (40.0, -150.0, "#2a9a5a")] { d.yta(klump(&mut r, (x, y), 7.0, 7.0, 8, 0.0), lab(c)); } }
             tusch(&mut d, &mut r, &rygg, 2.4, tuschfarg); tusch(&mut d, &mut r, &sits, 2.4, tuschfarg);
+        }
+        "moln" => {
+            // tonklasser t0 skugga (basen), t1 mitt, t2 ljus: scenen färgar efter himlen, kvällen och stormen
+            let (b, n) = (r.m(260.0, 520.0), 5 + (r.f() * 4.0) as usize);
+            let l = d.ljus;
+            let lober: Vec<(P, f32)> = (0..n).map(|i| { let x = -b / 2.0 + b * (i as f32 + 0.5) / n as f32; let mittv = 1.0 - (x / b * 2.0).abs(); let rr = r.m(40.0, 70.0) * (0.6 + mittv); ((x, -rr * r.m(0.3, 0.6)), rr) }).collect();
+            let form = |c: P, rr: f32, r: &mut Rng| -> Vec<P> { let mut k = klump(r, c, rr, rr * 0.9, 16, 0.06); for q in k.iter_mut() { q.1 = q.1.min(0.0); } k };
+            for (c, rr) in &lober { let f = form(*c, *rr, &mut r); d.yta_t(f, 0); }
+            d.yta_t(rekt(-b / 2.0 + 20.0, -18.0, b / 2.0 - 20.0, 0.0), 0);
+            for (c, rr) in &lober { let f = form((c.0 + l.0 * rr * 0.2, c.1 + l.1 * rr * 0.28 - 10.0), rr * 0.74, &mut r); d.yta_t(f, 1); }
+            for (c, rr) in lober.iter().filter(|x| x.1 > 50.0) { let f = form((c.0 + l.0 * rr * 0.3, c.1 + l.1 * rr * 0.4 - 10.0), rr * 0.5, &mut r); d.yta_t(f, 2); }
+            if d.reg.detalj == 0 { for (c, rr) in lober.iter().take(n) { if r.f() < 0.6 { let p = (c.0 + r.s() * rr * 0.5, c.1 - rr * 0.75); let f = form(p, rr * 0.28, &mut r); d.yta_t(f, 2); } } }
+        }
+        "vagg" => {
+            // innervägg, ett stycke om 6 m: puts i tonklasser t3 mörk, t4 mitt, t5 ljus (följer kvällen); ritas ovanpå väggens grundfärg
+            let b = 600.0;
+            d.yta_t(rekt(-b / 2.0, -95.0, b / 2.0, -80.0), 3);
+            d.yta_t(rekt(-b / 2.0, -80.0, b / 2.0, 0.0), 4);
+            if r.f() < 0.5 { let (x, y) = (r.m(-180.0, 120.0), -r.m(170.0, 210.0)); let mut nisch = vec![(x - 35.0, y + 60.0), (x - 35.0, y)]; for i in 0..=6 { let a = 3.14159 * (1.0 - i as f32 / 6.0); nisch.push((x + a.cos() * 35.0, y - a.sin() * 28.0)); } nisch.push((x + 35.0, y + 60.0)); d.yta(nisch.clone(), lab("#3a2a20")); d.yta_t(rekt(x - 40.0, y + 60.0, x + 40.0, y + 68.0), 5); tusch(&mut d, &mut r, &nisch, 2.0, tuschfarg); }
+            let start = d.delar.len();
+            for _ in 0..[8, 3, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(110.0, 380.0); let (sw, sh) = (r.m(30.0, 60.0), r.m(16.0, 24.0)); let c = if r.f() < 0.5 { 3 } else { 5 }; d.yta_t(krymp(&rekt(x, y, x + sw, y + sh), 0.9, (0.0, 0.0)), c); }
+            for _ in 0..[6, 2, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(100.0, 420.0); let l = r.m(20.0, 50.0); let f = d.ton(3); d.delar.push(Del::Band { farg: f, pkt: vec![(x, y, 0.3), (x + l / 2.0, y + r.s() * 2.0, 1.6), (x + l, y, 0.3)] }); }
+            d.samla(start);
         }
         "klippa" => {
             let v = valorer(f(0));
