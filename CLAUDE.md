@@ -31,6 +31,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - **Målet är spelet för varje bok** (2026-12-05). Ingen egen serie: serien är skärmbilder ur spelet när boken är klar. Den gamla seriekedjan används bara som data (seriens plan).
 - Protokollet: `spel/PROTOKOLL.md` (diagram: `rsk dev/protokoll.rs`). Pilot: Apostlagärningarna kapitel 1; ingen bok börjar utan protokollet.
 - Använd /rx och /rsk för allt eget arbete.
+- GitHub: `origin` = github.com/themangokid/seriebibeln_spel (gren `main`). Pusha efter varje incheckning.
 - **Beslut 2026-12-05 (gäller hela Bibeln):**
   - *Tecken:* bara det texten beskriver (molnsky, tungor av eld, vinddrag, ljus från himlen, syner) – aldrig en gestalt för Gud eller den Helige Ande.
   - *Död och våld:* som texten säger, men varje sådan händelse har också en mildare variant (händelsen utan detaljer) och det är lätt att byta, t.ex. en inställning i spelet. Båda varianterna sparas (animationer är billiga att spara).
