@@ -1,444 +1,419 @@
-# Arbete utan AI: vad du kan göra, och 350 frågor
+# Frågor till dig – svara med egna ord
 
-Skrivet 2026-12-05. När tokens är slut kan du göra allt här utan AI. Nästa session läser jag den här filen
-först och bygger vidare på dina svar.
+Skrivet 2026-12-05. Målet är något som fungerar nu. Publicering, mobil och teknik tar vi senare.
 
-**Hur du svarar:** skriv efter `Svar:` på samma rad. Korta svar räcker:
-- **J** = ja
-- **N** = nej
-- **?** = vet inte
-- **DV** = du väljer, jag litar på dig
-- **S** = hoppa över, inte viktigt
-- en siffra eller ett ord, eller en mening när du vill förklara
+**Hur det fungerar**
+- Varje fråga har ett **Nu:**, alltså det jag gör om du inte svarar. Håller du med kan du hoppa över frågan.
+- Skriv efter **Svar:** med egna meningar: vad jag ska göra, hur, och hur du tänker. Skäl och exempel hjälper mest.
+  "Som i … men …" går också bra.
+- ★ = de 40 viktigaste. Börja där om du har lite tid.
+- Hänvisa till Bibeln med bok och vers. Skriv inte av texten.
 
-Du kan svara i vilken ordning du vill, och obesvarade frågor är helt okej.
-Redigera direkt på GitHub (pennan på filen) eller i valfri textredigerare. Skriv aldrig om Bibelns text här; hänvisa med bok och vers.
+Nästa session läser jag den här filen först. Dina svar blir regler i `CLAUDE.md`, och jag frågar aldrig om något du redan svarat på.
 
 ---
 
-## Del 1 · Vad du kan göra utan AI (bäst först)
+## Det du kan göra utan AI
 
-1. **Svara på frågorna nedan.** Det är det som sparar mest tid för mig. Varje svar tar bort en gissning, och en
-   gissning kostar ofta en hel omgång att göra om. Börja med Del 3A och 3D (prioriteringar och Apostlagärningarna).
-2. **Granska bilder och skriv fel i en lista** (`GRANSKNING.md`, egen fil). Ett fel per rad:
-   `ACT 12:7 | fel person i bild | Herodes ska inte vara där`. Använd de här kategorierna:
-   fel person i bild · fel talare · fel plats · fel tid på dygnet · fel pose · fel föremål · ful bild · bra bild (spara).
-   Bilderna ligger i `spel/ut/scen/` och `spel/ut/ritbord.png` på GitHub.
-3. **Samla förebilder** (inspiration, inte kopior) i mappen `forlagor/` på GitHub, en undermapp per sak:
-   `forlagor/kruka/`, `forlagor/fangelse/`. Ta bilder från museer, arkeologi, egna foton och egna skisser.
-   Skriv källan i filnamnet (`kruka_israelmuseum.jpg`). Nyttigast är foton av riktiga antika föremål och
-   rekonstruktioner av hus, gator, skepp och tempel.
-4. **Skissa på papper och fotografera.** En snabb blyertsskiss av hur en scen ska se ut, alltså vem som står var och
-   vad som syns, är guld värd för nyckelscenerna: himmelsfärden, pingsten, Damaskusvägen och skeppsbrottet.
-   Lägg dem i `forlagor/scener/`.
-5. **Spela inte in röstmeddelanden** som jag ska tolka sen. Skriv hellre korta svar här; det går snabbare för oss båda.
-6. **Prioritera ritkön.** Öppna `spel/ut/ritko/ACT.md` och sätt en etta framför de tio saker du vill se först.
-7. **Läs en bok med "regissörsögon"**, till exempel 1 Mosebok. Skriv per kapitel: plats, tid på dygnet, vilka som är där,
-   och den viktigaste bilden. Det blir ett facit för regin. Mall:
-   `GEN 22 | berg i Moria | morgon→dag | Abraham, Isak, två tjänare, åsna | Isak på altaret, kniven, väduren i snåret`.
-8. **Skriv hur människor beskriver scener.** Du bad om att texten ska bli mer mänsklig. Skriv tio korta
-   scenbeskrivningar som du själv skulle säga dem ("Petrus sover tungt mellan två vakter, kedjorna rasslar"). Det blir
-   tonen jag lär mig av.
-9. **Testa spelet på telefon och dator** om du kan öppna `spel/ut/spelet.html`. Skriv vad som är segt, oklart eller fint.
-10. **Bestäm det som bara du kan bestämma:** stilen, målgruppen, vad som får visas och vad som är viktigast. Det är de flesta frågorna nedan.
-
-**Kräver dator med Rust, frivilligt:**
-- Klona repot. I mappen `spel/`: `cargo build --profile snabb --bins` och sedan
-  `target/snabb/verk scen ACT 12:4-12:9 300`. Bilderna hamnar som SVG i `/tmp/scen-*.svg`.
-- Det kräver också bibelmappen (`../bibel`) bredvid repot. Har du den inte, hoppa över detta.
+1. **Svara på frågorna**, ★ först.
+2. **Granska bilder** (`spel/ut/scen/`, `spel/ut/ritbord.png`). Skriv i `GRANSKNING.md`, en rad per fel:
+   `ACT 12:7 – Herodes ska inte vara där, Petrus ska sova bunden mellan två soldater.`
+3. **Samla förebilder** i `forlagor/SAK/`: foton av antika föremål, rekonstruktioner av hus, gator, skepp och tempel,
+   egna foton. Skriv källan i filnamnet.
+4. **Skissa nyckelscenerna** på papper och fotografera dem (`forlagor/scener/`): himmelsfärden, pingsten,
+   Damaskusvägen och skeppsbrottet. Pilar och streckgubbar räcker. Det viktiga är vem som står var och vad som syns.
+5. **Läs ett kapitel som regissör** (`REGI.md`): plats, tid på dygnet, vilka som är där och den viktigaste bilden.
+   `GEN 22 – berget i Moria, morgon – Abraham, Isak, två tjänare, åsna – Isak på altaret, väduren i snåret.`
+6. **Skriv tio scener som du skulle berätta dem** (`TON.md`), med en mening var. Det blir tonen för den mänskliga texten.
 
 ---
 
-## Del 2 · Så använder jag svaren
+## A · Helheten och känslan (F001–F020)
+*Det här avgör hur allt annat vägs.*
 
-Nästa session läser jag den här filen först och skriver beslut som gäller länge in i `CLAUDE.md`. Frågor som rör
-en bok eller ett kapitel blir rättelser i regin och ritkön. Allt du svarat på frågar jag aldrig igen.
+- **F001** ★ Vem gör vi det här för i första hand, och vad ska de känna när de spelar? *Nu: familjer, både barn och vuxna; läsvänligt och varmt.* Svar:
+- **F002** ★ Vilken bok vill du se riktigt bra först? *Nu: Apostlagärningarna, sedan 1 Mosebok.* Svar:
+- **F003** ★ Vad betyder "bra" för en bok, i den ordning du bryr dig? *Nu: rätt talare, rätt plats, rätt personer i bild, fina bilder, spelbart.* Svar:
+- **F004** ★ Färre saker riktigt fint, eller fler saker okej? *Nu: miljöer och personer okej överallt, nyckelscener riktigt fint.* Svar:
+- **F005** Ska det kännas som en tecknad serie, en illustrerad barnbibel eller en målning? *Nu: tecknad serie med målade miljöer.* Svar:
+- **F006** Finns det en barnbibel, serie, film eller ett spel vars känsla du vill åt? Vad är det med den? *Nu: ingen förebild.* Svar:
+- **F007** Finns det något du absolut inte vill att det ska likna? *Nu: inget.* Svar:
+- **F008** Hur allvarligt eller lekfullt får det vara? *Nu: allvarligt i texten, lite lekfullt i figurerna.* Svar:
+- **F009** Ska det vara humor i bilderna (en get som äter på en mantel)? *Nu: lite, aldrig när texten är allvarlig.* Svar:
+- **F010** Hur mycket ska bilden hitta på utöver texten (statister, djur, vardagsliv)? *Nu: lite liv i bakgrunden, aldrig något som säger emot texten.* Svar:
+- **F011** När texten och traditionen säger olika (stall eller grotta, äpple eller frukt), vad gäller? *Nu: texten, och tradition där texten är tyst.* Svar:
+- **F012** Ska bilderna vara historiskt riktiga (arkeologi) eller "som man brukar se det"? *Nu: historiskt riktigt när det går, igenkännbart.* Svar:
+- **F013** Poesi, brev och lagtext: bara text en lång tid framåt, okej? *Nu: ja.* Svar:
+- **F014** Breven: Paulus som skriver eller läser upp, eller bara text? *Nu: bara text tills vidare.* Svar:
+- **F015** Psaltaren: en stämningsbild per psalm (natur, ljus), eller bara text? *Nu: bara text.* Svar:
+- **F016** Profeternas syner: bilder eller profeten som talar? *Nu: profeten som talar, synerna senare.* Svar:
+- **F017** Hur ofta vill du se vad jag gjort? *Nu: ett ark med bilder efter varje arbetspass.* Svar:
+- **F018** När du ser ett fel, vill du att jag rättar just det, eller letar efter samma fel överallt? *Nu: samma fel överallt, med en regel.* Svar:
+- **F019** Vad stör dig mest i bilderna just nu? *Nu: att alla scener är samma ökenby.* Svar:
+- **F020** Vad gillar du mest i bilderna just nu? *Nu: vet inte.* Svar:
 
----
+## B · Spelaren: vad man gör (F021–F045)
+*Det här avgör hur mycket "spel" det är.*
 
-## Del 3 · Frågorna
+- **F021** ★ Vad ska spelaren göra i en scen, utöver att gå runt och se? *Nu: välja vem man är (aldrig Jesus) och gå runt medan texten berättas.* Svar:
+- **F022** Ska spelaren kunna prata med personer? Vad säger de i så fall? *Nu: nej, bara texten talar.* Svar:
+- **F023** Ska det finnas små uppgifter som texten ger ("hämta vatten" vid brunnen)? *Nu: inga uppgifter än.* Svar:
+- **F024** Får uppgifter hittas på, eller bara sådant som står i texten? *Nu: bara sådant som står.* Svar:
+- **F025** Ska spelaren kunna vara "onda" personer (Herodes, Saulus före Damaskus)? *Nu: ja, men inte göra våldet själv.* Svar:
+- **F026** Ska spelaren kunna vara en anonym person i folkmassan? *Nu: ja.* Svar:
+- **F027** Ska spelaren kunna vara ett djur (Bileams åsna, korparna hos Elia)? *Nu: nej.* Svar:
+- **F028** Ska spelaren kunna vara en ängel? *Nu: nej.* Svar:
+- **F029** Ska berättelsen vänta på spelaren, eller gå vidare av sig själv? *Nu: av sig själv, men man kan pausa.* Svar:
+- **F030** Ska man kunna hoppa till valfri vers? *Nu: ja.* Svar:
+- **F031** Ska man kunna plocka upp och bära saker (bröd, rullar, stenar)? *Nu: ja, saker som ligger löst.* Svar:
+- **F032** Ska saker kunna användas (lampan lyser, vattnet hälls)? *Nu: nej, bara bäras.* Svar:
+- **F033** Fysiken (saker som faller, rullar, knuffas): rolig eller i vägen? *Nu: kvar, men lugn.* Svar:
+- **F034** Ska figurerna reagera på spelaren (vända sig om, gå undan)? *Nu: gå undan.* Svar:
+- **F035** Ska man kunna samla något (platser man besökt, föremål, verser)? *Nu: nej.* Svar:
+- **F036** Ska det finnas frågor om texten efter ett kapitel? *Nu: nej.* Svar:
+- **F037** Ska kameran följa spelaren eller den som talar? *Nu: den som talar, spelaren när man går.* Svar:
+- **F038** Ska namnpilarna alltid synas? *Nu: ja; Jesu pil störst.* Svar:
+- **F039** Ska namnpilarna ha färger efter person? *Nu: samma färg för alla.* Svar:
+- **F040** Ska det finnas en karta över platserna i boken? *Nu: nej, senare.* Svar:
+- **F041** Ska det finnas en lista "vem är vem" med bild på varje person? *Nu: nej, senare.* Svar:
+- **F042** Ska den milda varianten av våld vara förvald? *Nu: ja.* Svar:
+- **F043** Ska kapitelbyten ha en titelbild? *Nu: ja, en stadsvy med kapitlets nummer.* Svar:
+- **F044** Ska man kunna välja "bara titta" (filmläge) och "spela"? *Nu: ja, två lägen.* Svar:
+- **F045** Något du vill kunna göra i spelet som jag inte frågat om? *Nu: —* Svar:
 
-### 3A · Mål och prioriteringar (F001–F025)
+## C · Regi: vem, var och när (F046–F080)
+*Det här avgör om bilden stämmer med texten. Det är reglerna som gäller hela Bibeln.*
 
-- **F001** Vem är huvudpubliken: barn, tonåringar, vuxna eller alla? Svar:
-- **F002** Om barn: från vilken ålder? Svar:
-- **F003** Ska spelet fungera på mobil först, dator först eller båda lika? Svar:
-- **F004** Vad är viktigast just nu: (a) en bok helt klar och fin, (b) alla böcker grovt, (c) något däremellan? Svar:
-- **F005** Om (a): vilken bok ska bli helt klar först? Apostlagärningarna, 1 Mosebok eller Markus? Svar:
-- **F006** Vad betyder "klar" för en bok för dig? Rätt talare, rätt plats, fina bilder, spelbar, film? Ranka. Svar:
-- **F007** Hur viktigt är det att man kan *spela* jämfört med att *titta* (film) (1–10)? Svar:
-- **F008** Ska serien (skärmbilder) ges ut som bok eller PDF, eller bara finnas i spelet? Svar:
-- **F009** Finns ett datum eller en händelse som något ska vara klart till? Svar:
-- **F010** Är det okej att en bok är "bara text" (poesi, brev) en lång tid framåt? Svar:
-- **F011** Ska breven (Romarbrevet m.fl.) visas som Paulus som skriver eller läser upp, eller bara som text? Svar:
-- **F012** Ska Psaltaren få bilder per psalm, en stämning (natur, ljus) eller bara text? Svar:
-- **F013** Ska profeterna (Jesaja m.fl.) ha bilder av synerna eller bara profeten som talar? Svar:
-- **F014** Uppenbarelseboken: synerna som bilder (utan Gud i bild) eller mest text? Svar:
-- **F015** Vilken bibelöversättning är det, och har du rätt att använda den i ett publicerat spel? Svar:
-- **F016** Ska spelet vara gratis, betalt eller för en församling, skola eller familj? Svar:
-- **F017** Ska det finnas ljud (röster, musik, ljudeffekter)? Svar:
-- **F018** Om röster: syntetiska röster okej, eller bara riktiga inläsare? Svar:
-- **F019** Ska spelet finnas på andra språk än svenska senare? Svar:
-- **F020** Hur mycket tid per vecka kan du lägga på granskning? Svar:
-- **F021** Vill du granska varje kapitel, eller räcker stickprov (ett av fem)? Svar:
-- **F022** Vem mer får se och tycka till (familj, församling, testare)? Svar:
-- **F023** Vad stör dig mest i nuvarande bilder? Välj en sak. Svar:
-- **F024** Vad gillar du mest i nuvarande bilder? Välj en sak. Svar:
-- **F025** Ska jag hellre göra färre saker riktigt fint, eller fler saker okej (1 = färre fint, 10 = fler okej)? Svar:
+- **F046** ★ En person som bara nämns ("Herodes tänkte"): ska den synas? *Nu: nej, bara de som är på platsen.* Svar:
+- **F047** ★ När ska en person komma in i bild: från scenens början, eller när texten säger det? *Nu: när texten säger det ("då stod en ängel där").* Svar:
+- **F048** ★ När texten säger "de" och det är oklart vilka: fler eller färre i bild? *Nu: färre, tydligt.* Svar:
+- **F049** ★ Hur många figurer får en bild ha? *Nu: högst runt 12 tydliga, sedan en folkmassa i bakgrunden.* Svar:
+- **F050** Ska statister finnas i städer (bär korgar, lagar mat)? *Nu: några få, i bakgrunden.* Svar:
+- **F051** När någon talar till en annan: ska de vända sig mot varandra? *Nu: ja, alltid.* Svar:
+- **F052** När någon ber: knäböja, stå med lyfta händer eller böja huvudet? *Nu: stå med lyfta händer (äldsta bildtraditionen).* Svar:
+- **F053** När texten säger "låg och sov": på golvet, på en bädd eller på en matta? *Nu: på en matta eller bädd om det finns, annars golvet.* Svar:
+- **F054** När någon är bunden: kedjor synliga mellan händerna? *Nu: ja, en kedja till en vakt.* Svar:
+- **F055** När texten säger "natt": helt mörkt med facklor eller blå natt där man ser bra? *Nu: blå natt, ljus från lampor och facklor.* Svar:
+- **F056** När tid på dygnet inte står: dag, eller samma som förra scenen? *Nu: samma som förra scenen.* Svar:
+- **F057** När platsen är oklar: svart bild med text, eller senaste platsen? *Nu: senaste platsen; svart bara vid ett verkligt hopp.* Svar:
+- **F058** När seriens plan och texten säger olika (Antiokia eller Jerusalem i Apg 12): vad gäller? *Nu: texten, alltid.* Svar:
+- **F059** Väder (storm, regn, åska): visa när texten säger det? *Nu: ja.* Svar:
+- **F060** Långa tal (Petrus, Stefanus, Paulus): ska bilden växla mellan talaren och lyssnarna? *Nu: ja, var tredje mening.* Svar:
+- **F061** Långa tal: dela i fler bilder, eller en bild med rullande text? *Nu: fler bilder.* Svar:
+- **F062** Återblickar i tal (Stefanus berättar om Abraham och Mose): visa bilder av det gamla? *Nu: ja, i sepiaton.* Svar:
+- **F063** Ska återblicksbilderna lånas från 1–2 Mosebok när de är gjorda? *Nu: ja, samma scener.* Svar:
+- **F064** Drömmar och syner: i en molnram, över hela bilden eller bara som text? *Nu: i en molnram ovanför den som drömmer.* Svar:
+- **F065** "Vi"-avsnitten i Apg (Lukas är med): ska Lukas synas? *Nu: ja, med namnpil.* Svar:
+- **F066** Hur känner man igen den som talar i en folkmassa? *Nu: kameran går till personen och pratbubblan pekar dit.* Svar:
+- **F067** Ska berättartexten stå i en ruta överst (som nu) eller nederst? *Nu: överst.* Svar:
+- **F068** Ska versnumren synas? *Nu: ja, i hakparentes.* Svar:
+- **F069** När två saker händer samtidigt på olika platser: två bilder efter varandra eller delad bild? *Nu: efter varandra.* Svar:
+- **F070** Ska folk som går till en plats synas gå dit, eller bara vara där i nästa bild? *Nu: bara vara där.* Svar:
+- **F071** Resor (Paulus mellan städer): en bild av skeppet eller vägen, eller hopp direkt? *Nu: en kort bild av skeppet eller vägen.* Svar:
+- **F072** När någon blir botad: syns förändringen (reser sig, glöd)? *Nu: reser sig, inget sken.* Svar:
+- **F073** När någon dör och uppväcks (Tabita, Eutychus): hur ser ögonblicket ut? *Nu: ögonen öppnas, sätter sig upp.* Svar:
+- **F074** När folk blir rädda: springer de iväg ur bild? *Nu: ja, om texten säger att de flyr.* Svar:
+- **F075** När folk blir glada: hoppar, lyfter händerna? *Nu: lyfter händerna.* Svar:
+- **F076** När någon gråter: syns tårar? *Nu: händer för ansiktet.* Svar:
+- **F077** Kameravinklar: ska jag använda underifrån och ovanifrån för dramatik? *Nu: sällan, bara i nyckelscener.* Svar:
+- **F078** Närbilder på ansikten: ofta eller sällan? *Nu: vid repliker som är viktiga.* Svar:
+- **F079** Vad gör de som lyssnar medan någon talar? *Nu: står stilla, vänder sig mot talaren, ibland en nick.* Svar:
+- **F080** En regel du vill att regin alltid ska följa som jag inte nämnt? *Nu: —* Svar:
 
-### 3B · Spelet: spelbarhet och kontroller (F026–F055)
+## D · Apostlagärningarna, kapitel för kapitel (F081–F170)
+*Det här blir rättelser direkt i boken som görs nu.*
 
-- **F026** Vad ska spelaren göra i en scen förutom att gå (prata, plocka upp, följa med, välja)? Svar:
-- **F027** Ska det finnas uppdrag ("hämta vatten åt Rebecka")? Svar:
-- **F028** Får uppdrag hittas på om de inte står i texten, eller bara sådant texten säger? Svar:
-- **F029** Ska spelaren kunna välja vilken person hen spelar i varje scen (utom Jesus)? Svar:
-- **F030** Ska spelaren kunna spela som en anonym person i folkmassan? Svar:
-- **F031** Ska spelaren kunna spela som "onda" personer (Herodes, Saulus före omvändelsen)? Svar:
-- **F032** Ska spelaren kunna spela som en ängel? Svar:
-- **F033** Ska spelaren kunna spela som ett djur (åsnan, Bileams åsna)? Svar:
-- **F034** Tangentbord: piltangenter eller WASD? Svar:
-- **F035** Mobil: virtuell joystick eller tryck där man vill gå? Svar:
-- **F036** Ska texten rulla fram av sig själv eller med ett tryck? Svar:
-- **F037** Lästempo: hur många sekunder per pratbubbla som standard? Svar:
-- **F038** Ska man kunna hoppa till valfri vers direkt? Svar:
-- **F039** Ska det finnas en karta över platserna i boken? Svar:
-- **F040** Ska det finnas en lista över personer ("vem är vem")? Svar:
-- **F041** Ska man kunna spara var man är? Svar:
-- **F042** Ska det finnas poäng, samlade föremål eller märken? Svar:
-- **F043** Om ja på F042: vad samlar man (verser, föremål, platser)? Svar:
-- **F044** Ska spelet fråga om texten efter ett kapitel (frågesport)? Svar:
-- **F045** Fysiken (saker som faller och rullar): rolig och viktig, eller bara störande (1–10)? Svar:
-- **F046** Ska figurerna kunna knuffa saker? Svar:
-- **F047** Ska kameran följa spelaren eller den som talar? Svar:
-- **F048** Ska man kunna zooma? Svar:
-- **F049** Ska namnpilar alltid synas eller bara när man håller över personen? Svar:
-- **F050** Ska namnpilarna ha färg efter person, eller samma färg för alla? Svar:
-- **F051** Hur stor ska texten vara på mobil, liten, mellan eller stor? Svar:
-- **F052** Ska det finnas ett "lugnt läge" för små barn (ingen våldsvariant alls, inga hotfulla miljöer)? Svar:
-- **F053** Ska mildare variant av våld vara förvald, eller den som texten säger? Svar:
-- **F054** Ska spelet fungera utan internet? Svar:
-- **F055** Får spelet vara en stor fil (>20 MB) om det blir finare? Svar:
+- **F081** ★ Kap 1, himmelsfärden: hur ser bilden ut i ditt huvud? *Nu: Olivbergets sluttning, Jerusalem i dalen, lärjungarna tittar upp, ett vitt moln tar Jesus.* Svar:
+- **F082** Kap 1: de två männen i vita kläder, med eller utan vingar? *Nu: utan vingar, ett svagt ljus kring dem.* Svar:
+- **F083** Kap 1: övre salen där de samlas: hur stor, hur många? *Nu: ett stort rum, de elva, kvinnorna, Maria.* Svar:
+- **F084** Kap 1: lottkastningen om Mattias: hur gör de? *Nu: två stenar i en kruka, en skakas ut.* Svar:
+- **F085** ★ Kap 2, pingsten: inne eller ute, hur ser det ut? *Nu: inne i övre salen, lågor över varje huvud, tygstycken fladdrar i vinden.* Svar:
+- **F086** Kap 2: tungorna av eld: små lågor eller ett eldsken som delar sig? *Nu: små lågor.* Svar:
+- **F087** Kap 2: folket från många länder: ska man se att de kommer från olika håll (kläder, hudfärg)? *Nu: ja, tydligt olika.* Svar:
+- **F088** Kap 2: var håller Petrus sitt tal? *Nu: på en trappa utanför huset, folk på gatan.* Svar:
+- **F089** Kap 2: dopet av tretusen: visas det? *Nu: en bild med vatten och många i kö.* Svar:
+- **F090** Kap 2: gemenskapen (de delar allt, bryter bröd): en varm bild? *Nu: ja, ett bord med bröd i ett hem.* Svar:
+- **F091** ★ Kap 3, Sköna porten: hur ser den ut? *Nu: stor bronsport i templet, den lame sitter på en matta bredvid.* Svar:
+- **F092** Kap 3: när den lame reser sig, hur mycket glädje? *Nu: han hoppar och lyfter armarna.* Svar:
+- **F093** Kap 3: Salomos pelarhall: lång pelargång med tak? *Nu: ja.* Svar:
+- **F094** Kap 4: rådet: hur sitter de? *Nu: i halvcirkel, översteprästen i mitten.* Svar:
+- **F095** Kap 4: Hannas och Kaifas, hur ser de ut? *Nu: gamla, vita dräkter, huvudbonader.* Svar:
+- **F096** Kap 4: huset som skakar när de ber: hur? *Nu: lampor svänger, damm faller.* Svar:
+- **F097** Kap 5, Ananias och Safira: hur visas det i milda varianten? *Nu: de sjunker ihop, unga män bär ut dem under ett tyg.* Svar:
+- **F098** Kap 5: fängelset där ängeln öppnar portarna: samma som i kap 12? *Nu: samma sorts fängelse, annan dörr.* Svar:
+- **F099** Kap 5: Gamaliel: hur ser han ut? *Nu: gammal, vitt skägg, lugn.* Svar:
+- **F100** Kap 5: när apostlarna slås: hur i milda varianten? *Nu: bara efteråt, de går glada därifrån.* Svar:
+- **F101** Kap 6: de sju som väljs: ska man se att de är grekisktalande? *Nu: ja, grekiska namn och lite annan klädsel.* Svar:
+- **F102** Kap 6: Stefanus ansikte som en ängels: hur? *Nu: ett varmt ljus på hans ansikte.* Svar:
+- **F103** ★ Kap 7, Stefanus tal: återblicksbilder eller bara Stefanus och rådet? *Nu: återblickar i sepia för Abraham, Josef och Mose.* Svar:
+- **F104** Kap 7: när han ser himlen öppnas: hur, utan att Gud syns? *Nu: ljus uppifrån, Jesus står i ljuset, ingen gestalt bredvid.* Svar:
+- **F105** Kap 7: steningen, mild variant: hur? *Nu: stenar i händer, Stefanus på knä som ber, bilden tonar bort.* Svar:
+- **F106** Kap 7: Saulus vaktar kläderna: hur tydligt? *Nu: ung man med kläder i famnen, namnpil.* Svar:
+- **F107** Kap 8: Samaria, hur ska den skilja sig från Jerusalem? *Nu: mindre stad på en kulle, inget tempel.* Svar:
+- **F108** Kap 8: Simon trollkarlen, hur ser han ut? *Nu: färggrann mantel, amuletter.* Svar:
+- **F109** ★ Kap 8: etiopiern i vagnen: hur ser vagnen och han ut? *Nu: täckt vagn med två hästar, mörk hud, rik klädsel, skriftrulle.* Svar:
+- **F110** Kap 8: dopet vid vägen: vilket vatten? *Nu: en liten damm vid vägkanten.* Svar:
+- **F111** Kap 8: Filippus rycks bort: hur? *Nu: han är borta i nästa bild, inget sken.* Svar:
+- **F112** ★ Kap 9, Damaskusvägen: hur ser bilden ut i ditt huvud? *Nu: Saulus till fots med följe, en vit stråle uppifrån, han faller, rösten som text i guld.* Svar:
+- **F113** Kap 9: syns Jesus vid Damaskus? *Nu: nej, bara ljuset och rösten.* Svar:
+- **F114** Kap 9: Saulus blind: hur visas det? *Nu: ögonen slutna, någon leder honom vid handen.* Svar:
+- **F115** Kap 9: Ananias i Damaskus: hur ser han ut? *Nu: medelålders, vänlig.* Svar:
+- **F116** Kap 9: korgen över muren: natt, hur hög mur? *Nu: natt, hög mur, korg i rep.* Svar:
+- **F117** Kap 9: Aeneas i Lydda, Tabita i Joppe: något särskilt? *Nu: änkorna visar kläder hon sytt.* Svar:
+- **F118** Kap 10: Kornelius hemma: hjälm eller barhuvad? *Nu: barhuvad hemma, hjälmen på ett bord.* Svar:
+- **F119** ★ Kap 10: Petrus syn med duken och djuren: vilka djur? *Nu: gris, orm, örn, kamel, ödla, i en duk som sänks från himlen.* Svar:
+- **F120** Kap 10: taket i Joppe: hur? *Nu: platt tak, havet i bakgrunden, middagstid.* Svar:
+- **F121** Kap 10: Anden faller över hedningarna: synligt? *Nu: inget sken, glädje och lyfta händer.* Svar:
+- **F122** Kap 11: Antiokia, hur ska den se ut? *Nu: stor romersk stad, pelargata, marmor.* Svar:
+- **F123** Kap 12: Jakob dödas: mild variant? *Nu: han förs bort av soldater.* Svar:
+- **F124** ★ Kap 12: Petrus i fängelset: hur ligger han, hur ser rummet ut? *Nu: på golvet mellan två soldater, kedja till var och en, glugg med galler, natt.* Svar:
+- **F125** Kap 12: ljusskenet när ängeln kommer: hela rummet eller kring ängeln? *Nu: kring ängeln och ut i rummet.* Svar:
+- **F126** Kap 12: järnporten som öppnar sig själv: animation? *Nu: ja, långsam.* Svar:
+- **F127** Kap 12: Rhode vid porten: hur? *Nu: ung tjänsteflicka, springer glad in utan att öppna.* Svar:
+- **F128** Kap 12: Herodes död: mild variant? *Nu: han faller ihop på tronen, bilden tonar bort.* Svar:
+- **F129** Kap 13: Cypern, Pafos: hur? *Nu: hamnstad, ståthållarens palats.* Svar:
+- **F130** Kap 13: Elymas blir blind: hur? *Nu: han famlar med händerna, en dimma över ögonen.* Svar:
+- **F131** Kap 13: synagogan i Antiokia i Pisidien: hur? *Nu: stenbänkar längs väggarna, rullar, lampor.* Svar:
+- **F132** Kap 14: Lystra, prästen med oxar och kransar: hur mycket? *Nu: två oxar med blomsterkransar, Zeustemplet vid porten.* Svar:
+- **F133** Kap 14: Paulus stenas, mild variant? *Nu: han ligger stilla utanför staden, lärjungarna står runt, han reser sig.* Svar:
+- **F134** Kap 15: mötet i Jerusalem: hur? *Nu: många i en sal, Jakob leder.* Svar:
+- **F135** Kap 15: brevet: syns det i flera bilder? *Nu: ja, som en rulle med sigill.* Svar:
+- **F136** Kap 16: mannen från Makedonien: hur? *Nu: i en molnram när Paulus sover, makedonisk mantel och hatt.* Svar:
+- **F137** Kap 16: Lydia vid floden: hur viktigt är purpurtyget? *Nu: tydligt, hon har en bunt purpur.* Svar:
+- **F138** Kap 16: slavflickan: hur? *Nu: ung, trasig klädsel, ägarna bakom henne.* Svar:
+- **F139** ★ Kap 16: fängelset i Filippi vid midnatt: hur ser jordbävningen ut? *Nu: väggen spricker, dörrar slås upp, kedjor faller, Paulus och Silas sjunger i stocken.* Svar:
+- **F140** Kap 16: fångvaktaren med svärdet: mild variant? *Nu: han håller svärdet, Paulus ropar, han släpper det.* Svar:
+- **F141** Kap 17: Tessalonike och Berea: något särskilt? *Nu: vanliga städer, i Berea folk med rullar.* Svar:
+- **F142** ★ Kap 17: Aten: hur? *Nu: Akropolis i bakgrunden, statyer överallt, Paulus på Areopagens klippa.* Svar:
+- **F143** Kap 17: altaret åt en okänd gud: ska skriften synas? *Nu: grekiska bokstäver, texten säger vad det står.* Svar:
+- **F144** Kap 18: Korint, tältverkstaden: visa den? *Nu: ja, Paulus syr med Akvila och Priskilla.* Svar:
+- **F145** Kap 18: Gallio vid domarsätet: hur? *Nu: romersk ämbetsstol på ett podium, toga.* Svar:
+- **F146** Kap 19: Efesos: hur? *Nu: Dianatemplet stort i bakgrunden, den stora teatern.* Svar:
+- **F147** Kap 19: Skevas söner som flyr: mild variant? *Nu: de springer ut ur huset i trasiga kläder.* Svar:
+- **F148** Kap 19: trolldomsböckerna bränns: hur? *Nu: stor brasa med rullar, folk som kastar dit.* Svar:
+- **F149** Kap 19: upploppet på teatern: hur många? *Nu: en full teater, några tydliga ansikten.* Svar:
+- **F150** Kap 20: Eutychus faller: mild variant? *Nu: han somnar i fönstret, bilden visar honom på marken och Paulus som omfamnar honom.* Svar:
+- **F151** Kap 20: avskedet i Miletos: hur? *Nu: på stranden, skeppet väntar, de kramas.* Svar:
+- **F152** Kap 21: Agabus med bältet: viktig bild? *Nu: ja, han binder sina egna händer och fötter.* Svar:
+- **F153** Kap 21: upploppet i templet och trappan till borgen: hur? *Nu: soldater bär Paulus uppför trappan, folk ropar nedanför.* Svar:
+- **F154** Kap 22: Paulus talar från trappan: hur? *Nu: han står överst, lyfter handen, folket tystnar.* Svar:
+- **F155** Kap 23: Paulus systerson berättar om komplotten: hur? *Nu: en pojke viskar till en officer.* Svar:
+- **F156** Kap 23: nattmarschen till Cesarea: hur stor? *Nu: en kolonn soldater och ryttare i natt, Paulus på en häst.* Svar:
+- **F157** Kap 24–26: Felix, Festus, Agrippa: hur ska de skilja sig? *Nu: Felix med Drusilla, Festus nyare och stelare, Agrippa och Bernike med mest prakt.* Svar:
+- **F158** Kap 26: Paulus berättar om Damaskus igen: återblick? *Nu: ja, samma bild som kap 9 i sepia.* Svar:
+- **F159** ★ Kap 27: skeppet: hur stort och hur ser det ut? *Nu: stort spannmålsskepp, ett råsegel, akter som en svanhals, många människor på däck.* Svar:
+- **F160** ★ Kap 27: stormen: hur hotfull? *Nu: mörka vågor, regn, seglet nere, men inte skrämmande för barn.* Svar:
+- **F161** Kap 27: Paulus bryter brödet på skeppet: viktig bild? *Nu: ja, lugn mitt i stormen.* Svar:
+- **F162** ★ Kap 27: skeppsbrottet vid Malta: hur? *Nu: skeppet fast på ett rev, aktern bryts, folk simmar och håller sig i plankor mot en vik.* Svar:
+- **F163** Kap 28: ormen och elden på Malta: hur? *Nu: Paulus skakar ormen i elden, öborna stirrar.* Svar:
+- **F164** Kap 28: Publius och hans far: hur? *Nu: en villa, fadern i en bädd.* Svar:
+- **F165** Kap 28: vägen till Rom, bröderna som möter honom: hur? *Nu: en romersk väg med milstenar, en grupp som kramar honom.* Svar:
+- **F166** Kap 28: Paulus i Rom: hur? *Nu: ett hyrt rum, en soldat med kedja, många besökare, öppet fönster mot staden.* Svar:
+- **F167** Kap 28: ska Rom se ut som Rom på 60-talet (utan Colosseum)? *Nu: ja.* Svar:
+- **F168** Vilka fem bilder i Apostlagärningarna är viktigast för dig? *Nu: himmelsfärden, pingsten, Damaskus, fängelset i Filippi, skeppsbrottet.* Svar:
+- **F169** Finns det något i Apostlagärningarna du alltid tänkt på som en bild? *Nu: —* Svar:
+- **F170** Något i Apostlagärningarna du inte vill ska visas alls? *Nu: —* Svar:
 
-### 3C · Regi och text (F056–F085)
+## E · Moseböckerna (F171–F210)
+*Det här är nästa block efter Apostlagärningarna.*
 
-- **F056** När texten säger "de" och det är oklart vilka: hellre fler i bild eller färre? Svar:
-- **F057** Ska personer som bara *nämns* (Herodes som "tänkte") ses i en liten "tankebubbla"-ruta, eller inte alls? Svar:
-- **F058** Ska den som talar alltid vändas mot den hen talar till? Svar:
-- **F059** Ska folkmassor vara stora (många figurer) eller små och tydliga? Svar:
-- **F060** Max antal figurer i en bild (ungefär)? Svar:
-- **F061** Ska det finnas statister (folk som går förbi) i städer? Svar:
-- **F062** Får statister göra saker (bära korgar, laga mat)? Svar:
-- **F063** När någon ber: knäböja, stå med upplyfta händer eller böja huvudet? Svar:
-- **F064** När någon dör i texten: falla ner, ligga stilla eller tona bort (mild variant)? Svar:
-- **F065** Om plats är oklar: svart bild med berättartext (som nu) eller senaste plats? Svar:
-- **F066** Ska tid på dygnet alltid visas (ljus, himmel) även när texten inte säger det? Svar:
-- **F067** När texten säger "på natten": helt mörkt med facklor, eller blå natt där man ser bra? Svar:
-- **F068** Ska väder visas när texten nämner det (storm, regn)? Svar:
-- **F069** Talar Paulus i långa tal (Apg 13, 17, 22, 26): ska bilden växla mellan lyssnarna, eller ligga still? Svar:
-- **F070** Ska långa tal delas i fler bilder, eller en bild med rullande text? Svar:
-- **F071** När texten citerar Gamla testamentet i ett tal: visa en liten bild av den gamla händelsen? Svar:
-- **F072** Ska återblickar (Stefanus tal i Apg 7 om Abraham och Mose) visas som bilder? Svar:
-- **F073** Om ja på F072: i annan färgton (sepia) så man förstår att det är en återblick? Svar:
-- **F074** Ska "vi"-avsnitten i Apostlagärningarna (Lukas är med) visa Lukas som figur? Svar:
-- **F075** Hur ska Lukas se ut? Svar:
-- **F076** Ska drömmar och syner visas i en molnram, i hela bilden eller bara som text? Svar:
-- **F077** När en ängel talar: syns ängeln, eller bara ljus och röst? Svar:
-- **F078** "Herrens ängel" i GT (som ibland tolkas som Gud): ljus utan gestalt, eller ängel? Svar:
-- **F079** Djävulen/Satan: gestalt, skugga eller bara röst? Svar:
-- **F080** Onda andar (besatta): visas något, eller bara personens beteende? Svar:
-- **F081** Ska Jesus synas i Apostlagärningarna (himmelsfärden, Stefanus syn, Damaskus)? Hur? Svar:
-- **F082** Damaskusvägen: syns Jesus, eller bara ljuset och rösten? Svar:
-- **F083** Stefanus ser Jesus stå vid Guds högra sida: hur visas det utan att Gud syns? Svar:
-- **F084** Pratbubblor eller textruta längst upp för berättartext (som nu)? Svar:
-- **F085** Ska versnumren synas i texten? Svar:
+- **F171** ★ Skapelsen: hur ska de sex dagarna se ut? *Nu: rymd och ljus, sedan jorden som fylls dag för dag.* Svar:
+- **F172** Adam och Eva före fallet: hur klädda? *Nu: dolda bakom växter och ljus.* Svar:
+- **F173** Ormen i Eden: hur? *Nu: en orm i trädet, utan ben.* Svar:
+- **F174** Frukten: äpple eller annan frukt? *Nu: en okänd frukt (texten säger bara frukt).* Svar:
+- **F175** Keruberna och svärdet vid Eden: hur? *Nu: två gestalter med vingar, ett svärd av eld som vänder sig.* Svar:
+- **F176** Kain och Abel: mild variant? *Nu: Kain höjer handen, bilden tonar bort, Abel ligger på marken.* Svar:
+- **F177** ★ Noas ark: form och storlek? *Nu: en lång låda av trä med tak, enorm jämfört med människorna.* Svar:
+- **F178** Djuren till arken: hur många sorters? *Nu: ett tjugotal tydliga par.* Svar:
+- **F179** Floden: hur hotfull? *Nu: regn och stigande vatten, inga drunknande.* Svar:
+- **F180** Regnbågen: hur? *Nu: över arken på berget.* Svar:
+- **F181** Babels torn: hur? *Nu: ett trappstegstorn av tegel.* Svar:
+- **F182** Abraham: hur ser han ut? *Nu: gammal men stark, vitt skägg, enkel mantel, stav.* Svar:
+- **F183** Sara: hur? *Nu: vacker även gammal, slöja.* Svar:
+- **F184** Abrahams läger: hur stort? *Nu: flera svarta tält, tjänare, får, kameler.* Svar:
+- **F185** De tre besökarna vid Mamre: hur? *Nu: tre män i vitt, inget sken.* Svar:
+- **F186** Sodoms förstörelse: hur? *Nu: eld från himlen över staden i fjärran, Lots hustru vänder sig om och blir vit sten.* Svar:
+- **F187** ★ Isaks offer: hur nära får det gå? *Nu: kniven höjd, ängelns röst, väduren i snåret; mild variant utan kniven.* Svar:
+- **F188** Rebecka vid brunnen: hur? *Nu: hon ger kamelerna vatten ur en kruka.* Svar:
+- **F189** Jakobs stege: trappa eller stege? *Nu: en bred stentrappa upp i ljuset, änglar utan vingar.* Svar:
+- **F190** Jakob brottas vid Jabbok: hur, när Gud inte får synas? *Nu: en man i skuggan, ansiktet syns aldrig.* Svar:
+- **F191** Josefs dräkt: hur? *Nu: lång dräkt med ärmar i flera färger.* Svar:
+- **F192** Egypten: hur? *Nu: Nilen, palmer, tempel med pelare; pyramider långt bort.* Svar:
+- **F193** Farao: hur? *Nu: egyptisk huvudbonad, smink, guld.* Svar:
+- **F194** Josef i Egypten: hur ändras hans utseende? *Nu: rakad, egyptiska kläder, guldkedja.* Svar:
+- **F195** ★ Brinnande busken: hur? *Nu: en taggig buske i öknen, lågor utan att den brinner upp, Mose barfota.* Svar:
+- **F196** Plågorna: alla tio som egna bilder? *Nu: ja, en bild var.* Svar:
+- **F197** Förstföddas död: hur? *Nu: natt, blod på dörrposterna, klagan i fjärran.* Svar:
+- **F198** ★ Röda havet: hur? *Nu: höga vattenväggar, torr botten, molnstoden bakom.* Svar:
+- **F199** Molnstoden och eldstoden: hur? *Nu: en hög vit pelare om dagen, en eldpelare om natten.* Svar:
+- **F200** Manna och vaktlar: hur? *Nu: vita korn på marken på morgonen, fåglar överallt.* Svar:
+- **F201** ★ Sinai: hur? *Nu: ett mörkt berg i moln och blixtar, folket på avstånd.* Svar:
+- **F202** Lagtavlorna: form? *Nu: två stentavlor med rundad överkant.* Svar:
+- **F203** Guldkalven: hur? *Nu: en liten kalv på ett podium, folk dansar.* Svar:
+- **F204** Tabernaklet: hur noga? *Nu: noga efter texten, det är värt det.* Svar:
+- **F205** Förbundsarken och keruberna: hur? *Nu: guldkista med två keruber med vingar mot varandra.* Svar:
+- **F206** Arons dräkt: hur noga? *Nu: noga, med bröstskölden och de tolv stenarna.* Svar:
+- **F207** 3 Mosebok: text eller bilder? *Nu: mest text, bilder vid offren och festerna.* Svar:
+- **F208** 4 Mosebok: vilka bilder är viktigast? *Nu: spejarna med druvklasen, kopparormen, Bileams åsna.* Svar:
+- **F209** 5 Mosebok: Mose som talar, eller återblickar? *Nu: Mose talar, och sist Nebo-berget.* Svar:
+- **F210** Moses död på Nebo: hur? *Nu: han ser ut över landet i solnedgång, bilden tonar bort.* Svar:
 
-### 3D · Apostlagärningarna, kapitel för kapitel (F086–F175)
+## F · Ritstil och föremål (F211–F255)
+*Det här avgör hur allt ritas framöver.*
 
-Svara med det som är viktigast att få rätt i bilden. "DV" om du litar på texten.
+- **F211** ★ Stilen nu (platta färger, svart kontur, en enkel skugga): behålla, eller ändra något? *Nu: behålla.* Svar:
+- **F212** Konturerna: tunnare, samma eller tjockare? *Nu: samma.* Svar:
+- **F213** Färgerna: jordiga och dämpade, eller klarare? *Nu: jordiga.* Svar:
+- **F214** Skuggor: mjuka övergångar eller två hårda toner? *Nu: två till tre toner.* Svar:
+- **F215** Slitage på saker (repor, fläckar): mycket, lite, inget? *Nu: lite.* Svar:
+- **F216** ★ De tio viktigaste föremålen i hela Bibeln, enligt dig? *Nu: kruka, bröd, lampa, skriftrulle, altare, svärd, tält, brunn, båt, krona.* Svar:
+- **F217** Krukor: hur många olika behövs? *Nu: tjugo, generator.* Svar:
+- **F218** Krukor: dekorerade eller enkla? *Nu: mest enkla, några målade.* Svar:
+- **F219** ★ Träd: vilka sorter är viktigast? *Nu: oliv, fikon, palm, ceder, ek, akacia.* Svar:
+- **F220** Hus: platt tak med räcke och trappa utanpå? *Nu: ja.* Svar:
+- **F221** Hus: hur många olika per stad? *Nu: tjugo varianter, generator.* Svar:
+- **F222** Stadsmurar: alla städer eller bara stora? *Nu: alla som texten säger har mur.* Svar:
+- **F223** Marknadsstånd: vilka varor? *Nu: frukt, tyg, krukor, fisk, kryddor.* Svar:
+- **F224** Brunnar: hur? *Nu: rund stenkant, rep och hink.* Svar:
+- **F225** Oljelampor: alltid tända inne? *Nu: bara på kvällen och natten.* Svar:
+- **F226** Mynt: ska man se skillnad på olika mynt? *Nu: guld, silver och koppar, inget mer.* Svar:
+- **F227** Romerska soldater: röd tunika, hjälm med kam? *Nu: ja.* Svar:
+- **F228** Centurion: hur ser man att han är officer? *Nu: tvärställd kam på hjälmen, stav, kappa.* Svar:
+- **F229** Tempelvakter: hur skiljer de sig från romarna? *Nu: judisk klädsel, spjut, ingen romersk hjälm.* Svar:
+- **F230** Skepp: hur många sorters? *Nu: fiskebåt, handelsskepp, krigsskepp.* Svar:
+- **F231** ★ De tio viktigaste djuren? *Nu: får, åsna, kamel, oxe, get, duva, fisk, lejon, häst, orm.* Svar:
+- **F232** Åsnan: färg? *Nu: grå, ljus mule.* Svar:
+- **F233** Kamelen: en eller två pucklar? *Nu: en (dromedar).* Svar:
+- **F234** Får och getter: hur skiljer man dem? *Nu: får vita och runda, getter mörka med horn.* Svar:
+- **F235** Duvor: vita eller grå? *Nu: grå, vita vid dopet.* Svar:
+- **F236** Bröd: platt eller runt? *Nu: platta runda bröd.* Svar:
+- **F237** Vin: i vad? *Nu: krukor och bägare; skinnsäckar när texten säger det.* Svar:
+- **F238** Fattigas kläder: lappade? *Nu: ja, lite.* Svar:
+- **F239** Rikas kläder: smycken och färgade tyger? *Nu: ja.* Svar:
+- **F240** Sandaler eller barfota för fattiga? *Nu: sandaler, barfota för tiggare.* Svar:
+- **F241** Män: huvudduk ute? *Nu: de flesta.* Svar:
+- **F242** Kvinnor: slöja? *Nu: de flesta gifta.* Svar:
+- **F243** Barn i folkmassor? *Nu: ja, några.* Svar:
+- **F244** Hudfärger: varierade? *Nu: ja, Medelhavet, Afrika, Persien.* Svar:
+- **F245** Ikonbasen (emojier i spelets stil) tills något är ritat: okej? *Nu: ja.* Svar:
+- **F246** När en ikon blir fel (snögubbe för "snö"): visa eller hellre tomt? *Nu: hellre tomt när det är modernt.* Svar:
+- **F247** Hur många varianter är rimligt för en sak som syns ofta? *Nu: 3–5, generator för de vanligaste.* Svar:
+- **F248** Får jag rita hela nyckelscener för hand i andra böcker utan att fråga? *Nu: fråga först.* Svar:
+- **F249** Vilka saker i ritbordet ser fel ut? *Nu: —* Svar:
+- **F250** Vilka saker i ritbordet ser bra ut och ska vara förebild? *Nu: —* Svar:
+- **F251** Skeppet: likt eller olikt ett riktigt romerskt skepp? *Nu: likt, behöver mer arbete.* Svar:
+- **F252** Porten: torn eller utan? *Nu: fyra varianter, alla får användas.* Svar:
+- **F253** Ska föremål vara lite överdrivet stora så de syns (som i serier)? *Nu: ja, lite.* Svar:
+- **F254** Ska saker som spelaren kan plocka upp synas tydligare? *Nu: ja, en svag kontur.* Svar:
+- **F255** Något föremål du saknar helt? *Nu: —* Svar:
 
-- **F086** Kap 1: var står lärjungarna vid himmelsfärden, på Olivbergets topp eller sluttning med Jerusalem i bakgrunden? Svar:
-- **F087** Kap 1: hur ska molnet som tar Jesus se ut (vitt moln, ljus, båda)? Svar:
-- **F088** Kap 1: de två männen i vita kläder: änglar med vingar eller utan? Svar:
-- **F089** Kap 1: lottkastningen (Mattias): vad för slags lotter (stenar, stickor)? Svar:
-- **F090** Kap 2: pingsten, inne i ett hus eller ute? Hur stort rum? Svar:
-- **F091** Kap 2: tungor av eld: små lågor över varje huvud, eller ett eldsken? Svar:
-- **F092** Kap 2: vinddraget: synligt (virvlar, tyg som fladdrar) eller bara ljud/text? Svar:
-- **F093** Kap 2: Petrus tal: på en trappa, ett tak, en gata eller vid templet? Svar:
-- **F094** Kap 2: de 3000 som döps: visas dopet (vatten), eller bara folkmassan? Svar:
-- **F095** Kap 3: Sköna porten. Har du en förebild i tankarna (bronsport, stor tempelport)? Svar:
-- **F096** Kap 3: den lame mannen: sittande på en matta vid porten? Svar:
-- **F097** Kap 3: när han hoppar upp, ett glatt hopp (animation)? Svar:
-- **F098** Kap 4: rådet (Stora rådet), sittande i halvcirkel? Svar:
-- **F099** Kap 4: hur ska översteprästen se ut (Hannas, Kaifas)? Svar:
-- **F100** Kap 4: huset som skakar när de ber. Visa skakning? Svar:
-- **F101** Kap 5: Ananias och Safira dör. Mild variant: hur (de sjunker ihop, bärs ut utan detaljer)? Svar:
-- **F102** Kap 5: ängeln öppnar fängelset om natten. Samma fängelse som kap 12 eller ett annat? Svar:
-- **F103** Kap 5: Gamaliel, ung eller gammal, hur ser han ut? Svar:
-- **F104** Kap 5: apostlarna piskas. Visas det, eller bara efteråt? Svar:
-- **F105** Kap 6: de sju diakonerna, olika utseenden (grekiskt judiska)? Svar:
-- **F106** Kap 6: Stefanus ansikte "som en ängels". Visa ett ljus på ansiktet? Svar:
-- **F107** Kap 7: Stefanus långa tal. Återblicksbilder (Abraham, Josef, Mose), eller bara Stefanus och rådet? Svar:
-- **F108** Kap 7: stening av Stefanus. Mild variant: hur? Svar:
-- **F109** Kap 7: Saulus vaktar kläderna. Ska Saulus redan vara tydligt utmärkt med namnpil här? Svar:
-- **F110** Kap 8: Filippus i Samaria. Hur ska Samaria skilja sig från Jerusalem? Svar:
-- **F111** Kap 8: Simon trollkarlen: utklädd, med föremål? Svar:
-- **F112** Kap 8: etiopiern i vagnen. Vilken sorts vagn (täckt, öppen, hästar eller oxar)? Svar:
-- **F113** Kap 8: etiopiern, mörk hud, rik klädsel, med skriftrulle. Något mer? Svar:
-- **F114** Kap 8: dopet i vatten vid vägen. Liten bäck eller damm? Svar:
-- **F115** Kap 8: Filippus "rycks bort". Försvinner i ljus eller bara borta i nästa bild? Svar:
-- **F116** Kap 9: Damaskusvägen. Saulus till fots eller på häst (texten säger inte häst)? Svar:
-- **F117** Kap 9: ljuset från himlen: en stråle, eller hela bilden vit? Svar:
-- **F118** Kap 9: Saulus blind i tre dagar. Visa med slutna ögon, bindel eller mörk bild? Svar:
-- **F119** Kap 9: Ananias i Damaskus. Hur ser han ut? Svar:
-- **F120** Kap 9: Saulus firas ner i en korg över muren. Natt? Hur hög mur? Svar:
-- **F121** Kap 9: Tabita uppväcks. Övre rum, änkor som visar kläder. Viktigt med kläderna? Svar:
-- **F122** Kap 10: Kornelius, romersk officer. Hjälm eller barhuvad hemma? Svar:
-- **F123** Kap 10: Petrus syn på taket med duken och djuren. Vilka djur ska synas? Svar:
-- **F124** Kap 10: taket i Joppe, platt tak med räcke och utsikt mot havet? Svar:
-- **F125** Kap 10: den helige Ande faller över hedningarna. Visa något (ljus, eld) eller bara deras glädje? Svar:
-- **F126** Kap 11: Antiokia. Grekisk-romersk stad med marmor, eller som Jerusalem? Svar:
-- **F127** Kap 11: Agabus profeterar om hungersnöd. Något särskilt? Svar:
-- **F128** Kap 12: Jakob dödas med svärd. Mild variant (bara att han förs bort)? Svar:
-- **F129** Kap 12: Petrus i fängelset sover mellan två soldater med kedjor. Liggande på golv eller bänk? Svar:
-- **F130** Kap 12: ljusskenet i fängelset, kring ängeln eller hela rummet? Svar:
-- **F131** Kap 12: järnporten som öppnar sig själv, en riktig animation? Svar:
-- **F132** Kap 12: Rhode vid porten. Ung tjänsteflicka, glad. Rätt? Svar:
-- **F133** Kap 12: Herodes död (maskar). Mild variant: hur? Svar:
-- **F134** Kap 13: Barnabas och Saulus sänds ut. Handpåläggning i Antiokia, viktig bild? Svar:
-- **F135** Kap 13: Cypern, Salamis och Pafos. Strand, hamn, ståthållarens palats? Svar:
-- **F136** Kap 13: Elymas blir blind. Hur visas det? Svar:
-- **F137** Kap 13: Paulus tal i synagogan i Antiokia i Pisidien. Hur ska synagogan se ut? Svar:
-- **F138** Kap 14: Lystra. Folket kallar dem Zeus och Hermes. Visa ett tempel och en präst med oxar och kransar? Svar:
-- **F139** Kap 14: Paulus stenas och släpas ut. Mild variant? Svar:
-- **F140** Kap 15: mötet i Jerusalem. Som ett råd, eller i ett hus? Svar:
-- **F141** Kap 15: brevet som skickas. Ska brevet synas som föremål i flera bilder? Svar:
-- **F142** Kap 16: Paulus syn av mannen från Makedonien. Som dröm i molnram? Svar:
-- **F143** Kap 16: Lydia vid floden i Filippi med purpurtyg. Viktigt att purpurn syns? Svar:
-- **F144** Kap 16: slavflickan med spådomsande. Hur visas hon? Svar:
-- **F145** Kap 16: Paulus och Silas slås med spö. Mild variant? Svar:
-- **F146** Kap 16: fängelset i Filippi med stocken och jordbävningen vid midnatt. Ska väggarna rämna? Svar:
-- **F147** Kap 16: fångvaktaren med svärdet. Mild variant? Svar:
-- **F148** Kap 17: Tessalonike, Jasons hus. Något särskilt? Svar:
-- **F149** Kap 17: Berea. Folk som forskar i skrifterna, med rullar? Svar:
-- **F150** Kap 17: Aten. Akropolis i bakgrunden? Avgudabilder överallt? Svar:
-- **F151** Kap 17: Areopagen. En klippa, eller ett rådsrum? Svar:
-- **F152** Kap 17: altaret "åt en okänd gud". Ska inskriften vara läsbar (svenska eller grekiska)? Svar:
-- **F153** Kap 18: Korint. Paulus syr tält hos Akvila och Priskilla. Visa verkstaden? Svar:
-- **F154** Kap 18: Gallio vid domarsätet. Romersk ämbetsstol (den jag ritat)? Svar:
-- **F155** Kap 19: Efesos. Dianatemplet, enormt? Teatern? Svar:
-- **F156** Kap 19: trolldomsböckerna bränns. Stor brasa med rullar? Svar:
-- **F157** Kap 19: Demetrius silversmed och upploppet på teatern. Hur många människor? Svar:
-- **F158** Kap 19: Skevas söner som flyr nakna och sårade. Mild variant? Svar:
-- **F159** Kap 20: Eutychus somnar i fönstret och faller. Övre sal, många lampor. Mild variant för fallet? Svar:
-- **F160** Kap 20: avskedet i Miletos, de gråter och kysser Paulus. Strand, skepp i bakgrunden? Svar:
-- **F161** Kap 21: Agabus binder sig med Paulus bälte. Viktig bild? Svar:
-- **F162** Kap 21: upploppet i templet. Paulus bärs av soldater uppför trappan till borgen. Antonia-borgen? Svar:
-- **F163** Kap 22: Paulus talar från trappan på hebreiska. Hur visas att det är hebreiska? Svar:
-- **F164** Kap 23: komplotten med 40 män. Visa dem, eller bara att det berättas? Svar:
-- **F165** Kap 23: nattmarschen till Cesarea med 470 soldater och hästar. Stor bild eller några få? Svar:
-- **F166** Kap 24: Felix och Drusilla. Hur ser de ut? Svar:
-- **F167** Kap 25: Festus. Hur ser han ut? Svar:
-- **F168** Kap 26: Agrippa och Bernike med pompa. Hur mycket prakt? Svar:
-- **F169** Kap 27: skeppet till Rom. Ska det vara ett stort spannmålsskepp (276 personer)? Svar:
-- **F170** Kap 27: stormen i 14 dagar. Hur mörk och hotfull får den vara (barnpublik)? Svar:
-- **F171** Kap 27: de kastar last och redskap överbord. Visa? Svar:
-- **F172** Kap 27: skeppsbrottet vid Malta. Folk som simmar och håller sig i plankor. Mild nog? Svar:
-- **F173** Kap 28: ormen på Malta som hugger Paulus och han skakar av den i elden. Viktig bild? Svar:
-- **F174** Kap 28: Rom. Paulus i ett hyrt hus med en soldat som vaktar honom. Kedja? Svar:
-- **F175** Kap 28: ska Rom visas med Colosseum (som inte fanns än), eller bara det som fanns då? Svar:
+## G · Miljöer och städer (F256–F290)
+*Det här är det som syns mest i varje bild.*
 
-### 3E · Moseböckerna, förberedelse (F176–F210)
+- **F256** ★ Ska varje stad ha en egen känsla (Jerusalem gul kalksten, Rom vit marmor, Aten statyer)? *Nu: ja, en färgton och ett kännetecken per stad.* Svar:
+- **F257** ★ Jerusalem: ska templet synas i bakgrunden från staden? *Nu: ja, alltid.* Svar:
+- **F258** Jerusalem: vilka byggnader är viktigast? *Nu: templet, Antoniaborgen, Herodes palats, stadsmuren.* Svar:
+- **F259** Templet: hur? *Nu: Herodes tempel, vit sten och guld, stora förgårdar.* Svar:
+- **F260** Tempelplatsen: skranket och varningsskylten mot hedningar? *Nu: ja.* Svar:
+- **F261** Galileiska sjön: hur? *Nu: fiskebyar, båtar, gröna kullar, berg på andra sidan.* Svar:
+- **F262** Nasaret: hur? *Nu: liten by på en sluttning, terrasser.* Svar:
+- **F263** Betlehem och födelsen: grotta eller stall? *Nu: grotta under ett hus, krubba av sten.* Svar:
+- **F264** ★ Öknen: sand eller sten? *Nu: sten och kala berg (Judeen), sand i Sinai.* Svar:
+- **F265** Jordan: hur? *Nu: smal, grön, vass och träd.* Svar:
+- **F266** Egypten: hur? *Nu: Nilen, papyrus, palmer, tempel.* Svar:
+- **F267** Babylon: hur? *Nu: blå Ishtarporten, trappstegstorn.* Svar:
+- **F268** Rom: hur? *Nu: forum, tempel, hyreshus i flera våningar.* Svar:
+- **F269** Aten: hur? *Nu: Akropolis med Parthenon, statyer.* Svar:
+- **F270** Efesos: hur? *Nu: Dianatemplet, teatern, hamnen.* Svar:
+- **F271** Korint: hur? *Nu: berget Akrokorinth, marknad, två hamnar.* Svar:
+- **F272** Cesarea: hur? *Nu: hamnen, teatern vid havet, Herodes palats.* Svar:
+- **F273** Antiokia: hur? *Nu: lång pelargata, floden Orontes.* Svar:
+- **F274** Malta: hur? *Nu: klippkust, en vik med strand, buskar.* Svar:
+- **F275** Damaskus: hur? *Nu: oas, gröna trädgårdar, "den raka gatan".* Svar:
+- **F276** Joppe: hur? *Nu: hamnstad på en kulle mot havet.* Svar:
+- **F277** ★ Inomhus: hur mörkt får det vara (fängelse)? *Nu: mörkt men man ser alla ansikten.* Svar:
+- **F278** Övre salen: hur? *Nu: stort ljust rum med fönster, mattor och kuddar.* Svar:
+- **F279** Synagogan: hur? *Nu: stenbänkar längs väggarna, läspulpet i mitten, rullar i ett skåp.* Svar:
+- **F280** Palats: hur? *Nu: färgade väggmålningar, mosaikgolv, pelare.* Svar:
+- **F281** Vanliga hem: hur? *Nu: ett rum, ugn, krukor, mattor, djur ibland inne.* Svar:
+- **F282** Himlen: alltid moln? *Nu: några moln, klart ibland.* Svar:
+- **F283** Solnedgång och gryning: hur dramatiska? *Nu: varma men lugna.* Svar:
+- **F284** Vägar: hur? *Nu: grusvägar i Israel, stenlagda romerska vägar i Paulus resor.* Svar:
+- **F285** Gravar: hur? *Nu: klippgrav med rullsten.* Svar:
+- **F286** Havet: hur? *Nu: blått och lugnt, mörkt vid storm.* Svar:
+- **F287** Berg: hur höga och gröna? *Nu: kala, ljusa kalkstensberg; gröna i Galileen.* Svar:
+- **F288** Årstider: ska de synas (vinterregn, sommarhetta, skörd)? *Nu: när texten nämner dem.* Svar:
+- **F289** Ska kartbilder av resorna finnas mellan städer? *Nu: nej, en skeppsbild.* Svar:
+- **F290** En miljö du har en tydlig bild av som inte är nämnd? *Nu: —* Svar:
 
-- **F176** Skapelsen: rymdbilder (som nu), eller symboliska bilder per dag? Svar:
-- **F177** Adam och Eva: hur klädda före fallet (löv, ljus, bakom buskar)? Svar:
-- **F178** Ormen i Eden: vanlig orm, eller med ben (före förbannelsen)? Svar:
-- **F179** Kerubens flammande svärd vid Edens port: hur? Svar:
-- **F180** Kain och Abel: mild variant av mordet? Svar:
-- **F181** Noas ark: hur stor i bild, och realistisk låda eller båtform? Svar:
-- **F182** Djuren i arken: hur många arter syns? Svar:
-- **F183** Floden: hur hotfull? Ska människor som drunknar synas (mild variant)? Svar:
-- **F184** Babels torn: zikkurat (trappstegstorn) eller runt torn? Svar:
-- **F185** Abraham: hur gammal ser han ut när han kallas (75 år)? Svar:
-- **F186** Sara: utseende? Svar:
-- **F187** Abrahams tält och läger: stort med tjänare och boskap? Svar:
-- **F188** De tre besökarna vid Mamre (kap 18): änglar, män, eller ljus? Svar:
-- **F189** Sodom: förstörelsen och Lots hustru som saltstod. Hur? Svar:
-- **F190** Isaks offer (kap 22): hur nära ska kniven visas? Mild variant? Svar:
-- **F191** Jakobs stege: trappa eller stege? Änglar med eller utan vingar? Svar:
-- **F192** Jakob brottas med Gud/en man vid Jabbok: hur, eftersom Gud inte får synas? Svar:
-- **F193** Josefs dräkt: mångfärgad eller långärmad (olika översättningar)? Svar:
-- **F194** Egypten: pyramider i bakgrunden? Svar:
-- **F195** Farao: egyptisk huvudbonad, smink? Svar:
-- **F196** Josef i Egypten: egyptisk klädsel efter upphöjelsen? Svar:
-- **F197** Brinnande busken: hur stor, vilken buske? Svar:
-- **F198** Plågorna: alla tio som egna bilder? Svar:
-- **F199** Förstföddas död: bara att det blir natt och klagan (mild)? Svar:
-- **F200** Röda havet: väggar av vatten, hur höga? Svar:
-- **F201** Molnstoden och eldstoden: hur? Svar:
-- **F202** Sinai: åska, rök, berget som skälver. Hur mycket? Svar:
-- **F203** Lagtavlorna: rundade överkanter (konstnärstradition) eller rektanglar? Svar:
-- **F204** Guldkalven: liten statyett eller stor? Svar:
-- **F205** Tabernaklet: detaljerat enligt texten (Exodus 25–40)? Det är stort arbete. Prioritet (1–10)? Svar:
-- **F206** Förbundsarken med keruber: hur ska keruberna se ut? Svar:
-- **F207** Översteprästens dräkt (Aron): detaljerat? Svar:
-- **F208** 3 Mosebok (mest lagar): bilder eller text? Svar:
-- **F209** 4 Mosebok: kopparormen, Bileams åsna. Andra viktiga bilder? Svar:
-- **F210** 5 Mosebok (mest tal): Mose som talar, eller återblicksbilder? Svar:
+## H · Personer (F291–F320)
+*Det här avgör om man känner igen huvudpersonerna.*
 
-### 3F · Föremål och ritstil (F211–F255)
+- **F291** ★ Jesus: utseendet nu (långt brunt hår, skägg, vit tunika, blå mantel): behålla? *Nu: ja.* Svar:
+- **F292** ★ Petrus: gammal, grått skägg, vit huvudduk: behålla? *Nu: ja.* Svar:
+- **F293** ★ Paulus: skallig, mörkt skägg (äldsta traditionen)? *Nu: ja.* Svar:
+- **F294** Johannes: ung och skägglös? *Nu: ja.* Svar:
+- **F295** Jakob, Johannes bror: hur? *Nu: lik Johannes men äldre, skägg.* Svar:
+- **F296** Barnabas: hur? *Nu: stor, vänlig, skägg.* Svar:
+- **F297** Silas: hur? *Nu: medelålders, romersk medborgare, prydlig.* Svar:
+- **F298** Timoteus: hur? *Nu: ung, kort skägg.* Svar:
+- **F299** Lukas: hur? *Nu: medelålders grek, kort skägg, väska som läkare.* Svar:
+- **F300** Maria, Jesu mor: hur? *Nu: blå slöja.* Svar:
+- **F301** Maria från Magdala: hur? *Nu: röd mantel.* Svar:
+- **F302** Herodes Agrippa: hur? *Nu: krona, lila.* Svar:
+- **F303** Romerska ståthållare: hur? *Nu: toga med purpurrand.* Svar:
+- **F304** Fariséer: hur känner man igen dem? *Nu: böneremmar, fransar, fin mantel.* Svar:
+- **F305** Präster och översteprästen: hur? *Nu: vitt linne, huvudbonad; översteprästen med bröstsköld vid högtid.* Svar:
+- **F306** Ska alla tolv apostlar vara olika och gå att känna igen? *Nu: ja, en färg och ett drag var.* Svar:
+- **F307** Ska personer åldras genom boken (Abraham, Mose, Paulus)? *Nu: ja.* Svar:
+- **F308** Kungar i GT: alltid krona? *Nu: ja.* Svar:
+- **F309** David: rött hår? *Nu: ja, rödlätt som texten säger.* Svar:
+- **F310** Goliat: hur stor jämfört med David? *Nu: dubbelt så lång.* Svar:
+- **F311** Simson: hur? *Nu: långt hår i sju flätor, stark.* Svar:
+- **F312** ★ Änglar: vingar alltid, ibland eller aldrig? *Nu: aldrig när texten säger "man", vingar för keruber och serafer.* Svar:
+- **F313** Änglar: hur ser de ut annars? *Nu: vita kläder, ett svagt ljus, inget tydligt kön.* Svar:
+- **F314** Keruber och serafer: enligt textens beskrivning, eller förenklat? *Nu: enligt texten, förenklat i ritningen.* Svar:
+- **F315** Ska namnpilarna visa fullt namn eller kort (Simon Petrus eller Petrus)? *Nu: det namn texten använder.* Svar:
+- **F316** Personer som byter namn (Saulus/Paulus, Abram/Abraham): när byter pilen? *Nu: när texten byter.* Svar:
+- **F317** Folk från olika folk (romare, greker, judar, egyptier): hur tydligt olika? *Nu: tydligt i kläderna.* Svar:
+- **F318** Ska kvinnor synas mer än texten nämner dem (i folkmassor, i hem)? *Nu: ja, i bakgrunden.* Svar:
+- **F319** Ansikten: enkla (som nu) eller mer uttrycksfulla? *Nu: lite mer uttryck: glad, rädd, arg, ledsen.* Svar:
+- **F320** En person du har en tydlig bild av som jag inte nämnt? *Nu: —* Svar:
 
-- **F211** Stilen just nu (platta färger, svart kontur, enkel skugga): behåll, eller mer målerisk? Svar:
-- **F212** Tjocklek på konturerna: tunnare, samma eller tjockare? Svar:
-- **F213** Färgerna: jordiga och dämpade (som nu) eller klarare? Svar:
-- **F214** Ska skuggor vara mjuka (övergångar) eller hårda (två toner)? Svar:
-- **F215** Ska föremål ha slitage (repor, fläckar), eller vara rena? Svar:
-- **F216** Vilka 10 föremål är viktigast i hela Bibeln enligt dig? Svar:
-- **F217** Krukor: hur många olika behövs (5, 20, 50)? Svar:
-- **F218** Krukor: ska de vara dekorerade (mönster) eller enkla? Svar:
-- **F219** Träd: vilka sorter är viktigast (oliv, fikon, palm, ceder, akacia, ek, terebint)? Ranka. Svar:
-- **F220** Hus: hur många husvarianter behövs per stad? Svar:
-- **F221** Hus: platta tak med räcke? Trappa upp till taket utanpå? Svar:
-- **F222** Städer: stadsmur runt alla städer, eller bara de stora? Svar:
-- **F223** Marknadsstånd: vilka varor (frukt, tyg, krukor, fisk, kryddor, djur)? Svar:
-- **F224** Brunnen: rund stenkant med hink och rep, eller trappor ner till en källa? Svar:
-- **F225** Oljelampor: tända alltid inne, eller bara på natten? Svar:
-- **F226** Skriftrullor: stora (synagogan) och små (brev). Behövs mer? Svar:
-- **F227** Mynt: ska man kunna se skillnad på denar, drakma och skärv? Svar:
-- **F228** Vapen: romerska svärd, spjut, sköldar. Hur detaljerat? Svar:
-- **F229** Romerska soldater: röd tunika och hjälm med kam (som nu)? Svar:
-- **F230** Romerska officerare (centurion): kappa och plym? Svar:
-- **F231** Tempelvakter: annan klädsel än romerska soldater? Svar:
-- **F232** Skepp: hur många sorters (fiskebåt, handelsskepp, krigsskepp)? Svar:
-- **F233** Djur: vilka 10 djur är viktigast? Svar:
-- **F234** Åsnan: grå (som nu) eller brun? Svar:
-- **F235** Kameler: en puckel (dromedar, Mellanöstern) eller två? Svar:
-- **F236** Får och getter: ska man se skillnad tydligt (Matt 25)? Svar:
-- **F237** Duvor: vita eller grå? Svar:
-- **F238** Fiskar: vilken sort i Galileiska sjön (tilapia/"Petrusfisk")? Svar:
-- **F239** Mat: bröd platt eller runt? Svar:
-- **F240** Vin: i skinnsäckar, krukor eller bägare? Svar:
-- **F241** Kläder: ska fattiga ha lappade kläder? Svar:
-- **F242** Kläder: ska rika ha smycken och färgade tyger? Svar:
-- **F243** Sandaler på alla, eller barfota för fattiga? Svar:
-- **F244** Huvudbonader: ska alla män ha huvudduk ute? Svar:
-- **F245** Kvinnor: slöja på alla, eller bara vissa? Svar:
-- **F246** Barn: ska det finnas barn i folkmassor? Svar:
-- **F247** Äldre: ska det finnas gamla med stav i folkmassor? Svar:
-- **F248** Hudfärger: varierade i folkmassor (Medelhavet, Afrika, Persien)? Svar:
-- **F249** Ska föremål kunna plockas upp och bäras av spelaren? Svar:
-- **F250** Vilka föremål ska man kunna använda (lampa lyser, vatten hälls)? Svar:
-- **F251** Ikonbasen (emojier i spelets stil): okej som tillfällig lösning, eller hellre tomt tills det är ritat? Svar:
-- **F252** Är det okej att föremål från ikonbasen ibland är fel (snögubbe för "snö")? Svar:
-- **F253** Vill du se ett ark med nya ritningar efter varje omgång, eller bara när en bok är klar? Svar:
-- **F254** Hur många varianter är rimligt för en sak som syns ofta: 3, 5 eller 10? Svar:
-- **F255** Får jag rita hela nyckelscener för hand även i andra böcker utan att fråga, eller fråga varje gång? Svar:
+## I · Gud, tecken och våld (F321–F335)
+*Det här är gränserna.*
 
-### 3G · Miljöer och städer (F256–F285)
+- **F321** ★ Guds röst: hur visas den? *Nu: text i guld i en ruta och ljus uppifrån, aldrig en gestalt.* Svar:
+- **F322** Den helige Ande som duva vid dopet: okej (texten säger "som en duva")? *Nu: ja, en vit duva i ljus.* Svar:
+- **F323** Ljus från himlen: vitt eller guld? *Nu: varmt vitt.* Svar:
+- **F324** Härligheten (moln som fyller templet): hur? *Nu: ett lysande moln som fyller rummet.* Svar:
+- **F325** "Herrens ängel" i GT: ängel eller ljus? *Nu: ängel, utan vingar.* Svar:
+- **F326** Satan och demoner: hur? *Nu: Satan som röst och skugga, demoner bara genom hur de besatta beter sig.* Svar:
+- **F327** ★ Blod: aldrig, antytt eller som texten? *Nu: antytt i huvudvarianten, inget i den milda.* Svar:
+- **F328** Korsfästelsen: hur i de två varianterna? *Nu: huvudvarianten med korset och spikarna på avstånd; den milda med tre kors i fjärran mot mörk himmel.* Svar:
+- **F329** Krig i GT: hur? *Nu: före och efter striden, aldrig mitt i.* Svar:
+- **F330** Djuroffer: hur? *Nu: djuret leds fram, sedan rök från altaret.* Svar:
+- **F331** Nakenhet: hur? *Nu: alltid dolt bakom något.* Svar:
+- **F332** Svåra berättelser (Lot, Tamar, Batseba): hur? *Nu: bara text, ingen bild av själva händelsen.* Svar:
+- **F333** Ska det finnas en varning före svåra kapitel? *Nu: ja, en rad text.* Svar:
+- **F334** Under (vatten blir vin, bröd räcker åt tusentals): hur visas själva undret? *Nu: före och efter, inget sken.* Svar:
+- **F335** Något du absolut inte vill ska synas, även om texten säger det? *Nu: —* Svar:
 
-- **F256** Jerusalem: ska templet alltid synas i bakgrunden? Svar:
-- **F257** Jerusalem: Antoniaborgen, Herodes palats, Siloadammen. Vilka är viktigast? Svar:
-- **F258** Templet: Herodes tempel som det såg ut (vit marmor, guld)? Svar:
-- **F259** Tempelplatsen: förgårdar med skrank mot hedningarna (varningsskylten)? Svar:
-- **F260** Salomos pelarhall: lång pelargång med tak? Svar:
-- **F261** Galileiska sjön: fiskebyar, båtar, berg runtom. Något mer? Svar:
-- **F262** Nasaret: liten by på en sluttning? Svar:
-- **F263** Betlehem: by med grotta för födelsen, eller stall? Svar:
-- **F264** Öknen: sand och dyner, eller sten och kala berg (Judeens öken är mest sten)? Svar:
-- **F265** Jordanfloden: smal och grön, eller bred? Svar:
-- **F266** Egypten: Nilen med papyrus och palmer? Svar:
-- **F267** Babylon: Ishtarporten (blå)? Svar:
-- **F268** Rom: forum, tempel, insulor (hyreshus)? Svar:
-- **F269** Aten: Akropolis och Parthenon? Svar:
-- **F270** Efesos: Dianatemplet och den stora teatern? Svar:
-- **F271** Korint: Akrokorinth (berget) och hamnen? Svar:
-- **F272** Cesarea: hamnen och teatern vid havet? Svar:
-- **F273** Antiokia: stor stad med pelargator? Svar:
-- **F274** Malta: klippkust och vik? Svar:
-- **F275** Inomhus: hur mörkt får det vara (fängelse)? Svar:
-- **F276** Övre salen (pingsten, nattvarden): stor och ljus, eller trång? Svar:
-- **F277** Synagogan: bänkar längs väggarna och en läspulpet i mitten? Svar:
-- **F278** Palats: färgglada väggmålningar (romerska fresker)? Svar:
-- **F279** Himmel: alltid moln, eller ibland helt klart? Svar:
-- **F280** Solnedgång och soluppgång: får de vara dramatiska? Svar:
-- **F281** Ska varje stad ha en egen färgton (Jerusalem gul kalksten, Rom vit marmor)? Svar:
-- **F282** Ska det finnas en "kartvy" när man reser mellan städer (Paulus resor)? Svar:
-- **F283** Paulus resor: visa skeppet på havet mellan varje hamn? Svar:
-- **F284** Vägar: romerska stenlagda vägar, eller grusvägar? Svar:
-- **F285** Gravar: klippgravar med rullsten? Svar:
+## J · Text, film och berättande (F336–F350)
+*Det här avgör hur det känns att läsa och titta.*
 
-### 3H · Personer och utseende (F286–F310)
-
-- **F286** Jesus: långt brunt hår, skägg, vit tunika, blå mantel (som nu). Behåll? Svar:
-- **F287** Jesus namnpil: större och i guld? Svar:
-- **F288** Petrus: gammal med grått skägg (tradition) och vit huvudduk. Behåll? Svar:
-- **F289** Paulus: skallig, mörkt skägg (äldsta traditionen)? Svar:
-- **F290** Johannes: ung och skägglös (tradition)? Svar:
-- **F291** Jakob, Johannes bror: hur? Svar:
-- **F292** Barnabas: hur? Svar:
-- **F293** Silas: hur? Svar:
-- **F294** Timoteus: ung, halvgrekisk? Svar:
-- **F295** Maria, Jesu mor: blå slöja (tradition)? Svar:
-- **F296** Maria från Magdala: hur? Svar:
-- **F297** Herodes Agrippa: krona, lila (som nu)? Svar:
-- **F298** Romerska ståthållare: toga? Svar:
-- **F299** Fariséer: hur känner man igen dem (böneremmar, fransar)? Svar:
-- **F300** Sadducéer och präster: vitt linne, huvudbonad? Svar:
-- **F301** Översteprästen: full dräkt med bröstsköld, eller vardagsdräkt? Svar:
-- **F302** Ska alla 12 apostlar vara olika och igenkännbara? Svar:
-- **F303** Ska personer åldras genom berättelsen (Abraham, Mose, Paulus)? Svar:
-- **F304** Kungar i GT (David, Salomo): krona alltid? Svar:
-- **F305** David: rött hår (texten säger "rödlätt")? Svar:
-- **F306** Goliat: hur stor jämfört med David? Svar:
-- **F307** Simson: långt hår i flätor? Svar:
-- **F308** Änglar: vingar alltid, ibland eller aldrig? Svar:
-- **F309** Änglar: vit dräkt, ljus kring sig, kön? Svar:
-- **F310** Keruber och serafer: enligt textens beskrivning (fyra ansikten, sex vingar), eller förenklat? Svar:
-
-### 3I · Gud, tecken och våld (F311–F325)
-
-- **F311** Guds röst: hur visas den (text i guld, ljus uppifrån, båda)? Svar:
-- **F312** Den helige Ande som duva vid Jesu dop: okej (texten säger "som en duva")? Svar:
-- **F313** Ljus från himlen: färg (vitt, guld)? Svar:
-- **F314** Härligheten i templet (moln som fyller huset): hur? Svar:
-- **F315** Under och tecken (sjuka som botas): ska man se en förändring (glöd, ljus)? Svar:
-- **F316** Uppståndelse från döden (Tabita, Eutychus): hur visas ögonblicket? Svar:
-- **F317** Blod: aldrig, bara antytt eller som texten? Svar:
-- **F318** Korsfästelsen: hur detaljerad (huvudvariant och mild variant)? Svar:
-- **F319** Krig i GT (Josua, Domarboken): visa strider, eller bara före och efter? Svar:
-- **F320** Djuroffer: visa djuret på altaret, eller bara röken? Svar:
-- **F321** Nakenhet (Adam och Eva, Noa, Skevas söner): hur hanteras det? Svar:
-- **F322** Sexuella berättelser (Lot, Tamar, David och Batseba): bara text, eller antydda bilder? Svar:
-- **F323** Ska spelet ha en varning före svåra kapitel? Svar:
-- **F324** Ska föräldrar kunna låsa inställningen för mild variant? Svar:
-- **F325** Är det något du absolut inte vill ska synas, även om texten säger det? Svar:
-
-### 3J · Film och mänsklig text (F326–F340)
-
-- **F326** Filmläget: ska det vara spelet som spelar sig självt, eller egna kameraåkningar? Svar:
-- **F327** Ska filmen ha berättarröst? Svar:
-- **F328** "Jorden" i texten → jordglob, "hösten" → höstträd: fler sådana idéer du har? Svar:
-- **F329** Ska berättartexten kortas (sammanfattning) i spelet, eller alltid hela texten? Svar:
-- **F330** Om kortad: får jag skriva sammanfattningar, eller bara visa hela texten? Svar:
-- **F331** "Mer mänsklig text": menar du (a) pratbubblor som låter naturliga, (b) beskrivningar av scenen, (c) båda? Svar:
-- **F332** Får figurerna säga saker som inte står i texten (hälsningar, "titta!")? Svar:
-- **F333** Om ja: bara statister, eller även huvudpersoner? Svar:
-- **F334** Ska det finnas en kort inledning per kapitel ("Paulus är i Efesos")? Svar:
-- **F335** Ska det finnas bakgrundsfakta ("Visste du att…") i spelet? Svar:
-- **F336** Ska kapitelbyten visa en titelbild? Svar:
-- **F337** Vilken känsla ska filmen ha: lugn och läsvänlig, eller dramatisk? Svar:
-- **F338** Musik: stillsam, tidstypisk (lyra, flöjt) eller ingen? Svar:
-- **F339** Ska filmen kunna exporteras som video (MP4)? Svar:
-- **F340** Hur lång får en film för en bok vara? Svar:
-
-### 3K · Teknik, leverans och ikonverkstan (F341–F350)
-
-- **F341** Var ska spelet publiceras (egen webbsida, itch.io, appbutik)? Svar:
-- **F342** Har du ett domännamn? Svar:
-- **F343** Ska GitHub-repot vara öppet eller privat? Svar:
-- **F344** Vill du att jag gör en enkel sida där man väljer bok och kapitel? Svar:
-- **F345** Ska jag fortsätta använda emojisamlingarna, eller hellre bara egna ritningar på sikt? Svar:
-- **F346** game-icons (svart-vita ikoner, 3800 bibliska) i spelets stil: värt att göra? Svar:
-- **F347** Är det okej att ikonerna har licenser som kräver att källan nämns (CC BY)? Svar:
-- **F348** Var i spelet ska källorna (licenser, översättning) stå? Svar:
-- **F349** Vill du få en kort rapport efter varje arbetspass (vad som gjordes, vad som är kvar)? Svar:
-- **F350** Något du vill att jag alltid ska göra eller aldrig ska göra som inte står i CLAUDE.md? Svar:
+- **F336** ★ "Mer mänsklig text": vad menar du? *Nu: korta scenbeskrivningar i filmläget, som en människa skulle säga dem.* Svar:
+- **F337** Får figurerna säga små saker som inte står i texten ("titta!", hälsningar)? *Nu: nej, aldrig.* Svar:
+- **F338** Ska det finnas en kort inledning per kapitel ("Paulus är i Efesos")? *Nu: ja, en rad, märkt som inte bibeltext.* Svar:
+- **F339** Bakgrundsfakta ("Visste du att…"): ja eller nej? *Nu: nej.* Svar:
+- **F340** Ska berättartexten någonsin kortas? *Nu: aldrig; hela texten alltid.* Svar:
+- **F341** Filmläget: spelet som spelar sig självt, eller egna kameraåkningar? *Nu: spelet som spelar sig självt med lugna kamerarörelser.* Svar:
+- **F342** "Jorden" blir en glob, "hösten" blir höstträd: fler sådana idéer? *Nu: "himlen" blir stjärnhimmel, "folken" blir folk från olika länder.* Svar:
+- **F343** Filmens känsla: lugn eller dramatisk? *Nu: lugn, dramatisk i nyckelscenerna.* Svar:
+- **F344** Hur länge ska en bild visas i filmläget? *Nu: tills texten är läst i lugnt tempo.* Svar:
+- **F345** Ska repliker visas i pratbubblor eller i rutan? *Nu: pratbubblor.* Svar:
+- **F346** Typsnittet nu (handskrivet serietypsnitt): behålla? *Nu: ja.* Svar:
+- **F347** Ska det synas vem som berättar (Lukas i Apg, Mose)? *Nu: nej.* Svar:
+- **F348** Titelbilder för böckerna: hur? *Nu: en stadsvy eller ett landskap med bokens namn.* Svar:
+- **F349** Hur ska en bok sluta i spelet? *Nu: sista versen, sedan en lugn bild som tonar ut.* Svar:
+- **F350** Något om berättandet du vill att jag alltid gör? *Nu: —* Svar:
