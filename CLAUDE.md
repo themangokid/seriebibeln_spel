@@ -25,6 +25,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Kolla processer då och då; inga osnabba eller fladdrande loopar.
 - Sök på nätet och verifiera källor innan en ny lösning byggs.
 - Iterera över tid; överarbeta inte en bild. Minst tre omgångar per motiv när det målas.
+- **Markus var ett test, inte målet** (2026-12-05): alla delar av Bibeln ska vara som Markus. Det som görs för Markus ska gå genom samma väg som de andra 65 böckerna.
 - **Använd det som redan är genererat för hela Bibeln** (2026-12-05: "Du har ju redan genererat hela bibeln, varför använder du inte det"). Seriens plan `../bibel/manus/bocker/NN-BOK.txt` (gen/scenplan.rs) har per vers plats, tid på dygnet, vilka som är i bild och handlingar; spelet läser den (`spel::las::plan`, `design/serieplats.rs`) i stället för att räkna fram allt på nytt med Markus-regler. Räkna inte fram det som serien redan vet; ingen blandning mellan böcker.
 - KLAD är läraren/referensen, `pensel` är verktyget. "Kopiera allt du behöver."
 - Var effektiv: använd programmen som finns.

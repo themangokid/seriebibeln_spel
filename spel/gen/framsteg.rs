@@ -126,8 +126,8 @@ for l in prov.lines().filter(|l| l.starts_with("| ") && l.len() > 6 && l.as_byte
 md.push_str(&format!("{:<44} {}   ({bocker} böcker, {takter} takter, panik {panik})\n", "regin genom alla böcker utan panik", stapel(if panik == 0 { bocker as f32 / 66.0 } else { 0.0 })));
 md.push_str(&format!("{:<44} {}   (Jesus i GT: {jgt} takter)\n", "Jesus bara i hans egna texter", stapel(if jgt == 0 { 1.0 } else { 0.0 })));
 let fys = read("ut/fysik_bocker.tsv").unwrap_or_default();
-let rader: Vec<Vec<&str>> = fys.lines().skip(1).map(|l| l.split('\t').collect()).filter(|c: &Vec<&str>| c.len() >= 4).collect();
-let utan_fel = rader.iter().filter(|c| c[3] == "0").count();
+let rader: Vec<Vec<&str>> = fys.lines().skip(1).map(|l| l.split('\t').collect()).filter(|c: &Vec<&str>| c.len() >= 5).collect();
+let utan_fel = rader.iter().filter(|c| c[4] == "0").count();
 md.push_str(&format!("{:<44} {}   ({} provade, {utan_fel} utan fel; ut/fysik_bocker.tsv)\n", "hela böcker fysikprovade utan fel", stapel(utan_fel as f32 / 66.0), rader.len()));
 md.push_str("```\n\n## Förståelse av orden\n\n```\n");
 md.push_str(&format!("{:<44} {}\n", "kända ord, NT berättelse", stapel(nt_ber / 100.0)));

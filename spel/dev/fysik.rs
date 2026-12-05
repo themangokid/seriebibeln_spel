@@ -19,7 +19,7 @@ let kod = {
 };
 let bocker: Vec<String> = read("../../bibel/data/bocker.tsv")?.lines().filter_map(|l| l.split('\t').next()).map(String::from).collect();
 let fil = "ut/fysik_bocker.tsv";
-let rubrik = "bok\tdatum\tkod\ttakter\tfel\tsekunder\tforsta_fel";
+let rubrik = "bok\tdatum\tkod\ttakter\tfel\tsekunder\tforsta_fel\tfeltyper";
 let mut tab: BTreeMap<String, Vec<String>> = read(fil).unwrap_or_default().lines().skip(1)
     .map(|l| l.split('\t').map(String::from).collect::<Vec<_>>()).filter(|c| c.len() >= 6).map(|c| (c[0].clone(), c)).collect();
 // ordning: aldrig provad → provad med äldre kod → äldst datum
@@ -44,7 +44,8 @@ for bok in ko.into_iter().take(antal) {
     let sek = format!("{:.0}", t.elapsed().as_secs_f64());
     println!("{bok:<4} {takter:>5} takter  {antal_fel:>3} fel  {sek:>4} s  {forsta}");
     summa_fel += antal_fel.parse::<usize>().unwrap_or(0);
-    tab.insert(bok.clone(), vec![bok, idag.clone(), kod.clone(), takter, antal_fel, sek, forsta]);
+    let typer = ut.lines().find_map(|l| l.strip_prefix("feltyper: ")).unwrap_or("").replace('\t', " ");
+    tab.insert(bok.clone(), vec![bok, idag.clone(), kod.clone(), takter, antal_fel, sek, forsta, typer]);
     skriv(&tab)?;
 }
 let provade = tab.len();
