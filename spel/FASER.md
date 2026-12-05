@@ -7,13 +7,16 @@ Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.
 |---|---|---|
 | Text och talare (viktigast) | NT ordalydelse 100 % orörd; talardatans repliker visas 99 %; regissörens talare = datans 98–99 %; Jesus i GT 0. | Pronomen utan talardata 62 % (1 Mos 31: Isak i stället för Jakob). GT-talare aldrig mätta mot facit som NT. Talaretiketten "Och". |
 | Regissör | Seriens plan för hela Bibeln (bibel/manus/bocker) styr plats, tid och vilka som är i bild där texten tiger; valfri bok vid körning; 66 böcker, 31 170 takter på 3,3 s, 0 panik; huvudperson ur texten; reservplats per bok; bakgrundstempus; röster utan kropp. | Pronomen; platsfraser, sittande grupper, folkmassor (Mark 6-testet). |
-| Fysikprov | Hela böcker i rotation (`dev/fysik.rs`, 4 per körning i kedjan, tabell `ut/fysik_bocker.tsv`); kraschen i korta böcker (kapiteldelningen) rättad. | Felen tabellen visar (talare utanför bild: 2 Mos 4:10, 4 Mos 16:41, Jos 9:8, Jes 25:9 …). |
+| Fysikprov | Hela böcker i rotation (`dev/fysik.rs`, tabell `ut/fysik_bocker.tsv`): 55 av 66 böcker utan fel efter piloten (förut 53); Markus, 1 Mos 0 fel. | Psaltaren 38 (David under marken i bild 1 efter scenbyte – fanns förut i 4 bilder, syns oftare när texten sätter David i bild; poesin väntar). Enstaka talare utanför bild (2 Mos 4:10, Apg 13:10 …). |
 | Figurer | Leder som en form, tunika, mantel, hår, skägg; röster utan kropp; Gud bara ljus. | Adam och Eva i tunika; ingen orm; häl/fotskarvar (från 2026-12-04, ej omkontrollerat). |
 | Miljöer / pensel | 26 motiv, tre detaljnivåer, förankrat i världen, mängdtabell, tonklasser för himmel/berg/väggar. | Symbolerna 445 kB växer; delbibliotek, variationsverkstad, användarens dragfil, målning vid första användning. |
 | Spelet | Alla 66 böcker i webbläsaren: menyn har GT och NT, boken laddas när den väljs (`ut/manus/BOK.js`, 1,8 MB för alla, sidan oförändrad 1,9 MB), `?bok=GEN` går direkt; kontrollerat i Chrome (`dev/sida.rs`: GEN, PSA, MRK, REV laddar på ~4 s). WASD, Tab, zoom, kapitel. | "rymd" (1 Mos 1) ritas som skymning med sol och en kruka – behöver stjärnor och ingen mark. Seriens handlingar ("handling: Eva ger Adam") används inte än. Autospel, övergångar, fri rörelse. |
 | Serie / animation | `ut/bibeln` 344 MB (ignorerad), granskning per ruta (se `../NASTA-RUNDA.md`). | Ej kontrollerat sedan 2026-12-04. |
 | Verktyg och kedja | `dev/make.rs` med hash och läget snabb; `verk` (scen, led, takt, spara, tid, mala, ark, mangd); `kor`; `dev/scen.rs BOK K:V` på 6 s; spärrhake mot Markus-kod; dokumentkontroll. | Fysik i rotation; säkert patchverktyg. |
 | Storlek | Totalbudget 1,8/3 GB; kedjan städar själv (`dev/stada.rs auto`): 2,1 → 1,75 GB. | std för wasm byggs två gånger (~300 MB). |
+
+## Pilot: Apostlagärningarna 1 (protokollet, 2026-12-05)
+A klart för alla böcker (`verk bok`). Kapitel 1 genom B–E: himmelsfärden (stiger, moln), två män i vita kläder, Olivberget → Jerusalem → salen på övervåningen, apostlarna, Maria, kvinnorna och omkring 120 med namn över de kända. Fysik 0 fel, 15/15 repliker. Kvar efter granskning: Mattias saknar egen figur, lottkastningen syns inte, bönepose ser ut som pekande, bubblan täcker ibland talarens namn, lösa föremål (krukor, bröd) på golvet.
 
 ## Ordning framåt (beslut 2026-12-05)
 1. Dokumenten i takt (`CLAUDE.md`, `LOGG.md`, denna fil, `FRAMSTEG.md`, `dev/checks/dokument.rs`).

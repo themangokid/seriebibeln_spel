@@ -377,12 +377,15 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
     let mut borta: Vec<Roll> = vec![];
     // gruppernas ordning ("de"): går den nuvarande gruppen bort (änglarna i Apg 1) är "de" gruppen före
     let mut grupper: Vec<Roll> = vec![f.grupp];
+    let alla_berattat: Vec<(u32, u32, String)> = rader.iter().map(|(k, v, d)| (*k, *v, d.iter().filter(|x| x.0 == "ber").map(|x| x.2.to_lowercase()).collect::<Vec<_>>().join(" "))).collect();
     let alla_talare: Vec<(u32, u32, Roll)> = rader.iter().flat_map(|(k, v, d)| d.iter().filter(|x| x.0 == "tal").map(move |x| (*k, *v, rost(&x.1)))).collect();
     for (kap, vers, delar) in rader.into_iter() {
         let ny_scen = plats_byte(&berattat(&delar)).is_some();
         if ny_scen && !borta.contains(&huvud) {
             let narmast: Vec<(u32, u32, Roll)> = alla_talare.iter().filter(|(k, v, _)| (*k, *v) >= (kap, vers) && (*k, *v) < (kap, vers + 10)).copied().collect();
-            if !narmast.is_empty() && !narmast.iter().any(|x| x.2 == huvud) && huvud != Roll::Jesus { borta.push(huvud); }
+            // huvudpersonen behålls om texten nämner honom i de närmaste verserna (Jesus i evangelierna), vem det än är
+            let namns = alla_berattat.iter().filter(|(k, v, _)| (*k, *v) >= (kap, vers) && (*k, *v) < (kap, vers + 10)).any(|(_, _, t)| { let ord: Vec<&str> = t.split(|c: char| !c.is_alphanumeric()).collect(); ord.contains(&huvud.info().namn.to_lowercase().as_str()) || huvud.info().alias.iter().any(|a| ord.contains(a)) });
+            if !narmast.is_empty() && !narmast.iter().any(|x| x.2 == huvud) && !namns { borta.push(huvud); }
         }
         if grupper.last() != Some(&f.grupp) { grupper.push(f.grupp); }
         if ny_scen && borta.contains(&f.grupp) || borta.contains(&f.grupp) && ny_scen { while grupper.len() > 1 && borta.contains(grupper.last().unwrap()) { grupper.pop(); } f.grupp = *grupper.last().unwrap(); }
@@ -548,12 +551,13 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
     let dubbel: Vec<Roll> = ut.iter().copied().filter(|a| a.enskild() && !talare_i_scen.contains(a) && ut.iter().any(|b| b != a && b.enskild() && !a.info().alias.is_empty() && a.info().alias == b.info().alias && !scen_ord.contains(&a.info().namn.to_lowercase()) && scen_ord.contains(&b.info().namn.to_lowercase()))).collect();
     ut.retain(|r| !dubbel.contains(r));
     // räknar texten själv upp lärjungarna vid namn (Apg 1:13) är de gruppen; ingen namnlös lärjungaskara därtill
-    if ut.iter().filter(|r| kand_person(r.info().namn)).count() >= 4 { ut.retain(|r| *r != Roll::Larjungar); }
+    if ut.iter().filter(|r| kand_person(r.info().namn)).count() >= 4 && !talare_i_scen.contains(&Roll::Larjungar) { ut.retain(|r| *r != Roll::Larjungar); }
     // ett allmänt rollord ("kvinnan", "mannen") är ingen ny person när scenen redan har en namngiven av samma slag:
     // "Kvinnan som du gav mig" (1 Mos 3:12) är Eva
     let namngiven = |kv: bool, x: &Roll| x.enskild() && x.info().besk.starts_with(if kv { "kvinna" } else { "man" }) && !matches!(x.info().namn, "Kvinnan" | "Mannen");
     let allmanna: Vec<Roll> = ut.iter().copied().filter(|r| (r.info().namn == "Kvinnan" && ut.iter().any(|x| namngiven(true, x)))).collect(); // "Mannen" är en egen person i Markus (den besatte, 1:23) och slås inte ihop
-    ut.retain(|r| !allmanna.contains(r));
+    // den som talar tas aldrig bort, inte ens som "allmänt rollord" (Kvinnan i Ordspråksboken talar själv)
+    ut.retain(|r| !allmanna.contains(r) || talare_i_scen.contains(r));
     ut
 }
 

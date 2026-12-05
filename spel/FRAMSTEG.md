@@ -89,7 +89,7 @@ ordalydelsen oförändrad (NT, alla verser)    ███████████
 repliker som talardatan har och som visas    ████████████████████  99 %   (35 av 3508 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
 regissörens talare = datans (exakt roll)     ████████████████████  99 %
-subjektsupplösningen ensam                   ████████████░░░░░░░░  62 %   (utan talardata: "han", namn, rollord)
+subjektsupplösningen ensam                   █████████████░░░░░░░  63 %   (utan talardata: "han", namn, rollord)
 Markus spelat: repliker som visas helt       ████████████████████ 100 %   (416/416, 678 takter, 0 fel)
 ```
 
@@ -98,7 +98,7 @@ Markus spelat: repliker som visas helt       ███████████�
 ```
 regin genom alla böcker utan panik           ████████████████████ 100 %   (66 böcker, 31170 takter, panik 0)
 Jesus bara i hans egna texter                ████████████████████ 100 %   (Jesus i GT: 0 takter)
-hela böcker fysikprovade utan fel            ████████████████░░░░  80 %   (66 provade, 53 utan fel; ut/fysik_bocker.tsv)
+hela böcker fysikprovade utan fel            █████████████████░░░  83 %   (66 provade, 55 utan fel; ut/fysik_bocker.tsv)
 ```
 
 ## Förståelse av orden
