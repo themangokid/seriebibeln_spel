@@ -30,5 +30,8 @@ Bibeln kan befolkas utan att allt görs från noll. Hör inte till protokollet �
 - Begränsning att pröva först: skalet når bara paketregister och GitHub. Om bildsidor (t.ex. Wikimedia) inte går att
   hämta därifrån behövs en annan väg (webbverktygen, eller att användaren bifogar bilder).
 
+## Första test (2026-12-05)
+`rsk dev/forlaga.rs BILD X Y B H NAMN [FÄRG]`: en åsna ur ett ikonblad → silhuett (spårad, förenklad, avrundad) → delar i proportion till formen (mule, buk, man, hovar, öron, svans, öga) → KLAD målar (form och ljus, päls, tusch) → jämförelse i tre bilder och IoU (0,94). Delarna är regioner i andelar av formen, så samma program fungerar för andra fyrfota djur i profil.
+
 ## Ordning
 En sak i taget: 1 och 2 först (föremålen), sedan 3 (texten), sedan 4 (film).
