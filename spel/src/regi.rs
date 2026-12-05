@@ -339,9 +339,14 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                         let obj = if sub == huvud { if sats.contains(" dem") { f.grupp } else { f.andra } } else { huvud };
                         let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
                         for (i, w) in ord.iter().enumerate() {
-                            if let Some(vb) = crate::verb::sla_upp(w) { if !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h, &sats, &takt_text, inne); } }
+                            // "(att Jakob) hade flytt": förfluten bakgrund, ingen handling i scenen nu (som "som hade" för platser)
+                            let bakgrund = i > 0 && matches!(ord[i - 1], "hade" | "har");
+                            if let Some(vb) = crate::verb::sla_upp(w) { if !bakgrund && !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h, &sats, &takt_text, inne); } }
                         }
                     }
+                    // en röst utan kropp (Gud) går inte, och ingen går fram till en röst
+                    let kropp = |r: &Roll| crate::utseende::har_kropp(r.info().besk) && !matches!(r.info().slag, RollSlag::Rost | RollSlag::Sak);
+                    h.retain(|x| match x { H::GaTill(a, b, _, _) => kropp(a) && kropp(b), H::Kom(a) | H::Fly(a) | H::GaBort(a) => kropp(a), _ => true });
                     h.dedup_by(|a, b| format!("{a:?}") == format!("{b:?}"));
                     // en grupp som vänder sig till "honom" (folket, lärjungarna) talar med Jesus: han blir den i fokus
                     if sub.grupp() && sats.contains(" honom ") { f.satt(huvud); }
@@ -520,6 +525,7 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll]) {
     // de fasta rollerna som platsens egen byggare inte har (en besatt man vid stranden i Mark 3:11, folk i båten …)
     if roller.contains(&Roll::Mannen) && r.mannen.is_none() { let u = crate::utseende::utseende_ur("man, skägg", "Mannen").unwrap(); let m = v.ny_aktor("Mannen", Slag::Person, u, v3(1.6, 0.0, 0.4)); v.aktorer[m].vand = -1.0; r.mannen = Some(m); np += 1; }
     if roller.contains(&Roll::Folket) && r.folket.is_empty() { for i in 0..6 { let u = crate::utseende::utseende_ur("man", &format!("Folket#{i}")).unwrap(); let a = v.ny_aktor("Folket", Slag::Person, u, v3(3.0 + i as f32 * 1.4, 0.0, -2.6 - (i % 3) as f32 * 1.1)); r.folket.push(a); } ng += 1; }
+    if roller.contains(&Roll::Herdar) && r.herdar.is_empty() { for i in 0..3 { let u = crate::utseende::utseende_ur("man, skägg, mantel", &format!("Herdarna#{i}")).unwrap(); let a = v.ny_aktor("Herdarna", Slag::Person, u, v3(6.0 + i as f32 * 1.3, 0.0, -2.0 - (i % 2) as f32 * 1.2)); r.herdar.push(a); } }
     if roller.contains(&Roll::Larjungar) && r.larj.is_empty() { for i in 0..4 { let u = crate::utseende::utseende_ur("man, skägg", &format!("Lärjungarna#{i}")).unwrap(); let a = v.ny_aktor("Lärjungarna", Slag::Person, u, v3(-4.0 - i as f32 * 1.3, 0.0, -1.2 + (i % 2) as f32 * 1.4)); r.larj.push(a); } }
     for &roll in roller {
         if roll.0 < 6 || r.ovriga.iter().any(|o| o.0 == roll) { continue; }

@@ -3,6 +3,7 @@
 //!   verk led                    närbild av en figur i alla rörelser → /tmp/led.svg, och lagerkontroll
 //!   verk takt K:V-K:V [REF]     regissörens handlingar per vers; med REF: diff mot en sparad referens (fel → exit 1)
 //!   verk spara K:V-K:V [NAMN]   var aktörerna står vid varje takts början (för den som sjunker eller driver iväg)
+//!   (scen, takt, spara, tid tar en valfri bok först: verk scen GEN 3:8-3:13 – läses vid körning, ingen omkompilering)
 //!   verk tid K:V-K:V [LÄSFART]  var tiden går: regi, fysik (tick) och bild (rita) per takt, i ms
 //!   verk mala SORT [fro=A..B] [lov= budget= gras= ojamn=] [farg=#a,#b] [ut=FIL]
 //!                               måla ett motiv med valfria frön och reglage → kontaktark (SVG) + element/kB per frö
@@ -16,13 +17,23 @@ fn omrade(s: &str) -> ((u32, u32), (u32, u32)) {
     (kv(fr), kv(ti))
 }
 
+/// valfri bok efter underkommandot (GEN, MRK, 1CO …): läses ur bibeltexten vid körning, utan omkompilering
+fn bok_ur(a: &mut Vec<String>) -> Option<String> {
+    let ar_bok = |s: &str| s.len() == 3 && s.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) && !spel::bokens_namn(s).is_empty();
+    if a.len() > 1 && ar_bok(&a[1]) { Some(a.remove(1)) } else { None }
+}
+fn ny_spel(bok: &Option<String>, f: (u32, u32), t: (u32, u32)) -> spel::Spel {
+    match bok { Some(b) => spel::Spel::ur_bok(1280.0, 720.0, b, f, t).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }), None => ny_spel(&bok, f, t) }
+}
+
 fn main() {
-    let a: Vec<String> = std::env::args().skip(1).collect();
+    let mut a: Vec<String> = std::env::args().skip(1).collect();
+    let bok = bok_ur(&mut a);
     match a.first().map(|s| s.as_str()) {
         Some("scen") => {
             let (f, t) = omrade(&a[1]);
             let var: usize = a.get(2).and_then(|s| s.parse().ok()).unwrap_or(300);
-            let mut s = spel::Spel::avsnitt(1280.0, 720.0, f, t);
+            let mut s = ny_spel(&bok, f, t);
             let defs = spel::Spel::defs();
             let mut n = 0;
             loop {
@@ -51,7 +62,7 @@ fn main() {
         }
         Some("takt") => {
             let (f, t) = omrade(&a[1]);
-            let s = spel::Spel::avsnitt(1280.0, 720.0, f, t);
+            let s = ny_spel(&bok, f, t);
             let ut: String = s.takter.iter().map(|t| format!("{}:{} {:?}\n", t.kap, t.vers, t.handlingar)).collect();
             match a.get(2) {
                 Some(r) => {
@@ -67,7 +78,7 @@ fn main() {
         }
         Some("spara") => {
             let (f, t) = omrade(&a[1]);
-            let mut s = spel::Spel::avsnitt(1280.0, 720.0, f, t);
+            let mut s = ny_spel(&bok, f, t);
             let namn = a.get(2).cloned();
             loop {
                 println!("{} plats {:?}", s.rubrik(), s.v.plats);
@@ -81,7 +92,7 @@ fn main() {
             use std::time::Instant;
             let (f, t) = omrade(&a[1]);
             let t0 = Instant::now();
-            let mut s = spel::Spel::avsnitt(1280.0, 720.0, f, t);
+            let mut s = ny_spel(&bok, f, t);
             s.lasfart = a.get(2).and_then(|x| x.parse().ok()).unwrap_or(1.0);
             let regi = t0.elapsed().as_secs_f64();
             let (mut tick, mut rita, mut n) = (0.0f64, 0.0f64, 0u64);

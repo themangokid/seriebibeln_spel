@@ -115,6 +115,12 @@ impl Varld {
             }
         }
     }
+    /// flytta en aktör direkt (ett klipp, inte en promenad): läget och den kinematiska kroppen
+    pub fn flytta(&mut self, a: usize, p: V3) {
+        let k = self.aktorer[a].kropp;
+        if let Some(b) = self.fys.kroppar.get_mut(k) { let y = b.translation().y - self.aktorer[a].pos.y; b.set_translation(Vector::new(p.x, p.y + y, p.z), true); b.set_next_kinematic_translation(Vector::new(p.x, p.y + y, p.z)); }
+        self.aktorer[a].pos = p; self.aktorer[a].vel = v3(0.0, 0.0, 0.0);
+    }
     pub fn ny_aktor(&mut self, namn: &str, slag: Slag, ut: Utseende, pos: V3) -> usize {
         let (hh, r) = if slag == Slag::Person { (0.55, 0.28) } else { (0.2, 0.32) };
         let kropp = self.fys.kroppar.insert(RigidBodyBuilder::kinematic_position_based().translation(Vector::new(pos.x, pos.y + hh + r, pos.z)).build());

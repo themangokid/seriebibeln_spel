@@ -9,6 +9,8 @@ pub mod utseende;
 pub mod plats;
 pub mod pensel;
 pub mod forankrat;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod las;
 #[path = "../design/recept.rs"] pub mod recept;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
 
@@ -24,6 +26,8 @@ pub struct BubblaTillstand { pub vem: Option<usize>, pub text: String, pub visat
 pub struct Spel {
     /// läsfart: 1 i spelet; proven kör texten fortare (personerna går ändå i fysikens tid)
     pub lasfart: f32,
+    /// bokens id (MRK, GEN …): rubriken och reglerna tar den härifrån, inte från en konstant
+    pub bok: String,
     pub takter: Vec<Takt>, pub k: usize, pub tt: f32,
     pub v: Varld, pub r: Rollista, pub kam: Kamera,
     pub ko: Vec<H>, pub vanta: f32, pub ombord_vantar: Vec<(usize, usize, usize)>, pub ombord_tid: f32,
@@ -50,18 +54,23 @@ impl Spel {
         let t: Vec<Takt> = takter_ur(crate::gen::manus::TAKTER.iter().filter(|(k, v, _)| (*k, *v) >= fran && (*k, *v) <= till).map(|(k, v, d)| (*k, *v, d.iter().map(|x| (x.0.to_string(), x.1.to_string(), x.2.to_string())).collect())));
         Spel::med_takter(w, h, t)
     }
+    /// ett avsnitt ur valfri bok, läst ur bibeltexten vid körning (ingen omkompilering)
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn ur_bok(w: f32, h: f32, bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Spel, String> {
+        let mut s = Spel::med_takter(w, h, las::takter(bok, fran, till)?); s.bok = bok.to_string(); Ok(s)
+    }
     pub fn med_takter(w: f32, h: f32, takter: Vec<Takt>) -> Spel {
         let p = match takter[0].handlingar.first() { Some(H::Plats(p)) => *p, _ => Plats::Strand };
         let mut v = Varld::ny(p, "plats");
         let r = bygg_scen(&mut v, &takter, 0, p);
         v.forbered();
         let n = takter.len();
-        let mut s = Spel { lasfart: 1.0, takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
+        let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
             klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
         s.starta(0);
         s
     }
-    pub fn rubrik(&self) -> String { let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(gen::manus::BOK), t.kap, t.vers) }
+    pub fn rubrik(&self) -> String { let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
@@ -259,6 +268,17 @@ impl Spel {
         if let Some((b, bv)) = self.bubblor.last().and_then(|b| b.vem.map(|v| (b, v))) { let _ = b; intressanta.push(bv); let j = self.r.jesus;
             if bv == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
             else if self.v.aktorer[j].synlig { intressanta.push(j); } else if let Some(n) = self.narmast_person(bv) { intressanta.push(n); } }
+        // den som talar men står långt från alla andra (gick bort tidigare och har inte hunnit tillbaka) kommer in i bild
+        // som efter ett klipp i en serie: bredvid den närmaste, i stället för att gå 100 m medan repliken pågår
+        if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) {
+            if let Some(n) = self.narmast_person(bv) {
+                let (p, q) = (self.v.aktorer[bv].pos, self.v.aktorer[n].pos);
+                if (p - q).len() > 25.0 { let sida = if p.x > q.x { 1.0 } else { -1.0 }; self.v.flytta(bv, v3(q.x + 3.0 * sida, q.y, q.z + 0.4)); self.v.aktorer[bv].mal = crate::varld::Mal::Ingen; }
+            }
+        }
+        // lyssnaren ramas in bara om hen står nära talaren; långt borta (Laban som hinner upp Jakob, 1 Mos 31) blir
+        // rutan talarens egen – annars hamnar talaren utanför när kameran inte kan backa tillräckligt
+        if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
         let mut roller: Vec<Roll> = vec![];
         for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }

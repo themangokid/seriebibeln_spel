@@ -1,6 +1,6 @@
 //! Kör hela avsnittet utan webbläsare: sparar bilder ur filmen, serien (en ruta per takt) och kontrollerar
 //! att ingen svävar eller sjunker genom marken, att bubblorna ligger i bild och att varje replik visats helt.
-//! Användning: cargo run --profile snabb --bin kor -- [UTKATALOG] [VAR_N:E_BILD] [K:V-K:V | alla]
+//! Användning: kor [UTKATALOG] [VAR_N:E_BILD] [BOK] [K:V-K:V | alla]   (BOK, t.ex. GEN: läses vid körning; utan BOK: Markus)
 //! `alla` kör hela boken som prov: kapitlen delas på processorkärnorna (en tråd per kärna), texten läses
 //! dubbelt så fort (personerna går ändå i fysikens tid; fyra gånger gav falska fel), kontrollerna görs på var fjärde bild, och bilden
 //! byggs inte (kontrollerna behöver bara lägen och bubblor). Ingen serie skrivs (den blir för stor).
@@ -38,7 +38,8 @@ fn kor(mut s: Spel, prov: bool, var: usize, ut: &str, omslag: &dyn Fn(&str) -> S
                     // en röst utan mun måste vara en röst utan kropp (Gud, rösten, Skriften) – aldrig en person som saknas i scenen
                     let vem = s.takter[s.k].delar.iter().filter(|d| d.tal).find(|d| d.text == b.text).map(|d| d.vem.clone()).unwrap_or_default();
                     let rr = spel::regi::rost(&vem);
-                    if !matches!(rr.info().slag, spel::regi::RollSlag::Rost | spel::regi::RollSlag::Sak) { r.fel.push(format!("{} {}: {vem} talar men finns inte i scenen", s.rubrik(), steg)); }
+                    // utan kropp med avsikt: röster, ting, och djur som ännu saknar ritning (ormen) – annars är det ett fel
+                    if !matches!(rr.info().slag, spel::regi::RollSlag::Rost | spel::regi::RollSlag::Sak) && spel::utseende::har_kropp(rr.info().besk) { r.fel.push(format!("{} {}: {vem} talar men finns inte i scenen", s.rubrik(), steg)); }
                 }
                 if let (true, Some(bv)) = (b.visat > 1.0, b.vem) {
                     match (huvud_av(&s.v, &s.kam, bv), s.kam.proj(s.v.aktorer[bv].pos)) {
@@ -72,14 +73,17 @@ fn main() {
     let var = a.get(2).and_then(|s| s.parse().ok()).unwrap_or(90usize);
     std::fs::create_dir_all(&ut).unwrap();
     let (w, h) = (1280.0, 720.0);
-    let omr = a.get(3).cloned().unwrap_or("4:35-5:20".into());
+    // valfri bok före området: läses ur bibeltexten vid körning (ingen omkompilering)
+    let bok: Option<String> = a.get(3).filter(|s| s.len() == 3 && s.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())).cloned();
+    let omr = a.get(if bok.is_some() { 4 } else { 3 }).cloned().unwrap_or("4:35-5:20".into());
+    let avsnitt = |f: (u32, u32), t: (u32, u32)| match &bok { Some(b) => Spel::ur_bok(w, h, b, f, t).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }), None => Spel::avsnitt(w, h, f, t) };
     let alla = omr == "alla";
     let defs = Spel::defs();
     let omslag = |kropp: &str| format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><defs>{defs}</defs>{kropp}</svg>"#);
     let start = std::time::Instant::now();
     let delar: Vec<Resultat> = if alla {
         // kapitlen delas i lika stora högar (efter antal takter), en per kärna; varje hög börjar från kapitlets början
-        let hela = Spel::ny(w, h);
+        let hela = match &bok { Some(_) => avsnitt((1, 0), (999, 999)), None => Spel::ny(w, h) };
         let kap_n = hela.takter.iter().map(|t| t.kap).max().unwrap_or(1);
         let per_kap: Vec<usize> = (1..=kap_n).map(|k| hela.takter.iter().filter(|t| t.kap == k).count()).collect();
         let tradar = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2).min(kap_n as usize);
@@ -88,13 +92,13 @@ fn main() {
         for k in 1..=kap_n { sum += per_kap[k as usize - 1]; if sum as f32 >= mal * (hogar.len() + 1) as f32 && hogar.len() + 1 < tradar { hogar.push((fran, k)); fran = k + 1; } }
         hogar.push((fran, kap_n));
         std::thread::scope(|sc| {
-            let jobb: Vec<_> = hogar.iter().map(|&(k0, k1)| { let (ut, omslag) = (&ut, &omslag); sc.spawn(move || { let mut s = Spel::avsnitt(w, h, (k0, 0), (k1, 999)); s.lasfart = 2.0; kor(s, true, var, ut, omslag, (w, h)) }) }).collect();
+            let jobb: Vec<_> = hogar.iter().map(|&(k0, k1)| { let (ut, omslag) = (&ut, &omslag); sc.spawn(move || { let mut s = avsnitt((k0, 0), (k1, 999)); s.lasfart = 2.0; kor(s, true, var, ut, omslag, (w, h)) }) }).collect();
             jobb.into_iter().map(|j| j.join().unwrap()).collect()
         })
     } else {
         let (fr, ti) = omr.split_once('-').expect("K:V-K:V");
         let kv = |x: &str| { let (k, v) = x.split_once(':').unwrap(); (k.parse().unwrap(), v.parse().unwrap()) };
-        vec![kor(Spel::avsnitt(w, h, kv(fr), kv(ti)), false, var, &ut, &omslag, (w, h))]
+        vec![kor(avsnitt(kv(fr), kv(ti)), false, var, &ut, &omslag, (w, h))]
     };
     let (n, takter, visade, repliker) = delar.iter().fold((0, 0, 0, 0), |a, r| (a.0 + r.n, a.1 + r.takter, a.2 + r.visade, a.3 + r.repliker));
     let mut fel: Vec<String> = delar.iter().flat_map(|r| r.fel.clone()).collect();
@@ -115,7 +119,7 @@ fn main() {
     if alla {
         println!("feltyper: {per:?}");
         // sammanfattning för framstegsstaplarna (gen/framsteg.rs)
-        std::fs::write("ut/kor_bok.txt", format!("takter {takter}\nrepliker {visade}/{repliker}\nfel {}\n", fel.len())).unwrap();
+        if bok.is_none() { std::fs::write("ut/kor_bok.txt", format!("takter {takter}\nrepliker {visade}/{repliker}\nfel {}\n", fel.len())).unwrap(); }
     }
     println!("fel: {}", fel.len());
 }
