@@ -291,8 +291,9 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
         let mut talare: Vec<Roll> = vec![];
         for (_, _, d) in rader.iter() { for x in d.iter().filter(|x| x.0 == "tal") { if let Some(r) = Roll::ur_namn(&x.1) { if !matches!(r.info().slag, RollSlag::Rost) && !talare.contains(&r) { talare.push(r); } } } }
         // utan talare (1 Mos 1: bara berättelse) blir huvudpersonen en vanlig man – aldrig Jesus utanför hans egna texter
-        let a = talare.first().copied().unwrap_or(Roll::Mannen); let b = *talare.get(1).unwrap_or(&Roll::Folket);
-        f = Fokus { fokus: a, andra: b, grupp: Roll::Folket, forra: a, hon: b }; huvud = a;
+        let a = talare.first().copied().unwrap_or(Roll::Mannen); let b = *talare.get(1).unwrap_or(&a);
+        // "de" är textens egna personer (Adam och Eva), inte en folkmassa som ingen nämnt
+        f = Fokus { fokus: a, andra: b, grupp: b, forra: a, hon: b }; huvud = a;
     }
     let mut forsta = true;
     for (kap, vers, delar) in rader.into_iter() {
@@ -410,6 +411,11 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
         } }
     }
     let mut sett = vec![]; ut.retain(|r| if sett.contains(r) { false } else { sett.push(*r); true });
+    // ett allmänt rollord ("kvinnan", "mannen") är ingen ny person när scenen redan har en namngiven av samma slag:
+    // "Kvinnan som du gav mig" (1 Mos 3:12) är Eva
+    let namngiven = |kv: bool, x: &Roll| x.enskild() && x.info().besk.starts_with(if kv { "kvinna" } else { "man" }) && !matches!(x.info().namn, "Kvinnan" | "Mannen");
+    let allmanna: Vec<Roll> = ut.iter().copied().filter(|r| (r.info().namn == "Kvinnan" && ut.iter().any(|x| namngiven(true, x)))).collect(); // "Mannen" är en egen person i Markus (den besatte, 1:23) och slås inte ihop
+    ut.retain(|r| !allmanna.contains(r));
     ut
 }
 

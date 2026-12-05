@@ -22,7 +22,8 @@ const TUNIKA: [&str; 6] = ["#9a6a4a", "#7a8a5a", "#b89a6a", "#6a5a7a", "#a87a4a"
 pub fn fro(s: &str) -> u64 { s.bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3)) }
 
 /// Har beskrivningen en kropp som får synas?
-pub fn har_kropp(besk: &str) -> bool { !matches!(besk.split(',').next().unwrap_or("").trim(), "gudsljus" | "röst" | "ande" | "sak") }
+/// djur utan egen ritning (ormen i 1 Mos 3) får ingen kropp än – hellre ingen figur än en människa i dess ställe
+pub fn har_kropp(besk: &str) -> bool { !matches!(besk.split(',').next().unwrap_or("").trim(), "gudsljus" | "röst" | "ande" | "sak" | "orm") }
 
 pub fn utseende_ur(besk: &str, namn: &str) -> Option<Utseende> {
     if !har_kropp(besk) { return None; }

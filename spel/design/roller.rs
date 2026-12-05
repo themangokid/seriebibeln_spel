@@ -8,6 +8,7 @@ pub const REGLER: &[(&[&str], &str, &str)] = &[
     (&["skriften", "ordet", "ryktet", "brevet", "budet", "förkunnelsen", "inskriften", "stadgarna", "invändningen", "svaret", "varje tunga", "allt skapat"], "Rost", "röst"),
     (&["någon", "alla", "var och en", "den som hör", "den som kan läsa", "den som inte kan läsa", "den otroende"], "Rost", "röst"),
     // första människorna: unga; före 1 Mos 3:21 har de inga kläder – ritas med höftskynke
+    (&["ormen"], "Djur", "orm"),
     (&["adam"], "Person", "man, ung, brunt hår, skägg, trasor"),
     (&["eva"], "Person", "kvinna, ung, långt hår, trasor"),
     (&["satan", "djävulen"], "Person", "man, svart hår, svart tunika, svart mantel, barhuvad"),

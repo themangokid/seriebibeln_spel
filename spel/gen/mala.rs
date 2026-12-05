@@ -33,7 +33,7 @@ for (namn, m) in &motiv {
     let trad = usvg::Tree::from_str(&svg, &usvg::Options::default()).map_err(|e| std::io::Error::other(e.to_string()))?;
     let mut pix = tiny_skia::Pixmap::new(400, 400).unwrap();
     // snabbaste av tio: maskinens övriga last ger brus åt ena hållet, minimum är det stabila måttet
-    let ms = (0..10).map(|_| { let t = Instant::now(); resvg::render(&trad, tiny_skia::Transform::identity(), &mut pix.as_mut()); t.elapsed().as_secs_f64() * 1000.0 }).fold(f64::MAX, f64::min);
+    let ms = (0..30).map(|_| { let t = Instant::now(); resvg::render(&trad, tiny_skia::Transform::identity(), &mut pix.as_mut()); t.elapsed().as_secs_f64() * 1000.0 }).fold(f64::MAX, f64::min);
     let (lov, band, ytor) = m.delar.iter().fold((0, 0, 0), |a, d| match d { klad_drag::Del::Blad { .. } => (a.0 + 1, a.1, a.2), klad_drag::Del::Band { .. } => (a.0, a.1 + 1, a.2), _ => (a.0, a.1, a.2 + 1) });
     let kb = inne.len() as f64 / 1024.0;
     if element > recept::MAX_ELEMENT { fel.push(format!("{}: {element} element", m.namn)); }
