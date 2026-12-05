@@ -32,6 +32,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Protokollet: `spel/PROTOKOLL.md` (diagram: `rsk dev/protokoll.rs`). Pilot: Apostlagärningarna kapitel 1; ingen bok börjar utan protokollet.
 - Använd /rx och /rsk för allt eget arbete.
 - **Ikonverkstan** (tidigare Bildoptimering, 2026-12-05): en avstickare, inget protokoll – görs en gång, körs om vid behov, upprepas inte per bok – uppsökning online (var finns info och bilder, inte kopiera listor), måla på förlagan (original → målat → original, jämfört i siffror), resultat in i receptabellerna. Även: texten mer mänsklig (hur folk beskriver scenerna), film där det inte går att spela ("jorden" → glob, "hösten" → höstträd). En sak i taget. Se `spel/IKONVERKSTAN.md`.
+- **Ritprotokollet** (2026-12-05): hur ofta en sak syns och hur många exemplar som behövs avgör omsorgen. Nivå 1 generator (2–3 handritade förebilder → 20–100 varianter i Rust), nivå 2 handgjord familj (3–5 varianter på samma bas i KLAD), nivå 3 ikonbasen som den är ("blir det fel så blir det fel"), nivå 0 unikt. Förlagan visar vad saken är, den ritas aldrig av. Användaren sållar inte; proven gör det. Se `spel/RITPROTOKOLL.md`.
 - GitHub: `origin` = github.com/themangokid/seriebibeln_spel (gren `main`). Pusha efter varje incheckning.
 - **Beslut 2026-12-05 (gäller hela Bibeln):**
   - *Tecken:* bara det texten beskriver (molnsky, tungor av eld, vinddrag, ljus från himlen, syner) – aldrig en gestalt för Gud eller den Helige Ande.
