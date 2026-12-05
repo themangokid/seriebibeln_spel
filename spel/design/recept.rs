@@ -32,6 +32,10 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("korg", 3, &["#c8a060"]),
     ("brod", 2, &["#c8904a"]),
     ("vagg", 4, &["#c8b088"]),
+    // ritkön, Apostlagärningarna (src/saker.rs): handritade baser, varianterna tydligt olika
+    ("port", 4, &["#c8b48c"]), ("dorr", 4, &["#7a5232"]), ("skepp", 3, &["#7a5a3a"]), ("altare", 3, &["#b8a684"]), ("svard", 3, &["#6b4a2b"]),
+    ("pengar", 3, &["#8a5a32"]), ("brev", 3, &["#e6d8b0"]), ("bojor", 3, &["#5a5550"]), ("frukt", 3, &["#5a3a6a"]), ("sang", 3, &["#c8b898"]),
+    ("talt", 3, &["#2e2824"]), ("sandal", 3, &["#8a5a32"]), ("stol", 3, &["#8a6a44"]), ("ankare", 3, &["#4a4440"]), ("orm", 3, &["#8a7a4a"]),
 ];
 
 /// budgetar per motiv (provet gen/mala.rs stoppar bygget om de överskrids)
@@ -46,12 +50,17 @@ pub const MAX_MALA_MS: f64 = 200.0;
 pub fn motiv_for(sort: &str) -> Option<&'static str> {
     Some(match sort { "buske" => "busk", "vass" => "vass", "träd" => "trad", "olivträd" => "oliv", "palm" => "palm", "tuva" => "tuva", "sten" => "sten", "klippa" => "klippa", "hus" => "hus",
         "mur" => "mur", "pelare" => "pelare", "bord" => "bord", "bänk" => "bank", "grav" => "grav", "eld" => "eld", "trappa" => "trappa", "kors" => "kors", "kedja" => "kedja", "lampa" => "lampa",
-        "skriftrulle" => "skriftrulle", "tron" => "tron", "kruka" => "kruka", "korg" => "korg", "bröd" => "brod", _ => return None })
+        "skriftrulle" => "skriftrulle", "tron" => "tron", "kruka" => "kruka", "korg" => "korg", "bröd" => "brod",
+        "port" | "portar" | "stadsport" => "port", "dörr" | "dörrar" => "dorr", "skepp" | "skeppet" => "skepp", "altare" | "altaret" => "altare", "svärd" | "svärdet" => "svard",
+        "pengar" | "mynt" | "silvermynt" | "pung" => "pengar", "brev" | "brevet" => "brev", "bojor" | "fotbojor" | "stock" => "bojor", "frukt" | "druvor" | "fikon" | "granatäpple" => "frukt",
+        "säng" | "bädd" | "bår" => "sang", "tält" => "talt", "sko" | "skor" | "sandal" | "sandaler" => "sandal", "stol" | "domarsäte" => "stol", "ankare" => "ankare", "orm" | "huggorm" => "orm",
+        _ => return None })
 }
 /// kontaktskuggans halva bredd i cm (ungefär motivets halva bredd)
 pub fn bredd(motiv: &str) -> f32 {
     match motiv { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, "klippa" => 220.0, "hus" => 330.0, "mur" => 280.0,
-        "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0, _ => 100.0 }
+        "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0,
+        "port" => 400.0, "dorr" => 70.0, "skepp" => 1300.0, "altare" => 75.0, "svard" => 40.0, "pengar" => 15.0, "brev" => 13.0, "bojor" => 40.0, "frukt" => 15.0, "sang" => 95.0, "talt" => 330.0, "sandal" => 18.0, "stol" => 28.0, "ankare" => 50.0, "orm" => 40.0, _ => 100.0 }
 }
 /// hur långt bort (m bakom scenen) en sort placeras: små saker syns inte långt bort, där tar markens drag över
 pub fn synavstand(sort: &str) -> f32 { match sort { "tuva" => 30.0, "sten" => 55.0, "vass" => 50.0, "buske" => 70.0, _ => 90.0 } }

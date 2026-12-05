@@ -6,6 +6,7 @@
 //! Inga beroenden: körs i wasm vid start (recepten i design/recept.rs), och i proven vid bygget.
 //! Ut: klad_drag::Motiv (palett + delar) som blir SVG-symboler med klad_drag::motiv_svg.
 #[path = "klad_drag.rs"] pub mod drag;
+#[path = "saker.rs"] pub mod saker;
 use drag::{Del, Motiv};
 
 // ---------------- slump (KLAD core/rng.rs) ----------------
@@ -523,7 +524,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             if d.reg.detalj == 0 { for _ in 0..4 { let x = r.s() * b * 0.35; let y = -h * r.m(0.2, 0.7); d.band(vec![(x - 40.0, y, 0.3), (x, y + r.s() * 4.0, 1.6), (x + 40.0, y + 2.0, 0.3)], v.skugga); } }
             gras(&mut d, &mut r, b * 0.5, 12.0, 8, &marken, 6.0);
         }
-        _ => {}
+        _ => if saker::har(sort) { let var = variant_av(sort, fro); saker::mala(sort, &mut d, &mut r, farger, var) },
     }
     d.motiv(String::new())
 }
@@ -555,4 +556,6 @@ pub fn symboler(recept: &[(&str, usize, &[&str])], ljus: P) -> String {
     ut
 }
 /// fröet för ett motiv: namnet och varianten (samma varje gång)
+/// receptets index ur fröet (fro(namn, i) → i), så att en sak kan ha tydligt olika varianter
+pub fn variant_av(namn: &str, f: u64) -> usize { ((f ^ fro(namn, 0)) / 0x9E37_79B9) as usize }
 pub fn fro(namn: &str, i: usize) -> u64 { namn.bytes().fold(1469598103934665603u64, |h, b| (h ^ b as u64).wrapping_mul(1099511628211)) ^ (i as u64 * 0x9E37_79B9) }
