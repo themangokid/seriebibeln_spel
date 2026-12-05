@@ -6,7 +6,7 @@ Skrivet 2026-12-05. Målet är något som fungerar nu. Publicering, mobil och te
 - Varje fråga har ett **Nu:**, alltså det jag gör om du inte svarar. Håller du med kan du hoppa över frågan.
 - Skriv efter **Svar:** med egna meningar: vad jag ska göra, hur, och hur du tänker. Skäl och exempel hjälper mest.
   "Som i … men …" går också bra.
-- ★ = de 40 viktigaste. Börja där om du har lite tid.
+- ★ = de 45 viktigaste. Börja där om du har lite tid.
 - Hänvisa till Bibeln med bok och vers. Skriv inte av texten.
 
 Nästa session läser jag den här filen först. Dina svar blir regler i `CLAUDE.md`, och jag frågar aldrig om något du redan svarat på.
