@@ -8,6 +8,12 @@ pub mod mangd;
 pub mod bokplats;
 /// en plats ur sitt namn ("öken", "sjöstrand" …): platsens egen byggare om den har en, annars den generiska
 pub fn ur_namn(namn: &str) -> crate::varld::Plats { let t = PLATSER.iter().position(|p| p.namn == namn).unwrap_or(0); byggare(t).unwrap_or(crate::varld::Plats::Typ(t as u8)) }
+/// platsens namn ur tabellen (omvändningen av ur_namn); byggarna har sina tabellnamn
+pub fn namn(p: crate::varld::Plats) -> &'static str {
+    use crate::varld::Plats::*;
+    let byggare = |b: &str| PLATSER.iter().find(|x| x.bygge == b).map(|x| x.namn).unwrap_or("?");
+    match p { Typ(i) => PLATSER.get(i as usize).map(|x| x.namn).unwrap_or("?"), Strand => byggare("Strand"), Sjo => byggare("Sjo"), Gerasa => byggare("Gerasa") }
+}
 use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 /// Platstypen som en text nämner: den plats som nämns sist ("kom in i Jerusalem och i templet" → templet:

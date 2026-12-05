@@ -49,7 +49,11 @@ pub fn las_serie(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
         if l == "nytt kapitel" { kap += 1; vers = 0; continue; }
         if let Some(r) = l.strip_prefix("ruta: ") { let mut c = r.split(',').map(str::trim); plats = c.next().unwrap_or("").into(); tid = c.next().unwrap_or("").into(); fig.clear(); continue; }
         if let Some(f) = l.strip_prefix("från vänster: ") {
-            fig = f.split(',').map(|x| { let x = x.trim(); let x = x.split(" (").next().unwrap_or(x); x.trim_start_matches(|c: char| c.is_ascii_digit() || c == ' ').to_string() }).filter(|x| !x.is_empty()).collect();
+            // komman inom parentes hör till stämningen ("Paulus (går, arg)"), inte till listan
+            let mut delar = vec![]; let (mut djup, mut nu) = (0, String::new());
+            for c in f.chars() { match c { '(' => { djup += 1; nu.push(c) } ')' => { djup -= 1; nu.push(c) } ',' if djup == 0 => delar.push(std::mem::take(&mut nu)), _ => nu.push(c) } }
+            delar.push(nu);
+            fig = delar.iter().map(|x| { let x = x.trim(); let x = x.split(" (").next().unwrap_or(x); x.trim_start_matches(|c: char| c.is_ascii_digit() || c == ' ').to_string() }).filter(|x| !x.is_empty()).collect();
             if vers > 0 { lagg(kap, vers, &plats, &tid, &fig, &mut ut); }
             continue;
         }

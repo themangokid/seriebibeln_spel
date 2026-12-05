@@ -9,6 +9,7 @@
 //!                               måla ett motiv med valfria frön och reglage → kontaktark (SVG) + element/kB per frö
 //!   verk ark [SORT,SORT…] [frön=4] [detalj=0] [ut=FIL]  alla (eller valda) sorter i ett ark, varje motiv anpassat till sin ruta
 //!   verk manus [BOK…] [ut=KAT]  böckernas manus som data (src/manus.rs) → KAT/BOK.txt (utan BOK: alla 66), kontrollerat fram och tillbaka
+//!   verk bok BOK…               bokprotokollet (steg A): kapitlens sort, scener, roller, platser, föremål ur hela Bibeln, svåra ställen → ut/protokoll/BOK.md
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -31,6 +32,20 @@ fn main() {
     let mut a: Vec<String> = std::env::args().skip(1).collect();
     let bok = bok_ur(&mut a);
     match a.first().map(|s| s.as_str()) {
+        Some("bok") => {
+            let mut bocker: Vec<String> = bok.into_iter().collect();
+            bocker.extend(a[1..].iter().cloned());
+            let t = std::time::Instant::now();
+            let bibeln = spel::bokprotokoll::foremal_i_bibeln();
+            std::fs::create_dir_all("ut/protokoll").unwrap();
+            for b in &bocker {
+                let md = spel::bokprotokoll::skriv(b, &bibeln).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) });
+                std::fs::write(format!("ut/protokoll/{b}.md"), &md).unwrap();
+                let rad = md.lines().find(|l| l.contains("berättelse ·")).unwrap_or("");
+                println!("ut/protokoll/{b}.md: {rad}");
+            }
+            println!("{} böcker på {:.1} s ({} föremål i hela Bibeln)", bocker.len(), t.elapsed().as_secs_f32(), bibeln.len());
+        }
         Some("manus") => {
             let mut ut = "ut/manus".to_string();
             let mut bocker: Vec<String> = bok.into_iter().collect();

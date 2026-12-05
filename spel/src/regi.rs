@@ -286,7 +286,7 @@ pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, Str
 pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> { takter_ur_reserv(rader, facit_pa, Plats::Strand) }
 pub fn takter_ur_reserv(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool, reserv: Plats) -> Vec<Takt> { takter_ur_plan(rader, facit_pa, reserv, &Default::default()) }
 #[path = "../design/serieplats.rs"]
-mod serieplats;
+pub mod serieplats;
 /// som takter_ur_med, med bokens reservplats (design/bokplats.rs) när texten inte nämner någon plats
 /// som takter_ur_reserv, med seriens plan per vers (plats och vilka som är i bild) där den finns
 pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool, reserv: Plats, plan: &std::collections::HashMap<(u32, u32), crate::manus::Plan>) -> Vec<Takt> {

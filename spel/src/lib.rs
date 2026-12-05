@@ -12,6 +12,8 @@ pub mod forankrat;
 pub mod manus;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod las;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod bokprotokoll;
 #[path = "../design/recept.rs"] pub mod recept;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
 

@@ -76,12 +76,12 @@ flowchart TD
 ### En gång för hela Bibeln
 | Steg | Program | Klart när |
 |---|---|---|
-| Inventering av föremål, djur och platser i alla böcker, med antal och böcker | `spel/gen/ordlista.rs` (finns: varje ord i Bibeln mot personer, orter, saker, verb) **byggs ut** med föremål per bok → `ut/inventering.md` | varje sak har "återanvändbar" (≥ 3 böcker eller ≥ 10 ställen) eller "unik" |
+| Inventering av föremål, djur och platser i alla böcker, med antal och böcker | `verk bok BOK` räknar seriens plan för alla 66 böcker (böjningar ihop, namn skilda från saker) på 0,2 s och skriver det i varje bokprotokoll; orden i texten: `spel/gen/ordlista.rs` | varje sak har "återanvändbar" (≥ 3 böcker eller ≥ 10 ställen) eller "unik" |
 
 ### A · Läsa och förstå
 | Steg | Program | Klart när |
 |---|---|---|
-| A1 Bokprotokoll: kapitel, scener (platsbyten), talare, roller, verb utan regel, nämnda saker, svåra ställen (syner, under, Gud talar) | **byggs**: `verk bok BOK` → `protokoll/BOK.md`, ur det som `spel/gen/nt_rapport.rs` (NT, verb och talare) och `gen/scenplan.rs` (seriens plan) redan räknar | genererat, inget skrivet för hand |
+| A1 Bokprotokoll: kapitel, scener (platsbyten), talare, roller, namn utan roll, nämnda saker, berättande verser utan handling, svåra ställen (död/våld, tecken, röster) | `verk bok BOK` (`src/bokprotokoll.rs`) → `ut/protokoll/BOK.md`; verb och talare i NT även `spel/gen/nt_rapport.rs`, seriens plan ur `gen/scenplan.rs` | genererat, inget skrivet för hand |
 | A2 Kapitlens sort: berättelse / tal / bara text | samma | varje kapitel har en sort |
 | A3 Behovslista: roller, platser och orter, föremål, djur, rörelser, effekter | samma + `ut/inventering.md` | varje behov har en rad: finns / saknas |
 | A4 Sök och verifiera hur det såg ut | WebSearch → `FORSKNING.md` | varje ny tillgång har minst en källa |
