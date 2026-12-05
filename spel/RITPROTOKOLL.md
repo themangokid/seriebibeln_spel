@@ -5,15 +5,20 @@ Ikonverkstan (`IKONVERKSTAN.md`) är grunden. Huvudprotokollet (`PROTOKOLL.md`, 
 
 ## Grundtanken
 
-Allt får inte samma omsorg. **Hur ofta en sak syns och hur många olika exemplar som behövs** avgör hur den görs.
-Det som syns överallt ritas för hand en gång och mångfaldigas av Rust. Det som syns ibland ritas för hand i några få
-varianter. Det som syns sällan tas ur ikonbasen som den är, och blir det lite fel så blir det fel.
+**Allt ska ritas till slut.** Nivåerna nedan är **ordningen**, inte ett slutbetyg: det viktigaste först, så att tokens
+räcker och inget görs halvt. **Hur ofta en sak syns och hur många olika exemplar som behövs** avgör när och hur den görs.
+Det som används genom hela Bibeln måste bli fint och kan inte lämnas åt ikonbasen. Det som syns sällan tas ur ikonbasen
+tills vidare (blir det fel så blir det fel) och ritas när turen kommer. Ritandet ska bli effektivare för varje omgång:
+sök upp hur man ritar effektivt (tekniker, förenkling, återanvändning) och skriv in lärdomarna här.
 
 **Alltid vektorer.** KLAD ritar i vektorer och Rust räknar i vektorer. Aldrig pixlar.
 
-**Förlagan visar vad saken är, inte vad som ritas.** En bild på en häst visar vad som menas med "häst"
-(form, proportioner, vad som är typiskt). Den kalkeras aldrig och målas aldrig över. Ordet och bilden är två olika saker.
-Bilden förklarar ordet.
+**Förlagan.** Det går bra att måla på förlagan (original → målat → original). Ibland behövs den inte: rita från början
+eller gör något eget. Det är ändå bra att ha något att utgå från för att veta ungefär vad som ska göras – inspiration,
+inte facit. Ordet och bilden är två olika saker: en bild på en häst visar vad som menas med "häst".
+
+**Hela scener** får ritas för hand (inte bara föremål var för sig) när det lönar sig, t.ex. en nyckelscen. Det kostar
+många tokens, så fråga först.
 
 ## Fyra nivåer
 
@@ -21,7 +26,7 @@ Bilden förklarar ordet.
 |---|---|---|---|---|
 | **1 · Generator** | står överallt (≥ 300 ställen eller ≥ 20 böcker) **och** många syns samtidigt | 20–100 | 2–3 handritade förebilder i KLAD → Rust-generator med parametrar (proportion, material, mönster, slitage, färg inom paletten) | träd, kruka, hus, sten, får, moln, tält, buske |
 | **2 · Handgjord familj** | ofta (30–300 ställen) eller flera syns i samma bild | 3–5 | en bas i KLAD → varianterna handgjorda på samma bas, tydligt olika | marknadsstånd, bord, stol, korg, båt, säng, svärd, lampa, åsna, kamel |
-| **3 · Ikonbas** | sällan (< 30 ställen) | 1 | ikonen i spelets stil, automatiskt (`gen/ikonstil.rs`), ingen granskning | harpa, korp, cypress, tamburin |
+| **3 · Ikonbas tills vidare** | sällan (< 30 ställen) | 1 | ikonen i spelets stil, automatiskt (`gen/ikonstil.rs`); ritas för hand när turen kommer | harpa, korp, cypress, tamburin |
 | **0 · Unik** | en bestämd sak i en berättelse | 1 | handritad en gång, med omsorg | förbundsarken, brinnande busken, Goliats rustning, kopparormen |
 
 Nivån räknas fram, den väljs inte för hand. Ett undantag: nivå 0 markeras i ett frö.
@@ -61,7 +66,7 @@ status och ordning. Ordningen är **behov**: ställen i Bibeln, gånger synlighe
 
 **1 · Förstå.** Läs 2–3 förlagor: ikonens varianter i samlingarna, och för nivå 0–2 en bild på nätet av den antika saken
 (arkeologi, museum). Skriv en rad i fröet `design/motiv/SAK.rs` om vad som gör saken till den saken.
-Ingen förlaga sparas som form.
+Förlagan får målas på, men behövs inte alltid.
 
 **2 · Bas.** En bas i KLAD: silhuett och delar som egna former, i verklig storlek. Delar som återkommer (handtag, ben,
 hjul, tak, segel, öra, svans) hämtas ur ett **delbibliotek** och ritas inte om. Det är där tiden sparas när
