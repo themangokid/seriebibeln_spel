@@ -2,6 +2,8 @@
 #[path = "../design/platser.rs"]
 mod seed;
 pub use seed::{PlatsTyp, PLATSER};
+#[path = "../design/mangd.rs"]
+pub mod mangd;
 use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 /// Platstypen som en text nämner: den plats som nämns sist ("kom in i Jerusalem och i templet" → templet:
@@ -29,25 +31,42 @@ pub fn byggare(typ: usize) -> Option<crate::varld::Plats> {
     use crate::varld::Plats;
     Some(match PLATSER[typ].bygge { "Strand" => Plats::Strand, "Sjo" => Plats::Sjo, "Gerasa" => Plats::Gerasa, _ => Plats::Typ(typ as u8) })
 }
-/// saker på en generisk plats inom [x0, x1]: (sort, x, z, storlek). Världen delas i celler om 12 m; varje cell
-/// får sina saker ur sitt eget frö, så samma ställe ser alltid likadant ut och världen tar aldrig slut.
-/// Aldrig mitt i scenen (|x| < 7 m kring världens mitt).
+/// var sakerna står: z-spannet (inne vid bakväggen, vid vatten på stranden, annars ute på marken)
+pub fn sakernas_z(t: &PlatsTyp) -> (f32, f32) { if t.inne { (-9.0, -7.0) } else if t.vatten { (-12.0, -4.0) } else { (-30.0, -5.0) } }
+
+/// saker på en generisk plats inom [x0, x1]: (sort, x, z, storlek), ur mängdtabellen (design/mangd.rs).
+/// Täthet: världen delas i celler om 12 m, varje cell får sina saker ur sitt eget frö (samma ställe ser alltid
+/// likadant ut, världen tar aldrig slut); aldrig mitt i scenen (|x| < 7 m). Antal: nära mitten, ur platsens frö.
+/// Rad: jämnt avstånd längs bakkanten.
 pub fn saker(typ: usize, x0: f32, x1: f32) -> Vec<(&'static str, f32, f32, f32)> {
-    let t = &PLATSER[typ];
-    let mut ut = vec![];
-    if t.saker.is_empty() { return ut; }
+    use crate::forankrat::{hash, rutnat, Tal};
+    use mangd::Hur;
     const CELL: f32 = 12.0;
-    let per_cell = if t.inne { 0.9 } else { 2.5 };
-    for c in ((x0 / CELL).floor() as i64)..((x1 / CELL).ceil() as i64) {
-        let mut s = crate::forankrat::Tal(crate::forankrat::hash(c, typ as i64, 0x5A4E));
-        let n = (per_cell + s.f()) as usize;
-        for _ in 0..n {
-            let sort = t.saker[(s.f() * t.saker.len() as f32) as usize % t.saker.len()];
-            let x = (c as f32 + s.f()) * CELL;
-            let z = if t.inne { s.m(-9.0, -7.0) } else if t.vatten { s.m(-12.0, -4.0) } else { s.m(-30.0, -5.0) };
-            let st = s.m(0.8, 1.3);
-            if x.abs() < 7.0 { continue; }
-            ut.push((sort, x, z, st));
+    let t = &PLATSER[typ];
+    let (za, zb) = sakernas_z(t);
+    let mut ut = vec![];
+    for (ri, r) in mangd::MANGD.iter().enumerate().filter(|r| r.1.plats == t.namn) {
+        match r.hur {
+            Hur::Tathet(_, per_ha, _) => {
+                let per_cell = per_ha * CELL * (zb - za) / 10_000.0;
+                for c in ((x0 / CELL).floor() as i64)..((x1 / CELL).ceil() as i64) {
+                    let mut s = Tal(hash(c, typ as i64, 0x5A4E ^ ri as u64));
+                    let n = (per_cell + s.f()) as usize;
+                    for _ in 0..n {
+                        let (x, z, st) = ((c as f32 + s.f()) * CELL, s.m(za, zb), s.m(0.8, 1.3));
+                        if x.abs() >= 7.0 && x >= x0 && x < x1 { ut.push((r.sort, x, z, st)); }
+                    }
+                }
+            }
+            Hur::Antal(_, n, _) => {
+                let mut s = Tal(hash(typ as i64, ri as i64, 0xA27A));
+                for _ in 0..n {
+                    let x = { let x = s.m(-16.0, 16.0); if x.abs() < 4.0 { x + 4.0 * x.signum() } else { x } };
+                    let (z, st) = (s.m(za, zb), s.m(0.9, 1.1));
+                    if x >= x0 && x < x1 { ut.push((r.sort, x, z, st)); }
+                }
+            }
+            Hur::Rad(steg) => for x in rutnat(x0, x1, steg) { if x >= x0 && x < x1 { ut.push((r.sort, x, za, 1.0)); } },
         }
     }
     ut

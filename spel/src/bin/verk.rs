@@ -3,6 +3,7 @@
 //!   verk led                    närbild av en figur i alla rörelser → /tmp/led.svg, och lagerkontroll
 //!   verk takt K:V-K:V [REF]     regissörens handlingar per vers; med REF: diff mot en sparad referens (fel → exit 1)
 //!   verk spara K:V-K:V [NAMN]   var aktörerna står vid varje takts början (för den som sjunker eller driver iväg)
+//!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
 fn omrade(s: &str) -> ((u32, u32), (u32, u32)) {
@@ -72,6 +73,39 @@ fn main() {
                 if s.k == k { break; }
             }
         }
-        _ => { eprintln!("verk scen|led|takt|spara – se början av src/bin/verk.rs"); std::process::exit(2); }
+        Some("mangd") => {
+            use spel::plats::{mangd::{self, Hur}, saker, sakernas_z, PLATSER};
+            let mut fel = vec![];
+            println!("{:<13} {:<12} {:>22} {:>9}   källa", "plats", "sort", "rimligt (låg–hög)", "placerat");
+            for (ti, t) in PLATSER.iter().enumerate().filter(|t| t.1.bygge.is_empty()) {
+                // placerat på en lång sträcka (utom scenens mitt): täthet per hektar, eller antal
+                let alla = saker(ti, -3000.0, 3000.0);
+                let (za, zb) = sakernas_z(t);
+                for r in mangd::MANGD.iter().filter(|r| r.plats == t.namn) {
+                    let n = alla.iter().filter(|s| s.0 == r.sort).count() as f32;
+                    let (rimligt, placerat, ok) = match r.hur {
+                        Hur::Tathet(l, _, h) => { let ha = (6000.0 - 14.0) * (zb - za) / 10_000.0; let d = n / ha; (format!("{l:.0}–{h:.0} /ha"), format!("{d:.0} /ha"), d >= l * 0.85 && d <= h * 1.15) }
+                        Hur::Antal(l, _, h) => (format!("{l}–{h} st"), format!("{n:.0} st"), n >= l as f32 && n <= h as f32),
+                        Hur::Rad(steg) => (format!("var {steg} m"), format!("{n:.0} st"), n > 0.0),
+                    };
+                    println!("{:<13} {:<12} {:>22} {:>9} {} {}", t.namn, r.sort, rimligt, placerat, if ok { " " } else { "!" }, r.kalla.chars().take(70).collect::<String>());
+                    if !ok { fel.push(format!("{} {}: {placerat}, rimligt {rimligt}", t.namn, r.sort)); }
+                }
+                // en bild: kameran i normalläge på några ställen; räkna det som syns
+                let mut mest = (0usize, 0usize);
+                for kx in [0.0f32, 37.0, 150.0, -420.0] {
+                    let mut k = spel::v3::Kamera::ny(1280.0, 720.0); k.pos.x = kx;
+                    let halv = k.synligt(k.djup(spel::v3::v3(0.0, 0.0, -30.0))) / 2.0 + 12.0;
+                    let syns: Vec<_> = saker(ti, kx - halv, kx + halv).into_iter().filter(|s| k.proj(spel::v3::v3(s.1, 0.0, s.2)).map(|p| p.0 > -150.0 && p.0 < 1430.0).unwrap_or(false)).collect();
+                    let el: usize = syns.iter().map(|s| mangd::element(s.0)).sum();
+                    if syns.len() > mest.0 { mest = (syns.len(), el); }
+                }
+                if mest.0 > 0 { println!("{:<13} {:<12} {:>22} {:>9}   ≈ {} element", t.namn, "(en bild)", format!("högst {} saker", mangd::MAX_SAKER_I_BILD), format!("{} st", mest.0), mest.1); }
+                if mest.0 > mangd::MAX_SAKER_I_BILD || mest.1 > mangd::MAX_ELEMENT_I_BILD { fel.push(format!("{}: {} saker, ≈{} element i en bild (budget {} / {})", t.namn, mest.0, mest.1, mangd::MAX_SAKER_I_BILD, mangd::MAX_ELEMENT_I_BILD)); }
+            }
+            if !fel.is_empty() { eprintln!("\nutanför det rimliga eller över budgeten:\n  {}", fel.join("\n  ")); std::process::exit(1); }
+            println!("\nalla mängder rimliga och inom budget");
+        }
+        _ => { eprintln!("verk scen|led|takt|spara|mangd – se början av src/bin/verk.rs"); std::process::exit(2); }
     }
 }

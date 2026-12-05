@@ -23,6 +23,7 @@ let steg: Vec<(&str, String)> = vec![
     ("spel: rollista", "cd spel && rx gen/rollista.rs".into()),
     ("spel: miljöns symboler", "cd spel && rx gen/miljo.rs".into()),
     ("spel: penseln målar motiven", "cd spel && rx gen/mala.rs".into()),
+    ("spel: mängder rimliga, inom budget", "cd spel && cargo build -q --release --bin verk && ./target/release/verk mangd | tail -1".into()),
     ("spel: Markus som takter", "cd spel && rx gen/manus.rs MRK 1:1-16:20".into()),
     ("spel: delning NT + facit", "cd spel && rx gen/nt_rapport.rs".into()),
     ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into()),

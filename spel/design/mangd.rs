@@ -1,0 +1,50 @@
+//! Frö: hur många av varje sak en plats rimligen har, med källa eller "bedömning".
+//! Tre sätt: täthet per hektar (låg, typ, hög), ett antal nära scenens mitt (texten avgör: tre kors, en eld),
+//! eller en rad med jämnt avstånd (pelargångar). `typ` är det som ritas; låg–hög är det rimliga spannet.
+//! `verk mangd` kontrollerar att det som placeras ligger i spannet och att en bild håller budgeten.
+//! Källorna står i FORSKNING.md, avsnitt 15.
+
+pub enum Hur { Tathet(f32, f32, f32), Antal(u32, u32, u32), Rad(f32) }
+pub struct Mangd { pub plats: &'static str, pub sort: &'static str, pub hur: Hur, pub kalla: &'static str }
+const fn m(plats: &'static str, sort: &'static str, hur: Hur, kalla: &'static str) -> Mangd { Mangd { plats, sort, hur, kalla } }
+use Hur::*;
+
+pub const MANGD: &[Mangd] = &[
+    m("örtagård", "olivträd", Tathet(80.0, 100.0, 120.0), "traditionell olivlund: 80–120 träd/ha, glest planterade, utan bevattning (Olive Oil Times/IUCN)"),
+    m("örtagård", "tuva", Tathet(80.0, 200.0, 600.0), "bedömning: grästuvor mellan träden"),
+    m("örtagård", "sten", Tathet(10.0, 40.0, 120.0), "bedömning: stenar från terrassmurarna"),
+    m("berg", "buske", Tathet(150.0, 300.0, 2500.0), "batha i Galiléen: buskar täcker 42–49 % (Henkin m.fl.); 1,5 m breda buskar vid 45 % ≈ 2500/ha. Typvärdet lägre: glesare blir läsbart"),
+    m("berg", "sten", Tathet(80.0, 150.0, 800.0), "bedömning: steniga kalkstensbackar"),
+    m("berg", "tuva", Tathet(100.0, 150.0, 800.0), "bedömning; typvärdet lågt för budgeten (markens egna drag ger också strån)"),
+    m("öken", "sten", Tathet(50.0, 150.0, 500.0), "bedömning: grus- och stenslätt"),
+    m("öken", "buske", Tathet(0.0, 8.0, 30.0), "Judeens öken: växtligheten samlas i wadierna (Danin m.fl.); sluttningarna nästan kala – bedömning"),
+    m("flod", "vass", Tathet(200.0, 600.0, 2000.0), "bedömning: vasskanter längs Jordan"),
+    m("flod", "träd", Tathet(10.0, 40.0, 120.0), "bedömning: tamarisk och poppel i strandsnåret"),
+    m("flod", "tuva", Tathet(100.0, 250.0, 800.0), "bedömning"),
+    m("väg", "sten", Tathet(30.0, 80.0, 250.0), "bedömning"),
+    m("väg", "träd", Tathet(2.0, 10.0, 40.0), "bedömning: enstaka träd längs vägen"),
+    m("väg", "palm", Tathet(0.0, 5.0, 30.0), "bedömning; i oaser (Jeriko) över 150 palmer/ha (Sustainability 2020; FAO)"),
+    m("väg", "tuva", Tathet(80.0, 200.0, 600.0), "bedömning"),
+    m("stad", "hus", Tathet(40.0, 70.0, 150.0), "bedömning: tätt byggda hus om 4–6 m, gränder emellan"),
+    m("stad", "mur", Tathet(3.0, 8.0, 20.0), "bedömning: murstycken och gårdsmurar"),
+    m("hus", "bord", Antal(1, 1, 2), "ett rum: ett bord"),
+    m("hus", "lampa", Antal(1, 2, 4), "oljelampor: några per rum"),
+    m("synagoga", "bänk", Rad(3.0), "bänkar längs väggarna"),
+    m("synagoga", "skriftrulle", Antal(1, 1, 3), "Luk 4:17: rullen räcks fram – en"),
+    m("templet", "pelare", Rad(5.0), "pelarhall: kolonner med jämnt avstånd"),
+    m("templet", "trappa", Antal(1, 1, 2), "bedömning"),
+    m("palats", "pelare", Rad(6.0), "pelargång kring gården"),
+    m("palats", "eld", Antal(1, 1, 1), "Mark 14:54: Petrus värmer sig vid elden – en eld"),
+    m("golgata", "kors", Antal(3, 3, 3), "Mark 15:27: två rövare korsfästs med honom – tre kors"),
+    m("grav", "grav", Antal(1, 1, 3), "bedömning: graven och några till i klippan"),
+    m("grav", "sten", Tathet(20.0, 60.0, 150.0), "bedömning"),
+    m("fängelse", "kedja", Antal(1, 2, 4), "Apg 12:6: bunden med två kedjor"),
+    m("havet", "skepp", Antal(1, 1, 1), "Apg 27: ett skepp"),
+    m("syn i himlen", "tron", Antal(1, 1, 1), "Upp 4:2: en tron"),
+];
+
+/// budget för en bild (en kamera i normalläge): saker och ungefärliga SVG-element
+pub const MAX_SAKER_I_BILD: usize = 70;
+pub const MAX_ELEMENT_I_BILD: usize = 1400;
+/// ungefärliga element per sak (gen/mala.rs mäter penselns motiv; övriga ritas med ett fåtal)
+pub fn element(sort: &str) -> usize { match sort { "buske" => 17, "träd" => 24, "olivträd" => 27, "palm" => 17, "vass" => 12, "sten" | "klippa" => 9, "hus" => 26, "tuva" => 5, _ => 3 } }

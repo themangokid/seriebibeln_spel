@@ -151,3 +151,20 @@ Regissören väljer ställning ur tabellen (`regi::sed`). "bad honom" (vädjade)
 - **Vägg mot golv:** mörk gradient `#ao`.
 - **Land mot vatten:** våt sand `#vat` och en skumkant.
 - **Foten av buskar och träd:** grästuvor.
+
+## 15. Parallax och mängder (2026-12-05)
+
+**Parallax: allt förankras i världen.** Ett mönster eller drag som sitter fast i bildplanet ger *duschdörrseffekten* (shower door effect): man tycks se scenen genom ett mönstrat glas, och figurerna glider fel mot marken. Botemedlet i litteraturen: dragen skapas i 3D, fästa vid ytan, och ritas som 2D-drag efter projektionen (Meier 1996, *Painterly Rendering for Animation*). Därför (src/forankrat.rs, prov för varje del):
+- markens drag ligger i fasta världsceller (djupband i världens z, större celler längre bort) och projiceras ett och ett;
+- molnen ligger i världen och driver med vinden; upprepningen sker utanför bild;
+- bergens och vattnets punkter ligger i fasta rutnät; vattenbandens färg efter radnummer, inte efter vågen vid kameran;
+- ingen egen "parallaxfaktor" någonstans: projektionen ger rätt fart för varje avstånd.
+- Alternativ som valdes bort: perspektivband som i gamla arkadspel (Street Fighter II, OutRun, *Lou's Pseudo 3d Page*) – SVG saknar perspektivtransform, och fasta världsdrag löser också "världen tar slut".
+
+**Mängder (design/mangd.rs, `verk mangd`).** Täthet per hektar, ett antal ur texten, eller en rad. Rimligt spann med källa, typvärdet ritas; en bild har en budget (saker och SVG-element). Källor:
+- Olivlundar: traditionella, obevattnade lundar har glest planterade träd, 80–120 per hektar (Olive Oil Times om IUCN-studien); gamla medelhavssystem från 12 till 75 träd per acre (Vossen, UC); traditionell lund under 100 träd/ha (Olivaterm, Universidad de Jaén).
+- Dadelpalmer: traditionella oaser över 150 palmer/ha (Sustainability 12:4054, 2020); modern plantering 10 × 8 m = 125/ha (FAO, Zaid & Botes).
+- Batha i Galiléen: dvärgbuskar (Sarcopoterium spinosum), buskarna täcker i snitt 41,9–49,1 % utan bekämpning (Henkin m.fl., Journal of Range Management).
+- Judeens öken: växtligheten samlas i wadier, sluttningarna nästan kala (Danin, Orshan & Zohary 1975; Danin, *Desert vegetation of Israel and Sinai*).
+- Antal ur texten: tre kors (Mark 15:27), en eld (Mark 14:54), två kedjor (Apg 12:6), en skriftrulle (Luk 4:17), ett skepp (Apg 27), en tron (Upp 4:2).
+- Övriga rader är bedömningar och står så i tabellen.
