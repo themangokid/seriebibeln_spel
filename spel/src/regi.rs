@@ -287,7 +287,9 @@ pub fn takter() -> Vec<Takt> {
 /// "kom över … in i gadarenernas land"). Satser utan sådant verb ("höll till uppe i bergen", "störtade ner i sjön")
 /// byter inte plats, så en scen ligger kvar där den är.
 pub fn plats_byte(text: &str) -> Option<Plats> {
-    const VERB: &[&str] = &["gick", "kom", "for", "drog", "steg", "begav", "vandrade", "återvände", "vände", "tillbaka", "seglade", "reste", "rodde", "anlände", "ledde", "förde", "fördes", "leddes", "var", "satt", "låg", "bodde", "stannade", "kommit", "gått", "farit", "följde", "fördes"];
+    const VERB: &[&str] = &["gick", "kom", "for", "drog", "steg", "begav", "vandrade", "återvände", "vände", "tillbaka", "seglade", "reste", "rodde", "anlände", "ledde", "förde", "fördes", "leddes", "var", "satt", "låg", "bodde", "stannade", "kommit", "gått", "farit", "följde", "fördes",
+        // att sättas eller hållas någonstans är också en plats för scenen ("satte honom i fängelse", "förvarades i fängelset", Apg 12)
+        "satte", "satt", "kastade", "kastades", "förvarades", "hölls", "sov", "stod", "samlade", "samlades", "församlade"];
     // den sista platsen berättelsen går till i takten ("kom de till Jerusalem. Och Jesus gick in i templet" → templet)
     let mut sist = None;
     for sats in text.split(|c| matches!(c, ',' | '.' | ':' | ';' | '!' | '?')) {
@@ -469,7 +471,9 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         }
         // platsen: första takten får en plats; sedan byts den bara när berättelsen säger att någon går dit
         // ("gick in i synagogan", "kom till Betania") – inte när en plats bara nämns ("berättade det i staden")
-        let byte = plats_byte(&berattat(&delar));
+        let mut byte = plats_byte(&berattat(&delar));
+        // "lyste i rummet" i ett fängelse är samma rum: ett allmänt rumsord byter inte från en plats inomhus till ett hus
+        if let (Some(b), Some(n)) = (byte, nu) { let l = berattat(&delar).to_lowercase(); let inne = |p: Plats| matches!(p, Plats::Typ(i) if crate::plats::PLATSER.get(i as usize).map_or(false, |x| x.inne)); if b != n && inne(n) && inne(b) && !l.contains("huset") && !l.contains("hus ") && !l.contains("salen") { byte = None; } }
         if let (Some(fp), false) = (plats_fran(&berattat(&delar)), scen_fran_text) {
             if Some(fp) != nu && byte.is_some() { if let Some(t) = ut.get_mut(scen_idx) { let t: &mut Takt = t; if let Some(H::Plats(p)) = t.handlingar.iter_mut().find(|x| matches!(x, H::Plats(_))) { *p = fp; nu = Some(fp); } } }
         }

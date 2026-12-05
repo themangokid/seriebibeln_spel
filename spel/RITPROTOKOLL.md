@@ -105,6 +105,12 @@ och behöver inte svara. Tystnad betyder godkänt. Sålla aldrig hela ikonbasen 
 | fel ikon för ett ord | ordikons regler (böjning, efterled, tvetydiga ord); blir det fel så blir det fel, rättas när det syns |
 | omkompilering | frön är data; pensel och prov är färdiga program som tar parametrar |
 
+## Lärdomar (fylls på varje omgång)
+
+- 2026-12-05, omgång 1 (15 saker, Apg): rita varje sak som **basformer** (rektangel, ellips, valv, klump) och låt varianterna byta delar, inte bara mått (port: torn / krenelering / öppna portar / pelare). Ett ljus, en riktning. Skuggförskjutningen ska följa formens *minsta* mått, annars glider ljuset ut ur smala saker (svärd). Runda former behöver ≥ 18 punkter i närbild.
+- Verktyg: `src/saker.rs` (sakerna), `rx dev/ritbord.rs SAK …` (alla varianter stora, 1 s), `rx gen/mala.rs` (budgeten). Inredning av rum = rader i `design/mangd.rs` (Rad längs väggen), väggens material i `design/platser.rs` INNEVAGG.
+- Det som syns mest i en bok är oftast **miljön**, inte föremålen: kontrollera en scen i spelet innan fler saker ritas.
+
 ## Vad som redan finns (används, byggs inte om)
 
 Ikonverkstan (`gen/ikongrupper.rs`, `gen/ikonstil.rs`, `gen/ikontackning.rs`, `gen/ikongalleri.rs`),

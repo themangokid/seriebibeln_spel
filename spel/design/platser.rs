@@ -17,6 +17,12 @@ pub struct PlatsTyp {
 macro_rules! p { ($n:expr, [$($o:expr),*], $v:expr, $i:expr, $b:expr, $m:expr, $f:expr, [$($s:expr),*], $by:expr) => {
     PlatsTyp { namn: $n, ord: &[$($o),*], vatten: $v, inne: $i, berg: $b, mark: $m, fro: $f, saker: &[$($s),*], bygge: $by } } }
 
+/// inomhus: bakväggens färg (dag), om den är murad i skift (sten) och om den har stolpar (bjälklag i trä)
+pub const INNEVAGG: &[(&str, (u8, u8, u8), bool, bool)] = &[
+    ("fängelse", (0x8a, 0x80, 0x70), true, false), ("hus", (0xc8, 0xb0, 0x88), false, true), ("synagoga", (0xd4, 0xc0, 0x98), true, false),
+];
+pub fn innevagg(namn: &str) -> ((u8, u8, u8), bool, bool) { INNEVAGG.iter().find(|v| v.0 == namn).map(|v| (v.1, v.2, v.3)).unwrap_or(((0xc8, 0xb0, 0x88), false, true)) }
+
 pub const PLATSER: &[PlatsTyp] = &[
     p!("sjöstrand", ["sjön", "stranden", "strand", "båten", "båt", "fiskare", "näten"], true, false, (46.0, 260.0), "#d8b98a", 1, ["båt", "nät", "vass", "tuva"], "Strand"),
     p!("på sjön", ["for över", "på sjön", "över sjön", "seglade", "rodde"], true, false, (46.0, 260.0), "#d8b98a", 2, ["båt"], "Sjo"),
@@ -36,7 +42,7 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("örtagård", ["örtagården", "getsemane", "trädgården", "trädgård", "lustgården", "eden"], false, false, (44.0, 180.0), "#7a8a5a", 13, ["olivträd", "tuva", "sten"], ""),
     p!("golgata", ["golgata", "dödskalleplatsen", "korset", "korsfäste", "korsfästa"], false, false, (40.0, 200.0), "#a8946a", 14, ["kors"], ""),
     p!("grav", ["graven", "gravkammaren", "gravöppningen", "stenen från graven"], false, false, (40.0, 200.0), "#a89a7a", 15, ["grav", "sten"], ""),
-    p!("fängelse", ["fängelset", "fängelsets", "stocken"], false, true, (0.0, 1.0), "#6a6258", 16, ["kedja"], ""),
+    p!("fängelse", ["fängelset", "fängelsets", "fängelse", "fängelsedörren", "fängelsevaktaren", "stocken", "i förvar"], false, true, (0.0, 1.0), "#6a6258", 16, ["kedja"], ""),
     p!("havet", ["skeppet", "havet", "fartyget", "seglade", "ankrade"], true, false, (10.0, 400.0), "#c8b08a", 17, ["skepp"], ""),
     p!("syn i himlen", ["tronen", "tronens", "lammet", "de fyra levande väsendena", "himlen öppnad"], false, false, (0.0, 1.0), "#f4ead0", 18, ["moln", "tron"], ""),
     // rymden före och under skapelsen (seriens "rymd", 1 Mos 1): inga ord i texten väljer den, bara seriens plan

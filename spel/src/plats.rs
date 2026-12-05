@@ -1,7 +1,7 @@
 //! Platstabellen (design/platser.rs): vilken sorts plats texten är på, och terrängen som brus.
 #[path = "../design/platser.rs"]
 mod seed;
-pub use seed::{PlatsTyp, PLATSER};
+pub use seed::{PlatsTyp, PLATSER, innevagg};
 #[path = "../design/mangd.rs"]
 pub mod mangd;
 #[path = "../design/bokplats.rs"]

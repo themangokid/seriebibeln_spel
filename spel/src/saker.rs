@@ -37,7 +37,7 @@ fn skift(d: &mut Duk, r: &mut Rng, x0: f32, x1: f32, y0: f32, y1: f32, hojd: f32
 fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n).map(|i| { let a = i as f32 / n as f32 * 6.283; (c.0 + a.cos() * rx, c.1 + a.sin() * ry) }).collect() }
 
 /// sant om sorten finns här
-pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm") }
+pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla") }
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -233,6 +233,26 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             if d.reg.detalj == 0 { for q in kropp.iter().step_by(3) { d.yta(ellips((q.0, q.1), q.2 * 0.5, q.2 * 0.35, 6), mix(v.skugga, lab(MORKT), 0.5)); } }
             let hq = *kropp.last().unwrap(); let huvud = ellips((hq.0 + 3.0, hq.1 - 2.0), 4.2, 2.8, 10); block(d, r, &huvud, &v, 0.6);
             d.yta(ellips((hq.0 + 4.5, hq.1 - 3.2), 0.7, 0.7, 6), lab("#e8c040"));
+        }
+        "fonster" => {
+            // högt i väggen (foten på golvet, gluggen 2,2–2,8 m upp): 0 glugg med järngaller (fängelse), 1 öppen glugg med ljus, 2 träluckor
+            let ram = valorer("#a89878"); let tra = valorer(f(0));
+            let (b, y0, y1) = (r.m(60.0, 80.0), -285.0, -225.0);
+            let karm = rekt(-b / 2.0 - 8.0, y0 - 8.0, b / 2.0 + 8.0, y1 + 8.0); block(d, r, &karm, &ram, 1.4);
+            let hal = rekt(-b / 2.0, y0, b / 2.0, y1);
+            match var % 3 {
+                0 => { platt(d, r, hal, lab("#1c1612"), 0.0); for j in 0..5 { let x = -b / 2.0 + b * (j as f32 + 0.5) / 5.0; d.band(vec![(x, y0, 2.2), (x, y1, 2.2)], lab("#3a3430")); } d.band(vec![(-b / 2.0, (y0 + y1) / 2.0, 2.0), (b / 2.0, (y0 + y1) / 2.0, 2.0)], lab("#3a3430")); }
+                1 => { platt(d, r, hal, lab("#f4e2a8"), 0.0); d.yta(vec![(-b / 2.0, y1), (b / 2.0, y1), (b * 0.9, y1 + 160.0), (-b * 0.1, y1 + 160.0)], [0.97, 0.01, 0.06]); }
+                _ => { platt(d, r, hal, lab("#2a1c14"), 0.0); for s2 in [-1.0f32, 1.0] { let l = rekt(s2 * b / 2.0, y0, s2 * (b / 2.0 + b * 0.42), y1); block(d, r, &l, &tra, 1.0); } }
+            }
+        }
+        "fackla" => {
+            // facklor på väggen: järnhållare, träskaft, låga (1,7 m upp); 0 en, 1 med sotfläck
+            let tra = valorer(f(0)); let y = -175.0;
+            if var % 2 == 1 { d.yta(ellips((0.0, y - 60.0), 16.0, 40.0, 18), [0.2, 0.0, 0.0]); }
+            d.band(vec![(0.0, y + 20.0, 1.8), (6.0, y + 6.0, 1.8)], lab("#3a3430"));
+            let skaft = vec![(-3.0, y), (3.0, y), (2.0, y + 28.0), (-2.0, y + 28.0)]; block(d, r, &skaft, &tra, 0.8);
+            d.yta(laga((0.0, y), 12.0, 30.0, 0.15), lab("#ec8a24")); d.yta(laga((0.0, y), 6.0, 18.0, 0.15), lab("#ffe08a"));
         }
         _ => {}
     }

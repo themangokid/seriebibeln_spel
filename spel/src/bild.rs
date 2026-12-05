@@ -123,12 +123,17 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             markdrag(&mut s, k, if pt.inne { -10.0 } else { z0.max(-260.0) }, 9.0, t as u64 + 2, match pt.namn { "flod" | "örtagård" | "berg" => "gras", "fängelse" | "syn i himlen" | "hus" | "synagoga" => "sten", _ => "sand" }, &mark);
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
             if pt.inne {
-                let vagg = blanda_farg(blanda_rgb((0xc8, 0xb0, 0x88), (0x8a, 0x6a, 0x50), kv), (0x5a, 0x50, 0x46), storm);
+                let (vf, murad, stolpar) = crate::plats::innevagg(pt.namn);
+                let vagg = blanda_farg(blanda_rgb(vf, ((vf.0 as f32 * 0.62) as u8, (vf.1 as f32 * 0.55) as u8, (vf.2 as f32 * 0.55) as u8), kv), (0x5a, 0x50, 0x46), storm);
                 poly(&mut s, k, &[v3(-200.0, 0.0, -10.0), v3(200.0, 0.0, -10.0), v3(200.0, 60.0, -10.0), v3(-200.0, 60.0, -10.0)], &vagg, &format!(r#" stroke="{KONTUR}" stroke-width="1.5""#));
                 let halv = k.synligt(k.djup(v3(0.0, 0.0, -10.0))) / 2.0 + 6.0;
                 for x in crate::forankrat::rutnat(k.pos.x - halv, k.pos.x + halv, 6.0) { if let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, -9.97)) { let var = (crate::forankrat::hash(x as i64, 0, 0x7A66) % 4) as usize; let niva = ["", "m", "f"][crate::recept::niva(600.0 * sc / 100.0 / 3.0)]; w!(s, r##"<use href="#pvagg{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), sc / 100.0); } }
                 poly(&mut s, k, &[v3(-200.0, 0.0, -9.9), v3(200.0, 0.0, -9.9), v3(200.0, 1.4, -9.9), v3(-200.0, 1.4, -9.9)], "url(#ao)", "");
-                for x in [-18.0f32, -6.0, 6.0, 18.0] { poly(&mut s, k, &[v3(x - 0.15, 0.0, -9.95), v3(x + 0.15, 0.0, -9.95), v3(x + 0.15, 60.0, -9.95), v3(x - 0.15, 60.0, -9.95)], "#7a5a3a", ""); }
+                if stolpar { for x in [-18.0f32, -6.0, 6.0, 18.0] { poly(&mut s, k, &[v3(x - 0.15, 0.0, -9.95), v3(x + 0.15, 0.0, -9.95), v3(x + 0.15, 60.0, -9.95), v3(x - 0.15, 60.0, -9.95)], "#7a5a3a", ""); } }
+                // murad vägg: stenskift (fogar i förband), fäst vid världen
+                if murad { let mut fog = String::new(); for rad in 0..14 { let y = 0.55 * (rad as f32 + 1.0); let a = k.proj(v3(k.pos.x - halv, y, -9.96)); let b = k.proj(v3(k.pos.x + halv, y, -9.96)); if let (Some(a), Some(b)) = (a, b) { w!(fog, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1)); }
+                    let forskj = if rad % 2 == 0 { 0.0 } else { 0.6 }; for x in crate::forankrat::rutnat(k.pos.x - halv, k.pos.x + halv, 1.2) { if let (Some(a), Some(b)) = (k.proj(v3(x + forskj, y - 0.55, -9.96)), k.proj(v3(x + forskj, y, -9.96))) { w!(fog, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1)); } } }
+                    w!(s, r##"<path d="{fog}" stroke="#00000030" stroke-width="1.2" fill="none"/>"##); }
             }
         }
         Plats::Gerasa => {
