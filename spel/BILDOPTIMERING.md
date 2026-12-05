@@ -1,0 +1,34 @@
+# Bildoptimering för objekt i Bibeln (eget flöde, utanför protokollet)
+
+Användarens anvisning 2026-12-05. Ett eget flöde som matar in föremål i det stora systemet, så att resten av
+Bibeln kan befolkas utan att allt görs från noll. Hör inte till protokollet än; flyttas in när det fungerar.
+
+## 1. Uppsökning (research)
+- Utgångspunkt: vår egen inventering (`verk bok` → 268 föremål i hela Bibeln, plus platser och djur).
+- Sök online efter liknande listor och uppslagsverk (bibellexikon, arkeologiska samlingar, museers öppna samlingar,
+  Wikimedia Commons) – **inte för att kopiera** dem, utan för att veta *var* det finns mer om varje sak och bilder.
+- Resultat per sak, som Rust-tabell (frö): källor (webbsida), bilder (adress, licens, upphov). Bara bilder som får
+  användas som förlaga (fri licens/allmän egendom). Förlagan sparas aldrig i spelet.
+
+## 2. Måla på förlagan
+- Eget program: läs in förlagan (pixlar) som bakgrund, måla ovanpå med penseln/KLAD i SVG (vektor, inga pixlar ut).
+- Tre steg som jämförs: **original → det målade → original**. Jämförelsen görs i siffror (silhuett, färg, kanter)
+  på små bilder, inte genom att titta på varje bild. Bilder tittas på bara vid granskning (kontaktark).
+- Resultatet blir ett recept/motiv i tabellerna (`design/recept.rs` m.fl.) med tre detaljnivåer och verkliga mått.
+- Flödet optimeras självt: vilka ändringar i receptet som minskar skillnaden mot förlagan mest.
+
+## 3. Texten – mer mänsklig
+- Sök hur människor beskriver scenerna (äldre kommentarer i allmän egendom, bildtraditionen) för att ge regin
+  känsla, gester och miljö – som tabeller till regissören. Ordalydelsen ändras aldrig.
+
+## 4. Film där det inte går att spela
+- Samma motor, men ingen figur att spela. Bilden visar det texten talar om: "jorden" → en illustrerad jordglob,
+  "hösten" → höstträd. Bokprotokollets kapitelsorter avgör: berättelse = spel, tal och bara text = film.
+
+## 5. Sparsamt (tokens och tid)
+- Allt som Rust-program (rsk/rx), körda med parametrar. Bilder läses in små; jämförelser blir siffror.
+- Begränsning att pröva först: skalet når bara paketregister och GitHub. Om bildsidor (t.ex. Wikimedia) inte går att
+  hämta därifrån behövs en annan väg (webbverktygen, eller att användaren bifogar bilder).
+
+## Ordning
+En sak i taget: 1 och 2 först (föremålen), sedan 3 (texten), sedan 4 (film).
