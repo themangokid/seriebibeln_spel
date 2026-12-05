@@ -129,6 +129,9 @@ Varje sak målas för sig och parallellt (`verk mala SORT`, `dev/svep.rs`), mins
 - Kontrollen `dev/checks/protokoll.rs` fäller kedjan om ett verktyg i projektet inte står i det här protokollet, eller om en sökväg här inte finns. Dokumenten: `dev/checks/dokument.rs`.
 
 ## Regler som gäller i varje steg
+- Tecken: bara det texten beskriver (moln, eld, vind, ljus, syner), aldrig en gestalt för Gud eller Anden.
+- Död och våld: som texten säger, plus en mildare variant (utan detaljer) för varje händelse; en inställning i spelet byter mellan dem.
+- Kända personer: pil över huvudet med namnet, mindre än Jesu pil; utseende ur den äldsta bildtraditionen och tidens normala (B1, med källor).
 - Ordalydelsen ändras aldrig; texten på skärmen är det man kan lita på.
 - Gud syns aldrig (röst, ljus). Jesus kan aldrig spelas. I GT finns Jesus inte i bild.
 - Allt genereras ur tabeller i Rust; inga specialfall per bild eller per bok; bara SVG.

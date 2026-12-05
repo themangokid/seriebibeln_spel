@@ -30,6 +30,12 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - **Målet är spelet för varje bok** (2026-12-05). Ingen egen serie: serien är skärmbilder ur spelet när boken är klar. Den gamla seriekedjan används bara som data (seriens plan).
 - Protokollet: `spel/PROTOKOLL.md` (diagram: `rsk dev/protokoll.rs`). Pilot: Apostlagärningarna kapitel 1; ingen bok börjar utan protokollet.
 - Använd /rx och /rsk för allt eget arbete.
+- **Beslut 2026-12-05 (gäller hela Bibeln):**
+  - *Tecken:* bara det texten beskriver (molnsky, tungor av eld, vinddrag, ljus från himlen, syner) – aldrig en gestalt för Gud eller den Helige Ande.
+  - *Död och våld:* som texten säger, men varje sådan händelse har också en mildare variant (händelsen utan detaljer) och det är lätt att byta, t.ex. en inställning i spelet. Båda varianterna sparas (animationer är billiga att spara).
+  - *Spelet i piloten:* se, välja figur (aldrig Jesus) och flytta den räcker; mer efter granskningen.
+  - *Kända personer:* den äldsta bildtraditionen kombinerad med vad som var normalt för tiden. Viktigast: en pil över huvudet med namnet utskrivet, mindre än Jesu pil.
+
 - **Använd det som redan är genererat för hela Bibeln** (2026-12-05: "Du har ju redan genererat hela bibeln, varför använder du inte det"). Seriens plan `../bibel/manus/bocker/NN-BOK.txt` (gen/scenplan.rs) har per vers plats, tid på dygnet, vilka som är i bild och handlingar; spelet läser den (`spel::las::plan`, `design/serieplats.rs`) i stället för att räkna fram allt på nytt med Markus-regler. Räkna inte fram det som serien redan vet; ingen blandning mellan böcker.
 - KLAD är läraren/referensen, `pensel` är verktyget. "Kopiera allt du behöver."
 - Var effektiv: använd programmen som finns.
