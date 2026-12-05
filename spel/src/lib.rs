@@ -86,7 +86,8 @@ impl Spel {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
         self.bubblor.clear(); self.ruta.clear();
         let mut ko = self.takter[k].handlingar.clone();
-        if let Some(H::Plats(p)) = ko.first().cloned() { ko.remove(0); if p != self.v.plats || k == 0 && self.v.tid > 0.0 { self.byte = Some(p); } }
+        // regissören skriver H::Plats bara vid en ny scen – även samma platstyp i en ny ort (Cesarea → Jerusalem) är en ny scen
+        if let Some(H::Plats(p)) = ko.first().cloned() { ko.remove(0); if p != self.v.plats || k > 0 || self.v.tid > 0.0 { self.byte = Some(p); } }
         // tillfälliga rörelser släpps vid ny takt
         for a in &mut self.v.aktorer { if matches!(a.over, Some(Klipp::Vacka | Klipp::Skrika | Klipp::Befalla | Klipp::Ge | Klipp::Ta | Klipp::Rora | Klipp::Peka)) { a.over = None; } a.talar = false; a.mun = 7; }
         self.ko = ko;
@@ -173,6 +174,7 @@ impl Spel {
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
             H::Vand(r, t) => { if let Some(&m) = self.roller(t).first() { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
+            H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
         }
     }
     fn teleport(&mut self, a: usize, p: V3) {
@@ -290,9 +292,12 @@ impl Spel {
         // rutan talarens egen – annars hamnar talaren utanför när kameran inte kan backa tillräckligt
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
         let mut roller: Vec<Roll> = vec![];
-        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
+        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
-        if intressanta.is_empty() { intressanta.push(self.r.jesus); intressanta.extend(self.r.larj.iter()); }
+        // ingen talar och ingen handlar: Jesus och lärjungarna när han är med (evangelierna), annars alla i scenen (Apg 1:13–14)
+        let jesus_med = self.v.aktorer.get(self.r.jesus).map(|a| a.namn == "Jesus" && a.synlig).unwrap_or(false);
+        if intressanta.is_empty() && jesus_med { intressanta.push(self.r.jesus); intressanta.extend(self.r.larj.iter()); }
+        if intressanta.is_empty() { intressanta.extend((0..self.v.aktorer.len()).filter(|&i| self.v.aktorer[i].synlig && self.v.aktorer[i].slag == Slag::Person)); }
         intressanta.retain(|&a| self.v.aktorer[a].synlig);
         if foljer { intressanta = vec![self.valt]; }
         let pts: Vec<V3> = intressanta.iter().map(|&a| self.v.aktorer[a].pos).collect();

@@ -28,7 +28,7 @@ fn kor(mut s: Spel, prov: bool, var: usize, ut: &str, omslag: &dyn Fn(&str) -> S
             for b in &s.bubblor { if b.visat as usize >= b.text.chars().count() && !sett.contains(&b.vem) { sett.push(b.vem); } }
             // kontroller: ingen fristående person svävar eller står under marken
             for ak in s.v.aktorer.iter() {
-                if !ak.synlig || ak.ombord.is_some() || ak.sjunker > 0.0 || ak.slag != Slag::Person || !ak.mark { continue; }
+                if !ak.synlig || ak.ombord.is_some() || ak.sjunker > 0.0 || ak.stiger > 0.0 || ak.slag != Slag::Person || !ak.mark { continue; }
                 let g = mark_y(s.v.plats, ak.pos.x, ak.pos.z);
                 if (ak.pos.y - g).abs() > 0.2 && !i_vatten(s.v.plats, ak.pos.x, ak.pos.z) { r.fel.push(format!("{} {}: {} står på y={:.2}, marken {:.2}", s.rubrik(), steg, ak.namn, ak.pos.y, g)); }
             }

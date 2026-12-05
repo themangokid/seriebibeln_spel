@@ -115,7 +115,7 @@ Varje sak målas för sig och parallellt (`verk mala SORT`, `dev/svep.rs`), mins
 ### E · Granskning som Markus
 | Steg | Program | Klart när |
 |---|---|---|
-| E1 Bild per scen | spelet: `rx dev/scen.rs BOK K:V-K:V` (kör `verk scen`, verktyget `src/bin/verk.rs`) → `ut/scen/*.png`, `rx dev/sida.rs BOK` (Chrome via `dev/webblasare.rs`); felsökning: `examples/folk.rs`, `examples/ram.rs`, `examples/takter.rs`, `verk spara` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
+| E1 Bild per scen | spelet: `rx dev/scen.rs BOK K:V-K:V [STEG]` (kör `verk scen`, verktyget `src/bin/verk.rs`) → `ut/scen/*.png`, ett kontaktark per kapitel `rsk dev/kontaktark.rs ut/scen` (alla bilder i en granskning), regins spår `REGI_SPAR=1 verk takt|spara …` (subjekt, fokus, grupp, huvudperson, rollerna per scen), `rx dev/sida.rs BOK` (Chrome via `dev/webblasare.rs`); felsökning: `examples/folk.rs`, `examples/ram.rs`, `examples/takter.rs`, `verk spara` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
 | E2 Rätta | tabellerna i `design/`; användarens flyttar i spelet (Tab + WASD) samlas i `Spel::rattelser` – **byggs**: sparas som rader i en rättelsetabell som läggs på manuset | rättelsen är en regel, inte en bild |
 | E3 Referens | `rx dev/referenser.rs ny BOK K:V-K:V` → `ut/ref/BOK_K.V-K.V.txt`; kedjan jämför alla referenser i alla böcker på under en sekund (`rx dev/referenser.rs`) | nyckelscenerna låsta |
 

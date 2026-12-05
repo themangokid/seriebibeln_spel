@@ -29,7 +29,7 @@ pub const PLATSER: &[PlatsTyp] = &[
         // städer och byar i NT (namnet med lägesprepositionen före: "in i Kapernaum", "till Jerusalem")
         "kapernaum", "jerusalem", "betlehem", "nasaret", "betania", "jeriko", "samaria", "betsaida", "kana", "nain", "emmaus", "sykar",
         "antiokia", "damaskus", "joppe", "lydda", "cesarea", "filippi", "tessalonike", "berea", "aten", "korint", "efesus", "troas", "ikonium", "lystra", "derbe", "rom", "tyrus", "sidon"], false, false, (30.0, 260.0), "#c8b088", 8, ["hus", "mur"], ""),
-    p!("hus", ["huset", "hus", "rummet", "salen", "övre salen", "till bords", "taket", "gästrummet"], false, true, (0.0, 1.0), "#9a7a5a", 9, ["bord", "lampa"], ""),
+    p!("hus", ["huset", "hus", "rummet", "salen", "sal", "övre salen", "övervåningen", "till bords", "taket", "gästrummet"], false, true, (0.0, 1.0), "#9a7a5a", 9, ["bord", "lampa"], ""),
     p!("synagoga", ["synagogan", "synagogor", "synagogorna"], false, true, (0.0, 1.0), "#b8a07a", 10, ["bänk", "skriftrulle"], ""),
     p!("templet", ["templet", "tempelplatsen", "pelarhallen", "helgedomen", "tempelgården"], false, false, (20.0, 300.0), "#e0d0a8", 11, ["pelare", "trappa"], ""),
     p!("palats", ["gården", "gård", "palatset", "pretoriet", "domsätet", "borgen", "kasernen", "landshövdingens"], false, false, (20.0, 300.0), "#c8b898", 12, ["pelare", "eld"], ""),

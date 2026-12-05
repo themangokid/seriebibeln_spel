@@ -25,6 +25,8 @@ pub struct Aktor {
     pub ombord: Option<(usize, V3)>, pub titta: Option<usize>,
     pub mun: u8, pub blink: f32, pub min: i8, pub sover: bool, pub talar: bool,
     pub besatt: f32, pub synlig: bool, pub sjunker: f32, pub slap: f32, pub kedjor: bool,
+    /// tas upp (H::Upptas): sekunder sedan det började; stiger, ett moln täcker, borta efter 7 s
+    pub stiger: f32,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -128,7 +130,7 @@ impl Varld {
         let vand = 1.0;
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0 });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -181,7 +183,7 @@ impl Varld {
         let poser: Vec<(V3, Slag, bool)> = self.aktorer.iter().map(|a| (a.pos, a.slag, a.synlig && a.ombord.is_none())).collect();
         for i in 0..n {
             let a = &self.aktorer[i];
-            if a.ombord.is_some() || a.sjunker > 0.0 { continue; }
+            if a.ombord.is_some() || a.sjunker > 0.0 || a.stiger > 0.0 { continue; }
             let max = match (a.slag, a.springer) { (Slag::Svin, true) => 6.5, (Slag::Svin, false) => 0.9, (_, true) => 4.2, _ => 1.35 };
             let mut onskad = V3::default();
             let mut framme = true;
@@ -238,6 +240,14 @@ impl Varld {
                 let a = &mut self.aktorer[i];
                 a.vel = v3(bat.fart, 0.0, 0.0); a.pos = p; a.mark = true;
                 if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(p.x, p.y + 0.83, p.z)); }
+                continue;
+            }
+            if self.aktorer[i].stiger > 0.0 {
+                let a = &mut self.aktorer[i];
+                // långsamt i början, sedan fortare: 0,25 → 1,2 m/s
+                a.stiger += dt; a.pos.y += dt * (0.25 + 0.15 * a.stiger).min(1.2); a.vel = V3::default(); a.vy = 0.0; a.mal = Mal::Ingen;
+                if a.stiger > 7.0 { a.synlig = false; }
+                if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(a.pos.x, a.pos.y + 0.83, a.pos.z)); }
                 continue;
             }
             if self.aktorer[i].sjunker > 0.0 {

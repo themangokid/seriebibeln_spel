@@ -184,6 +184,20 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(1.0, 2.5)));
         }
     }
+    // ---- kända personer: en mindre, ljus pil och namnet ovanför (Jesu pil är större och gyllene) ----
+    for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn)) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98, a.pos.z)) {
+            let r = (0.09 * sc).clamp(3.0, 11.0);
+            w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
+            let fs = (0.12 * sc).clamp(9.0, 15.0);
+            let b = serieverk::text::bredd(&a.namn, fs);
+            let ty = y - r * 1.2 - fs * 0.45;
+            w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#f7f2e4" opacity=".85"/>"##, N(x - b / 2.0 - fs * 0.25), N(ty - fs * 0.95), N(b + fs * 0.5), N(fs * 1.25), N(fs * 0.3));
+            let mut t = String::new();
+            textrader(&mut t, &[a.namn.clone()], usize::MAX, x, ty, fs, true, false, "#2a2622");
+            s.push_str(&t);
+        }
+    }
     // ---- partiklar ----
     let (mut regn, mut skum_d, mut mork, mut stank) = (String::new(), String::new(), String::new(), String::new());
     for p in &v.partiklar {
@@ -232,6 +246,13 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
         }
     }
     if klipp { s.push_str("</g>"); }
+    // tas upp (Apg 1:9 "en molnsky tog honom ur deras åsyn"): ett moln växer fram framför honom och täcker honom
+    if a.stiger > 1.2 {
+        let tack = ((a.stiger - 1.2) / 2.5).min(1.0);
+        let skala = 2.8 * sc / 400.0 * (0.6 + 0.4 * tack);
+        let niva = ["", "m", "f"][crate::recept::niva(400.0 * skala)];
+        w!(s, r##"<use href="#pmoln3{niva}" opacity="{}" transform="translate({} {}) scale({:.4} {:.4})"/>"##, N(tack), N(x - 200.0 * skala), N(y - 0.9 * sc - 60.0 * skala), skala, skala * 0.8);
+    }
 }
 
 /// Båten i tre delar så att de ombord sitter i den: 0 = insidan, 1 = mast, 2 = sidan närmast kameran

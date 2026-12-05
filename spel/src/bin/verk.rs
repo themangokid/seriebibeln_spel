@@ -2,6 +2,7 @@
 //!   verk scen K:V-K:V [VAR]     rendera var VAR:e bild av ett avsnitt till /tmp/scen-NNN.svg (+ plats per bild)
 //!   verk led                    närbild av en figur i alla rörelser → /tmp/led.svg, och lagerkontroll
 //!   verk takt K:V-K:V [REF]     regissörens handlingar per vers; med REF: diff mot en sparad referens (fel → exit 1)
+//!                               REGI_SPAR=1 skriver varje sats med subjekt, fokus, grupp och huvudperson (felsökning)
 //!   verk spara K:V-K:V [NAMN]   var aktörerna står vid varje takts början (för den som sjunker eller driver iväg)
 //!   (scen, takt, spara, tid tar en valfri bok först: verk scen GEN 3:8-3:13 – läses vid körning, ingen omkompilering)
 //!   verk tid K:V-K:V [LÄSFART]  var tiden går: regi, fysik (tick) och bild (rita) per takt, i ms

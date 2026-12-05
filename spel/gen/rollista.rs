@@ -44,6 +44,9 @@ let regel = |namn: &str| -> Option<(&'static str, &'static str)> {
 };
 let grupp_namn = |n: &str| n.contains(" och ") || n.contains(" m.fl.") || n.starts_with("De ") || ["arna", "erna", "orna", "rna", "ena"].iter().any(|s| n.ends_with(s)) || ["Folket", "Alla", "Männen", "Bröderna"].contains(&n);
 
+// platsernas ord (design/platser.rs): en talare som heter som en plats (Jerusalem, Sion i profeterna) är en
+// personifierad röst, ingen man som står i bild
+let platsord: std::collections::HashSet<String> = read("design/platser.rs")?.split('"').skip(1).step_by(2).map(|w| w.to_lowercase()).collect();
 let mut ut: Vec<R> = vec![];
 for (n, s, b) in FASTA {
     let p = person(n);
@@ -59,7 +62,9 @@ for (namn, (repl, kon, en)) in &tal {
     let grupp = grupp_namn(namn);
     // engelska id avgör kroppslösa talare även när det svenska namnet är otydligt ("voice from heaven" → Gud)
     let en_rost = en.iter().all(|e| { let l = e.to_lowercase(); l.starts_with("voice") || l.starts_with("god") || l.starts_with("holy spirit") || l.contains("hypothetical") || l.starts_with("saying") || l.starts_with("report") || l.starts_with("scripture") });
-    let (slag, besk) = if let Some(p) = p.filter(|_| !grupp) {
+    let (slag, besk) = if platsord.contains(&namn.to_lowercase()) {
+        ("Rost".to_string(), "röst".to_string())
+    } else if let Some(p) = p.filter(|_| !grupp) {
         if p.utseende == "gudsljus" { ("Rost".to_string(), "röst".to_string()) } else { ("Person".to_string(), p.utseende.to_string()) }
     } else if en_rost {
         ("Rost".to_string(), "röst".to_string())
