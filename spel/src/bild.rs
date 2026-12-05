@@ -33,6 +33,7 @@ fn poly(s: &mut String, k: &Kamera, p: &[V3], fyll: &str, extra: &str) {
 }
 pub trait Rgb { fn rgb(self) -> (f32, f32, f32); }
 impl Rgb for (f32, f32, f32) { fn rgb(self) -> (f32, f32, f32) { self } }
+impl Rgb for &str { fn rgb(self) -> (f32, f32, f32) { let h = self.trim_start_matches('#'); let k = |i: usize| u8::from_str_radix(h.get(i..i + 2).unwrap_or("80"), 16).unwrap_or(128) as f32; (k(0), k(2), k(4)) } }
 impl Rgb for (i32, i32, i32) { fn rgb(self) -> (f32, f32, f32) { (self.0 as f32, self.1 as f32, self.2 as f32) } }
 fn blanda_farg(a: impl Rgb, b: impl Rgb, t: f32) -> String {
     let (a, b) = (a.rgb(), b.rgb());
@@ -48,14 +49,11 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     let botten = blanda_farg(blanda_rgb((0xd8, 0xe9, 0xf2), (0xf2, 0xa8, 0x6a), kv), (0x5a, 0x60, 0x66), storm);
     w!(s, r#"<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{topp}"/><stop offset="1" stop-color="{botten}"/></linearGradient></defs><rect width="{}" height="{}" fill="url(#himmel)"/>"#, N(w_), N(h_));
     if kv > 0.3 && storm < 0.5 { if let Some((x, y, _)) = k.proj(v3(k.pos.x - 60.0, 14.0, -300.0)) { w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#ffd38a" opacity=".9"/>"##, N(x), N(y), N(w_ * 0.035)); } }
-    // moln: åtta olika former (gen/miljo.rs), varje moln med egen storlek, sträckning, höjd och fart
-    let mut sl = Slump::ny("moln");
+    // moln: förankrade i världen och drivande med vinden (forankrat::moln) – projektionen ger parallaxen, längst bort först
     let c = blanda_farg((0xff, 0xff, 0xff), (0x4a, 0x4e, 0x56), storm);
-    for i in 0..9 {
-        let (avst, fart) = (sl.mellan(220.0, 420.0), sl.mellan(0.25, 0.9) * (1.0 + storm * 4.0));
-        let (mx, my) = (sl.mellan(-260.0, 260.0) + v.tid * fart, sl.mellan(20.0, 55.0));
-        let (bx, by) = (sl.mellan(0.7, 1.5), sl.mellan(0.6, 1.1));
-        if let Some((x, y, sc)) = k.proj(v3(k.pos.x + ((mx - k.pos.x * 0.5).rem_euclid(520.0) - 260.0), my, -avst)) {
+    let mut molnen = crate::forankrat::moln(k, v.tid, storm); molnen.sort_by(|a, b| a.1.z.total_cmp(&b.1.z));
+    for (i, p, bx, by) in molnen {
+        if let Some((x, y, sc)) = k.proj(p) {
             let skala = sc * 0.05;
             w!(s, r##"<use href="#moln{}" transform="translate({} {}) scale({:.4} {:.4})" color="{c}" opacity="{}"/>"##, i % 8, N(x), N(y), skala * bx, skala * by, N(0.85 + storm * 0.1));
         }
@@ -66,11 +64,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     let brus = crate::plats::berg_brus(typ);
     for lager in 0..2 {
         let z = -420.0 + lager as f32 * 120.0;
-        let mut pts = vec![v3(k.pos.x - 900.0, -2.0, z)];
-        let mut x = k.pos.x - 900.0 - (k.pos.x % 60.0);
-        let mut yv;
-        while x < k.pos.x + 900.0 { yv = crate::plats::berg_hojd(&brus, typ, x, lager as u32); pts.push(v3(x, yv, z)); x += 45.0; }
-        pts.push(v3(k.pos.x + 900.0, -2.0, z));
+        // konturen i fasta världspunkter (förut flyttades rutnätet var 60:e meter och bergen hoppade)
+        let pts = crate::forankrat::berg(k, z, |x| crate::plats::berg_hojd(&brus, typ, x, lager as u32));
         let c = blanda_farg(blanda_rgb((0x9a, 0xaa, 0xbc), (0x8a, 0x6a, 0x7a), kv), (0x4a, 0x50, 0x58), storm);
         poly(&mut s, k, &pts, &c, if lager == 0 { r#" opacity=".7""# } else { "" });
     }
@@ -79,29 +74,29 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     { let (y0, hh) = (k.hor - h_ * 0.09, h_ * 0.13); w!(s, r##"<linearGradient id="dis2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{botten}" stop-opacity="0"/><stop offset=".55" stop-color="{botten}" stop-opacity=".75"/><stop offset="1" stop-color="{botten}" stop-opacity="0"/></linearGradient><rect x="0" y="{}" width="{}" height="{}" fill="url(#dis2)"/>"##, N(y0), N(w_), N(hh)); }
     // ---- sjön: band av Gerstnervågor, längst bort först ----
     let n_rad = if matches!(v.plats, Plats::Typ(t) if !crate::plats::PLATSER[t as usize].vatten) { 0 } else { 26 };
-    let zn = k.pos.z - 0.8;
+    // raderna ligger fast i världens z och punkterna i ett fast rutnät i x (förut följde båda kameran)
+    let zn = 11.2;
     let rader: Vec<f32> = (0..=n_rad).map(|i| { let t = i as f32 / n_rad as f32; -260.0 + (zn + 260.0) * (1.0 - (1.0 - t).powf(2.6)) }).collect();
     let vatten_hog = blanda_farg(blanda_rgb((0x3f, 0x7f, 0xb8), (0x5a, 0x5a, 0x8a), kv), (0x2a, 0x3a, 0x44), storm);
     let vatten_lag = blanda_farg(blanda_rgb((0x2c, 0x5f, 0x96), (0x3a, 0x3a, 0x6a), kv), (0x1a, 0x26, 0x2e), storm);
     let skum = storm > 0.25;
     for i in 0..n_rad {
         let (z0, z1) = (rader[i], rader[i + 1]);
-        let bredd = k.synligt(k.pos.z - z1) * 0.6 + 4.0;
+        if z1 > k.pos.z - 0.5 { continue; }
         // färre punkter i de avlägsna (tunna) banden; hela pixlar räcker för vattnet
         let n = 10 + 26 * i / n_rad;
+        let xs = crate::forankrat::vatten_x(k, z1, n);
         let mut d = String::new();
         let mut toppar = String::new();
-        for j in 0..=n {
-            let x = k.pos.x - bredd + 2.0 * bredd * j as f32 / n as f32;
+        for (j, &x) in xs.iter().enumerate() {
             let y = vag(x, z0, v.tid, storm);
             if let Some((sx, sy, _)) = k.proj(v3(x, y, z0)) { w!(d, "{}{:.0} {:.0}", if j == 0 { 'M' } else { 'L' }, sx, sy); if skum && y > 0.55 * storm { w!(toppar, "M{} {}h{}", N(sx - 3.0), N(sy), N(6.0)); } }
         }
-        for j in (0..=n).rev() {
-            let x = k.pos.x - bredd + 2.0 * bredd * j as f32 / n as f32;
+        for &x in xs.iter().rev() {
             if let Some((sx, sy, _)) = k.proj(v3(x, vag(x, z1, v.tid, storm), z1)) { w!(d, "L{:.0} {:.0}", sx, sy); }
         }
-        let lutn = vag(k.pos.x, z1, v.tid, storm) - vag(k.pos.x, z0, v.tid, storm);
-        let c = if (i + (lutn > 0.0) as usize) % 2 == 0 { &vatten_hog } else { &vatten_lag };
+        // bandets färg efter radens nummer (förut efter vågens lutning vid kameran: hela band bytte färg när man panorerade)
+        let c = if i % 2 == 0 { &vatten_hog } else { &vatten_lag };
         w!(s, r#"<path d="{d}Z" fill="{c}"/>"#);
         if !toppar.is_empty() { w!(s, r##"<path d="{toppar}" stroke="#e8f0f2" stroke-width="{}" stroke-linecap="round" opacity=".8"/>"##, N(1.5 + i as f32 * 0.12)); }
     }
@@ -110,17 +105,18 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     let gras = blanda_farg(blanda_rgb((0x8a, 0xa8, 0x5a), (0x7a, 0x7a, 0x50), kv), (0x4a, 0x56, 0x3a), storm);
     let klippa = "#a8957a"; let klippa_m = "#7d6a52";
     match v.plats {
-        Plats::Strand => { let p = [v3(-500.0, 0.0, -6.0), v3(500.0, 0.0, -6.0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)]; poly(&mut s, k, &p, &sand, ""); mark_monster(&mut s, k, &p, "m_sand"); strandkant(&mut s, k, -6.0); }
+        Plats::Strand => { let (xa, xb) = (k.pos.x - 600.0, k.pos.x + 600.0); let p = [v3(xa, 0.0, -6.0), v3(xb, 0.0, -6.0), v3(xb, 0.0, 80.0), v3(xa, 0.0, 80.0)]; poly(&mut s, k, &p, &sand, ""); markdrag(&mut s, k, -6.0, 9.0, 1, "sand", &sand); strandkant(&mut s, k, -6.0); }
         Plats::Sjo => {}
         Plats::Typ(t) => {
             let pt = &crate::plats::PLATSER[t as usize];
             let hex = |i: usize| u8::from_str_radix(&pt.mark[i..i + 2], 16).unwrap_or(128);
             let mark = blanda_farg(blanda_rgb((hex(1), hex(3), hex(5)), (0xc0, 0x8a, 0x68), kv * 0.5), (0x6a, 0x66, 0x5a), storm);
             let z0 = if pt.vatten { -14.0 } else { -400.0 };
-            let p = [v3(-500.0, 0.0, z0), v3(500.0, 0.0, z0), v3(500.0, 0.0, 80.0), v3(-500.0, 0.0, 80.0)];
+            let (xa, xb) = (k.pos.x - 600.0, k.pos.x + 600.0);
+            let p = [v3(xa, 0.0, z0), v3(xb, 0.0, z0), v3(xb, 0.0, 80.0), v3(xa, 0.0, 80.0)];
             poly(&mut s, k, &p, &mark, "");
             if pt.vatten { strandkant(&mut s, k, z0); }
-            mark_monster(&mut s, k, &p, match pt.namn { "flod" | "örtagård" | "berg" => "m_gras", "fängelse" | "syn i himlen" | "hus" | "synagoga" => "m_sten", _ => "m_sand" });
+            markdrag(&mut s, k, if pt.inne { -10.0 } else { z0.max(-260.0) }, 9.0, t as u64 + 2, match pt.namn { "flod" | "örtagård" | "berg" => "gras", "fängelse" | "syn i himlen" | "hus" | "synagoga" => "sten", _ => "sand" }, &mark);
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
             if pt.inne {
                 let vagg = blanda_farg(blanda_rgb((0xc8, 0xb0, 0x88), (0x8a, 0x6a, 0x50), kv), (0x5a, 0x50, 0x46), storm);
@@ -152,7 +148,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
-    if let Plats::Typ(t) = v.plats { for (sort, x, z, st) in crate::plats::saker(t as usize) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
+    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -30.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     lista.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, d) in &lista {
@@ -387,19 +383,28 @@ fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32) {
     w!(s, r#"<path d="{d}" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw));
 }
 
-/// markens mönster (gen/miljo.rs: m_sand, m_gras, m_sten) ovanpå grundfärgen; mönstret förskjuts med kameran så
-/// att det följer marken i sidled i stället för att ligga still på skärmen
-fn mark_monster(s: &mut String, k: &Kamera, p: &[V3], id: &str) {
-    let mut d = String::new();
-    let q = klipp_nara(p, k.pos.z - 0.3);
-    if q.len() < 3 { return; }
-    for (i, v) in q.iter().enumerate() { if let Some((x, y, _)) = k.proj(*v) { w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(x), N(y)); } }
-    let dx = -(k.pos.x * k.f / 20.0).rem_euclid(120.0);
-    w!(s, r##"<pattern id="{id}x" href="#{id}" patternTransform="translate({} 0)"/><path d="{d}Z" fill="url(#{id}x)"/>"##, N(dx));
+/// markens små drag, förankrade i världen (forankrat::markdrag): stenar, strån, sprickor i markens egna toner.
+/// Varje drag projiceras för sig, så det glider i rätt fart för sitt avstånd och blir mindre långt bort.
+fn markdrag(s: &mut String, k: &Kamera, z_min: f32, z_max: f32, salt: u64, stil: &str, grund: &str) {
+    let farger = [blanda_farg(grund, (0, 0, 0), 0.22), blanda_farg(grund, (0, 0, 0), 0.12), blanda_farg(grund, (255, 255, 255), 0.22)];
+    let mut d = [String::new(), String::new(), String::new()];
+    for m in crate::forankrat::markdrag(k, z_min, z_max, salt, 0.8) {
+        let Some((x, y, sc)) = k.proj(m.pos) else { continue };
+        let st = m.storlek * sc;
+        if st * 0.06 < 0.6 { continue; } // mindre än en pixel: syns inte
+        match (stil, m.slag) {
+            ("gras", 0) | ("gras", 1) => { let h = 0.13 * st; let w = h * 0.09; let l = m.vrid * h * 0.5; w!(d[1], "M{} {}L{} {}L{} {}ZM{} {}L{} {}L{} {}Z", N(x - w), N(y), N(x + l), N(y - h), N(x + w), N(y), N(x + w), N(y), N(x + w * 3.0 + l * 1.6), N(y - h * 0.8), N(x + w * 3.0), N(y)); }
+            (_, 0) => { let rx = 0.06 * st; let ry = rx * 0.55; w!(d[0], "M{} {}a{} {} 0 1 0 {} 0a{} {} 0 1 0 {} 0Z", N(x - rx), N(y), N(rx), N(ry), N(rx * 2.0), N(rx), N(ry), N(-rx * 2.0)); }
+            (_, 1) => { let l = 0.2 * st; let t = (0.025 * st).max(0.5); w!(d[1], "M{} {}Q{} {} {} {}Q{} {} {} {}Z", N(x - l), N(y), N(x), N(y - t), N(x + l), N(y + m.vrid * t), N(x), N(y + t), N(x - l), N(y)); }
+            _ => { let r = 0.035 * st; w!(d[2], "M{} {}a{} {} 0 1 0 {} 0a{} {} 0 1 0 {} 0Z", N(x - r), N(y), N(r), N(r * 0.6), N(r * 2.0), N(r), N(r * 0.6), N(-r * 2.0)); }
+        }
+    }
+    for (i, dd) in d.iter().enumerate() { if !dd.is_empty() { w!(s, r#"<path fill="{}" d="{dd}"/>"#, farger[i]); } }
 }
 
 /// Övergången land–vatten vid z: våt, mörkare sand närmast vattnet som tonar bort, och en ljus skumkant.
 fn strandkant(s: &mut String, k: &Kamera, z: f32) {
-    poly(s, k, &[v3(-500.0, 0.0, z), v3(500.0, 0.0, z), v3(500.0, 0.0, z + 3.0), v3(-500.0, 0.0, z + 3.0)], "url(#vat)", "");
+    let (xa, xb) = (k.pos.x - 600.0, k.pos.x + 600.0);
+    poly(s, k, &[v3(xa, 0.0, z), v3(xb, 0.0, z), v3(xb, 0.0, z + 3.0), v3(xa, 0.0, z + 3.0)], "url(#vat)", "");
     if let (Some(a), Some(b)) = (k.proj(v3(k.pos.x - 300.0, 0.0, z)), k.proj(v3(k.pos.x + 300.0, 0.0, z))) { w!(s, r##"<path d="M{} {}L{} {}" stroke="#f4ecd4" stroke-width="2.5" opacity=".75"/>"##, N(a.0), N(a.1), N(b.0), N(b.1)); }
 }

@@ -8,6 +8,7 @@ pub mod varld;
 pub mod utseende;
 pub mod plats;
 pub mod pensel;
+pub mod forankrat;
 #[path = "../design/recept.rs"] pub mod recept;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
 

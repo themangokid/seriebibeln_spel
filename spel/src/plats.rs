@@ -29,18 +29,26 @@ pub fn byggare(typ: usize) -> Option<crate::varld::Plats> {
     use crate::varld::Plats;
     Some(match PLATSER[typ].bygge { "Strand" => Plats::Strand, "Sjo" => Plats::Sjo, "Gerasa" => Plats::Gerasa, _ => Plats::Typ(typ as u8) })
 }
-/// saker på en generisk plats: (sort, x, z, storlek), alltid samma för samma platstyp (frö), aldrig mitt i scenen
-pub fn saker(typ: usize) -> Vec<(&'static str, f32, f32, f32)> {
+/// saker på en generisk plats inom [x0, x1]: (sort, x, z, storlek). Världen delas i celler om 12 m; varje cell
+/// får sina saker ur sitt eget frö, så samma ställe ser alltid likadant ut och världen tar aldrig slut.
+/// Aldrig mitt i scenen (|x| < 7 m kring världens mitt).
+pub fn saker(typ: usize, x0: f32, x1: f32) -> Vec<(&'static str, f32, f32, f32)> {
     let t = &PLATSER[typ];
-    let mut s = crate::v3::Slump::ny(t.namn);
     let mut ut = vec![];
     if t.saker.is_empty() { return ut; }
-    let n = if t.inne { 5 } else { 14 };
-    for i in 0..n {
-        let sort = t.saker[i % t.saker.len()];
-        let x = { let x = s.mellan(-34.0, 34.0); if x.abs() < 7.0 { x.signum() * 7.0 + x } else { x } };
-        let z = if t.inne { s.mellan(-9.0, -7.0) } else if t.vatten { s.mellan(-12.0, -4.0) } else { s.mellan(-30.0, -5.0) };
-        ut.push((sort, x, z, s.mellan(0.8, 1.3)));
+    const CELL: f32 = 12.0;
+    let per_cell = if t.inne { 0.9 } else { 2.5 };
+    for c in ((x0 / CELL).floor() as i64)..((x1 / CELL).ceil() as i64) {
+        let mut s = crate::forankrat::Tal(crate::forankrat::hash(c, typ as i64, 0x5A4E));
+        let n = (per_cell + s.f()) as usize;
+        for _ in 0..n {
+            let sort = t.saker[(s.f() * t.saker.len() as f32) as usize % t.saker.len()];
+            let x = (c as f32 + s.f()) * CELL;
+            let z = if t.inne { s.m(-9.0, -7.0) } else if t.vatten { s.m(-12.0, -4.0) } else { s.m(-30.0, -5.0) };
+            let st = s.m(0.8, 1.3);
+            if x.abs() < 7.0 { continue; }
+            ut.push((sort, x, z, st));
+        }
     }
     ut
 }
