@@ -11,7 +11,7 @@ let verser: Vec<(String, Vec<String>)> = read("../../bibel/data/verser.tsv")?.li
 let mut ordantal: HashMap<String, usize> = HashMap::new();
 for (_, o) in &verser { for w in o { *ordantal.entry(w.clone()).or_default() += 1 } }
 // samma stavning, annan betydelse (anden ≠ and, bror ≠ bro, får = verbet, tacka = tacka Gud): de formerna räknas inte
-const FEL_FORMER: &[&str] = &["får", "tacka", "tackar", "tackade", "tacken", "and", "anden", "andens", "andar", "andarna", "ande", "andes", "bror", "brors", "skott", "svann", "kronor", "val", "valet", "valen"];
+const FEL_FORMER: &[&str] = &["får", "tacka", "tackar", "tackade", "tacken", "and", "anden", "andens", "andar", "andarna", "ande", "andes", "bror", "brors", "skott", "svann", "kronor", "val", "valet", "valen", "lam", "lama", "lame"];
 const INTE_SAMMANSATT: &[&str] = &["fruktansvärd", "översten", "överstens", "arvslott", "försvann"];
 // emojins namn → det ord Bibeln använder
 const ALIAS: &[(&str, &str)] = &[("tacka", "får"), ("vädur", "bagge"), ("dromedar", "kamel"), ("pengapåse", "pengar"), ("diyalampa", "lampa"), ("damsandal", "sko")];
@@ -36,7 +36,7 @@ for andra in [false, true] { for l in lines("ut/ikoner/grupper.tsv")?.into_iter(
         if !andra { ord.push((h.clone(), if h == et { 0 } else if di == 0 { 1 } else { 4 })) } else {
             // efterleden när den själv står i Bibeln (segelbåt → båt, vindruvor → druvor)
             for (i, _) in h.char_indices().skip(3) { let t = &h[i..]; let fore = &h[..i]; let ar_ord = |x: &str| x.chars().count() >= 3 && ordantal.contains_key(x);
-                if t.chars().count() >= 3 && sakord.contains(t) && (ar_ord(fore) || fore.strip_suffix('s').map_or(false, |x| ar_ord(x))) { ord.push((t.to_string(), 3)) } }
+                if t.chars().count() >= 3 && sakord.contains(t) && (ar_ord(fore) || (t.chars().count() >= 4 && fore.strip_suffix('s').map_or(false, |x| ar_ord(x)))) { ord.push((t.to_string(), 3)) } }
         }
         if let Some((_, b)) = ALIAS.iter().find(|(a, _)| *a == h) { if !andra { ord.push((b.to_string(), 0)) } }
     }
