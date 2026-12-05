@@ -10,6 +10,9 @@ Allt nedan är uppmätt av proberna; inget är skattat.
 Session 1 – grund: ord, verb, regissör, täckning     ████████████████████ 100 %
 Session 2 – gestalter, utseende, platser, röster     ████████████████████ 100 %
 Session 3 – generiska scener och hela Markus         ████████████████████ 100 %
+Session 4 – pensel, parallax och arbetsflöde         █████████████░░░░░░░  67 %
+Session 5 – himmel, miljö, personer, föremål         ██████████░░░░░░░░░░  50 %
+Session 6 – hela Bibeln (generella program)          ████████████░░░░░░░░  60 %
 ```
 
 ### Session 1 – grund: ord, verb, regissör, täckning
@@ -43,6 +46,38 @@ Session 3 – generiska scener och hela Markus         ████████�
 - [x] Kameran klipper till en talare utanför bild; perspektivregeln gäller den verkliga kameran
 - [x] Hela Markus huvudlöst: 678 takter, 0 fel; spelaren: kapitelval och serie per kapitel
 
+### Session 4 – pensel, parallax och arbetsflöde
+
+- [x] Egen pensel ur recept i wasm, KLAD som facit (src/pensel.rs, design/recept.rs)
+- [x] Parallaxen: bakgrunden förankrad i världen (src/forankrat.rs)
+- [x] Mängdtabell med källor, verk mangd (design/mangd.rs)
+- [x] Kedjan hoppar över oförändrade steg, profil snabb, Markusprov 129 s → 12,5 s
+- [x] STRATEGI.md: budgetar och om-så-regler
+- [x] Tre detaljnivåer, synavstånd per sort, inget under 8 px; 26 motiv
+- [ ] Delbibliotek och variationsverkstad (kopiera, spegla, variera)
+- [ ] Användarens dragfil som frö
+- [ ] Motiv målas först vid användning (symbolerna 445 kB växer)
+
+### Session 5 – himmel, miljö, personer, föremål
+
+- [x] Moln och innerväggar med tonklasser per bild, berg med sluttningar
+- [x] Tunika, mantel, hår, skägg, kruka, korg, bröd, båtskrov
+- [ ] Adam och Eva i sina kläder (trasor), inte tunika
+- [ ] Ormen som motiv
+
+### Session 6 – hela Bibeln (generella program)
+
+- [x] Valfri bok vid körning utan omkompilering: verk/kor/dev/scen.rs BOK (src/las.rs)
+- [x] Provet över 66 böcker i kedjan: regi + fysikens början
+- [x] Huvudpersonen ur texten; Jesus aldrig utanför hans texter
+- [x] Regler som tabeller: reservplats per bok, Jesus i GT = röst (design/bokplats.rs)
+- [x] Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)
+- [x] Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll
+- [ ] Fysik för hela böcker i rotation i kedjan
+- [ ] Spelet i webbläsaren: alla böcker, inte bara Markus
+- [ ] Pronomen ("han"/"hon") över 62 %
+- [ ] Diskutrymmet under varningen, städning automatisk
+
 ## Texten rätt återgiven (viktigast)
 
 ```
@@ -50,8 +85,16 @@ ordalydelsen oförändrad (NT, alla verser)    ███████████
 repliker som talardatan har och som visas    ████████████████████  99 %   (35 av 3508 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
 regissörens talare = datans (exakt roll)     ████████████████████  99 %
-subjektsupplösningen ensam                   █████████████░░░░░░░  65 %   (utan talardata: "han", namn, rollord)
+subjektsupplösningen ensam                   ████████████░░░░░░░░  62 %   (utan talardata: "han", namn, rollord)
 Markus spelat: repliker som visas helt       ████████████████████ 100 %   (416/416, 678 takter, 0 fel)
+```
+
+## Hela Bibeln
+
+```
+regin genom alla böcker utan panik           ████████████████████ 100 %   (66 böcker, 31170 takter, panik 0)
+Jesus bara i hans egna texter                ████████████████████ 100 %   (Jesus i GT: 0 takter)
+hela böcker fysikprovade utan fel            ░░░░░░░░░░░░░░░░░░░░   0 %   (0 provade, 0 utan fel; ut/fysik_bocker.tsv)
 ```
 
 ## Förståelse av orden
@@ -59,10 +102,10 @@ Markus spelat: repliker som visas helt       ███████████�
 ```
 kända ord, NT berättelse                     ███████████████░░░░░  73 %
 kända ord, GT                                ██████████████░░░░░░  68 %
-berättande verser med någon handling         █████████████████░░░  87 %
-berättande verser med kroppslig handling     ██████████░░░░░░░░░░  49 %
+berättande verser med någon handling         █████████████████░░░  86 %
+berättande verser med kroppslig handling     █████████░░░░░░░░░░░  46 %
 brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
 berättande verser med känd plats             ██████████████░░░░░░  69 %
 ```
 
-Källor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`.
+Källor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`, `ut/bibel_prov.md`, `ut/fysik_bocker.tsv`.

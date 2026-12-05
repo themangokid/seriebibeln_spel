@@ -1,29 +1,30 @@
-# Faser – läge 2026-12-04 (efter v2.29-ärm)
+# Faser – läge 2026-12-05
 
-## Metaanalys: gjort / kvar / skillnad
+Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.md`. Stående anvisningar: `../CLAUDE.md`.
+
+## Läget per område
 | Område | Gjort och verifierat | Kvar |
 |---|---|---|
-| Text och talare (viktigast) | Ordalydelsen är oförändrad i hela NT. Talardatan är rättad ("Jews" blev inte längre "Jesus"). 99 % rätt talare. Facit 4/4. | Subjekt utan talardata (65 %). "Johannes" i Mark 1. |
-| Regissör | Verbtabell, platsbyten, rollista med 228 roller, tabell över vad som var normalt. | Fler böcker än Markus. |
-| Figurer | Leder som en form, lagerlista med test, ärm som rör, huvudet utan vickning. | Häl- och fotskarvar, glipa vid tunikans kant, vassa hörn (bilder 2026-12-04). |
-| Miljöer | Platstabell, generisk mark, enkla saker. | Snygga SVG-miljöer (berg, träd, hus) med få punkter; inspiration från bilder. |
-| Spelet | WASD, Tab, zoom, kapitel, kontroll av hela Markus med 0 fel. | Meny, bokval, autospel med tidtagning, pil över Jesus, hopp/plocka, fri rörelse, förgrund/bakgrund, övergångar. |
+| Text och talare (viktigast) | NT ordalydelse 100 % orörd; talardatans repliker visas 99 %; regissörens talare = datans 98–99 %; Jesus i GT 0. | Pronomen utan talardata 62 % (1 Mos 31: Isak i stället för Jakob). GT-talare aldrig mätta mot facit som NT. Talaretiketten "Och". |
+| Regissör | Valfri bok vid körning; 66 böcker, 31 170 takter på 3,3 s, 0 panik; huvudperson ur texten; reservplats per bok; bakgrundstempus; röster utan kropp. | Pronomen; platsfraser, sittande grupper, folkmassor (Mark 6-testet). |
+| Fysikprov | Markus 0 fel (22 s), 1 Mos 0 fel (54 s). | Jes 25:9 (talande folket utanför bild). 63 böcker aldrig provade i sin helhet; inte i kedjan. |
+| Figurer | Leder som en form, tunika, mantel, hår, skägg; röster utan kropp; Gud bara ljus. | Adam och Eva i tunika; ingen orm; häl/fotskarvar (från 2026-12-04, ej omkontrollerat). |
+| Miljöer / pensel | 26 motiv, tre detaljnivåer, förankrat i världen, mängdtabell, tonklasser för himmel/berg/väggar. | Symbolerna 445 kB växer; delbibliotek, variationsverkstad, användarens dragfil, målning vid första användning. |
+| Spelet | Markus spelbart: WASD, Tab, zoom, kapitel, pil över Jesus. | **Bara Markus i webbläsaren** (läsaren `src/las.rs` är bara native). wasm 4,4 MB nära varningen → manus per bok strömmas. Meny, bokval, autospel, övergångar, fri rörelse. |
+| Serie / animation | `ut/bibeln` 344 MB (ignorerad), granskning per ruta (se `../NASTA-RUNDA.md`). | Ej kontrollerat sedan 2026-12-04. |
+| Verktyg och kedja | `dev/make.rs` med hash och läget snabb; `verk` (scen, led, takt, spara, tid, mala, ark, mangd); `kor`; `dev/scen.rs BOK K:V` på 6 s; spärrhake mot Markus-kod; dokumentkontroll. | Fysik i rotation; säkert patchverktyg. |
+| Storlek | Städning 3,8 → 1,2 GB en gång. | Uppe i 1,9 GB igen → städning i kedjan. |
 
-## Arbetssätt (beslut 2026-12-04): verktyg först
-Bygg interna verktyg med rx och rsk innan funktionerna, så att arbetet inte görs som engångsskript. Varje verktyg gör en sak och gör den väl. Kompileringstiden är värd det. Kandidater:
-- `tools/scen` – rendera valfri takt eller vers till SVG/PNG (ersätter examples/scen, narbild, berg).
-- `tools/led` – närbilder av lederna i alla poser, med kontroller för skarvar, glipor och lagerordning (ersätter galleri och lagertest).
-- `tools/kor` – huvudlös körning per bok och avsnitt, med en rad sammanfattning (finns i bin/kor).
-- `tools/patch` – säkra kodändringar från snuttfiler (ersätter /tmp/fix.rs och heredocs med råsträngar som krockar).
-- `tools/takt` – visa regissörens handlingar för ett avsnitt och diffa mot en sparad referens.
-- `gen/miljo` – SVG-miljöer (berg, träd, hus) ur en frötabell som `<symbol>` för små filer.
-Avsluta varje fas med en generatorrapport.
+## Ordning framåt (beslut 2026-12-05)
+1. Dokumenten i takt (`CLAUDE.md`, `LOGG.md`, denna fil, `FRAMSTEG.md`, `dev/checks/dokument.rs`).
+2. Disk: städning som steg i kedjan med budget.
+3. Fysik för hela böcker i rotation i kedjan; rätta felen den hittar (först Jes 25:9).
+4. Spelet i webbläsaren för alla böcker: manus per bok som data, inte inkompilerat.
+5. Pronomen över 62 %, mätt av proben.
 
-## Faser (användaren väljer ordning)
-- **Fas 1 – grund:** leder och fötter (punkterna ovan), pil/markör över Jesus, autospel med lästid per del (ord/min) och längre paus vid dramatiska verser.
-- **Fas 2 – spelet:** startmeny och bokmeny. Fri rörelse: hopp, plocka upp, springa i förgrund och bakgrund, större scen. Man kan aldrig dö. Strid bara där texten är krig. Allt i Rust → wasm; JS bara genererad.
-- **Fas 3 – miljöer:** forska efter SVG-tekniker för berg, träd och hus (få punkter, `<symbol>`/`<use>`, brus); använd referensbilder från användaren.
+## Faserna (användaren väljer ordning)
+- **Fas 1 – grund:** leder och fötter, ~~pil över Jesus~~ (klar), autospel med lästid och paus vid dramatiska verser.
+- **Fas 2 – spelet:** startmeny och bokmeny, fri rörelse (hopp, plocka, förgrund/bakgrund). Man kan aldrig dö; strid bara där texten är krig. Allt i Rust → wasm.
+- **Fas 3 – miljöer:** ~~SVG-tekniker för berg, träd och hus~~ (pensel och recept klara); fortsätt med delbibliotek och variation.
 - **Fas 4 – övergångar och dramaturgi:** bildbyten, kameraregi per stämning.
-- **Fas 5 – fler böcker:** Matteus, Lukas, Johannes och Apostlagärningarna i samma kedja.
-
-Obs: användaren föreslog "spelet i JavaScript". Det krockar med rx-regeln (ingen handskriven JS). Förslag: behåll Rust/wasm, där menyn och spelets kod ändå är snabba att bygga.
+- **Fas 5 – fler böcker:** regi och verktyg klara för alla 66 böcker; kvar: fysik per bok och spelet i webbläsaren.

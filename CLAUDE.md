@@ -1,0 +1,39 @@
+# serieverk – stående anvisningar (läs först, varje session)
+
+Detta är användarens anvisningar samlade på ett ställe, så att han aldrig behöver upprepa sig.
+Ny anvisning från användaren → skriv in den här samma tur (med datum). Varje tur → en rad i `LOGG.md`.
+
+## Vad projektet är
+Hela Bibeln, ord för ord och med rätt talare, som serie, animation och spel (`spel/`: Rust → wasm, SVG, Rapier-fysik).
+Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera för alla 66 böcker.
+
+## Får aldrig brytas
+- Ändra ALDRIG ordalydelse eller något i källan (srb_bibeln/usx/*/chNNN.txt, kallor/USX_1/*.usx, books.tex), inte ens tillfälligt.
+- Återge ALDRIG anfangsord som versaler.
+- Bibeltexten är upphovsrättsskyddad: publicera den inte som artifact; filer lämnas med SendUserFile.
+- Gud kan man inte se, han får inte vara i bild (röst/ljus).
+- Jesus ska INTE kunna väljas att spela som. I GT finns Jesus inte i bild (bara röst, `design/bokplats.rs`).
+- Rätt talare är det viktigaste av allt.
+- Bara SVG, inga pixlar sparade (PNG bara för att titta).
+- Allt genereras; inga specialfall per bild eller per bok.
+- rx/rsk: bara Rust, generatorer, ingen handskriven JS/CSS/HTML/JSON/bash. JS-bibliotek får bara sökas efter, aldrig användas.
+
+## Arbetssätt (användarens ord, 2026-12)
+- **Generella rx-program för hela Bibeln, inte Markus-lösningar.** Boken är alltid en parameter (`verk BOK …`, `kor … BOK`, `dev/scen.rs BOK K:V`). Spärrhaken `dev/checks/markusfritt.rs` får inte gå upp.
+- Färdiga kompilerade verktyg som styrs av parametrar och kedjas med rx-skript – inte omkompilering, inte engångsskript.
+- Mät först. Avbryt det som tar för lång tid. Tre saker är oacceptabla: gigabyte data, extrem bygg-/renderingstid, ett segt spel. Budgetar och om-så-regler: `STRATEGI.md`.
+- Kolla processer då och då; inga osnabba eller fladdrande loopar.
+- Sök på nätet och verifiera källor innan en ny lösning byggs.
+- Iterera över tid; överarbeta inte en bild. Minst tre omgångar per motiv när det målas.
+- KLAD är läraren/referensen, `pensel` är verktyget. "Kopiera allt du behöver."
+- Var effektiv: använd programmen som finns.
+- "Gamla prompter" = det användaren skrivit i **den här chatten**. Leta inte i andra chattar eller filer på disken utan att bli ombedd.
+- Håll dokumenten i takt med koden: `LOGG.md` varje tur, `spel/FASER.md` och `spel/FRAMSTEG.md` (genereras: `rx gen/framsteg.rs` i `spel/`) när läget ändras. `dev/checks/dokument.rs` fäller kedjan när de släpar.
+
+## Var saker finns
+- `LOGG.md` – vad användaren bad om och vad som gjordes, per dag (nyast sist).
+- `STRATEGI.md` – budgetar, om-så-regler, kända problem.
+- `spel/FASER.md` – läget per område och faserna framåt.
+- `spel/FRAMSTEG.md` – uppmätta staplar (genererad).
+- `spel/MALA.md` – målarstrategierna; `spel/FORSKNING.md` – källor.
+- `NASTA-RUNDA.md` – seriens buggar och principer (granskning 2026-12-04).

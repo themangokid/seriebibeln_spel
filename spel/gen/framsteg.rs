@@ -30,6 +30,35 @@ const SESSIONER: &[(&str, &[(&str, bool)])] = &[
         ("Kameran klipper till en talare utanför bild; perspektivregeln gäller den verkliga kameran", true),
         ("Hela Markus huvudlöst: 678 takter, 0 fel; spelaren: kapitelval och serie per kapitel", true),
     ]),
+    ("Session 4 – pensel, parallax och arbetsflöde", &[
+        ("Egen pensel ur recept i wasm, KLAD som facit (src/pensel.rs, design/recept.rs)", true),
+        ("Parallaxen: bakgrunden förankrad i världen (src/forankrat.rs)", true),
+        ("Mängdtabell med källor, verk mangd (design/mangd.rs)", true),
+        ("Kedjan hoppar över oförändrade steg, profil snabb, Markusprov 129 s → 12,5 s", true),
+        ("STRATEGI.md: budgetar och om-så-regler", true),
+        ("Tre detaljnivåer, synavstånd per sort, inget under 8 px; 26 motiv", true),
+        ("Delbibliotek och variationsverkstad (kopiera, spegla, variera)", false),
+        ("Användarens dragfil som frö", false),
+        ("Motiv målas först vid användning (symbolerna 445 kB växer)", false),
+    ]),
+    ("Session 5 – himmel, miljö, personer, föremål", &[
+        ("Moln och innerväggar med tonklasser per bild, berg med sluttningar", true),
+        ("Tunika, mantel, hår, skägg, kruka, korg, bröd, båtskrov", true),
+        ("Adam och Eva i sina kläder (trasor), inte tunika", false),
+        ("Ormen som motiv", false),
+    ]),
+    ("Session 6 – hela Bibeln (generella program)", &[
+        ("Valfri bok vid körning utan omkompilering: verk/kor/dev/scen.rs BOK (src/las.rs)", true),
+        ("Provet över 66 böcker i kedjan: regi + fysikens början", true),
+        ("Huvudpersonen ur texten; Jesus aldrig utanför hans texter", true),
+        ("Regler som tabeller: reservplats per bok, Jesus i GT = röst (design/bokplats.rs)", true),
+        ("Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)", true),
+        ("Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll", true),
+        ("Fysik för hela böcker i rotation i kedjan", false),
+        ("Spelet i webbläsaren: alla böcker, inte bara Markus", false),
+        ("Pronomen (\"han\"/\"hon\") över 62 %", false),
+        ("Diskutrymmet under varningen, städning automatisk", false),
+    ]),
 ];
 
 fn stapel(a: f32) -> String { let n = ((a * 20.0).round() as usize).min(20); format!("{}{} {:>3.0} %", "█".repeat(n), "░".repeat(20 - n), a * 100.0) }
@@ -81,6 +110,21 @@ md.push_str(&format!("{:<44} {}\n", "regissörens talare = datans (Jesus/annan)"
 md.push_str(&format!("{:<44} {}\n", "regissörens talare = datans (exakt roll)", stapel(exakt / 100.0)));
 md.push_str(&format!("{:<44} {}   (utan talardata: \"han\", namn, rollord)\n", "subjektsupplösningen ensam", stapel(blind / 100.0)));
 md.push_str(&format!("{:<44} {}   ({bok_repl}, {bok_takter} takter, {bok_fel} fel)\n", "Markus spelat: repliker som visas helt", stapel(bok_andel)));
+md.push_str("```\n\n## Hela Bibeln\n\n```\n");
+let prov = read("ut/bibel_prov.md").unwrap_or_default();
+let mut bocker = 0; let mut takter = 0u32; let mut panik = 0u32; let mut jgt = 0u32;
+for l in prov.lines().filter(|l| l.starts_with("| ") && l.len() > 6 && l.as_bytes()[2].is_ascii_alphanumeric() && !l.starts_with("| bok")) {
+    let c: Vec<&str> = l.split('|').map(str::trim).collect();
+    if c.len() < 7 { continue; }
+    let n = |i: usize| c[i].parse::<u32>().unwrap_or(0);
+    bocker += 1; takter += n(3); panik += n(4) + n(5); jgt += n(6);
+}
+md.push_str(&format!("{:<44} {}   ({bocker} böcker, {takter} takter, panik {panik})\n", "regin genom alla böcker utan panik", stapel(if panik == 0 { bocker as f32 / 66.0 } else { 0.0 })));
+md.push_str(&format!("{:<44} {}   (Jesus i GT: {jgt} takter)\n", "Jesus bara i hans egna texter", stapel(if jgt == 0 { 1.0 } else { 0.0 })));
+let fys = read("ut/fysik_bocker.tsv").unwrap_or_default();
+let rader: Vec<Vec<&str>> = fys.lines().skip(1).map(|l| l.split('\t').collect()).filter(|c: &Vec<&str>| c.len() >= 4).collect();
+let utan_fel = rader.iter().filter(|c| c[3] == "0").count();
+md.push_str(&format!("{:<44} {}   ({} provade, {utan_fel} utan fel; ut/fysik_bocker.tsv)\n", "hela böcker fysikprovade utan fel", stapel(utan_fel as f32 / 66.0), rader.len()));
 md.push_str("```\n\n## Förståelse av orden\n\n```\n");
 md.push_str(&format!("{:<44} {}\n", "kända ord, NT berättelse", stapel(nt_ber / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "kända ord, GT", stapel(gt / 100.0)));
@@ -88,7 +132,7 @@ md.push_str(&format!("{:<44} {}\n", "berättande verser med någon handling", st
 md.push_str(&format!("{:<44} {}\n", "berättande verser med kroppslig handling", stapel(b_k / 100.0)));
 md.push_str(&format!("{:<44} {}   (brev är författarens röst)\n", "brevverser med kroppslig handling", stapel(br_k / 100.0)));
 md.push_str(&format!("{:<44} {}\n", "berättande verser med känd plats", stapel(plats / 100.0)));
-md.push_str("```\n\nKällor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`.\n");
+md.push_str("```\n\nKällor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`, `ut/bibel_prov.md`, `ut/fysik_bocker.tsv`.\n");
 write("FRAMSTEG.md", &md)?;
 println!("{}", md.split("## Förståelse").next().unwrap_or("").lines().filter(|l| l.contains('%')).collect::<Vec<_>>().join("\n"));
 check!(t_r > 90.0 && andrad == 0.0, "talare {t_r} % eller ändrad text {andrad}");
