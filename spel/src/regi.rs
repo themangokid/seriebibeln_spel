@@ -283,6 +283,14 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
     let mut nu: Option<Plats> = None;
     let mut ut = vec![];
     let mut f = Fokus { fokus: Roll::Jesus, andra: Roll::Larjungar, grupp: Roll::Larjungar, forra: Roll::Jesus, hon: Roll::ur_namn("Kvinnan").unwrap_or(Roll::Folket) };
+    // scenens huvudperson: Jesus när han nämns, annars textens första talare (de andra vänder sig till honom)
+    let mut huvud = Roll::Jesus;
+    // nämns Jesus aldrig (t.ex. 1 Mos), börjar fokus på textens egna talare, inte på Jesus och lärjungarna
+    if !rader.iter().any(|(_, _, d)| d.iter().any(|x| x.1 == "Jesus" || x.2.contains("Jesus"))) {
+        let mut talare: Vec<Roll> = vec![];
+        for (_, _, d) in rader.iter() { for x in d.iter().filter(|x| x.0 == "tal") { if let Some(r) = Roll::ur_namn(&x.1) { if !matches!(r.info().slag, RollSlag::Rost) && !talare.contains(&r) { talare.push(r); } } } }
+        if let Some(&a) = talare.first() { let b = *talare.get(1).unwrap_or(&a); f = Fokus { fokus: a, andra: b, grupp: b, forra: a, hon: b }; huvud = a; }
+    }
     let mut forsta = true;
     for (kap, vers, delar) in rader.into_iter() {
         let (kap, vers) = (&kap, &vers);
@@ -324,7 +332,7 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                     // en sats som byter plats ("kom över … in i gadarenernas land") är en resa, inte att gå fram till någon
                     if h.len() == fore && !nekad(&sats) && plats_byte(&sats).is_none() {
                         // Jesus talar "till dem" = till gruppen; annars till den andre i samtalet
-                        let obj = if sub == Roll::Jesus { if sats.contains(" dem") { f.grupp } else { f.andra } } else { Roll::Jesus };
+                        let obj = if sub == huvud { if sats.contains(" dem") { f.grupp } else { f.andra } } else { huvud };
                         let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
                         for (i, w) in ord.iter().enumerate() {
                             if let Some(vb) = crate::verb::sla_upp(w) { if !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h, &sats, &takt_text, inne); } }

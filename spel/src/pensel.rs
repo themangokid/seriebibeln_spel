@@ -249,7 +249,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
                 let t = fi as f32 / n as f32; let c = ton_farg(&v, 0.2 + t * 0.7);
                 let start = d.delar.len();
                 d.band(fr.clone(), c);
-                for (j, p) in fr.iter().enumerate().skip(1).step_by([2, 4, 99][d.reg.detalj.min(2) as usize]) {
+                for (j, p) in fr.iter().enumerate().skip(1).step_by([3, 5, 99][d.reg.detalj.min(2) as usize]) {
                     let q = fr[j - 1]; let (dx, dy) = (p.0 - q.0, p.1 - q.1); let m = (dx * dx + dy * dy).sqrt().max(1e-3);
                     let lang = 44.0 * (1.0 - j as f32 / fr.len() as f32 * 0.6);
                     for sida in [-1.0f32, 1.0] { let nn = (-dy / m * sida + dx / m * 0.5, dx / m * sida + dy / m * 0.5 + 0.5); d.blad((p.0, p.1), (p.0 + nn.0 * lang, p.1 + nn.1 * lang), 4.5, c); }
