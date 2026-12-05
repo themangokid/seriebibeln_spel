@@ -3,6 +3,7 @@
 //!   verk led                    närbild av en figur i alla rörelser → /tmp/led.svg, och lagerkontroll
 //!   verk takt K:V-K:V [REF]     regissörens handlingar per vers; med REF: diff mot en sparad referens (fel → exit 1)
 //!   verk spara K:V-K:V [NAMN]   var aktörerna står vid varje takts början (för den som sjunker eller driver iväg)
+//!   verk tid K:V-K:V [LÄSFART]  var tiden går: regi, fysik (tick) och bild (rita) per takt, i ms
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -72,6 +73,23 @@ fn main() {
                 while s.k == k && n < 60 * 45 { s.tick(spel::DT, false); if s.klar() { s.nasta(); } n += 1; }
                 if s.k == k { break; }
             }
+        }
+        Some("tid") => {
+            use std::time::Instant;
+            let (f, t) = omrade(&a[1]);
+            let t0 = Instant::now();
+            let mut s = spel::Spel::avsnitt(1280.0, 720.0, f, t);
+            s.lasfart = a.get(2).and_then(|x| x.parse().ok()).unwrap_or(1.0);
+            let regi = t0.elapsed().as_secs_f64();
+            let (mut tick, mut rita, mut n) = (0.0f64, 0.0f64, 0u64);
+            loop {
+                let a = Instant::now(); s.tick(spel::DT, false); tick += a.elapsed().as_secs_f64();
+                if n % 4 == 0 { let b = Instant::now(); let _ = s.rita(spel::DT).len(); rita += b.elapsed().as_secs_f64(); }
+                n += 1;
+                if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
+            }
+            let takter = s.takter.len() as f64;
+            println!("{} takter, {} bilder ({:.0} s speltid): regi {:.0} ms, fysik {:.0} ms ({:.3} ms/bild), rita {:.0} ms ({:.2} ms/ritad bild)", takter, n, n as f64 / 60.0, regi * 1e3, tick * 1e3, tick * 1e3 / n as f64, rita * 1e3, rita * 1e3 / (n / 4) as f64);
         }
         Some("mangd") => {
             use spel::plats::{mangd::{self, Hur}, saker, sakernas_z, PLATSER};

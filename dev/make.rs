@@ -1,49 +1,90 @@
 #!/usr/bin/env rx
-//! Hela kedjan: hämta → generera → testa → bygga CLI → wasm → redigerare → kontroller. En rad per steg.
+//! Hela kedjan: hämta → generera → testa → bygga CLI → wasm → redigerare → spelet → kontroller. En rad per steg.
+//! Ett steg körs bara när dess indata har ändrats (innehållets hash, sparad i target/make/), annars "oförändrat".
+//!   rx dev/make.rs          allt som ändrats
+//!   rx dev/make.rs snabb    bara de snabba stegen (ingen wasm, ingen redigerare, inga bilder): för att prova
+//!   rx dev/make.rs alla     allt, även det oförändrade
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 let start = std::time::Instant::now();
-let steg: Vec<(&str, String)> = vec![
-    ("hämta källor", "rx dev/hamta.rs".into()),
-    ("gen typsnitt", "rx gen/typsnitt.rs".into()),
-    ("gen glyfer", "rx gen/glyfer.rs".into()),
-    ("gen bibliotek", "rx gen/bibliotek.rs".into()),
-    ("gen uppslag", "rx gen/uppslag.rs".into()),
-    ("enhetstester", "cargo test --release -q".into()),
-    ("bygg CLI", "cargo build --release -q".into()),
-    ("gen miljöer", "rx gen/miljoer.rs".into()),
-    ("gen lite", "rx gen/lite.rs".into()),
-    ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into()),
-    ("gen redigerare", "rx gen/redigerare.rs".into()),
-    ("demo", "target/release/serieverk rita exempel/demo.txt --png".into()),
-    ("provark", "target/release/serieverk rita exempel/provark.txt --png".into()),
+let lage = args().get(0).cloned().unwrap_or_default();
+let (snabbt, allt) = (lage == "snabb", lage == "alla");
+
+// indata: kärnan (serieverk), spelet, bibeln
+const KARNA: &[&str] = &["src/**/*.rs", "gen/*.rs", "design/*.rs", "Cargo.toml", "lib/*", "exempel/*"];
+const SPEL: &[&str] = &["spel/src/**/*.rs", "spel/gen/*.rs", "spel/design/*.rs", "spel/Cargo.toml", "spel/examples/*.rs"];
+const BIBEL: &[&str] = &["../bibel/data/*.tsv"];
+let k = |extra: &[&'static str]| -> Vec<&'static str> { KARNA.iter().chain(extra).cloned().collect() };
+let s = |extra: &[&'static str]| -> Vec<&'static str> { KARNA.iter().chain(SPEL).chain(BIBEL).chain(extra).cloned().collect() };
+// (namn, kommando, indata, med i snabbläget)
+let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
+    ("hämta källor", "rx dev/hamta.rs".into(), vec!["dev/hamta.rs"], true),
+    ("gen typsnitt", "rx gen/typsnitt.rs".into(), vec!["gen/typsnitt.rs"], true),
+    ("gen glyfer", "rx gen/glyfer.rs".into(), vec!["gen/glyfer.rs", "lib/comic-neue-700.ttf"], true),
+    ("gen bibliotek", "rx gen/bibliotek.rs".into(), k(&[]), true),
+    ("gen uppslag", "rx gen/uppslag.rs".into(), k(&[]), true),
+    ("enhetstester", "cargo test --release -q".into(), k(&[]), true),
+    ("bygg CLI", "cargo build --release -q".into(), k(&[]), false),
+    ("gen miljöer", "rx gen/miljoer.rs".into(), k(&[]), true),
+    ("gen lite", "rx gen/lite.rs".into(), k(&[]), true),
+    ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into(), k(&[]), false),
+    ("gen redigerare", "rx gen/redigerare.rs".into(), k(&[]), false),
+    ("demo", "target/release/serieverk rita exempel/demo.txt --png".into(), k(&[]), false),
+    ("provark", "target/release/serieverk rita exempel/provark.txt --png".into(), k(&[]), false),
     // bibeln: importen kräver PDF:en i ../bibel/kalla/srb.pdf (hoppas över annars)
-    ("gen bibel (PDF-kontroll)", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel_pdf.rs || echo hoppar över: ingen PDF".into()),
-    ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into()),
-    ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into()),
-    ("bibeltext i rutan", "rx dev/checks/text.rs".into()),
-    ("spel: rollista", "cd spel && rx gen/rollista.rs".into()),
-    ("spel: miljöns symboler", "cd spel && rx gen/miljo.rs".into()),
-    ("spel: penseln målar motiven", "cd spel && rx gen/mala.rs".into()),
-    ("spel: mängder rimliga, inom budget", "cd spel && cargo build -q --release --bin verk && ./target/release/verk mangd | tail -1".into()),
-    ("spel: Markus som takter", "cd spel && rx gen/manus.rs MRK 1:1-16:20".into()),
-    ("spel: delning NT + facit", "cd spel && rx gen/nt_rapport.rs".into()),
-    ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into()),
-    ("spel: täckning NT (regissören)", "cd spel && cargo run --release -q --example tackning".into()),
-    ("spel: platser NT", "cd spel && cargo run --release -q --example platser".into()),
-    ("spel: avsnittet Mark 4:35–5:20", "cd spel && cargo run --release -q --bin kor -- /tmp/spel 240".into()),
-    ("spel: hela Markus", "cd spel && cargo run --release -q --bin kor -- /tmp/spel 90 alla".into()),
-    ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into()),
-    ("spel: spelaren", "cd spel && rx gen/spelare.rs".into()),
-    ("2.5D-övning", "rx dev/checks/djup.rs".into()),
-    ("kontroller", "rx verify".into()),
+    ("gen bibel (PDF-kontroll)", "test -f ../bibel/kalla/srb.pdf && rx gen/bibel_pdf.rs || echo hoppar över: ingen PDF".into(), k(&["../bibel/kalla/srb.pdf"]), false),
+    ("gen bibel (USX)", "test -d ../bibel/kalla/usx && rx gen/bibel.rs || echo hoppar över: ingen USX".into(), k(&["../bibel/kalla/usx/*"]), true),
+    ("gen bibelscen", "test -f ../bibel/data/verser.tsv && rx gen/bibelscen.rs || echo hoppar över".into(), k(BIBEL), true),
+    ("bibeltext i rutan", "rx dev/checks/text.rs".into(), k(BIBEL), true),
+    ("spel: rollista", "cd spel && rx gen/rollista.rs".into(), s(&[]), true),
+    ("spel: miljöns symboler", "cd spel && rx gen/miljo.rs".into(), s(&[]), true),
+    ("spel: penseln målar motiven", "cd spel && rx gen/mala.rs".into(), s(&[]), true),
+    ("spel: Markus som takter", "cd spel && rx gen/manus.rs MRK 1:1-16:20".into(), s(&[]), true),
+    // alla spelets program byggs i ett svep med snabbprofilen (ingen länktidsoptimering: 1 s i stället för 13 s)
+    ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
+    ("spel: mängder rimliga, inom budget", "cd spel && ./target/snabb/verk mangd | tail -1".into(), s(&[]), true),
+    ("spel: delning NT + facit", "cd spel && rx gen/nt_rapport.rs".into(), s(&[]), true),
+    ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into(), s(&[]), true),
+    ("spel: täckning NT (regissören)", "cd spel && ./target/snabb/examples/tackning".into(), s(&[]), true),
+    ("spel: platser NT", "cd spel && ./target/snabb/examples/platser".into(), s(&[]), true),
+    ("spel: avsnittet Mark 4:35–5:20", "cd spel && ./target/snabb/kor /tmp/spel 240".into(), s(&[]), false),
+    ("spel: hela Markus", "cd spel && ./target/snabb/kor /tmp/spel 90 alla".into(), s(&[]), true),
+    ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into(), s(&[]), true),
+    ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
+    ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), true),
+    ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
 ];
 // uppslag inkluderas av kärnan: en tom stubbe gör att första bygget går igenom
 if !exists("src/gen/uppslag.rs") { write("src/gen/uppslag.rs", "pub const UPPSLAG: &[&str] = &[];\n")?; }
-for (namn, cmd) in steg {
+mkdir("target/make")?;
+// filernas innehållshash, en gång per fil och körning
+let mut cache: std::collections::HashMap<String, u64> = Default::default();
+fn fingeravtryck(cache: &mut std::collections::HashMap<String, u64>, cmd: &str, indata: &[&str]) -> Result<u64> {
+    let mut h = DefaultHasher::new(); cmd.hash(&mut h);
+    for m in indata {
+        for p in glob(m)? {
+            let ps = p.s();
+            let v = match cache.get(&ps) { Some(v) => *v, None => { let mut fh = DefaultHasher::new(); std::fs::read(&p).unwrap_or_default().hash(&mut fh); let v = fh.finish(); cache.insert(ps.clone(), v); v } };
+            ps.hash(&mut h); v.hash(&mut h);
+        }
+    }
+    Ok(h.finish())
+}
+let (mut korda, mut hoppade) = (0, 0);
+for (namn, cmd, indata, snabb) in steg {
+    if snabbt && !snabb { continue; }
     let t = std::time::Instant::now();
+    let fa = fingeravtryck(&mut cache, &cmd, &indata)?;
+    let stampel = format!("target/make/{:016x}.txt", { let mut h = DefaultHasher::new(); namn.hash(&mut h); h.finish() });
+    if !allt && read(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
     let full = format!("RUSTC_BOOTSTRAP=1 {cmd}");
     let (kod, ut, fel) = sh_full(&full)?;
-    let sista = ut.lines().chain(fel.lines()).filter(|l| !l.trim().is_empty() && !l.starts_with("rx: ok")).last().unwrap_or("").to_string();
+    let sista = ut.lines().chain(fel.lines()).filter(|l| !l.trim().is_empty() && !l.starts_with("rx: ok") && !l.trim_start().starts_with(['=', '|', '-']) && !l.starts_with("warning")).last().unwrap_or("").to_string();
     println!("{:<16} {:>6.1} s  {}", namn, t.elapsed().as_secs_f64(), if kod == 0 { sista } else { format!("FEL\n{ut}\n{fel}") });
     check!(kod == 0, "{namn} misslyckades");
+    // stämpeln efter körningen: indata som steget själv skriver (genererad kod) räknas med
+    let efter = { cache.clear(); fingeravtryck(&mut cache, &cmd, &indata)? };
+    write(&stampel, &format!("{efter:x}"))?;
+    korda += 1;
 }
-println!("klart på {:.0} s", start.elapsed().as_secs_f64());
+println!("klart på {:.0} s ({korda} steg körda, {hoppade} oförändrade)", start.elapsed().as_secs_f64());

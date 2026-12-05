@@ -383,7 +383,7 @@ fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32) {
     w!(s, r#"<path d="{d}" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw));
 }
 
-/// markens små drag, förankrade i världen (forankrat::markdrag): stenar, strån, sprickor i markens egna toner.
+/// markens små drag (sten, strå, spricka), förankrade i världen (forankrat::markdrag): stenar, strån, sprickor i markens egna toner.
 /// Varje drag projiceras för sig, så det glider i rätt fart för sitt avstånd och blir mindre långt bort.
 fn markdrag(s: &mut String, k: &Kamera, z_min: f32, z_max: f32, salt: u64, stil: &str, grund: &str) {
     let farger = [blanda_farg(grund, (0, 0, 0), 0.22), blanda_farg(grund, (0, 0, 0), 0.12), blanda_farg(grund, (255, 255, 255), 0.22)];

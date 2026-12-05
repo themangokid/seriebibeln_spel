@@ -15,6 +15,13 @@ serieverk = { path = "..", default-features = false }
 opt-level = 3
 lto = "thin"
 
+# snabb: för att prova och iterera – samma optimering men ingen länktidsoptimering och inkrementellt bygge
+[profile.snabb]
+inherits = "release"
+lto = false
+incremental = true
+codegen-units = 64
+
 [profile.wasm]
 inherits = "release"
 opt-level = "s"

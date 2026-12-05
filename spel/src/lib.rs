@@ -22,6 +22,8 @@ use varld::*;
 pub struct BubblaTillstand { pub vem: Option<usize>, pub text: String, pub visat: f32, pub lage: (f32, f32), pub mork: bool, pub himmel: bool, pub ny: bool }
 
 pub struct Spel {
+    /// läsfart: 1 i spelet; proven kör texten fortare (personerna går ändå i fysikens tid)
+    pub lasfart: f32,
     pub takter: Vec<Takt>, pub k: usize, pub tt: f32,
     pub v: Varld, pub r: Rollista, pub kam: Kamera,
     pub ko: Vec<H>, pub vanta: f32, pub ombord_vantar: Vec<(usize, usize, usize)>, pub ombord_tid: f32,
@@ -54,7 +56,7 @@ impl Spel {
         let r = bygg_scen(&mut v, &takter, 0, p);
         v.forbered();
         let n = takter.len();
-        let mut s = Spel { takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
+        let mut s = Spel { lasfart: 1.0, takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
             klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
         s.starta(0);
         s
@@ -166,7 +168,7 @@ impl Spel {
         if matches!(r.info().slag, regi::RollSlag::Rost | regi::RollSlag::Sak) { return None; }
         self.roller(r).iter().copied().filter(|&a| self.v.aktorer[a].synlig).max_by(|&a, &b| self.v.aktorer[a].pos.z.total_cmp(&self.v.aktorer[b].pos.z))
     }
-    pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && self.klar_t > 1.2 }
+    pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && self.klar_t > 1.2 / self.lasfart.min(4.0) }
 
     pub fn tick(&mut self, dt: f32, snabb: bool) {
         let mut kvar = dt.min(0.1);
@@ -221,10 +223,10 @@ impl Spel {
             }
             self.seg_t += dt;
             let n = d.text.chars().count() as f32;
-            let tid = if d.tal { n / 15.0 + 1.0 } else { (n / 18.0).max(1.6) };
+            let tid = if d.tal { n / 15.0 + 1.0 } else { (n / 18.0).max(1.6) } / self.lasfart;
             if d.tal {
                 let b = self.bubblor.last_mut().unwrap();
-                b.visat = (self.seg_t * 15.0).min(n);
+                b.visat = (self.seg_t * 15.0 * self.lasfart).min(n);
                 let c = d.text.chars().nth(b.visat as usize).unwrap_or(' ');
                 let (visat, vem) = (b.visat, b.vem);
                 // en röst utan kropp: alla synliga lyssnar uppåt/mot kameran, ingen mun rör sig
@@ -373,6 +375,8 @@ impl Spel {
     fn huvud(&self, i: usize) -> Option<(f32, f32, f32)> { huvud_av(&self.v, &self.kam, i) }
 
     /// ritar en bild (SVG utan omslag) och lägger den i `ut`
+    /// bara bubblornas placering, utan att bygga bilden (proven behöver lägen och bubblor, inte SVG)
+    pub fn bara_bubblor(&mut self, dt: f32) { let _ = self.placera_bubblor(dt); }
     pub fn rita(&mut self, dt: f32) -> &str {
         let b = self.placera_bubblor(dt);
         let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
