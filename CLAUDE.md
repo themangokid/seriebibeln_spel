@@ -54,6 +54,9 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - `../bibel/`: bibeltexten, talardata, seriens plan för hela Bibeln (`manus/bocker`).
 - Förlagor till föremål: `spel/dev/forlaga.rs` (pixelbild → silhuett → delar → KLAD), `spel/dev/emoji.rs` (vektorikon → KLAD).
 
+## Arbete utan AI
+- `FRAGOR.md` (2026-12-05): det användaren kan göra när tokens är slut, och 350 frågor. **Läs den först varje session**; för in svaren som beslut här och fråga aldrig om det som är besvarat. Hans felrapporter: `GRANSKNING.md`, förebilder: `forlagor/`.
+
 ## Var saker finns
 - `LOGG.md` – vad användaren bad om och vad som gjordes, per dag (nyast sist).
 - `STRATEGI.md` – budgetar, om-så-regler, kända problem.
