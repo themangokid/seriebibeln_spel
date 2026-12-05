@@ -30,6 +30,7 @@ Lika farligt åt andra hållet: att optimera det som inte är ett problem. Regel
 | repo (.git) | MB | 200 MB | 1 GB | du -sh .git |
 | ut/ (genererat) | MB | 500 MB | 2 GB | du -sh ut |
 | byggkataloger | GB | 3 GB | 6 GB | du -sh target spel/target ~/.rx |
+| allt tillsammans | MB | 1,8 GB | 3 GB | dev/stada.rs (städar själv i kedjan över varningen) |
 
 Baslinjeenhet för spelet: en vanlig bärbar dator i Chrome, en kärna. Mätningarna här görs på 2 kärnor.
 
@@ -48,8 +49,9 @@ Baslinjeenhet för spelet: en vanlig bärbar dator i Chrome, en kärna. Mätning
 - *Om något kan räknas fram* → spara receptet (frö + parametrar), inte resultatet (37 motiv: 151 kB SVG ur några hundra byte recept).
 - *Om ut/ eller target/ går över varningen* → rensa: gamla renderingar, oanvända profiler (`spel/target/debug` 443 MB används inte av kedjan).
 - *Städa:* `rx dev/stada.rs` (sista steget i kedjan) rapporterar storlekarna; `rx dev/stada.rs rensa` tar bort debug-byggen, spelets release-bygge och rx-cachen över 1 GB. Spelets prov och tester körs med `--profile snabb`, aldrig `cargo test` utan profil (det skapar ett debug-bygge på ~450 MB). 5 dec: 3,8 GB → 1,2 GB.
+- *Om totalen går över 1,8 GB* → kedjans sista steg (`rx dev/stada.rs auto`) städar själv: debug-byggen, gamla dubbletter i deps/, och ut/bibeln/ när ut/Bibeln-serie.zip är nyare (samma serie två gånger: 344 MB + 52 MB). 5 dec: 2,1 → 1,75 GB. Resten (~1,6 GB) är cachar kedjan använder; största undvikbara posten är std för wasm byggd två gånger (kärnan opt-level z, spelet s: ~300 MB).
 - *Om en genererad fil är stor och kan återskapas* → in i .gitignore, inte i repot.
-- *Om hela Bibeln renderas* → per kapitel, på begäran, inte allt på en gång (ut/bibeln är redan 344 MB).
+- *Om hela Bibeln renderas* → per kapitel, på begäran, inte allt på en gång; det som lämnas är zip:en.
 
 **Ett segt spel**
 - *Om en bild går över budgeten* → först färre saker långt bort (detaljnivå), sedan enklare motiv, sist färre saker nära.
@@ -82,8 +84,7 @@ Tanken: Rust-program som byggs **en gång** och är tillräckligt dynamiska för
 | kärnans `cargo test --release` 22 s, CLI 20 s (LTO "thin", 4 codegen-enheter) | körs bara när kärnan ändras | profil snabb även för kärnan om den börjar ändras ofta |
 | `gen bibelscen` 11,8 s | körs när kärnan/bibeln ändras | mät om den börjar köras ofta |
 | spelsidan: wasm 4,4 MB (1,45 MB packat), sida 1,9 MB | under felgränsen, nära varningen | strömning per bok innan fler böcker |
-| ut/bibeln 344 MB | under felgränsen | per kapitel på begäran; i .gitignore |
-| byggkataloger ~3,8 GB (target 0,8 + spel/target 1,6 + ~/.rx 1,4) | över varningen | rensa spel/target/debug; `cargo clean -p` för gamla profiler |
+| allt 1,75 GB (byggen 1,3 + rx 0,33 + ut 0,12) | under varningen sedan städningen i kedjan | std för wasm byggs två gånger (~300 MB): samma opt-level eller gemensam target-katalog om det behövs |
 | ~~varje motiv i full detalj långt bort~~ | löst: tre nivåer (nära/mellan/fjärran), synavstånd per sort, inget under 8 px | – |
 | penselns symboler i sidan: 445 kB (61 motiv × 3 nivåer) | under ritbudgeten, men växer med varje ny sort | måla en nivå först när den behövs (vid första användning), eller färre varianter per nivå |
 
