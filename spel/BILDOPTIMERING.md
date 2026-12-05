@@ -33,5 +33,7 @@ Bibeln kan befolkas utan att allt görs från noll. Hör inte till protokollet �
 ## Första test (2026-12-05)
 `rsk dev/forlaga.rs BILD X Y B H NAMN [FÄRG]`: en åsna ur ett ikonblad → silhuett (spårad, förenklad, avrundad) → delar i proportion till formen (mule, buk, man, hovar, öron, svans, öga) → KLAD målar (form och ljus, päls, tusch) → jämförelse i tre bilder och IoU (0,94). Delarna är regioner i andelar av formen, så samma program fungerar för andra fyrfota djur i profil.
 
+Flera förlagor ("det bästa från varje ikon"): `huvud=X,Y,B,H farg=X,Y,B,H ansikte=X,Y,B,H`. Proportionerna kommer ur profilikonen; en annan ikons huvud ger bara detaljerna (byta hela huvudet gav fel vinkel och sämre form); färgerna mäts i samma andelar av formen i färgikonen.
+
 ## Ordning
 En sak i taget: 1 och 2 först (föremålen), sedan 3 (texten), sedan 4 (film).
