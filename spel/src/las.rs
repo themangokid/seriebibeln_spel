@@ -3,7 +3,7 @@
 //! oavsett väg. Ordalydelsen orörd: delarna tillsammans är exakt versens text.
 #[path = "../gen/delning.rs"]
 mod delning;
-use crate::regi::{takter_ur, Takt};
+use crate::regi::Takt;
 
 /// bibeldatan sett från spel/ (där verktygen körs)
 pub const DATA: &str = "../../bibel/data";
@@ -24,8 +24,9 @@ pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, 
         if (k, v) > till { break; }
         let t = tal.get(&(bok.to_string(), k, v)).cloned().unwrap_or_default();
         let nasta = tal.get(&(bok.to_string(), k, v + 1)).map(|n| n.iter().any(|x| t.contains(x))).unwrap_or(false);
-        let (delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
+        let (mut delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
         fort = f2;
+        for d in &mut delar { d.1 = crate::plats::bokplats::talare(bok, &d.1).to_string(); }
         let delar = match crate::regi::brev(bok) { Some(f) => crate::regi::som_brev(f, delar), None => delar };
         if (k, v) >= fran { ut.push((k, v, delar)); }
     }
@@ -34,4 +35,7 @@ pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, 
 }
 
 /// takterna för ett avsnitt ur valfri bok
-pub fn takter(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Takt>, String> { Ok(takter_ur(rader(bok, fran, till)?.into_iter())) }
+pub fn takter(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Takt>, String> {
+    let reserv = crate::plats::ur_namn(crate::plats::bokplats::for_bok(bok));
+    Ok(crate::regi::takter_ur_reserv(rader(bok, fran, till)?.into_iter(), true, reserv))
+}

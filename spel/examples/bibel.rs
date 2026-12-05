@@ -3,7 +3,7 @@
 //! (de första takterna i varje bok spelas några sekunder). Skriver ut/bibel_prov.md; exit 1 vid panik.
 #[path = "../gen/delning.rs"]
 mod delning;
-use spel::regi::{takter_ur, Roll, Takt, H};
+use spel::regi::{Roll, Takt, H};
 use std::collections::BTreeMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -31,7 +31,8 @@ fn main() {
             let (k, v): (u32, u32) = (c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0));
             let t = tal.get(&(bok.to_string(), k, v)).cloned().unwrap_or_default();
             let nasta = tal.get(&(bok.to_string(), k, v + 1)).map(|n| n.iter().any(|x| t.contains(x))).unwrap_or(false);
-            let (delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
+            let (mut delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
+            for d in &mut delar { d.1 = spel::plats::bokplats::talare(bok, &d.1).to_string(); }
             fort = f2;
             let delar = match spel::regi::brev(bok) { Some(f) => spel::regi::som_brev(f, delar), None => delar };
             per_kap.entry(k).or_default().push((k, v, delar));
@@ -41,7 +42,8 @@ fn main() {
         let mut forsta: Vec<Takt> = vec![];
         for (k, rader) in &per_kap {
             for (_, _, d) in rader { for x in d { if x.0 == "tal" && !x.1.is_empty() && Roll::ur_namn(&x.1).is_none() { *utan_roll.entry(x.1.clone()).or_default() += 1; } } }
-            match catch_unwind(AssertUnwindSafe(|| takter_ur(rader.clone().into_iter()))) {
+            let reserv = spel::plats::ur_namn(spel::plats::bokplats::for_bok(bok));
+            match catch_unwind(AssertUnwindSafe(|| spel::regi::takter_ur_reserv(rader.clone().into_iter(), true, reserv))) {
                 Ok(takter) => {
                     n_takter += takter.len();
                     for t in &takter { for h in &t.handlingar { if let H::Plats(p) = h { *platser.entry(format!("{p:?}")).or_default() += 1; } } }

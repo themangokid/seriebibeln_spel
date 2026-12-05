@@ -276,7 +276,9 @@ pub fn plats_ur(text: &str) -> Option<Plats> {
 pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>) -> Vec<Takt> { takter_ur_med(rader, true) }
 
 /// `facit = false` stänger av talardatan som facit, så att proben kan mäta hur bra subjektsupplösningen själv är.
-pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> {
+pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> { takter_ur_reserv(rader, facit_pa, Plats::Strand) }
+/// som takter_ur_med, med bokens reservplats (design/bokplats.rs) när texten inte nämner någon plats
+pub fn takter_ur_reserv(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool, reserv: Plats) -> Vec<Takt> {
     let rader: Vec<_> = rader.collect();
     let berattat = |d: &[(String, String, String)]| d.iter().filter(|x| x.0 == "ber").map(|x| x.2.as_str()).collect::<Vec<_>>().join(" ");
     // texten före den första platsen ("Detta är begynnelsen …") spelas där berättelsen sedan börjar
@@ -371,7 +373,7 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
         if forsta {
             forsta = false;
             let hela: String = delar.iter().map(|d| d.2.as_str()).collect();
-            let p = byte.or_else(|| plats_ur(&hela)).or(forsta_plats).unwrap_or(Plats::Strand);
+            let p = byte.or_else(|| plats_ur(&hela)).or(forsta_plats).unwrap_or(reserv);
             h.insert(0, H::Plats(p)); nu = Some(p);
         } else if let Some(p) = byte { if Some(p) != nu { h.insert(0, H::Plats(p)); nu = Some(p); } }
         ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h });

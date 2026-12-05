@@ -4,6 +4,10 @@ mod seed;
 pub use seed::{PlatsTyp, PLATSER};
 #[path = "../design/mangd.rs"]
 pub mod mangd;
+#[path = "../design/bokplats.rs"]
+pub mod bokplats;
+/// en plats ur sitt namn ("öken", "sjöstrand" …): platsens egen byggare om den har en, annars den generiska
+pub fn ur_namn(namn: &str) -> crate::varld::Plats { let t = PLATSER.iter().position(|p| p.namn == namn).unwrap_or(0); byggare(t).unwrap_or(crate::varld::Plats::Typ(t as u8)) }
 use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 /// Platstypen som en text nämner: den plats som nämns sist ("kom in i Jerusalem och i templet" → templet:
