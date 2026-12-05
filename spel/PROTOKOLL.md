@@ -83,7 +83,7 @@ flowchart TD
 |---|---|---|
 | A1 Bokprotokoll: kapitel, scener (platsbyten), talare, roller, namn utan roll, nämnda saker, berättande verser utan handling, svåra ställen (död/våld, tecken, röster) | `verk bok BOK` (`src/bokprotokoll.rs`) → `ut/protokoll/BOK.md`; verb och talare i NT även `spel/gen/nt_rapport.rs`, seriens plan ur `gen/scenplan.rs` | genererat, inget skrivet för hand |
 | A2 Kapitlens sort: berättelse / tal / bara text | samma | varje kapitel har en sort |
-| A3 Behovslista: roller, platser och orter, föremål, djur, rörelser, effekter | samma + `ut/inventering.md` | varje behov har en rad: finns / saknas |
+| A3 Behovslista: roller, platser och orter, föremål, djur, rörelser, effekter | samma (`verk bok BOK`: [ ] = saknas) | varje behov har en rad: finns / saknas |
 | A4 Sök och verifiera hur det såg ut | WebSearch → `FORSKNING.md` | varje ny tillgång har minst en källa |
 
 ### B · Tillgångar

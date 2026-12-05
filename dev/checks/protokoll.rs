@@ -13,6 +13,8 @@ for (i, del) in md.split('`').enumerate() {
     let rad = md.lines().find(|l| l.contains(del)).unwrap_or("");
     if rad.contains("**byggs") && rad.find("**byggs").unwrap() < rad.find(del).unwrap_or(0) { continue; }
     let namn = ord.trim_end_matches(|c| c == ',' || c == ')');
+    // mönster med platshållare (BOK, K.V) är inga riktiga filer
+    if namn.contains("BOK") || namn.contains("K.V") { continue; }
     let kandidater = [namn.to_string(), format!("spel/{namn}"), format!("../bibel/data/{namn}"), format!("spel/ut/{namn}")];
     let hittad = kandidater.iter().any(|k| exists(k)) || glob(&format!("**/{}", namn.rsplit('/').next().unwrap()))?.len() > 0;
     if !hittad { saknas.push(namn.to_string()); }
