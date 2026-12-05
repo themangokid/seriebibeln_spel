@@ -35,5 +35,7 @@ Bibeln kan befolkas utan att allt görs från noll. Hör inte till protokollet �
 
 Flera förlagor ("det bästa från varje ikon"): `huvud=X,Y,B,H farg=X,Y,B,H ansikte=X,Y,B,H`. Proportionerna kommer ur profilikonen; en annan ikons huvud ger bara detaljerna (byta hela huvudet gav fel vinkel och sämre form); färgerna mäts i samma andelar av formen i färgikonen.
 
+Vektorikoner direkt (2026-12-05): `rsk dev/emoji.rs SAMLING NAMN` tar en ikon ur de öppna samlingarna som redan finns i `kalla/` (Fluent, Noto, OpenMoji, Game Icons, ~15 700 ikoner) och låter KLAD måla varje del i spelets stil. Nästa steg: slå upp varje föremål i inventeringen mot samlingarnas namn (en tabell), och välja pose (stående i profil) per samling.
+
 ## Ordning
 En sak i taget: 1 och 2 först (föremålen), sedan 3 (texten), sedan 4 (film).
