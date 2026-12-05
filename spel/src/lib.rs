@@ -9,6 +9,7 @@ pub mod utseende;
 pub mod plats;
 pub mod pensel;
 pub mod forankrat;
+pub mod manus;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod las;
 #[path = "../design/recept.rs"] pub mod recept;
@@ -58,6 +59,13 @@ impl Spel {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn ur_bok(w: f32, h: f32, bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Spel, String> {
         let mut s = Spel::med_takter(w, h, las::takter(bok, fran, till)?); s.bok = bok.to_string(); Ok(s)
+    }
+    /// en hel bok ur manus som data (src/manus.rs) – så laddar webbläsaren vilken bok som helst
+    pub fn ur_manus(w: f32, h: f32, bok: &str, text: &str) -> Option<Spel> {
+        let reserv = plats::ur_namn(plats::bokplats::for_bok(bok));
+        let t = regi::takter_ur_reserv(manus::las(text).into_iter(), true, reserv);
+        if t.is_empty() { return None; }
+        let mut s = Spel::med_takter(w, h, t); s.bok = bok.to_string(); Some(s)
     }
     pub fn med_takter(w: f32, h: f32, takter: Vec<Takt>) -> Spel {
         let p = match takter[0].handlingar.first() { Some(H::Plats(p)) => *p, _ => Plats::Strand };
@@ -478,7 +486,7 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn serie() {
     // serien för kapitlet man är i (hela boken är för stor för en sida)
     let s = spel(); let (w, h) = (s.kam.w, s.kam.h); let kap = s.takter[s.k].kap;
-    let mut t = Spel::ny(w, h);
+    let mut t = Spel::med_takter(w, h, s.takter.clone()); t.bok = s.bok.clone();
     t.kapitel(kap);
     let mut ut = String::new();
     loop {
@@ -491,6 +499,17 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
         t.nasta();
     }
     satt_text(ut);
+}
+// en bok som data: laddaren skriver "BOK\n" + manuset i bufferten och anropar ladda (svar: antal takter, 0 = fel)
+static mut IN: Vec<u8> = Vec::new();
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn in_buffert(n: usize) -> *mut u8 { unsafe { IN = vec![0; n]; IN.as_mut_ptr() } }
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn ladda() -> u32 {
+    let text = unsafe { String::from_utf8_lossy(&IN).into_owned() };
+    let (bok, manus) = text.split_once('\n').unwrap_or(("", ""));
+    let (w, h) = { let s = spel(); (s.kam.w, s.kam.h) };
+    match Spel::ur_manus(w, h, bok.trim(), manus) { Some(s) => { let n = s.takter.len() as u32; unsafe { SPEL = Some(s); IN = Vec::new(); } n } None => 0 }
 }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn text_ptr() -> *const u8 { unsafe { TEXT.as_ptr() } }

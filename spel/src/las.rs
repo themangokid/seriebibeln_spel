@@ -9,7 +9,7 @@ use crate::regi::Takt;
 pub const DATA: &str = "../../bibel/data";
 
 /// en rad per vers: (kapitel, vers, delar = (\"ber\"|\"tal\", talare, text))
-pub type Rad = (u32, u32, Vec<(String, String, String)>);
+pub use crate::manus::Rad;
 
 /// verserna i [fran, till] ur boken. Läser från bokens början så att repliker som fortsätter över versgränser delas rätt.
 pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, String> {

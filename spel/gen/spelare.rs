@@ -11,15 +11,31 @@ flate2 = "1"
 let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
 let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
-// gzip (läses upp i webbläsaren med DecompressionStream): mindre fil, samma spel
-let wasm = { use std::io::Write; let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best()); e.write_all(&rå)?; e.finish()? };
-let b64 = {
+// manus per bok som data bredvid sidan (ut/manus/BOK.js, laddas först när boken väljs): verk manus → gzip → base64
+let (c, _, e) = sh_full("cargo build -q --profile snabb --bin verk && ./target/snabb/verk manus ut=/tmp/spel_manus")?;
+check!(c == 0, "verk manus:\n{e}");
+fn gz(b: &[u8]) -> Result<Vec<u8>> { use std::io::Write; let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best()); e.write_all(b)?; Ok(e.finish()?) }
+fn b64(b: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut s = String::with_capacity(wasm.len() * 4 / 3 + 4);
-    for ch in wasm.chunks(3) { let n = (ch[0] as u32) << 16 | (*ch.get(1).unwrap_or(&0) as u32) << 8 | *ch.get(2).unwrap_or(&0) as u32;
+    let mut s = String::with_capacity(b.len() * 4 / 3 + 4);
+    for ch in b.chunks(3) { let n = (ch[0] as u32) << 16 | (*ch.get(1).unwrap_or(&0) as u32) << 8 | *ch.get(2).unwrap_or(&0) as u32;
         for k in 0..4 { if k <= ch.len() { s.push(T[(n >> (18 - 6 * k) & 63) as usize] as char); } else { s.push('='); } } }
     s
-};
+}
+let _ = std::fs::remove_dir_all("ut/manus");
+std::fs::create_dir_all("ut/manus")?;
+let mut manus_kb = 0;
+for p in glob("/tmp/spel_manus/*.txt")? {
+    let bok = p.s().rsplit('/').next().unwrap().trim_end_matches(".txt").to_string();
+    let data = b64(&gz(&std::fs::read(p.s())?)?);
+    let fil: js::Tokens = quote! { bibelManus($(quoted(bok.as_str())), $(quoted(data.as_str()))); };
+    let t = js_text(&fil)?;
+    manus_kb += t.len() / 1024;
+    write(&format!("ut/manus/{bok}.js"), &t)?;
+}
+// gzip (läses upp i webbläsaren med DecompressionStream): mindre fil, samma spel
+let wasm = gz(&rå)?;
+let b64 = b64(&wasm);
 let (w, h) = (1280, 720);
 let laddare: js::Tokens = quote! {
     var W = $w; var H = $h;
@@ -46,7 +62,27 @@ let laddare: js::Tokens = quote! {
         knapp("spela", function () { spela(!spelar); });
         knapp("valj", function () { ex.valj(); });
         var kapval = document.getElementById("kapitel");
-        for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); }
+        function fyll_kapitel() { kapval.innerHTML = ""; for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); } }
+        fyll_kapitel();
+        window.bibelManus = function (bok, data) {
+            var bin = atob(data); var b = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) { b[i] = bin.charCodeAt(i); }
+            new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then(function (buf) {
+                var huvud = new TextEncoder().encode(bok + "\n"); var text = new Uint8Array(buf);
+                var p = ex.in_buffert(huvud.length + text.length);
+                var minne = new Uint8Array(ex.memory.buffer, p, huvud.length + text.length);
+                minne.set(huvud, 0); minne.set(text, huvud.length);
+                var n = ex.ladda();
+                if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
+                fyll_kapitel(); kapval.value = 1; spela(true);
+            });
+        };
+        function ladda_bok(bok) {
+            status.textContent = "Laddar " + bok + " …";
+            var s = document.createElement("script"); s.src = "manus/" + bok + ".js";
+            s.onerror = function () { status.textContent = "Hittar inte manus/" + bok + ".js (ligger mappen manus bredvid sidan?)"; if (bok == "MRK") { spela(true); } };
+            document.head.appendChild(s);
+        }
         function kap(n) { if (n >= 1 && n <= ex.kapitel_antal()) { status.textContent = "Går till kapitel " + n + " …"; setTimeout(function () { ex.kapitel(n); kapval.value = n; }, 10); } }
         kapval.addEventListener("change", function () { kap(parseInt(kapval.value)); kapval.blur(); });
         knapp("narmare", function () { ex.zooma(0.85); });
@@ -69,7 +105,9 @@ let laddare: js::Tokens = quote! {
             else if (e.key == "-" || e.code == "NumpadSubtract") { ex.zooma(1.18); }
         });
         var meny = document.getElementById("meny");
-        document.querySelectorAll("#meny button[data-bok]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; spela(true); }); });
+        document.querySelectorAll("#meny button[data-bok]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; ladda_bok(b.getAttribute("data-bok")); }); });
+        var fraga = new URLSearchParams(location.search).get("bok");
+        if (fraga) { meny.style.display = "none"; ladda_bok(fraga); }
         document.getElementById("menyknapp").addEventListener("click", function (e) { spela(false); meny.style.display = "flex"; e.target.blur(); });
         window.addEventListener("keyup", function (e) { if (bit[e.code]) { tangenter = tangenter & ~bit[e.code]; if (tangenter == 0) { slapp = 128; } } });
         var forra_t = performance.now(); var n = 0;
@@ -96,8 +134,8 @@ header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; f
 footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85rem; opacity: .8; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   pre { white-space: pre-wrap; margin: 0; } }
 #meny { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(20, 16, 12, .92);
-  section { max-width: 900px; padding: 1.5rem 2rem; background: #2a231c; border: 2px solid #6a5a48; border-radius: 12px; }
-  h1 { margin: 0 0 .3rem; font-size: 2rem; } p { opacity: .85; }
+  section { max-height: 92vh; overflow: auto; max-width: 900px; padding: 1.5rem 2rem; background: #2a231c; border: 2px solid #6a5a48; border-radius: 12px; }
+  h1 { margin: 0 0 .3rem; font-size: 2rem; } h2 { margin: .6rem 0 0; font-size: 1.1rem; } p { opacity: .85; }
   .bocker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .4rem; margin: 1rem 0; }
   .bocker button { text-align: left; } .bocker button:disabled { opacity: .35; cursor: default; }
   .styr { font-size: .9rem; opacity: .8; } }
@@ -106,10 +144,11 @@ footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85
   figure { margin: 0; background: #fff; color: #222; } svg { width: 100%; height: auto; display: block; }
   figcaption { font-size: .8rem; padding: 2px 6px; } button { margin-bottom: .6rem; } }
 "#)?;
-// böckerna i menyn: Nya testamentets ordning, namnen ur bocker.tsv (bara de som är gjorda går att välja)
-const NT: &[&str] = &["MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"];
+// böckerna i menyn: alla 66 i boklistans ordning (GT till och med MAL), namnen ur bocker.tsv
 let bocker_tsv = read("../../bibel/data/bocker.tsv")?;
-let nt_bocker: Vec<(String, String)> = NT.iter().map(|k| (k.to_string(), bocker_tsv.lines().find(|l| l.starts_with(&format!("{k}\t"))).and_then(|l| l.split('\t').nth(1)).unwrap_or(k).to_string())).collect();
+let alla: Vec<(String, String)> = bocker_tsv.lines().filter_map(|l| { let c: Vec<&str> = l.split('\t').collect(); (c.len() >= 2).then(|| (c[0].to_string(), c[1].to_string())) }).collect();
+let delning = alla.iter().position(|(k, _)| k == "MAT").unwrap_or(alla.len());
+let (gt_bocker, nt_bocker) = alla.split_at(delning);
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
@@ -125,7 +164,10 @@ let sida = html! {
             div id="meny" { section {
                 h1 { "Bibeln – spelet" }
                 p { "Varje vers ordagrant ur Svenska Reformationsbibeln. Spelet går av sig självt; du kan när som helst ta en figur och gå omkring." }
-                div class="bocker" { @for (kod, namn) in &nt_bocker { @if kod == "MRK" { button data-bok=(kod) { (namn) } } @else { button disabled title="kommer senare" { (namn) } } } }
+                h2 { "Gamla testamentet" }
+                div class="bocker" { @for (kod, namn) in gt_bocker { button data-bok=(kod) { (namn) } } }
+                h2 { "Nya testamentet" }
+                div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · WASD: gå, skift: spring, J: hoppa · E: plocka upp / släpp · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" {} }
@@ -141,4 +183,7 @@ let sida = html! {
 };
 std::fs::create_dir_all("ut")?;
 write("ut/spelet.html", &sida.into_string())?;
-println!("ut/spelet.html: wasm {} KB ({} KB packat), sida {} KB", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet.html")?.len() / 1024);
+// att lämna: sidan + manus/ i en zip (sidan laddar manus/BOK.js bredvid sig)
+let _ = std::fs::remove_file("ut/spelet.zip");
+let (c, _, e) = sh_full("cd ut && zip -q -r spelet.zip spelet.html manus")?; check!(c == 0, "zip: {e}");
+println!("ut/spelet.html: wasm {} KB ({} KB packat), sida {} KB; manus 66 böcker {manus_kb} KB i ut/manus/ (laddas per bok); ut/spelet.zip {} KB", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet.html")?.len() / 1024, std::fs::metadata("ut/spelet.zip")?.len() / 1024);

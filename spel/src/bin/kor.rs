@@ -90,7 +90,7 @@ fn main() {
         let mal = hela.takter.len() as f32 / tradar as f32;
         let mut hogar: Vec<(u32, u32)> = vec![]; let (mut fran, mut sum) = (1u32, 0usize);
         for k in 1..=kap_n { sum += per_kap[k as usize - 1]; if sum as f32 >= mal * (hogar.len() + 1) as f32 && hogar.len() + 1 < tradar { hogar.push((fran, k)); fran = k + 1; } }
-        hogar.push((fran, kap_n));
+        if fran <= kap_n { hogar.push((fran, kap_n)); }
         std::thread::scope(|sc| {
             let jobb: Vec<_> = hogar.iter().map(|&(k0, k1)| { let (ut, omslag) = (&ut, &omslag); sc.spawn(move || { let mut s = avsnitt((k0, 0), (k1, 999)); s.lasfart = 2.0; kor(s, true, var, ut, omslag, (w, h)) }) }).collect();
             jobb.into_iter().map(|j| j.join().unwrap()).collect()

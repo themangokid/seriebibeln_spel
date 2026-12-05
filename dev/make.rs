@@ -50,8 +50,11 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: avsnittet Mark 4:35–5:20", "cd spel && ./target/snabb/kor /tmp/spel 240".into(), s(&[]), false),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: hela Markus", "cd spel && ./target/snabb/kor /tmp/spel 90 alla".into(), s(&[]), true),
+    // fysik för hela böcker, 4 per körning i rotation (aldrig provade och äldre kod först); fel står i ut/fysik_bocker.tsv
+    ("spel: fysik per bok (rotation)", "cd spel && rx dev/fysik.rs 4 | tail -1".into(), vec![], false),
     ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into(), s(&["spel/ut/fysik_bocker.tsv", "spel/ut/bibel_prov.md"]), true),
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
+    ("spel: spelsidan i Chrome (4 böcker)", "cd spel && rx dev/sida.rs | tail -1".into(), s(&["spel/dev/sida.rs", "spel/dev/webblasare.rs"]), false),
     ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), true),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
     ("storlekar (städar själv över budget)", "rx dev/stada.rs auto | tail -3".into(), vec![], true),
@@ -78,7 +81,8 @@ for (namn, cmd, indata, snabb) in steg {
     let t = std::time::Instant::now();
     let fa = fingeravtryck(&mut cache, &cmd, &indata)?;
     let stampel = format!("target/make/{:016x}.txt", { let mut h = DefaultHasher::new(); namn.hash(&mut h); h.finish() });
-    if !allt && read(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
+    // utan indata (storlekar, fysikens rotation): körs varje gång
+    if !allt && !indata.is_empty() && read(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
     let full = format!("RUSTC_BOOTSTRAP=1 {cmd}");
     let (kod, ut, fel) = sh_full(&full)?;
     let sista = ut.lines().chain(fel.lines()).filter(|l| !l.trim().is_empty() && !l.starts_with("rx: ok") && !l.trim_start().starts_with(['=', '|', '-']) && !l.starts_with("warning")).last().unwrap_or("").to_string();

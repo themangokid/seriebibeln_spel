@@ -8,6 +8,7 @@
 //!   verk mala SORT [fro=A..B] [lov= budget= gras= ojamn=] [farg=#a,#b] [ut=FIL]
 //!                               måla ett motiv med valfria frön och reglage → kontaktark (SVG) + element/kB per frö
 //!   verk ark [SORT,SORT…] [frön=4] [detalj=0] [ut=FIL]  alla (eller valda) sorter i ett ark, varje motiv anpassat till sin ruta
+//!   verk manus [BOK…] [ut=KAT]  böckernas manus som data (src/manus.rs) → KAT/BOK.txt (utan BOK: alla 66), kontrollerat fram och tillbaka
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -23,13 +24,29 @@ fn bok_ur(a: &mut Vec<String>) -> Option<String> {
     if a.len() > 1 && ar_bok(&a[1]) { Some(a.remove(1)) } else { None }
 }
 fn ny_spel(bok: &Option<String>, f: (u32, u32), t: (u32, u32)) -> spel::Spel {
-    match bok { Some(b) => spel::Spel::ur_bok(1280.0, 720.0, b, f, t).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }), None => ny_spel(&bok, f, t) }
+    match bok { Some(b) => spel::Spel::ur_bok(1280.0, 720.0, b, f, t).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }), None => spel::Spel::avsnitt(1280.0, 720.0, f, t) }
 }
 
 fn main() {
     let mut a: Vec<String> = std::env::args().skip(1).collect();
     let bok = bok_ur(&mut a);
     match a.first().map(|s| s.as_str()) {
+        Some("manus") => {
+            let mut ut = "ut/manus".to_string();
+            let mut bocker: Vec<String> = bok.into_iter().collect();
+            for x in &a[1..] { if let Some(k) = x.strip_prefix("ut=") { ut = k.into(); } else { bocker.push(x.clone()); } }
+            if bocker.is_empty() { bocker = include_str!("../../../../bibel/data/bocker.tsv").lines().filter_map(|l| l.split('\t').next()).map(String::from).collect(); }
+            std::fs::create_dir_all(&ut).unwrap();
+            let (mut n, mut kb) = (0, 0);
+            for b in &bocker {
+                let r = spel::las::rader(b, (1, 1), (999, 999)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) });
+                let s = spel::manus::skriv(&r);
+                if spel::manus::las(&s) != r { eprintln!("{b}: manuset blir inte detsamma tillbaka"); std::process::exit(1) }
+                std::fs::write(format!("{ut}/{b}.txt"), &s).unwrap();
+                n += 1; kb += s.len() / 1024;
+            }
+            println!("{n} böcker → {ut}/ ({kb} kB)");
+        }
         Some("scen") => {
             let (f, t) = omrade(&a[1]);
             let var: usize = a.get(2).and_then(|s| s.parse().ok()).unwrap_or(300);
