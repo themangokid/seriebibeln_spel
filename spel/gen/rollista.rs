@@ -20,10 +20,12 @@ struct R { namn: String, slag: String, besk: String, alias: Vec<String>, repl: u
 let mut tal: BTreeMap<String, (u32, BTreeMap<String, u32>, BTreeSet<String>)> = BTreeMap::new();
 // boken som spelas just nu (src/gen/manus.rs) räknas med, så att en scen ur GT får sina egna roller
 let bok: String = read("src/gen/manus.rs").ok().and_then(|t| t.lines().find_map(|l| l.strip_prefix("pub const BOK: &str = \"").map(|s| s.trim_end_matches("\";").to_string()))).unwrap_or_default();
-let med = |b: &str| NT.contains(&b) || b == bok;
+// hela Bibeln: alla 640 talare blir roller en gång, så att ingen bok behöver en egen rollista
+let _ = &bok; let med = |_b: &str| true;
 for l in read("../../bibel/data/talare_ext.tsv")?.lines().skip(1) {
     let d: Vec<&str> = l.split('\t').collect();
-    if d.len() < 9 || !med(d[0]) || d[4].is_empty() { continue; }
+    // talardatan har några felaktiga talare som är vanliga ord ("Och" i 4 Mos 32:25): de blir inga roller
+if d.len() < 9 || !med(d[0]) || d[4].is_empty() || matches!(d[4].to_lowercase().as_str(), "och" | "men" | "då" | "så" | "han" | "hon" | "de") { continue; }
     let e = tal.entry(d[4].to_string()).or_default();
     e.0 += 1; *e.1.entry(d[8].to_string()).or_default() += 1; e.2.insert(d[6].to_string());
 }

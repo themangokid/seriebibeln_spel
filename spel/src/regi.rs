@@ -45,12 +45,13 @@ pub fn rost(vem: &str) -> Roll {
 }
 
 /// Regeltabellen: mönster i meningen (gemener) → handlingar. `sub` är meningens subjekt.
-fn regler(m: &str, sub: Roll, ut: &mut Vec<H>) {
+/// `huvud`: scenens huvudperson (Jesus i evangelierna, annars textens första talare)
+fn regler(m: &str, sub: Roll, huvud: Roll, ut: &mut Vec<H>) {
     let har = |s: &str| m.contains(s);
     if har("båtar följde") || har("for över") && har("båt") { ut.push(H::Fard(70.0)); }
     if har("sänt iväg folket") { ut.push(H::GaBort(Roll::Folket)); }
-    if har("med i båten") || (har("steg") && (har("i båten") || har("i en båt"))) || har("stigit i båten") { ut.push(H::KlivI(sub)); if sub == Roll::Jesus { ut.push(H::KlivI(Roll::Larjungar)); } }
-    if har("ur båten") { ut.push(H::KlivUr(Roll::Jesus)); ut.push(H::KlivUr(Roll::Larjungar)); }
+    if har("med i båten") || (har("steg") && (har("i båten") || har("i en båt"))) || har("stigit i båten") { ut.push(H::KlivI(sub)); if sub == huvud { ut.push(H::KlivI(Roll::Larjungar)); } }
+    if har("ur båten") { ut.push(H::KlivUr(huvud)); ut.push(H::KlivUr(Roll::Larjungar)); }
     if har("storm") { ut.push(H::Storm(1.0)); }
     if har("lade sig vinden") || har("alldeles stilla") { ut.push(H::Storm(0.0)); }
     if har("sov") { ut.push(H::Sova(sub, true)); }
@@ -58,14 +59,14 @@ fn regler(m: &str, sub: Roll, ut: &mut Vec<H>) {
     if har("stod han upp") || har("stod upp") { ut.push(H::Sova(sub, false)); ut.push(H::Over(sub, None)); }
     if har("befallde") { ut.push(H::Over(sub, Some(Klipp::Befalla))); ut.push(H::Min(sub, 1)); }
     if har("förskräckta") || har("blev rädda") || har("så rädda") { ut.push(H::Over(sub, Some(Klipp::Rad))); ut.push(H::Min(sub, -1)); }
-    if har("oren ande") && har("emot honom") { ut.push(H::Visa(Roll::Mannen)); ut.push(H::GaTill(Roll::Mannen, Roll::Jesus, 4.5, false)); }
+    if har("oren ande") && har("emot honom") { ut.push(H::Visa(Roll::Mannen)); ut.push(H::GaTill(Roll::Mannen, huvud, 4.5, false)); }
     if har("kedjor") && (har("avslitna") || har("brutits")) { ut.push(H::Bryt(Roll::Mannen)); ut.push(H::Over(Roll::Mannen, Some(Klipp::Skrika))); }
     if har("skrek") { ut.push(H::Over(sub, Some(Klipp::Skrika))); }
-    if har("sprang") && har("föll ner") { ut.push(H::GaTill(sub, Roll::Jesus, 1.3, true)); ut.push(H::Over(sub, Some(Klipp::Knaboja))); }
+    if har("sprang") && har("föll ner") { ut.push(H::GaTill(sub, huvud, 1.3, true)); ut.push(H::Over(sub, Some(Klipp::Knaboja))); }
     // föll ner och bad: hur man föll ner står i tabellen över vad som var normalt (på jorden = på ansiktet)
     else if har("föll ner") { ut.push(H::Over(sub, Some(if har(" bad") || har("tillbad") { match sed("be", m, false) { Klipp::BeLyft => Klipp::Knaboja, k => k } } else { Klipp::Knaboja }))); }
-    if (har(" bad ") || har("be honom")) && sub != Roll::Jesus { ut.push(H::Over(sub, Some(Klipp::Be))); }
-    if har("följa med") && sub != Roll::Jesus { ut.push(H::GaTill(sub, Roll::Jesus, 1.4, false)); }
+    if (har(" bad ") || har("be honom")) && sub != huvud { ut.push(H::Over(sub, Some(Klipp::Be))); }
+    if har("följa med") && sub != huvud { ut.push(H::GaTill(sub, huvud, 1.4, false)); }
     if har("svinhjord") { ut.push(H::Visa(Roll::Svin)); ut.push(H::Visa(Roll::Herdar)); }
     if har("andarna ut och in i svinen") { ut.push(H::Ande); }
     if har("hjorden störtade") { ut.push(H::Hjord); }
@@ -289,7 +290,9 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
     if !rader.iter().any(|(_, _, d)| d.iter().any(|x| x.1 == "Jesus" || x.2.contains("Jesus"))) {
         let mut talare: Vec<Roll> = vec![];
         for (_, _, d) in rader.iter() { for x in d.iter().filter(|x| x.0 == "tal") { if let Some(r) = Roll::ur_namn(&x.1) { if !matches!(r.info().slag, RollSlag::Rost) && !talare.contains(&r) { talare.push(r); } } } }
-        if let Some(&a) = talare.first() { let b = *talare.get(1).unwrap_or(&a); f = Fokus { fokus: a, andra: b, grupp: b, forra: a, hon: b }; huvud = a; }
+        // utan talare (1 Mos 1: bara berättelse) blir huvudpersonen en vanlig man – aldrig Jesus utanför hans egna texter
+        let a = talare.first().copied().unwrap_or(Roll::Mannen); let b = *talare.get(1).unwrap_or(&Roll::Folket);
+        f = Fokus { fokus: a, andra: b, grupp: Roll::Folket, forra: a, hon: b }; huvud = a;
     }
     let mut forsta = true;
     for (kap, vers, delar) in rader.into_iter() {
@@ -322,10 +325,10 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                         // den som namnges som subjekt hamnar i fokus
                         if sats.contains(" jesus ") && sub == Roll::Jesus { f.satt(Roll::Jesus); }
                         // den som nämns vid namn (eller som "mannen") blir den i fokus
-                        if sub != Roll::Jesus && !sats.contains(" han ") && !sats.contains(" hon ") { f.satt(sub); }
+                        if sub != huvud && !sats.contains(" han ") && !sats.contains(" hon ") { f.satt(sub); }
                     }
                     let fore = h.len();
-                    regler(&sats, sub, &mut h);
+                    regler(&sats, sub, huvud, &mut h);
                     // verbtabellen: om ingen frasregel gav något, tar verben i satsen över
                     // Sammanhanget avgör: nekade satser ("ingen kunde binda honom") ger ingen handling, och ett verb
                     // vars subjekt är en sak ("vågorna slog in i båten", "vinden lade sig") är ingen människas handling.
@@ -340,7 +343,7 @@ pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String,
                     }
                     h.dedup_by(|a, b| format!("{a:?}") == format!("{b:?}"));
                     // en grupp som vänder sig till "honom" (folket, lärjungarna) talar med Jesus: han blir den i fokus
-                    if sub.grupp() && sats.contains(" honom ") { f.satt(Roll::Jesus); }
+                    if sub.grupp() && sats.contains(" honom ") { f.satt(huvud); }
                     // gruppen uppdateras efter satsen ("sänt iväg folket" gör inte folket till "de" i samma sats)
                     if sats.contains("staden") || sats.contains("de som skötte") { f.grupp = Roll::Folket; }
                     // en grupp som nämns (även som objekt: "för sina lärjungar förklarade han") blir "de" i nästa sats –

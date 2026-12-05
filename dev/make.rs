@@ -48,6 +48,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: täckning NT (regissören)", "cd spel && ./target/snabb/examples/tackning".into(), s(&[]), true),
     ("spel: platser NT", "cd spel && ./target/snabb/examples/platser".into(), s(&[]), true),
     ("spel: avsnittet Mark 4:35–5:20", "cd spel && ./target/snabb/kor /tmp/spel 240".into(), s(&[]), false),
+    ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: hela Markus", "cd spel && ./target/snabb/kor /tmp/spel 90 alla".into(), s(&[]), true),
     ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into(), s(&[]), true),
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
