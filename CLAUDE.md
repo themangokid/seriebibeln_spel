@@ -45,6 +45,14 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - "Gamla prompter" = det användaren skrivit i **den här chatten**. Leta inte i andra chattar eller filer på disken utan att bli ombedd.
 - Håll dokumenten i takt med koden: `LOGG.md` varje tur, `spel/FASER.md` och `spel/FRAMSTEG.md` (genereras: `rx gen/framsteg.rs` i `spel/`) när läget ändras. `dev/checks/dokument.rs` fäller kedjan när de släpar.
 
+## Resurser som redan finns (glöm inte – skannat 2026-12-05)
+- `kalla/` (125 MB): öppna ikonsamlingar i SVG via Iconify – fluent-emoji-flat, noto, twemoji, openmoji, streamline-emojis, game-icons, healthicons, mdi, ph, fa6-solid (~15 700 i de fyra största) – och `emojibase-data` (emojins namn på svenska och engelska, för att hitta samma emoji i alla varianter). Hämtas från npm av `dev/hamta.rs` (fler samlingar = fler rader där).
+- `lib/bibliotek.bin` (husstil, `gen/bibliotek.rs`), `lib/lite.bin`, och `gen/uppslag.rs`: varje ord i ordlistan är redan länkat till en ikon, med täckningsrapport – utgångspunkten för föremål → ikon.
+- KLAD: `/home/claude/klad_bygg/klad/target/linux/release/klad` (CLI: new, add, apply, paint, hatch, ink, foliage, render …); stilar i `gen/klad_stil.rs`, `gen/klad_gravyr.rs`; facit för penseln i `spel/gen/klad_bak.rs`.
+- Vår egen pensel i Rust (`spel/src/pensel.rs`, recept i `spel/design/recept.rs`): målar i wasm utan KLAD – den som ska rita i stor skala.
+- `../bibel/`: bibeltexten, talardata, seriens plan för hela Bibeln (`manus/bocker`).
+- Förlagor till föremål: `spel/dev/forlaga.rs` (pixelbild → silhuett → delar → KLAD), `spel/dev/emoji.rs` (vektorikon → KLAD).
+
 ## Var saker finns
 - `LOGG.md` – vad användaren bad om och vad som gjordes, per dag (nyast sist).
 - `STRATEGI.md` – budgetar, om-så-regler, kända problem.

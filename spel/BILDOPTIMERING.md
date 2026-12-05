@@ -37,5 +37,12 @@ Flera förlagor ("det bästa från varje ikon"): `huvud=X,Y,B,H farg=X,Y,B,H ans
 
 Vektorikoner direkt (2026-12-05): `rsk dev/emoji.rs SAMLING NAMN` tar en ikon ur de öppna samlingarna som redan finns i `kalla/` (Fluent, Noto, OpenMoji, Game Icons, ~15 700 ikoner) och låter KLAD måla varje del i spelets stil. Nästa steg: slå upp varje föremål i inventeringen mot samlingarnas namn (en tabell), och välja pose (stående i profil) per samling.
 
+## Ikonerna i stor skala (användarens anvisning 2026-12-05)
+- Ett specialfall utanför protokollet: göra om ikonerna till vår egen stil automatiskt. Ikonen är inspiration, inte kopia.
+- Alla varianter av samma emoji (Apple som användaren ser, Noto, Fluent, Twemoji, OpenMoji …) hittas via emojins kod/namn (`emojibase-data`); Apples är bara förebild (inte öppen licens).
+- Gruppera alla ikoner (inte ta bort): troligen bibliska / moderna (dator, bil …) → modernt arkiv som sparas.
+- Bara det som behövs: åsnan ska kunna gå och bära Jesus (intåget i Jerusalem), inte sparka.
+- Effektivt: inte KLAD per ikon. Vektorer i Rust, parallellt (rayon), vår pensel för mängden; KLAD som lärare/facit.
+
 ## Ordning
 En sak i taget: 1 och 2 först (föremålen), sedan 3 (texten), sedan 4 (film).
