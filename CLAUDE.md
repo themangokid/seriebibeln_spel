@@ -4,7 +4,7 @@ Detta är användarens anvisningar samlade på ett ställe, så att han aldrig b
 Ny anvisning från användaren → skriv in den här samma tur (med datum). Varje tur → en rad i `LOGG.md`.
 
 ## Vad projektet är
-Hela Bibeln, ord för ord och med rätt talare, som serie, animation och spel (`spel/`: Rust → wasm, SVG, Rapier-fysik).
+Hela Bibeln, ord för ord och med rätt talare, som spel (och film); serien är skärmbilder ur spelet (`spel/`: Rust → wasm, SVG, Rapier-fysik).
 Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera för alla 66 böcker.
 
 ## Får aldrig brytas
@@ -27,6 +27,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Iterera över tid; överarbeta inte en bild. Minst tre omgångar per motiv när det målas.
 - **Markus var ett test, inte målet** (2026-12-05): allt som gjordes för Markus (fysik, granskning, platser, föremål) görs för varje kapitel som går att visa. Arbetssättet följer `spel/PROTOKOLL.md`: Moseböckerna först, poesi markeras och görs senare (bara text räcker), varje bok läses från början till slut, allt som behövs inventeras, söks upp och byggs (återanvändbart → generator, unikt → eget recept).
 - **Texten bestämmer, sedan seriens plan.** Blir bilden fel står ändå texten på skärmen – den kan man lita på. Otydligt byte av plats → svart bild med berättartext.
+- **Målet är spelet för varje bok** (2026-12-05). Ingen egen serie: serien är skärmbilder ur spelet när boken är klar. Den gamla seriekedjan används bara som data (seriens plan).
 - Protokollet: `spel/PROTOKOLL.md` (diagram: `rsk dev/protokoll.rs`). Pilot: Apostlagärningarna kapitel 1; ingen bok börjar utan protokollet.
 - Använd /rx och /rsk för allt eget arbete.
 - **Använd det som redan är genererat för hela Bibeln** (2026-12-05: "Du har ju redan genererat hela bibeln, varför använder du inte det"). Seriens plan `../bibel/manus/bocker/NN-BOK.txt` (gen/scenplan.rs) har per vers plats, tid på dygnet, vilka som är i bild och handlingar; spelet läser den (`spel::las::plan`, `design/serieplats.rs`) i stället för att räkna fram allt på nytt med Markus-regler. Räkna inte fram det som serien redan vet; ingen blandning mellan böcker.

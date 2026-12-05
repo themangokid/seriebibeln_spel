@@ -1,4 +1,6 @@
-# Protokoll: en bok i Bibeln från text till serie, film och spel
+# Protokoll: en bok i Bibeln från text till spel
+
+**Målet är spelet för varje bok.** Ingen egen serie görs: serien är skärmbilder ur spelet när boken är klar (spelets "Visa som serie" och `verk scen`). Den gamla seriekedjan används bara som data – seriens plan per vers.
 
 Användarens anvisning 2026-12-05. Markus var ett **test av arbetssättet**; allt som gjordes för Markus görs för
 varje bok, genom samma program och samma väg (boken är alltid en parameter). Pilot: **Apostlagärningarna kapitel 1**
@@ -38,12 +40,12 @@ flowchart TD
   subgraph D["D · Prov utan ögon"]
     D1["D1 Fysik för hela boken: 0 fel<br/>ingen svävar, ingen i vattnet, talaren syns<br/>alla repliker visas, rätt storlek"]
     D2["D2 Texten oförändrad (även mot PDF:en) · talare mot facit<br/>inga Markus-antaganden · budgetar"]
-    D3["D3 Serien: texten i rutan · djup · ljus<br/>inga tomma rutor, inga kapade huvuden"]
+    D3["D3 Spelets bild: texten alltid läsbar och inne i bilden<br/>inga tomma bilder, inga kapade huvuden"]
     D1 --> D2 --> D3
   end
 
   subgraph E["E · Granskning som Markus"]
-    E1["E1 Spelet: bild per scen · serien: testsidor och stickprov<br/>rätt personer · rätt plats · föremålen syns<br/>storlek, hållning, händer, bubblor"]
+    E1["E1 Bild per scen ur spelet, kapitel för kapitel<br/>rätt personer · rätt plats · föremålen syns<br/>storlek, hållning, händer, bubblor"]
     E2["E2 Rätta i tabeller, aldrig per bild<br/>användarens flyttar i spelet blir rader, sedan regler"]
     E3["E3 Referens för bokens viktiga scener"]
     E1 --> E2 --> E3
@@ -56,7 +58,7 @@ flowchart TD
   D3 --> E1
   E2 -- saknas en tillgång --> B1
   E2 -- fel regi --> C1
-  E3 --> F["F · Leverans<br/>spelet (manus per bok) · serien (HTML per bok)<br/>kedjan, logg, FRAMSTEG, incheckning"]
+  E3 --> F["F · Leverans<br/>spelet (manus per bok)<br/>serien = skärmbilder ur spelet<br/>kedjan, logg, FRAMSTEG, incheckning"]
   F --> U{"Användaren granskar<br/>(pilot: Apg 1)"}
   U -- ändringar --> P["Protokollet förfinas"] --> A1
   U -- godkänt --> N["Nästa kapitel / nästa bok"]
@@ -97,19 +99,20 @@ flowchart TD
 |---|---|---|
 | D1 Fysik för hela boken | `rx dev/fysik.rs 0 BOK` (kör `src/bin/kor.rs`: `kor … BOK alla`) | 0 fel |
 | D2 Text, talare, budgetar | `dev/checks/*` (`rx verify`), `examples/bibel.rs`, `examples/tackning.rs`, `dev/checks/markusfritt.rs`, `dev/stada.rs`, `verk mangd`; texten mot den satta PDF:en `gen/bibel_pdf.rs` | allt grönt |
-| D3 Serien | `gen/scenplan.rs` → `bibel/manus/bocker`; `dev/checks/text.rs` och `dev/checks/text_webblasare.rs` (texten i rutan, allvarligast), `dev/checks/djup.rs`, `dev/checks/ljus.rs`, `dev/checks/layout.rs`, `dev/checks/exempel.rs`, `dev/checks/hastighet.rs` | 0 fel |
+| D3 Spelets bild | samma principer som seriens kontroller hade (texten aldrig utanför bilden, inga kapade huvuden, inga tomma bilder) – **byggs** i `kor` (spelets bilder), förebild: `dev/checks/text.rs`, `dev/checks/text_webblasare.rs`, `dev/checks/djup.rs`, `dev/checks/ljus.rs` | 0 fel |
 
 ### E · Granskning som Markus
 | Steg | Program | Klart när |
 |---|---|---|
-| E1 Bild per scen | spelet: `rx dev/scen.rs BOK K:V-K:V` (kör `verk scen`, verktyget `src/bin/verk.rs`) → `ut/scen/*.png`, `rx dev/sida.rs BOK` (Chrome via `dev/webblasare.rs`); serien: `dev/testsidor.rs` (före/efter), `dev/stickprov.rs`, miljögalleriet `gen/miljoer.rs`; felsökning: `examples/folk.rs`, `examples/ram.rs`, `examples/takter.rs`, `verk spara` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
+| E1 Bild per scen | spelet: `rx dev/scen.rs BOK K:V-K:V` (kör `verk scen`, verktyget `src/bin/verk.rs`) → `ut/scen/*.png`, `rx dev/sida.rs BOK` (Chrome via `dev/webblasare.rs`); felsökning: `examples/folk.rs`, `examples/ram.rs`, `examples/takter.rs`, `verk spara` | varje scen tittad på: personer, plats, föremål, storlek, hållning, händer, bubblor (checklistan i `NASTA-RUNDA.md`) |
 | E2 Rätta | tabellerna i `design/`; användarens flyttar i spelet (Tab + WASD) samlas i `Spel::rattelser` – **byggs**: sparas som rader i en rättelsetabell som läggs på manuset | rättelsen är en regel, inte en bild |
 | E3 Referens | `verk takt BOK K:V-K:V ut/takt_ref_BOK.txt` | nyckelscenerna låsta |
 
 ### F · Leverans
-`rx gen/spelare.rs` (spelet + `ut/manus/` via `verk manus`), serien `gen/bibel_html.rs` (HTML per bok + zip), kedjan `dev/make.rs`, `LOGG.md`, `FRAMSTEG.md` (`rx gen/framsteg.rs`), incheckning.
+`rx gen/spelare.rs` (spelet + `ut/manus/` via `verk manus`); serien = skärmbilder ur det färdiga spelet ("Visa som serie" per kapitel, `verk scen`); kedjan `dev/make.rs`, `LOGG.md`, `FRAMSTEG.md` (`rx gen/framsteg.rs`), incheckning.
 
 ## Det som inte görs per bok (grunden, redan byggd)
+- **Den gamla seriekedjan** (Rust-programmet i roten) görs inte längre som leverans. Den behövs bara som data: `gen/scenplan.rs` → `bibel/manus/bocker` (seriens plan: plats, tid, vilka som är i bild). Dess övriga verktyg står kvar orörda: `gen/bibel_html.rs`, kontrollerna `dev/checks/layout.rs`, `dev/checks/exempel.rs`, `dev/checks/hastighet.rs`, granskningen `dev/testsidor.rs`, `dev/stickprov.rs`, `gen/miljoer.rs`.
 - Seriens bokstäver och bredder: `gen/glyfer.rs`, `gen/typsnitt.rs`. Ikonbiblioteket: `dev/hamta.rs`, `gen/bibliotek.rs`, `gen/uppslag.rs`, `gen/lite.rs`. Redigeraren: `gen/redigerare.rs`. Ett exempelmanus: `gen/bibelscen.rs`.
 - Spelets gamla väg: `spel/gen/manus.rs` kompilerar in Markus (startbok i spelet och Markus-referensen). Ska gå samma väg som övriga böcker (`verk manus`) – spärrhaken `dev/checks/markusfritt.rs` håller det från att växa.
 - Kontrollen `dev/checks/protokoll.rs` fäller kedjan om ett verktyg i projektet inte står i det här protokollet, eller om en sökväg här inte finns. Dokumenten: `dev/checks/dokument.rs`.
