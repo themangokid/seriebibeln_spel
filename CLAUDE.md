@@ -26,7 +26,9 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Sök på nätet och verifiera källor innan en ny lösning byggs.
 - Iterera över tid; överarbeta inte en bild. Minst tre omgångar per motiv när det målas.
 - **Markus var ett test, inte målet** (2026-12-05): allt som gjordes för Markus (fysik, granskning, platser, föremål) görs för varje kapitel som går att visa. Arbetssättet följer `spel/PROTOKOLL.md`: Moseböckerna först, poesi markeras och görs senare (bara text räcker), varje bok läses från början till slut, allt som behövs inventeras, söks upp och byggs (återanvändbart → generator, unikt → eget recept).
-- **Texten först, sedan seriens plan.** Otydligt byte av plats → svart bild med berättartext.
+- **Texten bestämmer, sedan seriens plan.** Blir bilden fel står ändå texten på skärmen – den kan man lita på. Otydligt byte av plats → svart bild med berättartext.
+- Protokollet: `spel/PROTOKOLL.md` (diagram: `rsk dev/protokoll.rs`). Pilot: Apostlagärningarna kapitel 1; ingen bok börjar utan protokollet.
+- Använd /rx och /rsk för allt eget arbete.
 - **Använd det som redan är genererat för hela Bibeln** (2026-12-05: "Du har ju redan genererat hela bibeln, varför använder du inte det"). Seriens plan `../bibel/manus/bocker/NN-BOK.txt` (gen/scenplan.rs) har per vers plats, tid på dygnet, vilka som är i bild och handlingar; spelet läser den (`spel::las::plan`, `design/serieplats.rs`) i stället för att räkna fram allt på nytt med Markus-regler. Räkna inte fram det som serien redan vet; ingen blandning mellan böcker.
 - KLAD är läraren/referensen, `pensel` är verktyget. "Kopiera allt du behöver."
 - Var effektiv: använd programmen som finns.
