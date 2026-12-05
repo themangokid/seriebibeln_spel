@@ -7,13 +7,13 @@ Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.
 |---|---|---|
 | Text och talare (viktigast) | NT ordalydelse 100 % orörd; talardatans repliker visas 99 %; regissörens talare = datans 98–99 %; Jesus i GT 0. | Pronomen utan talardata 62 % (1 Mos 31: Isak i stället för Jakob). GT-talare aldrig mätta mot facit som NT. Talaretiketten "Och". |
 | Regissör | Valfri bok vid körning; 66 böcker, 31 170 takter på 3,3 s, 0 panik; huvudperson ur texten; reservplats per bok; bakgrundstempus; röster utan kropp. | Pronomen; platsfraser, sittande grupper, folkmassor (Mark 6-testet). |
-| Fysikprov | Markus 0 fel (22 s), 1 Mos 0 fel (54 s). | Jes 25:9 (talande folket utanför bild). 63 böcker aldrig provade i sin helhet; inte i kedjan. |
+| Fysikprov | Hela böcker i rotation (`dev/fysik.rs`, 4 per körning i kedjan, tabell `ut/fysik_bocker.tsv`); kraschen i korta böcker (kapiteldelningen) rättad. | Felen tabellen visar (talare utanför bild: 2 Mos 4:10, 4 Mos 16:41, Jos 9:8, Jes 25:9 …). |
 | Figurer | Leder som en form, tunika, mantel, hår, skägg; röster utan kropp; Gud bara ljus. | Adam och Eva i tunika; ingen orm; häl/fotskarvar (från 2026-12-04, ej omkontrollerat). |
 | Miljöer / pensel | 26 motiv, tre detaljnivåer, förankrat i världen, mängdtabell, tonklasser för himmel/berg/väggar. | Symbolerna 445 kB växer; delbibliotek, variationsverkstad, användarens dragfil, målning vid första användning. |
-| Spelet | Markus spelbart: WASD, Tab, zoom, kapitel, pil över Jesus. | **Bara Markus i webbläsaren** (läsaren `src/las.rs` är bara native). wasm 4,4 MB nära varningen → manus per bok strömmas. Meny, bokval, autospel, övergångar, fri rörelse. |
+| Spelet | Alla 66 böcker i webbläsaren: menyn har GT och NT, boken laddas när den väljs (`ut/manus/BOK.js`, 1,8 MB för alla, sidan oförändrad 1,9 MB), `?bok=GEN` går direkt; kontrollerat i Chrome (`dev/sida.rs`: GEN, PSA, MRK, REV laddar på ~4 s). WASD, Tab, zoom, kapitel. | 1 Mos 1: tre människor står i bild under skapelsen. Autospel, övergångar, fri rörelse. |
 | Serie / animation | `ut/bibeln` 344 MB (ignorerad), granskning per ruta (se `../NASTA-RUNDA.md`). | Ej kontrollerat sedan 2026-12-04. |
 | Verktyg och kedja | `dev/make.rs` med hash och läget snabb; `verk` (scen, led, takt, spara, tid, mala, ark, mangd); `kor`; `dev/scen.rs BOK K:V` på 6 s; spärrhake mot Markus-kod; dokumentkontroll. | Fysik i rotation; säkert patchverktyg. |
-| Storlek | Städning 3,8 → 1,2 GB en gång. | Uppe i 1,9 GB igen → städning i kedjan. |
+| Storlek | Totalbudget 1,8/3 GB; kedjan städar själv (`dev/stada.rs auto`): 2,1 → 1,75 GB. | std för wasm byggs två gånger (~300 MB). |
 
 ## Ordning framåt (beslut 2026-12-05)
 1. Dokumenten i takt (`CLAUDE.md`, `LOGG.md`, denna fil, `FRAMSTEG.md`, `dev/checks/dokument.rs`).

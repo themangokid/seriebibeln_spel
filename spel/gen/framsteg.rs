@@ -54,10 +54,11 @@ const SESSIONER: &[(&str, &[(&str, bool)])] = &[
         ("Regler som tabeller: reservplats per bok, Jesus i GT = röst (design/bokplats.rs)", true),
         ("Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)", true),
         ("Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll", true),
-        ("Fysik för hela böcker i rotation i kedjan", false),
-        ("Spelet i webbläsaren: alla böcker, inte bara Markus", false),
+        ("Fysik för hela böcker i rotation i kedjan (dev/fysik.rs, 4 per körning)", true),
+        ("Spelet i webbläsaren: alla 66 böcker, manus per bok laddas vid val (verk manus, ut/manus/, dev/sida.rs i Chrome)", true),
+        ("1 Mos 1 (skapelsen): inga människor i bild före 1:27", false),
         ("Pronomen (\"han\"/\"hon\") över 62 %", false),
-        ("Diskutrymmet under varningen, städning automatisk", false),
+        ("Diskutrymmet under varningen, städning automatisk (dev/stada.rs auto: 2,1 → 1,75 GB)", true),
     ]),
 ];
 

@@ -12,7 +12,7 @@ Session 2 – gestalter, utseende, platser, röster     ████████
 Session 3 – generiska scener och hela Markus         ████████████████████ 100 %
 Session 4 – pensel, parallax och arbetsflöde         █████████████░░░░░░░  67 %
 Session 5 – himmel, miljö, personer, föremål         ██████████░░░░░░░░░░  50 %
-Session 6 – hela Bibeln (generella program)          ████████████░░░░░░░░  60 %
+Session 6 – hela Bibeln (generella program)          ████████████████░░░░  82 %
 ```
 
 ### Session 1 – grund: ord, verb, regissör, täckning
@@ -73,10 +73,11 @@ Session 6 – hela Bibeln (generella program)          ████████�
 - [x] Regler som tabeller: reservplats per bok, Jesus i GT = röst (design/bokplats.rs)
 - [x] Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)
 - [x] Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll
-- [ ] Fysik för hela böcker i rotation i kedjan
-- [ ] Spelet i webbläsaren: alla böcker, inte bara Markus
+- [x] Fysik för hela böcker i rotation i kedjan (dev/fysik.rs, 4 per körning)
+- [x] Spelet i webbläsaren: alla 66 böcker, manus per bok laddas vid val (verk manus, ut/manus/, dev/sida.rs i Chrome)
+- [ ] 1 Mos 1 (skapelsen): inga människor i bild före 1:27
 - [ ] Pronomen ("han"/"hon") över 62 %
-- [ ] Diskutrymmet under varningen, städning automatisk
+- [x] Diskutrymmet under varningen, städning automatisk (dev/stada.rs auto: 2,1 → 1,75 GB)
 
 ## Texten rätt återgiven (viktigast)
 
@@ -94,7 +95,7 @@ Markus spelat: repliker som visas helt       ███████████�
 ```
 regin genom alla böcker utan panik           ████████████████████ 100 %   (66 böcker, 31170 takter, panik 0)
 Jesus bara i hans egna texter                ████████████████████ 100 %   (Jesus i GT: 0 takter)
-hela böcker fysikprovade utan fel            ░░░░░░░░░░░░░░░░░░░░   0 %   (0 provade, 0 utan fel; ut/fysik_bocker.tsv)
+hela böcker fysikprovade utan fel            ░░░░░░░░░░░░░░░░░░░░   0 %   (8 provade, 0 utan fel; ut/fysik_bocker.tsv)
 ```
 
 ## Förståelse av orden
