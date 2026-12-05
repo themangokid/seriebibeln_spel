@@ -14,7 +14,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Gud kan man inte se, han får inte vara i bild (röst/ljus).
 - Jesus ska INTE kunna väljas att spela som. I GT finns Jesus inte i bild (bara röst, `design/bokplats.rs`).
 - Rätt talare är det viktigaste av allt.
-- Bara SVG, inga pixlar sparade (PNG bara för att titta).
+- Bara SVG, inga pixlar sparade (PNG bara för att titta). ALDRIG rita i pixlar: spelet är i vektorer. Ikoner stiliseras som vektorer i Rust (`spel/gen/ikonstil.rs`), KLAD bara som lärare på ett urval.
 - Allt genereras; inga specialfall per bild eller per bok.
 - rx/rsk: bara Rust, generatorer, ingen handskriven JS/CSS/HTML/JSON/bash. JS-bibliotek får bara sökas efter, aldrig användas.
 
