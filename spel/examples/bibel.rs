@@ -22,6 +22,8 @@ fn main() {
     let mut fel_ex: Vec<String> = vec![];
     for (bi, bok) in bocker.iter().enumerate() {
         let gt = bi < gt_slut;
+        // seriens plan för boken (plats och vilka som är i bild per vers)
+        let plan_bok = spel::las::plan(bok);
         // raderna: samma delning som spelet (berättelse/replik, ordalydelsen orörd)
         let mut per_kap: BTreeMap<u32, Vec<(u32, u32, Vec<(String, String, String)>)>> = BTreeMap::new();
         let mut fort: Option<String> = None;
@@ -43,7 +45,8 @@ fn main() {
         for (k, rader) in &per_kap {
             for (_, _, d) in rader { for x in d { if x.0 == "tal" && !x.1.is_empty() && Roll::ur_namn(&x.1).is_none() { *utan_roll.entry(x.1.clone()).or_default() += 1; } } }
             let reserv = spel::plats::ur_namn(spel::plats::bokplats::for_bok(bok));
-            match catch_unwind(AssertUnwindSafe(|| spel::regi::takter_ur_reserv(rader.clone().into_iter(), true, reserv))) {
+            let plan = &plan_bok;
+            match catch_unwind(AssertUnwindSafe(|| spel::regi::takter_ur_plan(rader.clone().into_iter(), true, reserv, plan))) {
                 Ok(takter) => {
                     n_takter += takter.len();
                     for t in &takter { for h in &t.handlingar { if let H::Plats(p) = h { *platser.entry(format!("{p:?}")).or_default() += 1; } } }

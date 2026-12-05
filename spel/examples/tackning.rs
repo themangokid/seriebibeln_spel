@@ -106,7 +106,7 @@ fn main() {
     print!("{rad}"); md.push_str(&rad);
     let rad = format!("talare (exakt roll)        {}   ({} fel av {exakt_n})\n", stapel(exakt as f32 / exakt_n.max(1) as f32), exakt_n - exakt);
     print!("{rad}"); md.push_str(&rad);
-    let rad = format!("subjekt utan talardata     {}   (hur väl \"han\", namn och rollord löses ensamma)\n", stapel(blind_ok as f32 / blind_n.max(1) as f32));
+    let rad = format!("subjekt utan talardata     {}   ({blind_ok} av {blind_n}: hur väl \"han\", namn och rollord löses ensamma)\n", stapel(blind_ok as f32 / blind_n.max(1) as f32));
     print!("{rad}"); md.push_str(&rad);
     md.push_str("```\n\n## Subjektsupplösningen utan talardata: vanligaste förväxlingar\n\n");
     let mut bf: Vec<_> = blind_fel.iter().collect(); bf.sort_by(|a, b| b.1.cmp(a.1));

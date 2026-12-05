@@ -40,7 +40,9 @@ fn main() {
             let (mut n, mut kb) = (0, 0);
             for b in &bocker {
                 let r = spel::las::rader(b, (1, 1), (999, 999)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) });
-                let s = spel::manus::skriv(&r);
+                let plan = spel::las::plan(b);
+                if plan.is_empty() { eprintln!("{b}: ingen serieplan (bibel/manus/bocker)"); }
+                let s = spel::manus::skriv_med_plan(&r, &plan);
                 if spel::manus::las(&s) != r { eprintln!("{b}: manuset blir inte detsamma tillbaka"); std::process::exit(1) }
                 std::fs::write(format!("{ut}/{b}.txt"), &s).unwrap();
                 n += 1; kb += s.len() / 1024;

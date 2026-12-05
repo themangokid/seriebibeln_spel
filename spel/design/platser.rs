@@ -39,4 +39,6 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("fängelse", ["fängelset", "fängelsets", "stocken"], false, true, (0.0, 1.0), "#6a6258", 16, ["kedja"], ""),
     p!("havet", ["skeppet", "havet", "fartyget", "seglade", "ankrade"], true, false, (10.0, 400.0), "#c8b08a", 17, ["skepp"], ""),
     p!("syn i himlen", ["tronen", "tronens", "lammet", "de fyra levande väsendena", "himlen öppnad"], false, false, (0.0, 1.0), "#f4ead0", 18, ["moln", "tron"], ""),
+    // rymden före och under skapelsen (seriens "rymd", 1 Mos 1): inga ord i texten väljer den, bara seriens plan
+    p!("rymd", [], false, false, (0.0, 1.0), "#1d2340", 19, [], ""),
 ];

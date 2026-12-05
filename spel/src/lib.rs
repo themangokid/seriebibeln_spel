@@ -63,7 +63,7 @@ impl Spel {
     /// en hel bok ur manus som data (src/manus.rs) – så laddar webbläsaren vilken bok som helst
     pub fn ur_manus(w: f32, h: f32, bok: &str, text: &str) -> Option<Spel> {
         let reserv = plats::ur_namn(plats::bokplats::for_bok(bok));
-        let t = regi::takter_ur_reserv(manus::las(text).into_iter(), true, reserv);
+        let t = regi::takter_ur_plan(manus::las(text).into_iter(), true, reserv, &manus::las_plan(text));
         if t.is_empty() { return None; }
         let mut s = Spel::med_takter(w, h, t); s.bok = bok.to_string(); Some(s)
     }

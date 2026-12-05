@@ -5,6 +5,65 @@
 
 pub type Rad = (u32, u32, Vec<(String, String, String)>);
 
+/// Seriens plan för en vers (bibel/manus/bocker/NN-BOK.txt, gjord av gen/scenplan.rs för hela Bibeln):
+/// platsens sort ("ang", "rymd", "stad" …), tiden ("dag", "natt" …) och de som är med i rutorna (namn ur "från vänster").
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct Plan { pub plats: String, pub tid: String, pub figurer: Vec<String> }
+
+pub fn skriv_med_plan(rader: &[Rad], plan: &std::collections::HashMap<(u32, u32), Plan>) -> String {
+    let mut s = String::new();
+    for r in rader {
+        let en = skriv(std::slice::from_ref(r));
+        let (huvud, resten) = en.split_once('\n').unwrap_or((&en, ""));
+        s.push_str(huvud); s.push('\n');
+        if let Some(p) = plan.get(&(r.0, r.1)) { s.push_str(&format!("@{}\t{}\t{}\n", p.plats, p.tid, p.figurer.join(","))); }
+        s.push_str(resten);
+    }
+    s
+}
+pub fn las_plan(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
+    let mut ut = std::collections::HashMap::new();
+    let mut nu = (0, 0);
+    for l in text.lines() {
+        if let Some(p) = l.strip_prefix('@') {
+            let c: Vec<&str> = p.split('\t').collect();
+            ut.insert(nu, Plan { plats: c.first().unwrap_or(&"").to_string(), tid: c.get(1).unwrap_or(&"").to_string(), figurer: c.get(2).map(|f| f.split(',').filter(|x| !x.is_empty()).map(String::from).collect()).unwrap_or_default() });
+        } else if !l.starts_with('\t') {
+            if let Some((k, v)) = l.split_once(':') { if let (Ok(k), Ok(v)) = (k.trim().parse(), v.trim().parse()) { nu = (k, v); } }
+        }
+    }
+    ut
+}
+
+/// Läser seriens manus för en bok: varje "ruta:" gäller verserna vars [N] står i rutans text; utan [N] fortsätter
+/// rutan föregående vers. "nytt kapitel" byter kapitel. Figurer: "3 Folket" → "Folket", "Adam (går)" → "Adam".
+pub fn las_serie(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
+    let mut ut: std::collections::HashMap<(u32, u32), Plan> = std::collections::HashMap::new();
+    let (mut kap, mut vers) = (0u32, 0u32);
+    let (mut plats, mut tid, mut fig) = (String::new(), String::new(), Vec::<String>::new());
+    let mut lagg = |k: u32, v: u32, plats: &str, tid: &str, fig: &[String], ut: &mut std::collections::HashMap<(u32, u32), Plan>| {
+        let e = ut.entry((k, v)).or_insert_with(|| Plan { plats: plats.into(), tid: tid.into(), figurer: vec![] });
+        for f in fig { if !e.figurer.contains(f) { e.figurer.push(f.clone()); } }
+    };
+    for l in text.lines() {
+        if l == "nytt kapitel" { kap += 1; vers = 0; continue; }
+        if let Some(r) = l.strip_prefix("ruta: ") { let mut c = r.split(',').map(str::trim); plats = c.next().unwrap_or("").into(); tid = c.next().unwrap_or("").into(); fig.clear(); continue; }
+        if let Some(f) = l.strip_prefix("från vänster: ") {
+            fig = f.split(',').map(|x| { let x = x.trim(); let x = x.split(" (").next().unwrap_or(x); x.trim_start_matches(|c: char| c.is_ascii_digit() || c == ' ').to_string() }).filter(|x| !x.is_empty()).collect();
+            if vers > 0 { lagg(kap, vers, &plats, &tid, &fig, &mut ut); }
+            continue;
+        }
+        // versnummer i rutans text: "[12] Adam sa:"
+        let mut rest = l;
+        while let Some(i) = rest.find('[') {
+            let n: String = rest[i + 1..].chars().take_while(|c| c.is_ascii_digit()).collect();
+            if let Ok(v) = n.parse::<u32>() { if rest[i + 1 + n.len()..].starts_with(']') { vers = v; lagg(kap, vers, &plats, &tid, &fig, &mut ut); } }
+            rest = &rest[i + 1..];
+        }
+    }
+    ut
+}
+
 pub fn skriv(rader: &[Rad]) -> String {
     let mut s = String::new();
     for (k, v, delar) in rader {
@@ -25,6 +84,7 @@ pub fn las(text: &str) -> Vec<Rad> {
             let (slag, vem, txt) = (c.next().unwrap_or(""), c.next().unwrap_or(""), c.next().unwrap_or(""));
             if let Some(r) = ut.last_mut() { r.2.push((slag.into(), vem.into(), txt.replace("\\n", "\n"))); }
         } else if let Some((k, v)) = l.split_once(':') {
+            if l.starts_with('@') { continue; }
             if let (Ok(k), Ok(v)) = (k.trim().parse(), v.trim().parse()) { ut.push((k, v, vec![])); }
         }
     }

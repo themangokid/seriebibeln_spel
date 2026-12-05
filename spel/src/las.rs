@@ -34,8 +34,15 @@ pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, 
     Ok(ut)
 }
 
+/// seriens plan för boken (bibel/manus/bocker/NN-BOK.txt, gen/scenplan.rs): tom om filen saknas
+pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Plan> {
+    let kat = format!("{DATA}/../manus/bocker");
+    let fil = std::fs::read_dir(&kat).ok().and_then(|d| d.flatten().map(|e| e.path()).find(|p| p.file_name().map(|n| n.to_string_lossy().ends_with(&format!("-{bok}.txt"))).unwrap_or(false)));
+    fil.and_then(|f| std::fs::read_to_string(f).ok()).map(|t| crate::manus::las_serie(&t)).unwrap_or_default()
+}
+
 /// takterna för ett avsnitt ur valfri bok
 pub fn takter(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Takt>, String> {
     let reserv = crate::plats::ur_namn(crate::plats::bokplats::for_bok(bok));
-    Ok(crate::regi::takter_ur_reserv(rader(bok, fran, till)?.into_iter(), true, reserv))
+    Ok(crate::regi::takter_ur_plan(rader(bok, fran, till)?.into_iter(), true, reserv, &plan(bok)))
 }
