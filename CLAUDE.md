@@ -10,7 +10,8 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## Får aldrig brytas
 - Ändra ALDRIG ordalydelse eller något i källan (srb_bibeln/usx/*/chNNN.txt, kallor/USX_1/*.usx, books.tex), inte ens tillfälligt.
 - Återge ALDRIG anfangsord som versaler.
-- Bibeltexten är upphovsrättsskyddad: publicera den inte som artifact; filer lämnas med SendUserFile.
+- Bibeltexten är upphovsrättsskyddad, men användaren har tillstånd att använda den (2026-12-06). Publicera den ändå inte som artifact utan att han ber om det; filer lämnas med SendUserFile.
+- Repot `seriebibeln_spel` är publikt tills vidare (2026-12-06: "public for a while and then close it") – annars når jag det inte. KLAD får användas för indie och icke-kommersiellt bruk; lägg aldrig ut KLAD-binären som release.
 - Gud kan man inte se, han får inte vara i bild (röst/ljus).
 - Jesus ska INTE kunna väljas att spela som. I GT finns Jesus inte i bild (bara röst, `design/bokplats.rs`).
 - Rätt talare är det viktigaste av allt.
@@ -53,6 +54,9 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Vår egen pensel i Rust (`spel/src/pensel.rs`, recept i `spel/design/recept.rs`): målar i wasm utan KLAD – den som ska rita i stor skala.
 - `../bibel/`: bibeltexten, talardata, seriens plan för hela Bibeln (`manus/bocker`).
 - Förlagor till föremål: `spel/dev/forlaga.rs` (pixelbild → silhuett → delar → KLAD), `spel/dev/emoji.rs` (vektorikon → KLAD).
+
+## GitHub Actions (plan 2026-12-06)
+- Verktygslåda (Rust, rx, rsk, rsvg-convert, cache) → **kontroll** vid varje push (`dev/make.rs` snabbt), **ritbord** och **KLAD** för hand (KLAD ger vektor = dragen som data + SVG, och pixlar = PNG som facit), **bok** per bok parallellt, **natt** för hela Bibeln. Bara små textrapporter checkas in av boten; bilder blir nedladdningsbara körresultat. KLAD byggs en gång och läggs i cachen. Kvar: `../bibel` in i ett repo som Actions når, token om `klad-app/klad` är privat.
 
 ## Arbete utan AI
 - `FRAGOR.md` (2026-12-05, omgjord): 350 frågor, var och en med **Nu:** = det som gäller om han inte svarar; han svarar med meningar (vad, hur, hur han tänker). Inget om publicering, mobil eller teknik – "något som funkar för tillfället". **Läs den först varje session**; för in svaren som beslut här och fråga aldrig om det som är besvarat. Hans felrapporter: `GRANSKNING.md`, förebilder: `forlagor/`.
