@@ -66,7 +66,7 @@ status och ordning. Ordningen är **behov**: ställen i Bibeln, gånger synlighe
 
 **1 · Förstå.** Läs 2–3 förlagor: ikonens varianter i samlingarna, och för nivå 0–2 en bild på nätet av den antika saken
 (arkeologi, museum). Skriv en rad i fröet `design/motiv/SAK.rs` om vad som gör saken till den saken.
-Förlagan får målas på, men behövs inte alltid.
+Förlagan får målas på, men behövs inte alltid. Foton ur bibeldatan (`ut/bibeldata/FORLAGOR.md`, OpenBible) får kopieras när licensen tillåter (PD, CC BY, CC BY-SA, GFDL – med upphov), annars bara inspiration. **Bedöm fotot först:** suddiga bilder och dåliga motiv (moderna hus, satellitbilder, fel vinkel) används inte.
 
 **2 · Bas.** En bas i KLAD: silhuett och delar som egna former, i verklig storlek. Delar som återkommer (handtag, ben,
 hjul, tak, segel, öra, svans) hämtas ur ett **delbibliotek** och ritas inte om. Det är där tiden sparas när

@@ -61,6 +61,11 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## Bibelspelet 2027 (2026-12-07)
 - Användarens stora prompt sparad ordagrant i `prompter/bibelspelet-2027.md`; planen i `prompter/PLAN-2027.md`: tolv numrerade prompter. **Han väljer vilka och i vilken ordning; kör inget innan.** Minst en incheckning per prompt. Grundregel: texten och rätt talare först, spelet får aldrig arbeta emot oss; avancerad spelmekanik dokumenteras men byggs inte än.
 
+## Bibeldata (prompt 3, 2026-12-07/08)
+- `spel/gen/bibeldata.rs` → `spel/lib/bibeldata.sqlite`, uppslag `rsk tools/vers.rs BOK K:V`. Zip-filerna i `../bibel/kalla/oppna` (utanför repot). Talare: MACULA (NT) och STEPBible TAHOT (GT, berättande "och han sa X").
+- **BibleData** (Brady Stephenson, CC BY 4.0, `bible-data-main.zip`) ligger bredvid men används inte än: tredje källa för personer per vers, namn/titlar till samma person, släktskap, livslängder (åldrande), Naves ämnen (trådar). Användaren 2026-12-08: "vänta, men fråga när vi kommer dit" – **fråga honom när massproduktionen av material börjar.**
+- Foton ur bibeldatan: får kopieras om licensen tillåter, men bedöm först (suddiga bilder och dåliga motiv används inte).
+
 ## Arbete utan AI
 - `FRAGOR.md` (2026-12-05, omgjord): 350 frågor, var och en med **Nu:** = det som gäller om han inte svarar; han svarar med meningar (vad, hur, hur han tänker). Inget om publicering, mobil eller teknik – "något som funkar för tillfället". **Läs den först varje session**; för in svaren som beslut här och fråga aldrig om det som är besvarat. Hans felrapporter: `GRANSKNING.md`, förebilder: `forlagor/`.
 

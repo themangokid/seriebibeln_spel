@@ -28,7 +28,7 @@ if a.first().map(|s| s.as_str()) == Some("namn") {
             ("personer", lista("SELECT COALESCE(NULLIF(p.namn_sv, ''), p.namn_en) || ' (' || p.id || ')' FROM vers_person v JOIN person p ON p.id = v.id WHERE v.nyckel = ?1", k)?),
             ("platser", lista("SELECT COALESCE(NULLIF(p.namn_sv, ''), p.namn_en) || ' (' || p.typ || ')' FROM vers_plats v JOIN plats p ON p.id = v.id WHERE v.nyckel = ?1", k)?),
             ("grupper", lista("SELECT grupp FROM vers_grupp WHERE nyckel = ?1", k)?),
-            ("talar (MACULA)", lista("SELECT namn FROM talare_nt WHERE nyckel = ?1", k)?),
+            ("talar", lista("SELECT namn || ' (' || kalla || ')' FROM talare WHERE nyckel = ?1", k)?),
             ("planen", lista("SELECT 'ort: ' || ort || ' · figurer: ' || figurer || ' · talare: ' || talare FROM plan WHERE nyckel = ?1", k)?),
             ("⚠", lista("SELECT typ || ': ' || a || ' / ' || b FROM konflikt WHERE nyckel = ?1", k)?),
         ];

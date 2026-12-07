@@ -62,6 +62,8 @@ let mut handelser: HashMap<String, (String, Vec<String>, Vec<String>)> = HashMap
 for r in csv_rader(&th("Events")?)? { handelser.insert(r["title"].clone(), (r["startDate"].clone(), lista(&r["locations"]), lista(&r["participants"]))); }
 
 // ── 3. OpenBible geokodning: bild och typ per plats (kopplas på namn + gemensamma verser) ─────────────────────
+let mut bildinfo: HashMap<String, (String, u64, String)> = HashMap::new(); // bild-id → (licens, bredd, upphov)
+for l in ur_zip("Bible-Geocoding-Data-main.zip", "Bible-Geocoding-Data-main/data/image.jsonl")?.lines() { let Ok(d) = parse_json(l) else { continue }; bildinfo.insert(d["id"].as_str().unwrap_or("").to_string(), (d["license"].as_str().unwrap_or("").to_string(), d["width"].as_u64().unwrap_or(0), d["author"].as_str().unwrap_or("").to_string())); }
 let mut geo_n = 0;
 for l in ur_zip("Bible-Geocoding-Data-main.zip", "Bible-Geocoding-Data-main/data/ancient.jsonl")?.lines() {
     let Ok(d) = parse_json(l) else { continue };
@@ -69,7 +71,11 @@ for l in ur_zip("Bible-Geocoding-Data-main.zip", "Bible-Geocoding-Data-main/data
     let vers: HashSet<String> = d["verses"].as_array().map(|a| a.iter().filter_map(|v| v["usx"].as_str().map(String::from)).collect()).unwrap_or_default();
     let extra = parse_json(d["extra"].as_str().unwrap_or("{}")).unwrap_or_default();
     let tn = &extra["associations"][0]["thumbnail"];
-    let (kredit_url, kredit) = (tn["credit_url"].as_str().unwrap_or(""), tn["credit"].as_str().unwrap_or(""));
+    let (kredit_url, kredit0) = (tn["credit_url"].as_str().unwrap_or(""), tn["credit"].as_str().unwrap_or(""));
+    let (lic, bredd, _) = bildinfo.get(tn["image_id"].as_str().unwrap_or("")).cloned().unwrap_or_default();
+    let fri = lic == "PD" || lic.starts_with("CC") || lic == "GFDL";
+    let kredit = format!("{kredit0}; {lic}; {bredd} px; {}", if lic == "sentinel" { "satellitbild" } else if fri { "får kopieras med upphov" } else if lic == "copyright" { "bara inspiration, får inte kopieras" } else { "licens okänd: bara inspiration" });
+    let kredit = kredit.as_str();
     if kredit_url.is_empty() { continue }
     // bästa Theographic-plats med samma namn och flest gemensamma verser
     let mut bast: Option<(String, usize)> = None;
@@ -134,6 +140,50 @@ for id in &ordning {
         if let Some(s) = svar { let e = talare_nt.entry(n.vers.clone()).or_default(); if !e.contains(&s) { e.push(s); } }
     } }
 }
+
+// ── 5b. STEPBible TAHOT: vem som talar i GT. Hebreiskan sätter oftast subjektet direkt efter verbet ("och-sa Mose …"):
+//    ett verb för att säga/svara/ropa/fråga, sedan första substantivet som inte styrs av en preposition. Egennamn bär
+//    TIPNR:s unika id (»Abraham@Gen.11.26), så samma Abraham som i resten av datan.
+const SAGA_H: &[&str] = &["H0559", "H1696", "H6030", "H6817", "H2199", "H7592"];
+let mut gt_talare = 0usize;
+for fil in ["Gen-Deu", "Jos-Est", "Job-Sng", "Isa-Mal"] {
+    let s = ur_zip("STEPBible-Data-master.zip", &format!("STEPBible-Data-master/Translators Amalgamated OT+NT/TAHOT {fil} - Translators Amalgamated Hebrew OT - STEPBible.org CC BY.txt"))?;
+    // (vers, strongs, grammatik, översättning, utökade taggar) i ordning
+    let mut ord: Vec<(String, String, String, String, String)> = vec![];
+    for l in s.lines() {
+        let f: Vec<&str> = l.split('\t').collect(); if f.len() < 12 { continue }
+        let Some((ref_, rest)) = f[0].split_once('#') else { continue };
+        if rest.contains("=K") { continue } // ketiv: läsningen (qere) räcker
+        let ref_ = ref_.split('(').next().unwrap_or(ref_);
+        let p: Vec<&str> = ref_.split('.').collect(); if p.len() != 3 { continue }
+        let (Ok(k), Ok(v)) = (p[1].parse::<u32>(), p[2].parse::<u32>()) else { continue };
+        ord.push((nyckel(&p[0].to_uppercase(), k, v), f[4].into(), f[5].into(), f[3].into(), f[11].into()));
+    }
+    for i in 0..ord.len() {
+        if !SAGA_H.iter().any(|h| ord[i].1.contains(h)) || !ord[i].2.trim_start_matches('H').split('/').any(|d| d.starts_with("Vqw") || d.starts_with("Vpw") || d.starts_with("Vhw")) { continue }
+        let mut efter_prep = false; let mut svar: Option<(String, bool)> = None;
+        for j in i + 1..(i + 2).min(ord.len()) {
+            let (vers, _, gram, overs, tagg) = &ord[j];
+            if *vers != ord[i].0 { break }
+            let delar: Vec<&str> = gram.trim_start_matches('H').split('/').collect();
+            if delar.iter().any(|d| d.starts_with('V')) { break } // nästa verb: inget subjekt efter verbet
+            let prep = delar.iter().any(|d| d.starts_with('R'));
+            let subst = delar.iter().any(|d| d.starts_with('N'));
+            if prep && !subst { efter_prep = true; continue }
+            if !subst { continue }
+            if prep || efter_prep { efter_prep = false; continue } // \"till kvinnan\": den som tilltalas
+            if delar.iter().any(|d| d.starts_with("Sp")) { break }
+            if ord[j].1.contains("H0136") { break } // \"Herre (Adonai), …\": tilltal i början av repliken, inte den som talar // \"din röst\": redan inne i det som sägs
+            if let Some(n) = tagg.split('»').nth(1).and_then(|x| x.split('-').next()).filter(|x| x.contains('@')) {
+                svar = Some((n.split('@').next().unwrap_or("").to_string() + "@" + n.split('@').nth(1).unwrap_or(""), true));
+            } else { svar = Some((overs.split('/').last().unwrap_or("").trim().trim_start_matches("the ").trim_start_matches("[the] ").to_string(), false)); }
+            break
+        }
+        if let Some(s) = svar { let e = talare_nt.entry(ord[i].0.clone()).or_default(); if !e.contains(&s) { e.push(s); gt_talare += 1; } }
+    }
+}
+// TIPNR-id → Theographic-id (omvänd koppling); HERREN/Gud är god_1324
+let fran_tipnr: HashMap<String, String> = koppling.iter().map(|(a, b)| (b.clone(), a.clone())).collect();
 
 // ── 6. svenska namn ↔ id genom samförekomst i samma vers ───────────────────────────────────────────────────
 let stora = |t: &str| -> Vec<String> { t.split(|c: char| !c.is_alphanumeric()).filter(|w| w.chars().count() >= 2 && w.chars().next().map_or(false, |c| c.is_uppercase())).map(String::from).collect() };
@@ -245,10 +295,10 @@ for v in &vara {
         let med = p.figurer.iter().chain(p.talare.iter()).any(|f| till_id(f, &k, false).as_deref() == Some(id.as_str()) || f.contains(w.as_str()));
         if !med { konflikter.push((k.clone(), "nämnd men inte i planen", format!("texten: {w}"), format!("data: {id}"))); } } }
     // f) talare i NT: planen mot MACULA (bara egennamn)
-    if let Some(ts) = talare_nt.get(&k) { let macula_ids: HashSet<String> = ts.iter().filter(|t| t.1).filter_map(|t| d.0.iter().find(|i| vika(&engelskt(i)) == vika(&t.0)).cloned()).collect();
+    if let Some(ts) = talare_nt.get(&k) { let macula_ids: HashSet<String> = ts.iter().filter(|t| t.1).filter_map(|t| if t.0.starts_with("LORD@") || t.0.starts_with("God@") { Some("god_1324".to_string()) } else if t.0.contains('@') { fran_tipnr.get(&t.0).cloned() } else { d.0.iter().find(|i| vika(&engelskt(i)) == vika(&t.0)).cloned() }).collect();
         let plan_ids: HashSet<String> = p.talare.iter().filter_map(|t| till_id(t, &k, false)).collect();
         if !macula_ids.is_empty() && !plan_ids.is_empty() && macula_ids.is_disjoint(&plan_ids) {
-            konflikter.push((k.clone(), "talare", format!("planen: {}", p.talare.iter().sorted().join(", ")), format!("MACULA: {}", macula_ids.iter().map(|i| engelskt(i)).sorted().join(", ")))); } }
+            konflikter.push((k.clone(), "talare", format!("planen: {}", p.talare.iter().sorted().join(", ")), format!("{}: {}", if bocker.iter().position(|b| k.starts_with(b.as_str())).unwrap_or(0) >= 39 { "MACULA" } else { "TAHOT" }, macula_ids.iter().map(|i| engelskt(i)).sorted().join(", ")))); } }
 }
 let vara_n: HashSet<String> = vara.iter().map(|v| nyckel(&v.0, v.1, v.2)).collect();
 for k in th_vers.keys() { if !vara_n.contains(k) { saknas_i_th += 1; } }
@@ -267,7 +317,7 @@ CREATE TABLE handelse(titel TEXT PRIMARY KEY, start TEXT, platser TEXT, deltagar
 CREATE TABLE vers_person(nyckel TEXT, id TEXT, sv_ord TEXT);
 CREATE TABLE vers_plats(nyckel TEXT, id TEXT, sv_ord TEXT);
 CREATE TABLE vers_grupp(nyckel TEXT, grupp TEXT);
-CREATE TABLE talare_nt(nyckel TEXT, namn TEXT, egennamn INT);
+CREATE TABLE talare(nyckel TEXT, namn TEXT, egennamn INT, kalla TEXT);
 CREATE TABLE plan(nyckel TEXT PRIMARY KEY, ort TEXT, figurer TEXT, talare TEXT);
 CREATE TABLE konflikt(nyckel TEXT, typ TEXT, a TEXT, b TEXT);
 "#)?;
@@ -288,15 +338,15 @@ let tx = db.unchecked_transaction()?;
         for id in &d.1 { sl.execute(rusqlite::params![k, id, sv.get(id).map(|x| x.to_string()).unwrap_or_default()])?; }
         for g in &d.3 { sg.execute(rusqlite::params![k, g])?; }
     }
-    let mut s = tx.prepare("INSERT INTO talare_nt VALUES (?1,?2,?3)")?;
-    for (k, ts) in &talare_nt { for (n, e) in ts { s.execute(rusqlite::params![k, n, *e as i64])?; } }
+    let mut s = tx.prepare("INSERT INTO talare VALUES (?1,?2,?3,?4)")?;
+    for (k, ts) in &talare_nt { let kalla = if bocker.iter().position(|b| k.starts_with(&format!("{b} "))).unwrap_or(0) >= 39 { "MACULA" } else { "TAHOT" }; for (n, e) in ts { s.execute(rusqlite::params![k, n.split('@').next().unwrap_or(n), *e as i64, kalla])?; } }
     let mut s = tx.prepare("INSERT INTO plan VALUES (?1,?2,?3,?4)")?;
     for (k, p) in &plan { s.execute(rusqlite::params![k, p.ort.iter().sorted().join(", "), p.figurer.iter().sorted().join(", "), p.talare.iter().sorted().join(", ")])?; }
     let mut s = tx.prepare("INSERT INTO konflikt VALUES (?1,?2,?3,?4)")?;
     for c in &konflikter { s.execute(rusqlite::params![c.0, c.1, c.2, c.3])?; }
 }
 tx.commit()?;
-db.execute_batch("CREATE INDEX vp ON vers_person(nyckel); CREATE INDEX vl ON vers_plats(nyckel); CREATE INDEX vg ON vers_grupp(nyckel); CREATE INDEX tn ON talare_nt(nyckel); CREATE INDEX kn ON konflikt(nyckel); VACUUM;")?;
+db.execute_batch("CREATE INDEX vp ON vers_person(nyckel); CREATE INDEX vl ON vers_plats(nyckel); CREATE INDEX vg ON vers_grupp(nyckel); CREATE INDEX tn ON talare(nyckel); CREATE INDEX kn ON konflikt(nyckel); VACUUM;")?;
 
 // ── 10. rapporter ─────────────────────────────────────────────────────────────────────────────────────────────
 mkdir("ut/bibeldata/scener")?;
@@ -305,7 +355,7 @@ let mut tsv = String::from("vers\ttyp\ta\tb\n"); for c in &konflikter { tsv += &
 write("ut/bibeldata/konflikter.tsv", &tsv)?;
 let typer: Vec<&str> = konflikter.iter().map(|c| c.1).unique().sorted().collect();
 let mut md = format!("# Bibeldata offline: rapport\n\nGENERATED by gen/bibeldata.rs ({:.1} s). Databas: `lib/bibeldata.sqlite`, uppslag: `rsk tools/vers.rs BOK K:V[-K:V]`.\n\n", t0.elapsed().as_secs_f64());
-md += &format!("| mått | värde |\n|---|---|\n| verser i vår text | {} |\n| verser som också finns i Theographic | {} |\n| bara i vår text / bara i Theographic (versindelning) | {} / {} |\n| personer / platser / händelser (Theographic) | {} / {} / {} |\n| individer i TIPNR / kopplade till Theographic | {} / {} |\n| platser med foto (OpenBible) | {} |\n| verser i NT med talare ur MACULA | {} |\n| svenska namn kopplade till ett id | {} |\n| verser i seriens plan | {} |\n\n",
+md += &format!("| mått | värde |\n|---|---|\n| verser i vår text | {} |\n| verser som också finns i Theographic | {} |\n| bara i vår text / bara i Theographic (versindelning) | {} / {} |\n| personer / platser / händelser (Theographic) | {} / {} / {} |\n| individer i TIPNR / kopplade till Theographic | {} / {} |\n| platser med foto (OpenBible) | {} |\n| verser med talare ur MACULA (NT) och TAHOT (GT) | {} |\n| svenska namn kopplade till ett id | {} |\n| verser i seriens plan | {} |\n\n",
     vara.len(), vara.len() - bara_vara, bara_vara, saknas_i_th, personer.len(), platser.len(), handelser.len(), ti.len(), koppling.len(), geo_n, talare_nt.len(), sv_namn.len(), plan.len());
 md += "## Oenigheter per slag\n\n| slag | antal | vad det betyder |\n|---|---|---|\n";
 let betyder = |t: &str| match t { "ort" => "planens ort finns inte bland händelsens eller versens platser, och nämns inte alls i kapitlet", "plats som figur" => "planen har en plats som person", "samma person två gånger" => "två namn i planen är samma person", "nämnd men inte i planen" => "båda källorna har personen i versen, planen inte – ofta bara nämnd (en far, en förfader); att granska, inte ett fel", "talare" => "planens talare skiljer sig från MACULA – oftast ett citat i talet (\"Mose har sagt …\"), där MACULA ger den citerade: granska", "plats i rollistan" => "spelet har en plats som person", "olika individ" => "Theographic och TIPNR menar olika personer med samma namn", _ => "" };
@@ -321,21 +371,21 @@ write("ut/bibeldata/RAPPORT.md", &md)?;
 // scener per bok: per vers personer, platser, händelse, talare, oenigheter
 let mut per_vers: HashMap<String, Vec<&(String, &str, String, String)>> = HashMap::new(); for c in &konflikter { per_vers.entry(c.0.clone()).or_default().push(c); }
 for b in &bocker {
-    let mut s = format!("# {b}: data per vers\n\nGENERATED by gen/bibeldata.rs. Personer och platser: Theographic (svenska namn kopplade), talare: MACULA (NT), plan: seriens plan. ⚠ = oenighet.\n");
+    let mut s = format!("# {b}: data per vers\n\nGENERATED by gen/bibeldata.rs. Personer och platser: Theographic (svenska namn kopplade), talare: MACULA (NT) och TAHOT (GT), plan: seriens plan. ⚠ = oenighet.\n");
     let mut kap = 0;
     for v in vara.iter().filter(|v| &v.0 == b) {
         if v.1 != kap { kap = v.1; s += &format!("\n## Kapitel {kap}\n\n"); }
         let k = nyckel(&v.0, v.1, v.2); let Some(d) = th_vers.get(&k) else { continue };
         let pers = d.0.iter().map(|i| { let sv = sv_for(i); if sv.is_empty() { engelskt(i) } else { sv } }).join(", ");
         let pl = d.1.iter().map(|i| format!("{} ({})", { let sv = sv_for(i); if sv.is_empty() { engelskt(i) } else { sv } }, platser.get(i).map(|p| p.typ.clone()).unwrap_or_default())).join(", ");
-        let tal = talare_nt.get(&k).map(|t| t.iter().map(|x| x.0.clone()).join(", ")).unwrap_or_default();
+        let tal = talare_nt.get(&k).map(|t| t.iter().map(|x| x.0.split('@').next().unwrap_or(&x.0).to_string()).join(", ")).unwrap_or_default();
         let fel = per_vers.get(&k).into_iter().flatten().map(|c| format!("⚠ {}: {} / {}", c.1, c.2, c.3)).join("; ");
         s += &format!("- **{}:{}** {}{}{}{}{}\n", v.1, v.2, if pers.is_empty() { String::new() } else { format!("personer: {pers}. ") }, if pl.is_empty() { String::new() } else { format!("platser: {pl}. ") }, if d.2.is_empty() { String::new() } else { format!("händelse: {}. ", d.2) }, if tal.is_empty() { String::new() } else { format!("talar: {tal}. ") }, fel);
     }
     write(&format!("ut/bibeldata/scener/{b}.md"), &s)?;
 }
 // förlagor: platserna som förekommer mest, efter typ, med foto att utgå från
-let mut f = String::from("# Förlagor som behövs (ur bibeldatan)\n\nGENERATED by gen/bibeldata.rs. Platserna i Bibeln som förekommer i flest verser, efter typ. Foto (OpenBible, med upphov) när det finns: inspiration, inte att kopiera.\n\n");
+let mut f = String::from("# Förlagor som behövs (ur bibeldatan)\n\nGENERATED by gen/bibeldata.rs. Platserna i Bibeln som förekommer i flest verser, efter typ. Foto (OpenBible) när det finns, med upphov, licens och bredd. Fotot får kopieras om licensen tillåter (PD, CC BY, CC BY-SA – med upphov), annars bara inspiration. **Bedöm fotot först:** suddiga bilder och dåliga motiv (moderna hus, satellitbilder, fel vinkel) används inte.\n\n");
 for typ in platser.values().map(|p| p.typ.clone()).filter(|t| !t.is_empty()).unique().sorted() {
     let lista: Vec<(&String, &Plats)> = platser.iter().filter(|(_, p)| p.typ == typ).sorted_by_key(|(_, p)| std::cmp::Reverse(p.vers)).take(15).collect();
     if lista.is_empty() { continue }
@@ -348,8 +398,8 @@ write("ut/bibeldata/FORLAGOR.md", &f)?;
 let mut pl = String::from("# Alla platser i Bibeln\n\nGENERATED by gen/bibeldata.rs. Svenskt namn (när det kunde kopplas), engelskt, typ, koordinater, antal verser, foto.\n\n| svenska | engelska | typ | lat, lon | verser | foto |\n|---|---|---|---|---|---|\n");
 for (id, p) in platser.iter().sorted_by_key(|(_, p)| std::cmp::Reverse(p.vers)) { pl += &format!("| {} | {} ({id}) | {} {} | {} | {} | {} |\n", sv_for(id), p.namn, p.typ, p.undertyp, p.lat.zip(p.lon).map(|(a, b)| format!("{a:.3}, {b:.3}")).unwrap_or_default(), p.vers, if p.bild.is_empty() { String::new() } else { format!("[{}]({})", p.kredit, p.bild) }); }
 write("ut/bibeldata/PLATSER.md", &pl)?;
-let kallor = "# Källor och licenser för bibeldatan\n\n- **Theographic Bible Metadata**, Robert Rouse m.fl. – CC BY-SA 4.0. Tabellerna `person`, `plats`, `handelse`, `vers_person`, `vers_plats`, `vers_grupp` i `lib/bibeldata.sqlite` bygger på den och delas under samma licens.\n- **STEPBible Data** (TIPNR), Tyndale House Cambridge, STEPBible.org – CC BY 4.0.\n- **OpenBible.info Bible Geocoding Data** – CC BY 4.0. Fotona har var sitt upphov (kolumnen `kredit`).\n- **MACULA Greek Linguistic Datasets**, Biblica / Clear Bible – CC BY 4.0 (talare i NT, tabellen `talare_nt`).\n\nZip-filerna ligger utanför repot (`../../bibel/kalla/oppna`); allt här byggs om av `rsk gen/bibeldata.rs`.\n";
+let kallor = "# Källor och licenser för bibeldatan\n\n- **Theographic Bible Metadata**, Robert Rouse m.fl. – CC BY-SA 4.0. Tabellerna `person`, `plats`, `handelse`, `vers_person`, `vers_plats`, `vers_grupp` i `lib/bibeldata.sqlite` bygger på den och delas under samma licens.\n- **STEPBible Data** (TIPNR, och TAHOT för talare i GT), Tyndale House Cambridge, STEPBible.org – CC BY 4.0.\n- **OpenBible.info Bible Geocoding Data** – CC BY 4.0. Fotona har var sitt upphov (kolumnen `kredit`).\n- **MACULA Greek Linguistic Datasets**, Biblica / Clear Bible – CC BY 4.0 (talare i NT, tabellen `talare_nt`).\n\nZip-filerna ligger utanför repot (`../../bibel/kalla/oppna`); allt här byggs om av `rsk gen/bibeldata.rs`.\n";
 write("ut/bibeldata/KALLOR.md", kallor)?; write("lib/bibeldata-KALLOR.md", kallor)?; // licensen följer med databasen
-println!("bibeldata på {:.1} s: {} verser, {} personer, {} platser, {} talarverser NT, {} oenigheter ({}), databas {} kB",
+println!("bibeldata på {:.1} s: {} verser, {} personer, {} platser, {} verser med talare (MACULA + TAHOT), {} oenigheter ({}), databas {} kB",
     t0.elapsed().as_secs_f64(), vara.len(), personer.len(), platser.len(), talare_nt.len(), konflikter.len(),
     typer.iter().map(|t| format!("{t} {}", konflikter.iter().filter(|c| c.1 == *t).count())).join(", "), std::fs::metadata(dbfil)?.len() / 1024);
