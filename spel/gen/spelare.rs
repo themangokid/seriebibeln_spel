@@ -98,6 +98,7 @@ let laddare: js::Tokens = quote! {
             else if (e.code == "Space" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
             else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
+            else if (e.code == "KeyF") { var f = document.getElementById("fps"); f.style.display = f.style.display == "none" ? "block" : "none"; }
             else if (e.code == "PageDown") { kap(ex.kapitel_nu() + 1); e.preventDefault(); }
             else if (e.code == "PageUp") { kap(ex.kapitel_nu() - 1); e.preventDefault(); }
             else if (e.code == "Tab") { ex.valj(); e.preventDefault(); }
@@ -108,15 +109,28 @@ let laddare: js::Tokens = quote! {
         document.querySelectorAll("#meny button[data-bok]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; ladda_bok(b.getAttribute("data-bok")); }); });
         var fraga = new URLSearchParams(location.search).get("bok");
         if (fraga) { meny.style.display = "none"; ladda_bok(fraga); }
-        document.getElementById("menyknapp").addEventListener("click", function (e) { spela(false); meny.style.display = "flex"; e.target.blur(); });
-        window.addEventListener("keyup", function (e) { if (bit[e.code]) { tangenter = tangenter & ~bit[e.code]; if (tangenter == 0) { slapp = 128; } } });
+        var spelade = false;
+        document.getElementById("menyknapp").addEventListener("click", function (e) { spelade = spelar; spela(false); meny.style.display = "flex"; e.target.blur(); });
+        document.getElementById("tillbaka").addEventListener("click", function (e) { meny.style.display = "none"; if (spelade) { spela(true); } e.target.blur(); });
+        window.addEventListener("keyup", function (e) { if (bit[e.code]) { tangenter = tangenter & ~bit[e.code]; slapp = 128; } });
+        function slapp_alla() { tangenter = 0; slapp = 128; }
+        window.addEventListener("blur", slapp_alla);
+        document.addEventListener("visibilitychange", slapp_alla);
         var forra_t = performance.now(); var n = 0;
+        // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
+        var matt = { n: 0, wasm: 0, dom: 0, kb: 0, start: performance.now() }; window.matning = matt;
+        var fps = document.getElementById("fps");
         function bild(t) {
             var dt = Math.min(50, t - forra_t); forra_t = t;
+            var t0 = performance.now();
             ex.tick(dt, tangenter | slapp); slapp = 0;
-            scen.innerHTML = text();
+            var s = text(); var t1 = performance.now();
+            scen.innerHTML = s;
+            var t2 = performance.now();
+            matt.n = matt.n + 1; matt.wasm = matt.wasm + (t1 - t0); matt.dom = matt.dom + (t2 - t1); matt.kb = s.length / 1024;
+            if (matt.n % 30 == 0 && fps.style.display != "none") { var sek = (t2 - matt.start) / 1000; fps.textContent = Math.round(matt.n / sek) + " bilder/s · spelet " + (matt.wasm / matt.n).toFixed(1) + " ms · ritning " + (matt.dom / matt.n).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
-            if (n % 10 == 0) { ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); status.textContent = d[0] + "  ·  takt " + d[1] + (d[2] ? "  ·  klar – tryck Nästa" : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
+            if (n % 10 == 0) { ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -127,9 +141,11 @@ js_check(&js)?;
 let stil = css(r#"
 $mork: #1d1a17; $ljus: #f6efe0;
 body { margin: 0; background: $mork; color: $ljus; font-family: "Comic Neue", system-ui, sans-serif; }
-header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; flex-wrap: wrap;
+header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; flex-wrap: nowrap; height: 2.4rem; overflow: hidden; white-space: nowrap;
   button { background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 6px; padding: .35rem .8rem; font-size: .95rem; cursor: pointer; &:hover { background: #4a4038; } }
-  #status { margin-left: auto; opacity: .85; } }
+}
+#rad { max-width: 1280px; margin: .3rem auto 0; padding: 0 .8rem; height: 1.4rem; line-height: 1.4rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .85; }
+#fps { position: fixed; right: .5rem; bottom: .5rem; z-index: 5; background: rgba(0,0,0,.6); padding: .2rem .5rem; border-radius: 4px; font: 12px monospace; }
 #film { width: 100%; max-width: 1280px; display: block; margin: 0 auto; background: #000; aspect-ratio: 16 / 9; }
 footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85rem; opacity: .8; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   pre { white-space: pre-wrap; margin: 0; } }
@@ -159,9 +175,9 @@ let sida = html! {
                 select id="kapitel" {}
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
                 button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" }
-                span id="status" { "Laddar …" }
             }
             div id="meny" { section {
+                button id="tillbaka" style="float:right" { "✕ Tillbaka" }
                 h1 { "Bibeln – spelet" }
                 p { "Varje vers ordagrant ur Svenska Reformationsbibeln. Spelet går av sig självt; du kan när som helst ta en figur och gå omkring." }
                 h2 { "Gamla testamentet" }
@@ -170,7 +186,9 @@ let sida = html! {
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · WASD: gå, skift: spring, J: hoppa · E: plocka upp / släpp · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
+            div id="fps" style="display:none" {}
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" {} }
+            div id="rad" { span id="status" { "Laddar …" } }
             footer {
                 div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel" br; "Vald: " span id="valt" {} }
                 div { "Dina flyttar (rättelser som kan läggas på manuset):" pre id="rattelser" {} }

@@ -38,6 +38,8 @@ pub struct Spel {
     pub klar_t: f32, pub spelar: bool, pub tona: f32, pub byte: Option<Plats>,
     /// användarens zoom (1 = regins val; mindre = närmare)
     pub zoom: f32,
+    /// kamerans valda avstånd: hålls kvar så länge regins nya val bara skiljer lite (ingen zoom in och ut för varje replik)
+    pub kam_d: f32,
     pub ko_vantat: f32,
     /// kamerans mål och de i fokus (för felsökning och kontroller)
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
@@ -76,7 +78,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
         s.starta(0);
         s
     }
@@ -290,6 +292,8 @@ impl Spel {
         }
         // lyssnaren ramas in bara om hen står nära talaren; långt borta (Laban som hinner upp Jakob, 1 Mos 31) blir
         // rutan talarens egen – annars hamnar talaren utanför när kameran inte kan backa tillräckligt
+        let talare_i_takten: Vec<usize> = self.bubblor.iter().filter_map(|b| b.vem).fold(vec![], |mut v, a| { if !v.contains(&a) { v.push(a); } v });
+        for &a in &talare_i_takten { if !intressanta.contains(&a) { intressanta.push(a); } }
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
         let mut roller: Vec<Roll> = vec![];
         for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
@@ -309,13 +313,16 @@ impl Spel {
         let pa_sjon = self.v.storm > 0.25 || bat.map(|b| b.fart.abs() > 0.3).unwrap_or(false);
         if let (true, Some(bat)) = (pa_sjon, bat) { x0 = x0.min(bat.pos.x - bat.langd * 0.6); x1 = x1.max(bat.pos.x + bat.langd * 0.6); }
         let bredd = (x1 - x0) + 2.2;
-        let ensam_talare = intressanta.len() <= 2 && self.bubblor.last().map(|b| b.visat > 0.0).unwrap_or(false) && !pa_sjon;
+        // samma inramning hela takten: beror på vilka som talar i takten, inte på om en bubbla syns just nu
+        let ensam_talare = intressanta.len() <= 2 && talare_i_takten.len() == 1 && !pa_sjon;
         let mut d = (bredd * self.kam.f / (self.kam.w * 0.72)).clamp(if ensam_talare { 4.6 } else { 6.5 }, 48.0);
-        let talar = self.bubblor.last().map(|b| b.visat > 0.0).unwrap_or(false);
+        let talar = !talare_i_takten.is_empty();
         if pa_sjon { d = d.max(if talar { 8.5 } else { 13.0 + self.v.storm * 4.0 }); }
         let mut fokus = v3((x0 + x1) / 2.0, y1 * 0.6, z);
         // hjorden som störtar ner: en totalbild av branten och viken (regi per handling)
         if self.takter[self.k].handlingar.iter().any(|h| matches!(h, H::Hjord)) && self.v.plats == Plats::Gerasa { fokus = v3(9.0, 3.5, -16.0); d = 34.0; }
+        // dödzon: ett nytt avstånd som bara skiljer lite från det förra behålls inte (kameran står still)
+        if self.kam_d > 0.0 && !foljer && (d / self.kam_d - 1.0).abs() < 0.25 { d = self.kam_d; } else { self.kam_d = d; }
         d = (d * self.zoom).clamp(2.2, 80.0);
         let mut mal = v3(fokus.x, fokus.y + 1.3 + d * 0.075, fokus.z + d);
         // Perspektivregel: ingen i bild som inte är med i handlingen får synas mer än dubbelt så stor som de i fokus
@@ -426,6 +433,9 @@ impl Spel {
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
     pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig }
     pub fn styr_vald(&mut self, tangenter: u32) {
+        // bara den valda går efter tangenterna; ingen annan får bli kvar med en riktning
+        let valt = self.valt;
+        for (i, ak) in self.v.aktorer.iter_mut().enumerate() { if i != valt && matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } }
         if !self.far_styras(self.valt) { return; }
         let a = self.valt;
         // E (bit 64): plocka upp det närmaste föremålet inom 1,3 m, eller släppa det man bär
@@ -447,10 +457,12 @@ impl Spel {
         }
         let ak = &mut self.v.aktorer[a];
         if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & 32 != 0; }
-        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person && tangenter & 128 != 0 { ak.mal = Mal::Ingen; let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); }
+        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); }
         if tangenter & 16 != 0 && ak.mark { ak.vy = 6.0; }
     }
     pub fn valj_nasta(&mut self) {
+        // den man släpper stannar (annars går den vidare i all oändlighet med den sista riktningen)
+        if let Some(ak) = self.v.aktorer.get_mut(self.valt) { if matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } }
         let n = self.v.aktorer.len();
         let start = if self.valt >= n { n - 1 } else { self.valt };
         for k in 1..=n { let i = (start + k) % n; if self.far_styras(i) { self.valt = i; return; } }

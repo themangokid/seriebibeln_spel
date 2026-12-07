@@ -59,6 +59,8 @@ pub struct Varld {
     pub morker_fran: Option<(usize, Vec<usize>, f32)>,
     /// lösa föremål som spelaren kan plocka upp (E): (plats, sort, bärs av aktör)
     pub foremal: Vec<(V3, &'static str, Option<usize>)>,
+    /// scenens gränser för människor (x0, x1, z0, z1): ingen går ut ur scenen, hur länge man än håller en tangent
+    pub granser: Option<[f32; 4]>,
 }
 
 // ---------------- platsernas mark ----------------
@@ -92,10 +94,9 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![] };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
-        let mut fs = Slump::ny(&format!("{plats:?}"));
-        for i in 0..8 { let (x, z) = (fs.mellan(-18.0, 18.0), fs.mellan(-3.5, 6.0)); if !i_vatten(plats, x, z) && mark_y(plats, x, z) == 0.0 { v.foremal.push((v3(x, 0.0, z), ["sten", "kruka", "korg", "bröd"][i % 4], None)); } }
+        // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
         v
     }
@@ -257,6 +258,17 @@ impl Varld {
                 continue;
             }
             let (hh, r) = if self.aktorer[i].slag == Slag::Person { (0.55f32, 0.28f32) } else { (0.2, 0.32) };
+            // gränserna räknas en gång per scen ur där människorna står: 45 m åt sidorna, 25 m bakåt, 14 m framåt
+            if self.granser.is_none() {
+                let ps: Vec<V3> = self.aktorer.iter().filter(|a| a.slag == Slag::Person && a.synlig).map(|a| a.pos).collect();
+                if !ps.is_empty() { let (x0, x1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.x), a.1.max(p.x))); let (z0, z1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.z), a.1.max(p.z))); self.granser = Some([x0 - 45.0, x1 + 45.0, z0 - 25.0, z1 + 14.0]); }
+            }
+            if let (Some([gx0, gx1, gz0, gz1]), Slag::Person) = (self.granser, self.aktorer[i].slag) {
+                let a = &mut self.aktorer[i];
+                let (nx, nz) = (a.pos.x + a.vel.x * dt, a.pos.z + a.vel.z * dt);
+                if (nx < gx0 && a.vel.x < 0.0) || (nx > gx1 && a.vel.x > 0.0) { a.vel.x = 0.0; }
+                if (nz < gz0 && a.vel.z < 0.0) || (nz > gz1 && a.vel.z > 0.0) { a.vel.z = 0.0; }
+            }
             // människor går inte ut i sjön: steget stoppas vid strandkanten (djuren som störtar ner gör det)
             {
                 let plats = self.plats;

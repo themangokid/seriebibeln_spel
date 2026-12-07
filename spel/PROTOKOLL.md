@@ -113,6 +113,7 @@ Varje sak målas för sig och parallellt (`verk mala SORT`, `dev/svep.rs`), mins
 |---|---|---|
 | D1 Fysik för hela boken | `rx dev/fysik.rs 0 BOK` (kör `src/bin/kor.rs`: `kor … BOK alla`) | 0 fel |
 | D2 Text, talare, budgetar | `dev/checks/*` (`rx verify`), `examples/bibel.rs`, `examples/tackning.rs`, `dev/checks/markusfritt.rs`, `dev/stada.rs`, `verk mangd`; texten mot den satta PDF:en `gen/bibel_pdf.rs` | allt grönt |
+| D2b Spelet i webbläsaren: laddar utan fel, flyter | `rx dev/sida.rs BOK` (JavaScript-fel), `rx dev/prestanda.rs BOK:KAP` (bilder/s, ms i spelet och i ritningen; sidans mätare visas med F) | inga fel; bilder/s inte sämre än förut |
 | D3 Spelets bild | samma principer som seriens kontroller hade (texten aldrig utanför bilden, inga kapade huvuden, inga tomma bilder) – **byggs** i `kor` (spelets bilder), förebild: `dev/checks/text.rs`, `dev/checks/text_webblasare.rs`, `dev/checks/djup.rs`, `dev/checks/ljus.rs` | 0 fel |
 
 ### E · Granskning som Markus
