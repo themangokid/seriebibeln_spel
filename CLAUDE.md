@@ -58,6 +58,9 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## GitHub Actions (plan 2026-12-06)
 - Verktygslåda (Rust, rx, rsk, rsvg-convert, cache) → **kontroll** vid varje push (`dev/make.rs` snabbt), **ritbord** och **KLAD** för hand (KLAD ger vektor = dragen som data + SVG, och pixlar = PNG som facit), **bok** per bok parallellt, **natt** för hela Bibeln. Bara små textrapporter checkas in av boten; bilder blir nedladdningsbara körresultat. KLAD byggs en gång och läggs i cachen. `klad-app/klad` är publikt (ingen token); bygge: apt-paket (pkg-config, libfreetype-dev, libfontconfig1-dev, libxkbcommon-dev, libwayland-dev) + `just compile` (~10 min, sedan cache). Licensen förbjuder spridning av byggen: KLAD-binären bara i Actions-cachen, aldrig som körresultat eller release. Kvar: `../bibel` (data + manus, ~26 MB) in i ett repo som Actions når.
 
+## Bibelspelet 2027 (2026-12-07)
+- Användarens stora prompt sparad ordagrant i `prompter/bibelspelet-2027.md`; planen i `prompter/PLAN-2027.md`: tolv numrerade prompter. **Han väljer vilka och i vilken ordning; kör inget innan.** Minst en incheckning per prompt. Grundregel: texten och rätt talare först, spelet får aldrig arbeta emot oss; avancerad spelmekanik dokumenteras men byggs inte än.
+
 ## Arbete utan AI
 - `FRAGOR.md` (2026-12-05, omgjord): 350 frågor, var och en med **Nu:** = det som gäller om han inte svarar; han svarar med meningar (vad, hur, hur han tänker). Inget om publicering, mobil eller teknik – "något som funkar för tillfället". **Läs den först varje session**; för in svaren som beslut här och fråga aldrig om det som är besvarat. Hans felrapporter: `GRANSKNING.md`, förebilder: `forlagor/`.
 
