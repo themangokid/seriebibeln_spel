@@ -89,7 +89,7 @@ ordalydelsen oförändrad (NT, alla verser)    ███████████
 repliker som talardatan har och som visas    ████████████████████  99 %   (35 av 3508 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
 regissörens talare = datans (exakt roll)     ████████████████████  99 %
-subjektsupplösningen ensam                   █████████████░░░░░░░  63 %   (utan talardata: "han", namn, rollord)
+subjektsupplösningen ensam                   ████████████░░░░░░░░  59 %   (utan talardata: "han", namn, rollord)
 Markus spelat: repliker som visas helt       ████████████████████ 100 %   (416/416, 678 takter, 0 fel)
 ```
 
@@ -109,7 +109,7 @@ kända ord, GT                                ███████████�
 berättande verser med någon handling         █████████████████░░░  86 %
 berättande verser med kroppslig handling     █████████░░░░░░░░░░░  46 %
 brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
-berättande verser med känd plats             ██████████████░░░░░░  69 %
+berättande verser med känd plats             ██████████████░░░░░░  70 %
 ```
 
 Källor: `ut/ordlista.md`, `ut/tackning.md`, `ut/nt_rapport.md`, `ut/platser.md`, `ut/rollista.md`, `ut/bibel_prov.md`, `ut/fysik_bocker.tsv`.

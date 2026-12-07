@@ -78,6 +78,9 @@ flowchart TD
 |---|---|---|
 | Inventering av föremål, djur och platser i alla böcker, med antal och böcker | `verk bok BOK` räknar seriens plan för alla 66 böcker (böjningar ihop, namn skilda från saker) på 0,2 s och skriver det i varje bokprotokoll; orden i texten: `spel/gen/ordlista.rs` | varje sak har "återanvändbar" (≥ 3 böcker eller ≥ 10 ställen) eller "unik" |
 
+| Bibeldata offline: personer, platser, händelser och talare (NT) per vers ur fyra öppna källor, jämförda mot varandra och mot seriens plan | `gen/bibeldata.rs` → `lib/bibeldata.sqlite`, uppslag `tools/vers.rs BOK K:V`; platsnamnen till `gen/rollista.rs` | 9 s för hela Bibeln; oenigheterna i `ut/bibeldata/RAPPORT.md` |
+| Ritkön: vad som ska ritas, i vilken ordning och på vilken nivå (RITPROTOKOLL.md) | `gen/ritko.rs BOK`, sakerna i `src/saker.rs`, titta med `dev/ritbord.rs` | varje sak har nivå och status |
+
 ### A · Läsa och förstå
 | Steg | Program | Klart när |
 |---|---|---|
@@ -121,6 +124,10 @@ Varje sak målas för sig och parallellt (`verk mala SORT`, `dev/svep.rs`), mins
 
 ### F · Leverans
 `rx gen/spelare.rs` (spelet + `ut/manus/` via `verk manus`); serien = skärmbilder ur det färdiga spelet ("Visa som serie" per kapitel, `verk scen`); kedjan `dev/make.rs`, `LOGG.md`, `FRAMSTEG.md` (`rx gen/framsteg.rs`), incheckning.
+
+## Avstickare: Ikonverkstan (inte per bok, IKONVERKSTAN.md)
+
+Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongrupper.rs`), `gen/ikonstil.rs`, `gen/ikontackning.rs`, `gen/ikongalleri.rs`. Titta och jämföra: `dev/varianter.rs`, `dev/svgark.rs`, `dev/emoji.rs`, `dev/forlaga.rs`.
 
 ## Det som inte görs per bok (grunden, redan byggd)
 - **Den gamla seriekedjan** (Rust-programmet i roten) görs inte längre som leverans. Den behövs bara som data: `gen/scenplan.rs` → `bibel/manus/bocker` (seriens plan: plats, tid, vilka som är i bild). Dess övriga verktyg står kvar orörda: `gen/bibel_html.rs`, kontrollerna `dev/checks/layout.rs`, `dev/checks/exempel.rs`, `dev/checks/hastighet.rs`, granskningen `dev/testsidor.rs`, `dev/stickprov.rs`, `gen/miljoer.rs`.

@@ -47,6 +47,15 @@ let grupp_namn = |n: &str| n.contains(" och ") || n.contains(" m.fl.") || n.star
 // platsernas ord (design/platser.rs): en talare som heter som en plats (Jerusalem, Sion i profeterna) är en
 // personifierad röst, ingen man som står i bild
 let platsord: std::collections::HashSet<String> = read("design/platser.rs")?.split('"').skip(1).step_by(2).map(|w| w.to_lowercase()).collect();
+// platsnamnen ur bibeldatan (gen/bibeldata.rs): Nineve, Sion … är platser, inte personer. Den engelska talar-id:n avgör
+// vad namnet står för: platsen själv ("Nineveh", "Babylon (personified …)") → röst, dess folk ("Gilead, elders of",
+// "Egyptians") → grupp, en enskild ("Egyptian (slave of Amalekite)") → person.
+let bibelplatser: std::collections::HashSet<String> = read("ut/bibeldata/platsnamn.txt").unwrap_or_default().lines().map(|w| w.to_lowercase()).collect();
+let plats_som = |en: &std::collections::BTreeSet<String>| -> &'static str {
+    let folk = |e: &str| { let h = e.split(" (").next().unwrap_or(e); h.contains(" of") || h.contains("people") || h.ends_with("ians") || h.ends_with("ites") || h.ends_with("ns") };
+    let sjalv = |e: &str| { let (h, p) = e.split_once(" (").unwrap_or((e, "")); !h.contains(' ') && !h.contains(',') && !h.ends_with("ian") && !h.ends_with("ite") && !h.ends_with("ians") && (p.is_empty() || p.contains("personified")) };
+    if !en.is_empty() && en.iter().all(|e| sjalv(e)) { "Rost" } else if en.iter().any(|e| folk(e)) { "Grupp" } else { "Person" }
+};
 let mut ut: Vec<R> = vec![];
 for (n, s, b) in FASTA {
     let p = person(n);
@@ -64,6 +73,8 @@ for (namn, (repl, kon, en)) in &tal {
     let en_rost = en.iter().all(|e| { let l = e.to_lowercase(); l.starts_with("voice") || l.starts_with("god") || l.starts_with("holy spirit") || l.contains("hypothetical") || l.starts_with("saying") || l.starts_with("report") || l.starts_with("scripture") });
     let (slag, besk) = if platsord.contains(&namn.to_lowercase()) {
         ("Rost".to_string(), "röst".to_string())
+    } else if bibelplatser.contains(&namn.to_lowercase()) {
+        match plats_som(en) { "Rost" => ("Rost".to_string(), "röst".to_string()), s => (s.to_string(), if kon == "Female" { "kvinna" } else { "man" }.to_string()) }
     } else if let Some(p) = p.filter(|_| !grupp) {
         if p.utseende == "gudsljus" { ("Rost".to_string(), "röst".to_string()) } else { ("Person".to_string(), p.utseende.to_string()) }
     } else if en_rost {

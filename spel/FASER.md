@@ -1,4 +1,4 @@
-# Faser – läge 2026-12-05
+# Faser – läge 2026-12-07
 
 Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.md`. Stående anvisningar: `../CLAUDE.md`.
 
@@ -13,6 +13,7 @@ Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.
 | Spelet | Alla 66 böcker i webbläsaren: menyn har GT och NT, boken laddas när den väljs (`ut/manus/BOK.js`, 1,8 MB för alla, sidan oförändrad 1,9 MB), `?bok=GEN` går direkt; kontrollerat i Chrome (`dev/sida.rs`: GEN, PSA, MRK, REV laddar på ~4 s). WASD, Tab, zoom, kapitel. | "rymd" (1 Mos 1) ritas som skymning med sol och en kruka – behöver stjärnor och ingen mark. Seriens handlingar ("handling: Eva ger Adam") används inte än. Autospel, övergångar, fri rörelse. |
 | Serie / animation | `ut/bibeln` 344 MB (ignorerad), granskning per ruta (se `../NASTA-RUNDA.md`). | Ej kontrollerat sedan 2026-12-04. |
 | Verktyg och kedja | `dev/make.rs` med hash och läget snabb; `verk` (scen, led, takt, spara, tid, mala, ark, mangd); `kor`; `dev/scen.rs BOK K:V` på 6 s; spärrhake mot Markus-kod; dokumentkontroll. | Fysik i rotation; säkert patchverktyg. |
+| Bibeldata (prompt 3, 2026-12-07) | `gen/bibeldata.rs` på 9 s: Theographic, STEPBible TIPNR, OpenBible geokodning och MACULA i `lib/bibeldata.sqlite` (6 MB); 31 170 verser, 3 068 personer, 1 296 platser, talare i 2 059 NT-verser; svenska namn kopplade; oenigheter mot seriens plan listade (fel ort 1 221, samma person två gånger 288, plats som figur 234, talare 24, olika individ 58); uppslag `tools/vers.rs` på 4 ms; rollistan: platser blir röster eller grupper. | Använda datan i regin (ort, vem som är med, talare); MACULA hebreiska för GT-talare; versindelning mot TVTMS där den skiljer. |
 | Storlek | Totalbudget 1,8/3 GB; kedjan städar själv (`dev/stada.rs auto`): 2,1 → 1,75 GB. | std för wasm byggs två gånger (~300 MB). |
 
 ## Pilot: Apostlagärningarna 1 (protokollet, 2026-12-05)
