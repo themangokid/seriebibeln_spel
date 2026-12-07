@@ -38,7 +38,29 @@ pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, 
 pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Plan> {
     let kat = format!("{DATA}/../manus/bocker");
     let fil = std::fs::read_dir(&kat).ok().and_then(|d| d.flatten().map(|e| e.path()).find(|p| p.file_name().map(|n| n.to_string_lossy().ends_with(&format!("-{bok}.txt"))).unwrap_or(false)));
-    fil.and_then(|f| std::fs::read_to_string(f).ok()).map(|t| crate::manus::las_serie(&t)).unwrap_or_default()
+    let mut plan = fil.and_then(|f| std::fs::read_to_string(f).ok()).map(|t| crate::manus::las_serie(&t)).unwrap_or_default();
+    ratta(bok, &mut plan, &std::fs::read_to_string(RATTELSER).unwrap_or_default());
+    plan
+}
+
+/// rättelser ur bibeldatan (gen/bibeldata.rs): där de öppna källorna är säkra rättas seriens plan
+pub const RATTELSER: &str = "lib/bibeldata_rattelser.tsv";
+
+/// `bok kap vers typ värde skäl`: figur+ (en närvarande person som planen saknar), figur- (samma person två gånger),
+/// plats (händelsen sker på ett berg eller vid en flod, inte i en stad). Bara verser som planen redan har rättas.
+pub fn ratta(bok: &str, plan: &mut std::collections::HashMap<(u32, u32), crate::manus::Plan>, rattelser: &str) {
+    for l in rattelser.lines() {
+        let c: Vec<&str> = l.split('\t').collect();
+        if c.len() < 5 || c[0] != bok { continue; }
+        let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
+        let Some(p) = plan.get_mut(&(k, v)) else { continue };
+        match c[3] {
+            "figur+" => { if !p.figurer.iter().any(|f| f == c[4]) { p.figurer.push(c[4].to_string()); } }
+            "figur-" => p.figurer.retain(|f| f != c[4]),
+            "plats" => p.plats = c[4].to_string(),
+            _ => {}
+        }
+    }
 }
 
 /// takterna för ett avsnitt ur valfri bok

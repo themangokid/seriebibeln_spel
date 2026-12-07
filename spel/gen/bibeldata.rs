@@ -119,12 +119,12 @@ for (id, vs) in &th_verser_av {
 
 // ── 5. MACULA: vem som talar i NT (subjektet för verb som säga, svara, ropa; följer referenter till ett egennamn) ─
 let macula = ur_zip("macula-greek-main.zip", "macula-greek-main/Nestle1904/tsv/macula-greek-Nestle1904.tsv")?;
-struct Nod { vers: String, klass: String, typ: String, glosa: String, lemma: String, ram: String, referent: String }
+struct Nod { vers: String, klass: String, typ: String, glosa: String, lemma: String, ram: String, referent: String, berattande: bool }
 let mut noder: HashMap<String, Nod> = HashMap::new(); let mut ordning: Vec<String> = vec![];
 for l in macula.lines().skip(1) {
     let f: Vec<&str> = l.split('\t').collect(); if f.len() < 27 { continue }
     let vers = f[1].split('!').next().unwrap_or("").to_string();
-    noder.insert(f[0].into(), Nod { vers, klass: f[3].into(), typ: f[4].into(), glosa: f[7].into(), lemma: f[10].into(), ram: f[24].into(), referent: f[26].into() });
+    noder.insert(f[0].into(), Nod { vers, klass: f[3].into(), typ: f[4].into(), glosa: f[7].into(), lemma: f[10].into(), ram: f[24].into(), referent: f[26].into(), berattande: f[20] == "indicative" && (f[18] == "aorist" || f[18] == "imperfect") && f[14] == "third" });
     ordning.push(f[0].into());
 }
 const SAGA: &[&str] = &["λέγω", "φημί", "λαλέω", "ἀποκρίνομαι", "κράζω", "φωνέω", "προσφωνέω", "ἐπερωτάω", "ἐρωτάω", "κηρύσσω", "ἀπαγγέλλω", "παρακαλέω", "ἐντέλλομαι"];
@@ -138,6 +138,18 @@ for id in &ordning {
             if !m.referent.is_empty() { nod = m.referent.split_whitespace().next().unwrap_or("").to_string(); continue }
             if m.klass == "noun" { svar = Some((m.glosa.clone(), false)); } break }
         if let Some(s) = svar { let e = talare_nt.entry(n.vers.clone()).or_default(); if !e.contains(&s) { e.push(s); } }
+    } }
+}
+
+// den som gör något i versen (subjekt för vilket verb som helst) är på plats, inte bara nämnd
+let mut agerar: HashMap<String, HashSet<String>> = HashMap::new(); // vers → engelskt namn (NT) eller TIPNR-id (GT)
+for id in &ordning {
+    let n = &noder[id]; if n.klass != "verb" || !n.berattande || SAGA.contains(&n.lemma.as_str()) { continue }
+    for a0 in n.ram.split_whitespace().filter_map(|x| x.strip_prefix("A0:")) { for start in a0.split([',', ';']) {
+        let mut nod = start.to_string();
+        for _ in 0..8 { let Some(m) = noder.get(&nod) else { break };
+            if m.klass == "noun" && m.typ == "proper" { agerar.entry(n.vers.clone()).or_default().insert(m.glosa.trim_start_matches("the ").to_string()); break }
+            if !m.referent.is_empty() { nod = m.referent.split_whitespace().next().unwrap_or("").to_string(); continue } break }
     } }
 }
 
@@ -160,6 +172,14 @@ for fil in ["Gen-Deu", "Jos-Est", "Job-Sng", "Isa-Mal"] {
         ord.push((nyckel(&p[0].to_uppercase(), k, v), f[4].into(), f[5].into(), f[3].into(), f[11].into()));
     }
     for i in 0..ord.len() {
+        // varje berättande verb ("och han gick", wayyiqtol) med ett egennamn direkt efter: den personen agerar i versen
+        if ord[i].2.trim_start_matches('H').split('/').any(|d| d.starts_with("Vqw") || d.starts_with("Vpw") || d.starts_with("Vhw") || d.starts_with("Vnw")) && i + 1 < ord.len() && ord[i + 1].0 == ord[i].0 {
+            let (_, st, gram, _, tagg) = &ord[i + 1];
+            let delar: Vec<&str> = gram.trim_start_matches('H').split('/').collect();
+            if !delar.iter().any(|d| d.starts_with('R') || d.starts_with("Sp")) && delar.iter().any(|d| d.starts_with("Np")) && !st.contains("H0136") {
+                if let Some(n) = tagg.split('»').nth(1).and_then(|x| x.split('-').next()).filter(|x| x.contains('@')) { agerar.entry(ord[i].0.clone()).or_default().insert(n.to_string()); }
+            }
+        }
         if !SAGA_H.iter().any(|h| ord[i].1.contains(h)) || !ord[i].2.trim_start_matches('H').split('/').any(|d| d.starts_with("Vqw") || d.starts_with("Vpw") || d.starts_with("Vhw")) { continue }
         let mut efter_prep = false; let mut svar: Option<(String, bool)> = None;
         for j in i + 1..(i + 2).min(ord.len()) {
@@ -227,7 +247,7 @@ for ((w, id), _) in &par { let p = poang(w, id); if p < TROSKEL { continue }
     if slot.as_ref().map_or(true, |s| p > s.1) { *slot = Some((id.clone(), p)); } }
 
 // ── 7. seriens plan (min egen tidigare läsning): ort, figurer och talare per vers ───────────────────────────────
-#[derive(Default, Clone)] struct PlanV { ort: HashSet<String>, figurer: HashSet<String>, talare: HashSet<String> }
+#[derive(Default, Clone)] struct PlanV { ort: HashSet<String>, figurer: HashSet<String>, talare: HashSet<String>, sort: HashSet<String> }
 let mut plan: HashMap<String, PlanV> = HashMap::new();
 let platshallare = re(r"^[A-Z0-9]{3}\d+$");
 let mut definierade: HashSet<String> = HashSet::new(); // "figur: X = …" i planen: X är en gestalt
@@ -235,10 +255,10 @@ for f in ls("../../bibel/manus/bocker")? {
     let fil = f.name(); let Some(bok) = fil.get(3..6).map(String::from) else { continue };
     let (mut kap, mut vers) = (0u32, 0u32);
     let mut ruta = PlanV::default(); let mut rutans_vers: Vec<u32> = vec![];
-    let mut spara = |plan: &mut HashMap<String, PlanV>, ruta: &PlanV, vs: &[u32], kap: u32| { for v in vs { let e = plan.entry(nyckel(&bok, kap, *v)).or_default(); e.ort.extend(ruta.ort.iter().cloned()); e.figurer.extend(ruta.figurer.iter().cloned()); e.talare.extend(ruta.talare.iter().cloned()); } };
+    let mut spara = |plan: &mut HashMap<String, PlanV>, ruta: &PlanV, vs: &[u32], kap: u32| { for v in vs { let e = plan.entry(nyckel(&bok, kap, *v)).or_default(); e.ort.extend(ruta.ort.iter().cloned()); e.figurer.extend(ruta.figurer.iter().cloned()); e.talare.extend(ruta.talare.iter().cloned()); e.sort.extend(ruta.sort.iter().cloned()); } };
     for l in read(&f)?.lines() {
         if l == "nytt kapitel" { spara(&mut plan, &ruta, &rutans_vers, kap); ruta = PlanV::default(); rutans_vers.clear(); kap += 1; vers = 0; continue }
-        if l.starts_with("ruta:") { spara(&mut plan, &ruta, &rutans_vers, kap); ruta = PlanV::default(); rutans_vers.clear(); continue }
+        if let Some(r) = l.strip_prefix("ruta: ") { spara(&mut plan, &ruta, &rutans_vers, kap); ruta = PlanV::default(); rutans_vers.clear(); ruta.sort.insert(r.split(',').next().unwrap_or("").trim().to_string()); continue }
         if let Some(x) = l.strip_prefix("figur: ") { definierade.insert(x.split('=').next().unwrap_or("").trim().to_string()); }
         if let Some(o) = l.strip_prefix("ort: ") { if !platshallare.is_match(o.trim()) { ruta.ort.insert(o.trim().to_string()); } }
         else if let Some(fv) = l.strip_prefix("från vänster: ") { for del in fv.split(',') { let d = del.trim().split('(').next().unwrap_or("").trim(); let d = d.trim_start_matches(|c: char| c.is_ascii_digit() || c == ' '); if d.chars().next().map_or(false, |c| c.is_uppercase()) { ruta.figurer.insert(d.to_string()); } } }
@@ -252,7 +272,8 @@ for f in ls("../../bibel/manus/bocker")? {
 let till_id = |namn: &str, k: &str, plats: bool| -> Option<String> {
     let ord: Vec<String> = stora(namn).iter().map(|w| bas(w)).collect();
     if let Some(d) = th_vers.get(k) { let kand: Vec<&String> = if plats { d.1.iter().collect() } else { d.0.iter().collect() };
-        if let Some((id, p)) = kand.iter().flat_map(|i| ord.iter().map(move |w| ((*i).clone(), poang(w, i)))).max_by(|a, b| a.1.total_cmp(&b.1)) { if p >= TROSKEL { return Some(id) } } }
+        let godkand = |w: &str, i: &str| lik_id(w, i) >= 0.5 || global.get(w).and_then(|g| if plats { g.1.clone() } else { g.0.clone() }).map_or(false, |g| g.0 == i);
+        if let Some((id, p)) = kand.iter().flat_map(|i| ord.iter().filter(|w| godkand(w, i)).map(move |w| ((*i).clone(), poang(w, i)))).max_by(|a, b| a.1.total_cmp(&b.1)) { if p >= TROSKEL { return Some(id) } } }
     ord.iter().filter_map(|w| global.get(w).and_then(|g| if plats { g.1.clone() } else { g.0.clone() })).max_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
 };
 
@@ -261,6 +282,20 @@ let till_id = |namn: &str, k: &str, plats: bool| -> Option<String> {
 let mut kap_platser: HashMap<String, HashSet<String>> = HashMap::new();
 for (k, d) in &th_vers { let kap = k.split(':').next().unwrap_or("").to_string(); let e = kap_platser.entry(kap).or_default(); e.extend(d.1.iter().cloned()); if let Some(h) = handelser.get(&d.2) { e.extend(h.1.iter().cloned()); } }
 let mut konflikter: Vec<(String, &str, String, String)> = vec![]; // (vers, typ, plan/källa A, data/källa B)
+let mut rattelser: Vec<String> = vec![];
+let stamfader: HashSet<String> = csv_rader(&th("PeopleGroups")?)?.iter().filter_map(|r| r["groupName"].strip_prefix("Tribe of ").or(r["groupName"].strip_prefix("Nation of ")).map(vika)).chain(["ephraim", "manasseh", "jacob"].map(String::from)).collect();
+let handelse_len: HashMap<String, usize> = th_vers.values().map(|d| d.2.clone()).filter(|t| !t.is_empty()).counts();
+const OSYNLIGA: &[&str] = &["god_1324", "holy_spirit_7400"]; // Gud kan man inte se
+let presenteras = re(r"(?:som hette|vid namn|med namnet) ([A-ZÅÄÖ][a-zåäöé]+)");
+let rollista_text = read("src/gen/rollista.rs").unwrap_or_default();
+let rollnamn: HashSet<String> = re(r#"namn: "([^"]+)", slag: RollSlag::(?:Person|Grupp)"#).captures_iter(&rollista_text).map(|c| c[1].to_string()).collect();
+// talardatan som spelet läser: vers → (svenskt namn, engelskt id)
+let mut talardata: HashMap<String, Vec<(String, String)>> = HashMap::new();
+for l in read("../../bibel/data/talare_ext.tsv")?.lines().skip(1) { let c: Vec<&str> = l.split('\t').collect(); if c.len() >= 7 { if let (Ok(kk), Ok(vv)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) { talardata.entry(nyckel(c[0], kk, vv)).or_default().push((c[4].to_string(), c[6].to_string())); } } }
+let id_for_en = |en: &str, personer_i: &[String]| -> Option<String> { let e = vika(en.split([',', '(']).next().unwrap_or(en).trim().trim_end_matches(|c: char| c.is_ascii_digit() || c == ' ')); if e == "god" || e == "lord" || e == "thelord" { return Some("god_1324".into()) } personer_i.iter().find(|i| vika(&engelskt(i)) == e || alt.get(*i).into_iter().flatten().any(|n| vika(n) == e)).cloned() };
+let id_for_kalla = |t: &str, personer_i: &[String]| -> Option<String> { if t.starts_with("LORD@") || t.starts_with("God@") { Some("god_1324".to_string()) } else if t.contains('@') { fran_tipnr.get(t).cloned() } else { id_for_en(t, personer_i) } };
+// planens platssort per vers ("ruta: berg, …")
+let plan_sort: HashMap<String, String> = plan.iter().filter(|(_, p)| p.sort.len() == 1).map(|(k, p)| (k.clone(), p.sort.iter().next().unwrap().clone())).collect();
 let mut saknas_i_th = 0; let mut bara_vara = 0;
 for v in &vara {
     let k = nyckel(&v.0, v.1, v.2);
@@ -269,6 +304,17 @@ for v in &vara {
     for id in d.0.iter().chain(d.1.iter()) { if let Some(u) = koppling.get(id) { if !ti[u].2.contains(&k) {
         let namn = vika(&engelskt(id)); if let Some(annan) = ti_namn.get(&namn).and_then(|l| l.iter().find(|x| *x != u && ti[*x].1 == ti[u].1 && ti[*x].2.contains(&k))) {
             konflikter.push((k.clone(), "olika individ", format!("Theographic: {id}"), format!("TIPNR: {annan}"))); } } } }
+    // f) talare: källorna (MACULA i NT, TAHOT i GT) mot talardatan som spelet faktiskt använder (talare_ext.tsv)
+    if let Some(ts) = talare_nt.get(&k) {
+        let kalla_ids: HashSet<String> = ts.iter().filter(|t| t.1).filter_map(|t| id_for_kalla(&t.0, &d.0)).collect();
+        let data_ids: HashSet<String> = talardata.get(&k).into_iter().flatten().filter_map(|(sv, en)| id_for_en(en, &d.0).or_else(|| till_id(sv, &k, false))).collect();
+        if !kalla_ids.is_empty() && !data_ids.is_empty() && kalla_ids.is_disjoint(&data_ids) {
+            konflikter.push((k.clone(), "talare", format!("talardatan: {}", talardata[&k].iter().map(|x| x.0.clone()).join(", ")), format!("{}: {}", if bocker.iter().position(|b| k.starts_with(&format!("{b} "))).unwrap_or(0) >= 39 { "MACULA" } else { "TAHOT" }, kalla_ids.iter().map(|i| engelskt(i)).sorted().join(", ")))); }
+    }
+    // närvarande enligt källorna: agerar i versen, eller presenteras med namn ("en tjänsteflicka som hette Rode")
+    let mut narvarande: HashSet<String> = agerar.get(&k).into_iter().flatten().filter_map(|n| id_for_kalla(n, &d.0)).collect();
+    for c in presenteras.captures_iter(&v.3) { if let Some((id, _)) = vers_koppl.get(&k).into_iter().flatten().find(|(_, w)| w == &c[1]) { narvarande.insert(id.clone()); } }
+    narvarande.retain(|i| personer.contains_key(i) && !OSYNLIGA.contains(&i.as_str()) && !(i == "jesus_905" && bocker.iter().position(|b| k.starts_with(&format!("{b} "))).unwrap_or(0) < 39));
     let Some(p) = plan.get(&k) else { continue };
     // b) orten i planen mot händelsens platser och versens platser
     let hand: HashSet<String> = handelser.get(&d.2).map(|h| h.1.iter().cloned().collect()).unwrap_or_default();
@@ -294,11 +340,40 @@ for v in &vara {
     for (id, w) in vers_koppl.get(&k).into_iter().flatten() { if personer.contains_key(id) && koppling.get(id).map_or(false, |u| ti[u].2.contains(&k)) && id != "god_1324" {
         let med = p.figurer.iter().chain(p.talare.iter()).any(|f| till_id(f, &k, false).as_deref() == Some(id.as_str()) || f.contains(w.as_str()));
         if !med { konflikter.push((k.clone(), "nämnd men inte i planen", format!("texten: {w}"), format!("data: {id}"))); } } }
-    // f) talare i NT: planen mot MACULA (bara egennamn)
-    if let Some(ts) = talare_nt.get(&k) { let macula_ids: HashSet<String> = ts.iter().filter(|t| t.1).filter_map(|t| if t.0.starts_with("LORD@") || t.0.starts_with("God@") { Some("god_1324".to_string()) } else if t.0.contains('@') { fran_tipnr.get(&t.0).cloned() } else { d.0.iter().find(|i| vika(&engelskt(i)) == vika(&t.0)).cloned() }).collect();
-        let plan_ids: HashSet<String> = p.talare.iter().filter_map(|t| till_id(t, &k, false)).collect();
-        if !macula_ids.is_empty() && !plan_ids.is_empty() && macula_ids.is_disjoint(&plan_ids) {
-            konflikter.push((k.clone(), "talare", format!("planen: {}", p.talare.iter().sorted().join(", ")), format!("{}: {}", if bocker.iter().position(|b| k.starts_with(b.as_str())).unwrap_or(0) >= 39 { "MACULA" } else { "TAHOT" }, macula_ids.iter().map(|i| engelskt(i)).sorted().join(", ")))); } }
+    // g) rättelser som spelet läser (lib/bibeldata_rattelser.tsv, src/las.rs): bara det som källorna är säkra på
+    let (bok, kv) = k.split_once(' ').unwrap_or(("", "")); let (kap_s, vers_s) = kv.split_once(':').unwrap_or(("", ""));
+    let mut ratta = |typ: &str, varde: String, skal: String| { rattelser.push(format!("{bok}\t{kap_s}\t{vers_s}\t{typ}\t{varde}\t{skal}")); };
+    // – en närvarande person som planen saknar läggs till, med ett namn som finns i rollistan
+    for id in &narvarande {
+        let med = p.figurer.iter().chain(p.talare.iter()).any(|f| till_id(f, &k, false).as_deref() == Some(id.as_str()));
+        if med { continue }
+        // stamfäder som oftast betyder sin stam eller sitt folk ("Juda drog upp" i Domarboken, "Israel såg"): inte en figur
+        if stamfader.contains(&vika(&engelskt(id))) { continue }
+        if (44..=64).contains(&bocker.iter().position(|b| k.starts_with(&format!("{b} "))).unwrap_or(0)) { continue } // breven: ingen scen att fylla
+        let kand: Vec<String> = vers_koppl.get(&k).into_iter().flatten().filter(|(i, _)| i == id).map(|(_, w)| w.clone()).collect();
+        if let Some(n) = kand.iter().find(|n| rollnamn.contains(n.as_str())) { ratta("figur+", n.clone(), format!("agerar i versen ({id})")); }
+    }
+    // – samma person två gånger i planen: namnet som versen själv använder behålls
+    let mut per_id: HashMap<String, Vec<String>> = HashMap::new();
+    for f in &p.figurer { if f.split_whitespace().any(|w| GRUPPORD.contains(&w)) { continue } if let Some(id) = till_id(f, &k, false) { per_id.entry(id).or_default().push(f.clone()); } }
+    for (id, namn) in per_id.iter().filter(|(_, n)| n.len() > 1) {
+        let behall = namn.iter().find(|n| v.3.contains(n.as_str())).unwrap_or(&namn[0]).clone();
+        for n in namn.iter().filter(|n| **n != behall) { ratta("figur-", n.clone(), format!("samma person som {behall} ({id})")); }
+    }
+    // – händelsen sker på ett berg eller vid en flod men planen säger stad/äng: platsens sort rättas
+    if let Some(h) = handelser.get(&d.2) { for l in &h.1 { if let Some(pl) = platser.get(l) {
+        let ny = match pl.typ.as_str() { "Mountain" => Some("berg"), "Water" if pl.undertyp.contains("River") => Some("jordan"), _ => None };
+        let kort = handelse_len.get(&d.2).map_or(false, |n| *n <= 12);
+        if !(kort || d.1.contains(l)) { continue }
+        if let (Some(ny), Some(nu)) = (ny, plan_sort.get(&k)) { if ["stad", "stadsvy", "ang", "aker"].contains(&nu.as_str()) { ratta("plats", ny.to_string(), format!("händelsen sker vid {} ({l})", pl.namn)); } }
+    } } }
+    // – orten (för senare: samma ort ser likadan ut): den rätta staden när planens ort är fel
+    for o in &p.ort { if konflikter.iter().rev().take(8).any(|c| c.0 == k && c.1 == "ort" && c.2.contains(o.as_str())) {
+        let stader: Vec<&String> = data_ort.iter().filter(|x| platser.get(*x).map_or(false, |p| p.typ == "City")).collect();
+        let ratt = if let Some(s) = stader.first() { Some((*s).clone()) } else { i_kapitlet.iter().filter(|c| platser.get(*c).map_or(false, |p| p.typ == "City") && data_ort.iter().any(|d| nara(c, d))).max_by_key(|c| platser[*c].vers).cloned() };
+        if let Some(r) = ratt { ratta("ort", { let s = sv_for(&r); if s.is_empty() { engelskt(&r) } else { s } }, format!("planen: {o}")); }
+    } }
+
 }
 let vara_n: HashSet<String> = vara.iter().map(|v| nyckel(&v.0, v.1, v.2)).collect();
 for k in th_vers.keys() { if !vara_n.contains(k) { saknas_i_th += 1; } }
@@ -350,13 +425,14 @@ db.execute_batch("CREATE INDEX vp ON vers_person(nyckel); CREATE INDEX vl ON ver
 
 // ── 10. rapporter ─────────────────────────────────────────────────────────────────────────────────────────────
 mkdir("ut/bibeldata/scener")?;
+write("lib/bibeldata_rattelser.tsv", &(String::from("bok\tkap\tvers\ttyp\tvärde\tskäl\n") + &rattelser.join("\n") + "\n"))?; // läses av src/las.rs
 write("ut/bibeldata/platsnamn.txt", &(platsnamn.join("\n") + "\n"))?; // läses av gen/rollista.rs: platser blir röster, inte personer
 let mut tsv = String::from("vers\ttyp\ta\tb\n"); for c in &konflikter { tsv += &format!("{}\t{}\t{}\t{}\n", c.0, c.1, c.2, c.3); }
 write("ut/bibeldata/konflikter.tsv", &tsv)?;
 let typer: Vec<&str> = konflikter.iter().map(|c| c.1).unique().sorted().collect();
 let mut md = format!("# Bibeldata offline: rapport\n\nGENERATED by gen/bibeldata.rs ({:.1} s). Databas: `lib/bibeldata.sqlite`, uppslag: `rsk tools/vers.rs BOK K:V[-K:V]`.\n\n", t0.elapsed().as_secs_f64());
-md += &format!("| mått | värde |\n|---|---|\n| verser i vår text | {} |\n| verser som också finns i Theographic | {} |\n| bara i vår text / bara i Theographic (versindelning) | {} / {} |\n| personer / platser / händelser (Theographic) | {} / {} / {} |\n| individer i TIPNR / kopplade till Theographic | {} / {} |\n| platser med foto (OpenBible) | {} |\n| verser med talare ur MACULA (NT) och TAHOT (GT) | {} |\n| svenska namn kopplade till ett id | {} |\n| verser i seriens plan | {} |\n\n",
-    vara.len(), vara.len() - bara_vara, bara_vara, saknas_i_th, personer.len(), platser.len(), handelser.len(), ti.len(), koppling.len(), geo_n, talare_nt.len(), sv_namn.len(), plan.len());
+md += &format!("| mått | värde |\n|---|---|\n| verser i vår text | {} |\n| verser som också finns i Theographic | {} |\n| bara i vår text / bara i Theographic (versindelning) | {} / {} |\n| personer / platser / händelser (Theographic) | {} / {} / {} |\n| individer i TIPNR / kopplade till Theographic | {} / {} |\n| platser med foto (OpenBible) | {} |\n| verser med talare ur MACULA (NT) och TAHOT (GT) | {} |\n| svenska namn kopplade till ett id | {} |\n| verser i seriens plan | {} |\n| rättelser som spelet läser (`lib/bibeldata_rattelser.tsv`) | {} |\n\n",
+    vara.len(), vara.len() - bara_vara, bara_vara, saknas_i_th, personer.len(), platser.len(), handelser.len(), ti.len(), koppling.len(), geo_n, talare_nt.len(), sv_namn.len(), plan.len(), rattelser.iter().map(|r| r.split('\t').nth(3).unwrap_or("").to_string()).counts().into_iter().sorted().map(|(t, n)| format!("{t} {n}")).join(", "));
 md += "## Oenigheter per slag\n\n| slag | antal | vad det betyder |\n|---|---|---|\n";
 let betyder = |t: &str| match t { "ort" => "planens ort finns inte bland händelsens eller versens platser, och nämns inte alls i kapitlet", "plats som figur" => "planen har en plats som person", "samma person två gånger" => "två namn i planen är samma person", "nämnd men inte i planen" => "båda källorna har personen i versen, planen inte – ofta bara nämnd (en far, en förfader); att granska, inte ett fel", "talare" => "planens talare skiljer sig från MACULA – oftast ett citat i talet (\"Mose har sagt …\"), där MACULA ger den citerade: granska", "plats i rollistan" => "spelet har en plats som person", "olika individ" => "Theographic och TIPNR menar olika personer med samma namn", _ => "" };
 for t in &typer { md += &format!("| {t} | {} | {} |\n", konflikter.iter().filter(|c| c.1 == *t).count(), betyder(t)); }

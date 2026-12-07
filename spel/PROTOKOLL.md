@@ -78,7 +78,7 @@ flowchart TD
 |---|---|---|
 | Inventering av föremål, djur och platser i alla böcker, med antal och böcker | `verk bok BOK` räknar seriens plan för alla 66 böcker (böjningar ihop, namn skilda från saker) på 0,2 s och skriver det i varje bokprotokoll; orden i texten: `spel/gen/ordlista.rs` | varje sak har "återanvändbar" (≥ 3 böcker eller ≥ 10 ställen) eller "unik" |
 
-| Bibeldata offline: personer, platser, händelser och talare (NT) per vers ur fyra öppna källor, jämförda mot varandra och mot seriens plan | `gen/bibeldata.rs` → `lib/bibeldata.sqlite`, uppslag `tools/vers.rs BOK K:V`; platsnamnen till `gen/rollista.rs` | 9 s för hela Bibeln; oenigheterna i `ut/bibeldata/RAPPORT.md` |
+| Bibeldata offline: personer, platser, händelser och talare (NT) per vers ur fyra öppna källor, jämförda mot varandra och mot seriens plan | `gen/bibeldata.rs` → `lib/bibeldata.sqlite`, uppslag `tools/vers.rs BOK K:V`; platsnamnen till `gen/rollista.rs`; rättelser till seriens plan i `lib/bibeldata_rattelser.tsv`, som `src/las.rs` läser (närvarande person som saknas, samma person två gånger, berg/flod i stället för stad) | 9 s för hela Bibeln; oenigheterna i `ut/bibeldata/RAPPORT.md` |
 | Ritkön: vad som ska ritas, i vilken ordning och på vilken nivå (RITPROTOKOLL.md) | `gen/ritko.rs BOK`, sakerna i `src/saker.rs`, titta med `dev/ritbord.rs` | varje sak har nivå och status |
 
 ### A · Läsa och förstå
