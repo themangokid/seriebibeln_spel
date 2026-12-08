@@ -64,7 +64,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (i, p, bx, by) in molnen {
         if let Some((x, y, sc)) = k.proj(p) {
             let skala = sc * 0.11;
-            let niva = ["", "m", "f"][crate::recept::niva(400.0 * skala * bx)];
+            let niva = niva_stabil(0xC0 << 32 | i as u64, 400.0 * skala * bx);
             w!(s, r##"<use href="#pmoln{}{niva}" transform="translate({} {}) scale({:.4} {:.4})"/>"##, i % 8, N(x), N(y), skala * bx, skala * by);
         }
     }
@@ -139,7 +139,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 let vagg = blanda_farg(blanda_rgb(vf, ((vf.0 as f32 * 0.62) as u8, (vf.1 as f32 * 0.55) as u8, (vf.2 as f32 * 0.55) as u8), kv), (0x5a, 0x50, 0x46), storm);
                 poly(&mut s, k, &[v3(-200.0, 0.0, -10.0), v3(200.0, 0.0, -10.0), v3(200.0, 60.0, -10.0), v3(-200.0, 60.0, -10.0)], &vagg, &format!(r#" stroke="{KONTUR}" stroke-width="1.5""#));
                 let halv = k.synligt(k.djup(v3(0.0, 0.0, -10.0))) / 2.0 + 6.0;
-                for x in crate::forankrat::rutnat(k.pos.x - halv, k.pos.x + halv, 6.0) { if let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, -9.97)) { let var = (crate::forankrat::hash(x as i64, 0, 0x7A66) % 4) as usize; let niva = ["", "m", "f"][crate::recept::niva(600.0 * sc / 100.0 / 3.0)]; w!(s, r##"<use href="#pvagg{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), sc / 100.0); } }
+                for x in crate::forankrat::rutnat(k.pos.x - halv, k.pos.x + halv, 6.0) { if let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, -9.97)) { let var = (crate::forankrat::hash(x as i64, 0, 0x7A66) % 4) as usize; let niva = niva_stabil(nyckel(2, x, -9.97), 600.0 * sc / 100.0 / 3.0); w!(s, r##"<use href="#pvagg{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), sc / 100.0); } }
                 poly(&mut s, k, &[v3(-200.0, 0.0, -9.9), v3(200.0, 0.0, -9.9), v3(200.0, 1.4, -9.9), v3(-200.0, 1.4, -9.9)], "url(#ao)", "");
                 if stolpar { for x in [-18.0f32, -6.0, 6.0, 18.0] { poly(&mut s, k, &[v3(x - 0.15, 0.0, -9.95), v3(x + 0.15, 0.0, -9.95), v3(x + 0.15, 60.0, -9.95), v3(x - 0.15, 60.0, -9.95)], "#7a5a3a", ""); } }
                 // murad vägg: stenskift (fogar i förband), fäst vid världen
@@ -192,7 +192,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 }
             }
             D::Sak(sort, x, z, st) => rita_sak(&mut s, k, sort, *x, *z, *st, tq),
-            D::Foremal(i) => { let (p, sort, _) = v.foremal[*i]; if let Some((sx, sy, sc)) = k.proj(p) { rita_foremal(&mut s, sort, sx, sy, sc); } }
+            D::Foremal(i) => { let (p, sort, _) = v.foremal[*i]; if let Some((sx, sy, sc)) = k.proj(p) { rita_foremal(&mut s, sort, sx, sy, sc, *i); } }
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
@@ -275,7 +275,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     if a.stiger > 1.2 {
         let tack = ((a.stiger - 1.2) / 2.5).min(1.0);
         let skala = 2.8 * sc / 400.0 * (0.6 + 0.4 * tack);
-        let niva = ["", "m", "f"][crate::recept::niva(400.0 * skala)];
+        let niva = niva_stabil(0xD0 << 32 | i as u64, 400.0 * skala);
         w!(s, r##"<use href="#pmoln3{niva}" opacity="{}" transform="translate({} {}) scale({:.4} {:.4})"/>"##, N(tack), N(x - 200.0 * skala), N(y - 0.9 * sc - 60.0 * skala), skala, skala * 0.8);
     }
 }
@@ -409,7 +409,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
         let skala = sc / 100.0 * st;
         let bredd = crate::recept::bredd(namn) * skala;
         if bredd * 2.0 < crate::recept::MIN_PX { return; } // en prick: ritas inte
-        let niva = ["", "m", "f"][crate::recept::niva(bredd * 2.0)];
+        let niva = niva_stabil(nyckel(1, x, z), bredd * 2.0);
         w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx + bredd * 0.08), N(sy), N(bredd), N(bredd * 0.22));
         w!(s, r##"<use href="#p{namn}{variant}{niva}" transform="translate({} {}) skewX({}) scale({:.4})"/>"##, N(sx), N(sy), N(svaj), skala);
         return;
@@ -432,14 +432,14 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
 }
 
 /// Lösa föremål (kan plockas upp med E): fotpunkt (sx, sy), sc = px per meter.
-fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32) {
+fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32, id: usize) {
     // penselns motiv (cm); en lös sten är en liten variant av stenmotivet
     let (namn, skala) = match sort { "sten" => ("sten", 0.35), "bröd" => ("brod", 1.0), annat => (crate::recept::motiv_for(annat).unwrap_or("kruka"), 1.0) };
     let k = sc / 100.0 * skala;
     let px = crate::recept::bredd(namn) * k * 2.0;
     if px < 3.0 { return; }
-    let niva = ["", "m", "f"][crate::recept::niva(px)];
-    let var = ((sx * 0.37).abs() as usize) % 2;
+    let niva = niva_stabil(0xF0 << 32 | id as u64, px);
+    let var = id % 2;
     w!(s, r##"<use href="#p{namn}{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), k);
 }
 
@@ -523,3 +523,24 @@ fn berg_malat(s: &mut String, k: &Kamera, pts: &[V3], c: &str, kv: f32) {
     if !dl.is_empty() { w!(s, r#"<path fill="{ljus}" d="{dl}"/>"#); }
     if !ds.is_empty() { w!(s, r#"<path fill="{skugga}" d="{ds}"/>"#); }
 }
+
+/// Detaljnivån med marginal: ett motiv byter nivå först när det är 20 % förbi gränsen och byter inte tillbaka förrän det är
+/// 20 % förbi åt andra hållet. Förut bytte ett motiv som låg nära gränsen fram och tillbaka när kameran rörde sig eller
+/// zoomade – det flimrade. Nyckeln är motivets identitet (index eller läge i världen), aldrig läget i bilden.
+fn niva_stabil(nyckel: u64, px: f32) -> &'static str {
+    use std::cell::RefCell;
+    thread_local! { static FORRA: RefCell<std::collections::HashMap<u64, usize>> = RefCell::new(std::collections::HashMap::new()); }
+    let ny = FORRA.with(|f| {
+        let mut f = f.borrow_mut();
+        let forra = f.get(&nyckel).copied();
+        let n = match forra {
+            None => crate::recept::niva(px),
+            Some(g) => { let upp = crate::recept::niva(px / 1.2); let ner = crate::recept::niva(px * 1.2); if upp < g { upp } else if ner > g { ner } else { g } }
+        };
+        if f.len() > 20_000 { f.clear(); }
+        f.insert(nyckel, n);
+        n
+    });
+    ["", "m", "f"][ny]
+}
+fn nyckel(sort: u64, x: f32, z: f32) -> u64 { sort.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ ((x * 10.0).round() as i64 as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F) ^ ((z * 10.0).round() as i64 as u64) }

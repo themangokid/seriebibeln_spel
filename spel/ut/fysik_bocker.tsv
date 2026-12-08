@@ -10,7 +10,7 @@ RUT	2026-12-07 23:40	687d9394	85	0	1		{}
 1SA	2026-12-07 23:40	687d9394	811	1	22	Första Samuelsboken 28:8 265: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
 2SA	2026-12-08 00:38	be37d6f5	695	0	5		{}
 1KI	2026-12-07 23:42	687d9394	817	0	18		{}
-2KI	2026-12-05 18:02	6bfdd156	719	0	17		{}
+2KI	2026-12-08 11:24	bbdf58c1	719	1	6	Andra Kungaboken 10:25 405: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
 1CH	2026-12-07 23:42	687d9394	942	0	24		{}
 2CH	2026-12-07 23:42	687d9394	821	0	24		{}
 EZR	2026-12-07 23:42	687d9394	280	0	7		{}
@@ -18,7 +18,7 @@ NEH	2026-12-07 23:49	aeaa1d42	406	0	10		{}
 EST	2026-12-07 23:49	aeaa1d42	167	0	4		{}
 JOB	2026-12-07 23:49	aeaa1d42	1070	0	3		{}
 PSA	2026-12-07 23:49	aeaa1d42	2527	0	54		{}
-PRO	2026-12-05 18:02	6bfdd156	915	0	8		{}
+PRO	2026-12-08 11:24	bbdf58c1	915	0	4		{}
 ECC	2026-12-07 23:52	aeaa1d42	222	0	2		{}
 SNG	2026-12-07 23:52	aeaa1d42	117	0	1		{}
 ISA	2026-12-07 23:52	aeaa1d42	1292	0	16		{}
@@ -38,8 +38,8 @@ ZEP	2026-12-07 23:59	ed3caf17	53	0	1		{}
 HAG	2026-12-08 00:00	ed3caf17	38	0	0		{}
 ZEC	2026-12-08 00:00	ed3caf17	211	0	0		{}
 MAL	2026-12-08 00:00	ed3caf17	55	0	0		{}
-MAT	2026-12-05 18:02	6bfdd156	1071	1	15	Matteus Evangelium 14:2 89: talaren Herodes utanför bild	{"talaren Herodes utanför bild": 1}
-MRK	2026-12-05 18:02	6bfdd156	678	0	14		{}
+MAT	2026-12-08 11:24	bbdf58c1	1071	1	5	Matteus Evangelium 9:3 89: Matteus är 2.2 gånger så stor som talaren (vid 5.2,0.6, kamera 8.9,2.6,20.6, talare 9.1,-23.7)	{"Matteus är ": 1}
+MRK	2026-12-08 11:24	bbdf58c1	678	1	6	Markus Evangelium 6:50 165: Folket är 2.5 gånger så stor som talaren (vid 3.0,-2.6, kamera 6.5,2.7,14.9, talare 3.9,-28.7)	{"Folket är ": 1}
 LUK	2026-12-05 18:02	6bfdd156	1151	0	16		{}
 JHN	2026-12-08 00:00	ed3caf17	879	0	5		{}
 ACT	2026-12-05 18:02	6bfdd156	1007	2	20	Apostlagärningarna 13:10 53: talaren Paulus utanför bild	{"talaren Paulus utanför bild": 2}

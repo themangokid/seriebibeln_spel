@@ -15,6 +15,7 @@
 //!   verk nivaer [FRÖN]       detaljnivåerna: ritas samma form på alla nivåer? (fjärrans delar som saknas nära = formen hoppar vid zoom; fel → exit 1)
 //!   verk bana                 övningsbanan provas med tangenter (gå, spring, huka, ligg, hoppa, sikta, ta upp, släpp) → /tmp/bana-NN.svg (fel → exit 1)
 //!   verk nivaprov [BOK K:V]   varje mall i design/nivaer.rs provas på sin första plats i Bibeln: en enkel spelare ska klara nivån (fel → exit 1)
+//!   verk flimmer K:V-K:V      zoomar ±4 % och räknar bilder där motiv byter form (variant/detaljnivå): flimmerprovet (fel → exit 1)
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -202,6 +203,31 @@ fn main() {
                 if !n.klar { fel.push(format!("{b} {k}:{v} {}", m.namn)); }
             }
             if fel.is_empty() { println!("nivåerna: alla klarade"); } else { println!("nivåerna: fel i {fel:?}"); std::process::exit(1) }
+        }
+        Some("flimmer") => {
+            // flimmerprovet: på flera zoomnivåer zoomar kameran sakta ±4 % medan den valda figuren går fram och tillbaka;
+            // räknar bilder där något motiv byter form (variant eller detaljnivå) utan att antalet motiv ändras. 0 = inget flimmer.
+            // `verk flimmer bana` = övningsbanan (lösa föremål), annars BOK K:V-K:V.
+            let mut s = if a.get(1).map(|x| x.as_str()) == Some("bana") { spel::Spel::ny_bana(1280.0, 720.0) } else { let (f, t) = omrade(&a[1]); ny_spel(&bok, f, t) };
+            for _ in 0..120 { s.tick(spel::DT, false); }
+            let motiv = |b: &str| { let mut v: Vec<String> = b.match_indices("href=\"#p").map(|(i, _)| b[i + 7..].split('"').next().unwrap_or("").to_string()).collect(); v.sort(); v };
+            let (mut byten, mut bilder) = (0, 0);
+            for bas in [0.6f32, 0.8, 1.0, 1.3, 1.7, 2.2] {
+                s.zoom = bas;
+                for _ in 0..40 { s.tick(spel::DT, false); }
+                let mut forra: Option<Vec<String>> = None;
+                for n in 0..240 {
+                    s.zoom = bas * (1.0 + 0.04 * (n as f32 * 0.07).sin());
+                    s.styr_vald(if (n / 40) % 2 == 0 { spel::kontroller::HOGER } else { spel::kontroller::VANSTER });
+                    s.tick(spel::DT, false);
+                    let m = motiv(&s.rita(spel::DT).to_string());
+                    if let Some(fo) = &forra { if fo.len() == m.len() && *fo != m { byten += 1; if std::env::var("VISA").is_ok() { let ut: Vec<_> = fo.iter().filter(|x| !m.contains(x)).collect(); let inn: Vec<_> = m.iter().filter(|x| !fo.contains(x)).collect(); println!("  zoom {bas} bild {n}: {ut:?} → {inn:?}"); } } }
+                    forra = Some(m); bilder += 1;
+                }
+            }
+            // enstaka byten är riktiga (något kommer närmare och byter nivå en gång, något går ut ur bilden när något annat kommer in); flimmer är när det händer hela tiden
+            println!("flimmer: {byten} av {bilder} bilder byter något motivs form (zoom ±4 % på sex nivåer, figuren går fram och tillbaka)");
+            if byten * 40 > bilder { std::process::exit(1) }
         }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();
