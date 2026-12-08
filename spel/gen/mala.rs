@@ -26,6 +26,18 @@ let svg_ms = t1.elapsed().as_secs_f64() * 1000.0;
 // normal storlek i bilden (stora motiv står längre bort än figurerna, aldrig i full skala)
 let skala = |n: &str| match n { "trad" | "palm" => 0.5, "oliv" => 0.6, "hus" | "klippa" | "trappa" | "grav" => 0.45, "mur" | "pelare" | "kors" => 0.6, _ => 1.0 };
 let mut rader = vec![]; let mut text = String::new(); let mut fel = vec![];
+// maskinens hastighet: en fast referensbild (40 cirklar med kontur) ritas varje gång; tiderna räknas om till referensmaskinen,
+// så att budgeten inte faller på en långsammare dator (förut: samma motiv 2,0 ms på en maskin, 3,7 ms på nästa)
+let referens = {
+    let mut s = String::from(r#"<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">"#);
+    for i in 0..40 { s.push_str(&format!(r##"<circle cx="{}" cy="{}" r="{}" fill="#a08060" stroke="#2a211c" stroke-width="3"/>"##, 20 + (i * 37) % 360, 20 + (i * 53) % 360, 18 + i % 25)); }
+    s.push_str("</svg>");
+    let trad = usvg::Tree::from_str(&s, &usvg::Options::default()).map_err(|e| std::io::Error::other(e.to_string()))?;
+    let mut pix = tiny_skia::Pixmap::new(400, 400).unwrap();
+    (0..30).map(|_| { let t = Instant::now(); resvg::render(&trad, tiny_skia::Transform::identity(), &mut pix.as_mut()); t.elapsed().as_secs_f64() * 1000.0 }).fold(f64::MAX, f64::min)
+};
+let faktor = recept::REFERENS_MS / referens;
+println!("maskinen: referensbilden {referens:.3} ms (referensmaskinen {:.3} ms) → tiderna × {faktor:.2}", recept::REFERENS_MS);
 for (namn, m) in &motiv {
     let inne = klad_drag::motiv_svg(m);
     let element = inne.matches("<path").count();
@@ -33,7 +45,7 @@ for (namn, m) in &motiv {
     let trad = usvg::Tree::from_str(&svg, &usvg::Options::default()).map_err(|e| std::io::Error::other(e.to_string()))?;
     let mut pix = tiny_skia::Pixmap::new(400, 400).unwrap();
     // snabbaste av tio: maskinens övriga last ger brus åt ena hållet, minimum är det stabila måttet
-    let ms = (0..30).map(|_| { let t = Instant::now(); resvg::render(&trad, tiny_skia::Transform::identity(), &mut pix.as_mut()); t.elapsed().as_secs_f64() * 1000.0 }).fold(f64::MAX, f64::min);
+    let ms = (0..30).map(|_| { let t = Instant::now(); resvg::render(&trad, tiny_skia::Transform::identity(), &mut pix.as_mut()); t.elapsed().as_secs_f64() * 1000.0 }).fold(f64::MAX, f64::min) * faktor;
     let (lov, band, ytor) = m.delar.iter().fold((0, 0, 0), |a, d| match d { klad_drag::Del::Blad { .. } => (a.0 + 1, a.1, a.2), klad_drag::Del::Band { .. } => (a.0, a.1 + 1, a.2), _ => (a.0, a.1, a.2 + 1) });
     let kb = inne.len() as f64 / 1024.0;
     if element > recept::MAX_ELEMENT { fel.push(format!("{}: {element} element", m.namn)); }

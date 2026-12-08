@@ -44,6 +44,8 @@ pub const MAX_ELEMENT: usize = 40;
 pub const MAX_KB: usize = 24;
 /// rastrering i normal skala, ms (resvg, en kärna)
 pub const MAX_MS: f64 = 1.5;
+/// referensbildens tid (gen/mala.rs) på maskinen där budgetarna sattes; tiderna räknas om med den
+pub const REFERENS_MS: f64 = 2.7; // uppskattad: samma motiv tog 1,8 gånger så lång tid efter maskinbytet 2026-12-08 (4,83 ms här)
 /// hela ommålningen, ms (alla motiv)
 pub const MAX_MALA_MS: f64 = 200.0;
 
