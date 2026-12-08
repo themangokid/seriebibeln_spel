@@ -4,7 +4,7 @@
 
 use crate::v3::{v3, V3};
 use crate::varld::{self, Block};
-use crate::Spel;
+use crate::{katalog, Spel};
 use std::fmt::Write;
 
 /// det som är valt i redigeraren
@@ -107,16 +107,79 @@ impl Spel {
         self.red_val = None;
     }
     /// nivån som text: en rad per sak (det som klistras in i chatten och blir en riktig nivå)
-    pub fn red_text(&self) -> String {
-        let mut s = String::from("# nivå (meter; block: mitt x y z, halva bredd höjd djup)\n");
-        for b in &self.v.block { let kod = match b.sort { varld::HUS => "HUS", varld::LADA => "LADA", varld::TRAPPA => "TRAPPSTEG", _ => "STEN" }; let _ = writeln!(s, "{kod} {:.1} {:.2} {:.1} {:.2} {:.2} {:.2}", b.c.x, b.c.y, b.c.z, b.h.x, b.h.y, b.h.z); }
-        for f in self.v.foremal.iter().filter(|f| f.2.is_none()) { let _ = writeln!(s, "SAK {} {:.1} {:.1}", f.1, f.0.x, f.0.z); }
-        if let Some((p, _)) = self.v.malflagga { let _ = writeln!(s, "FLAGGA {:.1} {:.2} {:.1}", p.x, p.y, p.z); }
-        if let Some(d) = self.red_du() { let p = self.v.aktorer[d].pos; let _ = writeln!(s, "START {:.1} {:.1}", p.x, p.z); }
-        s
-    }
+    pub fn red_text(&self) -> String { bana_text(&self.v.block, &self.v.foremal, self.v.malflagga.map(|f| f.0), self.red_du().map(|d| self.v.aktorer[d].pos)) }
     /// namnen i bilden (STEN-1, LADA-1, SAK-kruka-2 …), det valda markerat, och en rad överst
     pub fn rita_red(&self, s: &mut String) {
+        self.rita_red_inre(s);
+    }
+    /// en bana ur text in i världen: block, saker, flaggan och start (det som bärs ligger kvar)
+    pub fn tillampa_text(&mut self, text: &str) {
+        self.v.block.clear(); self.v.foremal.retain(|f| f.2.is_some());
+        let mut mal = None; let mut start = None;
+        for rad in text.lines() {
+            let d: Vec<&str> = rad.split_whitespace().collect();
+            let tal = |i: usize| d.get(i).and_then(|t| t.parse::<f32>().ok()).unwrap_or(0.0);
+            match d.first().copied() {
+                Some(k @ ("STEN" | "LADA" | "HUS" | "TRAPPSTEG")) => { let sort = match k { "HUS" => varld::HUS, "LADA" => varld::LADA, "TRAPPSTEG" => varld::TRAPPA, _ => varld::STEN }; self.v.block.push(Block { c: v3(tal(1), tal(2), tal(3)), h: v3(tal(4), tal(5), tal(6)), sort }); }
+                Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = self.v.golv_y(x, z); self.v.foremal.push((v3(x, y, z), p, None)); } }
+                Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
+                Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
+                _ => {}
+            }
+        }
+        self.v.bygg_om_block();
+        if let Some(m) = mal { if let Some(n) = self.niva.as_mut() { n.mal = m; n.klar = false; } }
+        self.v.malflagga = mal.map(|m| (m, false));
+        if let (Some(p), Some(d)) = (start, self.red_du()) { let p = v3(p.x, self.v.golv_y(p.x, p.z) + 0.05, p.z); self.teleport(d, p); }
+    }
+    /// botens omdöme om banan som den står (None utan flagga eller start)
+    pub fn red_dom(&self) -> Option<crate::bedom::Dom> {
+        let (Some((m, _)), Some(d)) = (self.v.malflagga, self.red_du()) else { return None };
+        Some(crate::bedom::bedom(&self.v.block, self.v.aktorer[d].pos, m))
+    }
+    /// "Föreslå": upp till fem varianter av banan (höjder, lägen) som boten kan klara, från lättast (A) till svårast (E).
+    /// Trappor och hus står kvar; flaggan följer blocket den står på. Svaret: en rad per förslag, bokstav, tabb, omdöme.
+    pub fn red_foresla(&mut self) -> String {
+        let (Some((mal, _)), Some(d)) = (self.v.malflagga, self.red_du()) else { self.red_forslag.clear(); return String::new() };
+        let start = self.v.aktorer[d].pos;
+        let under_flagga = self.v.block.iter().position(|b| (mal.x - b.c.x).abs() <= b.h.x + 0.05 && (mal.z - b.c.z).abs() <= b.h.z + 0.05 && (b.c.y + b.h.y - mal.y).abs() < 0.2);
+        let mut fro: u64 = (self.v.block.len() as u64 * 7919) ^ ((mal.x * 100.0) as i64 as u64) ^ 0x9E37_79B9_7F4A_7C15;
+        let mut slump = move || { fro ^= fro << 13; fro ^= fro >> 7; fro ^= fro << 17; (fro % 20001) as f32 / 10000.0 - 1.0 };
+        let mut hittade: Vec<(f32, Vec<Block>, V3, crate::bedom::Dom)> = vec![];
+        for _ in 0..60 {
+            if hittade.len() >= 5 { break; }
+            let mut bl = self.v.block.clone(); let mut m = mal;
+            for (i, b) in bl.iter_mut().enumerate() {
+                if b.sort == varld::TRAPPA || b.sort == varld::HUS { continue; }
+                let (dx, dz, dh) = (snapp(slump() * 0.6), snapp(slump() * 0.3), slump() * 0.25);
+                let pa_marken = (b.c.y - b.h.y).abs() < 0.01;
+                b.c.x += dx; b.c.z += dz; b.h.y = (((b.h.y * (1.0 + dh)) * 20.0).round() / 20.0).max(0.1);
+                if pa_marken { b.c.y = b.h.y; }
+                if under_flagga == Some(i) { m = v3(m.x + dx, b.c.y + b.h.y, m.z + dz); }
+            }
+            let dom = crate::bedom::bedom(&bl, start, m);
+            if !dom.klar { continue; }
+            let s = dom.svarighet();
+            if hittade.iter().any(|h| (h.0 - s).abs() < 0.05 && h.3.text == dom.text) { continue; }
+            hittade.push((s, bl, m, dom));
+        }
+        hittade.sort_by(|a, b| a.0.total_cmp(&b.0));
+        self.red_forslag.clear();
+        let mut ut = String::new();
+        for (i, (_, bl, m, dom)) in hittade.into_iter().enumerate() {
+            let bokstav = (b'A' + i as u8) as char;
+            let text = bana_text(&bl, &self.v.foremal, Some(m), Some(start));
+            let _ = writeln!(ut, "{bokstav}\t{}", dom.text);
+            self.red_forslag.push((text, dom.text));
+        }
+        ut
+    }
+    /// välj förslag i (0 = A); ångra går tillbaka
+    pub fn red_valj(&mut self, i: usize) {
+        let Some((t, _)) = self.red_forslag.get(i).cloned() else { return };
+        self.red_spara(); self.tillampa_text(&t); self.red_val = None;
+    }
+    fn rita_red_inre(&self, s: &mut String) {
         if !self.red { return; }
         let r = |v: f32| (v * 10.0).round() / 10.0;
         let mut etikett = |s: &mut String, x: f32, y: f32, text: &str, vald: bool| {
@@ -137,8 +200,23 @@ impl Spel {
         for (i, f) in self.v.foremal.iter().enumerate() { if f.2.is_none() { if let Some((x, y, sc)) = self.kam.proj(f.0) { etikett(s, x, y - 0.5 * sc - 10.0, &format!("SAK-{}-{}", f.1, i + 1), self.red_val == Some(RObj::Sak(i))); } } }
         if let Some((p, _)) = self.v.malflagga { if let Some((x, y, _)) = self.kam.proj(p) { etikett(s, x, y + 16.0, "FLAGGA", self.red_val == Some(RObj::Flagga)); } }
         if let Some(d) = self.red_du() { if let Some((x, y, _)) = self.kam.proj(self.v.aktorer[d].pos) { etikett(s, x, y + 16.0, "START", self.red_val == Some(RObj::Start)); } }
+        if let Some(d) = self.red_dom() {
+            let b = d.text.chars().count() as f32 * 7.6 + 24.0;
+            let (bg, fg) = if d.klar { ("#2f6b3a", "#eaffea") } else { ("#8a2a1e", "#ffece8") };
+            let _ = write!(s, r##"<g transform="translate({} 52)"><rect x="{}" y="-14" width="{}" height="26" rx="6" fill="{bg}" opacity=".92"/><text y="4" font-size="13" font-family="sans-serif" fill="{fg}" text-anchor="middle" textLength="{}" lengthAdjust="spacingAndGlyphs">{}</text></g>"##, r(self.kam.w / 2.0), r(-b / 2.0), r(b), r(b - 24.0), d.text);
+        }
         let rad = "REDIGERAR · klicka och dra · hjulet: blockets höjd · Delete: ta bort · Ctrl+Z: ångra · F2: spela";
         let b = rad.chars().count() as f32 * 7.6 + 24.0;
         let _ = write!(s, r##"<g transform="translate({} 22)"><rect x="{}" y="-14" width="{}" height="26" rx="6" fill="#ffd75e" opacity=".95"/><text y="4" font-size="13" font-family="sans-serif" fill="#2a211c" text-anchor="middle" textLength="{}" lengthAdjust="spacingAndGlyphs">{rad}</text></g>"##, r(self.kam.w / 2.0), r(-b / 2.0), r(b), r(b - 24.0));
     }
+}
+
+/// en bana som text: en rad per sak (det som klistras in i chatten och blir en riktig nivå)
+pub fn bana_text(block: &[Block], saker: &[(V3, &'static str, Option<usize>)], flagga: Option<V3>, start: Option<V3>) -> String {
+    let mut s = String::from("# nivå (meter; block: mitt x y z, halva bredd höjd djup)\n");
+    for b in block { let kod = match b.sort { varld::HUS => "HUS", varld::LADA => "LADA", varld::TRAPPA => "TRAPPSTEG", _ => "STEN" }; let _ = writeln!(s, "{kod} {:.2} {:.2} {:.2} {:.3} {:.2} {:.2}", b.c.x, b.c.y, b.c.z, b.h.x, b.h.y, b.h.z); }
+    for f in saker.iter().filter(|f| f.2.is_none()) { let _ = writeln!(s, "SAK {} {:.1} {:.1}", f.1, f.0.x, f.0.z); }
+    if let Some(p) = flagga { let _ = writeln!(s, "FLAGGA {:.2} {:.2} {:.2}", p.x, p.y, p.z); }
+    if let Some(p) = start { let _ = writeln!(s, "START {:.1} {:.1}", p.x, p.z); }
+    s
 }

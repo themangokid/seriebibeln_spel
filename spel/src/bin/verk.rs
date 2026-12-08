@@ -325,8 +325,20 @@ fn main() {
             println!("{t}");
             let s2 = spel::Spel::ny_bana_ur_text(1280.0, 720.0, &t);
             if s2.v.block.len() != s.v.block.len() || s2.v.malflagga.is_none() { fel.push(format!("texten byggdes om till {} block (väntat {})", s2.v.block.len(), s.v.block.len())); }
-            for (_, bt) in spel::banor::BANOR { let b = spel::Spel::ny_bana_ur_text(1280.0, 720.0, bt); if b.v.block.is_empty() || b.v.malflagga.is_none() { fel.push("en bana i design/banor.rs byggdes inte".into()); } }
-            if fel.is_empty() { println!("redigeraren: välja, dra, höjd, katalogen ({} poster), ta bort, ångra och skicka fungerar; {bild} bilder i /tmp/red-NN.svg", spel::katalog::KATALOG.len()); } else { println!("redigeraren: fel: {fel:?}"); std::process::exit(1) }
+            for (namn, bt) in spel::banor::BANOR { let b = spel::Spel::ny_bana_ur_text(1280.0, 720.0, bt); if b.v.block.is_empty() || b.v.malflagga.is_none() { fel.push("en bana i design/banor.rs byggdes inte".into()); } match b.red_dom() { Some(d) if d.klar => println!("omdöme {namn}: {}", d.text), d => fel.push(format!("omdöme {namn}: {:?}", d.map(|d| d.text))) } }
+            // botens omdöme och förslagen: klätterbanan går, varianterna går, en flagga 9 m upp går inte
+            let mut s3 = spel::Spel::ny_bana_ur_text(1280.0, 720.0, spel::banor::BANOR[0].1);
+            match s3.red_dom() { Some(d) if d.klar => println!("omdöme {}: {}", spel::banor::BANOR[0].0, d.text), d => fel.push(format!("omdöme bana 1: {:?}", d.map(|d| d.text))) }
+            let forslag = s3.red_foresla(); print!("{forslag}");
+            let n = forslag.lines().count();
+            if n < 2 { fel.push(format!("Föreslå gav {n} förslag")); }
+            let nb3 = s3.v.block.len();
+            s3.red_valj(n - 1);
+            if !s3.red_dom().map(|d| d.klar).unwrap_or(false) { fel.push("det valda förslaget går inte".into()); }
+            s3.red_angra(); if s3.v.block.len() != nb3 { fel.push("ångra efter förslaget".into()); }
+            if let Some((p, _)) = s3.v.malflagga { s3.v.malflagga = Some((spel::v3::v3(p.x, 9.0, p.z), false)); }
+            match s3.red_dom() { Some(d) if !d.klar => println!("omdöme flagga 9 m: {}", d.text), d => fel.push(format!("flagga 9 m upp sades gå: {:?}", d.map(|d| d.text))) }
+            if fel.is_empty() { println!("redigeraren: välja, dra, höjd, katalogen ({} poster), ta bort, ångra, skicka, omdöme och Föreslå fungerar; {bild} bilder i /tmp/red-NN.svg", spel::katalog::KATALOG.len()); } else { println!("redigeraren: fel: {fel:?}"); std::process::exit(1) }
         }
         Some("steg") => {
             // steglängd ur den ritade rörelsen, och steg per minut vid spelarens fart (gå 2,0, spring 5,2, smyg 1,0 m/s)

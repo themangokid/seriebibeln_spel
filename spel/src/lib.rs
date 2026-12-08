@@ -1,6 +1,7 @@
 //! Spelet: världen + regi + kamera + bild. Används av webbläsaren (WebAssembly) och av körningar i terminalen.
 pub mod bild;
 pub mod redigera;
+pub mod bedom;
 pub mod regi;
 pub mod rigg;
 pub mod v3;
@@ -62,7 +63,7 @@ pub struct Spel {
     /// spelbara stunder (design/nivaer.rs): på i webbläsaren, av i proven; den som pågår och den som väntar på platsbytet
     pub nivaer_pa: bool, pub niva: Option<Niva>, pub niva_vantar: Option<usize>,
     /// nivåredigeraren (src/redigera.rs): på/av, det valda, om det dras, lägen att ångra till
-    pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>,
+    pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>, pub red_forslag: Vec<(String, String)>,
     /// förlåtande hopp (Celeste): ett hopp tryckt strax före landningen sparas (buffert), och man kan hoppa en kort stund efter en kant (coyote time)
     pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool, pub hopp_haller: bool,
 }
@@ -96,7 +97,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false };
         s.starta(0);
         s
     }
@@ -623,6 +624,8 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn red_placera(i: u32) { spel().red_placera(i as usize); }
 #[no_mangle] pub extern "C" fn red_ta_bort() { spel().red_ta_bort(); }
 #[no_mangle] pub extern "C" fn red_angra() { spel().red_angra(); }
+#[no_mangle] pub extern "C" fn red_foresla() { let t = spel().red_foresla(); satt_text(t); }
+#[no_mangle] pub extern "C" fn red_valj(i: u32) { spel().red_valj(i as usize); }
 #[no_mangle] pub extern "C" fn red_text() { let t = spel().red_text(); satt_text(t); }
 #[no_mangle] pub extern "C" fn ar_bana() -> u32 { spel().bana as u32 }
 #[no_mangle] pub extern "C" fn sikte(x: f32, y: f32) { spel().sikte = if x < 0.0 { None } else { Some((x, y)) }; }
@@ -775,22 +778,7 @@ impl Spel {
         s.v.block.clear(); s.v.bygg_om_block(); s.v.foremal.clear();
         // ingen bädd och inget folk: banan ur text har bara block, saker och flaggan (mallen "taken")
         if let Some(n) = s.niva.as_mut() { n.saker.clear(); let folk = std::mem::take(&mut n.folk); if let Some(i) = nivaer::MALLAR.iter().position(|m| m.namn == "taken") { n.mall = i; } for a in folk { s.v.aktorer[a].synlig = false; s.teleport(a, v3(-900.0, 0.0, -50.0)); } }
-        let mut mal = None; let mut start = None;
-        for rad in text.lines() {
-            let d: Vec<&str> = rad.split_whitespace().collect();
-            let tal = |i: usize| d.get(i).and_then(|t| t.parse::<f32>().ok()).unwrap_or(0.0);
-            match d.first().copied() {
-                Some(k @ ("STEN" | "LADA" | "HUS" | "TRAPPSTEG")) => { let sort = match k { "HUS" => varld::HUS, "LADA" => varld::LADA, "TRAPPSTEG" => varld::TRAPPA, _ => varld::STEN }; s.v.lagg_block(v3(tal(1), tal(2), tal(3)), v3(tal(4), tal(5), tal(6)), sort); }
-                Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = s.v.golv_y(x, z); s.v.foremal.push((v3(x, y, z), p, None)); } }
-                Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
-                Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
-                _ => {}
-            }
-        }
-        s.v.bygg_om_block();
-        if let Some(n) = s.niva.as_mut() { if let Some(m) = mal { n.mal = m; } }
-        s.v.malflagga = mal.map(|m| (m, false));
-        if let (Some(p), Some(d)) = (start, s.niva.as_ref().map(|n| n.du)) { let p = v3(p.x, s.v.golv_y(p.x, p.z) + 0.05, p.z); s.teleport(d, p); }
+        s.tillampa_text(text);
         s
     }
 }
