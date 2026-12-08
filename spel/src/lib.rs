@@ -2,6 +2,7 @@
 pub mod bild;
 pub mod redigera;
 pub mod bedom;
+pub mod scen;
 pub mod regi;
 pub mod rigg;
 pub mod v3;

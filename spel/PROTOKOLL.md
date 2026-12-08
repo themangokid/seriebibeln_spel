@@ -146,3 +146,4 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 - Gud syns aldrig (röst, ljus). Jesus kan aldrig spelas. I GT finns Jesus inte i bild.
 - Allt genereras ur tabeller i Rust; inga specialfall per bild eller per bok; bara SVG.
 - Mät först; budgetar och om-så-regler i `STRATEGI.md`; avbryt det som tar för lång tid.
+- WebGL-grenen (`funktion/webgl`, inte i main förrän klar): `src/bin/webgl_prov.rs` och `dev/webgl_jamfor.rs` – spelets bild genom scenlistan (`src/scen.rs`), jämförd bildpunkt för bildpunkt; se `WEBGL.md`.

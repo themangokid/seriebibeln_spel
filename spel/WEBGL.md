@@ -1,0 +1,41 @@
+# WebGL-grenen (`funktion/webgl`)
+
+Beslut 2026-12-08: spelet ska ritas med lyon (vektorbanor → trianglar) och WebGL2, som Ruffle gör med Flash-grafik.
+Grenen slås **inte** ihop med `main` förrän den är klar och användaren sagt ja (CLAUDE.md). `main` fungerar helt utan den.
+
+## Hur grenen hålls ihop med main
+
+Grenen rör inte koden som ritar (`bild.rs`, `pensel.rs`, `rigg.rs` …). Den läser den SVG som spelet redan skriver och
+gör om den till en scenlista. Allt nytt som läggs till på `main` (saker, bakgrunder, personer, djur) följer därför med
+av sig självt, så länge det ritas med samma sorters SVG-element. Grenen lägger nästan bara till nya filer:
+
+- `src/scen.rs`: SVG-text → ritningar (bana, fyllning/gradient, kontur, genomskinlighet, matris), i målarordning
+- `src/bin/webgl_prov.rs`: läser bilder ur övningsbanorna och böckerna, skriver tillbaka dem som SVG
+- `dev/webgl_jamfor.rs`: jämför originalet och scenlistans bild bildpunkt för bildpunkt (gräns 0,5 %)
+- ändringar i delade filer: en rad i `src/lib.rs` (`pub mod scen;`) och tre beroenden i `Cargo.toml`
+
+Hämta in main ofta: `git checkout funktion/webgl && git merge main`, kör proven nedan.
+
+## Det SVG:n innehåller (inventerat 2026-12-08)
+
+path, ellipse, circle, rect, g, use/symbol, defs (element med id, som textens tecken #q…), linearGradient och
+radialGradient med stop, `<style>` med `.klass{fill:…}` (färger som byts med tid på dygnet), transform (translate,
+scale, rotate, skewX), fill, stroke, stroke-width, stroke-linejoin/-linecap, opacity, och delarnas `<!--t dx dy-->`.
+Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig det; jämförelsen visar det direkt.
+
+## Steg
+
+1. **Scenlistan** – klar 2026-12-08. 11 bilder (övningsbanorna, sjön i storm, Gerasa, kväll, skeppsbrottet, en stad,
+   skapelsen, Getsemane): högst 0,008 % av bildpunkterna skiljer (kantutjämning). En bild läses på 0,7–2 ms.
+2. Penselns motiv och textens tecken till triangelnät en gång (lyon), uppladdade till grafikkortet.
+3. Det som ändras varje bildruta (figurerna) styckas i wasm varje bildruta.
+4. WebGL2-bro: buffert i wasm-minnet, genererad JS-loop, shaders för fyllning och gradienter, MSAA.
+5. Text: som nu (SVG ovanpå) eller som tecken i triangelnät.
+6. Prov i kedjan: samma bild med båda vägarna, jämförd.
+7. Val: WebGL2 när det finns, annars SVG.
+
+## Prov
+
+```
+cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk --features=image dev/webgl_jamfor.rs
+```

@@ -1,0 +1,238 @@
+//! Scenlistan (WebGL-grenen, `funktion/webgl`): bilden som spelet skriver (SVG-text) läses tillbaka till en lista av
+//! ritningar: en vektorbana, fyllning eller kontur, genomskinlighet och transform, i målarordning. Grenen rör inte koden
+//! som ritar (bild.rs, pensel.rs): allt som läggs till på main följer med av sig självt, så länge det ritas med samma
+//! sorters element. Det spelet använder (inventerat 2026-12-08): path, ellipse, circle, rect, g, use/symbol,
+//! linearGradient/radialGradient med stop, <style> med .klass{fill:…}, transform (translate, scale, rotate, skewX),
+//! fill, stroke, stroke-width, stroke-linejoin/-linecap, opacity, och delarnas "<!--t dx dy-->" (bild::cachad).
+//! text läses inte hit: texten ligger kvar som SVG ovanpå.
+//!
+//! Listan ritas sedan av lyon (trianglar) och WebGL2. `till_svg` skriver tillbaka listan som SVG, så att proven kan
+//! jämföra den med originalet bildpunkt för bildpunkt.
+
+use lyon::math::point;
+use lyon::path::Path;
+use std::collections::HashMap;
+use std::fmt::Write;
+
+pub type Matris = [f32; 6]; // a b c d e f (som SVG: x' = a x + c y + e, y' = b x + d y + f)
+const ETT: Matris = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+fn mul(m: &Matris, n: &Matris) -> Matris {
+    [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]
+}
+
+/// en färg (r g b a, 0–1)
+pub type Rgba = [f32; 4];
+
+#[derive(Clone, Debug)]
+pub struct Stopp { pub offset: f32, pub farg: Rgba }
+#[derive(Clone, Debug)]
+pub enum Gradient { Linjar { x1: f32, y1: f32, x2: f32, y2: f32, stopp: Vec<Stopp> }, Radiell { cx: f32, cy: f32, r: f32, stopp: Vec<Stopp> } }
+
+#[derive(Clone, Debug)]
+pub enum Farg { Fast(Rgba), Gradient(String), /** färg ur bildens <style> (.t0 …), som byts med tid på dygnet: avgörs när motivet används */ Klass(String), /** ärvs från den som använder motivet (<use> i en <g fill=…>, som textens tecken) */ Arv }
+
+#[derive(Clone, Debug)]
+pub struct Kontur { pub farg: Rgba, pub bredd: f32, pub rund_fog: bool, pub rund_ande: bool }
+
+/// en ritning: banan i sitt eget koordinatsystem, och matrisen till bilden
+#[derive(Clone, Debug)]
+pub struct Ritning { pub bana: Path, pub fyll: Option<Farg>, pub kontur: Option<Kontur>, pub opacitet: f32, pub matris: Matris }
+
+/// det som delas av alla bilder: penselns motiv (symboler) och gradienterna
+#[derive(Default)]
+pub struct Defs { pub symboler: HashMap<String, Vec<Ritning>>, pub gradienter: HashMap<String, Gradient> }
+
+/// arvet från <g>: fyllning, kontur, genomskinlighet, transform
+#[derive(Clone)]
+struct Arv { fyll: Option<Farg>, kontur_farg: Option<Rgba>, bredd: f32, rund_fog: bool, rund_ande: bool, opacitet: f32, matris: Matris }
+impl Default for Arv { fn default() -> Arv { Arv { fyll: Some(Farg::Fast([0.0, 0.0, 0.0, 1.0])), kontur_farg: None, bredd: 1.0, rund_fog: false, rund_ande: false, opacitet: 1.0, matris: ETT } } }
+
+fn farg(t: &str) -> Option<Rgba> {
+    let c: svgtypes::Color = t.trim().parse().ok()?;
+    Some([c.red as f32 / 255.0, c.green as f32 / 255.0, c.blue as f32 / 255.0, c.alpha as f32 / 255.0])
+}
+fn malning(t: &str) -> Option<Option<Farg>> {
+    let t = t.trim();
+    if t == "none" { return Some(None); }
+    if let Some(id) = t.strip_prefix("url(#").and_then(|r| r.strip_suffix(')')) { return Some(Some(Farg::Gradient(id.to_string()))); }
+    if t == "currentColor" { return Some(Some(Farg::Fast([0.0, 0.0, 0.0, 1.0]))); }
+    farg(t).map(|c| Some(Farg::Fast(c)))
+}
+fn matris(t: &str) -> Matris {
+    match t.parse::<svgtypes::Transform>() { Ok(m) => [m.a as f32, m.b as f32, m.c as f32, m.d as f32, m.e as f32, m.f as f32], Err(_) => ETT }
+}
+fn tal(a: &HashMap<&str, &str>, k: &str, std: f32) -> f32 { a.get(k).and_then(|v| v.trim().parse().ok()).unwrap_or(std) }
+
+fn bana_ur_d(d: &str) -> Path {
+    let mut b = Path::builder();
+    let mut oppen = false;
+    for seg in svgtypes::SimplifyingPathParser::from(d) {
+        let Ok(seg) = seg else { break };
+        match seg {
+            svgtypes::SimplePathSegment::MoveTo { x, y } => { if oppen { b.end(false); } b.begin(point(x as f32, y as f32)); oppen = true; }
+            svgtypes::SimplePathSegment::LineTo { x, y } => { if oppen { b.line_to(point(x as f32, y as f32)); } }
+            svgtypes::SimplePathSegment::Quadratic { x1, y1, x, y } => { if oppen { b.quadratic_bezier_to(point(x1 as f32, y1 as f32), point(x as f32, y as f32)); } }
+            svgtypes::SimplePathSegment::CurveTo { x1, y1, x2, y2, x, y } => { if oppen { b.cubic_bezier_to(point(x1 as f32, y1 as f32), point(x2 as f32, y2 as f32), point(x as f32, y as f32)); } }
+            svgtypes::SimplePathSegment::ClosePath => { if oppen { b.end(true); oppen = false; } }
+        }
+    }
+    if oppen { b.end(false); }
+    b.build()
+}
+fn ellips(cx: f32, cy: f32, rx: f32, ry: f32) -> Path {
+    let mut b = Path::builder();
+    b.add_ellipse(point(cx, cy), lyon::math::vector(rx, ry), lyon::math::Angle::radians(0.0), lyon::path::Winding::Positive);
+    b.build()
+}
+fn rektangel(x: f32, y: f32, w: f32, h: f32, r: f32) -> Path {
+    let mut b = Path::builder();
+    let rr = lyon::math::Box2D::new(point(x, y), point(x + w, y + h));
+    if r > 0.0 { b.add_rounded_rectangle(&rr, &lyon::path::builder::BorderRadii::new(r.min(w / 2.0).min(h / 2.0)), lyon::path::Winding::Positive); } else { b.add_rectangle(&rr, lyon::path::Winding::Positive); }
+    b.build()
+}
+
+/// läser SVG-text (en bild, eller defs) till ritningar; symboler och gradienter hamnar i `defs`
+fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
+    let mut stack: Vec<Arv> = vec![Arv::default()];
+    // inne i <symbol id=…>: ritningarna dit i stället
+    let mut symbol: Option<(String, Vec<Ritning>)> = None;
+    let mut gradient: Option<(String, Gradient)> = None;
+    let mut klasser: HashMap<String, Rgba> = HashMap::new();
+    // delens flytt ("<!--t dx dy-->") gäller till nästa del eller lager
+    let mut flytt: Option<Matris> = None;
+    let mut i_stil = false; let mut i_text = false; let mut i_defs = 0usize;
+    let mut namn = String::new();
+    let mut attr: Vec<(String, String)> = vec![];
+    let hantera = |namn: &str, attr: &[(String, String)], tom: bool, stack: &mut Vec<Arv>, symbol: &mut Option<(String, Vec<Ritning>)>, gradient: &mut Option<(String, Gradient)>, klasser: &HashMap<String, Rgba>, flytt: &Option<Matris>, defs: &mut Defs, ut: &mut Vec<Ritning>, i_stil: &mut bool, i_text: &mut bool, i_defs: &mut usize| {
+        let a: HashMap<&str, &str> = attr.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        let mut arv = stack.last().cloned().unwrap_or_default();
+        if let Some(k) = a.get("class") { arv.fyll = Some(match klasser.get(*k) { Some(c) if symbol.is_none() => Farg::Fast(*c), _ => Farg::Klass(k.to_string()) }); }
+        if let Some(f) = a.get("fill").and_then(|t| malning(t)) { arv.fyll = f; }
+        if let Some(s) = a.get("stroke") { arv.kontur_farg = if s.trim() == "none" { None } else { farg(s) }; }
+        if let Some(w) = a.get("stroke-width") { arv.bredd = w.trim().parse().unwrap_or(arv.bredd); }
+        if let Some(j) = a.get("stroke-linejoin") { arv.rund_fog = j.trim() == "round"; }
+        if let Some(c) = a.get("stroke-linecap") { arv.rund_ande = c.trim() == "round"; }
+        if let Some(o) = a.get("opacity") { arv.opacitet *= o.trim().parse::<f32>().unwrap_or(1.0); }
+        if let Some(t) = a.get("transform") { arv.matris = mul(&arv.matris, &matris(t)); }
+        let id_i_defs = if *i_defs > 0 && symbol.is_none() { a.get("id").map(|x| x.to_string()) } else { None };
+        let rita = |bana: Path, arv: &Arv, symbol: &mut Option<(String, Vec<Ritning>)>, ut: &mut Vec<Ritning>, defs: &mut Defs| {
+            let kontur = arv.kontur_farg.map(|f| Kontur { farg: f, bredd: arv.bredd, rund_fog: arv.rund_fog, rund_ande: arv.rund_ande });
+            let m = if symbol.is_none() { match flytt { Some(f) => mul(f, &arv.matris), None => arv.matris } } else { arv.matris };
+            let r = Ritning { bana, fyll: arv.fyll.clone(), kontur, opacitet: arv.opacitet, matris: m };
+            if let Some(id) = &id_i_defs { defs.symboler.insert(id.clone(), vec![r]); return; }
+            if *i_defs > 0 && symbol.is_none() { return; }
+            match symbol { Some((_, v)) => v.push(r), None => ut.push(r) }
+        };
+        match namn {
+            "g" | "svg" => { if !tom { stack.push(arv); } }
+            "defs" => { if !tom { *i_defs += 1; let mut ny = arv; ny.fyll = Some(Farg::Arv); stack.push(ny); } }
+            "symbol" => { if let Some(id) = a.get("id") { *symbol = Some((id.to_string(), vec![])); } let mut ny = Arv::default(); ny.matris = ETT; ny.fyll = Some(Farg::Arv); if !tom { stack.push(ny); } }
+            "path" => { if let Some(d) = a.get("d") { rita(bana_ur_d(d), &arv, symbol, ut, defs); } }
+            "ellipse" => rita(ellips(tal(&a, "cx", 0.0), tal(&a, "cy", 0.0), tal(&a, "rx", 0.0), tal(&a, "ry", 0.0)), &arv, symbol, ut, defs),
+            "circle" => { let r = tal(&a, "r", 0.0); rita(ellips(tal(&a, "cx", 0.0), tal(&a, "cy", 0.0), r, r), &arv, symbol, ut, defs) }
+            "rect" => rita(rektangel(tal(&a, "x", 0.0), tal(&a, "y", 0.0), tal(&a, "width", 0.0), tal(&a, "height", 0.0), tal(&a, "rx", 0.0)), &arv, symbol, ut, defs),
+            "use" => {
+                // motivet: symbolens ritningar med användningens transform (och delens flytt) framför sin egen
+                if let Some(id) = a.get("href").or(a.get("xlink:href")).and_then(|h| h.strip_prefix('#')) {
+                    if let Some(sym) = defs.symboler.get(id) {
+                        let xy = [1.0, 0.0, 0.0, 1.0, tal(&a, "x", 0.0), tal(&a, "y", 0.0)];
+                        let yttre = mul(&if symbol.is_none() { match flytt { Some(f) => mul(f, &arv.matris), None => arv.matris } } else { arv.matris }, &xy);
+                        for r in sym { let mut r = r.clone(); r.matris = mul(&yttre, &r.matris); r.opacitet *= arv.opacitet; if let Some(Farg::Arv) = &r.fyll { r.fyll = arv.fyll.clone(); } if symbol.is_none() { if let Some(Farg::Klass(k)) = &r.fyll { r.fyll = Some(Farg::Fast(klasser.get(k).copied().unwrap_or([0.0, 0.0, 0.0, 1.0]))); } if let Some(Farg::Arv) = &r.fyll { r.fyll = Some(Farg::Fast([0.0, 0.0, 0.0, 1.0])); } } match symbol { Some((_, v)) => v.push(r), None => ut.push(r) } }
+                    }
+                }
+            }
+            "linearGradient" => { if let Some(id) = a.get("id") { *gradient = Some((id.to_string(), Gradient::Linjar { x1: tal(&a, "x1", 0.0), y1: tal(&a, "y1", 0.0), x2: tal(&a, "x2", 1.0), y2: tal(&a, "y2", 0.0), stopp: vec![] })); } if tom { if let Some((id, g)) = gradient.take() { defs.gradienter.insert(id, g); } } }
+            "radialGradient" => { if let Some(id) = a.get("id") { *gradient = Some((id.to_string(), Gradient::Radiell { cx: tal(&a, "cx", 0.5), cy: tal(&a, "cy", 0.5), r: tal(&a, "r", 0.5), stopp: vec![] })); } if tom { if let Some((id, g)) = gradient.take() { defs.gradienter.insert(id, g); } } }
+            "stop" => {
+                let mut c = a.get("stop-color").and_then(|t| if t.trim() == "currentColor" { Some([0.0, 0.0, 0.0, 1.0]) } else { farg(t) }).unwrap_or([0.0, 0.0, 0.0, 1.0]);
+                c[3] *= tal(&a, "stop-opacity", 1.0);
+                let o = a.get("offset").map(|t| t.trim()).map(|t| if let Some(p) = t.strip_suffix('%') { p.parse::<f32>().unwrap_or(0.0) / 100.0 } else { t.parse().unwrap_or(0.0) }).unwrap_or(0.0);
+                if let Some((_, g)) = gradient.as_mut() { match g { Gradient::Linjar { stopp, .. } | Gradient::Radiell { stopp, .. } => stopp.push(Stopp { offset: o, farg: c }) } }
+            }
+            "style" => { if !tom { *i_stil = true; } }
+            "text" => { if !tom { *i_text = true; } }
+            _ => {}
+        }
+    };
+    for tok in xmlparser::Tokenizer::from(text) {
+        let tok = match tok { Ok(t) => t, Err(e) => { if cfg!(debug_assertions) || std::env::var("SCEN_FEL").is_ok() { eprintln!("scen: {e}"); } break } };
+        match tok {
+            xmlparser::Token::Comment { text, .. } => {
+                let t = text.as_str();
+                if let Some(r) = t.strip_prefix("t ") { let mut it = r.split_whitespace().filter_map(|x| x.parse::<f32>().ok()); let (x, y) = (it.next().unwrap_or(0.0), it.next().unwrap_or(0.0)); flytt = Some([1.0, 0.0, 0.0, 1.0, x, y]); }
+                else if t == "del" || t == "lager" { flytt = None; }
+            }
+            xmlparser::Token::ElementStart { local, .. } => { namn = local.as_str().to_string(); attr.clear(); }
+            xmlparser::Token::Attribute { prefix, local, value, .. } => { let k = if prefix.is_empty() { local.as_str().to_string() } else { format!("{}:{}", prefix.as_str(), local.as_str()) }; attr.push((k, value.as_str().to_string())); }
+            xmlparser::Token::ElementEnd { end, .. } => match end {
+                xmlparser::ElementEnd::Open => hantera(&namn, &attr, false, &mut stack, &mut symbol, &mut gradient, &klasser, &flytt, defs, ut, &mut i_stil, &mut i_text, &mut i_defs),
+                xmlparser::ElementEnd::Empty => hantera(&namn, &attr, true, &mut stack, &mut symbol, &mut gradient, &klasser, &flytt, defs, ut, &mut i_stil, &mut i_text, &mut i_defs),
+                xmlparser::ElementEnd::Close(_, local) => match local.as_str() {
+                    "g" | "svg" => { if stack.len() > 1 { stack.pop(); } }
+                    "symbol" => { if stack.len() > 1 { stack.pop(); } if let Some((id, v)) = symbol.take() { defs.symboler.insert(id, v); } }
+                    "linearGradient" | "radialGradient" => { if let Some((id, g)) = gradient.take() { defs.gradienter.insert(id, g); } }
+                    "style" => i_stil = false,
+                    "defs" => { i_defs = i_defs.saturating_sub(1); if stack.len() > 1 { stack.pop(); } }
+                    "text" => i_text = false,
+                    _ => {}
+                },
+            },
+            xmlparser::Token::Text { text } if i_stil => {
+                // .t0{fill:#827883} …
+                for regel in text.as_str().split('}') {
+                    let Some((sel, kropp)) = regel.split_once('{') else { continue };
+                    let Some(k) = sel.trim().strip_prefix('.') else { continue };
+                    for dek in kropp.split(';') { if let Some((p, v)) = dek.split_once(':') { if p.trim() == "fill" { if let Some(c) = farg(v) { klasser.insert(k.to_string(), c); } } } }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Defs {
+    /// penselns motiv och gradienterna, ur Spel::defs() (en gång)
+    pub fn ur(text: &str) -> Defs { let mut d = Defs::default(); let mut skrap = vec![]; las_in(&format!("<svg><defs>{text}</defs></svg>"), &mut d, &mut skrap); d }
+}
+
+/// en bild (det spelet skriver varje bildruta) till ritningar; bildens egna gradienter läggs till i defs
+pub fn las(bild: &str, defs: &mut Defs) -> Vec<Ritning> {
+    let hel = format!("<svg>{bild}</svg>");
+    // SVG får peka framåt: textens tecken (#q…) används innan de definieras längre ner i bilden. Först symbolerna och
+    // gradienterna, sedan ritningarna.
+    if bild.contains("<symbol") { let mut skrap = vec![]; las_in(&hel, defs, &mut skrap); }
+    let mut ut = vec![]; las_in(&hel, defs, &mut ut); ut
+}
+
+/// listan som SVG igen (för proven: ska se ut exakt som originalet)
+pub fn till_svg(ritningar: &[Ritning], defs: &Defs, w: f32, h: f32) -> String {
+    let mut s = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>"#);
+    let rgba = |c: &Rgba| format!("rgb({},{},{})", (c[0] * 255.0).round(), (c[1] * 255.0).round(), (c[2] * 255.0).round());
+    for (id, g) in &defs.gradienter {
+        let stopp = |st: &[Stopp]| st.iter().map(|x| format!(r#"<stop offset="{}" stop-color="{}" stop-opacity="{}"/>"#, x.offset, rgba(&x.farg), x.farg[3])).collect::<String>();
+        match g {
+            Gradient::Linjar { x1, y1, x2, y2, stopp: st } => { let _ = write!(s, r#"<linearGradient id="{id}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{}</linearGradient>"#, stopp(st)); }
+            Gradient::Radiell { cx, cy, r, stopp: st } => { let _ = write!(s, r#"<radialGradient id="{id}" cx="{cx}" cy="{cy}" r="{r}">{}</radialGradient>"#, stopp(st)); }
+        }
+    }
+    s.push_str("</defs>");
+    for r in ritningar {
+        let mut d = String::new();
+        for ev in r.bana.iter() {
+            match ev {
+                lyon::path::Event::Begin { at } => { let _ = write!(d, "M{} {}", at.x, at.y); }
+                lyon::path::Event::Line { to, .. } => { let _ = write!(d, "L{} {}", to.x, to.y); }
+                lyon::path::Event::Quadratic { ctrl, to, .. } => { let _ = write!(d, "Q{} {} {} {}", ctrl.x, ctrl.y, to.x, to.y); }
+                lyon::path::Event::Cubic { ctrl1, ctrl2, to, .. } => { let _ = write!(d, "C{} {} {} {} {} {}", ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, to.x, to.y); }
+                lyon::path::Event::End { close, .. } => { if close { d.push('Z'); } }
+            }
+        }
+        let fyll = match &r.fyll { None => "none".to_string(), Some(Farg::Gradient(id)) => format!("url(#{id})"), Some(Farg::Fast(c)) => rgba(c), Some(Farg::Klass(_)) | Some(Farg::Arv) => "black".to_string() };
+        let fyll_op = match &r.fyll { Some(Farg::Fast(c)) => c[3], _ => 1.0 };
+        let kontur = r.kontur.as_ref().map(|k| format!(r#" stroke="{}" stroke-opacity="{}" stroke-width="{}"{}{}"#, rgba(&k.farg), k.farg[3], k.bredd, if k.rund_fog { r#" stroke-linejoin="round""# } else { "" }, if k.rund_ande { r#" stroke-linecap="round""# } else { "" })).unwrap_or_default();
+        let m = r.matris;
+        let _ = write!(s, r#"<path d="{d}" fill="{fyll}" fill-opacity="{fyll_op}"{kontur} opacity="{}" transform="matrix({} {} {} {} {} {})"/>"#, r.opacitet, m[0], m[1], m[2], m[3], m[4], m[5]);
+    }
+    s.push_str("</svg>");
+    s
+}

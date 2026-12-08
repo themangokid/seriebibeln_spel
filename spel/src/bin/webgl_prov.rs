@@ -1,0 +1,46 @@
+//! WebGL-grenen, steg 1: bilden som spelet skriver läses till en scenlista (src/scen.rs) och skrivs tillbaka som SVG.
+//! Båda sparas (originalet utan text, och ur listan) så att dev/webgl_jamfor.rs kan jämföra dem bildpunkt för bildpunkt.
+//! `webgl_prov [BOK K:V-K:V …]`: övningsbanorna och scenerna; bilderna i /tmp/webgl-NN-{a,b}.svg
+use spel::scen;
+
+fn utan_text(s: &str) -> String {
+    let mut ut = String::new();
+    let mut rest = s;
+    while let Some(i) = rest.find("<text") {
+        ut.push_str(&rest[..i]);
+        match rest[i..].find("</text>") { Some(e) => rest = &rest[i + e + 7..], None => rest = "" }
+    }
+    ut.push_str(rest);
+    ut
+}
+
+fn main() {
+    let (w, h) = (1280.0f32, 720.0f32);
+    let defs_text = spel::Spel::defs();
+    let t0 = std::time::Instant::now();
+    let mut defs = scen::Defs::ur(&defs_text);
+    println!("defs: {} motiv, {} gradienter på {:.0} ms", defs.symboler.len(), defs.gradienter.len(), t0.elapsed().as_secs_f64() * 1000.0);
+    let mut fall: Vec<(String, spel::Spel)> = vec![("övningsbanan".into(), spel::Spel::ny_bana(w, h)), ("klätterbanan".into(), spel::Spel::ny_klatterbana(w, h))];
+    for (n, t) in spel::banor::BANOR { fall.push((n.to_string(), spel::Spel::ny_bana_ur_text(w, h, t))); }
+    // scener ur böckerna, som argument: BOK K:V-K:V … (boken är en parameter; listan står i dev/webgl_jamfor.rs)
+    let a: Vec<String> = std::env::args().skip(1).collect();
+    for par in a.chunks(2) {
+        let (Some(b), Some(om)) = (par.first(), par.get(1)) else { continue };
+        let kv = |x: &str| x.split_once(':').map(|(k, v)| (k.parse().unwrap_or(1), v.parse().unwrap_or(1))).unwrap_or((1, 1));
+        let (f, t) = om.split_once('-').map(|(f, t)| (kv(f), kv(t))).unwrap_or(((1, 1), (1, 1)));
+        if let Ok(s) = spel::Spel::ur_bok(w, h, b, f, t) { fall.push((format!("{b} {om}"), s)); }
+    }
+    for (nr, (namn, mut s)) in fall.into_iter().enumerate() {
+        // en bit in i banan; figuren går så att kameran rör sig (delarna flyttas med "<!--t dx dy-->")
+        for i in 0..400 { if s.bana { s.styr_vald(if i > 60 { spel::kontroller::HOGER } else { 0 }); } s.tick(spel::DT, false); if i >= 150 && s.bana { break; } }
+        let bild = s.rita(spel::DT).to_string();
+        let t1 = std::time::Instant::now();
+        let lista = scen::las(&bild, &mut defs);
+        let ms = t1.elapsed().as_secs_f64() * 1000.0;
+        let a = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\"><defs>{defs_text}</defs>{}</svg>", utan_text(&spel::bild::platt(&bild)));
+        let b = scen::till_svg(&lista, &defs, w, h);
+        std::fs::write(format!("/tmp/webgl-{nr:02}-a.svg"), a).unwrap();
+        std::fs::write(format!("/tmp/webgl-{nr:02}-b.svg"), b).unwrap();
+        println!("{nr:02} {namn:28} {} ritningar, läst på {ms:.1} ms", lista.len());
+    }
+}
