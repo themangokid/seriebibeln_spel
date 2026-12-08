@@ -10,7 +10,7 @@ let sida = read("ut/spelet.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
-var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glO = null, glTex = null, glRader = null, glFel = "", glDelar = new Map();
+var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glO = null, glM = null, glTex = null, glRader = null, glFel = "", glDelar = new Map();
 function glStart(ex) {
   glEx = ex;
   try {
@@ -20,14 +20,14 @@ function glStart(ex) {
     document.body.appendChild(glDuk);
     gl = glDuk.getContext("webgl2", { antialias: true, premultipliedAlpha: true, alpha: false });
     if (!gl) { glFel = "webbläsaren gav ingen WebGL2"; return; }
-    var vs = "#version 300 es\nin vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform vec2 o; out vec4 v; out vec3 gr;\nvoid main() { v = c; gr = vec3(uv, gz); vec2 q = p + o; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
+    var vs = "#version 300 es\nin vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform vec4 m; uniform vec2 o; out vec4 v; out vec3 gr;\nvoid main() { v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
     var fs = "#version 300 es\nprecision highp float; in vec4 v; in vec3 gr; uniform sampler2D t; uniform float rader; out vec4 o;\nvoid main() { if (gr.z > -1.5 && gr.z < -0.5) { o = v; } else { float s = gr.z >= 0.0 ? gr.x : length(gr.xy); float rad = gr.z >= 0.0 ? gr.z : -gr.z - 2.0; o = texture(t, vec2(clamp(s, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, (rad + 0.5) / rader)) * v.a; } }";
     function skugga(typ, kod) { var s = gl.createShader(typ); gl.shaderSource(s, kod); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { glFel = "skuggare: " + gl.getShaderInfoLog(s); } return s; }
     var pr = gl.createProgram(); gl.attachShader(pr, skugga(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, skugga(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "c"); gl.bindAttribLocation(pr, 2, "uv"); gl.bindAttribLocation(pr, 3, "gz"); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glFel = "program: " + gl.getProgramInfoLog(pr); return; }
     gl.useProgram(pr);
-    glU = gl.getUniformLocation(pr, "u"); glO = gl.getUniformLocation(pr, "o");
+    glU = gl.getUniformLocation(pr, "u"); glO = gl.getUniformLocation(pr, "o"); glM = gl.getUniformLocation(pr, "m");
     glTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -73,8 +73,9 @@ function glRita() {
     if (rader > 0) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, rader, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(mem, glEx.gl_tabell_ptr(), rader * 1024)); }
     gl.uniform1f(glRader, Math.max(rader, 1));
     // bildrutans delar i målarordning, var och en förskjuten
-    var lista = new Float32Array(mem, glEx.gl_rita_ptr(), nd * 3);
-    for (var i = 0; i < nd; i++) { var p = glDelar.get(lista[i * 3]); if (!p) { continue; } gl.bindVertexArray(p.vao); gl.uniform2f(glO, lista[i * 3 + 1], lista[i * 3 + 2]); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0); }
+    // varje del: id och matris (a b c d e f) – en kroppsdel vrids och flyttas i grafikkortet
+    var lista = new Float32Array(mem, glEx.gl_rita_ptr(), nd * 7);
+    for (var i = 0; i < nd; i++) { var j = i * 7; var p = glDelar.get(lista[j]); if (!p) { continue; } gl.bindVertexArray(p.vao); gl.uniform4f(glM, lista[j + 1], lista[j + 2], lista[j + 3], lista[j + 4]); gl.uniform2f(glO, lista[j + 5], lista[j + 6]); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0); }
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
 }

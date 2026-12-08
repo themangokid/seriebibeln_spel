@@ -59,3 +59,8 @@ Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig
 ```
 cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk --features=image dev/webgl_jamfor.rs
 ```
+
+## 2026-12-08: figurer som kroppsdelar
+- Varje lem och huvudet är en egen del; en del med en enda transform cachas utan transformen och ritas med matris (uniform `m`, `o`).
+- Lemmar ritas i lokala koordinater med längd avrundad till 0,25 px, så samma form återanvänds över poser.
+- Kvar som nya former per bild: skuggellipser, tunikans polygon, ärmar, mantel, nära block när kameran rör sig.

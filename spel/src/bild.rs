@@ -4,7 +4,7 @@
 use crate::rigg::{self, Ansikte, KONTUR};
 use crate::v3::*;
 use crate::varld::*;
-use serieverk::svg::N;
+use serieverk::svg::{N, N4};
 use std::fmt::Write;
 macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
@@ -71,7 +71,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             s.push_str(DEL);
             let skala = sc * 0.11;
             let niva = niva_stabil(0xC0 << 32 | i as u64, 400.0 * skala * bx);
-            w!(s, r##"<use href="#pmoln{}{niva}" transform="translate({} {}) scale({:.4} {:.4})"/>"##, i % 8, N(x), N(y), skala * bx, skala * by);
+            w!(s, r##"<use href="#pmoln{}{niva}" transform="translate({} {}) scale({} {})"/>"##, i % 8, N(x), N(y), N4(skala * bx), N4(skala * by));
         }
     }
     // avlägsna berg: höjden är en funktion av världens x (fraktalt Perlinbrus), så bergen står still när kameran
@@ -463,7 +463,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
         if bredd * 2.0 < crate::recept::MIN_PX { return; } // en prick: ritas inte
         let niva = niva_stabil(nyckel(1, x, z), bredd * 2.0);
         w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx + bredd * 0.08), N(sy), N(bredd), N(bredd * 0.22));
-        w!(s, r##"<use href="#p{namn}{variant}{niva}" transform="translate({} {}) skewX({}) scale({:.4})"/>"##, N(sx), N(sy), N(svaj), skala);
+        w!(s, r##"<use href="#p{namn}{variant}{niva}" transform="translate({} {}) skewX({}) scale({})"/>"##, N(sx), N(sy), N(svaj), N4(skala));
         return;
     }
     let m = |v: f32| v * sc * st;
@@ -492,7 +492,7 @@ fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32, id: usize
     if px < 3.0 { return; }
     let niva = niva_stabil(0xF0 << 32 | id as u64, px);
     let var = id % 2;
-    w!(s, r##"<use href="#p{namn}{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), k);
+    w!(s, r##"<use href="#p{namn}{var}{niva}" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(k));
 }
 
 /// markens stora fläckar, ljusare och mörkare än grunden: ellipser på marken, projicerade med perspektiv
@@ -759,11 +759,11 @@ fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([
             if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && fel < tol && tx.abs() <= marg * k.w + 0.01 && ty.abs() <= marg * k.h + 0.01 {
                 // samma del? giltig: delens egna data; annars ritas den med den gamla kameran och jämförs
                 let samma = match giltig { Some(g) => g == e.giltig, None => { let kr = Kamera { pos: e.cam, skak: e.skak, ..*k }; let mut t = String::new(); rita(&mut t, &kr); t == e.inne } };
-                if samma { w!(s, "<!--t {} {}-->", N(tx), N(ty)); s.push_str(&e.inne); e.sedd = n; return; }
+                if samma { let m = format!("<!--t {} {}-->", N(tx), N(ty)); s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; return; }
             }
         }
         let mut inne = String::new(); rita(&mut inne, k);
-        w!(s, "<!--t 0 0-->"); s.push_str(&inne);
+        s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig: giltig.unwrap_or(0), dmin, dmax, inne, sedd: n });
     });
 }
@@ -856,3 +856,10 @@ thread_local! { static SLAG: std::cell::RefCell<[f64; 6]> = std::cell::RefCell::
 fn slag_mat(i: usize, m: &mut Matt) { #[cfg(not(target_arch = "wasm32"))] { let d = m.t.elapsed().as_secs_f64() * 1000.0; SLAG.with(|t| t.borrow_mut()[i] += d); } }
 /// delarnas tid per slag (ms, sedan förra anropet): block, figurer, saker, föremål, regn, övrigt
 pub fn slag_tider() -> [f64; 6] { SLAG.with(|t| std::mem::take(&mut *t.borrow_mut())) }
+
+/// en cachad dels text, där varje inre del (efter DEL) också får flytten, så att sidan flyttar alla delarna
+fn skriv_delar(s: &mut String, inne: &str, flytt: &str) {
+    if !inne.contains(DEL) { s.push_str(inne); return; }
+    let mut forst = true;
+    for d in inne.split(DEL) { if !forst { s.push_str(DEL); s.push_str(flytt); } s.push_str(d); forst = false; }
+}

@@ -2,7 +2,7 @@
 //! Gången är fyra nyckelposer per steg (kontakt, ner, passage, upp) gånger två. Fötterna sätts med tvåbens-IK
 //! (cosinussatsen). Munnen har de åtta standardformerna (A–G, X). Mantlar släpar efter (följdrörelse).
 //! Riggen är i cm med origo på marken under höften, y uppåt, figuren tittar åt +x.
-use serieverk::svg::N;
+use serieverk::svg::{N, N4};
 use std::fmt::Write;
 macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
@@ -138,7 +138,9 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
 
 /// Riggens leder i cm (figuren tittar åt +x)
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Leder { pub hoft: (f32, f32), pub nacke: (f32, f32), pub huvud: (f32, f32), pub huvud_v: f32,
+pub struct Leder {
+    /// höftlederna (låret börjar här, så att det har samma längd i varje pose)
+    pub hoftled: [(f32, f32); 2], pub hoft: (f32, f32), pub nacke: (f32, f32), pub huvud: (f32, f32), pub huvud_v: f32,
     pub axel: [(f32, f32); 2], pub armb: [(f32, f32); 2], pub hand: [(f32, f32); 2],
     pub knä: [(f32, f32); 2], pub fotled: [(f32, f32); 2], pub ta: [(f32, f32); 2] }
 
@@ -175,6 +177,7 @@ pub fn leder(p: &Pose) -> Leder {
         l.armb[s] = plus(ax, rikt(a1), OVERARM);
         l.hand[s] = plus(l.armb[s], rikt(a1 - p.arm[s][1]), UNDERARM);
         let hp = plus(hoft, (1.0, 0.0), if s == 0 { 2.0 } else { -2.0 });
+        l.hoftled[s] = hp;
         let t = p.ben[s][0];
         l.knä[s] = plus(hp, rikt(t), LAR);
         let sk = t - p.ben[s][1];
@@ -185,7 +188,7 @@ pub fn leder(p: &Pose) -> Leder {
         let (s, c) = p.rot.to_radians().sin_cos();
         let r = |q: (f32, f32)| { let (x, y) = (q.0 - hoft.0, q.1 - hoft.1); (hoft.0 + x * c - y * s, hoft.1 + x * s + y * c) };
         l.nacke = r(l.nacke); l.huvud = r(l.huvud); l.huvud_v -= p.rot;
-        for s_ in 0..2 { l.axel[s_] = r(l.axel[s_]); l.armb[s_] = r(l.armb[s_]); l.hand[s_] = r(l.hand[s_]); l.knä[s_] = r(l.knä[s_]); l.fotled[s_] = r(l.fotled[s_]); l.ta[s_] = r(l.ta[s_]); }
+        for s_ in 0..2 { l.axel[s_] = r(l.axel[s_]); l.armb[s_] = r(l.armb[s_]); l.hand[s_] = r(l.hand[s_]); l.knä[s_] = r(l.knä[s_]); l.fotled[s_] = r(l.fotled[s_]); l.ta[s_] = r(l.ta[s_]); l.hoftled[s_] = r(l.hoftled[s_]); }
     }
     // ställ på marken: lägsta punkten (fot, tå, knä, huvud) på y = 0
     if p.planta || p.rot.abs() > 0.1 {
@@ -195,7 +198,7 @@ pub fn leder(p: &Pose) -> Leder {
         let d = -lag;
         let fl = |q: &mut (f32, f32)| q.1 += d;
         fl(&mut l.hoft); fl(&mut l.nacke); fl(&mut l.huvud);
-        for s in 0..2 { fl(&mut l.axel[s]); fl(&mut l.armb[s]); fl(&mut l.hand[s]); fl(&mut l.knä[s]); fl(&mut l.fotled[s]); fl(&mut l.ta[s]); }
+        for s in 0..2 { fl(&mut l.axel[s]); fl(&mut l.armb[s]); fl(&mut l.hand[s]); fl(&mut l.knä[s]); fl(&mut l.fotled[s]); fl(&mut l.ta[s]); fl(&mut l.hoftled[s]); }
     }
     // tyngdpunkten: figuren står där fötterna står (förut där höften var – lutade han sig fram kom han för långt fram, och i huk
     // stack knäna ut framför). Till 70 % efter fötternas mitt, resten efter höften, så att gången inte gungar.
@@ -204,7 +207,7 @@ pub fn leder(p: &Pose) -> Leder {
         let d = -stod * 0.7 * (1.0 - p.gang);
         let fx = |q: &mut (f32, f32)| q.0 += d;
         fx(&mut l.hoft); fx(&mut l.nacke); fx(&mut l.huvud);
-        for s in 0..2 { fx(&mut l.axel[s]); fx(&mut l.armb[s]); fx(&mut l.hand[s]); fx(&mut l.knä[s]); fx(&mut l.fotled[s]); fx(&mut l.ta[s]); }
+        for s in 0..2 { fx(&mut l.axel[s]); fx(&mut l.armb[s]); fx(&mut l.hand[s]); fx(&mut l.knä[s]); fx(&mut l.fotled[s]); fx(&mut l.ta[s]); fx(&mut l.hoftled[s]); }
     }
     l
 }
@@ -255,13 +258,16 @@ fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f
     let lokal = |a: (f32, f32), b: (f32, f32), ra: f32, rb: f32| -> (String, String) {
         let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt();
         let (c, sn) = if l > 1e-4 { (dx / l, dy / l) } else { (1.0, 0.0) };
-        // längden avrundad till en tiondels bildpunkt, så att samma ben ger samma form
-        let l = (l * 10.0).round() / 10.0;
+        // längden avrundad till en kvarts bildpunkt, så att samma ben ger samma form (avrundningsfel i vridningen gav
+        // annars nya former bild efter bild)
+        let l = (l * 4.0).round() / 4.0;
         let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (l, 0.0), ra, rb);
-        (d, format!("matrix({:.4} {:.4} {:.4} {:.4} {} {})", c, sn, -sn, c, N(a.0), N(a.1)))
+        (d, format!("matrix({} {} {} {} {} {})", N4(c), N4(sn), N4(-sn), N4(c), N(a.0), N(a.1)))
     };
-    for (a, b, ra, rb, _) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); w!(s, r#"<path d="{d}" transform="{t}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0)); }
-    for (a, b, ra, rb, c) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); w!(s, r#"<path d="{d}" transform="{t}" fill="{c}"/>"#); }
+    // varje kapsel en egen del i bilden (bild::DEL): en del med bara en transform kan WebGL rita ur sparade trianglar
+    for (a, b, ra, rb, _) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0)); }
+    for (a, b, ra, rb, c) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{c}"/>"#); }
+    s.push_str(crate::bild::DEL);
 }
 /// en lins från a till b, bredast på mitten (w = halva bredden): veck, ljuskanter. Skärmkoordinater.
 fn lins(d: &mut String, a: (f32, f32), b: (f32, f32), w: f32) {
@@ -315,11 +321,12 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         // det inte blir något hack bakom hälen (två rundade delar som möts i rät vinkel lämnar annars ett hack)
         let (fl, ta) = (l.fotled[i], l.ta[i]);
         let (dx, dy) = (ta.0 - fl.0, ta.1 - fl.1); let len = (dx * dx + dy * dy).sqrt().max(0.01);
-        let hal = (fl.0 - dx / len * 3.4, fl.1 - dy / len * 3.4 - 0.8);
+        // hälen bakom fotleden, förskjuten vinkelrätt mot foten (förut rakt nedåt: då ändrades fotens längd med vinkeln)
+        let hal = (fl.0 - dx / len * 3.4 + dy / len * 0.8, fl.1 - dy / len * 3.4 - dx / len * 0.8);
         let mut d = vec![(sk(l.knä[i]), sk(fl), r(5.0), r(3.8), hud), (sk(hal), sk(ta), r(3.6), r(2.6), "#6b4a2b")];
         // låret syns bara där inget plagg täcker det (trasor); annars ligger det dolt under tunikan
         // (förut ritades låret bara för trasor – när knät gick fram ur tunikan, i huk och hopp, saknade benet sin övre del)
-        d.insert(0, (sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), if u.trasor { hud } else { u.tunika }));
+        d.insert(0, (sk(l.hoftled[i]), sk(l.knä[i]), r(7.0), r(5.4), if u.trasor { hud } else { u.tunika }));
         lem(s, &d, lw);
     };
     // delarna i den ordning som design/lager.rs anger (längst bak först)
@@ -380,7 +387,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         w!(s, r#"<path d="{dl}" fill="{}"/><path d="{dv}" fill="{}"/>"#, morkare(m, 1.15), morkare(m, 0.72));
     },
     "hals" => kapsel(s, sk(l.nacke), sk(plus(l.nacke, (l.huvud_v.to_radians().sin(), l.huvud_v.to_radians().cos()), 7.0)), r(4.2), r(4.0), u.hud, lw),
-    "huvud" => { let (hx, hy) = sk(l.huvud); rita_huvud(s, u, hx, hy, k, vand, -(l.huvud_v) * vand, a, lw); }
+    "huvud" => { let (hx, hy) = sk(l.huvud); s.push_str(crate::bild::DEL); rita_huvud(s, u, hx, hy, k, vand, -(l.huvud_v) * vand, a, lw); s.push_str(crate::bild::DEL); }
     // bördan (kruka på huvudet, bjälke på axeln) – syns bara i de poserna
     "borda" => {
     if pose.arm[0][0] > 165.0 && pose.arm[0][1] > -40.0 && pose.kropp.abs() < 5.0 {
@@ -401,7 +408,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
 /// Huvudet i lokala cm (radie ~12), profil åt höger, roteras med `vrid` grader
 pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f32, vrid: f32, a: &Ansikte, lw: f32) {
     let lwl = lw / k;
-    w!(s, r#"<g transform="translate({} {}) rotate({}) scale({:.4} {:.4})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N(x), N(y), N(vrid), k * vand, k, N(lwl));
+    w!(s, r#"<g transform="translate({} {}) rotate({}) scale({} {})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N(x), N(y), N(vrid), N4(k * vand), N4(k), N(lwl));
     let har = u.har;
     // hår bak (långt/vilt)
     match u.frisyr {
