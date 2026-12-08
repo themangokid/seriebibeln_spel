@@ -247,17 +247,21 @@ fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
 /// En hel lem (överarm + underarm + hand, eller ben + fot) ritad som i Toon Boom: först konturlagret för alla
 /// delar (en path, konturfärg, linjen utanför formen), sedan färglagret ovanpå (en path per färg). Färgen täcker
 /// konturen där delarna möts, så leden syns inte som skarvar – armen blir en sammanhängande form.
+/// Lemmar (armar, ben, händer, fötter): kapslar mellan leder, först alla konturer, sedan färgerna. Varje kapsel ritas i
+/// sina egna koordinater (från 0 0 längs x, så lång som benet) med en transform som vrider och flyttar den till leden
+/// (2026-12-08): formen är då densamma bild efter bild – bara vridningen ändras när figuren rör sig – så att WebGL kan
+/// återanvända trianglarna (förut var varje pose nya former i skärmkoordinater). Bilden blir densamma.
 fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f32) {
-    let mut kontur = String::new();
-    for (a, b, ra, rb, _) in delar { kapsel_d(&mut kontur, *a, *b, *ra, *rb); }
-    w!(s, r#"<path d="{kontur}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0));
-    let mut farger: Vec<&str> = vec![];
-    for d in delar { if !farger.contains(&d.4) { farger.push(d.4); } }
-    for c in farger {
-        let mut d = String::new();
-        for (a, b, ra, rb, _) in delar.iter().filter(|x| x.4 == c) { kapsel_d(&mut d, *a, *b, *ra, *rb); }
-        w!(s, r#"<path d="{d}" fill="{c}"/>"#);
-    }
+    let lokal = |a: (f32, f32), b: (f32, f32), ra: f32, rb: f32| -> (String, String) {
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt();
+        let (c, sn) = if l > 1e-4 { (dx / l, dy / l) } else { (1.0, 0.0) };
+        // längden avrundad till en tiondels bildpunkt, så att samma ben ger samma form
+        let l = (l * 10.0).round() / 10.0;
+        let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (l, 0.0), ra, rb);
+        (d, format!("matrix({:.4} {:.4} {:.4} {:.4} {} {})", c, sn, -sn, c, N(a.0), N(a.1)))
+    };
+    for (a, b, ra, rb, _) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); w!(s, r#"<path d="{d}" transform="{t}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0)); }
+    for (a, b, ra, rb, c) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); w!(s, r#"<path d="{d}" transform="{t}" fill="{c}"/>"#); }
 }
 /// en lins från a till b, bredast på mitten (w = halva bredden): veck, ljuskanter. Skärmkoordinater.
 fn lins(d: &mut String, a: (f32, f32), b: (f32, f32), w: f32) {

@@ -40,12 +40,12 @@ pub struct Ritning { pub bana: Path, pub fyll: Option<Farg>, pub kontur: Option<
 
 /// det som delas av alla bilder: penselns motiv (symboler) och gradienterna
 #[derive(Default)]
-pub struct Defs { pub symboler: HashMap<String, Vec<Ritning>>, pub gradienter: HashMap<String, Gradient>, /** färgerna i bildens <style> (.t0 …), kvar mellan delarna */ pub klasser: HashMap<String, Rgba> }
+pub struct Defs { /** banor som redan lästs, efter d-textens nyckel (lemmarna, motiven: samma text bild efter bild) */ pub banor: HashMap<u64, Path>, pub symboler: HashMap<String, Vec<Ritning>>, pub gradienter: HashMap<String, Gradient>, /** färgerna i bildens <style> (.t0 …), kvar mellan delarna */ pub klasser: HashMap<String, Rgba> }
 
 /// arvet från <g>: fyllning, kontur, genomskinlighet, transform
 #[derive(Clone)]
-struct Arv { fyll: Option<Farg>, kontur_farg: Option<Rgba>, bredd: f32, rund_fog: bool, rund_ande: bool, opacitet: f32, matris: Matris }
-impl Default for Arv { fn default() -> Arv { Arv { fyll: Some(Farg::Fast([0.0, 0.0, 0.0, 1.0])), kontur_farg: None, bredd: 1.0, rund_fog: false, rund_ande: false, opacitet: 1.0, matris: ETT } } }
+struct Arv { fyll: Option<Farg>, kontur_farg: Option<Rgba>, bredd: f32, rund_fog: bool, rund_ande: bool, opacitet: f32, matris: Matris, fyll_op: f32, kontur_op: f32 }
+impl Default for Arv { fn default() -> Arv { Arv { fyll: Some(Farg::Fast([0.0, 0.0, 0.0, 1.0])), kontur_farg: None, bredd: 1.0, rund_fog: false, rund_ande: false, opacitet: 1.0, matris: ETT, fyll_op: 1.0, kontur_op: 1.0 } } }
 
 fn farg(t: &str) -> Option<Rgba> {
     let c: svgtypes::Color = t.trim().parse().ok()?;
@@ -61,7 +61,10 @@ fn malning(t: &str) -> Option<Option<Farg>> {
 fn matris(t: &str) -> Matris {
     match t.parse::<svgtypes::Transform>() { Ok(m) => [m.a as f32, m.b as f32, m.c as f32, m.d as f32, m.e as f32, m.f as f32], Err(_) => ETT }
 }
-fn tal(a: &HashMap<&str, &str>, k: &str, std: f32) -> f32 { a.get(k).and_then(|v| v.trim().parse().ok()).unwrap_or(std) }
+/// ett elements attribut (lånade ur texten; inga nya strängar och ingen tabell per element – läsningen är het)
+struct Attr<'t>(&'t [(&'t str, &'t str)]);
+impl<'t> Attr<'t> { fn get(&self, k: &str) -> Option<&&'t str> { self.0.iter().find(|(n, _)| *n == k).map(|(_, v)| v) } }
+fn tal(a: &Attr, k: &str, std: f32) -> f32 { a.get(k).and_then(|v| v.trim().parse().ok()).unwrap_or(std) }
 
 fn bana_ur_d(d: &str) -> Path {
     let mut b = Path::builder();
@@ -102,9 +105,9 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
     let mut flytt: Option<Matris> = None;
     let mut i_stil = false; let mut i_text = false; let mut i_defs = 0usize;
     let mut namn = String::new();
-    let mut attr: Vec<(String, String)> = vec![];
-    let hantera = |namn: &str, attr: &[(String, String)], tom: bool, stack: &mut Vec<Arv>, symbol: &mut Option<(String, Vec<Ritning>)>, gradient: &mut Option<(String, Gradient)>, klasser: &HashMap<String, Rgba>, flytt: &Option<Matris>, defs: &mut Defs, ut: &mut Vec<Ritning>, i_stil: &mut bool, i_text: &mut bool, i_defs: &mut usize| {
-        let a: HashMap<&str, &str> = attr.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    let mut attr: Vec<(&str, &str)> = vec![];
+    let hantera = |namn: &str, attr: &[(&str, &str)], tom: bool, stack: &mut Vec<Arv>, symbol: &mut Option<(String, Vec<Ritning>)>, gradient: &mut Option<(String, Gradient)>, klasser: &HashMap<String, Rgba>, flytt: &Option<Matris>, defs: &mut Defs, ut: &mut Vec<Ritning>, i_stil: &mut bool, i_text: &mut bool, i_defs: &mut usize| {
+        let a = Attr(attr);
         let mut arv = stack.last().cloned().unwrap_or_default();
         if let Some(k) = a.get("class") { arv.fyll = Some(match klasser.get(*k) { Some(c) if symbol.is_none() => Farg::Fast(*c), _ => Farg::Klass(k.to_string()) }); }
         if let Some(f) = a.get("fill").and_then(|t| malning(t)) { arv.fyll = f; }
@@ -112,14 +115,18 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
         if let Some(w) = a.get("stroke-width") { arv.bredd = w.trim().parse().unwrap_or(arv.bredd); }
         if let Some(j) = a.get("stroke-linejoin") { arv.rund_fog = j.trim() == "round"; }
         if let Some(c) = a.get("stroke-linecap") { arv.rund_ande = c.trim() == "round"; }
+        if let Some(o) = a.get("fill-opacity") { arv.fyll_op = o.trim().parse::<f32>().unwrap_or(1.0); }
+        if let Some(o) = a.get("stroke-opacity") { arv.kontur_op = o.trim().parse::<f32>().unwrap_or(1.0); }
         if let Some(o) = a.get("opacity") { arv.opacitet *= o.trim().parse::<f32>().unwrap_or(1.0); }
         if let Some(t) = a.get("transform") { arv.matris = mul(&arv.matris, &matris(t)); }
         let id_i_defs = if *i_defs > 0 && symbol.is_none() { a.get("id").map(|x| x.to_string()) } else { None };
         let form = match namn { "path" => form_nyckel(&a.get("d")), _ => form_nyckel(&(namn, a.get("cx"), a.get("cy"), a.get("rx"), a.get("ry"), a.get("r"), a.get("x"), a.get("y"), a.get("width"), a.get("height"))) };
         let rita = |bana: Path, arv: &Arv, symbol: &mut Option<(String, Vec<Ritning>)>, ut: &mut Vec<Ritning>, defs: &mut Defs| {
-            let kontur = arv.kontur_farg.map(|f| Kontur { farg: f, bredd: arv.bredd, rund_fog: arv.rund_fog, rund_ande: arv.rund_ande });
+            let kontur = arv.kontur_farg.map(|f| Kontur { farg: [f[0], f[1], f[2], f[3] * arv.kontur_op], bredd: arv.bredd, rund_fog: arv.rund_fog, rund_ande: arv.rund_ande });
+            // fill-opacity: på en fast färg i alfa; på en gradient via genomskinligheten (bara fyllningen har en sådan)
+            let fyll = match &arv.fyll { Some(Farg::Fast(c)) if arv.fyll_op < 1.0 => Some(Farg::Fast([c[0], c[1], c[2], c[3] * arv.fyll_op])), f => f.clone() };
             let m = if symbol.is_none() { match flytt { Some(f) => mul(f, &arv.matris), None => arv.matris } } else { arv.matris };
-            let r = Ritning { bana, fyll: arv.fyll.clone(), kontur, opacitet: arv.opacitet, matris: m, form };
+            let r = Ritning { bana, fyll, kontur, opacitet: arv.opacitet, matris: m, form };
             if let Some(id) = &id_i_defs { defs.symboler.insert(id.clone(), vec![r]); return; }
             if *i_defs > 0 && symbol.is_none() { return; }
             match symbol { Some((_, v)) => v.push(r), None => ut.push(r) }
@@ -128,7 +135,11 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
             "g" | "svg" => { if !tom { stack.push(arv); } }
             "defs" => { if !tom { *i_defs += 1; let mut ny = arv; ny.fyll = Some(Farg::Arv); stack.push(ny); } }
             "symbol" => { if let Some(id) = a.get("id") { *symbol = Some((id.to_string(), vec![])); } let mut ny = Arv::default(); ny.matris = ETT; ny.fyll = Some(Farg::Arv); if !tom { stack.push(ny); } }
-            "path" => { if let Some(d) = a.get("d") { rita(bana_ur_d(d), &arv, symbol, ut, defs); } }
+            "path" => { if let Some(d) = a.get("d") {
+                if defs.banor.len() > 40_000 { defs.banor.clear(); }
+                let b = defs.banor.entry(form).or_insert_with(|| bana_ur_d(d)).clone();
+                rita(b, &arv, symbol, ut, defs);
+            } }
             "ellipse" => rita(ellips(tal(&a, "cx", 0.0), tal(&a, "cy", 0.0), tal(&a, "rx", 0.0), tal(&a, "ry", 0.0)), &arv, symbol, ut, defs),
             "circle" => { let r = tal(&a, "r", 0.0); rita(ellips(tal(&a, "cx", 0.0), tal(&a, "cy", 0.0), r, r), &arv, symbol, ut, defs) }
             "rect" => rita(rektangel(tal(&a, "x", 0.0), tal(&a, "y", 0.0), tal(&a, "width", 0.0), tal(&a, "height", 0.0), tal(&a, "rx", 0.0)), &arv, symbol, ut, defs),
@@ -164,7 +175,7 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
                 else if t == "del" || t == "lager" { flytt = None; }
             }
             xmlparser::Token::ElementStart { local, .. } => { namn = local.as_str().to_string(); attr.clear(); }
-            xmlparser::Token::Attribute { prefix, local, value, .. } => { let k = if prefix.is_empty() { local.as_str().to_string() } else { format!("{}:{}", prefix.as_str(), local.as_str()) }; attr.push((k, value.as_str().to_string())); }
+            xmlparser::Token::Attribute { prefix, local, value, .. } => { let k = if prefix.as_str() == "xlink" && local.as_str() == "href" { "href" } else { local.as_str() }; attr.push((k, value.as_str())); }
             xmlparser::Token::ElementEnd { end, .. } => match end {
                 xmlparser::ElementEnd::Open => hantera(&namn, &attr, false, &mut stack, &mut symbol, &mut gradient, &klasser, &flytt, defs, ut, &mut i_stil, &mut i_text, &mut i_defs),
                 xmlparser::ElementEnd::Empty => hantera(&namn, &attr, true, &mut stack, &mut symbol, &mut gradient, &klasser, &flytt, defs, ut, &mut i_stil, &mut i_text, &mut i_defs),

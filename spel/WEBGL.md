@@ -44,6 +44,12 @@ Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig
    Kvar: det som ändras på riktigt varje bild – husens sidor nära kameran (perspektivet), regnet, figurerna (inför
    100 figurer: figurernas delar ritade i grafikkortet ur skelettet i stället för som nya trianglar varje bild).
    Gruppers genomskinlighet läggs på varje ritning för sig.
+   Figurerna (2026-12-08, en gren och en fil): lemmarna (armar, ben, händer, fötter) ritas i egna koordinater med en
+   transform, så formerna återanvänds och bara vridningen ändras; enfärgade former packas utan färg per hörn; lästa
+   banor sparas efter d-texten; attributen läses utan nya strängar; stroke-/fill-opacity läses (regnet); wasm byggs
+   för fart (opt-level 3, wasm 1,7 → 2,0 MB). Stressbanan med 50 personer, utanför webbläsaren: stående 5,3 → 2,9 ms,
+   gående 10,8 → 5,6 ms. Kvar: bålen, tunikan, manteln och huvudet i egna koordinater; till sist figurerna direkt som
+   skelett till grafikkortet (utan SVG-text), som krävs för 100 personer i 144.
 5. Text: som nu (SVG ovanpå) eller som tecken i triangelnät.
 6. Prov i kedjan: samma bild med båda vägarna, jämförd.
 7. Val: WebGL2 när det finns, annars SVG.

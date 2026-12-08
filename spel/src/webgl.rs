@@ -135,13 +135,14 @@ impl Gl {
         if let Some(f) = r.fyll.clone() {
             let nyckel = (r.form, steg, 0u32);
             self.nat_for(nyckel, r, tol, None);
-            self.lagg_nat(nyckel, |s, x, y, bbox| { let (sx, sy) = tr(x, y); (sx, sy, s.farg_vid(&f, r.opacitet, bbox, x, y)) });
+            if let Farg::Fast(c) = &f { let a = c[3] * r.opacitet; self.lagg_fast(nyckel, &m, [c[0] * a, c[1] * a, c[2] * a, a]); }
+            else { self.lagg_nat(nyckel, |s, x, y, bbox| { let (sx, sy) = tr(x, y); (sx, sy, s.farg_vid(&f, r.opacitet, bbox, x, y)) }); }
         }
         if let Some(k) = &r.kontur {
             let nyckel = (r.form, steg, k.bredd.to_bits() ^ ((k.rund_fog as u32) << 30) ^ ((k.rund_ande as u32) << 31) | 1);
             self.nat_for(nyckel, r, tol, Some(k));
             let c = Farg::Fast(k.farg);
-            self.lagg_nat(nyckel, |s, x, y, bbox| { let (sx, sy) = tr(x, y); (sx, sy, s.farg_vid(&c, r.opacitet, bbox, x, y)) });
+            let a = k.farg[3] * r.opacitet; let _ = c; self.lagg_fast(nyckel, &m, [k.farg[0] * a, k.farg[1] * a, k.farg[2] * a, a]);
         }
     }
     /// formens trianglar: sparade; eller gjorda nu (en snabb solfjäder för konvexa former, annars lyon). En form som
@@ -169,6 +170,17 @@ impl Gl {
             self.nat.insert(nyckel, Nat { horn: n.horn.clone(), index: n.index.clone(), bbox: n.bbox, sedd: self.bild_nr });
         } else { self.ny.insert(nyckel); }
         self.tmp = n; self.tmp_nyckel = Some(nyckel);
+    }
+    /// en form i en fast färg: färgordet packas en gång, bara läget räknas per hörn (det vanliga fallet)
+    fn lagg_fast(&mut self, nyckel: (u64, i32, u32), m: &scen::Matris, c: [f32; 4]) {
+        let n = match self.nat.get(&nyckel) { Some(n) => n, None if self.tmp_nyckel == Some(nyckel) => &self.tmp, None => return };
+        let bas = (self.horn.len() / HORN_ORD) as u32;
+        let b = |v: f32| ((v.clamp(0.0, 1.0) * 255.0).round() as u32) & 0xff;
+        let farg = b(c[0]) | b(c[1]) << 8 | b(c[2]) << 16 | b(c[3]) << 24;
+        let gz = (-1i16) as u16 as u32;
+        self.horn.reserve(n.horn.len() * HORN_ORD);
+        for p in &n.horn { let (x, y) = (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]); self.horn.extend_from_slice(&[x.to_bits(), y.to_bits(), farg, 0, gz]); }
+        self.index.extend(n.index.iter().map(|i| i + bas));
     }
     fn lagg_nat(&mut self, nyckel: (u64, i32, u32), f: impl Fn(&Gl, f32, f32, &lyon::math::Box2D) -> (f32, f32, ([f32; 4], [f32; 3]))) {
         let n = match self.nat.get(&nyckel) { Some(n) => n, None if self.tmp_nyckel == Some(nyckel) => &self.tmp, None => return };
