@@ -21,7 +21,7 @@ fn kor(mut s: Spel, prov: bool, var: usize, ut: &str, omslag: &dyn Fn(&str) -> S
             s.tick(DT, false);
             if steg % glest != 0 { steg += 1; if s.klar() { break; } continue; }
             if prov { s.bara_bubblor(DT); } else {
-                let bild = s.rita(DT).to_string();
+                let bild = s.rita_platt(DT);
                 if r.n % var == 0 { std::fs::write(format!("{ut}/film-{:04}.svg", r.n / var), omslag(&bild)).unwrap(); }
             }
             r.n += 1; steg += 1;
@@ -55,7 +55,7 @@ fn kor(mut s: Spel, prov: bool, var: usize, ut: &str, omslag: &dyn Fn(&str) -> S
                 }
             }
             if s.klar() && prov { break; }
-            if s.klar() { for _ in 0..30 { s.tick(DT, false); } let bild = s.rita(DT).to_string(); r.serie.push_str(&format!("<figure>{}<figcaption>{}</figcaption></figure>", omslag(&bild), s.rubrik())); break; }
+            if s.klar() { for _ in 0..30 { s.tick(DT, false); } let bild = s.rita_platt(DT); r.serie.push_str(&format!("<figure>{}<figcaption>{}</figcaption></figure>", omslag(&bild), s.rubrik())); break; }
         }
         let t = &s.takter[k];
         r.repliker += t.delar.iter().filter(|d| d.tal).count();

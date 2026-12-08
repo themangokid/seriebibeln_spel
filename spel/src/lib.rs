@@ -65,7 +65,7 @@ pub struct Spel {
     /// nivåredigeraren (src/redigera.rs): på/av, det valda, om det dras, lägen att ångra till
     pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>, pub red_forslag: Vec<(String, String)>,
     /// förlåtande hopp (Celeste): ett hopp tryckt strax före landningen sparas (buffert), och man kan hoppa en kort stund efter en kant (coyote time)
-    pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool, pub hopp_haller: bool,
+    pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool, pub hopp_haller: bool, pub forra_tangenter: u32, pub senast: [f32; 2], pub kam_skjut: V3,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -97,7 +97,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
@@ -230,7 +230,7 @@ impl Spel {
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
         }
     }
-    fn teleport(&mut self, a: usize, p: V3) {
+    pub fn teleport(&mut self, a: usize, p: V3) {
         let ak = &mut self.v.aktorer[a]; ak.pos = p; ak.vy = 0.0; ak.vel = V3::default();
         if let Some(kb) = self.v.fys.kroppar.get_mut(ak.kropp) { kb.set_translation(rapier3d::prelude::Vector::new(p.x, p.y + 0.83, p.z), true); kb.set_next_kinematic_translation(rapier3d::prelude::Vector::new(p.x, p.y + 0.83, p.z)); }
     }
@@ -370,7 +370,8 @@ impl Spel {
         let mut d = (bredd * self.kam.f / (self.kam.w * 0.72)).clamp(if ensam_talare { 4.6 } else { 6.5 }, 48.0);
         let talar = !talare_i_takten.is_empty();
         if pa_sjon { d = d.max(if talar { 8.5 } else { 13.0 + self.v.storm * 4.0 }); }
-        let mut fokus = v3((x0 + x1) / 2.0, y1 * 0.6, z);
+        // den man styr: kameran följer upp på taket (fötternas höjd), annars som förr
+        let mut fokus = v3((x0 + x1) / 2.0, if foljer { y1 } else { y1 * 0.6 }, z);
         // hjorden som störtar ner: en totalbild av branten och viken (regi per handling)
         if self.takter[self.k].handlingar.iter().any(|h| matches!(h, H::Hjord)) && self.v.plats == Plats::Gerasa { fokus = v3(9.0, 3.5, -16.0); d = 34.0; }
         // dödzon: ett nytt avstånd som bara skiljer lite från det förra behålls inte (kameran står still)
@@ -388,6 +389,8 @@ impl Spel {
             if !a.synlig || a.slag != Slag::Person || intressanta.contains(&i) || a.ombord.is_some() { continue; }
             if (a.pos.x - mal.x).abs() < halv && a.pos.z > z_fokus && a.pos.z < mal.z - 0.3 { let min_z = (r * a.pos.z - z_fokus) / (r - 1.0); if mal.z < min_z { mal.z = min_z.min(fokus.z + 60.0); } }
         } }
+        // höger musknapp: kameran dras åt sidan och uppåt/nedåt (stannar där tills man går)
+        mal = mal + self.kam_skjut;
         self.kam_mal = mal; self.i_fokus = intressanta.clone();
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter
         let utanfor = self.bubblor.last().and_then(|b| b.vem).map(|v| match huvud_av(&self.v, &self.kam, v) { Some((x, y, _)) => x < 0.0 || x > self.kam.w || y < 0.0 || y > self.kam.h, None => true }).unwrap_or(false);
@@ -481,6 +484,8 @@ impl Spel {
     /// ritar en bild (SVG utan omslag) och lägger den i `ut`
     /// bara bubblornas placering, utan att bygga bilden (proven behöver lägen och bubblor, inte SVG)
     pub fn bara_bubblor(&mut self, dt: f32) { let _ = self.placera_bubblor(dt); }
+    /// bilden som vanlig SVG (flyttade delar i <g transform>), för allt som sparar den
+    pub fn rita_platt(&mut self, dt: f32) -> String { bild::platt(self.rita(dt)) }
     pub fn rita(&mut self, dt: f32) -> &str {
         let b = self.placera_bubblor(dt);
         let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
@@ -526,7 +531,14 @@ impl Spel {
         // när spelaren styr följer kameran den valda figuren (man kan gå långt bort, i förgrund och bakgrund)
         if tangenter & RIKTNING != 0 || self.bana { self.styr_t = 2.5; }
         let (mut dx, mut dz) = (0.0, 0.0);
-        if tangenter & FRAM != 0 { dz -= 1.0; } if tangenter & VANSTER != 0 { dx -= 1.0; } if tangenter & BAK != 0 { dz += 1.0; } if tangenter & HOGER != 0 { dx += 1.0; }
+        // vänster och höger (fram och bak) samtidigt: den som trycktes sist gäller, som i de flesta spel ("last input priority")
+        let ny_ner = tangenter & !self.forra_tangenter;
+        for (minus, plus, i) in [(VANSTER, HOGER, 0), (FRAM, BAK, 1)] { if ny_ner & minus != 0 { self.senast[i] = -1.0; } if ny_ner & plus != 0 { self.senast[i] = 1.0; } }
+        self.forra_tangenter = tangenter;
+        let axel = |minus: u32, plus: u32, senast: f32| match (tangenter & minus != 0, tangenter & plus != 0) { (true, true) => senast, (true, false) => -1.0, (false, true) => 1.0, _ => 0.0 };
+        dx += axel(VANSTER, HOGER, self.senast[0]); dz += axel(FRAM, BAK, self.senast[1]);
+        // gående: kameran som man dragit med höger musknapp glider tillbaka till figuren
+        if tangenter & RIKTNING != 0 { self.kam_skjut = self.kam_skjut * (1.0 - (DT / 0.5)).max(0.0); }
         // den som sitter i båten kliver bara ur när båten ligger vid land, och då upp på stranden (aldrig ut i sjön)
         if (dx != 0.0 || dz != 0.0) && self.v.aktorer[a].ombord.is_some() && self.r.har_bat() {
             let b = &self.v.batar[self.r.bat];
@@ -614,6 +626,8 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
 #[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
 #[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
+/// höger musknapp dragen (px): kameran följer musen åt motsatt håll, som när man drar i en karta
+#[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-30.0, 30.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 12.0), s.kam_skjut.z); s.styr_t = s.styr_t.max(0.5); }
 #[no_mangle] pub extern "C" fn red_vaxla() { spel().red_vaxla(); }
 #[no_mangle] pub extern "C" fn ar_red() -> u32 { spel().red as u32 }
 #[no_mangle] pub extern "C" fn red_klick(x: f32, y: f32) -> u32 { spel().red_klick(x, y) as u32 }
@@ -645,7 +659,7 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
         let start = t.k; let mut n = 0;
         while t.k == start && !t.klar() && n < 60 * 40 { t.tick(DT, false); n += 1; }
         for _ in 0..20 { t.tick(DT, false); }
-        let bild = t.rita(DT).to_string();
+        let bild = t.rita_platt(DT);
         ut.push_str(&format!("<figure><svg viewBox=\"0 0 {} {}\">{}</svg><figcaption>{}</figcaption></figure>", w, h, bild, t.rubrik()));
         if t.k + 1 >= t.takter.len() || t.takter[t.k + 1].kap != kap { break; }
         t.nasta();
