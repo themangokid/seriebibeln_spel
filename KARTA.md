@@ -46,7 +46,8 @@ gitGraph TB:
   commit id: "1. figurer + saker exakt ordning (klar)"
   commit id: "2. coyote time, hoppbuffert, korta hopp (klar)"
   commit id: "3. färre steg, fötter som inte glider (klar)"
-  commit id: "4. Mark 2 som färdig vertikal skiva" type: HIGHLIGHT
+  commit id: "4a. Mark 2:4 som det står: trappa, folket, bädden (klar)"
+  commit id: "4b. Mark 2 resten: hålet i taket, ljud, mät tiden" type: HIGHLIGHT
   commit id: "5. botens omdöme + Föreslå i redigeraren" type: HIGHLIGHT
   commit id: "6. gårdshus, trappa, tak (förlagor)" type: HIGHLIGHT
   commit id: "7. mallarna → 300–400 riktiga nivåer" type: HIGHLIGHT

@@ -568,7 +568,7 @@ fn nyckel(sort: u64, x: f32, z: f32) -> u64 { sort.wrapping_mul(0x9E37_79B9_7F4A
 pub fn rita_block(s: &mut String, k: &Kamera, b: &crate::varld::Block) {
     let (c, h) = (b.c, b.h);
     let p = |x: f32, y: f32, z: f32| k.proj(v3(c.x + x * h.x, c.y + y * h.y, c.z + z * h.z));
-    let (fy, sid, topp) = match b.sort { crate::varld::HUS => ("#d9c49a", "#b49c72", "#bfa274"), crate::varld::LADA => ("#9a6c3c", "#6e4a28", "#b07e4a"), _ => ("#a8957a", "#7d6a52", "#c2b294") };
+    let (fy, sid, topp) = match b.sort { crate::varld::HUS | crate::varld::TRAPPA => ("#d9c49a", "#b49c72", "#bfa274"), crate::varld::LADA => ("#9a6c3c", "#6e4a28", "#b07e4a"), _ => ("#a8957a", "#7d6a52", "#c2b294") };
     let yta = |s: &mut String, q: [Option<(f32, f32, f32)>; 4], f: &str| { if q.iter().all(|x| x.is_some()) { let q: Vec<_> = q.iter().map(|x| x.unwrap()).collect(); w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(q[0].0), N(q[0].1), N(q[1].0), N(q[1].1), N(q[2].0), N(q[2].1), N(q[3].0), N(q[3].1), N(kontur(q[0].2))); } };
     if k.pos.x < c.x - h.x { yta(s, [p(-1.0, -1.0, 1.0), p(-1.0, -1.0, -1.0), p(-1.0, 1.0, -1.0), p(-1.0, 1.0, 1.0)], sid); }
     if k.pos.x > c.x + h.x { yta(s, [p(1.0, -1.0, 1.0), p(1.0, -1.0, -1.0), p(1.0, 1.0, -1.0), p(1.0, 1.0, 1.0)], sid); }

@@ -54,6 +54,8 @@ impl Fysik {
         kontroll.snap_to_ground = Some(CharacterLength::Absolute(0.3));
         kontroll.max_slope_climb_angle = 50f32.to_radians();
         kontroll.offset = CharacterLength::Absolute(0.02);
+        // trappsteg upp till 0,3 m går man upp för utan att hoppa
+        kontroll.autostep = Some(rapier3d::control::CharacterAutostep { max_height: CharacterLength::Absolute(0.3), min_width: CharacterLength::Absolute(0.12), include_dynamic_bodies: false });
         Fysik { kroppar: RigidBodySet::new(), kolliderare: ColliderSet::new(), leder: ImpulseJointSet::new(), multi: MultibodyJointSet::new(),
             ip: IntegrationParameters::default(), pl: PhysicsPipeline::new(), isl: IslandManager::new(), bf: DefaultBroadPhase::new(), nf: NarrowPhase::new(), ccd: CCDSolver::new(), kontroll }
     }
@@ -417,6 +419,8 @@ pub fn blinkpaus(tid: f32, salt: f32) -> f32 {
 #[derive(Clone, Copy, Debug)]
 pub struct Block { pub c: V3, pub h: V3, pub sort: u8 }
 pub const STEN: u8 = 0; pub const HUS: u8 = 1; pub const LADA: u8 = 2;
+/// trappsteg: husets lera, utan dörrar och fönster
+pub const TRAPPA: u8 = 3;
 impl Varld {
     /// lägger ett block med mitten `c` och halva måtten `h`
     pub fn lagg_block(&mut self, c: V3, h: V3, sort: u8) {
@@ -424,10 +428,45 @@ impl Varld {
         self.block_handtag.push(hd);
         self.block.push(Block { c, h, sort });
     }
+    /// en trappa av block (husets lera) från marken vid `fot` upp till höjden `h`, stigande åt `dx` (±1) längs x; stegen 0,26 m höga, 0,27 m djupa
+    pub fn lagg_trappa(&mut self, fot: V3, h: f32, dx: f32, bredd: f32) {
+        let n = (h / 0.26).round().max(1.0) as usize; let sh = h / n as f32;
+        for i in 0..n { let y = (i + 1) as f32 * sh; self.lagg_block(v3(fot.x + dx * 0.27 * (i as f32 + 0.5), y / 2.0, fot.z), v3(0.135, y / 2.0, bredd / 2.0), TRAPPA); }
+        self.bygg_om_block();
+    }
+    /// trappornas osynliga ramper, ur trappstegen: steg som står kant i kant längs x, lika djupa och stigande, är en
+    /// trappa; rampen går genom stegens framkanter. (Kontrollerns trappsteg, autostep, fastnade på sjunde steget.)
+    pub fn ramper(&self) -> Vec<(V3, V3, f32)> {
+        let mut steg: Vec<&Block> = self.block.iter().filter(|b| b.sort == TRAPPA).collect();
+        steg.sort_by(|a, b| a.c.z.total_cmp(&b.c.z).then(a.c.x.total_cmp(&b.c.x)));
+        let mut ut = vec![];
+        let mut i = 0;
+        while i < steg.len() {
+            let mut j = i + 1;
+            while j < steg.len() && (steg[j].c.z - steg[i].c.z).abs() < 1e-3 && (steg[j].h.z - steg[i].h.z).abs() < 1e-3 && ((steg[j].c.x - steg[j - 1].c.x) - (steg[j].h.x + steg[j - 1].h.x)).abs() < 0.02 { j += 1; }
+            let g = &steg[i..j];
+            if g.len() >= 2 {
+                // stigande åt höger eller vänster
+                let upp = g.last().unwrap().h.y > g[0].h.y;
+                let ord: Vec<&&Block> = if upp { g.iter().collect() } else { g.iter().rev().collect() };
+                let dx = if upp { 1.0 } else { -1.0 };
+                let (f, l) = (ord[0], ord[ord.len() - 1]);
+                let p0 = (f.c.x - dx * f.h.x, f.c.y + f.h.y); let p1 = (l.c.x - dx * l.h.x, l.c.y + l.h.y);
+                let (lx, ly) = (p1.0 - p0.0, p1.1 - p0.1); let len = (lx * lx + ly * ly).sqrt();
+                let (nx, ny) = (-dx * ly / len, lx.abs() / len); // normalen uppåt
+                let c = v3((p0.0 + p1.0) / 2.0 - nx * 0.05, (p0.1 + p1.1) / 2.0 - ny * 0.05, f.c.z);
+                ut.push((c, v3(len / 2.0, 0.05, f.h.z), dx * (ly / lx.abs()).atan()));
+            }
+            i = j;
+        }
+        ut
+    }
+    fn lagg_ramp(&mut self, (c, h, vinkel): (V3, V3, f32)) -> ColliderHandle { self.fys.kolliderare.insert(ColliderBuilder::cuboid(h.x, h.y, h.z).translation(Vector::new(c.x, c.y, c.z)).rotation(Vector::new(0.0, 0.0, vinkel)).build()) }
     /// alla blockens kolliderare på nytt, efter blocklistan (redigeraren)
     pub fn bygg_om_block(&mut self) {
         for hd in self.block_handtag.drain(..) { self.fys.kolliderare.remove(hd, &mut self.fys.isl, &mut self.fys.kroppar, true); }
         for b in &self.block { let hd = self.fys.kolliderare.insert(ColliderBuilder::cuboid(b.h.x, b.h.y, b.h.z).translation(Vector::new(b.c.x, b.c.y, b.c.z)).build()); self.block_handtag.push(hd); }
+        for r in self.ramper() { let hd = self.lagg_ramp(r); self.block_handtag.push(hd); }
     }
     /// markens höjd under en punkt, med blocken (det högsta blocktaket under punkten)
     pub fn golv_y(&self, x: f32, z: f32) -> f32 {

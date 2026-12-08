@@ -109,7 +109,7 @@ impl Spel {
     /// nivån som text: en rad per sak (det som klistras in i chatten och blir en riktig nivå)
     pub fn red_text(&self) -> String {
         let mut s = String::from("# nivå (meter; block: mitt x y z, halva bredd höjd djup)\n");
-        for b in &self.v.block { let kod = match b.sort { varld::HUS => "HUS", varld::LADA => "LADA", _ => "STEN" }; let _ = writeln!(s, "{kod} {:.1} {:.2} {:.1} {:.2} {:.2} {:.2}", b.c.x, b.c.y, b.c.z, b.h.x, b.h.y, b.h.z); }
+        for b in &self.v.block { let kod = match b.sort { varld::HUS => "HUS", varld::LADA => "LADA", varld::TRAPPA => "TRAPPSTEG", _ => "STEN" }; let _ = writeln!(s, "{kod} {:.1} {:.2} {:.1} {:.2} {:.2} {:.2}", b.c.x, b.c.y, b.c.z, b.h.x, b.h.y, b.h.z); }
         for f in self.v.foremal.iter().filter(|f| f.2.is_none()) { let _ = writeln!(s, "SAK {} {:.1} {:.1}", f.1, f.0.x, f.0.z); }
         if let Some((p, _)) = self.v.malflagga { let _ = writeln!(s, "FLAGGA {:.1} {:.2} {:.1}", p.x, p.y, p.z); }
         if let Some(d) = self.red_du() { let p = self.v.aktorer[d].pos; let _ = writeln!(s, "START {:.1} {:.1}", p.x, p.z); }
@@ -126,7 +126,7 @@ impl Spel {
         };
         let mut nr = std::collections::HashMap::new();
         for (i, b) in self.v.block.iter().enumerate() {
-            let kod = match b.sort { varld::HUS => "HUS", varld::LADA => "LADA", _ => "STEN" };
+            let kod = match b.sort { varld::HUS => "HUS", varld::LADA => "LADA", varld::TRAPPA => "TRAPPSTEG", _ => "STEN" };
             let n = nr.entry(kod).or_insert(0); *n += 1;
             let vald = self.red_val == Some(RObj::Block(i));
             if let Some(q) = self.red_ruta(b) {

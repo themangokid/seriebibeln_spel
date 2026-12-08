@@ -507,10 +507,14 @@ impl Spel {
         // E / klick: släpp det man bär (där man siktar, om det är nära), annars ta upp det man siktar på, annars det närmaste inom 1,3 m
         if tangenter & ANVAND != 0 && !self.e_nere {
             let p = self.v.aktorer[a].pos; let vand = self.v.aktorer[a].vand;
-            let dit = self.sikte_pa_marken().filter(|q| (*q - p).plan().len() < 2.5).unwrap_or(v3(p.x + 0.5 * vand, 0.0, p.z));
-            if let Some(f) = self.v.foremal.iter_mut().find(|f| f.2 == Some(a)) { f.2 = None; f.0 = v3(dit.x, 0.0, dit.z); }
+            // uppe på ett tak siktar hårkorset på marken långt nedanför: där läggs saken framför fötterna. Saken hamnar på
+            // golvet där (marken, ett tak, en låda), men aldrig högre upp än man själv står
+            let dit = if p.y > 0.3 { None } else { self.sikte_pa_marken().filter(|q| (*q - p).plan().len() < 2.5) }.unwrap_or(v3(p.x + 0.5 * vand, 0.0, p.z));
+            let golv = self.v.golv_y(dit.x, dit.z);
+            let dit = if golv > p.y + 0.3 { v3(p.x, self.v.golv_y(p.x, p.z), p.z) } else { v3(dit.x, golv, dit.z) };
+            if let Some(f) = self.v.foremal.iter_mut().find(|f| f.2 == Some(a)) { f.2 = None; f.0 = dit; }
             else if let Some(i) = self.siktat { self.v.foremal[i].2 = Some(a); self.v.aktorer[a].over = Some(Klipp::Lyfta); self.v.aktorer[a].landar = 0.35; }
-            else if let Some(f) = self.v.foremal.iter_mut().filter(|f| f.2.is_none()).min_by(|x, y| (x.0 - p).plan().len().total_cmp(&(y.0 - p).plan().len())) { if (f.0 - p).plan().len() < 1.3 { f.2 = Some(a); } }
+            else if let Some(f) = self.v.foremal.iter_mut().filter(|f| f.2.is_none()).min_by(|x, y| (x.0 - p).plan().len().total_cmp(&(y.0 - p).plan().len())) { if (f.0 - p).plan().len() < 1.3 && (f.0.y - p.y).abs() < 1.0 { f.2 = Some(a); } }
         }
         self.e_nere = tangenter & ANVAND != 0;
         // Z: ligga ner / resa sig (växlar); C: huka så länge den hålls
@@ -668,7 +672,7 @@ pub fn bokens_namn(id: &str) -> &'static str {
 
 /// En spelbar stund i berättelsen (design/nivaer.rs): figuren "Du" dyker upp, ett mål i bilden, ibland saker att bära
 /// eller vakter att smyga förbi. Takten väntar tills målet är nått; Nästa hoppar över. Utgången ändras aldrig.
-pub struct Niva { pub forra_plats: Option<Plats>, pub zoom: f32, pub mall: usize, pub du: usize, pub start: V3, pub mal: V3, pub vakter: Vec<usize>, pub saker: Vec<usize>, pub klar: bool, pub sedd: f32 }
+pub struct Niva { pub forra_plats: Option<Plats>, pub zoom: f32, pub mall: usize, pub du: usize, pub start: V3, pub mal: V3, pub vakter: Vec<usize>, pub folk: Vec<usize>, pub saker: Vec<usize>, pub klar: bool, pub sedd: f32 }
 
 impl Spel {
     /// mallen för takten (bok, kapitel, vers) om stunden är spelbar
@@ -694,18 +698,23 @@ impl Spel {
             self.v.lagg_block(v3(x0 + 3.5, 0.45, z), v3(0.7, 0.45, 1.0), varld::STEN); // bredare och djupare sten (2026-12-08)
             self.v.lagg_block(v3(x0 + 6.25, 0.7, z - 0.2), v3(0.55, 0.7, 0.6), varld::LADA);
             self.v.lagg_block(v3(x0 + 10.0, 1.3, -5.5), v3(3.1, 1.3, 2.6), varld::HUS);
-            mal = v3(x0 + 10.5, 2.6, -5.5);
+            // trappan längs husets framsida, från högra hörnet upp till taket (2,6 m)
+            self.v.lagg_trappa(v3(x0 + 13.1, 0.0, -2.6), 2.6, -1.0, 0.6);
+            mal = v3(x0 + 9.5, 2.6, -5.0);
         }
         let ut = utseende::utseende_ur("man, kort skägg, blå tunika, brun mantel, barhuvad", "Du").unwrap_or_else(|| self.v.aktorer[0].ut.clone());
         let du = self.v.ny_aktor("Du", Slag::Person, ut.clone(), start);
         let mut vakter = vec![];
         if m.vakter { for i in 0..3 { let u = utseende::utseende_ur("man, soldat, röd tunika, hjälm", "Vakten").unwrap_or_else(|| ut.clone()); let a = self.v.ny_aktor("Vakten", Slag::Person, u, v3(x0 + 9.0 + i as f32 * 7.0, 0.0, -2.0 - (i % 2) as f32 * 1.5)); self.v.aktorer[a].vand = -1.0; vakter.push(a); } }
+        // folket framför dörren (Mark 2:2): de står i vägen
+        let mut folk = vec![];
+        if m.bygge { for i in 0..8 { let u = utseende::utseende_ur(if i % 3 == 1 { "kvinna, grå tunika, huvudduk" } else { "man, skägg, brun tunika" }, "Folket").unwrap_or_else(|| ut.clone()); let a = self.v.ny_aktor("Folket", Slag::Person, u, v3(x0 + 8.0 + (i / 2) as f32 * 0.6 + (i % 2) as f32 * 0.3, 0.0, -2.05 - (i % 2) as f32 * 0.55)); self.v.aktorer[a].vand = if i % 3 == 0 { -1.0 } else { 1.0 }; folk.push(a); } }
         let mut saker = vec![];
         for i in 0..m.antal as usize { saker.push(self.v.foremal.len()); self.v.foremal.push((v3(x0 + 1.5 + i as f32 * 1.3, 0.0, -0.3 - (i % 3) as f32 * 1.3), m.sak, None)); }
         self.v.forbered();
         self.valt = du; self.styr_t = 2.5;
         let zoom = self.zoom; self.zoom = self.zoom.max(1.6);
-        self.niva = Some(Niva { forra_plats, zoom, mall, du, start, mal, vakter, saker, klar: false, sedd: 0.0 });
+        self.niva = Some(Niva { forra_plats, zoom, mall, du, start, mal, vakter, folk, saker, klar: false, sedd: 0.0 });
     }
     /// nivån tas bort (ny takt): figuren, vakterna och sakerna försvinner
     fn avsluta_niva(&mut self) {
@@ -713,7 +722,7 @@ impl Spel {
         if let Some(n) = self.niva.take() {
             self.zoom = n.zoom;
             if let Some(p) = n.forra_plats { self.byte = Some(p); }
-            for a in std::iter::once(n.du).chain(n.vakter.iter().copied()) { if let Some(ak) = self.v.aktorer.get_mut(a) { ak.synlig = false; ak.mal = Mal::Ingen; } }
+            for a in std::iter::once(n.du).chain(n.vakter.iter().copied()).chain(n.folk.iter().copied()) { if let Some(ak) = self.v.aktorer.get_mut(a) { ak.synlig = false; ak.mal = Mal::Ingen; } }
             let mut s = n.saker.clone(); s.sort(); for i in s.into_iter().rev() { if i < self.v.foremal.len() { self.v.foremal.remove(i); } }
             if self.valt == n.du { self.valt = usize::MAX; }
         }
@@ -737,12 +746,12 @@ impl Spel {
         if n.klar { return; }
         n.klar = match m.satt {
             nivaer::Satt::Na => (p - n.mal).plan().len() < if n.mal.y > 0.0 { 2.4 } else { 1.6 } && p.y > n.mal.y - 0.3,
-            nivaer::Satt::Bara => n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0).unwrap_or(false)).count() >= m.antal as usize,
+            nivaer::Satt::Bara => n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0 && f.0.y > n.mal.y - 0.5).unwrap_or(false)).count() >= m.antal as usize,
         };
     }
     /// hur många saker som är framme (Satt::Bara)
     pub fn niva_framme(&self) -> usize {
-        self.niva.as_ref().map(|n| n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0).unwrap_or(false)).count()).unwrap_or(0)
+        self.niva.as_ref().map(|n| n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0 && f.0.y > n.mal.y - 0.5).unwrap_or(false)).count()).unwrap_or(0)
     }
     /// målet i bilden och rutan med uppgiften (i hårkorsets lager)
     fn rita_niva(&self, s: &mut String) {
@@ -764,18 +773,21 @@ impl Spel {
     pub fn ny_bana_ur_text(w: f32, h: f32, text: &str) -> Spel {
         let mut s = Spel::ny_klatterbana(w, h);
         s.v.block.clear(); s.v.bygg_om_block(); s.v.foremal.clear();
+        // ingen bädd och inget folk: banan ur text har bara block, saker och flaggan (mallen "taken")
+        if let Some(n) = s.niva.as_mut() { n.saker.clear(); let folk = std::mem::take(&mut n.folk); if let Some(i) = nivaer::MALLAR.iter().position(|m| m.namn == "taken") { n.mall = i; } for a in folk { s.v.aktorer[a].synlig = false; s.teleport(a, v3(-900.0, 0.0, -50.0)); } }
         let mut mal = None; let mut start = None;
         for rad in text.lines() {
             let d: Vec<&str> = rad.split_whitespace().collect();
             let tal = |i: usize| d.get(i).and_then(|t| t.parse::<f32>().ok()).unwrap_or(0.0);
             match d.first().copied() {
-                Some(k @ ("STEN" | "LADA" | "HUS")) => { let sort = match k { "HUS" => varld::HUS, "LADA" => varld::LADA, _ => varld::STEN }; s.v.lagg_block(v3(tal(1), tal(2), tal(3)), v3(tal(4), tal(5), tal(6)), sort); }
+                Some(k @ ("STEN" | "LADA" | "HUS" | "TRAPPSTEG")) => { let sort = match k { "HUS" => varld::HUS, "LADA" => varld::LADA, "TRAPPSTEG" => varld::TRAPPA, _ => varld::STEN }; s.v.lagg_block(v3(tal(1), tal(2), tal(3)), v3(tal(4), tal(5), tal(6)), sort); }
                 Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = s.v.golv_y(x, z); s.v.foremal.push((v3(x, y, z), p, None)); } }
                 Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
                 Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
                 _ => {}
             }
         }
+        s.v.bygg_om_block();
         if let Some(n) = s.niva.as_mut() { if let Some(m) = mal { n.mal = m; } }
         s.v.malflagga = mal.map(|m| (m, false));
         if let (Some(p), Some(d)) = (start, s.niva.as_ref().map(|n| n.du)) { let p = v3(p.x, s.v.golv_y(p.x, p.z) + 0.05, p.z); s.teleport(d, p); }
