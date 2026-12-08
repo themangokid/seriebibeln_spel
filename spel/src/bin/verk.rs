@@ -202,17 +202,23 @@ fn main() {
                     let mal = if m.satt == spel::nivaer::Satt::Na || bar { n.mal } else {
                         n.saker.iter().filter_map(|&i| s.v.foremal.get(i)).filter(|f| f.2.is_none() && (f.0 - n.mal).plan().len() >= 2.0).map(|f| f.0).min_by(|x, y| (*x - p).plan().len().total_cmp(&(*y - p).plan().len())).unwrap_or(n.mal) };
                     // klätterbygget: först fram till stenarnas rad, sedan åt höger; står man still mot ett block hoppar man ur huk
-                    let mal = if m.bygge { if fas == 0 && ((p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 || (p.z + 3.2).abs() < 0.3) { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
+                    // Markus 2: med bädden förbi folket (framför dem), till trappans fot, uppför, sedan till målet på taket
+                    let x0 = n.start.x;
+                    let vag = [v3(x0 + 12.4, 0.0, -1.2), v3(x0 + 13.6, 0.0, -2.6), v3(x0 + 10.6, 2.6, -2.6)];
+                    // banorna ur text ("taken"): först fram till stenarnas rad, sedan åt höger; står man still mot ett block hoppar man ur huk
+                    let hopp = m.namn == "taken";
+                    let mal = if hopp { if fas == 0 && ((p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 || (p.z + 3.2).abs() < 0.3) { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
+                    let mal = if m.bygge && bar { if fas < 3 && (p - vag[fas]).plan().len() < 0.35 && (fas < 2 || p.y > 2.3) { fas += 1; } if fas < 3 { vag[fas] } else { mal } } else { mal };
                     let d = mal - p;
                     let mut tangent = if m.vakter { HUKA } else { 0 };
-                    if m.bygge && fas == 1 { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; hall = 40; } }
+                    if (hopp && fas == 1) || (m.bygge && fas == 2) { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; hall = 40; } }
                     if hall > 0 { hall -= 1; tangent |= HOPPA; }
                     if d.x > 0.3 { tangent |= HOGER } else if d.x < -0.3 { tangent |= VANSTER }
                     if d.z > 0.3 { tangent |= BAK } else if d.z < -0.3 { tangent |= FRAM }
                     let nara = d.plan().len() < if bar { 1.0 } else { 0.9 };
-                    if m.satt == spel::nivaer::Satt::Bara && nara && !e_forra { tangent = ANVAND; e_forra = true; } else { e_forra = false; }
+                    if m.satt == spel::nivaer::Satt::Bara && nara && !e_forra && !(m.bygge && bar && fas < 3) { tangent = ANVAND; e_forra = true; } else { e_forra = false; }
                     s.styr_vald(tangent); s.tick(spel::DT, false); t += spel::DT;
-                    if std::env::var("SPAR").is_ok() && ((t - t0) / spel::DT) as usize % 60 == 0 { println!("  t {:5.1} fas {fas} p {:6.2} {:5.2} {:6.2} mål {:6.2} {:5.2} {:6.2} tangent {tangent} mark {}", t - t0, p.x, p.y, p.z, mal.x, mal.y, mal.z, s.v.aktorer[du].mark); }
+                    if std::env::var("SPAR").is_ok() && ((t - t0) / spel::DT) as usize % 60 == 0 { println!("  t {:5.1} fas {fas} p {:6.2} {:5.2} {:6.2} mål {:6.2} {:5.2} {:6.2} tangent {tangent} mark {} vel {:.2} {:.2} håll {} vy {:.2}", t - t0, p.x, p.y, p.z, mal.x, mal.y, mal.z, s.v.aktorer[du].mark, s.v.aktorer[du].vel.x, s.v.aktorer[du].vel.z, s.v.aktorer[du].hallning, s.v.aktorer[du].vy); }
                     // BILD=1: en bild mitt i nivån → /tmp/niva.svg
                     if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == std::env::var("BILD").ok().and_then(|x| x.parse().ok()).unwrap_or(360) { let defs = spel::Spel::defs(); let bild = s.rita(spel::DT).to_string(); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
                 }
