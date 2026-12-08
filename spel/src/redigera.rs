@@ -107,14 +107,14 @@ impl Spel {
         self.red_val = None;
     }
     /// nivån som text: en rad per sak (det som klistras in i chatten och blir en riktig nivå)
-    pub fn red_text(&self) -> String { bana_text(&self.v.block, &self.v.foremal, self.v.malflagga.map(|f| f.0), self.red_du().map(|d| self.v.aktorer[d].pos)) }
+    pub fn red_text(&self) -> String { let mut t = bana_text(&self.v.block, &self.v.foremal, self.v.malflagga.map(|f| f.0), self.red_du().map(|d| self.v.aktorer[d].pos)); if self.v.regn > 0.0 { t.push_str(&format!("REGN {:.1}\n", self.v.regn)); } t }
     /// namnen i bilden (STEN-1, LADA-1, SAK-kruka-2 …), det valda markerat, och en rad överst
     pub fn rita_red(&self, s: &mut String) {
         self.rita_red_inre(s);
     }
     /// en bana ur text in i världen: block, saker, flaggan och start (det som bärs ligger kvar)
     pub fn tillampa_text(&mut self, text: &str) {
-        self.v.block.clear(); self.v.foremal.retain(|f| f.2.is_some());
+        self.v.block.clear(); self.v.foremal.retain(|f| f.2.is_some()); self.v.regn = 0.0;
         let mut mal = None; let mut start = None;
         for rad in text.lines() {
             let d: Vec<&str> = rad.split_whitespace().collect();
@@ -123,6 +123,7 @@ impl Spel {
                 Some(k @ ("STEN" | "LADA" | "HUS" | "TRAPPSTEG")) => { let sort = match k { "HUS" => varld::HUS, "LADA" => varld::LADA, "TRAPPSTEG" => varld::TRAPPA, _ => varld::STEN }; self.v.block.push(Block { c: v3(tal(1), tal(2), tal(3)), h: v3(tal(4), tal(5), tal(6)), sort }); }
                 Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = self.v.golv_y(x, z); self.v.foremal.push((v3(x, y, z), p, None)); } }
                 Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
+                Some("REGN") => self.v.regn = tal(1),
                 Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
                 _ => {}
             }

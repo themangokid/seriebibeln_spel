@@ -173,7 +173,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
+    enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
@@ -182,6 +182,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
+    if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
     // överlappar i bilden avgör ett skiljande plan vem som ritas sist (kamerans sida); resten följer djupet. Topologisk
@@ -199,7 +200,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     };
     ordna(&mut lista, k, |d| lada(d), |d| matches!(d, D::Block(_)));
     // det som står längre bort än allt rörligt hör till marklagret
-    let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_));
+    let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_));
     let mut skilt = false;
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
@@ -225,6 +226,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 cachad(&mut s, k, hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())), Some(if svaj { tq.to_bits() as u64 } else { 0 }), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq))
             }
             D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(3u8, *i)), Some(hash(&(sort, p.x.to_bits(), p.y.to_bits(), p.z.to_bits()))), (mn, mx), f32::INFINITY, 0.4, ritf) } }
+            D::Regn(i) => rita_regn(&mut s, v, k, i),
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
@@ -769,4 +771,32 @@ pub fn platt(b: &str) -> String {
     }
     ut.push_str(rest);
     ut
+}
+
+/// regnets djupband (meter framför kameran: när, fjärran); varje band är en enda bana av korta streck
+const REGN_BAND: [(f32, f32); 4] = [(2.0, 6.0), (6.0, 12.0), (12.0, 24.0), (24.0, 50.0)];
+/// Regn: droppar med ett läge i världen (x, y, z), som faller 9 m/s och följer med kameran i sidled. Varje droppe är ett
+/// kort streck i fallets riktning, längre ju närmare; alla droppar i ett band är en enda <path> (en sak att rita, inte
+/// hundratals). Antalet följer v.regn (1 = kraftigt: 160 per band).
+fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
+    let (zn, zf) = REGN_BAND[*band];
+    let n = (160.0 * v.regn.clamp(0.0, 2.0)) as usize;
+    let hojd = 14.0;
+    let mut d = String::with_capacity(n * 24);
+    for i in 0..n {
+        // fast slump per droppe (samma droppe bild efter bild, ingen flimmer)
+        let h = |m: u32| { let x = (i as u32).wrapping_mul(2_654_435_761).wrapping_add(m.wrapping_mul(40_503)).wrapping_add(*band as u32 * 97); ((x ^ (x >> 15)).wrapping_mul(2_246_822_519) >> 8) as f32 / 16_777_216.0 };
+        let z = k.pos.z - (zn + (zf - zn) * h(1));
+        let bredd = k.synligt(k.djup(v3(0.0, 0.0, z))) * 0.6 + 2.0;
+        // x följer kameran: droppen ligger i ett fönster runt kameran som rullar med (modulo), så regnet tar aldrig slut
+        let x0 = h(2) * bredd * 2.0;
+        let x = k.pos.x - bredd + (x0 - (k.pos.x - bredd)).rem_euclid(bredd * 2.0);
+        let y = (h(3) * hojd - v.tid * 9.0).rem_euclid(hojd) - 0.5;
+        let (Some(a), Some(b)) = (k.proj(v3(x, y + 0.45, z)), k.proj(v3(x - 0.06, y, z))) else { continue };
+        w!(d, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1));
+    }
+    if d.is_empty() { return; }
+    let bredd = [1.6, 1.2, 0.9, 0.7][*band];
+    let op = [0.55, 0.5, 0.42, 0.35][*band];
+    w!(s, r##"<path d="{d}" stroke="#b9c7d6" stroke-opacity="{op}" stroke-width="{bredd}" fill="none"/>"##);
 }
