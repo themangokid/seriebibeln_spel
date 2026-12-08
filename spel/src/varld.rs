@@ -27,6 +27,8 @@ pub struct Aktor {
     pub besatt: f32, pub synlig: bool, pub sjunker: f32, pub slap: f32, pub kedjor: bool,
     /// tas upp (H::Upptas): sekunder sedan det började; stiger, ett moln täcker, borta efter 7 s
     pub stiger: f32,
+    /// riktningen som den ritas: följer `vand` på 0,16 s (en vändning i stället för ett hopp)
+    pub vand_vis: f32,
     /// hållning när spelaren styr: 0 stå, 1 huka, 2 ligga på magen
     pub hallning: u8,
     /// sekunder kvar av en kort rörelse (landa efter ett hopp, lyfta upp något)
@@ -137,7 +139,7 @@ impl Varld {
         let vand = 1.0;
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0 });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0 });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -217,7 +219,8 @@ impl Varld {
             }
             let a = &mut self.aktorer[i];
             let mal_v = onskad + sep;
-            a.vel.x = mot(a.vel.x, mal_v.x, 0.18, dt); a.vel.z = mot(a.vel.z, mal_v.z, 0.18, dt);
+            let tau = if spelare { 0.06 } else { 0.18 }; // spelarens figur svarar direkt, förut gled den
+            a.vel.x = mot(a.vel.x, mal_v.x, tau, dt); a.vel.z = mot(a.vel.z, mal_v.z, tau, dt);
             a.framme = framme;
             if framme && sep.len() < 0.05 && matches!(a.mal, Mal::Punkt(_) | Mal::Aktor(_, _)) { a.vel.x *= 0.8; a.vel.z *= 0.8; }
         }
@@ -368,6 +371,7 @@ impl Varld {
             let fart = a.vel.plan().len();
             if fart > 0.15 && a.ombord.is_none() { a.vand = if a.vel.x.abs() > 0.05 { a.vel.x.signum() } else { a.vand }; }
             else if let Some(j) = a.titta { let dx = poser[j].x - a.pos.x; if dx.abs() > 0.1 { a.vand = dx.signum(); } }
+            { let steg = dt / 0.16 * 2.0; a.vand_vis = if (a.vand - a.vand_vis).abs() <= steg { a.vand } else { a.vand_vis + steg * (a.vand - a.vand_vis).signum() }; }
             a.landar = (a.landar - dt).max(0.0);
             if a.landar == 0.0 && a.over == Some(Klipp::Lyfta) { a.over = None; }
             let ny = if a.sover { Klipp::Ligga }

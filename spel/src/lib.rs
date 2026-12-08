@@ -383,7 +383,8 @@ impl Spel {
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter
         let utanfor = self.bubblor.last().and_then(|b| b.vem).map(|v| match huvud_av(&self.v, &self.kam, v) { Some((x, y, _)) => x < 0.0 || x > self.kam.w || y < 0.0 || y > self.kam.h, None => true }).unwrap_or(false);
         if self.forsta_bild || utanfor { self.kam.pos = mal; self.forsta_bild = false; }
-        let tau = 1.1;
+        // filmen glider långsamt; när man spelar följer kameran snabbt
+        let tau = if foljer { 0.16 } else { 1.1 };
         // stilla kamera: den rör sig inte för små förflyttningar av målet (förut drev den några cm i varje bild och hela bilden
         // byggdes om), men när den väl börjat glida gör den det ända fram. Styr man en figur följer den direkt.
         let band = if foljer { 0.05 } else { (self.kam.synligt(self.kam.pos.z - mal.z.min(self.kam.pos.z - 1.0)) * 0.1).max(0.4) };
@@ -521,7 +522,7 @@ impl Spel {
         }
         let ak = &mut self.v.aktorer[a];
         if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & SPRINGA != 0 && ak.hallning == 0; }
-        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; if !self.bana { let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); } }
+        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; ak.vel.x *= 0.25; ak.vel.z *= 0.25; if !self.bana { let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); } }
         // hopp: från marken; den som ligger reser sig först, den som hukar tar sats (högre hopp)
         if tangenter & HOPPA != 0 && ak.mark && ak.vy == 0.0 { if ak.hallning == 2 { ak.hallning = 0; } else { ak.vy = if ak.hallning == 1 { 7.2 } else { 6.0 }; ak.hallning = 0; } }
     }
@@ -659,9 +660,10 @@ impl Spel {
         if m.bygge {
             // stenblock i trappsteg (0,6 m, 1,2 m), en låda (1,8 m) mot husets vägg, huset 2,6 m med platt tak; ett hopp når 1 m, ett hopp ur huk 1,4 m
             let z = -3.2;
-            self.v.lagg_block(v3(x0 + 3.5, 0.3, z), v3(0.6, 0.3, 0.7), varld::STEN);
-            self.v.lagg_block(v3(x0 + 4.9, 0.6, z), v3(0.6, 0.6, 0.7), varld::STEN);
-            self.v.lagg_block(v3(x0 + 6.3, 0.9, z - 0.2), v3(0.6, 0.9, 0.6), varld::LADA);
+            // svårare (2026-12-08): luckor mellan blocken (faller man ner börjar man nerifrån), stenen 0,9 m, lådan 1,4 m, taket 2,6 m:
+            // sista klivet (1,2 m) går bara med hopp ur huk (1,4 m)
+            self.v.lagg_block(v3(x0 + 3.5, 0.45, z), v3(0.55, 0.45, 0.7), varld::STEN);
+            self.v.lagg_block(v3(x0 + 6.25, 0.7, z - 0.2), v3(0.55, 0.7, 0.6), varld::LADA);
             self.v.lagg_block(v3(x0 + 10.0, 1.3, -5.5), v3(3.1, 1.3, 2.6), varld::HUS);
             mal = v3(x0 + 10.5, 2.6, -5.5);
         }
@@ -717,16 +719,25 @@ impl Spel {
         let Some(n) = self.niva.as_ref() else { return };
         let m = &nivaer::MALLAR[n.mall];
         let r = |v: f32| (v * 10.0).round() / 10.0;
-        if let (Some((x, y, sc)), Some((_, yt, _))) = (self.kam.proj(n.mal), self.kam.proj(n.mal + v3(0.0, 2.6, 0.0))) {
-            let c = if n.klar { "#9fe08a" } else { "#ffd75e" };
-            let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{c}" opacity=".35" stroke="{c}" stroke-width="3"/><path d="M{} {}V{}" stroke="{c}" stroke-width="{}" opacity=".5"/><path d="M{} {}l{} {}l{} {}z" fill="{c}" stroke="#2a211c" stroke-width="1.5"/>"##,
-                r(x), r(y), r(1.4 * sc), r(0.45 * sc), r(x), r(y), r(yt), r((0.08 * sc).max(3.0)), r(x), r(yt), r(0.5 * sc), r(0.18 * sc), r(-0.5 * sc), r(0.18 * sc));
+        if let (Some((x, y, sc)), Some((_, yt, _))) = (self.kam.proj(n.mal), self.kam.proj(n.mal + v3(0.0, 2.2, 0.0))) {
+            // målet: en stång av trä med knopp och ett vajande tygstycke (rött med guldkant), en svag ring på marken
+            let c = if n.klar { "#7cc46a" } else { "#ffd75e" };
+            let fl = (self.v.tid * 12.0).floor() / 12.0;
+            let (w, h) = (0.75 * sc, 0.42 * sc);
+            let v1 = (fl * 5.0).sin() * 0.08 * sc; let v2 = (fl * 5.0 + 1.7).sin() * 0.1 * sc;
+            let tyg = if n.klar { "#7cc46a" } else { "#c0392b" };
+            let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{c}" opacity=".22"/><path d="M{} {}V{}" stroke="#2a211c" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}V{}" stroke="#8a5a2b" stroke-width="{}" stroke-linecap="round"/><circle cx="{}" cy="{}" r="{}" fill="#e8b84a" stroke="#2a211c" stroke-width="1.5"/><path d="M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z" fill="{tyg}" stroke="#2a211c" stroke-width="2" stroke-linejoin="round"/><path d="M{} {}C{} {} {} {} {} {}" fill="none" stroke="#f3d27a" stroke-width="{}" opacity=".9"/>"##,
+                r(x), r(y), r(1.1 * sc), r(0.32 * sc),
+                r(x), r(y), r(yt), r((0.07 * sc).max(4.0)), r(x), r(y), r(yt), r((0.045 * sc).max(2.5)), r(x), r(yt - 0.03 * sc), r((0.06 * sc).max(3.0)),
+                r(x), r(yt + 0.04 * sc), r(x + w * 0.35), r(yt + 0.04 * sc + v1), r(x + w * 0.65), r(yt + 0.04 * sc - v1), r(x + w), r(yt + 0.08 * sc + v2),
+                r(x + w), r(yt + 0.08 * sc + h + v2), r(x + w * 0.65), r(yt + 0.04 * sc + h - v1), r(x + w * 0.35), r(yt + 0.04 * sc + h + v1), r(x), r(yt + 0.04 * sc + h),
+                r(x), r(yt + 0.04 * sc + h * 0.82), r(x + w * 0.35), r(yt + 0.04 * sc + h * 0.82 + v1), r(x + w * 0.65), r(yt + 0.04 * sc + h * 0.82 - v1), r(x + w), r(yt + 0.08 * sc + h * 0.82 + v2), r((0.035 * sc).max(2.0)));
         }
         for &g in &n.vakter { if let Some((x, y, sc)) = self.kam.proj(self.v.aktorer[g].pos) { let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#c0392b" opacity=".13" stroke="#c0392b" stroke-dasharray="8 6" stroke-width="2"/>"##, r(x), r(y), r(3.0 * sc), r(0.9 * sc)); } }
         let rad = if n.klar { "Klart! Tryck Nästa (eller vänta) för att gå vidare".to_string() }
             else if n.sedd > 0.0 { "Vakten såg dig – börja om (huka: C, ligg: Z)".to_string() }
             else if m.satt == nivaer::Satt::Bara { format!("{} · {}/{}", m.mal, self.niva_framme(), m.antal) } else { m.mal.to_string() };
-        let b = serieverk::text::bredd(&rad, 17.0) + 28.0;
-        let _ = write!(s, r##"<g transform="translate({} {})"><rect x="{}" y="-20" width="{}" height="32" rx="8" fill="#2a211c" opacity=".85"/><text x="0" y="2" font-size="17" font-family="sans-serif" fill="#fff3c4" text-anchor="middle">{}</text></g>"##, r(self.kam.w / 2.0), r(self.kam.h - 34.0), r(-b / 2.0), r(b), rad);
+        let b = serieverk::text::bredd(&rad, 17.0) * 1.12 + 28.0;
+        let _ = write!(s, r##"<g transform="translate({} {})"><rect x="{}" y="-20" width="{}" height="32" rx="8" fill="#2a211c" opacity=".85"/><text x="0" y="2" font-size="17" font-family="sans-serif" fill="#fff3c4" text-anchor="middle" textLength="{}" lengthAdjust="spacingAndGlyphs">{}</text></g>"##, r(self.kam.w / 2.0), r(self.kam.h - 34.0), r(-b / 2.0), r(b), r(b - 28.0), rad);
     }
 }
