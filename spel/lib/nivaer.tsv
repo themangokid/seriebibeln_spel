@@ -1,0 +1,623 @@
+GEN	4	3	bära	bar fram
+GEN	8	20	bygga	byggde ett altare
+GEN	12	4	vandra	begav sig
+GEN	12	7	bygga	byggde där ett altare
+GEN	12	10	vandra	begav sig
+GEN	13	1	vandra	begav sig
+GEN	13	18	bygga	byggde där ett altare
+GEN	14	3	samla	samlade
+GEN	14	10	fly	flydde
+GEN	14	18	bära	bar ut
+GEN	16	6	fly	flydde
+GEN	19	26	följa	följde efter
+GEN	20	1	vandra	drog vidare
+GEN	21	14	vandra	gav sig i väg
+GEN	22	3	vandra	gav sig i väg
+GEN	24	10	vandra	gav sig i väg
+GEN	24	45	vandra	gick ner till
+GEN	26	1	vandra	begav sig
+GEN	27	31	bära	bar in
+GEN	27	43	fly	fly till
+GEN	28	5	vandra	begav sig
+GEN	29	8	samla	samlade
+GEN	29	22	samla	samlade
+GEN	31	18	vandra	begav sig
+GEN	31	20	fly	flydde
+GEN	31	27	fly	flydde
+GEN	33	17	vandra	begav sig
+GEN	34	26	vandra	gav sig i väg
+GEN	35	1	fly	flydde
+GEN	35	7	fly	flydde
+GEN	38	1	vandra	begav sig
+GEN	39	12	fly	flydde
+GEN	39	18	fly	flydde
+GEN	41	35	samla	samla in
+GEN	41	48	samla	samlade
+GEN	42	9	smyga	spejare
+GEN	42	16	smyga	spejare
+GEN	42	26	vandra	gav sig i väg
+GEN	42	30	smyga	spejare
+GEN	43	15	vandra	gav sig i väg
+GEN	45	24	vandra	begav sig
+GEN	47	14	samla	samlade
+GEN	49	22	bygga	muren
+GEN	50	9	vandra	reste till
+EXO	2	15	fly	flydde
+EXO	4	3	fly	flydde
+EXO	14	27	fly	flydde
+EXO	16	17	samla	samlade
+EXO	17	15	bygga	byggde ett altare
+EXO	18	12	bära	bar fram
+EXO	21	13	fly	fly till
+EXO	24	4	bygga	byggde ett altare
+EXO	32	1	samla	samlade
+EXO	32	6	bära	bar fram
+EXO	32	26	samla	samlade
+EXO	35	1	samla	samlade
+EXO	35	21	bära	bar fram
+EXO	35	27	bära	bar fram
+LEV	8	4	samla	samlade
+LEV	9	9	bära	bar fram
+LEV	10	1	bära	bar fram
+LEV	23	15	bära	bar fram
+LEV	26	25	samla	samlade
+LEV	26	36	fly	flydde
+NUM	7	12	bära	bar fram
+NUM	9	13	bära	bar fram
+NUM	10	12	vandra	begav sig
+NUM	11	8	samla	samlade
+NUM	11	24	samla	samlade
+NUM	11	32	samla	samlade
+NUM	13	22	vandra	gav sig i väg
+NUM	14	40	vandra	gick upp till
+NUM	16	3	samla	samlade
+NUM	16	19	samla	samlade
+NUM	16	25	följa	följde efter
+NUM	16	34	fly	flydde
+NUM	20	15	vandra	drog ner till
+NUM	21	23	samla	samlade
+NUM	21	32	smyga	spejare
+NUM	22	7	vandra	gav sig i väg
+NUM	22	14	vandra	gav sig i väg
+NUM	22	22	vandra	gav sig i väg
+NUM	22	25	bygga	muren
+NUM	23	7	bära	bar fram
+NUM	23	18	bära	bar fram
+NUM	24	3	bära	bar fram
+NUM	24	15	bära	bar fram
+NUM	24	23	bära	bar fram
+NUM	25	8	följa	följde efter
+NUM	26	61	bära	bar fram
+NUM	31	54	bära	bar in
+DEU	1	19	vandra	vandrade genom
+DEU	1	31	vandra	vandrade till
+DEU	2	8	vandra	drog vidare
+DEU	4	3	följa	följde efter
+DEU	4	42	fly	flyr
+DEU	9	10	samla	samlade
+DEU	10	4	samla	samlade
+DEU	10	22	vandra	drog ner till
+DEU	13	6	smyga	i hemlighet
+DEU	18	16	samla	samlade
+DEU	19	5	fly	fly till
+DEU	19	11	fly	flyr
+DEU	26	5	vandra	drog ner till
+DEU	27	15	smyga	i hemlighet
+DEU	27	24	smyga	i hemlighet
+DEU	28	57	smyga	i hemlighet
+DEU	32	50	samla	samlade
+DEU	33	5	samla	samlade
+JOS	2	1	smyga	i hemlighet
+JOS	2	22	vandra	gav sig i väg
+JOS	6	8	följa	följde efter
+JOS	6	20	bygga	murarna
+JOS	6	23	smyga	spejare
+JOS	8	6	fly	flyr
+JOS	8	15	fly	flydde
+JOS	10	5	samla	samlade
+JOS	10	11	fly	flydde
+JOS	17	9	vandra	gick ner till
+JOS	18	1	samla	samlade
+JOS	18	9	vandra	vandrade genom
+JOS	19	50	bygga	byggde upp
+JOS	20	4	fly	flyr
+JOS	22	6	vandra	begav sig
+JOS	22	12	samla	samlade
+JOS	24	1	samla	samlade
+JOS	24	4	vandra	begav sig
+JDG	1	6	fly	flydde
+JDG	1	24	smyga	spejarna
+JDG	3	17	bära	bar fram
+JDG	3	26	fly	flydde
+JDG	4	13	samla	samlade
+JDG	4	14	följa	följde honom
+JDG	4	15	fly	flydde
+JDG	4	21	smyga	smög
+JDG	6	34	följa	följde honom
+JDG	7	19	smyga	vakterna
+JDG	7	21	fly	flydde
+JDG	7	23	samla	samlade
+JDG	8	12	fly	flydde
+JDG	9	1	vandra	begav sig
+JDG	9	4	följa	följde honom
+JDG	9	21	vandra	begav sig
+JDG	9	27	samla	skördade
+JDG	9	31	smyga	i hemlighet
+JDG	9	40	fly	flydde
+JDG	9	47	samla	samlade
+JDG	9	50	vandra	begav sig
+JDG	9	51	fly	flydde
+JDG	10	17	samla	samlade
+JDG	11	3	fly	flydde
+JDG	11	18	vandra	vandrade genom
+JDG	11	20	samla	samlade
+JDG	12	1	samla	samlade
+JDG	14	1	vandra	gick ner till
+JDG	14	19	vandra	gick ner till
+JDG	15	11	vandra	begav sig
+JDG	16	1	vandra	begav sig
+JDG	16	3	bära	bar upp
+JDG	16	23	samla	samlade
+JDG	16	29	bära	bar upp
+JDG	18	7	vandra	begav sig
+JDG	18	15	vandra	begav sig
+JDG	19	2	vandra	begav sig
+JDG	20	11	samla	samlade
+JDG	20	18	vandra	begav sig
+JDG	20	42	fly	flydde
+JDG	21	4	bygga	byggde där ett altare
+JDG	21	23	bygga	byggde upp
+JDG	21	24	vandra	begav sig
+RUT	2	3	samla	samlade
+RUT	2	17	samla	samlade
+RUT	2	23	samla	plockade
+RUT	3	7	smyga	smög
+RUT	4	1	vandra	gick upp till
+1SA	1	7	vandra	gick upp till
+1SA	4	10	fly	flydde
+1SA	4	16	fly	flydde
+1SA	5	8	samla	samlade
+1SA	6	12	följa	följde efter
+1SA	7	6	samla	samlade
+1SA	7	17	bygga	byggde där ett altare
+1SA	8	4	samla	samlade
+1SA	9	14	vandra	gick upp till
+1SA	9	26	vandra	begav sig
+1SA	10	26	vandra	begav sig
+1SA	10	27	bära	bar in
+1SA	13	5	samla	samlade
+1SA	13	7	följa	följde honom
+1SA	13	11	samla	samlade
+1SA	13	20	vandra	gick ner till
+1SA	14	20	samla	samlade
+1SA	14	22	fly	flydde
+1SA	14	35	bygga	byggde ett altare
+1SA	14	46	vandra	begav sig
+1SA	14	48	samla	samlade
+1SA	15	4	samla	samlade
+1SA	15	34	vandra	drog upp till
+1SA	17	1	samla	samlade
+1SA	17	24	fly	flydde
+1SA	17	51	fly	flydde
+1SA	18	22	smyga	i hemlighet
+1SA	19	8	fly	flydde
+1SA	19	12	vandra	begav sig
+1SA	19	18	fly	flydde
+1SA	20	1	fly	flydde
+1SA	21	10	fly	flydde
+1SA	22	1	fly	flydde
+1SA	22	2	samla	samlade
+1SA	22	3	vandra	begav sig
+1SA	22	17	fly	flydde
+1SA	23	6	fly	flydde
+1SA	23	9	smyga	i hemlighet
+1SA	23	19	vandra	drog upp till
+1SA	24	23	vandra	drog upp till
+1SA	25	1	vandra	drog ner till
+1SA	25	42	följa	följde efter
+1SA	26	2	vandra	drog ner till
+1SA	26	12	vandra	gav sig i väg
+1SA	27	1	fly	flyr
+1SA	28	1	samla	samlade
+1SA	28	8	vandra	gav sig i väg
+1SA	29	1	samla	samlade
+1SA	29	11	vandra	drog upp till
+1SA	30	7	bära	bar fram
+1SA	30	17	fly	flydde
+1SA	31	1	fly	flydde
+1SA	31	7	fly	flydde
+1SA	31	10	bygga	muren
+1SA	31	12	vandra	begav sig
+2SA	2	25	samla	samlade
+2SA	2	29	vandra	vandrade genom
+2SA	3	16	följa	följde efter
+2SA	4	3	fly	flydde
+2SA	5	6	vandra	begav sig
+2SA	6	1	samla	samlade
+2SA	10	13	fly	flydde
+2SA	10	14	vandra	begav sig
+2SA	10	15	samla	samlade
+2SA	11	20	bygga	muren
+2SA	11	22	vandra	gav sig i väg
+2SA	12	12	smyga	i hemlighet
+2SA	12	29	vandra	begav sig
+2SA	13	10	bära	bar in
+2SA	13	29	fly	flydde
+2SA	13	37	vandra	begav sig
+2SA	14	23	vandra	begav sig
+2SA	15	9	vandra	begav sig
+2SA	15	10	smyga	spejare
+2SA	15	16	vandra	gav sig i väg
+2SA	15	17	följa	följde efter
+2SA	17	23	vandra	begav sig
+2SA	18	3	fly	flyr
+2SA	18	17	fly	flydde
+2SA	18	24	bygga	muren
+2SA	18	33	vandra	gick upp till
+2SA	19	3	smyga	smög
+2SA	20	14	samla	samlade
+2SA	20	15	bygga	muren
+2SA	20	21	bygga	muren
+2SA	21	13	samla	samlade
+2SA	23	11	fly	flydde
+2SA	23	16	bära	hämtade vatten
+2SA	24	7	vandra	drog vidare
+2SA	24	25	bygga	byggde där ett altare
+1KI	2	7	fly	flydde
+1KI	2	28	fly	flydde
+1KI	2	39	fly	rymde
+1KI	2	40	vandra	begav sig
+1KI	3	1	bygga	muren
+1KI	3	4	vandra	begav sig
+1KI	4	33	bygga	muren
+1KI	7	26	fly	rymde
+1KI	7	38	fly	rymde
+1KI	8	4	bära	bar upp
+1KI	10	26	samla	samlade
+1KI	11	17	fly	flydde
+1KI	11	24	samla	samlade
+1KI	11	40	fly	flydde
+1KI	12	1	vandra	begav sig
+1KI	12	18	fly	fly till
+1KI	17	10	samla	samlade
+1KI	17	19	bära	bar upp
+1KI	18	45	vandra	begav sig
+1KI	20	1	samla	samlade
+1KI	20	17	smyga	spejare
+1KI	20	20	fly	flydde
+1KI	20	26	vandra	drog upp till
+1KI	20	30	fly	flydde
+1KI	20	43	vandra	begav sig
+1KI	21	16	vandra	begav sig
+2KI	1	9	vandra	gick upp till
+2KI	2	2	vandra	gick ner till
+2KI	3	12	vandra	gick ner till
+2KI	3	21	samla	samlade
+2KI	3	24	fly	flydde
+2KI	3	27	bygga	muren
+2KI	4	10	bygga	muren
+2KI	4	39	samla	plockade
+2KI	6	19	följa	följ mig
+2KI	6	24	samla	samlade
+2KI	6	26	bygga	muren
+2KI	7	10	smyga	vakterna
+2KI	7	15	följa	följde efter
+2KI	8	21	fly	flydde
+2KI	9	10	fly	flydde
+2KI	9	23	fly	flydde
+2KI	10	15	vandra	begav sig
+2KI	10	18	samla	samlade
+2KI	10	25	vandra	begav sig
+2KI	11	4	smyga	väktarna
+2KI	11	11	smyga	vakterna
+2KI	11	18	vandra	begav sig
+2KI	11	19	smyga	vakterna
+2KI	12	12	bygga	murarna
+2KI	14	12	fly	flydde
+2KI	14	13	bygga	muren
+2KI	14	19	fly	flydde
+2KI	14	22	bygga	byggde upp
+2KI	17	9	smyga	i hemlighet
+2KI	17	15	följa	följde efter
+2KI	18	26	bygga	muren
+2KI	19	37	fly	flydde
+2KI	23	2	vandra	gick upp till
+2KI	25	4	fly	flydde
+2KI	25	10	bygga	murarna
+2KI	25	26	vandra	begav sig
+1CH	9	28	bära	bar in
+1CH	10	1	fly	flydde
+1CH	10	7	fly	flydde
+1CH	11	4	vandra	begav sig
+1CH	11	8	bygga	byggde staden
+1CH	11	13	fly	flydde
+1CH	11	18	bära	hämtade vatten
+1CH	14	11	vandra	drog upp till
+1CH	15	3	samla	samlade
+1CH	19	7	samla	samlade
+1CH	19	14	fly	flydde
+1CH	19	15	vandra	begav sig
+1CH	19	16	samla	samlade
+1CH	21	26	bygga	byggde där ett altare
+1CH	23	2	samla	samlade
+1CH	28	1	samla	samlade
+2CH	1	3	vandra	begav sig
+2CH	1	14	samla	samlade
+2CH	4	5	fly	rymde
+2CH	5	2	samla	samlade
+2CH	5	7	bära	bar in
+2CH	8	2	bygga	byggde upp
+2CH	10	1	vandra	begav sig
+2CH	10	18	fly	fly till
+2CH	11	6	bygga	byggde upp
+2CH	13	16	fly	flydde
+2CH	14	12	fly	flydde
+2CH	15	9	samla	samlade
+2CH	18	5	samla	samlade
+2CH	19	4	vandra	begav sig
+2CH	20	4	samla	samlade
+2CH	20	26	samla	samlade
+2CH	22	11	smyga	i hemlighet
+2CH	23	2	samla	samlade
+2CH	23	17	vandra	begav sig
+2CH	24	5	samla	samlade
+2CH	24	11	samla	samlade
+2CH	25	5	samla	samlade
+2CH	25	22	fly	flydde
+2CH	26	2	bygga	byggde upp
+2CH	26	9	bygga	muren
+2CH	26	15	bygga	murarna
+2CH	28	24	samla	samlade
+2CH	29	4	samla	samlade
+2CH	29	15	samla	samlade
+2CH	29	16	bära	bar ut
+2CH	29	20	vandra	gick upp till
+2CH	30	13	samla	samlade
+2CH	32	4	samla	samlade
+2CH	32	5	bygga	byggde upp
+2CH	32	18	bygga	muren
+2CH	34	30	vandra	gick upp till
+EZR	1	11	vandra	begav sig
+EZR	3	5	bära	bar fram
+EZR	3	7	bygga	murarna
+EZR	4	12	bygga	murarna
+EZR	5	16	bygga	lade grunden
+EZR	7	7	vandra	begav sig
+EZR	7	28	samla	samlade
+EZR	8	15	samla	samlade
+EZR	9	4	samla	samlade
+EZR	10	1	samla	samlade
+NEH	2	15	bygga	muren
+NEH	3	8	bygga	muren
+NEH	3	14	bygga	byggde upp
+NEH	3	20	bygga	muren
+NEH	4	1	bygga	byggde upp
+NEH	4	7	bygga	murarna
+NEH	4	13	bygga	muren
+NEH	4	19	bygga	muren
+NEH	5	16	samla	samlade
+NEH	6	1	bygga	muren
+NEH	6	15	bygga	muren
+NEH	7	1	bygga	muren
+NEH	8	1	samla	samlade
+NEH	9	1	samla	samlade
+NEH	12	28	samla	samlade
+NEH	12	30	bygga	muren
+NEH	12	37	bygga	muren
+NEH	12	44	samla	samla in
+NEH	13	21	bygga	muren
+EST	1	3	samla	samlade
+EST	2	19	samla	samlade
+EST	9	2	samla	samlade
+EST	9	15	samla	samlade
+ISA	13	4	samla	samlade
+ISA	13	14	fly	fly till
+ISA	15	9	fly	flyr
+ISA	20	6	fly	flydde
+ISA	21	14	fly	flydde
+ISA	22	9	samla	samlade
+ISA	22	10	bygga	muren
+ISA	24	18	fly	flyr
+ISA	25	4	bygga	muren
+ISA	33	3	fly	flydde
+ISA	36	11	bygga	muren
+ISA	37	38	fly	flydde
+ISA	40	11	samla	samla in
+ISA	45	19	smyga	i hemlighet
+ISA	48	16	smyga	i hemlighet
+ISA	52	4	vandra	begav sig
+ISA	56	8	samla	samlade
+ISA	66	19	fly	flyr
+JER	2	8	följa	följde efter
+JER	4	29	fly	flyr
+JER	5	7	samla	samlade
+JER	21	4	bygga	murarna
+JER	26	21	fly	flydde
+JER	31	6	smyga	väktarna
+JER	37	17	smyga	i hemlighet
+JER	38	16	smyga	i hemlighet
+JER	39	4	fly	flydde
+JER	39	5	följa	följde efter
+JER	40	12	samla	skördade
+JER	40	15	smyga	i hemlighet
+JER	41	15	vandra	begav sig
+JER	43	7	vandra	begav sig
+JER	44	14	fly	flyr
+JER	46	5	fly	flyr
+JER	48	19	fly	flyr
+JER	48	45	fly	flydde
+JER	49	3	bygga	murarna
+JER	49	5	fly	flyr
+JER	49	27	bygga	muren
+JER	50	28	fly	flyr
+JER	51	58	bygga	murarna
+JER	51	59	vandra	begav sig
+JER	52	7	fly	flydde
+EZK	7	16	fly	fly till
+EZK	10	19	vandra	begav sig
+EZK	13	5	bygga	muren
+EZK	13	12	bygga	muren
+EZK	22	30	bygga	muren
+EZK	34	13	samla	samla in
+EZK	40	22	vandra	gick upp till
+EZK	42	7	bygga	muren
+EZK	44	7	bära	bar fram
+EZK	46	23	bygga	muren
+DAN	4	11	fly	flyr
+DAN	4	14	smyga	väktarna
+DAN	6	6	samla	samlade
+DAN	6	11	vandra	begav sig
+DAN	10	7	fly	flydde
+HOS	2	13	följa	följde efter
+HOS	12	12	fly	flydde
+JOL	2	7	bygga	muren
+AMO	1	7	bygga	muren
+AMO	4	3	bygga	muren
+AMO	5	19	fly	flyr
+AMO	7	12	fly	fly till
+OBA	1	14	fly	flydde
+JON	1	3	vandra	begav sig
+JON	1	10	fly	flydde
+JON	3	3	vandra	begav sig
+JON	4	2	fly	fly till
+MIC	1	7	samla	samlade
+MIC	7	11	bygga	murarna
+HAB	2	11	bygga	muren
+HAB	3	14	smyga	i hemlighet
+ZEC	9	3	samla	samlade
+ZEC	12	3	samla	samlade
+ZEC	14	5	fly	flydde
+MAL	1	13	bära	bar fram
+MAT	1	19	smyga	i hemlighet
+MAT	2	7	smyga	i hemlighet
+MAT	2	11	bära	bar fram
+MAT	2	13	fly	fly till
+MAT	4	19	följa	följ mig
+MAT	4	25	följa	följde honom
+MAT	8	10	följa	följde honom
+MAT	8	22	följa	följ mig
+MAT	8	33	fly	flydde
+MAT	9	9	följa	följde honom
+MAT	9	19	följa	följde honom
+MAT	9	27	följa	följde honom
+MAT	10	23	fly	fly till
+MAT	12	15	följa	följde honom
+MAT	13	2	samla	samlade
+MAT	13	30	samla	samla in
+MAT	13	47	samla	samlade
+MAT	19	2	följa	följde honom
+MAT	19	21	följa	följ mig
+MAT	20	34	följa	följde honom
+MAT	21	9	följa	följde efter
+MAT	22	10	samla	samlade
+MAT	22	41	samla	samlade
+MAT	26	3	samla	samlade
+MAT	26	56	fly	flydde
+MAT	26	58	följa	följde honom
+MAT	27	17	samla	samlade
+MAT	27	27	samla	samlade
+MAT	27	62	samla	samlade
+MAT	27	66	smyga	vakterna
+MAT	28	4	smyga	vakterna
+MAT	28	11	smyga	vakterna
+MAT	28	12	samla	samlade
+MRK	1	17	följa	följ mig
+MRK	2	2	samla	samlade
+MRK	2	14	följa	följde honom
+MRK	3	20	samla	samlade
+MRK	4	1	samla	samlade
+MRK	5	14	fly	flydde
+MRK	5	21	samla	samlade
+MRK	5	24	följa	följde honom
+MRK	6	1	följa	följde honom
+MRK	6	28	bära	bar fram
+MRK	6	30	samla	samlade
+MRK	6	43	samla	plockade
+MRK	7	1	samla	samlade
+MRK	8	8	samla	samlade
+MRK	8	19	samla	samlade
+MRK	9	30	vandra	vandrade genom
+MRK	10	1	samla	samlade
+MRK	10	13	bära	bar fram
+MRK	10	21	följa	följ mig
+MRK	10	32	följa	följde efter
+MRK	10	52	följa	följde jesus
+MRK	11	9	följa	följde efter
+MRK	14	50	fly	flydde
+MRK	14	51	följa	följde honom
+MRK	14	53	samla	samlade
+MRK	16	8	fly	flydde
+LUK	1	23	vandra	begav sig
+LUK	1	39	vandra	begav sig
+LUK	2	4	vandra	begav sig
+LUK	2	27	bära	bar in
+LUK	5	11	följa	följde honom
+LUK	5	15	samla	samlade
+LUK	5	27	följa	följ mig
+LUK	7	9	följa	följde honom
+LUK	8	34	fly	flydde
+LUK	9	6	vandra	vandrade genom
+LUK	9	59	följa	följ mig
+LUK	12	18	samla	samla in
+LUK	13	22	vandra	vandrade genom
+LUK	15	13	samla	samlade
+LUK	18	22	följa	följ mig
+LUK	18	43	följa	följde honom
+LUK	22	39	följa	följde honom
+LUK	22	54	följa	följde efter
+LUK	22	66	samla	samlade
+LUK	23	27	följa	följde honom
+LUK	23	55	följa	följde efter
+JHN	1	37	följa	följde jesus
+JHN	1	43	följa	följ mig
+JHN	2	6	fly	rymde
+JHN	2	13	vandra	gick upp till
+JHN	5	1	vandra	gick upp till
+JHN	6	2	följa	följde honom
+JHN	6	13	samla	samlade
+JHN	7	4	smyga	i hemlighet
+JHN	7	10	smyga	i hemlighet
+JHN	10	5	fly	flyr
+JHN	10	12	fly	flyr
+JHN	10	24	samla	samlade
+JHN	11	54	vandra	begav sig
+JHN	18	15	följa	följde efter
+JHN	18	18	smyga	vakterna
+JHN	19	38	smyga	i hemlighet
+JHN	20	3	vandra	begav sig
+JHN	20	19	samla	samlade
+JHN	21	19	följa	följ mig
+ACT	1	6	samla	samlade
+ACT	1	15	samla	samlade
+ACT	2	1	samla	samlade
+ACT	4	5	samla	samlade
+ACT	4	31	samla	samlade
+ACT	5	2	bära	bar fram
+ACT	5	15	bära	bar ut
+ACT	5	23	smyga	vakterna
+ACT	7	15	vandra	drog ner till
+ACT	7	29	fly	flydde
+ACT	7	41	bära	bar fram
+ACT	9	25	bygga	muren
+ACT	11	25	vandra	begav sig
+ACT	12	8	följa	följ mig
+ACT	12	17	vandra	begav sig
+ACT	12	19	smyga	vakterna
+ACT	13	51	vandra	begav sig
+ACT	14	6	fly	flydde
+ACT	15	6	samla	samlade
+ACT	15	40	vandra	begav sig
+ACT	16	13	samla	samlade
+ACT	16	17	följa	följde efter
+ACT	16	37	smyga	i hemlighet
+ACT	19	16	fly	flydde
+ACT	19	19	bära	bar fram
+ACT	21	18	samla	samlade
+ACT	21	36	följa	följde efter
+ACT	28	17	samla	samlade
+REV	12	6	fly	flydde
+REV	13	3	följa	följde efter
+REV	14	8	följa	följde efter
+REV	16	20	fly	flydde
+REV	19	14	följa	följde honom
+REV	20	11	fly	flydde

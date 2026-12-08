@@ -14,6 +14,7 @@
 //!   verk lager K:V-K:V [BILDER]  hur ofta bildens lager (himmel/mark/figurer/text) byts, och var det första bytet i varje lager skiljer
 //!   verk nivaer [FRÖN]       detaljnivåerna: ritas samma form på alla nivåer? (fjärrans delar som saknas nära = formen hoppar vid zoom; fel → exit 1)
 //!   verk bana                 övningsbanan provas med tangenter (gå, spring, huka, ligg, hoppa, sikta, ta upp, släpp) → /tmp/bana-NN.svg (fel → exit 1)
+//!   verk nivaprov [BOK K:V]   varje mall i design/nivaer.rs provas på sin första plats i Bibeln: en enkel spelare ska klara nivån (fel → exit 1)
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -160,6 +161,47 @@ fn main() {
                 std::fs::write(format!("/tmp/bana-{bild:02}.svg"), svg).unwrap(); bild += 1;
             }
             if fel.is_empty() { println!("banan: alla {} steg som de ska, {bild} bilder i /tmp/bana-NN.svg", steg.len()); } else { println!("banan: fel i {fel:?}"); std::process::exit(1) }
+        }
+        Some("nivaprov") => {
+            // varje mall provas på sin första plats i Bibeln (eller BOK K:V): en enkel spelare (bot) ska klara nivån
+            use spel::kontroller::*;
+            let fall: Vec<(String, u32, u32)> = match (&bok, a.get(1)) {
+                (Some(b), Some(kv)) => { let (k, v) = kv.split_once(':').expect("K:V"); vec![(b.clone(), k.parse().unwrap(), v.parse().unwrap())] }
+                _ => (0..spel::nivaer::MALLAR.len()).filter_map(|m| spel::gen::nivaer::NIVAER.iter().find(|n| n.3 as usize == m).map(|n| (n.0.to_string(), n.1 as u32, n.2 as u32))).collect(),
+            };
+            let mut fel = vec![];
+            for (b, k, v) in fall {
+                let mut s = spel::Spel::ur_bok(1280.0, 720.0, &b, (k, v), (k, v + 2)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) });
+                s.nivaer_pa = true; s.niva_vantar = s.niva_for_takt(0);
+                let mut t = 0.0; let mut e_forra = false;
+                while s.niva.is_none() && t < 8.0 { s.tick(spel::DT, false); t += spel::DT; }
+                let Some(mall) = s.niva.as_ref().map(|n| n.mall) else { println!("{b} {k}:{v}: ingen nivå byggdes"); fel.push(format!("{b} {k}:{v}")); continue };
+                let m = &spel::nivaer::MALLAR[mall];
+                let mut sedd = 0;
+                let t0 = t;
+                while t - t0 < 150.0 {
+                    let n = s.niva.as_ref().unwrap();
+                    if n.klar { break; }
+                    if n.sedd > 1.95 { sedd += 1; }
+                    let du = n.du; let p = s.v.aktorer[du].pos;
+                    let bar = s.v.foremal.iter().any(|f| f.2 == Some(du));
+                    let mal = if m.satt == spel::nivaer::Satt::Na || bar { n.mal } else {
+                        n.saker.iter().filter_map(|&i| s.v.foremal.get(i)).filter(|f| f.2.is_none() && (f.0 - n.mal).plan().len() >= 2.0).map(|f| f.0).min_by(|x, y| (*x - p).plan().len().total_cmp(&(*y - p).plan().len())).unwrap_or(n.mal) };
+                    let d = mal - p;
+                    let mut tangent = if m.vakter { HUKA } else { 0 };
+                    if d.x > 0.3 { tangent |= HOGER } else if d.x < -0.3 { tangent |= VANSTER }
+                    if d.z > 0.3 { tangent |= BAK } else if d.z < -0.3 { tangent |= FRAM }
+                    let nara = d.plan().len() < if bar { 1.0 } else { 0.9 };
+                    if m.satt == spel::nivaer::Satt::Bara && nara && !e_forra { tangent = ANVAND; e_forra = true; } else { e_forra = false; }
+                    s.styr_vald(tangent); s.tick(spel::DT, false); t += spel::DT;
+                    // BILD=1: en bild mitt i nivån → /tmp/niva.svg
+                    if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == 360 { let defs = spel::Spel::defs(); let bild = s.rita(spel::DT).to_string(); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
+                }
+                let n = s.niva.as_ref().unwrap();
+                println!("{b} {k}:{v} {:7} {} på {:.0} s{}", m.namn, if n.klar { "klarad" } else { "INTE klarad" }, t - t0, if sedd > 0 { format!(", sedd {sedd} gånger") } else { String::new() });
+                if !n.klar { fel.push(format!("{b} {k}:{v} {}", m.namn)); }
+            }
+            if fel.is_empty() { println!("nivåerna: alla klarade"); } else { println!("nivåerna: fel i {fel:?}"); std::process::exit(1) }
         }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();

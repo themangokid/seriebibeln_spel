@@ -16,7 +16,8 @@ pub mod las;
 pub mod bokprotokoll;
 #[path = "../design/recept.rs"] pub mod recept;
 #[path = "../design/kontroller.rs"] pub mod kontroller;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
+#[path = "../design/nivaer.rs"] pub mod nivaer;
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; }
 
 use bild::{Bubbla, Textruta};
 use regi::*;
@@ -54,6 +55,8 @@ pub struct Spel {
     pub bana: bool,
     /// musens hårkors i bildens koordinater, och föremålet man siktar på; Z-tangentens förra läge
     pub sikte: Option<(f32, f32)>, pub siktat: Option<usize>, pub z_nere: bool,
+    /// spelbara stunder (design/nivaer.rs): på i webbläsaren, av i proven; den som pågår och den som väntar på platsbytet
+    pub nivaer_pa: bool, pub niva: Option<Niva>, pub niva_vantar: Option<usize>,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -85,7 +88,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None };
         s.starta(0);
         s
     }
@@ -112,6 +115,8 @@ impl Spel {
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
         self.bubblor.clear(); self.ruta.clear();
+        self.avsluta_niva();
+        self.niva_vantar = if self.nivaer_pa && !self.bana { self.niva_for_takt(k) } else { None };
         let mut ko = self.takter[k].handlingar.clone();
         // regissören skriver H::Plats bara vid en ny scen – även samma platstyp i en ny ort (Cesarea → Jerusalem) är en ny scen
         if let Some(H::Plats(p)) = ko.first().cloned() { ko.remove(0); if p != self.v.plats || k > 0 || self.v.tid > 0.0 { self.byte = Some(p); } }
@@ -293,9 +298,10 @@ impl Spel {
         let kx = self.kam.pos.x;
         for a in &mut self.v.aktorer { if matches!(a.mal, Mal::Riktning(_)) && a.slag == Slag::Person && (a.pos.x - kx).abs() > 60.0 { a.synlig = false; } }
         self.v.steg(dt);
+        self.niva_steg(dt);
         for f in self.v.foremal.iter_mut() { if let Some(a) = f.2 { let ak = &self.v.aktorer[a]; f.0 = v3(ak.pos.x + 0.35 * ak.vand, ak.pos.y + 0.95, ak.pos.z + 0.05); } }
         // spelet går av sig självt: takten stannar kvar 2,2 s efter att allt visats, längre när det som händer är svårt
-        if self.spelar && self.klar() && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) { self.nasta(); }
+        if self.spelar && self.klar() && self.niva.as_ref().map(|n| n.klar).unwrap_or(self.niva_vantar.is_none()) && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) { self.nasta(); }
     }
 
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
@@ -458,7 +464,7 @@ impl Spel {
         let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
         self.ut = bild::rita(&self.v, &self.kam, &b, ruta.as_ref(), self.tona);
         self.ut.push_str(bild::LAGER);
-        let mut sk = String::new(); self.rita_sikte(&mut sk); self.ut.push_str(&sk);
+        let mut sk = String::new(); self.rita_niva(&mut sk); self.rita_sikte(&mut sk); self.ut.push_str(&sk);
         if self.klar() && self.serie[self.k].is_none() { self.serie[self.k] = Some(self.ut.clone()); }
         &self.ut
     }
@@ -565,7 +571,7 @@ fn spel() -> &'static mut Spel { unsafe { SPEL.as_mut().expect("init") } }
 #[allow(static_mut_refs)]
 fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn init(w: f32, h: f32) { unsafe { SPEL = Some(Spel::ny(w, h)); } }
-#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let s = spel(); s.styr_vald(tangenter); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
+#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } s.styr_vald(tangenter); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
 #[no_mangle] pub extern "C" fn nasta() { spel().nasta(); }
 #[no_mangle] pub extern "C" fn forra() { spel().forra(); }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
@@ -615,4 +621,86 @@ static mut IN: Vec<u8> = Vec::new();
 /// bokens svenska namn ur boklistan (../bibel/data/bocker.tsv: id, namn, förkortning)
 pub fn bokens_namn(id: &str) -> &'static str {
     include_str!("../../../bibel/data/bocker.tsv").lines().find_map(|l| { let mut f = l.split('\t'); (f.next()? == id).then(|| f.next()).flatten() }).unwrap_or("")
+}
+
+/// En spelbar stund i berättelsen (design/nivaer.rs): figuren "Du" dyker upp, ett mål i bilden, ibland saker att bära
+/// eller vakter att smyga förbi. Takten väntar tills målet är nått; Nästa hoppar över. Utgången ändras aldrig.
+pub struct Niva { pub zoom: f32, pub mall: usize, pub du: usize, pub start: V3, pub mal: V3, pub vakter: Vec<usize>, pub saker: Vec<usize>, pub klar: bool, pub sedd: f32 }
+
+impl Spel {
+    /// mallen för takten (bok, kapitel, vers) om stunden är spelbar
+    pub fn niva_for_takt(&self, k: usize) -> Option<usize> {
+        let t = self.takter.get(k)?;
+        gen::nivaer::NIVAER.iter().find(|n| n.0 == self.bok && n.1 as u32 == t.kap && n.2 as u32 == t.vers).map(|n| n.3 as usize)
+    }
+    /// bygger nivån i den värld som står (anropas när platsbytet är klart)
+    fn bygg_niva(&mut self, mall: usize) {
+        let m = &nivaer::MALLAR[mall];
+        let x0 = self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos.x).fold(f32::MAX, f32::min);
+        let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - 5.0;
+        let start = v3(x0, 0.0, -1.0);
+        let mal = v3(x0 + m.langd, 0.0, -2.5);
+        let ut = utseende::utseende_ur("man, kort skägg, blå tunika, brun mantel, barhuvad", "Du").unwrap_or_else(|| self.v.aktorer[0].ut.clone());
+        let du = self.v.ny_aktor("Du", Slag::Person, ut.clone(), start);
+        let mut vakter = vec![];
+        if m.vakter { for i in 0..3 { let u = utseende::utseende_ur("man, soldat, röd tunika, hjälm", "Vakten").unwrap_or_else(|| ut.clone()); let a = self.v.ny_aktor("Vakten", Slag::Person, u, v3(x0 + 9.0 + i as f32 * 7.0, 0.0, -2.0 - (i % 2) as f32 * 1.5)); self.v.aktorer[a].vand = -1.0; vakter.push(a); } }
+        let mut saker = vec![];
+        for i in 0..m.antal as usize { saker.push(self.v.foremal.len()); self.v.foremal.push((v3(x0 + 1.5 + i as f32 * 1.3, 0.0, -0.3 - (i % 3) as f32 * 1.3), m.sak, None)); }
+        self.v.forbered();
+        self.valt = du; self.styr_t = 2.5;
+        let zoom = self.zoom; self.zoom = self.zoom.max(1.6);
+        self.niva = Some(Niva { zoom, mall, du, start, mal, vakter, saker, klar: false, sedd: 0.0 });
+    }
+    /// nivån tas bort (ny takt): figuren, vakterna och sakerna försvinner
+    fn avsluta_niva(&mut self) {
+        if let Some(n) = self.niva.take() {
+            self.zoom = n.zoom;
+            for a in std::iter::once(n.du).chain(n.vakter.iter().copied()) { if let Some(ak) = self.v.aktorer.get_mut(a) { ak.synlig = false; ak.mal = Mal::Ingen; } }
+            let mut s = n.saker.clone(); s.sort(); for i in s.into_iter().rev() { if i < self.v.foremal.len() { self.v.foremal.remove(i); } }
+            if self.valt == n.du { self.valt = usize::MAX; }
+        }
+    }
+    /// varje steg: målet nått? vakterna ser den som står upp nära dem
+    fn niva_steg(&mut self, dt: f32) {
+        if let Some(mall) = self.niva_vantar { if self.byte.is_none() { self.niva_vantar = None; self.bygg_niva(mall); } }
+        let Some(n) = self.niva.as_mut() else { return };
+        let m = &nivaer::MALLAR[n.mall];
+        self.styr_t = 2.5;
+        let p = self.v.aktorer[n.du].pos;
+        n.sedd = (n.sedd - dt).max(0.0);
+        if !n.klar && n.vakter.iter().any(|&g| (self.v.aktorer[g].pos - p).plan().len() < 3.0) && self.v.aktorer[n.du].hallning == 0 {
+            n.sedd = 2.0;
+            let s = n.start; let du = n.du;
+            for f in self.v.foremal.iter_mut() { if f.2 == Some(du) { f.2 = None; } }
+            self.teleport(du, s);
+            return;
+        }
+        if n.klar { return; }
+        n.klar = match m.satt {
+            nivaer::Satt::Na => (p - n.mal).plan().len() < 1.6,
+            nivaer::Satt::Bara => n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0).unwrap_or(false)).count() >= m.antal as usize,
+        };
+    }
+    /// hur många saker som är framme (Satt::Bara)
+    pub fn niva_framme(&self) -> usize {
+        self.niva.as_ref().map(|n| n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0).unwrap_or(false)).count()).unwrap_or(0)
+    }
+    /// målet i bilden och rutan med uppgiften (i hårkorsets lager)
+    fn rita_niva(&self, s: &mut String) {
+        use std::fmt::Write;
+        let Some(n) = self.niva.as_ref() else { return };
+        let m = &nivaer::MALLAR[n.mall];
+        let r = |v: f32| (v * 10.0).round() / 10.0;
+        if let (Some((x, y, sc)), Some((_, yt, _))) = (self.kam.proj(n.mal), self.kam.proj(n.mal + v3(0.0, 2.6, 0.0))) {
+            let c = if n.klar { "#9fe08a" } else { "#ffd75e" };
+            let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{c}" opacity=".35" stroke="{c}" stroke-width="3"/><path d="M{} {}V{}" stroke="{c}" stroke-width="{}" opacity=".5"/><path d="M{} {}l{} {}l{} {}z" fill="{c}" stroke="#2a211c" stroke-width="1.5"/>"##,
+                r(x), r(y), r(1.4 * sc), r(0.45 * sc), r(x), r(y), r(yt), r((0.08 * sc).max(3.0)), r(x), r(yt), r(0.5 * sc), r(0.18 * sc), r(-0.5 * sc), r(0.18 * sc));
+        }
+        for &g in &n.vakter { if let Some((x, y, sc)) = self.kam.proj(self.v.aktorer[g].pos) { let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#c0392b" opacity=".13" stroke="#c0392b" stroke-dasharray="8 6" stroke-width="2"/>"##, r(x), r(y), r(3.0 * sc), r(0.9 * sc)); } }
+        let rad = if n.klar { "Klart! Tryck Nästa (eller vänta) för att gå vidare".to_string() }
+            else if n.sedd > 0.0 { "Vakten såg dig – börja om (huka: C, ligg: Z)".to_string() }
+            else if m.satt == nivaer::Satt::Bara { format!("{} · {}/{}", m.mal, self.niva_framme(), m.antal) } else { m.mal.to_string() };
+        let b = serieverk::text::bredd(&rad, 17.0) + 28.0;
+        let _ = write!(s, r##"<g transform="translate({} {})"><rect x="{}" y="-20" width="{}" height="32" rx="8" fill="#2a211c" opacity=".85"/><text x="0" y="2" font-size="17" font-family="sans-serif" fill="#fff3c4" text-anchor="middle">{}</text></g>"##, r(self.kam.w / 2.0), r(self.kam.h - 34.0), r(-b / 2.0), r(b), rad);
+    }
 }

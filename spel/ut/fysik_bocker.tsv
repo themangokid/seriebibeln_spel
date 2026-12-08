@@ -1,5 +1,5 @@
 bok	datum	kod	takter	fel	sekunder	forsta_fel	feltyper
-GEN	2026-12-05 18:02	6bfdd156	1533	0	35		{}
+GEN	2026-12-08 00:38	be37d6f5	1533	0	11		{}
 EXO	2026-12-07 23:24	5025ae54	1213	1	22	Andra Moseboken 4:10 53: talaren Mose utanför bild	{"talaren Mose utanför bild": 1}
 LEV	2026-12-07 23:24	5025ae54	859	0	17		{}
 NUM	2026-12-07 23:24	5025ae54	1288	1	24	Fjärde Moseboken 16:41 149: talaren Israels barn utanför bild	{"talaren Israels barn utanför bild": 1}
@@ -8,7 +8,7 @@ JOS	2026-12-07 23:40	687d9394	658	0	13		{}
 JDG	2026-12-07 23:40	687d9394	618	0	17		{}
 RUT	2026-12-07 23:40	687d9394	85	0	1		{}
 1SA	2026-12-07 23:40	687d9394	811	1	22	Första Samuelsboken 28:8 265: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
-2SA	2026-12-05 18:02	6bfdd156	695	0	16		{}
+2SA	2026-12-08 00:38	be37d6f5	695	0	5		{}
 1KI	2026-12-07 23:42	687d9394	817	0	18		{}
 2KI	2026-12-05 18:02	6bfdd156	719	0	17		{}
 1CH	2026-12-07 23:42	687d9394	942	0	24		{}
@@ -63,5 +63,5 @@ JAS	2026-12-08 00:19	9159cfce	108	0	0		{}
 1JN	2026-12-08 00:20	01b1dd28	105	0	0		{}
 2JN	2026-12-08 00:20	01b1dd28	13	0	0		{}
 3JN	2026-12-08 00:20	01b1dd28	15	0	0		{}
-JUD	2026-12-05 17:48	29b72bad	25	0	0		{}
-REV	2026-12-05 17:48	29b72bad	405	1	8	Uppenbarelseboken 8:13 141: Örnen talar men finns inte i scenen	{"Örnen talar men finns inte i scenen": 1}
+JUD	2026-12-08 00:38	be37d6f5	25	0	0		{}
+REV	2026-12-08 00:38	be37d6f5	405	1	1	Uppenbarelseboken 8:13 141: Örnen talar men finns inte i scenen	{"Örnen talar men finns inte i scenen": 1}
