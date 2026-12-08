@@ -149,6 +149,9 @@ let laddare: js::Tokens = quote! {
         document.querySelectorAll("#katalog button").forEach(function (b) { b.addEventListener("click", function () { ex.red_placera(parseInt(b.getAttribute("data-i"))); b.blur(); }); });
         document.getElementById("red_spela").addEventListener("click", function (e) { ex.red_vaxla(); red_uppdatera(); e.target.blur(); });
         document.getElementById("red_angra").addEventListener("click", function (e) { ex.red_angra(); e.target.blur(); });
+        // Föreslå: varianter A–E som boten klarar; en knapp per förslag, omdömet som hjälptext
+        var red_fl = document.getElementById("red_forslag");
+        document.getElementById("red_foresla").addEventListener("click", function (e) { ex.red_foresla(); red_fl.textContent = ""; text().split("\n").filter(function (r) { return r.length > 0; }).forEach(function (r, i) { var d = r.split("\t"); var b = document.createElement("button"); b.textContent = d[0]; b.title = d[1]; b.addEventListener("click", function () { ex.red_valj(i); b.blur(); }); red_fl.appendChild(b); }); if (!red_fl.firstChild) { red_fl.textContent = "Inga förslag (sätt ut flagga och start)"; } e.target.blur(); });
         document.getElementById("red_bort").addEventListener("click", function (e) { ex.red_ta_bort(); e.target.blur(); });
         document.getElementById("red_skicka").addEventListener("click", function (e) { ex.red_text(); red_ut.value = text(); red_ut.select(); if (navigator.clipboard) { navigator.clipboard.writeText(red_ut.value).catch(function () {}); } e.target.blur(); });
         document.getElementById("ovning").addEventListener("click", function () { meny.style.display = "none"; ex.bana(); fyll_kapitel(); spela(false); bana = true; });
@@ -249,7 +252,8 @@ let sida = html! {
                 input id="sok" type="search" placeholder="Sök (sten, låda, hus, kruka, flagga …)";
                 div id="katalog" { @for (i, p) in katalog::KATALOG.iter().enumerate() { button data-i=(i) data-sok=(format!("{} {} {}", p.namn, p.ord, p.kod).to_lowercase()) { (p.namn) } } }
                 p class="hjalp" { "Klicka på något för att välja det, dra för att flytta. Hjulet: höjd på valt block. Nytt sätts där musen pekar." }
-                div class="knappar" { button id="red_spela" { "▶ Spela (F2)" } button id="red_angra" { "↶ Ångra" } button id="red_bort" { "✕ Ta bort" } button id="red_skicka" { "Skicka" } }
+                div class="knappar" { button id="red_spela" { "▶ Spela (F2)" } button id="red_angra" { "↶ Ångra" } button id="red_bort" { "✕ Ta bort" } button id="red_skicka" { "Skicka" } button id="red_foresla" { "Föreslå" } }
+                div id="red_forslag" class="knappar" {}
                 textarea id="red_ut" readonly placeholder="Tryck Skicka – texten kopieras och kan klistras in i chatten" {}
             }
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} g {} } }
