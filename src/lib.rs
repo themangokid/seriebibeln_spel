@@ -18,7 +18,7 @@ pub mod svg;
 pub mod text;
 #[cfg(feature = "native")]
 pub mod normalisera;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "redigerare"))]
 pub mod wasm;
 
 use pack::Bibliotek;

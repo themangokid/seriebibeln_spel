@@ -50,9 +50,9 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             let (b, h) = (r.m(520.0, 600.0), r.m(560.0, 640.0));
             let mur = rekt(-b / 2.0, -h, b / 2.0, 0.0);
             block(d, r, &mur, &sten, 2.6);
-            skift(d, r, -b / 2.0, b / 2.0, -h, 0.0, 45.0, mix(sten.skugga, sten.mitt, 0.3));
-            if var % 4 == 0 { for s in [-1.0f32, 1.0] { let t = rekt(s * b / 2.0 - 90.0, -h - 120.0, s * b / 2.0 + 90.0, 0.0); block(d, r, &t, &sten, 2.6); skift(d, r, t[0].0, t[1].0, -h - 120.0, 0.0, 45.0, mix(sten.skugga, sten.mitt, 0.3)); platt(d, r, rekt(s * b / 2.0 - 14.0, -h + 20.0, s * b / 2.0 + 14.0, -h - 40.0), morkt, 0.0); } }
-            if var % 4 != 3 { for i in 0..6 { let x = -b / 2.0 + 10.0 + i as f32 * (b - 60.0) / 5.0; platt(d, r, rekt(x, -h - 45.0, x + 50.0, -h + 2.0), mix(sten.mitt, sten.ljus, 0.3), 1.4); } }
+            skift(d, r, -b / 2.0, b / 2.0, -h, 0.0, 64.0, mix(sten.skugga, sten.mitt, 0.3));
+            if var % 4 == 0 { for s in [-1.0f32, 1.0] { let t = rekt(s * b / 2.0 - 90.0, -h - 120.0, s * b / 2.0 + 90.0, 0.0); block(d, r, &t, &sten, 2.6); skift(d, r, t[0].0, t[1].0, -h - 120.0, 0.0, 64.0, mix(sten.skugga, sten.mitt, 0.3)); platt(d, r, rekt(s * b / 2.0 - 14.0, -h + 20.0, s * b / 2.0 + 14.0, -h - 40.0), morkt, 0.0); } }
+            if var % 4 != 3 { for i in 0..5 { let x = -b / 2.0 + 10.0 + i as f32 * (b - 60.0) / 4.0; platt(d, r, rekt(x, -h - 45.0, x + 50.0, -h + 2.0), mix(sten.mitt, sten.ljus, 0.3), 1.4); } }
             let oppning = valv(0.0, b * 0.2, h * 0.45);
             platt(d, r, oppning.clone(), morkt, 2.2);
             let bage = valv(0.0, b * 0.24, h * 0.45);
