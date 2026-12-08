@@ -171,13 +171,16 @@ fn main() {
             use spel::v3::v3;
             // `verk nivaprov klatterbana`: övningsbanans klätterdel
             let klatter = a.get(1).map(|x| x.as_str()) == Some("klatterbana");
+            // `verk nivaprov bana N`: bana N ur design/banor.rs
+            let ur_tabell: Option<usize> = if a.get(1).map(|x| x.as_str()) == Some("bana") { a.get(2).and_then(|x| x.parse().ok()) } else { None };
+            let klatter = klatter || ur_tabell.is_some();
             let fall: Vec<(String, u32, u32)> = if klatter { vec![("övningsbanan".into(), 2, 1)] } else { match (&bok, a.get(1)) {
                 (Some(b), Some(kv)) => { let (k, v) = kv.split_once(':').expect("K:V"); vec![(b.clone(), k.parse().unwrap(), v.parse().unwrap())] }
                 _ => (0..spel::nivaer::MALLAR.len()).filter_map(|m| spel::gen::nivaer::NIVAER.iter().find(|n| n.3 as usize == m).map(|n| (n.0.to_string(), n.1 as u32, n.2 as u32))).collect(),
             } };
             let mut fel = vec![];
             for (b, k, v) in fall {
-                let mut s = if klatter { spel::Spel::ny_klatterbana(1280.0, 720.0) } else { let mut s = spel::Spel::ur_bok(1280.0, 720.0, &b, (k, v), (k, v + 2)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }); s.nivaer_pa = true; s.niva_vantar = s.niva_for_takt(0); s };
+                let mut s = if let Some(nr) = ur_tabell { spel::Spel::ny_bana_ur_text(1280.0, 720.0, spel::banor::BANOR[nr].1) } else if klatter { spel::Spel::ny_klatterbana(1280.0, 720.0) } else { let mut s = spel::Spel::ur_bok(1280.0, 720.0, &b, (k, v), (k, v + 2)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }); s.nivaer_pa = true; s.niva_vantar = s.niva_for_takt(0); s };
                 let mut t = 0.0; let mut e_forra = false;
                 while s.niva.is_none() && t < 8.0 { s.tick(spel::DT, false); t += spel::DT; }
                 let Some(mall) = s.niva.as_ref().map(|n| n.mall) else { println!("{b} {k}:{v}: ingen nivå byggdes"); fel.push(format!("{b} {k}:{v}")); continue };
@@ -194,7 +197,7 @@ fn main() {
                     let mal = if m.satt == spel::nivaer::Satt::Na || bar { n.mal } else {
                         n.saker.iter().filter_map(|&i| s.v.foremal.get(i)).filter(|f| f.2.is_none() && (f.0 - n.mal).plan().len() >= 2.0).map(|f| f.0).min_by(|x, y| (*x - p).plan().len().total_cmp(&(*y - p).plan().len())).unwrap_or(n.mal) };
                     // klätterbygget: först fram till stenarnas rad, sedan åt höger; står man still mot ett block hoppar man ur huk
-                    let mal = if m.bygge { if fas == 0 && (p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
+                    let mal = if m.bygge { if fas == 0 && ((p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 || (p.z + 3.2).abs() < 0.3) { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
                     let d = mal - p;
                     let mut tangent = if m.vakter { HUKA } else { 0 };
                     if m.bygge && fas == 1 { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; } }
