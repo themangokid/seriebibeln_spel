@@ -215,7 +215,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             D::Block(i) => { let bl = v.block[*i]; let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(1u8, *i)), Some(hash(&[bl.c.x, bl.c.y, bl.c.z, bl.h.x, bl.h.y, bl.h.z, bl.sort as f32].map(f32::to_bits))), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_block(s, kk, &bl)) }
             D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
             // figurerna: ritas med förra kameran och jämförs; står de still flyttas de bara med kameran
-            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), None, (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)) }
+            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)) }
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
             D::BatFram(i) => rita_bat(&mut s, v, k, *i, 2),
@@ -806,4 +806,27 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
     let bredd = [1.6, 1.2, 0.9, 0.7][*band];
     let op = [0.55, 0.5, 0.42, 0.35][*band];
     w!(s, r##"<path d="{d}" stroke="#b9c7d6" stroke-opacity="{op}" stroke-width="{bredd}" fill="none"/>"##);
+}
+
+/// Allt som en figurs bild beror på (utom kameran): pose, läge, ansikte, vändning, tillstånd. Samma nyckel = samma bild,
+/// bara flyttad med kameran (bild::cachad). Förut ritades varje figur om varje bild för att jämföra; med 50 personer
+/// tog det 4 ms per bild (2026-12-08).
+pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let a = &v.aktorer[i];
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let b = |x: f32| x.to_bits();
+    i.hash(&mut h);
+    if a.slag == Slag::Person {
+        let p = v.pose(i);
+        for x in [p.hx, p.hy, p.kropp, p.hals, p.rot, p.gang] { b(x).hash(&mut h); }
+        for s in 0..2 { for j in 0..3 { b(p.arm[s][j]).hash(&mut h); b(p.ben[s][j]).hash(&mut h); } }
+        p.planta.hash(&mut h);
+    } else { (b(a.fas), b(a.vel.x), b(a.vel.z)).hash(&mut h); }
+    // läget på en millimeter när (det som syns: ~0,1 bildpunkt); en stilla figur darrar annars i fysiken
+    for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 1000.0).round() as i32).hash(&mut h); }
+    for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, a.slap] { b(x).hash(&mut h); }
+    (a.mun, a.min).hash(&mut h);
+    (a.blink < 0.0, a.sover, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
+    h.finish()
 }

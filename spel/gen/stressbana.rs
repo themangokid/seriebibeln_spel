@@ -1,7 +1,8 @@
 #!/usr/bin/env rx
 //! gen: table: stressbanan – "4. Över taken (stor)" i design/banor.rs tio gånger, i rader bakåt så att allt syns i samma bild, och regn → design/banor_stress.txt
 //! Prov för prestanda (mål: jämna 144 bilder/s även här). Kopiorna står i ett rutnät: två i sidled (21 m isär) och fem
-//! rader bakåt (9 m isär); block och saker kopieras. Flaggan och start som i originalet (främre raden), kraftigt regn.
+//! rader bakåt (9 m isär); block och saker kopieras. Flaggan och start som i originalet (främre raden), kraftigt regn och
+//! 50 personer (FOLK-rader; var femte går).
 //! Banan blir en egen rad i menyn (design/banor.rs, include_str!).
 let kalla = read("design/banor.rs")?;
 let nyckel = "(\"4. Över taken (stor)\", \"";
@@ -28,5 +29,7 @@ for (k, (dx, dz)) in rutor.iter().copied().enumerate() {
     }
 }
 ut.push_str(&flagga); ut.push_str(&start); ut.push_str("REGN 1.0\n");
+// 50 personer: i gatan framför husen och mellan raderna
+ut.push_str("FOLK 20 -8 30 -2.6 -0.5\nFOLK 15 -8 30 -10.5 -9.0\nFOLK 15 -8 30 -19.5 -18.0\n");
 write("design/banor_stress.txt", &ut)?;
 println!("design/banor_stress.txt: {} rader ({} kopior)", ut.lines().count(), n);
