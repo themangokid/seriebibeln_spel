@@ -17,7 +17,9 @@ fn utan_text(s: &str) -> String {
 fn main() {
     // TID: banan i 1500 bildrutor, figuren går fram och tillbaka; WebGL-vägens tid per 100 bildrutor (blir den långsammare?)
     if std::env::var("TID").is_ok() {
-        let mut s = spel::Spel::ny_bana_ur_text(1280.0, 720.0, spel::banor::BANOR[0].1); let mut g = spel::webgl::Gl::ny(); let mut sum = 0.0;
+        // TID=N: bana N i design/banor.rs (standard 0; stressbanan är den sista)
+        let nb = std::env::var("TID").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(0).min(spel::banor::BANOR.len() - 1);
+        let mut s = spel::Spel::ny_bana_ur_text(1280.0, 720.0, spel::banor::BANOR[nb].1); println!("{}", spel::banor::BANOR[nb].0); let mut g = spel::webgl::Gl::ny(); let mut sum = 0.0;
         for i in 0..1500 { let t = if (i / 150) % 2 == 0 { spel::kontroller::HOGER } else { spel::kontroller::VANSTER }; s.styr_vald(t); s.tick(spel::DT, false); let bild = s.rita(spel::DT).to_string(); let t0 = std::time::Instant::now(); g.bygg(&bild); sum += t0.elapsed().as_secs_f64() * 1000.0; if (i + 1) % 100 == 0 { println!("bild {:4}: {:.2} ms per bild (läsa {:.2}, nya trianglar {:.2} för {} former), {} former sparade, {} trianglar", i + 1, sum / 100.0, g.tid_las, g.tid_nya, g.nya, g.antal_former(), g.index.len() / 3); sum = 0.0; } }
         return;
     }

@@ -14,31 +14,72 @@ use lyon::tessellation::{BuffersBuilder, FillOptions, FillRule, FillTessellator,
 /// en forms trianglar i dess egna koordinater (sparade: samma form ritas varje bildruta, bara flyttad)
 struct Nat { horn: Vec<[f32; 2]>, index: Vec<u32>, bbox: lyon::math::Box2D, sedd: u32 }
 
-pub struct Gl { defs: scen::Defs, pub horn: Vec<f32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashMap<(u64, i32, u32), Nat>, forra_ny: std::collections::HashMap<(u64, i32, u32), Nat>, bild_nr: u32, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8> }
+/// en dels trianglar: hörn (9 tal vardera) och index från 0
+struct DelNat { horn: Vec<f32>, index: Vec<u32> }
+
+fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
+
+pub struct Gl { defs: scen::Defs, pub horn: Vec<f32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8> }
 
 impl Gl {
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashMap::new(), forra_ny: std::collections::HashMap::new(), bild_nr: 0, rader: std::collections::HashMap::new(), tabell: vec![] } }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![] } }
 
-    /// en bildruta: allt i scenlistan till trianglar
+    /// en bildruta: delarna (bild.rs skriver bilden i delar; en del som bara flyttats skrivs "<!--t dx dy-->" + samma
+    /// text som förut) → trianglar. En del vars text inte ändrats återanvänds helt, bara förskjuten; bara delar som
+    /// ändrats (figurer i rörelse, block nära kameran) läses och styckas. Förut lästes hela bilden varje bildruta.
     pub fn bygg(&mut self, bild: &str) {
         self.horn.clear(); self.index.clear();
+        self.tid_nya = 0.0; self.nya = 0; self.bild_nr += 1;
         #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
-        let lista = scen::las(bild, &mut self.defs);
-        #[cfg(not(target_arch = "wasm32"))] { self.tid_las = t0.elapsed().as_secs_f32() * 1000.0; }
-        self.tid_nya = 0.0; self.nya = 0;
-        self.bild_nr += 1;
-        // gradienternas färgtabell (färgerna kan ändras med tiden på dygnet): en rad om 256 punkter per gradient
+        let mut delar: Vec<(f32, f32, &str)> = vec![];
+        for lager in bild.split("<!--lager-->") { for d in lager.split("<!--del-->") {
+            if let Some(r) = d.strip_prefix("<!--t ") { if let Some(e) = r.find("-->") { let mut it = r[..e].split_whitespace().filter_map(|x| x.parse::<f32>().ok()); delar.push((it.next().unwrap_or(0.0), it.next().unwrap_or(0.0), &r[e + 3..])); continue; } }
+            delar.push((0.0, 0.0, d));
+        } }
+        // först delarna med definitioner (textens tecken, gradienter, färgklasser), när de ändrats; deras text ingår i
+        // nyckeln för varje del, så att en del ritas om när tecknen eller färgerna bytts
+        let mut stil = 0u64;
+        for (_, _, d) in &delar {
+            if d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient") {
+                // bara definitionerna själva: delen kan också rita (himlen, molnen som driver) och ändras då varje bildruta
+                let h = hash(&definitioner(d)); stil = stil.rotate_left(5) ^ h;
+                if self.defdelar.insert(h) { let _ = scen::las_del(d, &mut self.defs); }
+            }
+        }
+        if self.defdelar.len() > 2000 { self.defdelar.clear(); }
+        // gradienternas färgtabell: en rad om 256 punkter per gradient
         let mut id: Vec<&String> = self.defs.gradienter.keys().collect(); id.sort();
         self.rader = id.iter().enumerate().map(|(i, k)| (k.to_string(), i)).collect();
         self.tabell.clear();
         for k in &id { let st = match &self.defs.gradienter[*k] { Gradient::Linjar { stopp, .. } | Gradient::Radiell { stopp, .. } => stopp };
             for i in 0..256 { let c = if st.is_empty() { [0.0; 4] } else { stopp_vid(st, i as f32 / 255.0) }; let a = c[3]; self.tabell.extend_from_slice(&[(c[0] * a * 255.0).round() as u8, (c[1] * a * 255.0).round() as u8, (c[2] * a * 255.0).round() as u8, (a * 255.0).round() as u8]); } }
-        for r in &lista { self.ritning(r); }
-        // former som bara syntes en bildruta (en figur i rörelse) sparas inte: de glöms när nästa bildruta är klar.
-        // Förut sparades allt i 600 bildrutor: 90 000 former, och spelet blev långsammare med tiden (2026-12-08)
+        stil ^= hash(&id);
+        if std::env::var("DELAR").is_ok() && self.bild_nr % 100 == 0 { let defd: Vec<usize> = delar.iter().filter(|(_, _, d)| d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient")).map(|(_, _, d)| d.len()).collect(); let traff = delar.iter().filter(|(_, _, d)| self.delnat.contains_key(&hash(&(*d, stil)))).count(); eprintln!("bild {}: {} delar, {} träffar, stil {:x}, definitionsdelar {:?}", self.bild_nr, delar.len(), traff, stil, defd); }
+        #[cfg(not(target_arch = "wasm32"))] { self.tid_las = 0.0; let _ = t0; }
+        for (dx, dy, d) in delar {
+            let nyckel = hash(&(d, stil));
+            let (h0, i0) = (self.horn.len(), self.index.len());
+            if let Some(m) = self.delnat.get_mut(&nyckel) {
+                m.1 = self.bild_nr;
+                let bas = (h0 / 9) as u32;
+                self.horn.extend_from_slice(&m.0.horn);
+                self.index.extend(m.0.index.iter().map(|i| i + bas));
+            } else {
+                #[cfg(not(target_arch = "wasm32"))] let t1 = std::time::Instant::now();
+                let lista = scen::las_del(d, &mut self.defs);
+                #[cfg(not(target_arch = "wasm32"))] { self.tid_las += t1.elapsed().as_secs_f32() * 1000.0; }
+                for r in &lista { self.ritning(r); }
+                let bas = (h0 / 9) as u32;
+                let nat = Nat { horn: vec![], index: self.index[i0..].iter().map(|i| i - bas).collect(), bbox: lyon::math::Box2D::zero(), sedd: 0 };
+                self.delnat.insert(nyckel, (DelNat { horn: self.horn[h0..].to_vec(), index: nat.index }, self.bild_nr));
+            }
+            if dx != 0.0 || dy != 0.0 { let mut k = h0; while k < self.horn.len() { self.horn[k] += dx; self.horn[k + 1] += dy; k += 9; } }
+        }
+        // former och delar som inte syntes på länge glöms; former som bara syntes en bildruta sparas inte
         self.forra_ny = std::mem::take(&mut self.ny);
-        // sparade former som inte syntes på länge glöms
-        if self.bild_nr % 300 == 0 { let n = self.bild_nr; self.nat.retain(|_, v| n - v.sedd < 600); }
+        let n = self.bild_nr;
+        if n % 30 == 0 { self.delnat.retain(|_, v| n - v.1 < 60); }
+        if n % 300 == 0 { self.nat.retain(|_, v| n - v.sedd < 600); }
     }
 
     fn farg_vid(&self, f: &Farg, opacitet: f32, bbox: &lyon::math::Box2D, x: f32, y: f32) -> ([f32; 4], [f32; 3]) {
@@ -91,25 +132,34 @@ impl Gl {
             self.lagg_nat(nyckel, |s, x, y, bbox| { let (sx, sy) = tr(x, y); (sx, sy, s.farg_vid(&c, r.opacitet, bbox, x, y)) });
         }
     }
-    /// formens trianglar: sparade, eller gjorda nu (lyon)
+    /// formens trianglar: sparade; eller gjorda nu (en snabb solfjäder för konvexa former, annars lyon). En form som
+    /// syns för första gången sparas inte (den ritas ur `tmp`); syns den igen i nästa bildruta sparas den.
     fn nat_for(&mut self, nyckel: (u64, i32, u32), r: &Ritning, tol: f32, kontur: Option<&scen::Kontur>) {
         if let Some(n) = self.nat.get_mut(&nyckel) { n.sedd = self.bild_nr; return; }
-        if self.ny.contains_key(&nyckel) { return; }
-        if let Some(mut n) = self.forra_ny.remove(&nyckel) { n.sedd = self.bild_nr; self.nat.insert(nyckel, n); return; }
         #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
-        let mut buf: VertexBuffers<[f32; 2], u32> = VertexBuffers::new();
-        let ok = match kontur {
-            None => self.fyll.tessellate_path(&r.bana, &FillOptions::tolerance(tol).with_fill_rule(FillRule::NonZero), &mut BuffersBuilder::new(&mut buf, |v: FillVertex| v.position().to_array())).is_ok(),
-            Some(k) => { let o = StrokeOptions::tolerance(tol).with_line_width(k.bredd).with_line_join(if k.rund_fog { LineJoin::Round } else { LineJoin::Miter }).with_line_cap(if k.rund_ande { LineCap::Round } else { LineCap::Butt }); self.kontur.tessellate_path(&r.bana, &o, &mut BuffersBuilder::new(&mut buf, |v: StrokeVertex| v.position().to_array())).is_ok() }
-        };
-        if !ok { buf.vertices.clear(); buf.indices.clear(); }
-        let bbox = lyon::algorithms::aabb::bounding_box(r.bana.iter());
+        let mut n = std::mem::replace(&mut self.tmp, Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 });
+        n.horn.clear(); n.index.clear();
+        let snabb = kontur.is_none() && konvex_solfjader(&r.bana, tol, &mut n.horn, &mut n.index);
+        if !snabb {
+            n.horn.clear(); n.index.clear();
+            let mut buf: VertexBuffers<[f32; 2], u32> = VertexBuffers { vertices: std::mem::take(&mut n.horn), indices: std::mem::take(&mut n.index) };
+            let ok = match kontur {
+                None => self.fyll.tessellate_path(&r.bana, &FillOptions::tolerance(tol).with_fill_rule(FillRule::NonZero), &mut BuffersBuilder::new(&mut buf, |v: FillVertex| v.position().to_array())).is_ok(),
+                Some(k) => { let o = StrokeOptions::tolerance(tol).with_line_width(k.bredd).with_line_join(if k.rund_fog { LineJoin::Round } else { LineJoin::Miter }).with_line_cap(if k.rund_ande { LineCap::Round } else { LineCap::Butt }); self.kontur.tessellate_path(&r.bana, &o, &mut BuffersBuilder::new(&mut buf, |v: StrokeVertex| v.position().to_array())).is_ok() }
+            };
+            if !ok { buf.vertices.clear(); buf.indices.clear(); }
+            n.horn = buf.vertices; n.index = buf.indices;
+        }
+        n.bbox = lyon::algorithms::aabb::bounding_box(r.bana.iter()); n.sedd = self.bild_nr;
         #[cfg(not(target_arch = "wasm32"))] { self.tid_nya += t0.elapsed().as_secs_f32() * 1000.0; }
         self.nya += 1;
-        self.ny.insert(nyckel, Nat { horn: buf.vertices, index: buf.indices, bbox, sedd: self.bild_nr });
+        if self.forra_ny.contains(&nyckel) || self.ny.contains(&nyckel) {
+            self.nat.insert(nyckel, Nat { horn: n.horn.clone(), index: n.index.clone(), bbox: n.bbox, sedd: self.bild_nr });
+        } else { self.ny.insert(nyckel); }
+        self.tmp = n; self.tmp_nyckel = Some(nyckel);
     }
     fn lagg_nat(&mut self, nyckel: (u64, i32, u32), f: impl Fn(&Gl, f32, f32, &lyon::math::Box2D) -> (f32, f32, ([f32; 4], [f32; 3]))) {
-        let Some(n) = self.nat.get(&nyckel).or_else(|| self.ny.get(&nyckel)) else { return };
+        let n = match self.nat.get(&nyckel) { Some(n) => n, None if self.tmp_nyckel == Some(nyckel) => &self.tmp, None => return };
         let bas = (self.horn.len() / 9) as u32;
         let mut horn = std::mem::take(&mut self.horn);
         for p in &n.horn { let (x, y, (c, g)) = f(self, p[0], p[1], &n.bbox); horn.extend_from_slice(&[x, y, c[0], c[1], c[2], c[3], g[0], g[1], g[2]]); }
@@ -144,3 +194,39 @@ pub extern "C" fn gl_bygg() -> u32 { let bild = unsafe { crate::TEXT.clone() }; 
 #[no_mangle] pub extern "C" fn gl_tabell_ptr() -> *const u8 { gl().tabell.as_ptr() }
 #[no_mangle] pub extern "C" fn gl_tabell_rader() -> u32 { (gl().tabell.len() / 1024) as u32 }
 impl Gl { /** hur många formers trianglar som är sparade (prov) */ pub fn antal_former(&self) -> usize { self.nat.len() } }
+
+/// en sluten, konvex form med en enda delbana → solfjäder av trianglar i `p` och `idx` (false: lyon får göra det)
+fn konvex_solfjader(bana: &lyon::path::Path, tol: f32, p: &mut Vec<[f32; 2]>, idx: &mut Vec<u32>) -> bool {
+    use lyon::path::iterator::PathIterator;
+    let mut delbanor = 0;
+    for ev in bana.iter().flattened(tol) {
+        match ev {
+            lyon::path::Event::Begin { at } => { delbanor += 1; if delbanor > 1 { return false; } p.push(at.to_array()); }
+            lyon::path::Event::Line { to, .. } => p.push(to.to_array()),
+            lyon::path::Event::End { .. } => {}
+            _ => return false,
+        }
+    }
+    if p.len() > 1 && (p[0][0] - p[p.len() - 1][0]).abs() < 1e-4 && (p[0][1] - p[p.len() - 1][1]).abs() < 1e-4 { p.pop(); }
+    if p.len() < 3 { return false; }
+    // konvex: alla kryssprodukter (som inte är noll) har samma tecken
+    let n = p.len(); let mut tecken = 0.0f32;
+    for i in 0..n {
+        let (a, b, c) = (p[i], p[(i + 1) % n], p[(i + 2) % n]);
+        let k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+        if k.abs() < 1e-6 { continue; }
+        if tecken == 0.0 { tecken = k.signum(); } else if k.signum() != tecken { return false; }
+    }
+    for i in 1..n as u32 - 1 { idx.extend_from_slice(&[0, i, i + 1]); }
+    true
+}
+
+/// det i en del som definierar (<defs>, <style>, gradienter), inte det som ritas
+fn definitioner(d: &str) -> String {
+    let mut ut = String::new();
+    for (start, slut) in [("<defs", "</defs>"), ("<style", "</style>"), ("<linearGradient", "</linearGradient>"), ("<radialGradient", "</radialGradient>")] {
+        let mut rest = d;
+        while let Some(i) = rest.find(start) { let r = &rest[i..]; let e = r.find(slut).map(|e| e + slut.len()).unwrap_or(r.len()); ut.push_str(&r[..e]); rest = &r[e..]; }
+    }
+    ut
+}

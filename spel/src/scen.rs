@@ -40,7 +40,7 @@ pub struct Ritning { pub bana: Path, pub fyll: Option<Farg>, pub kontur: Option<
 
 /// det som delas av alla bilder: penselns motiv (symboler) och gradienterna
 #[derive(Default)]
-pub struct Defs { pub symboler: HashMap<String, Vec<Ritning>>, pub gradienter: HashMap<String, Gradient> }
+pub struct Defs { pub symboler: HashMap<String, Vec<Ritning>>, pub gradienter: HashMap<String, Gradient>, /** färgerna i bildens <style> (.t0 …), kvar mellan delarna */ pub klasser: HashMap<String, Rgba> }
 
 /// arvet från <g>: fyllning, kontur, genomskinlighet, transform
 #[derive(Clone)]
@@ -97,7 +97,7 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
     // inne i <symbol id=…>: ritningarna dit i stället
     let mut symbol: Option<(String, Vec<Ritning>)> = None;
     let mut gradient: Option<(String, Gradient)> = None;
-    let mut klasser: HashMap<String, Rgba> = HashMap::new();
+    let mut klasser: HashMap<String, Rgba> = defs.klasser.clone();
     // delens flytt ("<!--t dx dy-->") gäller till nästa del eller lager
     let mut flytt: Option<Matris> = None;
     let mut i_stil = false; let mut i_text = false; let mut i_defs = 0usize;
@@ -183,7 +183,7 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
                 for regel in text.as_str().split('}') {
                     let Some((sel, kropp)) = regel.split_once('{') else { continue };
                     let Some(k) = sel.trim().strip_prefix('.') else { continue };
-                    for dek in kropp.split(';') { if let Some((p, v)) = dek.split_once(':') { if p.trim() == "fill" { if let Some(c) = farg(v) { klasser.insert(k.to_string(), c); } } } }
+                    for dek in kropp.split(';') { if let Some((p, v)) = dek.split_once(':') { if p.trim() == "fill" { if let Some(c) = farg(v) { klasser.insert(k.to_string(), c); defs.klasser.insert(k.to_string(), c); } } } }
                 }
             }
             _ => {}
@@ -239,3 +239,7 @@ pub fn till_svg(ritningar: &[Ritning], defs: &Defs, w: f32, h: f32) -> String {
 }
 
 fn form_nyckel<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
+
+/// en del av bilden (mellan <!--del--> och <!--lager-->) för sig, utan sin flytt; symboler, gradienter och klasser ur
+/// tidigare delar gäller (WebGL-vägen läser bara delar som ändrats)
+pub fn las_del(del: &str, defs: &mut Defs) -> Vec<Ritning> { let mut ut = vec![]; las_in(&format!("<svg>{del}</svg>"), defs, &mut ut); ut }

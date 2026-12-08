@@ -34,8 +34,12 @@ Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig
    Rättat 2026-12-08: former som bara syns en bildruta (figurer i rörelse) sparas inte längre (förut 90 000 sparade
    former och allt långsammare med tiden; nu runt 10 000 och jämnt). `TID=1 webgl_prov` mäter 1500 bildrutor:
    2,8 ms per bild (läsa SVG-texten 1,1 ms, nya trianglar 0,7 ms för ~130 former, resten flytt och färg).
-   Kvar: läsningen av SVG-texten kan hoppa över delar som inte ändrats; gruppers genomskinlighet läggs på varje
-   ritning för sig.
+   Delarna (2026-12-08): bilden läses del för del; en del vars text inte ändrats återanvänds med sina färdiga
+   trianglar, bara förskjuten. Konvexa former (husens sidor, ellipser) blir en solfjäder direkt. Mätt utanför
+   webbläsaren (`TID=0`/`TID=2 webgl_prov`): stora banan 1,9 ms per bild (förut 2,8), stressbanan ×10 3,6 ms (förut 5,5).
+   Kvar för jämna 144 i stressbanan: delarnas trianglar ligger kvar i grafikkortet (bara de ändrade laddas upp, i
+   dag 1,3 MB per bild), mindre hörn (färg som 4 byte), och färre delar som ändras när kameran går (block nära
+   kameran ritas om nästan varje bild). Gruppers genomskinlighet läggs på varje ritning för sig.
 5. Text: som nu (SVG ovanpå) eller som tecken i triangelnät.
 6. Prov i kedjan: samma bild med båda vägarna, jämförd.
 7. Val: WebGL2 när det finns, annars SVG.
