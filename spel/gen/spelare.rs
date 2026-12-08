@@ -186,9 +186,12 @@ let laddare: js::Tokens = quote! {
             var t2 = performance.now();
             matt.n = matt.n + 1; matt.wasm = matt.wasm + (t1 - t0); matt.dom = matt.dom + (t2 - t1); matt.kb = s.length / 1024;
             // fps-mätaren: den senaste sekunden, inte medel sedan sidan laddades. Bildrutans tid (från förra bildrutan,
-            // som skärmen ser den), arbetet i wasm och på sidan, och den sämsta bildrutan (det som känns som hack)
+            // som skärmen ser den), arbetet i wasm och på sidan, och den sämsta bildrutan (det som känns som hack).
+            // "sena": bildrutor som kom mer än 8,5 ms efter förra (missade en uppdatering på 144 Hz); "tyngsta arbete":
+            // det längsta som spelet + ritningen tog i en bildruta. Är tyngsta arbete litet men sena många ligger tiden
+            // utanför vår kod (webbläsarens målning, skräpsamling, andra flikar).
             matt.fonster.push([t, t1 - t0, t2 - t1]); while (matt.fonster.length > 0 && t - matt.fonster[0][0] > 1000) { matt.fonster.shift(); }
-            if (matt.n % 15 == 0 && fps.style.display != "none") { var f = matt.fonster; var nf = f.length; var w = 0, d = 0, varst = 0; for (var i = 0; i < nf; i++) { w = w + f[i][1]; d = d + f[i][2]; if (i > 0) { varst = Math.max(varst, f[i][0] - f[i - 1][0]); } } var sek = nf > 1 ? (f[nf - 1][0] - f[0][0]) / 1000 : 1; fps.textContent = Math.round((nf - 1) / Math.max(sek, 0.001)) + " bilder/s · sämsta " + varst.toFixed(1) + " ms · spelet " + (w / Math.max(nf, 1)).toFixed(1) + " ms · ritning " + (d / Math.max(nf, 1)).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
+            if (matt.n % 15 == 0 && fps.style.display != "none") { var f = matt.fonster; var nf = f.length; var w = 0, d = 0, varst = 0, sena = 0, arbmax = 0; for (var i = 0; i < nf; i++) { w = w + f[i][1]; d = d + f[i][2]; arbmax = Math.max(arbmax, f[i][1] + f[i][2]); if (i > 0) { var dt_b = f[i][0] - f[i - 1][0]; varst = Math.max(varst, dt_b); if (dt_b > 8.5) { sena = sena + 1; } } } var sek = nf > 1 ? (f[nf - 1][0] - f[0][0]) / 1000 : 1; fps.textContent = Math.round((nf - 1) / Math.max(sek, 0.001)) + " bilder/s · sena " + sena + " · sämsta " + varst.toFixed(1) + " ms · tyngsta arbete " + arbmax.toFixed(1) + " ms · spelet " + (w / Math.max(nf, 1)).toFixed(1) + " ms · ritning " + (d / Math.max(nf, 1)).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
             if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + $(quoted(hjalp.as_str())) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
