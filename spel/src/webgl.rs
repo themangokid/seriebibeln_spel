@@ -1,6 +1,7 @@
 //! WebGL-grenen, provversion: bildrutan (spelets SVG-text, samma som SVG-vägen visar) → scenlistan (scen.rs) →
 //! trianglar med lyon → en hörnbuffert i wasm-minnet som sidan laddar upp till WebGL2 och ritar i ett enda anrop.
-//! Hörn: x y r g b a u v g (9 tal), i bildens koordinater (1280 × 720). r g b a: fast färg, förmultiplicerad alfa.
+//! Hörn (20 byte, packa): x y (f32), r g b a (4 byte, förmultiplicerad alfa), u v (halva flyttal), g (i16), i bildens
+//! koordinater (1280 × 720). Förut 9 flyttal (36 byte).
 //! Gradienter ritas exakt i grafikkortet: varje gradient är en rad i en färgtabell (256 punkter, gl_tabell_*);
 //! g ≥ 0: linjär, u = läget längs gradienten (linjärt i bilden, så det räknas per hörn); g ≤ −2: radiell, (u, v) =
 //! läget relativt mitten i radier; g = −1: fast färg. a bär genomskinligheten för gradienter.
@@ -15,11 +16,11 @@ use lyon::tessellation::{BuffersBuilder, FillOptions, FillRule, FillTessellator,
 struct Nat { horn: Vec<[f32; 2]>, index: Vec<u32>, bbox: lyon::math::Box2D, sedd: u32 }
 
 /// en dels trianglar: hörn (9 tal vardera) och index från 0
-struct DelNat { id: u32, horn: Vec<f32>, index: Vec<u32> }
+struct DelNat { id: u32, horn: Vec<u32>, index: Vec<u32> }
 
 fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
 
-pub struct Gl { defs: scen::Defs, pub horn: Vec<f32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id, dx, dy */ pub rita: Vec<f32>, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8> }
+pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id, dx, dy */ pub rita: Vec<f32>, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8> }
 
 impl Gl {
     pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![] } }
@@ -62,6 +63,9 @@ impl Gl {
         self.rita.clear(); self.nya_delar.clear(); self.borta.clear();
         let n = self.bild_nr;
         for (dx, dy, d) in delar {
+            // ett ensamt motiv (moln, saker): samma motiv i samma skala på ny plats är samma del, bara förskjuten
+            let (dx, dy, ersatt) = match ensamt_motiv(d) { Some((x, y, ny)) => (dx + x, dy + y, Some(ny)), None => (dx, dy, None) };
+            let d = ersatt.as_deref().unwrap_or(d);
             let nyckel = hash(&(d, stil));
             if let Some(m) = self.delnat.get_mut(&nyckel) {
                 m.1 = n;
@@ -75,7 +79,7 @@ impl Gl {
                 self.nasta_id += 1; let id = self.nasta_id;
                 self.delnat.insert(nyckel, (DelNat { id, horn: self.horn.clone(), index: self.index.clone() }, n));
                 if !self.index.is_empty() { self.rita.extend_from_slice(&[id as f32, dx, dy]); self.nya_delar.push(nyckel); }
-                #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").is_ok() && n % 100 == 0 && self.horn.len() > 2000 { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, d.chars().take(110).collect::<String>()); }
+                #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").is_ok() && n % 100 == 0 && self.horn.len() > 300 { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, d.chars().take(110).collect::<String>()); }
             }
         }
         // delar som inte ritades den här bildrutan tas bort (en figur som flyttat sig är en ny del)
@@ -166,9 +170,9 @@ impl Gl {
     }
     fn lagg_nat(&mut self, nyckel: (u64, i32, u32), f: impl Fn(&Gl, f32, f32, &lyon::math::Box2D) -> (f32, f32, ([f32; 4], [f32; 3]))) {
         let n = match self.nat.get(&nyckel) { Some(n) => n, None if self.tmp_nyckel == Some(nyckel) => &self.tmp, None => return };
-        let bas = (self.horn.len() / 9) as u32;
+        let bas = (self.horn.len() / HORN_ORD) as u32;
         let mut horn = std::mem::take(&mut self.horn);
-        for p in &n.horn { let (x, y, (c, g)) = f(self, p[0], p[1], &n.bbox); horn.extend_from_slice(&[x, y, c[0], c[1], c[2], c[3], g[0], g[1], g[2]]); }
+        for p in &n.horn { let (x, y, (c, g)) = f(self, p[0], p[1], &n.bbox); packa(&mut horn, x, y, c, g); }
         self.index.extend(n.index.iter().map(|i| i + bas));
         self.horn = horn;
     }
@@ -200,7 +204,7 @@ pub extern "C" fn gl_bygg() -> u32 { let bild = unsafe { &crate::TEXT }; let g =
 #[no_mangle] pub extern "C" fn gl_nya() -> u32 { gl().nya_delar.len() as u32 }
 fn ny_del(i: u32) -> Option<&'static DelNat> { let g = gl(); let k = *g.nya_delar.get(i as usize)?; g.delnat.get(&k).map(|v| &v.0) }
 #[no_mangle] pub extern "C" fn gl_ny_id(i: u32) -> u32 { ny_del(i).map(|d| d.id).unwrap_or(0) }
-#[no_mangle] pub extern "C" fn gl_ny_horn_ptr(i: u32) -> *const f32 { ny_del(i).map(|d| d.horn.as_ptr()).unwrap_or(std::ptr::null()) }
+#[no_mangle] pub extern "C" fn gl_ny_horn_ptr(i: u32) -> *const u32 { ny_del(i).map(|d| d.horn.as_ptr()).unwrap_or(std::ptr::null()) }
 #[no_mangle] pub extern "C" fn gl_ny_horn_len(i: u32) -> u32 { ny_del(i).map(|d| d.horn.len() as u32).unwrap_or(0) }
 #[no_mangle] pub extern "C" fn gl_ny_index_ptr(i: u32) -> *const u32 { ny_del(i).map(|d| d.index.as_ptr()).unwrap_or(std::ptr::null()) }
 #[no_mangle] pub extern "C" fn gl_ny_index_len(i: u32) -> u32 { ny_del(i).map(|d| d.index.len() as u32).unwrap_or(0) }
@@ -247,3 +251,38 @@ fn definitioner(d: &str) -> String {
     ut
 }
 impl Gl { /** prov: delar som ritas, nya delar och kB som laddas upp i bildrutan */ pub fn uppladdning(&self) -> (usize, usize, f32) { let kb: usize = self.nya_delar.iter().filter_map(|k| self.delnat.get(k)).map(|v| v.0.horn.len() * 4 + v.0.index.len() * 4).sum(); (self.rita.len() / 3, self.nya_delar.len(), kb as f32 / 1024.0) } }
+
+/// en del som bara är ett ensamt motiv, use med transform translate(x y) scale(a b) → (x, y, samma del vid origo)
+fn ensamt_motiv(d: &str) -> Option<(f32, f32, String)> {
+    let d = d.trim();
+    if !d.starts_with("<use ") || !d.ends_with("/>") || d[1..].contains('<') { return None; }
+    let i = d.find("translate(")? + 10;
+    let e = i + d[i..].find(')')?;
+    let mut it = d[i..e].split(|c: char| c == ' ' || c == ',').filter(|t| !t.is_empty()).filter_map(|t| t.parse::<f32>().ok());
+    let (x, y) = (it.next()?, it.next().unwrap_or(0.0));
+    Some((x, y, format!("{}0 0{}", &d[..i], &d[e..])))
+}
+
+/// ord (4 byte) per hörn
+pub const HORN_ORD: usize = 5;
+/// ett hörn packat: x y, färgen i fyra byte, gradientens u v som halva flyttal, g som i16
+fn packa(ut: &mut Vec<u32>, x: f32, y: f32, c: [f32; 4], g: [f32; 3]) {
+    let b = |v: f32| ((v.clamp(0.0, 1.0) * 255.0).round() as u32) & 0xff;
+    ut.push(x.to_bits()); ut.push(y.to_bits());
+    ut.push(b(c[0]) | b(c[1]) << 8 | b(c[2]) << 16 | b(c[3]) << 24);
+    ut.push(f16(g[0]) as u32 | (f16(g[1]) as u32) << 16);
+    ut.push((g[2] as i16) as u16 as u32);
+}
+/// f32 → halvt flyttal (IEEE 754 binary16), avrundat; utanför ±65504 blir det ±65504
+fn f16(v: f32) -> u16 {
+    let v = v.clamp(-65504.0, 65504.0);
+    let bits = v.to_bits();
+    let tecken = ((bits >> 16) & 0x8000) as u16;
+    let exp = ((bits >> 23) & 0xff) as i32 - 127 + 15;
+    let mant = bits & 0x7f_ffff;
+    if exp <= 0 { if exp < -10 { return tecken; } let m = (mant | 0x80_0000) >> (1 - exp) as u32; return tecken | ((m + 0x1000) >> 13) as u16; }
+    if exp >= 31 { return tecken | 0x7bff; }
+    let h = ((exp as u32) << 10) | (mant >> 13);
+    let h = if mant & 0x1000 != 0 { h + 1 } else { h };
+    tecken | h.min(0x7bff) as u16
+}

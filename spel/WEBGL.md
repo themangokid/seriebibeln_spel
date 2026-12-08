@@ -37,9 +37,13 @@ Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig
    Delarna (2026-12-08): bilden läses del för del; en del vars text inte ändrats återanvänds med sina färdiga
    trianglar, bara förskjuten. Konvexa former (husens sidor, ellipser) blir en solfjäder direkt. Mätt utanför
    webbläsaren (`TID=0`/`TID=2 webgl_prov`): stora banan 1,9 ms per bild (förut 2,8), stressbanan ×10 3,6 ms (förut 5,5).
-   Kvar för jämna 144 i stressbanan: delarnas trianglar ligger kvar i grafikkortet (bara de ändrade laddas upp, i
-   dag 1,3 MB per bild), mindre hörn (färg som 4 byte), och färre delar som ändras när kameran går (block nära
-   kameran ritas om nästan varje bild). Gruppers genomskinlighet läggs på varje ritning för sig.
+   Grafikkortet (2026-12-08): varje del ligger kvar i grafikkortet (en buffert per del, ritad med en förskjutning);
+   bara nya delar laddas upp och delar som inte syns tas bort. Ett ensamt motiv (moln) på ny plats är samma del,
+   förskjuten. Hörnen packade till 20 byte (förut 36). Himlens lager delat i delar på main. Stressbanan (tät, regn):
+   uppladdning 1,3 MB → ~0,45 MB per bild, 2,3 ms per bild utanför webbläsaren. Sidan visar varför WebGL inte startar.
+   Kvar: det som ändras på riktigt varje bild – husens sidor nära kameran (perspektivet), regnet, figurerna (inför
+   100 figurer: figurernas delar ritade i grafikkortet ur skelettet i stället för som nya trianglar varje bild).
+   Gruppers genomskinlighet läggs på varje ritning för sig.
 5. Text: som nu (SVG ovanpå) eller som tecken i triangelnät.
 6. Prov i kedjan: samma bild med båda vägarna, jämförd.
 7. Val: WebGL2 när det finns, annars SVG.

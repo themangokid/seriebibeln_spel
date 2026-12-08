@@ -20,11 +20,11 @@ function glStart(ex) {
     document.body.appendChild(glDuk);
     gl = glDuk.getContext("webgl2", { antialias: true, premultipliedAlpha: true, alpha: false });
     if (!gl) { glFel = "webbläsaren gav ingen WebGL2"; return; }
-    var vs = "#version 300 es\nin vec2 p; in vec4 c; in vec3 g; uniform vec2 u; uniform vec2 o; out vec4 v; out vec3 gr;\nvoid main() { v = c; gr = g; vec2 q = p + o; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
+    var vs = "#version 300 es\nin vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform vec2 o; out vec4 v; out vec3 gr;\nvoid main() { v = c; gr = vec3(uv, gz); vec2 q = p + o; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
     var fs = "#version 300 es\nprecision highp float; in vec4 v; in vec3 gr; uniform sampler2D t; uniform float rader; out vec4 o;\nvoid main() { if (gr.z > -1.5 && gr.z < -0.5) { o = v; } else { float s = gr.z >= 0.0 ? gr.x : length(gr.xy); float rad = gr.z >= 0.0 ? gr.z : -gr.z - 2.0; o = texture(t, vec2(clamp(s, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, (rad + 0.5) / rader)) * v.a; } }";
     function skugga(typ, kod) { var s = gl.createShader(typ); gl.shaderSource(s, kod); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { glFel = "skuggare: " + gl.getShaderInfoLog(s); } return s; }
     var pr = gl.createProgram(); gl.attachShader(pr, skugga(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, skugga(gl.FRAGMENT_SHADER, fs));
-    gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "c"); gl.bindAttribLocation(pr, 2, "g"); gl.linkProgram(pr);
+    gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "c"); gl.bindAttribLocation(pr, 2, "uv"); gl.bindAttribLocation(pr, 3, "gz"); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glFel = "program: " + gl.getProgramInfoLog(pr); return; }
     gl.useProgram(pr);
     glU = gl.getUniformLocation(pr, "u"); glO = gl.getUniformLocation(pr, "o");
@@ -38,14 +38,16 @@ function glStart(ex) {
     window.addEventListener("keydown", function (e) { if (e.code == "KeyG") { glPa = !glPa; glDuk.style.display = glPa ? "block" : "none"; } });
   } catch (fel) { glFel = String(fel); glPa = false; }
 }
-// en del i grafikkortet: hörn (x y, färg, gradient: 9 tal) och index, en VAO; laddas upp en gång
+// en del i grafikkortet: hörn (packade, 20 byte) och index, en VAO; laddas upp en gång
 function glNyDel(id, hv, iv) {
   var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, hv, gl.STATIC_DRAW);
   var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, iv, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 36, 0);
-  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 36, 8);
-  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 36, 24);
+  // hörnen packade (src/webgl.rs, packa): x y f32, färg 4 byte, u v halva flyttal, g i16 – 20 byte
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 20, 8);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.HALF_FLOAT, false, 20, 12);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.SHORT, false, 20, 16);
   gl.bindVertexArray(null);
   glDelar.set(id, { vao: vao, vb: vb, ib: ib, n: iv.length });
 }
@@ -64,7 +66,7 @@ function glRita() {
     for (var i = 0; i < nb; i++) { var id = glEx.gl_borta_id(i); var p = glDelar.get(id); if (p) { gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); gl.deleteVertexArray(p.vao); glDelar.delete(id); } }
     var mem = glEx.memory.buffer;
     var nn = glEx.gl_nya();
-    for (var i = 0; i < nn; i++) { glNyDel(glEx.gl_ny_id(i), new Float32Array(mem, glEx.gl_ny_horn_ptr(i), glEx.gl_ny_horn_len(i)), new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i))); }
+    for (var i = 0; i < nn; i++) { glNyDel(glEx.gl_ny_id(i), new Uint32Array(mem, glEx.gl_ny_horn_ptr(i), glEx.gl_ny_horn_len(i)), new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i))); }
     gl.viewport(0, 0, W, H); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(glU, 1280, 720);
     var rader = glEx.gl_tabell_rader();
