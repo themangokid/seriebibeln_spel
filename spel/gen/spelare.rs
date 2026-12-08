@@ -127,6 +127,7 @@ let laddare: js::Tokens = quote! {
         film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); tangenter = tangenter | 64; e.preventDefault(); } });
         window.addEventListener("mouseup", function () { if (tangenter & 64) { tangenter = tangenter & ~64; slapp = 128; } });
         document.getElementById("ovning").addEventListener("click", function () { meny.style.display = "none"; ex.bana(); fyll_kapitel(); spela(false); bana = true; });
+        document.getElementById("ovning_klattra").addEventListener("click", function () { meny.style.display = "none"; ex.klatterbana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
         window.addEventListener("blur", slapp_alla);
         document.addEventListener("visibilitychange", slapp_alla);
@@ -204,7 +205,7 @@ let sida = html! {
                 h2 { "Nya testamentet" }
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 h2 { "Öva" }
-                div class="bocker" { button id="ovning" { "Övningsbana" } }
+                div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
             div id="fps" style="display:none" {}

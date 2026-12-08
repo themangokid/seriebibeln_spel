@@ -167,14 +167,15 @@ fn main() {
             // varje mall provas på sin första plats i Bibeln (eller BOK K:V): en enkel spelare (bot) ska klara nivån
             use spel::kontroller::*;
             use spel::v3::v3;
-            let fall: Vec<(String, u32, u32)> = match (&bok, a.get(1)) {
+            // `verk nivaprov klatterbana`: övningsbanans klätterdel
+            let klatter = a.get(1).map(|x| x.as_str()) == Some("klatterbana");
+            let fall: Vec<(String, u32, u32)> = if klatter { vec![("övningsbanan".into(), 2, 1)] } else { match (&bok, a.get(1)) {
                 (Some(b), Some(kv)) => { let (k, v) = kv.split_once(':').expect("K:V"); vec![(b.clone(), k.parse().unwrap(), v.parse().unwrap())] }
                 _ => (0..spel::nivaer::MALLAR.len()).filter_map(|m| spel::gen::nivaer::NIVAER.iter().find(|n| n.3 as usize == m).map(|n| (n.0.to_string(), n.1 as u32, n.2 as u32))).collect(),
-            };
+            } };
             let mut fel = vec![];
             for (b, k, v) in fall {
-                let mut s = spel::Spel::ur_bok(1280.0, 720.0, &b, (k, v), (k, v + 2)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) });
-                s.nivaer_pa = true; s.niva_vantar = s.niva_for_takt(0);
+                let mut s = if klatter { spel::Spel::ny_klatterbana(1280.0, 720.0) } else { let mut s = spel::Spel::ur_bok(1280.0, 720.0, &b, (k, v), (k, v + 2)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) }); s.nivaer_pa = true; s.niva_vantar = s.niva_for_takt(0); s };
                 let mut t = 0.0; let mut e_forra = false;
                 while s.niva.is_none() && t < 8.0 { s.tick(spel::DT, false); t += spel::DT; }
                 let Some(mall) = s.niva.as_ref().map(|n| n.mall) else { println!("{b} {k}:{v}: ingen nivå byggdes"); fel.push(format!("{b} {k}:{v}")); continue };
