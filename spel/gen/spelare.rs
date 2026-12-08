@@ -9,6 +9,7 @@ flate2 = "1"
 // Laddaren anropar ett litet C-gränssnitt: init, tick, nasta, forra, spela, valj, defs, info, serie, kapitel,
 // kapitel_antal, kapitel_nu, zooma, text_ptr/len.
 #[path = "../design/kontroller.rs"] mod kontroller;
+#[path = "../design/katalog.rs"] mod katalog;
 let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
 let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
@@ -126,6 +127,29 @@ let laddare: js::Tokens = quote! {
         film.addEventListener("mouseleave", function () { ex.sikte(-1, -1); });
         film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); tangenter = tangenter | 64; e.preventDefault(); } });
         window.addEventListener("mouseup", function () { if (tangenter & 64) { tangenter = tangenter & ~64; slapp = 128; } });
+        // nivåredigeraren: all logik i spelet (src/redigera.rs); här bara musen, tangenterna och panelen
+        var red = false; var red_dra = false; var redpanel = document.getElementById("redpanel"); var red_ut = document.getElementById("red_ut");
+        function red_uppdatera() { red = ex.ar_red() == 1; redpanel.style.display = red ? "block" : "none"; }
+        function red_pos(e) { var r = film.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+        film.addEventListener("mousedown", function (e) { if (!red || e.button != 0) { return; } var p = red_pos(e); ex.red_klick(p[0], p[1]); red_dra = true; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+        window.addEventListener("mousemove", function (e) { if (red && red_dra) { var p = red_pos(e); ex.red_dra(p[0], p[1]); } });
+        window.addEventListener("mouseup", function () { if (red) { ex.red_slapp(); red_dra = false; } });
+        film.addEventListener("wheel", function (e) { if (red && ex.red_valt() == 1) { ex.red_hojd(e.deltaY < 0 ? 1 : -1); e.preventDefault(); e.stopImmediatePropagation(); } }, { passive: false, capture: true });
+        window.addEventListener("keydown", function (e) {
+            if (e.code == "F2") { ex.red_vaxla(); red_uppdatera(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+            if (!red) { return; }
+            if ((e.ctrlKey || e.metaKey) && e.code == "KeyZ") { ex.red_angra(); }
+            else if (e.code == "Delete" || e.code == "Backspace") { ex.red_ta_bort(); }
+            e.preventDefault(); e.stopImmediatePropagation();
+        }, true);
+        var sok = document.getElementById("sok");
+        sok.addEventListener("keydown", function (e) { e.stopPropagation(); });
+        sok.addEventListener("input", function () { var q = sok.value.toLowerCase(); document.querySelectorAll("#katalog button").forEach(function (b) { b.style.display = b.getAttribute("data-sok").indexOf(q) >= 0 ? "" : "none"; }); });
+        document.querySelectorAll("#katalog button").forEach(function (b) { b.addEventListener("click", function () { ex.red_placera(parseInt(b.getAttribute("data-i"))); b.blur(); }); });
+        document.getElementById("red_spela").addEventListener("click", function (e) { ex.red_vaxla(); red_uppdatera(); e.target.blur(); });
+        document.getElementById("red_angra").addEventListener("click", function (e) { ex.red_angra(); e.target.blur(); });
+        document.getElementById("red_bort").addEventListener("click", function (e) { ex.red_ta_bort(); e.target.blur(); });
+        document.getElementById("red_skicka").addEventListener("click", function (e) { ex.red_text(); red_ut.value = text(); red_ut.select(); if (navigator.clipboard) { navigator.clipboard.writeText(red_ut.value).catch(function () {}); } e.target.blur(); });
         document.getElementById("ovning").addEventListener("click", function () { meny.style.display = "none"; ex.bana(); fyll_kapitel(); spela(false); bana = true; });
         document.getElementById("ovning_klattra").addEventListener("click", function () { meny.style.display = "none"; ex.klatterbana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
@@ -153,7 +177,7 @@ let laddare: js::Tokens = quote! {
             matt.n = matt.n + 1; matt.wasm = matt.wasm + (t1 - t0); matt.dom = matt.dom + (t2 - t1); matt.kb = s.length / 1024;
             if (matt.n % 30 == 0 && fps.style.display != "none") { var sek = (t2 - matt.start) / 1000; fps.textContent = Math.round(matt.n / sek) + " bilder/s · spelet " + (matt.wasm / matt.n).toFixed(1) + " ms · ritning " + (matt.dom / matt.n).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
-            if (n % 10 == 0) { bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + $(quoted(hjalp.as_str())) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
+            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + $(quoted(hjalp.as_str())) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -178,6 +202,11 @@ footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85
   .bocker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .4rem; margin: 1rem 0; }
   .bocker button { text-align: left; } .bocker button:disabled { opacity: .35; cursor: default; }
   .styr { font-size: .9rem; opacity: .8; } }
+#redpanel { position: fixed; right: .6rem; top: 3.2rem; width: 17rem; max-height: 80vh; overflow: auto; z-index: 8; background: #2a231c; border: 2px solid #ffd75e; border-radius: 10px; padding: .6rem .8rem;
+  h3 { margin: 0 0 .4rem; } input { width: 100%; box-sizing: border-box; padding: .3rem; margin-bottom: .4rem; }
+  #katalog { display: flex; flex-wrap: wrap; gap: .25rem; } button { background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 6px; padding: .25rem .5rem; cursor: pointer; &:hover { background: #4a4038; } }
+  .hjalp { font-size: .8rem; opacity: .8; } .knappar { display: flex; flex-wrap: wrap; gap: .25rem; margin: .4rem 0; }
+  textarea { width: 100%; box-sizing: border-box; height: 7rem; font: 11px monospace; } }
 #serievy { display: none; position: fixed; inset: 0; overflow: auto; background: #111; padding: 1rem;
   main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   figure { margin: 0; background: #fff; color: #222; } svg { width: 100%; height: auto; display: block; }
@@ -209,9 +238,18 @@ let sida = html! {
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 h2 { "Öva" }
                 div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } }
+                p class="styr" { "F2 i en övning eller en nivå: nivåredigeraren (flytta, sätt ut, skicka nivån som text)." }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
             div id="fps" style="display:none" {}
+            div id="redpanel" style="display:none" {
+                h3 { "Nivåredigerare" }
+                input id="sok" type="search" placeholder="Sök (sten, låda, hus, kruka, flagga …)";
+                div id="katalog" { @for (i, p) in katalog::KATALOG.iter().enumerate() { button data-i=(i) data-sok=(format!("{} {} {}", p.namn, p.ord, p.kod).to_lowercase()) { (p.namn) } } }
+                p class="hjalp" { "Klicka på något för att välja det, dra för att flytta. Hjulet: höjd på valt block. Nytt sätts där musen pekar." }
+                div class="knappar" { button id="red_spela" { "▶ Spela (F2)" } button id="red_angra" { "↶ Ångra" } button id="red_bort" { "✕ Ta bort" } button id="red_skicka" { "Skicka" } }
+                textarea id="red_ut" readonly placeholder="Tryck Skicka – texten kopieras och kan klistras in i chatten" {}
+            }
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} g {} } }
             div id="rad" { span id="status" { "Laddar …" } }
             footer {

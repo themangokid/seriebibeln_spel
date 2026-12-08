@@ -17,6 +17,7 @@
 //!   verk nivaprov [BOK K:V]   varje mall i design/nivaer.rs provas på sin första plats i Bibeln: en enkel spelare ska klara nivån (fel → exit 1)
 //!   verk flimmer K:V-K:V      zoomar ±4 % och räknar bilder där motiv byter form (variant/detaljnivå): flimmerprovet (fel → exit 1)
 //!   verk forslag              förslagsgeneratorn: rörelserna i design/stilar.rs i fem stilar (A–E), animerade → ut/forslag.svg
+//!   verk redigera             nivåredigeraren provas utan webbläsare (välja, dra, höjd, katalogen, ta bort, ångra, skicka) → /tmp/red-NN.svg
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -268,6 +269,46 @@ fn main() {
             s.push_str("</svg>");
             std::fs::write("ut/forslag.svg", &s).unwrap();
             println!("förslag: {} rörelser × {} stilar → ut/forslag.svg ({} kB)", rader.len(), spel::stilar::STILAR.len(), s.len() / 1024);
+        }
+        Some("redigera") => {
+            // nivåredigeraren provas utan webbläsare: välj ett block med musen, dra det, ändra höjden, sätt ut allt i katalogen,
+            // ta bort, ångra, skicka; bilder i /tmp/red-NN.svg (fel → exit 1)
+            let mut s = spel::Spel::ny_klatterbana(1280.0, 720.0);
+            for _ in 0..60 { s.tick(spel::DT, false); }
+            let defs = spel::Spel::defs();
+            let mut fel: Vec<String> = vec![];
+            let mut bild = 0;
+            let mut spara = |s: &mut spel::Spel| { let b = s.rita(spel::DT).to_string(); std::fs::write(format!("/tmp/red-{bild:02}.svg"), String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &b + "</svg>").unwrap(); bild += 1; };
+            s.red_vaxla(); if !s.red { fel.push("F2 slog inte på".into()); }
+            spara(&mut s);
+            // klicka mitt på det första blocket (stenen)
+            let b0 = s.v.block[0];
+            let (x, y, _) = s.kam.proj(spel::v3::v3(b0.c.x, b0.c.y, b0.c.z + b0.h.z)).unwrap();
+            if !s.red_klick(x, y) || s.red_val != Some(spel::redigera::RObj::Block(0)) { fel.push(format!("klicket valde {:?}", s.red_val)); }
+            // dra 2 m åt höger: musen dit marken är 2 m längre bort
+            let (x2, y2, _) = s.kam.proj(spel::v3::v3(b0.c.x + 2.0, 0.0, b0.c.z)).unwrap();
+            s.red_dra(x2, y2); s.red_slapp();
+            if (s.v.block[0].c.x - (b0.c.x + 2.0)).abs() > 0.15 { fel.push(format!("dra: x {:.2} (väntat {:.2})", s.v.block[0].c.x, b0.c.x + 2.0)); }
+            s.red_hojd(2.0);
+            if (s.v.block[0].h.y - (b0.h.y + 0.1)).abs() > 0.01 { fel.push("höjden ändrades inte".into()); }
+            spara(&mut s);
+            let (nb, nf) = (s.v.block.len(), s.v.foremal.len());
+            for i in 0..spel::katalog::KATALOG.len() { s.red_placera(i); }
+            let blockposter = spel::katalog::KATALOG.iter().filter(|p| matches!(p.sort, spel::katalog::Sort::Block(..))).count();
+            let sakposter = spel::katalog::KATALOG.iter().filter(|p| matches!(p.sort, spel::katalog::Sort::Sak(_))).count();
+            if s.v.block.len() != nb + blockposter || s.v.foremal.len() != nf + sakposter { fel.push(format!("katalogen satte ut {} block och {} saker", s.v.block.len() - nb, s.v.foremal.len() - nf)); }
+            for _ in 0..30 { s.tick(spel::DT, false); }
+            spara(&mut s);
+            s.red_ta_bort();
+            for _ in 0..spel::katalog::KATALOG.len() + 3 { s.red_angra(); }
+            if s.v.block.len() != nb { fel.push(format!("ångra: {} block (väntat {nb})", s.v.block.len())); }
+            let t = s.red_text();
+            let rader = t.lines().filter(|l| !l.starts_with('#')).count();
+            if !t.contains("FLAGGA") || !t.contains("START") || rader < nb + 2 { fel.push(format!("texten saknar rader:\n{t}")); }
+            s.red_vaxla();
+            spara(&mut s);
+            println!("{t}");
+            if fel.is_empty() { println!("redigeraren: välja, dra, höjd, katalogen ({} poster), ta bort, ångra och skicka fungerar; {bild} bilder i /tmp/red-NN.svg", spel::katalog::KATALOG.len()); } else { println!("redigeraren: fel: {fel:?}"); std::process::exit(1) }
         }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();

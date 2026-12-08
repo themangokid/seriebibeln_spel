@@ -69,6 +69,8 @@ pub struct Varld {
     pub granser: Option<[f32; 4]>,
     /// block att klättra på (nivåer): stenar, lådor, hus
     pub block: Vec<Block>,
+    /// blockens kolliderare (byggs om när redigeraren flyttar ett block)
+    pub block_handtag: Vec<ColliderHandle>,
     /// nivåns mål (läge, nått): ritas i världen
     pub malflagga: Option<(V3, bool)>,
 }
@@ -104,7 +106,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], malflagga: None };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -419,8 +421,14 @@ pub const STEN: u8 = 0; pub const HUS: u8 = 1; pub const LADA: u8 = 2;
 impl Varld {
     /// lägger ett block med mitten `c` och halva måtten `h`
     pub fn lagg_block(&mut self, c: V3, h: V3, sort: u8) {
-        self.fys.kolliderare.insert(ColliderBuilder::cuboid(h.x, h.y, h.z).translation(Vector::new(c.x, c.y, c.z)).build());
+        let hd = self.fys.kolliderare.insert(ColliderBuilder::cuboid(h.x, h.y, h.z).translation(Vector::new(c.x, c.y, c.z)).build());
+        self.block_handtag.push(hd);
         self.block.push(Block { c, h, sort });
+    }
+    /// alla blockens kolliderare på nytt, efter blocklistan (redigeraren)
+    pub fn bygg_om_block(&mut self) {
+        for hd in self.block_handtag.drain(..) { self.fys.kolliderare.remove(hd, &mut self.fys.isl, &mut self.fys.kroppar, true); }
+        for b in &self.block { let hd = self.fys.kolliderare.insert(ColliderBuilder::cuboid(b.h.x, b.h.y, b.h.z).translation(Vector::new(b.c.x, b.c.y, b.c.z)).build()); self.block_handtag.push(hd); }
     }
     /// markens höjd under en punkt, med blocken (det högsta blocktaket under punkten)
     pub fn golv_y(&self, x: f32, z: f32) -> f32 {
