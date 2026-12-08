@@ -13,6 +13,7 @@
 //!   verk bok BOK…               bokprotokollet (steg A): kapitlens sort, scener, roller, platser, föremål ur hela Bibeln, svåra ställen → ut/protokoll/BOK.md
 //!   verk lager K:V-K:V [BILDER]  hur ofta bildens lager (himmel/mark/figurer/text) byts, och var det första bytet i varje lager skiljer
 //!   verk nivaer [FRÖN]       detaljnivåerna: ritas samma form på alla nivåer? (fjärrans delar som saknas nära = formen hoppar vid zoom; fel → exit 1)
+//!   verk bana                 övningsbanan provas med tangenter (gå, spring, huka, ligg, hoppa, sikta, ta upp, släpp) → /tmp/bana-NN.svg (fel → exit 1)
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -113,16 +114,64 @@ fn main() {
             println!("delar som byts per bild: {}", (0..4).map(|i| format!("{} {:.1} ({} element)", ["himmel", "mark", "figurer", "text"][i], delbyten[i] as f32 / bilder as f32, delelement[i] / bilder)).collect::<Vec<_>>().join(" · "));
             println!("per bild: {}", (0..4).map(|i| format!("{} {} kB {} element", ["himmel", "mark", "figurer", "text"][i], storlek[i] / bilder / 1024, element[i] / bilder)).collect::<Vec<_>>().join(" · "));
         }
+        Some("bana") => {
+            use spel::kontroller::*;
+            use spel::rigg::Klipp as K;
+            let mut s = spel::Spel::ny_bana(1280.0, 720.0);
+            let defs = spel::Spel::defs();
+            let du = s.valt;
+            let mut fel = vec![];
+            // (tangenter, sekunder, namn); en tangent som växlar (Z, E, hopp) hålls bara första bilden
+            let steg: &[(u32, f32, &str)] = &[(0, 0.5, "står"), (HOGER, 1.0, "går"), (HOGER | SPRINGA, 1.0, "springer"), (HUKA, 0.6, "hukar"), (HUKA | VANSTER, 1.0, "smyger"),
+                (LIGGA, 0.1, "lägger sig"), (0, 0.5, "ligger"), (VANSTER, 1.0, "ålar"), (HOPPA, 0.1, "reser sig"), (0, 0.4, "står igen"), (HOPPA, 0.25, "hoppar"), (0, 0.8, "landar"),
+                (0, 0.1, "sikta"), (ANVAND, 0.1, "tar upp"), (0, 0.5, "bär"), (ANVAND, 0.1, "släpper")];
+            let mut bild = 0;
+            for &(t, sek, namn) in steg {
+                if namn == "sikta" {
+                    let p = s.v.aktorer[du].pos;
+                    let narmast = s.v.foremal.iter().enumerate().filter(|(_, f)| f.2.is_none()).min_by(|a, b| (a.1 .0 - p).plan().len().total_cmp(&(b.1 .0 - p).plan().len())).map(|(i, _)| i);
+                    if let Some(i) = narmast {
+                        // gå fram till den först
+                        for _ in 0..400 {
+                            let d = s.v.foremal[i].0 - s.v.aktorer[du].pos;
+                            if d.plan().len() < 1.2 { break; }
+                            let mut k = 0;
+                            if d.x > 0.3 { k |= HOGER } else if d.x < -0.3 { k |= VANSTER }
+                            if d.z > 0.3 { k |= BAK } else if d.z < -0.3 { k |= FRAM }
+                            s.styr_vald(k); s.tick(spel::DT, false);
+                        }
+                        s.styr_vald(SLAPP); s.tick(spel::DT, false);
+                        if let Some((x, y, sc)) = s.kam.proj(s.v.foremal[i].0) { s.sikte = Some((x, y - 0.1 * sc)); }
+                    }
+                }
+                let n = ((sek / spel::DT) as usize).max(1);
+                for j in 0..n { s.styr_vald(if j == 0 { t } else { t & !(ANVAND | LIGGA | HOPPA) }); s.tick(spel::DT, false); }
+                s.styr_vald(SLAPP);
+                let a = &s.v.aktorer[du];
+                let bar = s.v.foremal.iter().any(|f| f.2 == Some(du));
+                println!("{namn:12} {:?} hållning {} mark {} x {:.2} y {:.2} z {:.2} siktat {:?} bär {bar}", a.klipp, a.hallning, a.mark, a.pos.x, a.pos.y, a.pos.z, s.siktat);
+                let ok = match namn {
+                    "går" => a.klipp == K::Ga, "springer" => a.klipp == K::Springa, "hukar" => matches!(a.klipp, K::Huka | K::HukaGa), "smyger" => a.klipp == K::HukaGa,
+                    "ligger" => a.klipp == K::LiggaMage, "ålar" => a.klipp == K::Krypa, "står igen" => a.hallning == 0, "hoppar" => !a.mark && a.pos.y > 0.2, "landar" => a.mark,
+                    "sikta" => s.siktat.is_some(), "bär" => bar, "släpper" => !bar, _ => true };
+                if !ok { fel.push(namn); }
+                let b = s.rita(spel::DT).to_string();
+                let svg = String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &b + "</svg>";
+                std::fs::write(format!("/tmp/bana-{bild:02}.svg"), svg).unwrap(); bild += 1;
+            }
+            if fel.is_empty() { println!("banan: alla {} steg som de ska, {bild} bilder i /tmp/bana-NN.svg", steg.len()); } else { println!("banan: fel i {fel:?}"); std::process::exit(1) }
+        }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();
             let an = Ansikte { mun: 7, blink: false, min: 0, sover: false };
-            let poser = [(Klipp::Sta, 0.0), (Klipp::Ga, 0.1), (Klipp::Ga, 0.6), (Klipp::Springa, 0.3), (Klipp::Tala, 0.0), (Klipp::Peka, 0.0), (Klipp::Befalla, 0.0),
-                (Klipp::Sitta, 0.0), (Klipp::SittaMark, 0.0), (Klipp::Knaboja, 0.0), (Klipp::BeLyft, 0.0), (Klipp::Prostrera, 0.0), (Klipp::LiggaTillBords, 0.0), (Klipp::BaraAxel, 0.0)];
-            let mut s = String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 1700"><rect width="100%" height="100%" fill="#e8dcc0"/>"##);
+            let mut poser: Vec<(Klipp, f32)> = vec![];
+            for k in ALLA_KLIPP { poser.push((k, 0.1)); if matches!(k, Klipp::Ga | Klipp::Springa | Klipp::HukaGa | Klipp::Krypa | Klipp::Simma) { poser.push((k, 0.6)); } }
+            let rader = (poser.len() + 8) / 9;
+            let mut s = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2700 {}"><rect width="100%" height="100%" fill="#e8dcc0"/>"##, rader * 560);
             for (i, (k, f)) in poser.iter().enumerate() {
-                let (x, y) = (150.0 + (i % 7) as f32 * 290.0, 800.0 + (i / 7) as f32 * 850.0);
-                rita_person(&mut s, &u, &klipp(*k, 0.3, *f), x, y, 3.4, 1.0, &an, 0.0, 3.0);
-                s.push_str(&format!(r#"<text x="{x}" y="{}" font-size="28" text-anchor="middle" font-family="sans-serif">{k:?}</text>"#, y + 40.0));
+                let (x, y) = (150.0 + (i % 9) as f32 * 300.0, 450.0 + (i / 9) as f32 * 560.0); s.push_str(&format!(r##"<line x1="{}" x2="{}" y1="{y}" y2="{y}" stroke="#9a8a6a"/>"##, x - 140.0, x + 140.0));
+                rita_person(&mut s, &u, &klipp(*k, 0.3, *f), x, y, 2.2, 1.0, &an, 0.0, 3.0);
+                s.push_str(&format!(r#"<text x="{x}" y="{}" font-size="26" text-anchor="middle" font-family="sans-serif">{k:?} {f}</text>"#, y + 40.0));
             }
             s.push_str("</svg>");
             std::fs::write("/tmp/led.svg", &s).unwrap();

@@ -15,6 +15,7 @@ pub mod las;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod bokprotokoll;
 #[path = "../design/recept.rs"] pub mod recept;
+#[path = "../design/kontroller.rs"] pub mod kontroller;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; }
 
 use bild::{Bubbla, Textruta};
@@ -49,6 +50,10 @@ pub struct Spel {
     pub forsta_bild: bool,
     /// sekunder kvar som kameran följer den figur spelaren styr; E-tangentens förra läge
     pub styr_t: f32, pub e_nere: bool,
+    /// en bana (övning, senare spelbara stunder): ingen text, en egen figur som spelaren styr
+    pub bana: bool,
+    /// musens hårkors i bildens koordinater, och föremålet man siktar på; Z-tangentens förra läge
+    pub sikte: Option<(f32, f32)>, pub siktat: Option<usize>, pub z_nere: bool,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -80,11 +85,29 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false };
         s.starta(0);
         s
     }
-    pub fn rubrik(&self) -> String { let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
+    /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
+    /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
+    pub fn ny_bana(w: f32, h: f32) -> Spel {
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), kvall: Some(0.0) };
+        let mut s = Spel::med_takter(w, h, vec![t]);
+        let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
+        s.v = Varld::ny(Plats::Typ(typ), "bana");
+        s.r = bygg_scen(&mut s.v, &s.takter, 0, Plats::Typ(typ));
+        let ut = utseende::utseende_ur("man, kort skägg, blå tunika, brun mantel, barhuvad", "Du").unwrap_or_else(|| s.v.aktorer.first().map(|a| a.ut.clone()).expect("utseende"));
+        let du = s.v.ny_aktor("Du", Slag::Person, ut, v3(0.0, 0.0, -2.0));
+        for (i, sort) in ["sten", "kruka", "korg", "bröd", "sten", "kruka", "sten", "korg"].iter().enumerate() {
+            let x = -9.0 + i as f32 * 2.7; let z = if i % 2 == 0 { -1.0 } else { -4.5 };
+            s.v.foremal.push((v3(x, 0.0, z), sort, None));
+        }
+        s.v.forbered();
+        s.byte = None; s.ko.clear(); s.bana = true; s.zoom = 1.7; s.valt = du; s.styr_t = 2.5; s.forsta_bild = true;
+        s
+    }
+    pub fn rubrik(&self) -> String { if self.bana { return "Övningsbana".into(); } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
@@ -434,6 +457,8 @@ impl Spel {
         let b = self.placera_bubblor(dt);
         let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
         self.ut = bild::rita(&self.v, &self.kam, &b, ruta.as_ref(), self.tona);
+        self.ut.push_str(bild::LAGER);
+        let mut sk = String::new(); self.rita_sikte(&mut sk); self.ut.push_str(&sk);
         if self.klar() && self.serie[self.k].is_none() { self.serie[self.k] = Some(self.ut.clone()); }
         &self.ut
     }
@@ -444,22 +469,32 @@ impl Spel {
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
     pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig }
     pub fn styr_vald(&mut self, tangenter: u32) {
+        use kontroller::*;
         // bara den valda går efter tangenterna; ingen annan får bli kvar med en riktning
         let valt = self.valt;
         for (i, ak) in self.v.aktorer.iter_mut().enumerate() { if i != valt && matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } }
+        self.siktat = None;
         if !self.far_styras(self.valt) { return; }
         let a = self.valt;
-        // E (bit 64): plocka upp det närmaste föremålet inom 1,3 m, eller släppa det man bär
-        if tangenter & 64 != 0 && !self.e_nere {
-            let p = self.v.aktorer[a].pos;
-            if let Some(f) = self.v.foremal.iter_mut().find(|f| f.2 == Some(a)) { f.2 = None; f.0 = v3(p.x + 0.4 * self.v.aktorer[a].vand, 0.0, p.z); }
+        self.siktat = self.siktat_foremal();
+        // E / klick: släpp det man bär (där man siktar, om det är nära), annars ta upp det man siktar på, annars det närmaste inom 1,3 m
+        if tangenter & ANVAND != 0 && !self.e_nere {
+            let p = self.v.aktorer[a].pos; let vand = self.v.aktorer[a].vand;
+            let dit = self.sikte_pa_marken().filter(|q| (*q - p).plan().len() < 2.5).unwrap_or(v3(p.x + 0.5 * vand, 0.0, p.z));
+            if let Some(f) = self.v.foremal.iter_mut().find(|f| f.2 == Some(a)) { f.2 = None; f.0 = v3(dit.x, 0.0, dit.z); }
+            else if let Some(i) = self.siktat { self.v.foremal[i].2 = Some(a); self.v.aktorer[a].over = Some(Klipp::Lyfta); self.v.aktorer[a].landar = 0.35; }
             else if let Some(f) = self.v.foremal.iter_mut().filter(|f| f.2.is_none()).min_by(|x, y| (x.0 - p).plan().len().total_cmp(&(y.0 - p).plan().len())) { if (f.0 - p).plan().len() < 1.3 { f.2 = Some(a); } }
         }
-        self.e_nere = tangenter & 64 != 0;
+        self.e_nere = tangenter & ANVAND != 0;
+        // Z: ligga ner / resa sig (växlar); C: huka så länge den hålls
+        let z = tangenter & LIGGA != 0;
+        { let ak = &mut self.v.aktorer[a]; if z && !self.z_nere { ak.hallning = if ak.hallning == 2 { 0 } else { 2 }; ak.sover = false; ak.over = None; }
+          if ak.hallning != 2 { ak.hallning = if tangenter & HUKA != 0 { 1 } else { 0 }; } }
+        self.z_nere = z;
         // när spelaren styr följer kameran den valda figuren (man kan gå långt bort, i förgrund och bakgrund)
-        if tangenter & 15 != 0 { self.styr_t = 2.5; }
+        if tangenter & RIKTNING != 0 || self.bana { self.styr_t = 2.5; }
         let (mut dx, mut dz) = (0.0, 0.0);
-        if tangenter & 1 != 0 { dz -= 1.0; } if tangenter & 2 != 0 { dx -= 1.0; } if tangenter & 4 != 0 { dz += 1.0; } if tangenter & 8 != 0 { dx += 1.0; }
+        if tangenter & FRAM != 0 { dz -= 1.0; } if tangenter & VANSTER != 0 { dx -= 1.0; } if tangenter & BAK != 0 { dz += 1.0; } if tangenter & HOGER != 0 { dx += 1.0; }
         // den som sitter i båten kliver bara ur när båten ligger vid land, och då upp på stranden (aldrig ut i sjön)
         if (dx != 0.0 || dz != 0.0) && self.v.aktorer[a].ombord.is_some() && self.r.har_bat() {
             let b = &self.v.batar[self.r.bat];
@@ -467,9 +502,37 @@ impl Spel {
             match land { Some(p) if b.fart.abs() < 0.2 => { self.teleport(a, p); self.v.aktorer[a].ombord = None; } _ => return }
         }
         let ak = &mut self.v.aktorer[a];
-        if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & 32 != 0; }
-        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); }
-        if tangenter & 16 != 0 && ak.mark { ak.vy = 6.0; }
+        if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & SPRINGA != 0 && ak.hallning == 0; }
+        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; if !self.bana { let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); } }
+        // hopp: från marken; den som ligger reser sig först, den som hukar tar sats (högre hopp)
+        if tangenter & HOPPA != 0 && ak.mark && ak.vy == 0.0 { if ak.hallning == 2 { ak.hallning = 0; } else { ak.vy = if ak.hallning == 1 { 7.2 } else { 6.0 }; ak.hallning = 0; } }
+    }
+    /// hårkorsets punkt på marken (y = 0), om musen pekar under horisonten
+    pub fn sikte_pa_marken(&self) -> Option<V3> {
+        let (sx, sy) = self.sikte?;
+        self.kam.mot_marken(sx, sy)
+    }
+    /// föremålet man siktar på: lös, inom 2,5 m från figuren och nära hårkorset i bilden (det närmaste i bilden vinner)
+    fn siktat_foremal(&self) -> Option<usize> {
+        let (sx, sy) = self.sikte?;
+        let p = self.v.aktorer.get(self.valt)?.pos;
+        self.v.foremal.iter().enumerate().filter(|(_, f)| f.2.is_none() && (f.0 - p).plan().len() < 2.5)
+            .filter_map(|(i, f)| { let (x, y, sc) = self.kam.proj(f.0)?; let d = ((x - sx).powi(2) + (y - sy + 0.15 * sc).powi(2)).sqrt(); (d < (0.45 * sc).max(28.0)).then_some((i, d)) })
+            .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| i)
+    }
+    /// hårkorset och det man siktar på (eget lager: det rör sig med musen)
+    fn rita_sikte(&self, s: &mut String) {
+        use std::fmt::Write;
+        let Some((x, y)) = self.sikte else { return };
+        if !self.far_styras(self.valt) { return; }
+        let n = |v: f32| (v * 10.0).round() / 10.0;
+        if let Some(i) = self.siktat { if let Some((fx, fy, sc)) = self.kam.proj(self.v.foremal[i].0) {
+            let r = (0.32 * sc).max(14.0);
+            let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#fff3c4" stroke-width="3" stroke-dasharray="6 4"/>"##, n(fx), n(fy - r * 0.35), n(r), n(r * 0.75));
+            let _ = write!(s, r##"<g transform="translate({} {})"><rect x="-38" y="-14" width="76" height="22" rx="6" fill="#2a211c" opacity=".8"/><text x="0" y="2" font-size="13" font-family="sans-serif" fill="#fff3c4" text-anchor="middle">E: ta upp</text></g>"##, n(fx), n(fy - r * 1.3));
+        } }
+        let c = if self.siktat.is_some() { "#fff3c4" } else { "#ffffff" };
+        let _ = write!(s, r##"<g transform="translate({} {})" stroke-linecap="round"><path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" stroke="#2a211c" stroke-width="5" opacity=".55"/><path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" stroke="{c}" stroke-width="2"/><circle r="1.6" fill="{c}"/></g>"##, n(x), n(y));
     }
     pub fn valj_nasta(&mut self) {
         // den man släpper stannar (annars går den vidare i all oändlighet med den sista riktningen)
@@ -507,6 +570,9 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn forra() { spel().forra(); }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
+#[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
+#[no_mangle] pub extern "C" fn ar_bana() -> u32 { spel().bana as u32 }
+#[no_mangle] pub extern "C" fn sikte(x: f32, y: f32) { spel().sikte = if x < 0.0 { None } else { Some((x, y)) }; }
 #[no_mangle] pub extern "C" fn defs() { satt_text(Spel::defs()); }
 #[no_mangle] pub extern "C" fn info() { let s = spel(); let namn = if s.far_styras(s.valt) { let a = &s.v.aktorer[s.valt]; format!("{}{}", a.namn, if a.ombord.is_some() { " (i båten – kliver ur när båten ligger vid land)" } else { "" }) } else { "ingen (Tab väljer)".into() }; satt_text(format!("{}\t{}/{}\t{}\t{}\t{}", s.rubrik(), s.k + 1, s.takter.len(), if s.klar() { "klar" } else { "" }, namn, s.rattelser.join("\n"))); }
 #[no_mangle] pub extern "C" fn kapitel(n: u32) { spel().kapitel(n); }

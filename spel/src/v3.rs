@@ -41,6 +41,13 @@ impl Kamera {
         Some((self.w / 2.0 + (p.x - self.pos.x) * s + self.skak.0, self.hor - (p.y - self.pos.y) * s + self.skak.1, s))
     }
     pub fn djup(&self, p: V3) -> f32 { self.pos.z - p.z }
+    /// tillbaka från bilden: punkten på marken (y = 0) under en skärmpunkt; None ovanför horisonten
+    pub fn mot_marken(&self, sx: f32, sy: f32) -> Option<V3> {
+        let ner = sy - self.skak.1 - self.hor;
+        if ner < 1.0 || self.pos.y <= 0.0 { return None; }
+        let d = self.pos.y * self.f / ner;
+        Some(v3(self.pos.x + (sx - self.skak.0 - self.w / 2.0) * d / self.f, 0.0, self.pos.z - d))
+    }
     /// rutans bredd i meter på ett visst avstånd
     pub fn synligt(&self, d: f32) -> f32 { self.w * d / self.f }
 }

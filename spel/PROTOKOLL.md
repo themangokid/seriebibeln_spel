@@ -114,6 +114,7 @@ Varje sak målas för sig och parallellt (`verk mala SORT`, `dev/svep.rs`), mins
 | D1 Fysik för hela boken | `rx dev/fysik.rs 0 BOK` (kör `src/bin/kor.rs`: `kor … BOK alla`) | 0 fel |
 | D2 Text, talare, budgetar | `dev/checks/*` (`rx verify`), `examples/bibel.rs`, `examples/tackning.rs`, `dev/checks/markusfritt.rs`, `dev/stada.rs`, `verk mangd`; texten mot den satta PDF:en `gen/bibel_pdf.rs` | allt grönt |
 | D2b Spelet i webbläsaren: laddar utan fel, flyter | `rx dev/sida.rs BOK` (JavaScript-fel), `rx dev/prestanda.rs BOK:KAP` (bilder/s, ms i spelet och i ritningen, hur ofta varje lager byts; sidans mätare visas med F), `verk lager BOK K:V-K:V` (vilka lager och delar som byts och varför, utan webbläsare) | inga fel; bilder/s inte sämre än förut; en stilla bild byter inga lager |
+| D2c Spelbart: styrning, rörelser, bana | handlingarna i `design/kontroller.rs` (en bit per handling; tangentkartan och hjälptexten genereras, mobilen mappar till samma bitar), rörelserna i `src/rigg.rs` (`verk led`: alla i ett ark), övningsbanan `verk bana` (tangenter som en människa, utan webbläsare) och `rx dev/bana.rs` (i Chrome, skärmbilder i ut/bana/) | varje steg på banan blir rätt rörelse; inga JavaScript-fel |
 | D3 Spelets bild | samma principer som seriens kontroller hade (texten aldrig utanför bilden, inga kapade huvuden, inga tomma bilder) – **byggs** i `kor` (spelets bilder), förebild: `dev/checks/text.rs`, `dev/checks/text_webblasare.rs`, `dev/checks/djup.rs`, `dev/checks/ljus.rs` | 0 fel |
 
 ### E · Granskning som Markus

@@ -8,6 +8,7 @@ flate2 = "1"
 // Bygger spelet för wasm32, bäddar in det (base64) och genererar laddaren (genco) och sidan (maud, grass).
 // Laddaren anropar ett litet C-gränssnitt: init, tick, nasta, forra, spela, valj, defs, info, serie, kapitel,
 // kapitel_antal, kapitel_nu, zooma, text_ptr/len.
+#[path = "../design/kontroller.rs"] mod kontroller;
 let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
 let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
@@ -37,6 +38,10 @@ for p in glob("/tmp/spel_manus/*.txt")? {
 let wasm = gz(&rå)?;
 let b64 = b64(&wasm);
 let (w, h) = (1280, 720);
+// tangentkartan och hjälptexten ur handlingstabellen (design/kontroller.rs): samma bitar som spelet läser
+let karta = |bana: bool| -> String { let mut d = vec![]; for h in kontroller::HANDLINGAR { for t in if bana { h.bara_bana } else { h.tangenter } { d.push(format!("\"{t}\": {}", h.bit)); } } format!("{{ {} }}", d.join(", ")) };
+let (bit_js, bana_js) = (karta(false), karta(true));
+let hjalp = kontroller::hjalp();
 let laddare: js::Tokens = quote! {
     var W = $w; var H = $h;
     var bin = atob(document.getElementById("wasm").textContent);
@@ -54,7 +59,8 @@ let laddare: js::Tokens = quote! {
         var valt = document.getElementById("valt");
         var ratt = document.getElementById("rattelser");
         var tangenter = 0; var slapp = 0; var spelar = false;
-        var bit = { "KeyW": 1, "KeyA": 2, "KeyS": 4, "KeyD": 8, "KeyJ": 16, "ShiftLeft": 32, "ShiftRight": 32, "KeyE": 64 };
+        var bit = $(bit_js.as_str()); var bana_bit = $(bana_js.as_str()); var bana = false;
+        function bit_for(e) { return bit[e.code] || (bana ? (bana_bit[e.code] || 0) : 0); }
         function knapp(id, f) { document.getElementById(id).addEventListener("click", function (e) { f(); e.target.blur(); }); }
         function spela(pa) { spelar = pa; ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
         knapp("nasta", function () { ex.nasta(); });
@@ -94,7 +100,7 @@ let laddare: js::Tokens = quote! {
             setTimeout(function () { ex.serie(); o.innerHTML = "<button id=\"stang\">Stäng</button><main>" + text() + "</main>"; document.getElementById("stang").addEventListener("click", function () { o.style.display = "none"; }); }, 30);
         });
         window.addEventListener("keydown", function (e) {
-            if (bit[e.code]) { tangenter = tangenter | bit[e.code]; e.preventDefault(); }
+            if (bit_for(e)) { tangenter = tangenter | bit_for(e); e.preventDefault(); }
             else if (e.code == "Space" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
             else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
@@ -112,7 +118,15 @@ let laddare: js::Tokens = quote! {
         var spelade = false;
         document.getElementById("menyknapp").addEventListener("click", function (e) { spelade = spelar; spela(false); meny.style.display = "flex"; e.target.blur(); });
         document.getElementById("tillbaka").addEventListener("click", function (e) { meny.style.display = "none"; if (spelade) { spela(true); } e.target.blur(); });
-        window.addEventListener("keyup", function (e) { if (bit[e.code]) { tangenter = tangenter & ~bit[e.code]; slapp = 128; } });
+        window.addEventListener("keyup", function (e) { if (bit_for(e)) { tangenter = tangenter & ~bit_for(e); slapp = 128; } });
+        // musen siktar (hårkorset), ett klick är "använd"
+        var film = document.getElementById("film");
+        function sikta(e) { var r = film.getBoundingClientRect(); ex.sikte((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); }
+        film.addEventListener("mousemove", sikta);
+        film.addEventListener("mouseleave", function () { ex.sikte(-1, -1); });
+        film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); tangenter = tangenter | 64; e.preventDefault(); } });
+        window.addEventListener("mouseup", function () { if (tangenter & 64) { tangenter = tangenter & ~64; slapp = 128; } });
+        document.getElementById("ovning").addEventListener("click", function () { meny.style.display = "none"; ex.bana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
         window.addEventListener("blur", slapp_alla);
         document.addEventListener("visibilitychange", slapp_alla);
@@ -120,7 +134,7 @@ let laddare: js::Tokens = quote! {
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
         var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now() }; window.matning = matt;
         // bildens lager (himmel, mark, figurer, text): bara de som ändrats byts
-        var lagren = scen.children; var forra_lager = []; var forra_delar = [[], [], [], []]; var svgns = "http://www.w3.org/2000/svg";
+        var lagren = scen.children; var forra_lager = []; var forra_delar = []; for (var l0 = 0; l0 < lagren.length; l0++) { forra_delar.push([]); matt.per[l0] = 0; } var svgns = "http://www.w3.org/2000/svg";
         // ett lager i delar (en figur, en sak, ett vågband …): bara de delar som ändrats byts
         function byt_lager(g, gamla, text) { var d = text.split("<!--del-->"); while (g.children.length < d.length) { g.appendChild(document.createElementNS(svgns, "g")); gamla.push(null); } while (g.children.length > d.length) { g.removeChild(g.lastChild); gamla.pop(); } var n = 0; for (var j = 0; j < d.length; j++) { if (gamla[j] !== d[j]) { g.children[j].innerHTML = d[j]; gamla[j] = d[j]; n = n + 1; } } return n; }
         var fps = document.getElementById("fps");
@@ -135,7 +149,7 @@ let laddare: js::Tokens = quote! {
             matt.n = matt.n + 1; matt.wasm = matt.wasm + (t1 - t0); matt.dom = matt.dom + (t2 - t1); matt.kb = s.length / 1024;
             if (matt.n % 30 == 0 && fps.style.display != "none") { var sek = (t2 - matt.start) / 1000; fps.textContent = Math.round(matt.n / sek) + " bilder/s · spelet " + (matt.wasm / matt.n).toFixed(1) + " ms · ritning " + (matt.dom / matt.n).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
-            if (n % 10 == 0) { ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
+            if (n % 10 == 0) { bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + $(quoted(hjalp.as_str())) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -189,13 +203,15 @@ let sida = html! {
                 div class="bocker" { @for (kod, namn) in gt_bocker { button data-bok=(kod) { (namn) } } }
                 h2 { "Nya testamentet" }
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
-                p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · WASD: gå, skift: spring, J: hoppa · E: plocka upp / släpp · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
+                h2 { "Öva" }
+                div class="bocker" { button id="ovning" { "Övningsbana" } }
+                p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
             div id="fps" style="display:none" {}
-            svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} } }
+            svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} g {} } }
             div id="rad" { span id="status" { "Laddar …" } }
             footer {
-                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel" br; "Vald: " span id="valt" {} }
+                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · den valda: " (hjalp) " · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel" br; "Vald: " span id="valt" {} }
                 div { "Dina flyttar (rättelser som kan läggas på manuset):" pre id="rattelser" {} }
             }
             div id="serievy" {}

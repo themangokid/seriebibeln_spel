@@ -27,6 +27,10 @@ pub struct Aktor {
     pub besatt: f32, pub synlig: bool, pub sjunker: f32, pub slap: f32, pub kedjor: bool,
     /// tas upp (H::Upptas): sekunder sedan det började; stiger, ett moln täcker, borta efter 7 s
     pub stiger: f32,
+    /// hållning när spelaren styr: 0 stå, 1 huka, 2 ligga på magen
+    pub hallning: u8,
+    /// sekunder kvar av en kort rörelse (landa efter ett hopp, lyfta upp något)
+    pub landar: f32,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -131,7 +135,7 @@ impl Varld {
         let vand = 1.0;
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0 });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0 });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -185,7 +189,9 @@ impl Varld {
         for i in 0..n {
             let a = &self.aktorer[i];
             if a.ombord.is_some() || a.sjunker > 0.0 || a.stiger > 0.0 { continue; }
-            let max = match (a.slag, a.springer) { (Slag::Svin, true) => 6.5, (Slag::Svin, false) => 0.9, (_, true) => 4.2, _ => 1.35 };
+            let spelare = matches!(a.mal, Mal::Riktning(_));
+            let max = match (a.slag, a.springer) { (Slag::Svin, true) => 6.5, (Slag::Svin, false) => 0.9, (_, true) => if spelare { 5.2 } else { 4.2 }, _ => if spelare { 1.6 } else { 1.35 } };
+            let max = max * [1.0, 0.45, 0.28][a.hallning.min(2) as usize];
             let mut onskad = V3::default();
             let mut framme = true;
             match a.mal {
@@ -281,7 +287,7 @@ impl Varld {
             let a = &self.aktorer[i];
             // den som står still på marken står still: förut kröp höjden några tiondels mm per bild (kontrollerns
             // marksnäppning) och figuren ritades om varje bild
-            if a.mark && a.vel.x.abs() < 1e-3 && a.vel.z.abs() < 1e-3 { continue; }
+            if a.mark && a.vy == 0.0 && a.vel.x.abs() < 1e-3 && a.vel.z.abs() < 1e-3 && (a.pos.y - mark_y(self.plats, a.pos.x, a.pos.z)).abs() < 0.03 { continue; }
             let onskad = Vector::new(a.vel.x * dt, (a.vy - g * dt) * dt, a.vel.z * dt);
             let kropp = a.kropp;
             let pos = *self.fys.kroppar[kropp].position();
@@ -291,8 +297,11 @@ impl Varld {
             let ny = pos.translation.vector + rorelse.translation;
             self.fys.kroppar[kropp].set_next_kinematic_translation(ny);
             let a = &mut self.aktorer[i];
-            a.mark = rorelse.grounded;
-            a.vy = if rorelse.grounded { 0.0 } else { a.vy - g * dt };
+            // på väg uppåt (hopp) räknas man inte som på marken, även om kontrollern fortfarande känner marken under sig
+            let pa_marken = rorelse.grounded && a.vy <= 0.0;
+            if pa_marken && !a.mark && a.vy < -3.0 { a.landar = 0.22; }
+            a.mark = pa_marken;
+            a.vy = if pa_marken { 0.0 } else { a.vy - g * dt };
             a.pos = v3(ny.x, ny.y - hh - r, ny.z);
             // i vattnet (svinen som störtar ner): sjunker och drunknar
             if i_vatten(self.plats, a.pos.x, a.pos.z) && a.pos.y < -0.4 && a.sjunker == 0.0 { a.sjunker = 0.01; let p = a.pos; self.stank(p, 26); }
@@ -357,10 +366,17 @@ impl Varld {
             let fart = a.vel.plan().len();
             if fart > 0.15 && a.ombord.is_none() { a.vand = if a.vel.x.abs() > 0.05 { a.vel.x.signum() } else { a.vand }; }
             else if let Some(j) = a.titta { let dx = poser[j].x - a.pos.x; if dx.abs() > 0.1 { a.vand = dx.signum(); } }
-            let ny = if a.sover { Klipp::Ligga } else if a.ombord.is_none() && fart > 2.4 { Klipp::Springa } else if a.ombord.is_none() && fart > 0.25 { Klipp::Ga } else if let Some(o) = a.over { o } else if a.talar { Klipp::Tala } else { Klipp::Sta };
+            a.landar = (a.landar - dt).max(0.0);
+            if a.landar == 0.0 && a.over == Some(Klipp::Lyfta) { a.over = None; }
+            let ny = if a.sover { Klipp::Ligga }
+                else if a.ombord.is_none() && !a.mark && a.vy.abs() > 0.5 { Klipp::Hoppa }
+                else if a.landar > 0.0 && a.over != Some(Klipp::Lyfta) { Klipp::Landa }
+                else if a.hallning == 2 { if fart > 0.1 { Klipp::Krypa } else { Klipp::LiggaMage } }
+                else if a.hallning == 1 { if fart > 0.15 { Klipp::HukaGa } else { Klipp::Huka } }
+                else if a.ombord.is_none() && fart > 2.4 { Klipp::Springa } else if a.ombord.is_none() && fart > 0.25 { Klipp::Ga } else if let Some(o) = a.over { o } else if a.talar { Klipp::Tala } else { Klipp::Sta };
             if ny != a.klipp { a.forra = a.forra.blanda(&crate::rigg::klipp(a.klipp, tid + i as f32 * 0.7, a.fas), jamn(a.blend)); a.klipp = ny; a.blend = 0.0; }
             a.blend = (a.blend + dt / 0.25).min(1.0);
-            let steg = if a.klipp == Klipp::Springa { 2.8 } else { 1.5 };
+            let steg = match a.klipp { Klipp::Springa => 2.8, Klipp::Krypa => 0.7, Klipp::HukaGa => 1.0, _ => 1.5 };
             a.fas += fart * dt / steg;
             a.blink -= dt; if a.blink < -0.12 { a.blink = blinkpaus(self.tid, a.pos.x + a.pos.z * 3.1); }
             a.slap = mot(a.slap, (fart * 6.0).min(14.0), 0.35, dt);

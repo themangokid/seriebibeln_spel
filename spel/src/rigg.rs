@@ -36,7 +36,11 @@ impl Pose {
 
 /// Rörelser som tidsfunktioner (t i sekunder, fas 0..1 för cykler)
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora, AtaSta, LiggaTillBords, BeLyft, Prostrera, BaraAxel, BaraHuvud }
+pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora, AtaSta, LiggaTillBords, BeLyft, Prostrera, BaraAxel, BaraHuvud,
+    Huka, HukaGa, Krypa, LiggaMage, Sova, Bunden, Stota, Vinka, Simma, Falla, Kasta, Landa, Lyfta }
+/// alla rörelser (kontaktarket `verk led`)
+pub const ALLA_KLIPP: [Klipp; 39] = [Klipp::Sta, Klipp::Ga, Klipp::Springa, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Ligga, Klipp::Befalla, Klipp::Tala, Klipp::Be, Klipp::Rad, Klipp::Skrika, Klipp::Vacka, Klipp::Hoppa, Klipp::Peka, Klipp::Ge, Klipp::Ta, Klipp::Bara, Klipp::Ata, Klipp::Rora, Klipp::AtaSta, Klipp::LiggaTillBords, Klipp::BeLyft, Klipp::Prostrera, Klipp::BaraAxel, Klipp::BaraHuvud,
+    Klipp::Huka, Klipp::HukaGa, Klipp::Krypa, Klipp::LiggaMage, Klipp::Sova, Klipp::Bunden, Klipp::Stota, Klipp::Vinka, Klipp::Simma, Klipp::Falla, Klipp::Kasta, Klipp::Landa, Klipp::Lyfta];
 
 fn p(arm: [[f32; 3]; 2], ben: [[f32; 3]; 2], kropp: f32, hy: f32) -> Pose { Pose { arm, ben, kropp, hy, planta: true, ..Default::default() } }
 
@@ -100,6 +104,33 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         Klipp::BaraHuvud => p([[170.0, -35.0, 0.0], [-6.0, -12.0, 0.0]], [[4.0, 3.0, 0.0], [-4.0, 3.0, 0.0]], -2.0, 0.0),
         // röra vid: främre handen fram, lägre än att peka (bota, smörja, tvätta, döpa)
         Klipp::Rora => p([[68.0, -22.0, 0.0], [-6.0, -12.0, 0.0]], [[8.0, 6.0, 0.0], [-6.0, 4.0, 0.0]], 10.0, 0.0),
+        // ---- spelets rörelser (och fler för regin) ----
+        // huka: djupt böjda knän, överkroppen fram, armarna framför för balansen
+        Klipp::Huka => p([[35.0 + andas, -40.0, 0.0], [25.0 - andas, -45.0, 0.0]], [[85.0, 120.0, -10.0], [60.0, 125.0, 0.0]], 28.0 + andas * 0.5, -40.0),
+        // smyga hukad: gångcykeln med böjda knän, korta steg
+        Klipp::HukaGa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 0.7); p([[30.0 - b[0] * 0.4, -45.0, 0.0], [25.0 - a[0] * 0.4, -45.0, 0.0]], [[a[0] + 55.0, a[1] + 85.0, a[2]], [b[0] + 55.0, b[1] + 85.0, b[2]]], 30.0, -38.0 + h) }
+        // ligga på magen: kroppen vriden framåt, armarna under huvudet
+        Klipp::LiggaMage => { let mut q = p([[172.0, 45.0, 0.0], [160.0, 35.0, 0.0]], [[2.0, 4.0, -85.0], [-2.0, 6.0, -85.0]], 0.0, 0.0); q.rot = -88.0 + andas * 0.4; q.hals = -72.0; q }
+        // åla: på magen, armarna drar växelvis och knäna växelvis upp
+        Klipp::Krypa => { let s = (fas * std::f32::consts::TAU).sin(); let mut q = p([[172.0 + s * 14.0, 45.0 + s * 30.0, 0.0], [165.0 - s * 14.0, 35.0 - s * 30.0, 0.0]], [[2.0 + s * 10.0, 4.0 + s.max(0.0) * 35.0, -85.0], [-2.0 - s * 10.0, 4.0 + (-s).max(0.0) * 35.0, -85.0]], 0.0, 0.0); q.rot = -88.0; q.hals = -72.0; q }
+        // sova: på sidan, knäna uppdragna, händerna under kinden
+        Klipp::Sova => { let mut q = p([[100.0, -120.0, 0.0], [70.0, -100.0, 0.0]], [[55.0, 70.0, 0.0], [45.0, 80.0, 0.0]], 8.0, 0.0); q.rot = -86.0 + andas * 0.5; q.hals = 12.0; q }
+        // bunden (i kedjor): händerna samman framför, låga, lätt framåtböjd
+        Klipp::Bunden => p([[28.0, -50.0, 0.0], [32.0, -48.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], 8.0 + andas * 0.6, 0.0),
+        // stöta till (i sidan, Apg 12:7): en kort knuff med främre handen, framåtlutad
+        Klipp::Stota => { let k = ((t * 3.0).fract() * 2.0 - 1.0).abs(); p([[40.0 + k * 35.0, -40.0 + k * 35.0, 0.0], [-10.0, -15.0, 0.0]], [[20.0, 15.0, 0.0], [-15.0, 10.0, 0.0]], 18.0 + k * 6.0, -4.0) }
+        // vinka: främre armen uppe, handen svänger
+        Klipp::Vinka => p([[150.0 + (t * 6.0).sin() * 15.0, -30.0 + (t * 6.0).sin() * 25.0, 0.0], [-6.0, -12.0, 0.0]], [[4.0, 3.0, 0.0], [-4.0, 3.0, 0.0]], -3.0, 0.0),
+        // simma: liggande i vattnet, crawl (armarna växelvis runt), benen sparkar
+        Klipp::Simma => { let a = fas * 360.0; let s = (fas * std::f32::consts::TAU * 2.0).sin(); let mut q = p([[a, -20.0, 0.0], [a + 180.0, -20.0, 0.0]], [[-s * 15.0, 10.0, 30.0], [s * 15.0, 10.0, 30.0]], 0.0, 0.0); q.rot = -80.0; q.hals = -65.0; q.planta = false; q }
+        // falla bakåt: armarna upp och ut, ena benet lyft
+        Klipp::Falla => { let mut q = p([[130.0, -20.0, 0.0], [-60.0, -20.0, 0.0]], [[45.0, 30.0, 0.0], [-5.0, 10.0, 0.0]], -25.0, 0.0); q.rot = -25.0; q.planta = false; q }
+        // kasta (sten, nät, lott): armen bakåt och sedan fram över axeln, en gång per sekund
+        Klipp::Kasta => { let k = t.fract(); let s = if k < 0.6 { k / 0.6 } else { 1.0 - (k - 0.6) / 0.4 }; let s = s * s * (3.0 - 2.0 * s); p([[-60.0 + (1.0 - s) * 230.0, -40.0 - (1.0 - s) * 20.0, 0.0], [30.0, -30.0, 0.0]], [[25.0, 10.0, 0.0], [-25.0, 10.0, 0.0]], -10.0 + (1.0 - s) * 30.0, -3.0) }
+        // landa: djupt i knäna efter hoppet, armarna ut
+        Klipp::Landa => p([[60.0, -20.0, 0.0], [50.0, -25.0, 0.0]], [[75.0, 110.0, -10.0], [55.0, 115.0, 0.0]], 24.0, -30.0),
+        // lyfta upp något från marken (böjda knän, rak rygg, händerna nere framför)
+        Klipp::Lyfta => p([[45.0, -10.0, 0.0], [40.0, -10.0, 0.0]], [[70.0, 95.0, -10.0], [50.0, 100.0, 0.0]], 35.0, -25.0),
     }
 }
 

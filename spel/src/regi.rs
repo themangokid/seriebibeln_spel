@@ -74,7 +74,7 @@ fn regler(m: &str, sub: Roll, huvud: Roll, ut: &mut Vec<H>) {
     if har("storm") { ut.push(H::Storm(1.0)); }
     if har("lade sig vinden") || har("alldeles stilla") { ut.push(H::Storm(0.0)); }
     if har("sov") { ut.push(H::Sova(sub, true)); }
-    if har("väckte") { ut.push(H::Over(Roll::Larjungar, Some(Klipp::Vacka))); ut.push(H::Min(Roll::Larjungar, -1)); }
+    if har("väckte") { ut.push(H::Over(sub, Some(Klipp::Vacka))); ut.push(H::Min(sub, -1)); }
     if har("stod han upp") || har("stod upp") { ut.push(H::Sova(sub, false)); ut.push(H::Over(sub, None)); }
     if har("befallde") { ut.push(H::Over(sub, Some(Klipp::Befalla))); ut.push(H::Min(sub, 1)); }
     if har("förskräckta") || har("blev rädda") || har("så rädda") { ut.push(H::Over(sub, Some(Klipp::Rad))); ut.push(H::Min(sub, -1)); }
