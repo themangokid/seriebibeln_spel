@@ -16,6 +16,7 @@
 //!   verk bana                 övningsbanan provas med tangenter (gå, spring, huka, ligg, hoppa, sikta, ta upp, släpp) → /tmp/bana-NN.svg (fel → exit 1)
 //!   verk nivaprov [BOK K:V]   varje mall i design/nivaer.rs provas på sin första plats i Bibeln: en enkel spelare ska klara nivån (fel → exit 1)
 //!   verk flimmer K:V-K:V      zoomar ±4 % och räknar bilder där motiv byter form (variant/detaljnivå): flimmerprovet (fel → exit 1)
+//!   verk forslag              förslagsgeneratorn: rörelserna i design/stilar.rs i fem stilar (A–E), animerade → ut/forslag.svg
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -235,6 +236,38 @@ fn main() {
             // enstaka byten är riktiga (något kommer närmare och byter nivå en gång, något går ut ur bilden när något annat kommer in); flimmer är när det händer hela tiden
             println!("flimmer: {byten} av {bilder} bilder byter något motivs form (zoom ±4 % på sex nivåer, figuren går fram och tillbaka)");
             if byten * 40 > bilder { std::process::exit(1) }
+        }
+        Some("forslag") => {
+            // förslagsgeneratorn: varje rörelse i design/stilar.rs::MED_FORSLAG i fem stilar (A–E), animerade (SVG, 12 bilder per
+            // varv), med namn som "Ga-C" → ut/forslag.svg. Användaren svarar med namnen; valen skrivs in i stilar::VALDA.
+            use spel::rigg::{klipp, med_stil, rita_person, Ansikte, ALLA_KLIPP};
+            let u = spel::utseende::utseende_ur("man, kort skägg, blå tunika, brun mantel, barhuvad", "forslag").unwrap();
+            let an = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+            let (bw, bh, n) = (230.0f32, 300.0f32, 12);
+            let rader = spel::stilar::MED_FORSLAG;
+            let mut s = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#efe6d0"/>"##, 140.0 + 5.0 * bw, 60.0 + rader.len() as f32 * bh);
+            for (k, st) in spel::stilar::STILAR.iter().enumerate() { s.push_str(&format!(r##"<text x="{}" y="40" font-size="28" font-family="sans-serif" text-anchor="middle" fill="#2a211c">{}</text>"##, 140.0 + (k as f32 + 0.5) * bw, st.namn)); }
+            for (r, namn) in rader.iter().enumerate() {
+                let Some(kl) = ALLA_KLIPP.iter().copied().find(|k| format!("{k:?}") == *namn) else { continue };
+                let cyklisk = matches!(namn, &"Ga" | &"Springa" | &"HukaGa" | &"Krypa");
+                let y0 = 60.0 + r as f32 * bh;
+                s.push_str(&format!(r##"<text x="20" y="{}" font-size="24" font-family="sans-serif" fill="#2a211c">{namn}</text>"##, y0 + bh * 0.5));
+                for (k, st) in spel::stilar::STILAR.iter().enumerate() {
+                    let (x, y) = (140.0 + (k as f32 + 0.5) * bw, y0 + bh - 40.0);
+                    s.push_str(&format!(r##"<line x1="{}" x2="{}" y1="{y}" y2="{y}" stroke="#9a8a6a" stroke-width="2"/><text x="{x}" y="{}" font-size="18" font-family="sans-serif" text-anchor="middle" fill="#6a5a40">{namn}-{}</text>"##, x - 95.0, x + 95.0, y + 26.0, st.namn));
+                    for j in 0..n {
+                        let (t, fas) = if cyklisk { (j as f32 / n as f32, j as f32 / n as f32) } else { (j as f32 * 2.0 / n as f32, 0.0) };
+                        let p = med_stil(kl, klipp(kl, t, fas), st);
+                        let mut fig = String::new();
+                        rita_person(&mut fig, &u, &p, x, y, 1.15, 1.0, &an, 0.0, 2.5);
+                        let varden: Vec<&str> = (0..n).map(|i| if i == j { "1" } else { "0" }).collect();
+                        s.push_str(&format!(r##"<g opacity="{}">{fig}<animate attributeName="opacity" values="{}" dur="{}s" calcMode="discrete" repeatCount="indefinite"/></g>"##, if j == 0 { 1 } else { 0 }, varden.join(";"), if cyklisk { 1.0 } else { 2.0 }));
+                    }
+                }
+            }
+            s.push_str("</svg>");
+            std::fs::write("ut/forslag.svg", &s).unwrap();
+            println!("förslag: {} rörelser × {} stilar → ut/forslag.svg ({} kB)", rader.len(), spel::stilar::STILAR.len(), s.len() / 1024);
         }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();

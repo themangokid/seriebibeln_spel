@@ -396,6 +396,7 @@ impl Varld {
         let rorlig = matches!(a.klipp, crate::rigg::Klipp::Ga | crate::rigg::Klipp::Springa | crate::rigg::Klipp::Hoppa | crate::rigg::Klipp::Rora);
         let t = if rorlig { self.tid } else { (self.tid * 12.0).floor() / 12.0 } + i as f32 * 0.7;
         let mal = crate::rigg::klipp(a.klipp, t, a.fas);
+        let mal = crate::rigg::med_stil(a.klipp, mal, &crate::rigg::vald_stil(a.klipp));
         a.forra.blanda(&mal, jamn(a.blend))
     }
 }

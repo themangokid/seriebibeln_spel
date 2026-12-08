@@ -501,3 +501,27 @@ mod lagertest {
         assert!(s.contains("scale(0.4370 0.4370)"), "{}", &s[..120]);
     }
 }
+
+/// Rörelsen i en stil (design/stilar.rs): benens och armarnas sving skalas runt rörelsens medelläge, lutning och huvud
+/// läggs till, studsen skalas, och foten rullar (tårna upp när knät böjs). Medelläget räknas ur åtta prov av rörelsen.
+pub fn med_stil(k: Klipp, p: Pose, s: &crate::stilar::Stil) -> Pose {
+    if s.namn == 'A' { return p; }
+    let n = 8;
+    let mut m = Pose::default();
+    for j in 0..n { let q = klipp(k, j as f32 * 0.25, j as f32 / n as f32); for i in 0..2 { for d in 0..3 { m.ben[i][d] += q.ben[i][d] / n as f32; m.arm[i][d] += q.arm[i][d] / n as f32; } } m.hy += q.hy / n as f32; }
+    let mut u = p;
+    for i in 0..2 {
+        for d in 0..2 { u.ben[i][d] = m.ben[i][d] + (p.ben[i][d] - m.ben[i][d]) * s.ben; u.arm[i][d] = m.arm[i][d] + (p.arm[i][d] - m.arm[i][d]) * s.arm; }
+        u.ben[i][1] = u.ben[i][1].max(0.0);
+        u.ben[i][2] = p.ben[i][2] - s.fot * u.ben[i][1];
+    }
+    u.kropp += s.lut; u.hals += s.hals;
+    u.hy = m.hy + (p.hy - m.hy) * s.studs;
+    u
+}
+/// stilen som användaren valt för rörelsen (design/stilar.rs::VALDA), annars A
+pub fn vald_stil(k: Klipp) -> crate::stilar::Stil {
+    let namn = format!("{k:?}");
+    let v = crate::stilar::VALDA.iter().find(|(r, _)| *r == namn).map(|(_, c)| *c).unwrap_or('A');
+    crate::stilar::STILAR.iter().copied().find(|s| s.namn == v).unwrap_or(crate::stilar::STILAR[0])
+}
