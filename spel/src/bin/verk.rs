@@ -361,7 +361,7 @@ fn main() {
             let mut banor: Vec<(String, spel::Spel)> = vec![("klätterbanan".into(), spel::Spel::ny_klatterbana(1280.0, 720.0)), ("övningsbanan".into(), spel::Spel::ny_bana(1280.0, 720.0))];
             for (n, t) in spel::banor::BANOR { banor.push((n.to_string(), spel::Spel::ny_bana_ur_text(1280.0, 720.0, t))); }
             for (namn, mut s) in banor {
-                let (mut ts, mut tr, mut kb) = (0.0f64, 0.0f64, 0usize); let mut forra: Vec<String> = vec![]; let mut byt = 0usize; let mut lager_byt = [0usize; 8];
+                let (mut ts, mut tr, mut kb) = (0.0f64, 0.0f64, 0usize); let mut forra: Vec<String> = vec![]; let mut byt = 0usize; let mut fig_forra: Vec<u64> = vec![]; let mut lager_byt = [0usize; 8];
                 for i in 0..600 {
                     let t = if (i / 120) % 2 == 0 { HOGER } else { VANSTER };
                     let a = std::time::Instant::now(); s.styr_vald(t); s.tick(spel::DT, false); let b = std::time::Instant::now();
@@ -372,6 +372,9 @@ fn main() {
                     for (j, d) in delar.iter().enumerate() { if forra.get(j) != Some(d) { let bara_flytt = forra.get(j).map(|f| inne(f) == inne(d) && d.starts_with("<!--t ")).unwrap_or(false); let d = if bara_flytt { "<!--t 0 0-->" } else { d.as_str() }; byt += d.len(); let l = bild.split(spel::bild::LAGER).scan(0usize, |acc, l| { let n = l.split(spel::bild::DEL).count(); *acc += n; Some(*acc) }).position(|e| e > j).unwrap_or(7).min(7); lager_byt[l] += d.len(); } } }
                     if i == 300 && std::env::var("DELAR").is_ok() { let mut v: Vec<(usize, String, bool)> = delar.iter().enumerate().map(|(j, d)| (d.len(), d.chars().take(70).collect(), forra.get(j) == Some(d))).collect(); v.sort_by(|a, b| b.0.cmp(&a.0)); for x in v.iter().take(12) { println!("  {:6} {} {}", x.0, if x.2 { "samma" } else { "ny   " }, x.1); } }
                     if std::env::var("KAM").is_ok() && (290..296).contains(&i) { println!("  kam {:.5} {:.5} {:.5} f {}", s.kam.pos.x, s.kam.pos.y, s.kam.pos.z, s.kam.f); }
+                    if std::env::var("FIGURER").is_ok() && i % 60 == 0 { let nycklar: Vec<u64> = (0..s.v.aktorer.len()).map(|a| spel::bild::aktor_nyckel(&s.v, a)).collect(); let byt = nycklar.iter().zip(fig_forra.iter()).filter(|(a, b)| a != b).count(); let ga = s.v.aktorer.iter().filter(|a| a.vel.plan().len() > 0.05).count(); println!("  bild {i}: {byt} av {} figurer ändrade, {ga} går", nycklar.len()); }
+                    if std::env::var("FALT").is_ok() && i > 100 && i < 106 { if let Some(j) = (0..s.v.aktorer.len()).find(|&j| s.v.aktorer[j].namn == "Folket" && s.v.aktorer[j].vel.plan().len() < 0.01 && s.v.aktorer[j].synlig) { let a = &s.v.aktorer[j]; let p = s.v.pose(j); println!("  {j}: pos {:.5} {:.5} {:.5} vand_vis {:.4} blink {:.3} slap {:.3} hy {:.4} kropp {:.4} arm {:.4} klipp {:?} blend {:.3}", a.pos.x, a.pos.y, a.pos.z, a.vand_vis, a.blink, a.slap, p.hy, p.kropp, p.arm[0][0], a.klipp, a.blend); } }
+                    if std::env::var("FIGURER").is_ok() { fig_forra = (0..s.v.aktorer.len()).map(|a| spel::bild::aktor_nyckel(&s.v, a)).collect(); }
                     forra = delar;
                 }
                 println!("{namn:28} spelet {:.2} ms, ritningen {:.2} ms, {:.0} kB per bild, byts {:.0} kB (per lager {:?})", ts / 540.0 * 1000.0, tr / 540.0 * 1000.0, kb as f64 / 540.0 / 1000.0, byt as f64 / 540.0 / 1000.0, lager_byt.iter().map(|x| x / 540 / 1000).collect::<Vec<_>>());

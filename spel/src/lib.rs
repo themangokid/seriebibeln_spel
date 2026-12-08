@@ -65,7 +65,7 @@ pub struct Spel {
     /// spelbara stunder (design/nivaer.rs): på i webbläsaren, av i proven; den som pågår och den som väntar på platsbytet
     pub nivaer_pa: bool, pub niva: Option<Niva>, pub niva_vantar: Option<usize>,
     /// nivåredigeraren (src/redigera.rs): på/av, det valda, om det dras, lägen att ångra till
-    pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>, pub red_forslag: Vec<(String, String)>,
+    pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>, pub red_forslag: Vec<(String, String)>, /** personerna som en bana ur text satt ut (FOLK-rader) */ pub bana_folk: Vec<usize>,
     /// förlåtande hopp (Celeste): ett hopp tryckt strax före landningen sparas (buffert), och man kan hoppa en kort stund efter en kant (coyote time)
     pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool, pub hopp_haller: bool, pub forra_tangenter: u32, pub senast: [f32; 2], pub kam_skjut: V3,
 }
@@ -99,7 +99,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }

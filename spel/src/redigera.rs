@@ -115,7 +115,7 @@ impl Spel {
     /// en bana ur text in i världen: block, saker, flaggan och start (det som bärs ligger kvar)
     pub fn tillampa_text(&mut self, text: &str) {
         self.v.block.clear(); self.v.foremal.retain(|f| f.2.is_some()); self.v.regn = 0.0;
-        let mut mal = None; let mut start = None;
+        let mut mal = None; let mut start = None; let mut folk: Vec<(usize, f32, f32, f32, f32)> = vec![];
         for rad in text.lines() {
             let d: Vec<&str> = rad.split_whitespace().collect();
             let tal = |i: usize| d.get(i).and_then(|t| t.parse::<f32>().ok()).unwrap_or(0.0);
@@ -124,11 +124,13 @@ impl Spel {
                 Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = self.v.golv_y(x, z); self.v.foremal.push((v3(x, y, z), p, None)); } }
                 Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
                 Some("REGN") => self.v.regn = tal(1),
+                Some("FOLK") => folk.push((tal(1) as usize, tal(2), tal(3), tal(4), tal(5))),
                 Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
                 _ => {}
             }
         }
         self.v.bygg_om_block();
+        self.satt_folk(&folk);
         if let Some(m) = mal { if let Some(n) = self.niva.as_mut() { n.mal = m; n.klar = false; } }
         self.v.malflagga = mal.map(|m| (m, false));
         if let (Some(p), Some(d)) = (start, self.red_du()) { let p = v3(p.x, self.v.golv_y(p.x, p.z) + 0.05, p.z); self.teleport(d, p); }
@@ -220,4 +222,27 @@ pub fn bana_text(block: &[Block], saker: &[(V3, &'static str, Option<usize>)], f
     if let Some(p) = flagga { let _ = writeln!(s, "FLAGGA {:.2} {:.2} {:.2}", p.x, p.y, p.z); }
     if let Some(p) = start { let _ = writeln!(s, "START {:.1} {:.1}", p.x, p.z); }
     s
+}
+
+impl Spel {
+    /// FOLK-raderna (antal, x0, x1, z0, z1): personer i rutan, på marken eller på ett tak; var femte går till andra sidan
+    /// av rutan. Förra banans personer flyttas bort (de finns kvar i listan men syns inte och är utanför världen).
+    pub fn satt_folk(&mut self, folk: &[(usize, f32, f32, f32, f32)]) {
+        for a in std::mem::take(&mut self.bana_folk) { self.v.aktorer[a].synlig = false; self.teleport(a, v3(-900.0, 0.0, -60.0)); }
+        let beskr = ["man, skägg, brun tunika", "kvinna, grå tunika, huvudduk", "man, kort skägg, vit tunika, blå mantel", "kvinna, röd tunika, vit huvudduk", "man, grått skägg, beige tunika", "pojke, kort tunika"];
+        let mut nr = 0usize;
+        for &(n, x0, x1, z0, z1) in folk {
+            for i in 0..n {
+                // fast slump per person (samma bana ger samma folk)
+                let h = |m: u32| { let x = (nr as u32 + 1).wrapping_mul(2_654_435_761).wrapping_add(m.wrapping_mul(40_503)); ((x ^ (x >> 15)).wrapping_mul(2_246_822_519) >> 8) as f32 / 16_777_216.0 };
+                let (x, z) = (x0 + (x1 - x0) * h(1), z0 + (z1 - z0) * h(2));
+                let ut = match crate::utseende::utseende_ur(beskr[nr % beskr.len()], "Folket") { Some(u) => u, None => continue };
+                let y = self.v.golv_y(x, z);
+                let a = self.v.ny_aktor("Folket", crate::varld::Slag::Person, ut, v3(x, y + 0.05, z));
+                self.v.aktorer[a].vand = if h(3) < 0.5 { -1.0 } else { 1.0 };
+                if i % 5 == 4 { self.v.aktorer[a].mal = crate::varld::Mal::Punkt(v3(x0 + x1 - x, 0.0, z)); }
+                self.bana_folk.push(a); nr += 1;
+            }
+        }
+    }
 }

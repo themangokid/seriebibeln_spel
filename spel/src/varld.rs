@@ -399,9 +399,11 @@ impl Varld {
         let a = &self.aktorer[i];
         // stillastående rörelser (andas, gestikulera) i 12 steg per sekund: skillnaden syns inte, men en figur som står
         // still byggs då inte om i varje bild. Gång, språng, hopp och rodd följer varje bild.
-        // (alla i samma takt, så att de stilla figurerna byts i samma bild och de andra bilderna går fria)
+        // Varje figur i sin egen fas (2026-12-08): förut byttes alla stilla figurer i samma bild, och med 50 personer blev
+        // var tolfte bild en topp; nu sprids de över bilderna och tiden per bild blir jämn.
         let rorlig = matches!(a.klipp, crate::rigg::Klipp::Ga | crate::rigg::Klipp::Springa | crate::rigg::Klipp::Hoppa | crate::rigg::Klipp::Rora);
-        let t = if rorlig { self.tid } else { (self.tid * 12.0).floor() / 12.0 } + i as f32 * 0.7;
+        let fas = (i % 12) as f32 / 144.0;
+        let t = if rorlig { self.tid } else { ((self.tid + fas) * 12.0).floor() / 12.0 } + i as f32 * 0.7;
         let mal = crate::rigg::klipp(a.klipp, t, a.fas);
         let mal = crate::rigg::med_stil(a.klipp, mal, &crate::rigg::vald_stil(a.klipp));
         a.forra.blanda(&mal, jamn(a.blend))
