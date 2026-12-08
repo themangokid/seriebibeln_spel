@@ -1,0 +1,29 @@
+#!/usr/bin/env rx
+//! use: js
+//! WebGL-grenen: provsidan ut/spelet_webgl.html i huvudlös Chrome med WebGL i mjukvara (SwiftShader). Kontrollerar att
+//! WebGL startar och ritar (inga JavaScript-fel), tar skärmbilder med WebGL och med SVG (/tmp/webgl-sida-{gl,svg}.png)
+//! och skriver fps-mätarens rad. Mjukvaru-WebGL säger inget om hastigheten på en riktig dator.
+//! `rx dev/webgl_sida.rs [BOK]` (standard MRK)
+---
+[dependencies]
+tungstenite = "0.24"
+serde_json = "1"
+base64 = "0.22"
+---
+#[path = "webblasare_gl.rs"] mod webblasare;
+let bok = arg(0).unwrap_or("MRK".into());
+need_file("ut/spelet_webgl.html")?;
+let mut f = webblasare::Flik::oppna(&format!("ut/spelet_webgl.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
+let startad: js::Tokens = quote! { typeof glPa !== "undefined" && glPa && document.getElementById("fps").textContent.indexOf("WebGL") >= 0 };
+let ok = f.vanta(&js_text(&startad)?, 40.0).map_err(|e| Error::msg(e))?;
+std::thread::sleep(std::time::Duration::from_millis(1500));
+let fps: js::Tokens = quote! { document.getElementById("fps").textContent };
+let rad = f.varde(&js_text(&fps)?).map_err(|e| Error::msg(e))?.as_str().unwrap_or("").to_string();
+f.skarmbild("/tmp/webgl-sida-gl.png").map_err(|e| Error::msg(e))?;
+let byt: js::Tokens = quote! { (function () { glPa = false; glDuk.style.display = "none"; return 1; })() };
+f.varde(&js_text(&byt)?).map_err(|e| Error::msg(e))?;
+std::thread::sleep(std::time::Duration::from_millis(1500));
+f.skarmbild("/tmp/webgl-sida-svg.png").map_err(|e| Error::msg(e))?;
+let jsfel = f.js_fel().to_vec();
+println!("webgl-sidan {bok}: WebGL {}, {rad}{}", if ok { "startade" } else { "STARTADE INTE" }, if jsfel.is_empty() { String::new() } else { format!("  js-fel: {jsfel:?}") });
+check!(ok && jsfel.is_empty(), "webgl-sidan fungerar inte");

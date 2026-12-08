@@ -41,6 +41,8 @@ fn main() {
         let b = scen::till_svg(&lista, &defs, w, h);
         std::fs::write(format!("/tmp/webgl-{nr:02}-a.svg"), a).unwrap();
         std::fs::write(format!("/tmp/webgl-{nr:02}-b.svg"), b).unwrap();
-        println!("{nr:02} {namn:28} {} ritningar, läst på {ms:.1} ms", lista.len());
+        // trianglarna (lyon), som WebGL-vägen gör varje bildruta
+        let mut g = spel::webgl::Gl::ny(); g.bygg(&bild); let t2 = std::time::Instant::now(); for _ in 0..5 { g.bygg(&bild); } let tms = t2.elapsed().as_secs_f64() * 1000.0 / 5.0;
+        println!("{nr:02} {namn:28} {} ritningar, läst på {ms:.1} ms; trianglar {} på {tms:.1} ms", lista.len(), g.index.len() / 3);
     }
 }

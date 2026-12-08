@@ -36,7 +36,7 @@ pub struct Kontur { pub farg: Rgba, pub bredd: f32, pub rund_fog: bool, pub rund
 
 /// en ritning: banan i sitt eget koordinatsystem, och matrisen till bilden
 #[derive(Clone, Debug)]
-pub struct Ritning { pub bana: Path, pub fyll: Option<Farg>, pub kontur: Option<Kontur>, pub opacitet: f32, pub matris: Matris }
+pub struct Ritning { pub bana: Path, pub fyll: Option<Farg>, pub kontur: Option<Kontur>, pub opacitet: f32, pub matris: Matris, /** formens nyckel: samma nyckel = samma bana (trianglarna kan sparas) */ pub form: u64 }
 
 /// det som delas av alla bilder: penselns motiv (symboler) och gradienterna
 #[derive(Default)]
@@ -115,10 +115,11 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
         if let Some(o) = a.get("opacity") { arv.opacitet *= o.trim().parse::<f32>().unwrap_or(1.0); }
         if let Some(t) = a.get("transform") { arv.matris = mul(&arv.matris, &matris(t)); }
         let id_i_defs = if *i_defs > 0 && symbol.is_none() { a.get("id").map(|x| x.to_string()) } else { None };
+        let form = match namn { "path" => form_nyckel(&a.get("d")), _ => form_nyckel(&(namn, a.get("cx"), a.get("cy"), a.get("rx"), a.get("ry"), a.get("r"), a.get("x"), a.get("y"), a.get("width"), a.get("height"))) };
         let rita = |bana: Path, arv: &Arv, symbol: &mut Option<(String, Vec<Ritning>)>, ut: &mut Vec<Ritning>, defs: &mut Defs| {
             let kontur = arv.kontur_farg.map(|f| Kontur { farg: f, bredd: arv.bredd, rund_fog: arv.rund_fog, rund_ande: arv.rund_ande });
             let m = if symbol.is_none() { match flytt { Some(f) => mul(f, &arv.matris), None => arv.matris } } else { arv.matris };
-            let r = Ritning { bana, fyll: arv.fyll.clone(), kontur, opacitet: arv.opacitet, matris: m };
+            let r = Ritning { bana, fyll: arv.fyll.clone(), kontur, opacitet: arv.opacitet, matris: m, form };
             if let Some(id) = &id_i_defs { defs.symboler.insert(id.clone(), vec![r]); return; }
             if *i_defs > 0 && symbol.is_none() { return; }
             match symbol { Some((_, v)) => v.push(r), None => ut.push(r) }
@@ -236,3 +237,5 @@ pub fn till_svg(ritningar: &[Ritning], defs: &Defs, w: f32, h: f32) -> String {
     s.push_str("</svg>");
     s
 }
+
+fn form_nyckel<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
