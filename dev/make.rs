@@ -27,7 +27,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("bygg CLI", "cargo build --release -q".into(), k(&[]), false),
     ("gen miljöer", "rx gen/miljoer.rs".into(), k(&[]), false),
     ("gen lite", "rx gen/lite.rs".into(), k(&[]), false),
-    ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features -Zbuild-std=std,panic_abort -q".into(), k(&[]), false),
+    ("bygg wasm", "cargo build --profile wasm --target wasm32-unknown-unknown --lib --no-default-features --features redigerare -Zbuild-std=std,panic_abort -q".into(), k(&[]), false),
     ("gen redigerare", "rx gen/redigerare.rs".into(), k(&[]), false),
     ("demo", "target/release/serieverk rita exempel/demo.txt --png".into(), k(&[]), false),
     ("provark", "target/release/serieverk rita exempel/provark.txt --png".into(), k(&[]), false),

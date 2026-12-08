@@ -16,6 +16,8 @@ required-features = ["native"]
 default = ["native"]
 # native: biblioteksnormalisering (usvg), PNG (resvg), CLI, parallell rendering
 native = ["dep:resvg", "dep:clap", "dep:rayon", "dep:maud"]
+# redigerare: redigerarens wasm-gränssnitt med ikonpaketet lite.bin (2,2 MB) – bara redigeraren, inte spelet
+redigerare = []
 
 [dependencies]
 resvg = { version = "0.45", optional = true }

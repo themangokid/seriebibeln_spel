@@ -28,3 +28,6 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 panic = "abort"
+# utan namn- och felsökningsdelar: spelet blir mindre (samma kod)
+strip = true
+debug = false
