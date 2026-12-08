@@ -25,6 +25,7 @@ fn valv(cx: f32, halv: f32, rak: f32) -> Vec<P> {
 }
 /// stenskift: vågräta fogar och några lodräta, bara nära
 fn skift(d: &mut Duk, r: &mut Rng, x0: f32, x1: f32, y0: f32, y1: f32, hojd: f32, c: Lab) {
+    let mut gren = r.gren(); let r = &mut gren; // fogarna finns bara nära: egen slumpström (formen efteråt lika på alla nivåer)
     if d.reg.detalj > 0 { return; }
     let mut y = y1 - hojd; let mut rad = 0;
     while y > y0 + 2.0 {

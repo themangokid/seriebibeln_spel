@@ -12,6 +12,7 @@
 //!   verk manus [BOK…] [ut=KAT]  böckernas manus som data (src/manus.rs) → KAT/BOK.txt (utan BOK: alla 66), kontrollerat fram och tillbaka
 //!   verk bok BOK…               bokprotokollet (steg A): kapitlens sort, scener, roller, platser, föremål ur hela Bibeln, svåra ställen → ut/protokoll/BOK.md
 //!   verk lager K:V-K:V [BILDER]  hur ofta bildens lager (himmel/mark/figurer/text) byts, och var det första bytet i varje lager skiljer
+//!   verk nivaer [FRÖN]       detaljnivåerna: ritas samma form på alla nivåer? (fjärrans delar som saknas nära = formen hoppar vid zoom; fel → exit 1)
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -203,6 +204,25 @@ fn main() {
             svg.push_str("</svg>");
             std::fs::write(&ut, svg).unwrap();
             println!("→ {ut}  ({sort}, frön {fran}..{till}, {reg:?})");
+        }
+        Some("nivaer") => {
+            use spel::pensel;
+            let fron: u64 = a.get(1).and_then(|s| s.parse().ok()).unwrap_or(4);
+            // formen med färgen utskriven (palettens ordning kan skilja mellan nivåerna)
+            let nyckel = |m: &pensel::drag::Motiv, d: &pensel::drag::Del| { use pensel::drag::Del::*; let c = m.palett.get(d.farg() as usize).copied().unwrap_or_default(); match d { Yta { ringar, .. } => format!("Y{c:?}{ringar:?}"), Band { pkt, .. } => format!("B{c:?}{pkt:?}"), Blad { a, b, w, .. } => format!("L{c:?}{a:?}{b:?}{w}") } };
+            let (mut fel, mut alla) = (vec![], 0);
+            for (namn, _, farger) in spel::recept::RECEPT.iter() {
+                for i in 0..fron {
+                    let m = |n: u8| pensel::mala_med(namn, farger, pensel::fro(namn, i as usize), (-0.6, -0.8), pensel::Reglage { detalj: n, ..Default::default() });
+                    let (nara, fjarr) = (m(0), m(2));
+                    let har: std::collections::HashSet<String> = nara.delar.iter().map(|d| nyckel(&nara, d)).collect();
+                    let saknas = fjarr.delar.iter().filter(|d| !har.contains(&nyckel(&fjarr, d))).count();
+                    alla += 1;
+                    if saknas > 0 { fel.push(format!("{namn}#{i}: {saknas} av {} delar", fjarr.delar.len())); }
+                }
+            }
+            println!("{} av {alla} motiv byter form mellan nära och fjärran{}", fel.len(), if fel.is_empty() { String::new() } else { format!(": {}", fel.iter().take(30).cloned().collect::<Vec<_>>().join(", ")) });
+            if !fel.is_empty() { std::process::exit(1) }
         }
         Some("ark") => {
             use spel::pensel::{self, drag::Del};

@@ -17,6 +17,9 @@ impl Rng {
     pub fn f(&mut self) -> f32 { (self.u64() >> 40) as f32 / (1u64 << 24) as f32 }
     pub fn s(&mut self) -> f32 { self.f() * 2.0 - 1.0 }
     pub fn m(&mut self, a: f32, b: f32) -> f32 { a + (b - a) * self.f() }
+    /// en egen ström för det som bara ritas på vissa detaljnivåer: huvudströmmen tar alltid exakt ett steg, så formerna
+    /// som ritas efteråt blir desamma på alla nivåer (förut bytte t.ex. ett hus form när man zoomade)
+    pub fn gren(&mut self) -> Rng { let s = self.u64(); Rng(s ^ 0xD1B5_4A32_D192_ED03) }
 }
 
 // ---------------- färg (KLAD core/color.rs, OKLab) ----------------
@@ -105,6 +108,7 @@ fn ton_farg(v: &Valorer, t: f32) -> Lab { if t < 0.5 { mix(v.skugga, v.mitt, t *
 // ---------------- penseltag ----------------
 /// lövverk: blockning (skugga hela formen, mitt och ljus ovanpå mot ljuset) + kantlöv i silhuetten + accentlöv i ljusgränsen
 pub fn lovverk(d: &mut Duk, r: &mut Rng, klumpar: &[Vec<P>], v: &Valorer, blad: f32, budget: usize) {
+    let mut gren = r.gren(); let r = &mut gren;
     let (blad, budget) = (blad * d.reg.lov * if d.reg.detalj == 1 { 1.3 } else { 1.0 }, (budget as f32 * d.reg.budget * if d.reg.detalj == 1 { 0.35 } else { 1.0 }).round() as usize);
     let (x0, x1) = klumpar.iter().flatten().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.0), a.1.max(p.0)));
     let (y0, y1) = klumpar.iter().flatten().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.1), a.1.max(p.1)));
@@ -161,6 +165,7 @@ fn lov(d: &mut Duk, r: &mut Rng, p: P, n: P, storlek: f32, c: Lab) {
 }
 /// tusch längs en sluten form: avbrutna drag, tyngst på skuggsidan, inga drag på den mest belysta sidan
 pub fn tusch(d: &mut Duk, r: &mut Rng, p: &[P], vikt: f32, c: Lab) {
+    let mut gren = r.gren(); let r = &mut gren;
     if d.reg.detalj >= 2 { return; }
     let vikt = vikt * if d.reg.detalj == 1 { 1.4 } else { 1.0 };
     let m = mitt(p); let l = d.ljus;
@@ -181,6 +186,7 @@ pub fn tusch(d: &mut Duk, r: &mut Rng, p: &[P], vikt: f32, c: Lab) {
 }
 /// grässtrån vid foten: från roten (bred) till spetsen, lutar och böjer sig; mörk rot, ljus spets i två toner
 pub fn gras(d: &mut Duk, r: &mut Rng, bredd: f32, hojd: f32, antal: usize, v: &Valorer, vind: f32) {
+    let mut gren = r.gren(); let r = &mut gren;
     let antal = (antal as f32 * d.reg.gras * [1.0, 0.4, 0.0][d.reg.detalj.min(2) as usize]).round() as usize;
     let start = d.delar.len();
     for _ in 0..antal {
@@ -294,7 +300,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(varn.clone(), mix(v.mitt, v.ljus, 0.22));
             // putsens accenter: några korta drag i ljusare och mörkare ton, mest nära skuggkanten och nere vid marken
             let start = d.delar.len();
-            for _ in 0..[9, 0, 0][d.reg.detalj.min(2) as usize] { let x = if r.f() < 0.5 { sx + r.s() * 40.0 } else { r.s() * b * 0.45 }; let y = -h * r.m(0.05, 0.9); let l = r.m(18.0, 40.0); let c = if r.f() < 0.5 { mix(v.mitt, v.ljus, 0.18) } else { mix(v.skugga, v.mitt, 0.8) }; let dy = r.s() * 1.5; d.band(vec![(x, y, 0.3), (x + l * 0.5, y + dy, r.m(1.2, 2.2)), (x + l, y + dy * 2.0, 0.3)], c); }
+            { let mut r = r.gren(); for _ in 0..[9, 0, 0][d.reg.detalj.min(2) as usize] { let x = if r.f() < 0.5 { sx + r.s() * 40.0 } else { r.s() * b * 0.45 }; let y = -h * r.m(0.05, 0.9); let l = r.m(18.0, 40.0); let c = if r.f() < 0.5 { mix(v.mitt, v.ljus, 0.18) } else { mix(v.skugga, v.mitt, 0.8) }; let dy = r.s() * 1.5; d.band(vec![(x, y, 0.3), (x + l * 0.5, y + dy, r.m(1.2, 2.2)), (x + l, y + dy * 2.0, 0.3)], c); } }
             d.samla(start);
             let dx = r.m(-0.3, 0.15) * b;
             let mut dorr = vec![(dx - 42.0, 0.0), (dx - 42.0, -130.0)];
@@ -325,7 +331,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             let rader = (h / 30.0) as usize;
             for j in 1..rader { let y = -h + 14.0 + j as f32 * (h - 14.0) / rader as f32; let x0 = -b / 2.0 + r.m(0.0, b * 0.3); let x1 = x0 + r.m(b * 0.25, b * 0.6); d.band(vec![(x0, y, 0.3), ((x0 + x1) / 2.0, y + r.s(), 1.4), (x1.min(b / 2.0), y, 0.3)], mix(v.skugga, v.mitt, 0.25));
                 for _ in 0..3 { let x = r.m(x0, x1.min(b / 2.0)); let hh = (h - 14.0) / rader as f32; d.band(vec![(x, y, 1.2), (x + r.s() * 2.0, y - hh, 1.0)], mix(v.skugga, v.mitt, 0.25)); } }
-            for _ in 0..[9, 4, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.48, b * 0.35); let y = -h * r.m(0.25, 0.8); let (sw, sh) = (r.m(34.0, 64.0), r.m(18.0, 26.0)); let ton = r.f(); let c = if ton < 0.5 { mix(v.skugga, v.mitt, 0.55 + ton * 0.5) } else { mix(v.mitt, v.ljus, (ton - 0.5) * 0.5) }; let mut s = klump(&mut r, (x + sw / 2.0, y + sh / 2.0), sw / 2.0, sh / 2.0, 10, 0.05); for q in s.iter_mut() { q.0 = q.0.clamp(x, x + sw); q.1 = q.1.clamp(y, y + sh); } d.yta(s, c); }
+            { let mut r = r.gren(); for _ in 0..[9, 4, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.48, b * 0.35); let y = -h * r.m(0.25, 0.8); let (sw, sh) = (r.m(34.0, 64.0), r.m(18.0, 26.0)); let ton = r.f(); let c = if ton < 0.5 { mix(v.skugga, v.mitt, 0.55 + ton * 0.5) } else { mix(v.mitt, v.ljus, (ton - 0.5) * 0.5) }; let mut s = klump(&mut r, (x + sw / 2.0, y + sh / 2.0), sw / 2.0, sh / 2.0, 10, 0.05); for q in s.iter_mut() { q.0 = q.0.clamp(x, x + sw); q.1 = q.1.clamp(y, y + sh); } d.yta(s, c); } }
             d.samla(start);
             tusch(&mut d, &mut r, &kont, 2.6, tuschfarg);
             gras(&mut d, &mut r, b * 0.5, 12.0, 10, &marken, 6.0);
@@ -357,7 +363,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(skiva.clone(), v.mitt); d.yta(rekt(-b / 2.0, -h, b / 2.0, -h + t * 0.35), mix(v.mitt, v.ljus, 0.6));
             let mut ben = vec![];
             for x in [-b * 0.44, b * 0.44] { let bn = rekt(x - 5.0, -h + t, x + 5.0, 0.0); d.yta(bn.clone(), mix(v.skugga, v.mitt, 0.6)); d.yta(rekt(x - 5.0, -h + t, x - 1.0, 0.0), v.mitt); ben.push(bn); }
-            if d.reg.detalj == 0 { for _ in 0..3 { let y = -h + r.m(3.0, t - 3.0); let x0 = r.m(-b * 0.45, 0.0); d.band(vec![(x0, y, 0.2), (x0 + b * 0.3, y, 0.7), (x0 + b * 0.5, y, 0.2)], mix(v.skugga, v.mitt, 0.5)); } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..3 { let y = -h + r.m(3.0, t - 3.0); let x0 = r.m(-b * 0.45, 0.0); d.band(vec![(x0, y, 0.2), (x0 + b * 0.3, y, 0.7), (x0 + b * 0.5, y, 0.2)], mix(v.skugga, v.mitt, 0.5)); } } }
             tusch(&mut d, &mut r, &skiva, 2.0, tuschfarg);
             for bn in &ben { tusch(&mut d, &mut r, bn, 1.6, tuschfarg); }
         }
@@ -378,7 +384,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             let sc = (dx + 120.0, -62.0);
             let skiva = klump(&mut r, sc, 64.0, 64.0, 18, 0.03);
             d.yta(skiva.clone(), stenv.skugga); d.yta(krymp(&skiva, 0.8, (l.0 * 8.0, l.1 * 8.0)), stenv.mitt); d.yta(krymp(&skiva, 0.35, (l.0 * 18.0, l.1 * 18.0)), mix(stenv.mitt, stenv.ljus, 0.5));
-            if d.reg.detalj == 0 { for _ in 0..3 { let x = r.s() * b * 0.3; let y = -h * r.m(0.3, 0.7); d.band(vec![(x, y, 0.2), (x + r.s() * 14.0, y + 10.0, 1.2), (x + r.s() * 20.0, y + 22.0, 0.2)], v.skugga); } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..3 { let x = r.s() * b * 0.3; let y = -h * r.m(0.3, 0.7); d.band(vec![(x, y, 0.2), (x + r.s() * 14.0, y + 10.0, 1.2), (x + r.s() * 20.0, y + 22.0, 0.2)], v.skugga); } } }
             tusch(&mut d, &mut r, &klippa, 3.0, tuschfarg); tusch(&mut d, &mut r, &port, 2.2, tuschfarg); tusch(&mut d, &mut r, &skiva, 2.4, tuschfarg);
             gras(&mut d, &mut r, b * 0.5, 12.0, 10, &marken, 6.0);
         }
@@ -392,7 +398,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(laga((0.0, -8.0), b * 0.75, h, r.s() * 0.15), lab("#c0441c"));
             d.yta(laga((r.s() * 4.0, -8.0), b * 0.5, h * 0.72, r.s() * 0.2), lab("#ec8a24"));
             d.yta(laga((r.s() * 4.0, -8.0), b * 0.26, h * 0.42, r.s() * 0.2), lab("#ffd65a"));
-            if d.reg.detalj == 0 { for _ in 0..4 { let (x, y) = (r.s() * b * 0.4, -h * r.m(0.9, 1.4)); d.blad((x, y), (x + r.s() * 3.0, y - 5.0), 1.4, lab("#ffb040")); } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..4 { let (x, y) = (r.s() * b * 0.4, -h * r.m(0.9, 1.4)); d.blad((x, y), (x + r.s() * 3.0, y - 5.0), 1.4, lab("#ffb040")); } } }
             for i in 0..3 { let x = -b * 0.45 + i as f32 * b * 0.45; let s = klump(&mut r, (x, -4.0), 15.0, 10.0, 10, 0.15); d.yta(s.clone(), stenv.mitt); d.yta(krymp(&s, 0.5, (-4.0, -3.0)), mix(stenv.mitt, stenv.ljus, 0.4)); }
         }
         "trappa" => {
@@ -412,7 +418,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             let y = -h * 0.82;
             let tvar = rekt(-b / 2.0, y - 10.0, b / 2.0, y + 10.0);
             d.yta(tvar.clone(), tra.mitt); d.yta(rekt(-b / 2.0, y + 3.0, b / 2.0, y + 10.0), tra.skugga); d.yta(rekt(-b / 2.0, y - 10.0, b / 2.0, y - 6.0), mix(tra.mitt, tra.ljus, 0.5));
-            if d.reg.detalj == 0 { for _ in 0..3 { let x = r.m(-8.0, 2.0); let y0 = -h * r.m(0.1, 0.7); d.band(vec![(x, y0, 0.2), (x + r.s(), y0 - 40.0, 0.8), (x, y0 - 80.0, 0.2)], tra.skugga); } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..3 { let x = r.m(-8.0, 2.0); let y0 = -h * r.m(0.1, 0.7); d.band(vec![(x, y0, 0.2), (x + r.s(), y0 - 40.0, 0.8), (x, y0 - 80.0, 0.2)], tra.skugga); } } }
             tusch(&mut d, &mut r, &lod, 2.4, tuschfarg); tusch(&mut d, &mut r, &tvar, 2.4, tuschfarg);
             for i in 0..5 { let x = -36.0 + i as f32 * 18.0; let s = klump(&mut r, (x, -8.0), 13.0, 10.0, 10, 0.2); d.yta(s.clone(), sten.mitt); d.yta(krymp(&s, 0.5, (-4.0, -3.0)), mix(sten.mitt, sten.ljus, 0.4)); }
         }
@@ -453,7 +459,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(rygg.clone(), v.mitt); d.yta(krymp(&rygg, 0.7, (-6.0, -6.0)), mix(v.mitt, v.ljus, 0.4));
             let sits = rekt(-90.0, -110.0, 90.0, -44.0);
             d.yta(sits.clone(), v.mitt); d.yta(rekt(-90.0, -110.0, 90.0, -98.0), mix(v.mitt, v.ljus, 0.6)); d.yta(rekt(30.0, -98.0, 90.0, -44.0), mix(v.skugga, v.mitt, 0.5));
-            if d.reg.detalj == 0 { for (x, y, c) in [(0.0f32, -230.0f32, "#3a6ac0"), (-40.0, -150.0, "#b02a3a"), (40.0, -150.0, "#2a9a5a")] { d.yta(klump(&mut r, (x, y), 7.0, 7.0, 8, 0.0), lab(c)); } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for (x, y, c) in [(0.0f32, -230.0f32, "#3a6ac0"), (-40.0, -150.0, "#b02a3a"), (40.0, -150.0, "#2a9a5a")] { d.yta(klump(&mut r, (x, y), 7.0, 7.0, 8, 0.0), lab(c)); } } }
             tusch(&mut d, &mut r, &rygg, 2.4, tuschfarg); tusch(&mut d, &mut r, &sits, 2.4, tuschfarg);
         }
         "moln" => {
@@ -466,7 +472,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta_t(rekt(-b / 2.0 + 20.0, -18.0, b / 2.0 - 20.0, 0.0), 0);
             for (c, rr) in &lober { let f = form((c.0 + l.0 * rr * 0.2, c.1 + l.1 * rr * 0.28 - 10.0), rr * 0.74, &mut r); d.yta_t(f, 1); }
             for (c, rr) in lober.iter().filter(|x| x.1 > 50.0) { let f = form((c.0 + l.0 * rr * 0.3, c.1 + l.1 * rr * 0.4 - 10.0), rr * 0.5, &mut r); d.yta_t(f, 2); }
-            if d.reg.detalj == 0 { for (c, rr) in lober.iter().take(n) { if r.f() < 0.6 { let p = (c.0 + r.s() * rr * 0.5, c.1 - rr * 0.75); let f = form(p, rr * 0.28, &mut r); d.yta_t(f, 2); } } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for (c, rr) in lober.iter().take(n) { if r.f() < 0.6 { let p = (c.0 + r.s() * rr * 0.5, c.1 - rr * 0.75); let f = form(p, rr * 0.28, &mut r); d.yta_t(f, 2); } } } }
         }
         "vagg" => {
             // innervägg, ett stycke om 6 m: puts i tonklasser t3 mörk, t4 mitt, t5 ljus (följer kvällen); ritas ovanpå väggens grundfärg
@@ -475,8 +481,8 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta_t(rekt(-b / 2.0, -80.0, b / 2.0, 0.0), 4);
             if r.f() < 0.5 { let (x, y) = (r.m(-180.0, 120.0), -r.m(170.0, 210.0)); let mut nisch = vec![(x - 35.0, y + 60.0), (x - 35.0, y)]; for i in 0..=6 { let a = 3.14159 * (1.0 - i as f32 / 6.0); nisch.push((x + a.cos() * 35.0, y - a.sin() * 28.0)); } nisch.push((x + 35.0, y + 60.0)); d.yta(nisch.clone(), lab("#3a2a20")); d.yta_t(rekt(x - 40.0, y + 60.0, x + 40.0, y + 68.0), 5); tusch(&mut d, &mut r, &nisch, 2.0, tuschfarg); }
             let start = d.delar.len();
-            for _ in 0..[8, 3, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(110.0, 380.0); let (sw, sh) = (r.m(30.0, 60.0), r.m(16.0, 24.0)); let c = if r.f() < 0.5 { 3 } else { 5 }; d.yta_t(krymp(&rekt(x, y, x + sw, y + sh), 0.9, (0.0, 0.0)), c); }
-            for _ in 0..[6, 2, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(100.0, 420.0); let l = r.m(20.0, 50.0); let f = d.ton(3); d.delar.push(Del::Band { farg: f, pkt: vec![(x, y, 0.3), (x + l / 2.0, y + r.s() * 2.0, 1.6), (x + l, y, 0.3)] }); }
+            { let mut r = r.gren(); for _ in 0..[8, 3, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(110.0, 380.0); let (sw, sh) = (r.m(30.0, 60.0), r.m(16.0, 24.0)); let c = if r.f() < 0.5 { 3 } else { 5 }; d.yta_t(krymp(&rekt(x, y, x + sw, y + sh), 0.9, (0.0, 0.0)), c); } }
+            { let mut r = r.gren(); for _ in 0..[6, 2, 0][d.reg.detalj.min(2) as usize] { let x = r.m(-b * 0.45, b * 0.4); let y = -r.m(100.0, 420.0); let l = r.m(20.0, 50.0); let f = d.ton(3); d.delar.push(Del::Band { farg: f, pkt: vec![(x, y, 0.3), (x + l / 2.0, y + r.s() * 2.0, 1.6), (x + l, y, 0.3)] }); } }
             d.samla(start);
         }
         "kruka" => {
@@ -521,7 +527,7 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             let l = d.ljus;
             hela.sort_by(|a, b| mitt(a).1.total_cmp(&mitt(b).1));
             for k in &hela { d.yta(k.clone(), v.skugga); d.yta(krymp(k, 0.86, (l.0 * 10.0, l.1 * 12.0)), v.mitt); d.yta(krymp(k, 0.42, (l.0 * 30.0, l.1 * 40.0)), mix(v.mitt, v.ljus, 0.25)); tusch(&mut d, &mut r, k, 3.0, tuschfarg); }
-            if d.reg.detalj == 0 { for _ in 0..4 { let x = r.s() * b * 0.35; let y = -h * r.m(0.2, 0.7); d.band(vec![(x - 40.0, y, 0.3), (x, y + r.s() * 4.0, 1.6), (x + 40.0, y + 2.0, 0.3)], v.skugga); } }
+            { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..4 { let x = r.s() * b * 0.35; let y = -h * r.m(0.2, 0.7); d.band(vec![(x - 40.0, y, 0.3), (x, y + r.s() * 4.0, 1.6), (x + 40.0, y + 2.0, 0.3)], v.skugga); } } }
             gras(&mut d, &mut r, b * 0.5, 12.0, 8, &marken, 6.0);
         }
         _ => if saker::har(sort) { let var = variant_av(sort, fro); saker::mala(sort, &mut d, &mut r, farger, var) },
