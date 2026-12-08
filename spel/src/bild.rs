@@ -165,11 +165,13 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
+    enum D { Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
-    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
+    // den som står uppe på ett block ritas framför blocket (annars skymmer blockets framsida honom)
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| k.djup(v3(0.0, 0.0, bl.c.z + bl.h.z)) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
+    for (i, bl) in v.block.iter().enumerate() { lista.push((k.djup(v3(bl.c.x, 0.0, bl.c.z + bl.h.z)) + 0.02, D::Block(i))); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
@@ -180,6 +182,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
         match d {
+            D::Block(i) => rita_block(&mut s, k, &v.block[*i]),
             D::Aktor(i) => rita_aktor(&mut s, v, k, *i),
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
@@ -257,7 +260,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     let lw = kontur(sc);
     // skugga på marken (ljuset från vänster: skuggan åt höger)
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 {
-        let gy = mark_y(v.plats, a.pos.x, a.pos.z);
+        let gy = v.golv_y(a.pos.x, a.pos.z);
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(gx), N(gy_), N(0.5 * sc), N(0.13 * sc)); }
     }
     if a.besatt > 0.05 { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#1a0e14" opacity="{}"/>"##, N(x), N(y - 0.9 * sc), N(0.5 * sc), N(0.98 * sc), N(a.besatt * 0.18)); }
@@ -544,3 +547,30 @@ fn niva_stabil(nyckel: u64, px: f32) -> &'static str {
     ["", "m", "f"][ny]
 }
 fn nyckel(sort: u64, x: f32, z: f32) -> u64 { sort.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ ((x * 10.0).round() as i64 as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F) ^ ((z * 10.0).round() as i64 as u64) }
+/// ett block i perspektiv: framsidan, sidan mot kameran och ovansidan om kameran är högre
+pub fn rita_block(s: &mut String, k: &Kamera, b: &crate::varld::Block) {
+    let (c, h) = (b.c, b.h);
+    let p = |x: f32, y: f32, z: f32| k.proj(v3(c.x + x * h.x, c.y + y * h.y, c.z + z * h.z));
+    let (fy, sid, topp) = match b.sort { crate::varld::HUS => ("#d9c49a", "#b49c72", "#bfa274"), crate::varld::LADA => ("#9a6c3c", "#6e4a28", "#b07e4a"), _ => ("#a8957a", "#7d6a52", "#c2b294") };
+    let yta = |s: &mut String, q: [Option<(f32, f32, f32)>; 4], f: &str| { if q.iter().all(|x| x.is_some()) { let q: Vec<_> = q.iter().map(|x| x.unwrap()).collect(); w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(q[0].0), N(q[0].1), N(q[1].0), N(q[1].1), N(q[2].0), N(q[2].1), N(q[3].0), N(q[3].1), N(kontur(q[0].2))); } };
+    if k.pos.x < c.x - h.x { yta(s, [p(-1.0, -1.0, 1.0), p(-1.0, -1.0, -1.0), p(-1.0, 1.0, -1.0), p(-1.0, 1.0, 1.0)], sid); }
+    if k.pos.x > c.x + h.x { yta(s, [p(1.0, -1.0, 1.0), p(1.0, -1.0, -1.0), p(1.0, 1.0, -1.0), p(1.0, 1.0, 1.0)], sid); }
+    if k.pos.y > c.y + h.y { yta(s, [p(-1.0, 1.0, 1.0), p(1.0, 1.0, 1.0), p(1.0, 1.0, -1.0), p(-1.0, 1.0, -1.0)], topp); }
+    yta(s, [p(-1.0, -1.0, 1.0), p(1.0, -1.0, 1.0), p(1.0, 1.0, 1.0), p(-1.0, 1.0, 1.0)], fy);
+    let Some((x0, y0, sc)) = p(-1.0, -1.0, 1.0) else { return };
+    let (bw, bh) = (2.0 * h.x * sc, 2.0 * h.y * sc);
+    match b.sort {
+        crate::varld::HUS => {
+            // takbjälkarnas ändar under takkanten, en låg bröstvärn, en dörr med valv och ett litet fönster (husen i Kapernaum: basalt, putsat, platt tak av bjälkar, ris och lera)
+            let mut d = String::new();
+            for i in 0..9 { let x = x0 + bw * (0.06 + i as f32 * 0.11); w!(d, "M{} {}a{} {} 0 1 0 .1 0", N(x), N(y0 - bh + 0.12 * sc), N(0.05 * sc), N(0.05 * sc)); }
+            w!(s, r##"<path d="{d}" fill="#5a4028"/>"##);
+            w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#c9b286" stroke="{KONTUR}" stroke-width="1.5"/>"##, N(x0), N(y0 - bh - 0.18 * sc), N(bw), N(0.18 * sc));
+            let (dx, dw, dh) = (x0 + bw * 0.62, 0.9 * sc, 1.8 * sc);
+            w!(s, r##"<path d="M{} {}V{}A{} {} 0 0 1 {} {}V{}Z" fill="#3a2a1e" stroke="{KONTUR}" stroke-width="1.5"/>"##, N(dx), N(y0), N(y0 - dh + dw / 2.0), N(dw / 2.0), N(dw / 2.0), N(dx + dw), N(y0 - dh + dw / 2.0), N(y0));
+            w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="#2a2018"/>"##, N(x0 + bw * 0.2), N(y0 - bh * 0.7), N(0.45 * sc), N(0.35 * sc));
+        }
+        crate::varld::LADA => { let mut d = String::new(); for i in 1..3 { let y = y0 - bh * i as f32 / 3.0; w!(d, "M{} {}H{}", N(x0), N(y), N(x0 + bw)); } w!(d, "M{} {}L{} {}", N(x0), N(y0), N(x0 + bw), N(y0 - bh)); w!(s, r##"<path d="{d}" stroke="#4a3018" stroke-width="{}" fill="none"/>"##, N(kontur(sc) * 0.8)); }
+        _ => { let mut d = String::new(); w!(d, "M{} {}h{}M{} {}v{}", N(x0 + bw * 0.1), N(y0 - bh * 0.5), N(bw * 0.5), N(x0 + bw * 0.55), N(y0 - bh * 0.5), N(bh * 0.45)); w!(s, r##"<path d="{d}" stroke="#6a5842" stroke-width="{}" fill="none"/>"##, N(kontur(sc) * 0.7)); }
+    }
+}

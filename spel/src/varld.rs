@@ -65,6 +65,8 @@ pub struct Varld {
     pub foremal: Vec<(V3, &'static str, Option<usize>)>,
     /// scenens gränser för människor (x0, x1, z0, z1): ingen går ut ur scenen, hur länge man än håller en tangent
     pub granser: Option<[f32; 4]>,
+    /// block att klättra på (nivåer): stenar, lådor, hus
+    pub block: Vec<Block>,
 }
 
 // ---------------- platsernas mark ----------------
@@ -98,7 +100,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![] };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -287,7 +289,7 @@ impl Varld {
             let a = &self.aktorer[i];
             // den som står still på marken står still: förut kröp höjden några tiondels mm per bild (kontrollerns
             // marksnäppning) och figuren ritades om varje bild
-            if a.mark && a.vy == 0.0 && a.vel.x.abs() < 1e-3 && a.vel.z.abs() < 1e-3 && (a.pos.y - mark_y(self.plats, a.pos.x, a.pos.z)).abs() < 0.03 { continue; }
+            if a.mark && a.vy == 0.0 && a.vel.x.abs() < 1e-3 && a.vel.z.abs() < 1e-3 && (a.pos.y - self.golv_y(a.pos.x, a.pos.z)).abs() < 0.03 { continue; }
             let onskad = Vector::new(a.vel.x * dt, (a.vy - g * dt) * dt, a.vel.z * dt);
             let kropp = a.kropp;
             let pos = *self.fys.kroppar[kropp].position();
@@ -402,4 +404,19 @@ pub fn blinkpaus(tid: f32, salt: f32) -> f32 {
     let (u1, u2) = (h(tid * 12.989 + salt * 78.233), h(tid * 39.346 + salt * 11.135));
     let z = (-2.0 * u1.ln()).sqrt() * (std::f32::consts::TAU * u2).cos();
     (1.4966 + 0.5515 * z).exp().clamp(0.8, 20.0)
+}
+/// Ett block att klättra på (sten, hus, låda): statisk kolliderare + ritas som en låda i perspektiv (bild::rita_block)
+#[derive(Clone, Copy, Debug)]
+pub struct Block { pub c: V3, pub h: V3, pub sort: u8 }
+pub const STEN: u8 = 0; pub const HUS: u8 = 1; pub const LADA: u8 = 2;
+impl Varld {
+    /// lägger ett block med mitten `c` och halva måtten `h`
+    pub fn lagg_block(&mut self, c: V3, h: V3, sort: u8) {
+        self.fys.kolliderare.insert(ColliderBuilder::cuboid(h.x, h.y, h.z).translation(Vector::new(c.x, c.y, c.z)).build());
+        self.block.push(Block { c, h, sort });
+    }
+    /// markens höjd under en punkt, med blocken (det högsta blocktaket under punkten)
+    pub fn golv_y(&self, x: f32, z: f32) -> f32 {
+        self.block.iter().filter(|b| (x - b.c.x).abs() <= b.h.x && (z - b.c.z).abs() <= b.h.z).map(|b| b.c.y + b.h.y).fold(mark_y(self.plats, x, z), f32::max)
+    }
 }

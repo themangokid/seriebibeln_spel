@@ -11,7 +11,7 @@ for l in verser.lines() {
     let (bok, k, v) = (c[0].to_string(), c[1].parse::<u32>().unwrap_or(0), c[2].parse::<u32>().unwrap_or(0));
     let text = c[3].to_lowercase();
     // första mallen vars ord står i versen (ordbörjan: tecknet före är inte en bokstav)
-    let hit = MALLAR.iter().enumerate().find_map(|(i, m)| m.ord.iter().find(|o| text.match_indices(*o).any(|(p, _)| p == 0 || !text[..p].chars().last().map(|ch| ch.is_alphabetic()).unwrap_or(false))).map(|o| (i, o.to_string())));
+    let hit = MALLAR.iter().enumerate().filter(|(_, m)| m.kapitel.is_empty() || m.kapitel.iter().any(|(b, kk)| *b == bok && *kk == k)).find_map(|(i, m)| m.ord.iter().find(|o| text.match_indices(*o).any(|(p, _)| p == 0 || !text[..p].chars().last().map(|ch| ch.is_alphabetic()).unwrap_or(false))).map(|o| (i, o.to_string())));
     let Some((i, ord)) = hit else { continue };
     if STRUKNA.iter().any(|s| s.0 == bok && s.1 == k && s.2 == v) { continue; }
     if let Some(&(sk, sv)) = senast.get(&(bok.clone(), i)) { if sk == k && v < sv + AVSTAND { continue; } }

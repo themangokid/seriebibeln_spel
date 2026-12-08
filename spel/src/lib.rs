@@ -625,7 +625,7 @@ pub fn bokens_namn(id: &str) -> &'static str {
 
 /// En spelbar stund i berättelsen (design/nivaer.rs): figuren "Du" dyker upp, ett mål i bilden, ibland saker att bära
 /// eller vakter att smyga förbi. Takten väntar tills målet är nått; Nästa hoppar över. Utgången ändras aldrig.
-pub struct Niva { pub zoom: f32, pub mall: usize, pub du: usize, pub start: V3, pub mal: V3, pub vakter: Vec<usize>, pub saker: Vec<usize>, pub klar: bool, pub sedd: f32 }
+pub struct Niva { pub forra_plats: Option<Plats>, pub zoom: f32, pub mall: usize, pub du: usize, pub start: V3, pub mal: V3, pub vakter: Vec<usize>, pub saker: Vec<usize>, pub klar: bool, pub sedd: f32 }
 
 impl Spel {
     /// mallen för takten (bok, kapitel, vers) om stunden är spelbar
@@ -636,10 +636,22 @@ impl Spel {
     /// bygger nivån i den värld som står (anropas när platsbytet är klart)
     fn bygg_niva(&mut self, mall: usize) {
         let m = &nivaer::MALLAR[mall];
+        // nivån utomhus på en annan plats: världen byggs om med takten (samma roller), och platsen tas tillbaka efteråt
+        let mut forra_plats = None;
+        if !m.plats.is_empty() { if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == m.plats) { let p = Plats::Typ(t as u8); if self.v.plats != p { forra_plats = Some(self.v.plats); self.v = Varld::ny(p, "niva"); self.r = bygg_scen(&mut self.v, &self.takter, self.k, p); self.v.forbered(); self.forsta_bild = true; } } }
         let x0 = self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos.x).fold(f32::MAX, f32::min);
         let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - 5.0;
         let start = v3(x0, 0.0, -1.0);
-        let mal = v3(x0 + m.langd, 0.0, -2.5);
+        let mut mal = v3(x0 + m.langd, 0.0, -2.5);
+        if m.bygge {
+            // stenblock i trappsteg (0,6 m, 1,2 m), en låda (1,8 m) mot husets vägg, huset 2,6 m med platt tak; ett hopp når 1 m, ett hopp ur huk 1,4 m
+            let z = -3.2;
+            self.v.lagg_block(v3(x0 + 3.5, 0.3, z), v3(0.6, 0.3, 0.7), varld::STEN);
+            self.v.lagg_block(v3(x0 + 4.9, 0.6, z), v3(0.6, 0.6, 0.7), varld::STEN);
+            self.v.lagg_block(v3(x0 + 6.3, 0.9, z - 0.2), v3(0.6, 0.9, 0.6), varld::LADA);
+            self.v.lagg_block(v3(x0 + 10.0, 1.3, -5.5), v3(3.1, 1.3, 2.6), varld::HUS);
+            mal = v3(x0 + 10.5, 2.6, -5.5);
+        }
         let ut = utseende::utseende_ur("man, kort skägg, blå tunika, brun mantel, barhuvad", "Du").unwrap_or_else(|| self.v.aktorer[0].ut.clone());
         let du = self.v.ny_aktor("Du", Slag::Person, ut.clone(), start);
         let mut vakter = vec![];
@@ -649,12 +661,13 @@ impl Spel {
         self.v.forbered();
         self.valt = du; self.styr_t = 2.5;
         let zoom = self.zoom; self.zoom = self.zoom.max(1.6);
-        self.niva = Some(Niva { zoom, mall, du, start, mal, vakter, saker, klar: false, sedd: 0.0 });
+        self.niva = Some(Niva { forra_plats, zoom, mall, du, start, mal, vakter, saker, klar: false, sedd: 0.0 });
     }
     /// nivån tas bort (ny takt): figuren, vakterna och sakerna försvinner
     fn avsluta_niva(&mut self) {
         if let Some(n) = self.niva.take() {
             self.zoom = n.zoom;
+            if let Some(p) = n.forra_plats { self.byte = Some(p); }
             for a in std::iter::once(n.du).chain(n.vakter.iter().copied()) { if let Some(ak) = self.v.aktorer.get_mut(a) { ak.synlig = false; ak.mal = Mal::Ingen; } }
             let mut s = n.saker.clone(); s.sort(); for i in s.into_iter().rev() { if i < self.v.foremal.len() { self.v.foremal.remove(i); } }
             if self.valt == n.du { self.valt = usize::MAX; }
@@ -677,7 +690,7 @@ impl Spel {
         }
         if n.klar { return; }
         n.klar = match m.satt {
-            nivaer::Satt::Na => (p - n.mal).plan().len() < 1.6,
+            nivaer::Satt::Na => (p - n.mal).plan().len() < if n.mal.y > 0.0 { 2.4 } else { 1.6 } && p.y > n.mal.y - 0.3,
             nivaer::Satt::Bara => n.saker.iter().filter(|&&i| self.v.foremal.get(i).map(|f| f.2.is_none() && (f.0 - n.mal).plan().len() < 2.0).unwrap_or(false)).count() >= m.antal as usize,
         };
     }
