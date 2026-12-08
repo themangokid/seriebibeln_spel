@@ -118,14 +118,19 @@ let laddare: js::Tokens = quote! {
         document.addEventListener("visibilitychange", slapp_alla);
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
-        var matt = { n: 0, wasm: 0, dom: 0, kb: 0, start: performance.now() }; window.matning = matt;
+        var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now() }; window.matning = matt;
+        // bildens lager (himmel, mark, figurer, text): bara de som ändrats byts
+        var lagren = scen.children; var forra_lager = []; var forra_delar = [[], [], [], []]; var svgns = "http://www.w3.org/2000/svg";
+        // ett lager i delar (en figur, en sak, ett vågband …): bara de delar som ändrats byts
+        function byt_lager(g, gamla, text) { var d = text.split("<!--del-->"); while (g.children.length < d.length) { g.appendChild(document.createElementNS(svgns, "g")); gamla.push(null); } while (g.children.length > d.length) { g.removeChild(g.lastChild); gamla.pop(); } var n = 0; for (var j = 0; j < d.length; j++) { if (gamla[j] !== d[j]) { g.children[j].innerHTML = d[j]; gamla[j] = d[j]; n = n + 1; } } return n; }
         var fps = document.getElementById("fps");
         function bild(t) {
             var dt = Math.min(50, t - forra_t); forra_t = t;
             var t0 = performance.now();
             ex.tick(dt, tangenter | slapp); slapp = 0;
             var s = text(); var t1 = performance.now();
-            scen.innerHTML = s;
+            var delar = s.split("<!--lager-->");
+            for (var li = 0; li < lagren.length; li++) { var ny = delar[li] || ""; if (ny !== forra_lager[li]) { matt.delar = matt.delar + byt_lager(lagren[li], forra_delar[li], ny); forra_lager[li] = ny; matt.lager = matt.lager + 1; matt.per[li] = matt.per[li] + 1; } }
             var t2 = performance.now();
             matt.n = matt.n + 1; matt.wasm = matt.wasm + (t1 - t0); matt.dom = matt.dom + (t2 - t1); matt.kb = s.length / 1024;
             if (matt.n % 30 == 0 && fps.style.display != "none") { var sek = (t2 - matt.start) / 1000; fps.textContent = Math.round(matt.n / sek) + " bilder/s · spelet " + (matt.wasm / matt.n).toFixed(1) + " ms · ritning " + (matt.dom / matt.n).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
@@ -187,7 +192,7 @@ let sida = html! {
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · WASD: gå, skift: spring, J: hoppa · E: plocka upp / släpp · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
             div id="fps" style="display:none" {}
-            svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" {} }
+            svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} } }
             div id="rad" { span id="status" { "Laddar …" } }
             footer {
                 div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · WASD: styr den valda (skift = spring, J = hopp) · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel" br; "Vald: " span id="valt" {} }

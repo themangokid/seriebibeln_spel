@@ -40,6 +40,8 @@ pub struct Spel {
     pub zoom: f32,
     /// kamerans valda avstånd: hålls kvar så länge regins nya val bara skiljer lite (ingen zoom in och ut för varje replik)
     pub kam_d: f32,
+    /// kameran glider i x / z (eftersläpning): börjar när målet är en bit bort, slutar först när den är framme
+    pub kam_glider: [bool; 2],
     pub ko_vantat: f32,
     /// kamerans mål och de i fokus (för felsökning och kontroller)
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
@@ -78,7 +80,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false };
         s.starta(0);
         s
     }
@@ -341,9 +343,18 @@ impl Spel {
         let utanfor = self.bubblor.last().and_then(|b| b.vem).map(|v| match huvud_av(&self.v, &self.kam, v) { Some((x, y, _)) => x < 0.0 || x > self.kam.w || y < 0.0 || y > self.kam.h, None => true }).unwrap_or(false);
         if self.forsta_bild || utanfor { self.kam.pos = mal; self.forsta_bild = false; }
         let tau = 1.1;
-        if (mal.x - self.kam.pos.x).abs() > 0.3 { self.kam.pos.x = mot(self.kam.pos.x, mal.x, tau, dt); }
-        self.kam.pos.y = mot(self.kam.pos.y, mal.y, tau, dt);
-        if (mal.z - self.kam.pos.z).abs() > 0.3 { self.kam.pos.z = mot(self.kam.pos.z, mal.z, tau * 1.3, dt); }
+        // stilla kamera: den rör sig inte för små förflyttningar av målet (förut drev den några cm i varje bild och hela bilden
+        // byggdes om), men när den väl börjat glida gör den det ända fram. Styr man en figur följer den direkt.
+        let band = if foljer { 0.05 } else { (self.kam.synligt(self.kam.pos.z - mal.z.min(self.kam.pos.z - 1.0)) * 0.1).max(0.4) };
+        for (i, (fr, ti)) in [(self.kam.pos.x, mal.x), (self.kam.pos.z, mal.z)].into_iter().enumerate() {
+            let dd = (ti - fr).abs();
+            if dd > band * if i == 1 { 1.5 } else { 1.0 } { self.kam_glider[i] = true; } else if dd < 0.04 { self.kam_glider[i] = false; }
+        }
+        // glidningen i x är snabbare än förr (utan lång svans: framme på ungefär en sekund)
+        if self.kam_glider[0] { self.kam.pos.x = mot(self.kam.pos.x, mal.x, if foljer { tau } else { 0.45 }, dt); if (mal.x - self.kam.pos.x).abs() < 0.04 { self.kam.pos.x = mal.x; } }
+        // höjden glider också bara när skillnaden syns: förut närmade den sig målet utan slut och hela bilden byggdes om varje bild
+        if (mal.y - self.kam.pos.y).abs() > 0.05 { self.kam.pos.y = mot(self.kam.pos.y, mal.y, tau, dt); }
+        if self.kam_glider[1] { self.kam.pos.z = mot(self.kam.pos.z, mal.z, tau * 1.3, dt); if (mal.z - self.kam.pos.z).abs() < 0.04 { self.kam.pos.z = mal.z; } }
         // perspektivregeln gäller den verkliga kameran, inte bara målet: en åskådare framför kameran får inte
         // fylla bilden medan kameran glider – kameran backar direkt (en kort åkning bakåt syns mindre än ett jättehuvud)
         if let Some(zf) = self.i_fokus.iter().map(|&i| self.v.aktorer[i].pos.z).reduce(f32::min) {

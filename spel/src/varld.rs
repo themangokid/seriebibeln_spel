@@ -279,6 +279,9 @@ impl Varld {
                 }
             }
             let a = &self.aktorer[i];
+            // den som står still på marken står still: förut kröp höjden några tiondels mm per bild (kontrollerns
+            // marksnäppning) och figuren ritades om varje bild
+            if a.mark && a.vel.x.abs() < 1e-3 && a.vel.z.abs() < 1e-3 { continue; }
             let onskad = Vector::new(a.vel.x * dt, (a.vy - g * dt) * dt, a.vel.z * dt);
             let kropp = a.kropp;
             let pos = *self.fys.kroppar[kropp].position();
@@ -365,7 +368,12 @@ impl Varld {
     }
     pub fn pose(&self, i: usize) -> Pose {
         let a = &self.aktorer[i];
-        let mal = crate::rigg::klipp(a.klipp, self.tid + i as f32 * 0.7, a.fas);
+        // stillastående rörelser (andas, gestikulera) i 12 steg per sekund: skillnaden syns inte, men en figur som står
+        // still byggs då inte om i varje bild. Gång, språng, hopp och rodd följer varje bild.
+        // (alla i samma takt, så att de stilla figurerna byts i samma bild och de andra bilderna går fria)
+        let rorlig = matches!(a.klipp, crate::rigg::Klipp::Ga | crate::rigg::Klipp::Springa | crate::rigg::Klipp::Hoppa | crate::rigg::Klipp::Rora);
+        let t = if rorlig { self.tid } else { (self.tid * 12.0).floor() / 12.0 } + i as f32 * 0.7;
+        let mal = crate::rigg::klipp(a.klipp, t, a.fas);
         a.forra.blanda(&mal, jamn(a.blend))
     }
 }

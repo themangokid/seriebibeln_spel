@@ -11,6 +11,7 @@
 //!   verk ark [SORT,SORT…] [frön=4] [detalj=0] [ut=FIL]  alla (eller valda) sorter i ett ark, varje motiv anpassat till sin ruta
 //!   verk manus [BOK…] [ut=KAT]  böckernas manus som data (src/manus.rs) → KAT/BOK.txt (utan BOK: alla 66), kontrollerat fram och tillbaka
 //!   verk bok BOK…               bokprotokollet (steg A): kapitlens sort, scener, roller, platser, föremål ur hela Bibeln, svåra ställen → ut/protokoll/BOK.md
+//!   verk lager K:V-K:V [BILDER]  hur ofta bildens lager (himmel/mark/figurer/text) byts, och var det första bytet i varje lager skiljer
 //!   verk mangd                  är mängderna rimliga (design/mangd.rs) och håller en bild budgeten? (fel → exit 1)
 use spel::rigg::*;
 
@@ -79,6 +80,37 @@ fn main() {
                 if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
                 if n > 60 * 600 { break; }
             }
+        }
+        Some("lager") => {
+            let (f, t) = omrade(&a[1]);
+            let bilder: usize = a.get(2).and_then(|s| s.parse().ok()).unwrap_or(600);
+            let mut s = ny_spel(&bok, f, t);
+            let mut forra: Vec<String> = vec![];
+            let mut byten = [0usize; 4];
+            let mut visat = [0usize; 4];
+            let mut delbyten = [0usize; 4]; let mut delelement = [0usize; 4];
+            let mut storlek = [0usize; 4]; let mut element = [0usize; 4];
+            for n in 0..bilder {
+                s.tick(spel::DT, false);
+                let b = s.rita(spel::DT).to_string();
+                let delar: Vec<String> = b.split(spel::bild::LAGER).map(String::from).collect();
+                if n > 0 { for i in 0..4.min(delar.len()) { let (nya, gamla): (Vec<&str>, Vec<&str>) = (delar[i].split(spel::bild::DEL).collect(), forra[i].split(spel::bild::DEL).collect());
+                    for (j, d) in nya.iter().enumerate() { if gamla.get(j) != Some(d) { delbyten[i] += 1; delelement[i] += d.matches('<').count() - d.matches("</").count(); } } }
+                    for i in 0..4.min(delar.len()) { if delar[i] != forra[i] { byten[i] += 1;
+                    if visat[i] < 2 && n > std::env::var("FRAN").ok().and_then(|x| x.parse().ok()).unwrap_or(30) { visat[i] += 1; let (x, y) = (&forra[i], &delar[i]); let (x, y) = { let (a, b): (Vec<&str>, Vec<&str>) = (x.split(spel::bild::DEL).collect(), y.split(spel::bild::DEL).collect()); let j = (0..a.len().min(b.len())).find(|&j| a[j] != b[j]).unwrap_or(0); (a[j].to_string(), b[j].to_string()) }; let (x, y) = (&x, &y);
+                        let p = x.bytes().zip(y.bytes()).take_while(|(a, b)| a == b).count();
+                        let fran = x[..p].rfind('<').unwrap_or(0);
+                        let kort = |t: &str| t.chars().skip(fran).take(160).collect::<String>();
+                        println!("lager {i} bild {n}: kam {:?}\n  före: {}\n  nu:   {}", s.kam.pos, kort(x), kort(y)); } } } }
+                for i in 0..4.min(delar.len()) { storlek[i] += delar[i].len(); element[i] += delar[i].matches('<').count() - delar[i].matches("</").count(); }
+                if std::env::var("AKT").is_ok() && n >= 240 && n < 246 { for a in s.v.aktorer.iter().filter(|a| a.synlig).take(4) { print!("[{} {:.4} {:.4} {:.4} b{:.3} {:?}] ", a.namn, a.pos.x, a.pos.y, a.pos.z, a.blend, a.klipp); } println!(); }
+                if std::env::var("KAM").is_ok() && n % 20 == 0 { println!("{n:4} kam {:6.2} {:5.2} {:6.2}  mål {:6.2} {:5.2} {:6.2}  glider {:?}", s.kam.pos.x, s.kam.pos.y, s.kam.pos.z, s.kam_mal.x, s.kam_mal.y, s.kam_mal.z, s.kam_glider); }
+                forra = delar;
+                if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
+            }
+            println!("byts (av {bilder} bilder): himmel {} · mark {} · figurer {} · text {}", byten[0], byten[1], byten[2], byten[3]);
+            println!("delar som byts per bild: {}", (0..4).map(|i| format!("{} {:.1} ({} element)", ["himmel", "mark", "figurer", "text"][i], delbyten[i] as f32 / bilder as f32, delelement[i] / bilder)).collect::<Vec<_>>().join(" · "));
+            println!("per bild: {}", (0..4).map(|i| format!("{} {} kB {} element", ["himmel", "mark", "figurer", "text"][i], storlek[i] / bilder / 1024, element[i] / bilder)).collect::<Vec<_>>().join(" · "));
         }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();

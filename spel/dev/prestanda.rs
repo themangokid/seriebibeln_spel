@@ -24,13 +24,13 @@ for f in &fall {
     let byt: js::Tokens = quote! { (function () { var k = document.getElementById("kapitel"); k.value = $(quoted(kap)); k.dispatchEvent(new Event("change")); return true; })() };
     fl.varde(&js_text(&byt)?).map_err(|e| Error::msg(e))?;
     std::thread::sleep(std::time::Duration::from_millis(1500));
-    let nollst: js::Tokens = quote! { (function () { var m = window.matning; m.n = 0; m.wasm = 0; m.dom = 0; m.start = performance.now(); return true; })() };
+    let nollst: js::Tokens = quote! { (function () { var m = window.matning; m.n = 0; m.wasm = 0; m.dom = 0; m.lager = 0; m.delar = 0; m.per = [0, 0, 0, 0]; m.start = performance.now(); return true; })() };
     fl.varde(&js_text(&nollst)?).map_err(|e| Error::msg(e))?;
     std::thread::sleep(std::time::Duration::from_secs_f32(sek));
-    let las: js::Tokens = quote! { (function () { var m = window.matning; var s = (performance.now() - m.start) / 1000; return [m.n / s, m.wasm / Math.max(1, m.n), m.dom / Math.max(1, m.n), m.kb, document.getElementById("scen").getElementsByTagName("*").length]; })() };
+    let las: js::Tokens = quote! { (function () { var m = window.matning; var s = (performance.now() - m.start) / 1000; return [m.n / s, m.wasm / Math.max(1, m.n), m.dom / Math.max(1, m.n), m.kb, document.getElementById("scen").getElementsByTagName("*").length, m.per.map(function (x) { return Math.round(100 * x / Math.max(1, m.n)); }).join(" / "), m.delar / Math.max(1, m.n)]; })() };
     let v = fl.varde(&js_text(&las)?).map_err(|e| Error::msg(e))?;
     let g = |i: usize| v[i].as_f64().unwrap_or(0.0);
-    rader.push(vec![f.clone(), format!("{:.0}", g(0)), format!("{:.1}", g(1)), format!("{:.1}", g(2)), format!("{:.0}", g(3)), format!("{:.0}", g(4))]);
+    rader.push(vec![f.clone(), format!("{:.0}", g(0)), format!("{:.1}", g(1)), format!("{:.1}", g(2)), format!("{:.0}", g(3)), format!("{:.0}", g(4)), v[5].as_str().unwrap_or("").to_string(), format!("{:.0}", g(6))]);
     let jsfel = fl.js_fel().to_vec(); check!(jsfel.is_empty(), "{f}: js-fel {jsfel:?}");
 }
-print_table(["scen", "bilder/s", "spelet ms", "ritning ms", "kB per bild", "element"], rader);
+print_table(["scen", "bilder/s", "spelet ms", "ritning ms", "kB per bild", "element", "% bilder lagret byts (himmel/mark/figurer/text)", "delar bytta per bild"], rader);
