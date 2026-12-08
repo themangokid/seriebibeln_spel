@@ -80,7 +80,7 @@ fn main() {
             let mut n = 0;
             loop {
                 s.tick(spel::DT, false);
-                let b = s.rita(spel::DT).to_string();
+                let b = s.rita_platt(spel::DT);
                 if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}", n / var, s.rubrik(), s.v.plats); }
                 n += 1;
                 if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
@@ -98,7 +98,7 @@ fn main() {
             let mut storlek = [0usize; 4]; let mut element = [0usize; 4];
             for n in 0..bilder {
                 s.tick(spel::DT, false);
-                let b = s.rita(spel::DT).to_string();
+                let b = s.rita_platt(spel::DT);
                 let delar: Vec<String> = b.split(spel::bild::LAGER).map(String::from).collect();
                 if n > 0 { for i in 0..4.min(delar.len()) { let (nya, gamla): (Vec<&str>, Vec<&str>) = (delar[i].split(spel::bild::DEL).collect(), forra[i].split(spel::bild::DEL).collect());
                     for (j, d) in nya.iter().enumerate() { if gamla.get(j) != Some(d) { delbyten[i] += 1; delelement[i] += d.matches('<').count() - d.matches("</").count(); } } }
@@ -159,7 +159,7 @@ fn main() {
                     "ligger" => a.klipp == K::LiggaMage, "ålar" => a.klipp == K::Krypa, "står igen" => a.hallning == 0, "hoppar" => !a.mark && a.pos.y > 0.2, "landar" => a.mark,
                     "sikta" => s.siktat.is_some(), "bär" => bar, "släpper" => !bar, _ => true };
                 if !ok { fel.push(namn); }
-                let b = s.rita(spel::DT).to_string();
+                let b = s.rita_platt(spel::DT);
                 let svg = String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &b + "</svg>";
                 std::fs::write(format!("/tmp/bana-{bild:02}.svg"), svg).unwrap(); bild += 1;
             }
@@ -168,6 +168,21 @@ fn main() {
             let (kort, lang) = (topp(1), topp(24));
             if !(kort > 0.2 && lang > kort * 1.5) { fel.push("kort och långt hopp"); }
             println!("hopp: kort {kort:.2} m, långt {lang:.2} m");
+            // vänster + höger samtidigt: den som trycktes sist gäller (figuren står inte still)
+            { let mut s = spel::Spel::ny_bana(1280.0, 720.0); let du = s.valt; for _ in 0..20 { s.styr_vald(0); s.tick(spel::DT, false); }
+              for _ in 0..20 { s.styr_vald(VANSTER); s.tick(spel::DT, false); } let x0 = s.v.aktorer[du].pos.x;
+              for _ in 0..40 { s.styr_vald(VANSTER | HOGER); s.tick(spel::DT, false); } let x1 = s.v.aktorer[du].pos.x;
+              if !(x1 > x0 + 0.5) { fel.push("vänster + höger"); } println!("vänster + höger: {:+.2} m (höger trycktes sist)", x1 - x0); }
+            // kameran följer upp på taket: fötterna ska synas i bildens mitt, inte nere vid kanten eller ovanför
+            { let mut s = spel::Spel::ny_bana_ur_text(1280.0, 720.0, spel::banor::BANOR[0].1); let du = s.niva.as_ref().unwrap().du;
+              for _ in 0..120 { s.styr_vald(0); s.tick(spel::DT, false); } let mark = s.kam.proj(s.v.aktorer[du].pos).unwrap().1 / s.kam.h;
+              let m = s.niva.as_ref().unwrap().mal; s.teleport(du, spel::v3::v3(m.x - 1.0, m.y + 0.05, m.z));
+              for _ in 0..240 { s.styr_vald(if s.v.aktorer[du].pos.x < m.x { HOGER } else { 0 }); s.tick(spel::DT, false); }
+              let p = s.v.aktorer[du].pos; let (_, y, _) = s.kam.proj(p).unwrap(); let andel = y / s.kam.h;
+              if (andel - mark).abs() > 0.08 || p.y < 3.0 { fel.push("kameran på taket"); } println!("kameran på taket ({:.1} m): fötterna {:.0} % ner i bilden (på marken {:.0} %)", p.y, andel * 100.0, mark * 100.0);
+              // höger musknapp: dra 300 px åt vänster → kameran går åt höger
+              let x0 = s.kam.pos.x; s.kam_skjut = spel::v3::v3(3.0, 0.0, 0.0); for _ in 0..90 { s.styr_vald(0); s.tick(spel::DT, false); }
+              if !(s.kam.pos.x > x0 + 2.0) { fel.push("kameran dras"); } println!("kameran dras: {:+.1} m", s.kam.pos.x - x0); }
             if fel.is_empty() { println!("banan: alla {} steg som de ska, {bild} bilder i /tmp/bana-NN.svg", steg.len()); } else { println!("banan: fel i {fel:?}"); std::process::exit(1) }
         }
         Some("nivaprov") => {
@@ -220,7 +235,7 @@ fn main() {
                     s.styr_vald(tangent); s.tick(spel::DT, false); t += spel::DT;
                     if std::env::var("SPAR").is_ok() && ((t - t0) / spel::DT) as usize % 60 == 0 { println!("  t {:5.1} fas {fas} p {:6.2} {:5.2} {:6.2} mål {:6.2} {:5.2} {:6.2} tangent {tangent} mark {} vel {:.2} {:.2} håll {} vy {:.2}", t - t0, p.x, p.y, p.z, mal.x, mal.y, mal.z, s.v.aktorer[du].mark, s.v.aktorer[du].vel.x, s.v.aktorer[du].vel.z, s.v.aktorer[du].hallning, s.v.aktorer[du].vy); }
                     // BILD=1: en bild mitt i nivån → /tmp/niva.svg
-                    if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == std::env::var("BILD").ok().and_then(|x| x.parse().ok()).unwrap_or(360) { let defs = spel::Spel::defs(); let bild = s.rita(spel::DT).to_string(); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
+                    if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == std::env::var("BILD").ok().and_then(|x| x.parse().ok()).unwrap_or(360) { let defs = spel::Spel::defs(); let bild = s.rita_platt(spel::DT); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
                 }
                 let n = s.niva.as_ref().unwrap();
                 println!("{b} {k}:{v} {:7} {} på {:.0} s{}", m.namn, if n.klar { "klarad" } else { "INTE klarad" }, t - t0, if sedd > 0 { format!(", sedd {sedd} gånger") } else { String::new() });
@@ -244,7 +259,7 @@ fn main() {
                     s.zoom = bas * (1.0 + 0.04 * (n as f32 * 0.07).sin());
                     s.styr_vald(if (n / 40) % 2 == 0 { spel::kontroller::HOGER } else { spel::kontroller::VANSTER });
                     s.tick(spel::DT, false);
-                    let m = motiv(&s.rita(spel::DT).to_string());
+                    let m = motiv(&s.rita_platt(spel::DT));
                     if let Some(fo) = &forra { if fo.len() == m.len() && *fo != m { byten += 1; if std::env::var("VISA").is_ok() { let ut: Vec<_> = fo.iter().filter(|x| !m.contains(x)).collect(); let inn: Vec<_> = m.iter().filter(|x| !fo.contains(x)).collect(); println!("  zoom {bas} bild {n}: {ut:?} → {inn:?}"); } } }
                     forra = Some(m); bilder += 1;
                 }
@@ -293,7 +308,7 @@ fn main() {
             let defs = spel::Spel::defs();
             let mut fel: Vec<String> = vec![];
             let mut bild = 0;
-            let mut spara = |s: &mut spel::Spel| { let b = s.rita(spel::DT).to_string(); std::fs::write(format!("/tmp/red-{bild:02}.svg"), String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &b + "</svg>").unwrap(); bild += 1; };
+            let mut spara = |s: &mut spel::Spel| { let b = s.rita_platt(spel::DT); std::fs::write(format!("/tmp/red-{bild:02}.svg"), String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &b + "</svg>").unwrap(); bild += 1; };
             s.red_vaxla(); if !s.red { fel.push("F2 slog inte på".into()); }
             spara(&mut s);
             // klicka mitt på det första blocket (stenen)
@@ -339,6 +354,28 @@ fn main() {
             if let Some((p, _)) = s3.v.malflagga { s3.v.malflagga = Some((spel::v3::v3(p.x, 9.0, p.z), false)); }
             match s3.red_dom() { Some(d) if !d.klar => println!("omdöme flagga 9 m: {}", d.text), d => fel.push(format!("flagga 9 m upp sades gå: {:?}", d.map(|d| d.text))) }
             if fel.is_empty() { println!("redigeraren: välja, dra, höjd, katalogen ({} poster), ta bort, ångra, skicka, omdöme och Föreslå fungerar; {bild} bilder i /tmp/red-NN.svg", spel::katalog::KATALOG.len()); } else { println!("redigeraren: fel: {fel:?}"); std::process::exit(1) }
+        }
+        Some("tid") => {
+            // tid per bild i banorna (spelet och ritningen var för sig), figuren går fram och tillbaka
+            use spel::kontroller::*;
+            let mut banor: Vec<(String, spel::Spel)> = vec![("klätterbanan".into(), spel::Spel::ny_klatterbana(1280.0, 720.0)), ("övningsbanan".into(), spel::Spel::ny_bana(1280.0, 720.0))];
+            for (n, t) in spel::banor::BANOR { banor.push((n.to_string(), spel::Spel::ny_bana_ur_text(1280.0, 720.0, t))); }
+            for (namn, mut s) in banor {
+                let (mut ts, mut tr, mut kb) = (0.0f64, 0.0f64, 0usize); let mut forra: Vec<String> = vec![]; let mut byt = 0usize; let mut lager_byt = [0usize; 8];
+                for i in 0..600 {
+                    let t = if (i / 120) % 2 == 0 { HOGER } else { VANSTER };
+                    let a = std::time::Instant::now(); s.styr_vald(t); s.tick(spel::DT, false); let b = std::time::Instant::now();
+                    let bild = s.rita(spel::DT).to_string(); let c = std::time::Instant::now();
+                    // det som sidan byter: delarna (lager och del) som skiljer sig från förra bilden
+                    let delar: Vec<String> = bild.split(spel::bild::LAGER).flat_map(|l| l.split(spel::bild::DEL).map(|d| d.to_string()).collect::<Vec<_>>()).collect();
+                    if i >= 60 { ts += (b - a).as_secs_f64(); tr += (c - b).as_secs_f64(); kb += bild.len(); let inne = |d: &str| -> String { if d.starts_with("<!--t ") { d.splitn(2, "-->").nth(1).unwrap_or("").to_string() } else { d.to_string() } };
+                    for (j, d) in delar.iter().enumerate() { if forra.get(j) != Some(d) { let bara_flytt = forra.get(j).map(|f| inne(f) == inne(d) && d.starts_with("<!--t ")).unwrap_or(false); let d = if bara_flytt { "<!--t 0 0-->" } else { d.as_str() }; byt += d.len(); let l = bild.split(spel::bild::LAGER).scan(0usize, |acc, l| { let n = l.split(spel::bild::DEL).count(); *acc += n; Some(*acc) }).position(|e| e > j).unwrap_or(7).min(7); lager_byt[l] += d.len(); } } }
+                    if i == 300 && std::env::var("DELAR").is_ok() { let mut v: Vec<(usize, String, bool)> = delar.iter().enumerate().map(|(j, d)| (d.len(), d.chars().take(70).collect(), forra.get(j) == Some(d))).collect(); v.sort_by(|a, b| b.0.cmp(&a.0)); for x in v.iter().take(12) { println!("  {:6} {} {}", x.0, if x.2 { "samma" } else { "ny   " }, x.1); } }
+                    if std::env::var("KAM").is_ok() && (290..296).contains(&i) { println!("  kam {:.5} {:.5} {:.5} f {}", s.kam.pos.x, s.kam.pos.y, s.kam.pos.z, s.kam.f); }
+                    forra = delar;
+                }
+                println!("{namn:28} spelet {:.2} ms, ritningen {:.2} ms, {:.0} kB per bild, byts {:.0} kB (per lager {:?})", ts / 540.0 * 1000.0, tr / 540.0 * 1000.0, kb as f64 / 540.0 / 1000.0, byt as f64 / 540.0 / 1000.0, lager_byt.iter().map(|x| x / 540 / 1000).collect::<Vec<_>>());
+            }
         }
         Some("steg") => {
             // steglängd ur den ritade rörelsen, och steg per minut vid spelarens fart (gå 2,0, spring 5,2, smyg 1,0 m/s)

@@ -50,6 +50,7 @@ fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
     let mut s = String::with_capacity(120_000);
+    cache_ny_bild();
     let tq = steg(v.tid);
     let (w_, h_) = (k.w, k.h);
     let storm = v.storm; let kv = v.kvall;
@@ -131,8 +132,15 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             let p = [v3(xa, 0.0, z0), v3(xb, 0.0, z0), v3(xb, 0.0, 80.0), v3(xa, 0.0, 80.0)];
             poly(&mut s, k, &p, &mark, "");
             if pt.vatten { strandkant(&mut s, k, z0); }
-            if !pt.inne { markflackar(&mut s, k, z0.max(-260.0), 9.0, t as u64 + 2, &mark); }
-            markdrag(&mut s, k, if pt.inne { -10.0 } else { z0.max(-260.0) }, 9.0, t as u64 + 2, match pt.namn { "flod" | "örtagård" | "berg" => "gras", "fängelse" | "syn i himlen" | "hus" | "synagoga" => "sten", _ => "sand" }, &mark);
+            // fläckar och markdrag i djupband: varje band flyttas med kameran och ritas om först när felet syns
+            // (det långa bandet längst bort nästan aldrig); bandet ritas en fjärdedels bild bredare åt varje håll
+            let zlag = if pt.inne { -10.0 } else { z0.max(-260.0) };
+            let stil_drag = match pt.namn { "flod" | "örtagård" | "berg" => "gras", "fängelse" | "syn i himlen" | "hus" | "synagoga" => "sten", _ => "sand" };
+            for (bi, (zn, zf)) in [(9.0f32, 6.0f32), (6.0, 4.0), (4.0, 2.0), (2.0, 0.0), (0.0, -2.0), (-2.0, -4.0), (-4.0, -7.0), (-7.0, -11.0), (-11.0, -17.0), (-17.0, -26.0), (-26.0, -45.0), (-45.0, -90.0), (-90.0, -260.0)].into_iter().enumerate() {
+                let (zn, zf) = (zn, zf.max(zlag)); if zn <= zf { continue; }
+                s.push_str(DEL);
+                cachad(&mut s, k, hash(&(4u8, t, bi)), Some(hash(&(mark.as_str(), pt.inne))), ([0.0, 0.0, zf], [0.0, 0.0, zn]), 0.25, 1.2, |s, kk| { let kb = bredare(kk, 0.25); if !pt.inne { markflackar(s, &kb, zf, zn, t as u64 + 2, &mark); } markdrag(s, &kb, zf, zn, t as u64 + 2, stil_drag, &mark); });
+            }
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
             if pt.inne {
                 let (vf, murad, stolpar) = crate::plats::innevagg(pt.namn);
@@ -196,9 +204,10 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
         match d {
-            D::Block(i) => rita_block(&mut s, k, &v.block[*i]),
+            D::Block(i) => { let bl = v.block[*i]; let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(1u8, *i)), Some(hash(&[bl.c.x, bl.c.y, bl.c.z, bl.h.x, bl.h.y, bl.h.z, bl.sort as f32].map(f32::to_bits))), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_block(s, kk, &bl)) }
             D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
-            D::Aktor(i) => rita_aktor(&mut s, v, k, *i),
+            // figurerna: ritas med förra kameran och jämförs; står de still flyttas de bara med kameran
+            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), None, (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)) }
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
             D::BatFram(i) => rita_bat(&mut s, v, k, *i, 2),
@@ -209,8 +218,13 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                     w!(s, r##"<path d="M{} {}Q{} {} {} {}Z" fill="#1c1410"/>"##, N(sx - rw * 0.35), N(sy), N(sx), N(sy - rh * 1.4), N(sx + rw * 0.35), N(sy));
                 }
             }
-            D::Sak(sort, x, z, st) => rita_sak(&mut s, k, sort, *x, *z, *st, tq),
-            D::Foremal(i) => { let (p, sort, _) = v.foremal[*i]; if let Some((sx, sy, sc)) = k.proj(p) { rita_foremal(&mut s, sort, sx, sy, sc, *i); } }
+            D::Sak(sort, x, z, st) => {
+                // växterna svajar (12 gånger i sekunden): då ritas de om; allt annat flyttas bara med kameran
+                let svaj = crate::recept::motiv_for(sort).map(|n| matches!(n, "busk" | "trad" | "oliv" | "palm" | "vass" | "tuva")).unwrap_or(false);
+                let (mn, mx) = lada(d).unwrap();
+                cachad(&mut s, k, hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())), Some(if svaj { tq.to_bits() as u64 } else { 0 }), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq))
+            }
+            D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(3u8, *i)), Some(hash(&(sort, p.x.to_bits(), p.y.to_bits(), p.z.to_bits()))), (mn, mx), f32::INFINITY, 0.4, ritf) } }
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
@@ -697,4 +711,62 @@ fn ordna<T>(lista: &mut Vec<(f32, T)>, k: &Kamera, lada: impl Fn(&T) -> Option<(
     }
     let mut gamla: Vec<Option<(f32, T)>> = lista.drain(..).map(Some).collect();
     for i in ordning { lista.push(gamla[i].take().unwrap()); }
+}
+
+fn hash<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
+
+/// En del som står still i världen och ritats förut (kamerans läge då, delens djup, texten)
+struct Cachad { cam: V3, f: f32, skak: (f32, f32), giltig: u64, dmin: f32, dmax: f32, inne: String, sedd: u64 }
+thread_local! { static CACHE: std::cell::RefCell<(u64, std::collections::HashMap<u64, Cachad>)> = std::cell::RefCell::new((0, std::collections::HashMap::new())); }
+/// ny bild: delar som inte syntes på länge glöms
+pub fn cache_ny_bild() { CACHE.with(|c| { let mut c = c.borrow_mut(); c.0 += 1; let n = c.0; if n % 120 == 0 { c.1.retain(|_, v| n - v.sedd < 240); } }); }
+
+/// Prestanda (2026-12-08): när kameran följer figuren ändras varje del i varje bild och sidan byggde om allt (100 kB per
+/// bild). En del som står still i världen flyttas nu bara: går kameran i sidled eller höjdled flyttas allt på samma djup
+/// lika mycket (f/djup per meter), så delen skrivs "<!--t dx dy-->" + samma text som förra gången, och sidan byter bara
+/// dess transform. Delen ritas om när kameran gått i djupled eller zoomat, när delen ändrats (`giltig`), eller när
+/// felet blir synligt: en del som sträcker sig från djupet dmin till dmax flyttas olika mycket fram och bak (över `tol`
+/// px: 0,4 för saker och figurer, 1,2 för markens fläckar och drag, som inte står i kontakt med något).
+fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([f32; 3], [f32; 3]), marg: f32, tol: f32, rita: impl Fn(&mut String, &Kamera)) {
+    let (dmin, dmax) = ((k.pos.z - mx[2]).max(0.3), (k.pos.z - mn[2]).max(0.3));
+    CACHE.with(|c| {
+        let mut c = c.borrow_mut();
+        let n = c.0;
+        if let Some(e) = c.1.get_mut(&id) {
+            let (dx, dy) = (k.pos.x - e.cam.x, k.pos.y - e.cam.y);
+            let fel = (dx.abs() + dy.abs()) * k.f * (1.0 / e.dmin - 1.0 / e.dmax);
+            // flytten för delens mitt (medel av 1/djup)
+            let sm = k.f * 0.5 * (1.0 / e.dmin + 1.0 / e.dmax);
+            let (tx, ty) = (-dx * sm + k.skak.0 - e.skak.0, dy * sm + k.skak.1 - e.skak.1);
+            if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && fel < tol && tx.abs() <= marg * k.w + 0.01 && ty.abs() <= marg * k.h + 0.01 {
+                // samma del? giltig: delens egna data; annars ritas den med den gamla kameran och jämförs
+                let samma = match giltig { Some(g) => g == e.giltig, None => { let kr = Kamera { pos: e.cam, skak: e.skak, ..*k }; let mut t = String::new(); rita(&mut t, &kr); t == e.inne } };
+                if samma { w!(s, "<!--t {} {}-->", N(tx), N(ty)); s.push_str(&e.inne); e.sedd = n; return; }
+            }
+        }
+        let mut inne = String::new(); rita(&mut inne, k);
+        w!(s, "<!--t 0 0-->"); s.push_str(&inne);
+        c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig: giltig.unwrap_or(0), dmin, dmax, inne, sedd: n });
+    });
+}
+/// en kamera som ser lika mycket till, men ritar mer åt sidorna (för delar som flyttas en bit innan de ritas om)
+fn bredare(k: &Kamera, andel: f32) -> Kamera { let extra = k.w * andel; Kamera { w: k.w + 2.0 * extra, skak: (k.skak.0 - extra, k.skak.1), ..*k } }
+
+/// En bild med flyttade delar ("<!--t dx dy-->text") som vanlig SVG: varje sådan del i en <g transform>. För allt som
+/// sparar bilden (serien, proven, förhandsbilder); sidan själv sätter bara transformen.
+pub fn platt(b: &str) -> String {
+    let mut ut = String::with_capacity(b.len() + 1024);
+    let mut rest = b;
+    while let Some(i) = rest.find("<!--t ") {
+        ut.push_str(&rest[..i]);
+        let efter = &rest[i + 6..];
+        let Some(e) = efter.find("-->") else { break };
+        let tr = &efter[..e];
+        let inne = &efter[e + 3..];
+        let slut = [inne.find(DEL), inne.find(LAGER)].into_iter().flatten().min().unwrap_or(inne.len());
+        ut.push_str("<g transform=\"translate("); ut.push_str(tr); ut.push_str(")\">"); ut.push_str(&inne[..slut]); ut.push_str("</g>");
+        rest = &inne[slut..];
+    }
+    ut.push_str(rest);
+    ut
 }

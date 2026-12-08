@@ -162,6 +162,11 @@ let laddare: js::Tokens = quote! {
         // högerklick: ingen meny över spelet, och alla tangenter släpps (förut fastnade en tangent och figuren sprang vidare)
         window.addEventListener("contextmenu", function (e) { slapp_alla(); if (e.target.closest && e.target.closest("#film")) { e.preventDefault(); } });
         window.addEventListener("mousedown", function (e) { if (e.button != 0) { slapp_alla(); } });
+        // höger musknapp: dra i bilden för att flytta kameran
+        var hdra = null;
+        film.addEventListener("mousedown", function (e) { if (e.button == 2) { hdra = [e.clientX, e.clientY]; e.preventDefault(); } });
+        window.addEventListener("mousemove", function (e) { if (hdra) { var r = film.getBoundingClientRect(); ex.kam_dra((e.clientX - hdra[0]) * W / r.width, (e.clientY - hdra[1]) * H / r.height); hdra = [e.clientX, e.clientY]; } });
+        window.addEventListener("mouseup", function (e) { if (e.button == 2) { hdra = null; } });
         document.addEventListener("visibilitychange", slapp_alla);
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
@@ -169,7 +174,7 @@ let laddare: js::Tokens = quote! {
         // bildens lager (himmel, mark, figurer, text): bara de som ändrats byts
         var lagren = scen.children; var forra_lager = []; var forra_delar = []; for (var l0 = 0; l0 < lagren.length; l0++) { forra_delar.push([]); matt.per[l0] = 0; } var svgns = "http://www.w3.org/2000/svg";
         // ett lager i delar (en figur, en sak, ett vågband …): bara de delar som ändrats byts
-        function byt_lager(g, gamla, text) { var d = text.split("<!--del-->"); while (g.children.length < d.length) { g.appendChild(document.createElementNS(svgns, "g")); gamla.push(null); } while (g.children.length > d.length) { g.removeChild(g.lastChild); gamla.pop(); } var n = 0; for (var j = 0; j < d.length; j++) { if (gamla[j] !== d[j]) { g.children[j].innerHTML = d[j]; gamla[j] = d[j]; n = n + 1; } } return n; }
+        function byt_lager(g, gamla, text) { var d = text.split("<!--del-->"); while (g.children.length < d.length) { g.appendChild(document.createElementNS(svgns, "g")); gamla.push(null); } while (g.children.length > d.length) { g.removeChild(g.lastChild); gamla.pop(); } var n = 0; for (var j = 0; j < d.length; j++) { var t = d[j]; var tr = ""; if (t.lastIndexOf("<!--t ", 0) === 0) { var e = t.indexOf("-->"); tr = t.substring(6, e); t = t.substring(e + 3); } var c = g.children[j]; if (gamla[j] !== t) { c.innerHTML = t; gamla[j] = t; n = n + 1; } if (c.flytt !== tr) { if (tr === "") { c.removeAttribute("transform"); } else { c.setAttribute("transform", "translate(" + tr + ")"); } c.flytt = tr; } } return n; }
         var fps = document.getElementById("fps");
         function bild(t) {
             var dt = Math.min(50, t - forra_t); forra_t = t;
