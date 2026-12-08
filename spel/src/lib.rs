@@ -20,6 +20,7 @@ pub mod bokprotokoll;
 #[path = "../design/nivaer.rs"] pub mod nivaer;
 #[path = "../design/stilar.rs"] pub mod stilar;
 #[path = "../design/katalog.rs"] pub mod katalog;
+#[path = "../design/banor.rs"] pub mod banor;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; }
 
 use bild::{Bubbla, Textruta};
@@ -745,3 +746,28 @@ impl Spel {
         let _ = write!(s, r##"<g transform="translate({} {})"><rect x="{}" y="-20" width="{}" height="32" rx="8" fill="#2a211c" opacity=".85"/><text x="0" y="2" font-size="17" font-family="sans-serif" fill="#fff3c4" text-anchor="middle" textLength="{}" lengthAdjust="spacingAndGlyphs">{}</text></g>"##, r(self.kam.w / 2.0), r(self.kam.h - 34.0), r(-b / 2.0), r(b), r(b - 28.0), rad);
     }
 }
+
+impl Spel {
+    /// En bana ur redigerarens text ("Skicka"): staden, figuren Du vid START, blocken, sakerna och målet.
+    pub fn ny_bana_ur_text(w: f32, h: f32, text: &str) -> Spel {
+        let mut s = Spel::ny_klatterbana(w, h);
+        s.v.block.clear(); s.v.bygg_om_block(); s.v.foremal.clear();
+        let mut mal = None; let mut start = None;
+        for rad in text.lines() {
+            let d: Vec<&str> = rad.split_whitespace().collect();
+            let tal = |i: usize| d.get(i).and_then(|t| t.parse::<f32>().ok()).unwrap_or(0.0);
+            match d.first().copied() {
+                Some(k @ ("STEN" | "LADA" | "HUS")) => { let sort = match k { "HUS" => varld::HUS, "LADA" => varld::LADA, _ => varld::STEN }; s.v.lagg_block(v3(tal(1), tal(2), tal(3)), v3(tal(4), tal(5), tal(6)), sort); }
+                Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = s.v.golv_y(x, z); s.v.foremal.push((v3(x, y, z), p, None)); } }
+                Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
+                Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
+                _ => {}
+            }
+        }
+        if let Some(n) = s.niva.as_mut() { if let Some(m) = mal { n.mal = m; } }
+        s.v.malflagga = mal.map(|m| (m, false));
+        if let (Some(p), Some(d)) = (start, s.niva.as_ref().map(|n| n.du)) { let p = v3(p.x, s.v.golv_y(p.x, p.z) + 0.05, p.z); s.teleport(d, p); }
+        s
+    }
+}
+#[no_mangle] pub extern "C" fn bana_ur(i: u32) { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); if let Some((_, t)) = banor::BANOR.get(i as usize) { unsafe { SPEL = Some(Spel::ny_bana_ur_text(w, h, t)); } } }
