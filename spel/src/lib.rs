@@ -17,6 +17,7 @@ pub mod bokprotokoll;
 #[path = "../design/recept.rs"] pub mod recept;
 #[path = "../design/kontroller.rs"] pub mod kontroller;
 #[path = "../design/nivaer.rs"] pub mod nivaer;
+#[path = "../design/stilar.rs"] pub mod stilar;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; }
 
 use bild::{Bubbla, Textruta};
