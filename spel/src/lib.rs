@@ -63,6 +63,8 @@ pub struct Spel {
     pub nivaer_pa: bool, pub niva: Option<Niva>, pub niva_vantar: Option<usize>,
     /// nivåredigeraren (src/redigera.rs): på/av, det valda, om det dras, lägen att ångra till
     pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>,
+    /// förlåtande hopp (Celeste): ett hopp tryckt strax före landningen sparas (buffert), och man kan hoppa en kort stund efter en kant (coyote time)
+    pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -94,7 +96,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![] };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false };
         s.starta(0);
         s
     }
@@ -530,7 +532,15 @@ impl Spel {
         if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & SPRINGA != 0 && ak.hallning == 0; }
         else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; ak.vel.x *= 0.25; ak.vel.z *= 0.25; if !self.bana { let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); } }
         // hopp: från marken; den som ligger reser sig först, den som hukar tar sats (högre hopp)
-        if tangenter & HOPPA != 0 && ak.mark && ak.vy == 0.0 { if ak.hallning == 2 { ak.hallning = 0; } else { ak.vy = if ak.hallning == 1 { 7.2 } else { 6.0 }; ak.hallning = 0; } }
+        // hopp: nytt tryck sparas 0,12 s (buffert); från marken eller upp till 0,1 s efter en kant (coyote time)
+        let nytt = tangenter & HOPPA != 0 && !self.hopp_nere;
+        if nytt { self.hopp_buffert = 0.12; } else { self.hopp_buffert = (self.hopp_buffert - DT).max(0.0); }
+        if ak.mark { self.coyote = 0.1; } else { self.coyote = (self.coyote - DT).max(0.0); }
+        if self.hopp_buffert > 0.0 && (ak.mark || self.coyote > 0.0) && ak.vy <= 0.0 {
+            if ak.hallning == 2 { ak.hallning = 0; } else { ak.vy = if ak.hallning == 1 { 7.2 } else { 6.0 }; ak.hallning = 0; ak.mark = false; }
+            self.hopp_buffert = 0.0; self.coyote = 0.0;
+        }
+        self.hopp_nere = tangenter & HOPPA != 0;
     }
     /// hårkorsets punkt på marken (y = 0), om musen pekar under horisonten
     pub fn sikte_pa_marken(&self) -> Option<V3> {

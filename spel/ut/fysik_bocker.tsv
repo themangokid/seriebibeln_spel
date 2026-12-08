@@ -10,7 +10,7 @@ RUT	2026-12-08 11:37	4e339e98	85	0	1		{}
 1SA	2026-12-08 11:37	4e339e98	811	1	13	Första Samuelsboken 28:7 313: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
 2SA	2026-12-08 16:17	bfafac4a	695	0	6		{}
 1KI	2026-12-08 11:37	4e339e98	817	1	7	Första Kungaboken 2:26 369: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
-2KI	2026-12-08 11:24	bbdf58c1	719	1	6	Andra Kungaboken 10:25 405: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
+2KI	2026-12-08 16:21	489432b1	719	1	6	Andra Kungaboken 10:25 405: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
 1CH	2026-12-08 11:37	4e339e98	942	0	8		{}
 2CH	2026-12-08 11:47	1d3e260f	821	0	8		{}
 EZR	2026-12-08 11:47	1d3e260f	280	0	5		{}
@@ -18,7 +18,7 @@ NEH	2026-12-08 11:47	1d3e260f	406	0	8		{}
 EST	2026-12-08 11:47	1d3e260f	167	0	2		{}
 JOB	2026-12-08 12:00	fa450bbc	1070	0	1		{}
 PSA	2026-12-08 12:00	fa450bbc	2527	0	22		{}
-PRO	2026-12-08 11:24	bbdf58c1	915	0	4		{}
+PRO	2026-12-08 16:21	489432b1	915	0	5		{}
 ECC	2026-12-08 12:00	fa450bbc	222	0	1		{}
 SNG	2026-12-08 12:00	fa450bbc	117	0	0		{}
 ISA	2026-12-08 12:17	fe23af6a	1292	0	4		{}
@@ -63,5 +63,5 @@ JAS	2026-12-08 15:24	bfafac4a	108	0	0		{}
 1JN	2026-12-08 15:24	bfafac4a	105	0	0		{}
 2JN	2026-12-08 16:17	bfafac4a	13	0	0		{}
 3JN	2026-12-08 16:17	bfafac4a	15	0	0		{}
-JUD	2026-12-08 00:38	be37d6f5	25	0	0		{}
-REV	2026-12-08 00:38	be37d6f5	405	1	1	Uppenbarelseboken 8:13 141: Örnen talar men finns inte i scenen	{"Örnen talar men finns inte i scenen": 1}
+JUD	2026-12-08 16:21	489432b1	25	0	0		{}
+REV	2026-12-08 16:21	489432b1	405	1	1	Uppenbarelseboken 8:13 141: Örnen talar men finns inte i scenen	{"Örnen talar men finns inte i scenen": 1}
