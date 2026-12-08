@@ -204,7 +204,7 @@ fn main() {
                     s.styr_vald(tangent); s.tick(spel::DT, false); t += spel::DT;
                     if std::env::var("SPAR").is_ok() && ((t - t0) / spel::DT) as usize % 60 == 0 { println!("  t {:5.1} fas {fas} p {:6.2} {:5.2} {:6.2} mål {:6.2} {:5.2} {:6.2} tangent {tangent} mark {}", t - t0, p.x, p.y, p.z, mal.x, mal.y, mal.z, s.v.aktorer[du].mark); }
                     // BILD=1: en bild mitt i nivån → /tmp/niva.svg
-                    if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == 360 { let defs = spel::Spel::defs(); let bild = s.rita(spel::DT).to_string(); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
+                    if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == std::env::var("BILD").ok().and_then(|x| x.parse().ok()).unwrap_or(360) { let defs = spel::Spel::defs(); let bild = s.rita(spel::DT).to_string(); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
                 }
                 let n = s.niva.as_ref().unwrap();
                 println!("{b} {k}:{v} {:7} {} på {:.0} s{}", m.namn, if n.klar { "klarad" } else { "INTE klarad" }, t - t0, if sedd > 0 { format!(", sedd {sedd} gånger") } else { String::new() });
