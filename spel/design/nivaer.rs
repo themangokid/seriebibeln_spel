@@ -20,16 +20,24 @@ pub struct Mall {
     pub vakter: bool,
     /// meter till målet (åt höger)
     pub langd: f32,
+    /// bara i dessa kapitel (tomt = hela Bibeln)
+    pub kapitel: &'static [(&'static str, u32)],
+    /// klätterbygget: stenblock, en låda och ett hus med platt tak; målet är uppe på taket
+    pub bygge: bool,
+    /// nivån spelas utomhus på den här platsen ("" = där takten är)
+    pub plats: &'static str,
 }
 
 pub const MALLAR: &[Mall] = &[
-    Mall { namn: "vandra", satt: Satt::Na, mal: "Gå till målet", ord: &["gav sig i väg", "vandrade till", "vandrade genom", "drog vidare", "drog upp till", "drog ner till", "reste till", "gick upp till", "gick ner till", "begav sig"], sak: "", antal: 0, vakter: false, langd: 28.0 },
-    Mall { namn: "fly", satt: Satt::Na, mal: "Fly undan – spring till målet", ord: &["flydde", "flyr", "fly till", "rymde"], sak: "", antal: 0, vakter: false, langd: 34.0 },
-    Mall { namn: "smyga", satt: Satt::Na, mal: "Smyg förbi vakterna (huka: C, ligg: Z)", ord: &["i hemlighet", "smög", "vakterna", "väktarna", "spejare", "spejarna"], sak: "", antal: 0, vakter: true, langd: 30.0 },
-    Mall { namn: "följa", satt: Satt::Na, mal: "Följ efter", ord: &["följde honom", "följde efter", "följ mig", "följde jesus"], sak: "", antal: 0, vakter: false, langd: 22.0 },
-    Mall { namn: "samla", satt: Satt::Bara, mal: "Samla och bär till målet (E)", ord: &["samlade", "plockade", "samla in", "skördade", "fyllde tolv korgar", "fyllde korgar"], sak: "korg", antal: 4, vakter: false, langd: 10.0 },
-    Mall { namn: "bära", satt: Satt::Bara, mal: "Bär sakerna till målet (E)", ord: &["bar fram", "bar dit", "bar ut", "bar in", "bar upp", "hämtade vatten", "bar vatten", "bar stenar"], sak: "kruka", antal: 3, vakter: false, langd: 10.0 },
-    Mall { namn: "bygga", satt: Satt::Bara, mal: "Bär stenarna till bygget (E)", ord: &["byggde ett altare", "byggde där ett altare", "byggde staden", "byggde upp", "byggde huset", "byggde muren", "reste ett altare", "murarna", "muren", "lade grunden"], sak: "sten", antal: 5, vakter: false, langd: 9.0 },
+    // Mark 2:4 "tog de bort taket": upp på taket via stenblock och en låda (huka och hoppa för det högsta steget). Test: ett kapitel.
+    Mall { namn: "klättra", satt: Satt::Na, mal: "Upp på taket! Hoppa på stenarna (mellanslag/J), huka först (C) för högre hopp", ord: &["taket"], sak: "", antal: 0, vakter: false, langd: 12.0, kapitel: &[("MRK", 2)], bygge: true, plats: "stad" },
+    Mall { namn: "vandra", satt: Satt::Na, mal: "Gå till målet", ord: &["gav sig i väg", "vandrade till", "vandrade genom", "drog vidare", "drog upp till", "drog ner till", "reste till", "gick upp till", "gick ner till", "begav sig"], sak: "", antal: 0, vakter: false, langd: 28.0, kapitel: &[], bygge: false, plats: "" },
+    Mall { namn: "fly", satt: Satt::Na, mal: "Fly undan – spring till målet", ord: &["flydde", "flyr", "fly till", "rymde"], sak: "", antal: 0, vakter: false, langd: 34.0, kapitel: &[], bygge: false, plats: "" },
+    Mall { namn: "smyga", satt: Satt::Na, mal: "Smyg förbi vakterna (huka: C, ligg: Z)", ord: &["i hemlighet", "smög", "vakterna", "väktarna", "spejare", "spejarna"], sak: "", antal: 0, vakter: true, langd: 30.0, kapitel: &[], bygge: false, plats: "" },
+    Mall { namn: "följa", satt: Satt::Na, mal: "Följ efter", ord: &["följde honom", "följde efter", "följ mig", "följde jesus"], sak: "", antal: 0, vakter: false, langd: 22.0, kapitel: &[], bygge: false, plats: "" },
+    Mall { namn: "samla", satt: Satt::Bara, mal: "Samla och bär till målet (E)", ord: &["samlade", "plockade", "samla in", "skördade", "fyllde tolv korgar", "fyllde korgar"], sak: "korg", antal: 4, vakter: false, langd: 10.0, kapitel: &[], bygge: false, plats: "" },
+    Mall { namn: "bära", satt: Satt::Bara, mal: "Bär sakerna till målet (E)", ord: &["bar fram", "bar dit", "bar ut", "bar in", "bar upp", "hämtade vatten", "bar vatten", "bar stenar"], sak: "kruka", antal: 3, vakter: false, langd: 10.0, kapitel: &[], bygge: false, plats: "" },
+    Mall { namn: "bygga", satt: Satt::Bara, mal: "Bär stenarna till bygget (E)", ord: &["byggde ett altare", "byggde där ett altare", "byggde staden", "byggde upp", "byggde huset", "byggde muren", "reste ett altare", "murarna", "muren", "lade grunden"], sak: "sten", antal: 5, vakter: false, langd: 9.0, kapitel: &[], bygge: false, plats: "" },
 ];
 
 /// böcker som inte är berättelse (poesi, profetior i tal, brev): inga nivåer där tills vidare

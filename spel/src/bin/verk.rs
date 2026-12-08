@@ -165,6 +165,7 @@ fn main() {
         Some("nivaprov") => {
             // varje mall provas på sin första plats i Bibeln (eller BOK K:V): en enkel spelare (bot) ska klara nivån
             use spel::kontroller::*;
+            use spel::v3::v3;
             let fall: Vec<(String, u32, u32)> = match (&bok, a.get(1)) {
                 (Some(b), Some(kv)) => { let (k, v) = kv.split_once(':').expect("K:V"); vec![(b.clone(), k.parse().unwrap(), v.parse().unwrap())] }
                 _ => (0..spel::nivaer::MALLAR.len()).filter_map(|m| spel::gen::nivaer::NIVAER.iter().find(|n| n.3 as usize == m).map(|n| (n.0.to_string(), n.1 as u32, n.2 as u32))).collect(),
@@ -179,6 +180,7 @@ fn main() {
                 let m = &spel::nivaer::MALLAR[mall];
                 let mut sedd = 0;
                 let t0 = t;
+                let (mut fas, mut fast, mut forra_x) = (0, 0, f32::MAX);
                 while t - t0 < 150.0 {
                     let n = s.niva.as_ref().unwrap();
                     if n.klar { break; }
@@ -187,13 +189,17 @@ fn main() {
                     let bar = s.v.foremal.iter().any(|f| f.2 == Some(du));
                     let mal = if m.satt == spel::nivaer::Satt::Na || bar { n.mal } else {
                         n.saker.iter().filter_map(|&i| s.v.foremal.get(i)).filter(|f| f.2.is_none() && (f.0 - n.mal).plan().len() >= 2.0).map(|f| f.0).min_by(|x, y| (*x - p).plan().len().total_cmp(&(*y - p).plan().len())).unwrap_or(n.mal) };
+                    // klätterbygget: först fram till stenarnas rad, sedan åt höger; står man still mot ett block hoppar man ur huk
+                    let mal = if m.bygge { if fas == 0 && (p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
                     let d = mal - p;
                     let mut tangent = if m.vakter { HUKA } else { 0 };
+                    if m.bygge && fas == 1 { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; } }
                     if d.x > 0.3 { tangent |= HOGER } else if d.x < -0.3 { tangent |= VANSTER }
                     if d.z > 0.3 { tangent |= BAK } else if d.z < -0.3 { tangent |= FRAM }
                     let nara = d.plan().len() < if bar { 1.0 } else { 0.9 };
                     if m.satt == spel::nivaer::Satt::Bara && nara && !e_forra { tangent = ANVAND; e_forra = true; } else { e_forra = false; }
                     s.styr_vald(tangent); s.tick(spel::DT, false); t += spel::DT;
+                    if std::env::var("SPAR").is_ok() && ((t - t0) / spel::DT) as usize % 60 == 0 { println!("  t {:5.1} fas {fas} p {:6.2} {:5.2} {:6.2} mål {:6.2} {:5.2} {:6.2} tangent {tangent} mark {}", t - t0, p.x, p.y, p.z, mal.x, mal.y, mal.z, s.v.aktorer[du].mark); }
                     // BILD=1: en bild mitt i nivån → /tmp/niva.svg
                     if std::env::var("BILD").is_ok() && ((t - t0) / spel::DT) as usize == 360 { let defs = spel::Spel::defs(); let bild = s.rita(spel::DT).to_string(); std::fs::write("/tmp/niva.svg", String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &bild + "</svg>").unwrap(); }
                 }
