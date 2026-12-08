@@ -72,6 +72,7 @@ impl Gl {
                 if !m.0.index.is_empty() { self.rita.extend_from_slice(&[m.0.id as f32, dx, dy]); }
             } else {
                 #[cfg(not(target_arch = "wasm32"))] let t1 = std::time::Instant::now();
+                #[cfg(not(target_arch = "wasm32"))] let tdel = std::time::Instant::now();
                 let lista = scen::las_del(d, &mut self.defs);
                 #[cfg(not(target_arch = "wasm32"))] { self.tid_las += t1.elapsed().as_secs_f32() * 1000.0; }
                 self.horn.clear(); self.index.clear();
@@ -79,6 +80,7 @@ impl Gl {
                 self.nasta_id += 1; let id = self.nasta_id;
                 self.delnat.insert(nyckel, (DelNat { id, horn: self.horn.clone(), index: self.index.clone() }, n));
                 if !self.index.is_empty() { self.rita.extend_from_slice(&[id as f32, dx, dy]); self.nya_delar.push(nyckel); }
+                #[cfg(not(target_arch = "wasm32"))] if std::env::var("DYRA").is_ok() { let ms = tdel.elapsed().as_secs_f32() * 1000.0; if ms > 0.08 { eprintln!("bild {n} del {:.2} ms, {} ritningar, {} trianglar: {}", ms, lista.len(), self.index.len() / 3, d.chars().take(70).collect::<String>()); } }
                 #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").is_ok() && n % 100 == 0 && self.horn.len() > 300 { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, d.chars().take(110).collect::<String>()); }
             }
         }
