@@ -51,6 +51,7 @@ fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
     let mut s = String::with_capacity(120_000);
     cache_ny_bild();
+    let mut t_m = Matt::ny();
     let tq = steg(v.tid);
     let (w_, h_) = (k.w, k.h);
     let storm = v.storm; let kv = v.kvall;
@@ -93,6 +94,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     s.push_str(DEL);
     { let (y0, hh) = (k.hor - h_ * 0.09, h_ * 0.13); w!(s, r##"<linearGradient id="dis2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{botten}" stop-opacity="0"/><stop offset=".55" stop-color="{botten}" stop-opacity=".75"/><stop offset="1" stop-color="{botten}" stop-opacity="0"/></linearGradient><rect x="0" y="{}" width="{}" height="{}" fill="url(#dis2)"/>"##, N(y0), N(w_), N(hh)); }
     s.push_str(LAGER);
+    mat(0, &mut t_m);
     // ---- sjön: band av Gerstnervågor, längst bort först ----
     let n_rad = if matches!(v.plats, Plats::Typ(t) if !crate::plats::PLATSER[t as usize].vatten) { 0 } else { 26 };
     // raderna ligger fast i världens z och punkterna i ett fast rutnät i x (förut följde båda kameran)
@@ -181,6 +183,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
     enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
+    mat(1, &mut t_m);
     let mut lista: Vec<(f32, D)> = vec![];
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
@@ -206,11 +209,14 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     };
     ordna(&mut lista, k, |d| lada(d), |d| matches!(d, D::Block(_)));
+    mat(2, &mut t_m);
     // det som står längre bort än allt rörligt hör till marklagret
     let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_));
     let mut skilt = false;
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
+        let slag = match d { D::Block(_) => 0, D::Aktor(_) => 1, D::Sak(..) => 2, D::Foremal(_) => 3, D::Regn(_) => 4, _ => 5 };
+        let mut t_d = Matt::ny();
         match d {
             D::Block(i) => { let bl = v.block[*i]; let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(1u8, *i)), Some(hash(&[bl.c.x, bl.c.y, bl.c.z, bl.h.x, bl.h.y, bl.h.z, bl.sort as f32].map(f32::to_bits))), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_block(s, kk, &bl)) }
             D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
@@ -238,10 +244,12 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
         }
+        slag_mat(slag, &mut t_d);
     }
     if !skilt { s.push_str(LAGER); }
     s.push_str(DEL);
     // ---- markör över Jesus: en liten gyllene pil ovanför huvudet, så att man alltid ser vem han är ----
+    mat(3, &mut t_m);
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.namn == "Jesus" && a.sjunker == 0.0) {
         if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02, a.pos.z)) {
             let r = (0.16 * sc).clamp(5.0, 20.0);
@@ -285,6 +293,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if let Some(r) = ruta { if let Some(b) = rita_textruta(&mut s, r, w_, h_) { upptaget.push(b); } }
     for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
+    mat(4, &mut t_m);
     s
 }
 fn blanda_rgb(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (f32, f32, f32) { (lerp(a.0 as f32, b.0 as f32, t), lerp(a.1 as f32, b.1 as f32, t), lerp(a.2 as f32, b.2 as f32, t)) }
@@ -830,3 +839,20 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     (a.blink < 0.0, a.sover, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
     h.finish()
 }
+
+/// Mätning av bildens delar (bara utanför webbläsaren; `bild::tider()`): himlen, marken, listan och ordningen, delarna,
+/// resten (pilar, bubblor, text). I wasm gör den ingenting.
+struct Matt { #[cfg(not(target_arch = "wasm32"))] t: std::time::Instant }
+impl Matt { fn ny() -> Matt { Matt { #[cfg(not(target_arch = "wasm32"))] t: std::time::Instant::now() } } }
+thread_local! { static TIDER: std::cell::RefCell<[f64; 5]> = std::cell::RefCell::new([0.0; 5]); }
+#[allow(unused_variables)]
+fn mat(i: usize, m: &mut Matt) {
+    #[cfg(not(target_arch = "wasm32"))] { let n = std::time::Instant::now(); let d = (n - m.t).as_secs_f64() * 1000.0; m.t = n; TIDER.with(|t| t.borrow_mut()[i] += d); }
+}
+/// summan av tiderna sedan förra anropet (ms): himlen, marken, listan och ordningen, delarna, resten
+pub fn tider() -> [f64; 5] { TIDER.with(|t| std::mem::take(&mut *t.borrow_mut())) }
+thread_local! { static SLAG: std::cell::RefCell<[f64; 6]> = std::cell::RefCell::new([0.0; 6]); }
+#[allow(unused_variables)]
+fn slag_mat(i: usize, m: &mut Matt) { #[cfg(not(target_arch = "wasm32"))] { let d = m.t.elapsed().as_secs_f64() * 1000.0; SLAG.with(|t| t.borrow_mut()[i] += d); } }
+/// delarnas tid per slag (ms, sedan förra anropet): block, figurer, saker, föremål, regn, övrigt
+pub fn slag_tider() -> [f64; 6] { SLAG.with(|t| std::mem::take(&mut *t.borrow_mut())) }

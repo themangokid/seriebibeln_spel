@@ -377,6 +377,9 @@ fn main() {
                     if std::env::var("FIGURER").is_ok() { fig_forra = (0..s.v.aktorer.len()).map(|a| spel::bild::aktor_nyckel(&s.v, a)).collect(); }
                     forra = delar;
                 }
+                let td = spel::bild::tider(); let nb = 600.0; println!("  delar av ritningen (ms per bild): himlen {:.2}, marken {:.2}, listan och ordningen {:.2}, delarna {:.2}, resten {:.2}", td[0] / nb, td[1] / nb, td[2] / nb, td[3] / nb, td[4] / nb);
+                { let t0 = std::time::Instant::now(); let mut x = 0u64; for _ in 0..100 { for a in 0..s.v.aktorer.len() { x ^= spel::bild::aktor_nyckel(&s.v, a); } } println!("  figurernas nycklar: {:.3} ms per bild ({} figurer) {}", t0.elapsed().as_secs_f64() * 10.0, s.v.aktorer.len(), x % 2); }
+                let sl = spel::bild::slag_tider(); println!("  delarna per slag: block {:.2}, figurer {:.2}, saker {:.2}, föremål {:.2}, regn {:.2}, övrigt {:.2}", sl[0] / nb, sl[1] / nb, sl[2] / nb, sl[3] / nb, sl[4] / nb, sl[5] / nb);
                 println!("{namn:28} spelet {:.2} ms, ritningen {:.2} ms, {:.0} kB per bild, byts {:.0} kB (per lager {:?})", ts / 540.0 * 1000.0, tr / 540.0 * 1000.0, kb as f64 / 540.0 / 1000.0, byt as f64 / 540.0 / 1000.0, lager_byt.iter().map(|x| x / 540 / 1000).collect::<Vec<_>>());
             }
         }
