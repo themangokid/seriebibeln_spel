@@ -168,10 +168,10 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     enum D { Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
     // den som står uppe på ett block ritas framför blocket (annars skymmer blockets framsida honom)
-    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| k.djup(v3(0.0, 0.0, bl.c.z + bl.h.z)) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| block_djup(k, bl) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
-    for (i, bl) in v.block.iter().enumerate() { lista.push((k.djup(v3(bl.c.x, 0.0, bl.c.z + bl.h.z)) + 0.02, D::Block(i))); }
+    for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
@@ -575,4 +575,14 @@ pub fn rita_block(s: &mut String, k: &Kamera, b: &crate::varld::Block) {
         crate::varld::LADA => { let mut d = String::new(); for i in 1..3 { let y = y0 - bh * i as f32 / 3.0; w!(d, "M{} {}H{}", N(x0), N(y), N(x0 + bw)); } w!(d, "M{} {}L{} {}", N(x0), N(y0), N(x0 + bw), N(y0 - bh)); w!(s, r##"<path d="{d}" stroke="#4a3018" stroke-width="{}" fill="none"/>"##, N(kontur(sc) * 0.8)); }
         _ => { let mut d = String::new(); w!(d, "M{} {}h{}M{} {}v{}", N(x0 + bw * 0.1), N(y0 - bh * 0.5), N(bw * 0.5), N(x0 + bw * 0.55), N(y0 - bh * 0.5), N(bh * 0.45)); w!(s, r##"<path d="{d}" stroke="#6a5842" stroke-width="{}" fill="none"/>"##, N(kontur(sc) * 0.7)); }
     }
+}
+
+/// Ett blocks plats i ritordningen: avståndet (i marken, x och z) från kameran till blockets närmaste punkt. Förut räknades
+/// bara djupet till framsidan, så en låda som stod bredvid ett hus och några cm längre fram ritades alltid över huset – även
+/// när kameran stod på husets sida och huset skulle skymma lådans sida. Med avståndet till närmaste punkten skymmer det
+/// block som står närmast kameran, från vilket håll man än ser.
+pub fn block_djup(k: &Kamera, bl: &crate::varld::Block) -> f32 {
+    let x = k.pos.x.clamp(bl.c.x - bl.h.x, bl.c.x + bl.h.x);
+    let z = k.pos.z.clamp(bl.c.z - bl.h.z, bl.c.z + bl.h.z);
+    ((k.pos.x - x).powi(2) + (k.pos.z - z).powi(2)).sqrt()
 }

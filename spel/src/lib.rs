@@ -663,7 +663,7 @@ impl Spel {
             let z = -3.2;
             // svårare (2026-12-08): luckor mellan blocken (faller man ner börjar man nerifrån), stenen 0,9 m, lådan 1,4 m, taket 2,6 m:
             // sista klivet (1,2 m) går bara med hopp ur huk (1,4 m)
-            self.v.lagg_block(v3(x0 + 3.5, 0.45, z), v3(0.55, 0.45, 0.7), varld::STEN);
+            self.v.lagg_block(v3(x0 + 3.5, 0.45, z), v3(0.7, 0.45, 1.0), varld::STEN); // bredare och djupare sten (2026-12-08)
             self.v.lagg_block(v3(x0 + 6.25, 0.7, z - 0.2), v3(0.55, 0.7, 0.6), varld::LADA);
             self.v.lagg_block(v3(x0 + 10.0, 1.3, -5.5), v3(3.1, 1.3, 2.6), varld::HUS);
             mal = v3(x0 + 10.5, 2.6, -5.5);
