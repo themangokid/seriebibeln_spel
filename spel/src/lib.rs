@@ -110,7 +110,19 @@ impl Spel {
         s.byte = None; s.ko.clear(); s.bana = true; s.zoom = 1.7; s.valt = du; s.styr_t = 2.5; s.forsta_bild = true;
         s
     }
-    pub fn rubrik(&self) -> String { if self.bana { return "Övningsbana".into(); } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
+    /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
+    pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), kvall: Some(0.0) };
+        let mut s = Spel::med_takter(w, h, vec![t]);
+        let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
+        s.v = Varld::ny(Plats::Typ(typ), "klatterbana");
+        s.r = bygg_scen(&mut s.v, &s.takter, 0, Plats::Typ(typ));
+        s.v.forbered();
+        s.byte = None; s.ko.clear(); s.bana = true; s.forsta_bild = true;
+        if let Some(m) = nivaer::MALLAR.iter().position(|m| m.bygge) { s.bygg_niva(m); }
+        s
+    }
+    pub fn rubrik(&self) -> String { if self.bana { return if self.niva.is_some() { "Övningsbana: klättra upp på taket".into() } else { "Övningsbana".into() }; } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
@@ -577,6 +589,7 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
 #[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
+#[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
 #[no_mangle] pub extern "C" fn ar_bana() -> u32 { spel().bana as u32 }
 #[no_mangle] pub extern "C" fn sikte(x: f32, y: f32) { spel().sikte = if x < 0.0 { None } else { Some((x, y)) }; }
 #[no_mangle] pub extern "C" fn defs() { satt_text(Spel::defs()); }

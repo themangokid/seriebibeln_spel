@@ -2,16 +2,16 @@ bok	datum	kod	takter	fel	sekunder	forsta_fel	feltyper
 GEN	2026-12-08 00:38	be37d6f5	1533	0	11		{}
 EXO	2026-12-08 11:30	e05418b8	1213	0	6		{}
 LEV	2026-12-08 11:30	e05418b8	859	0	3		{}
-NUM	2026-12-07 23:24	5025ae54	1288	1	24	Fjärde Moseboken 16:41 149: talaren Israels barn utanför bild	{"talaren Israels barn utanför bild": 1}
-DEU	2026-12-07 23:24	5025ae54	959	1	6	Femte Moseboken 19:20 117: talaren Mose utanför bild	{"talaren Mose utanför bild": 1}
-JOS	2026-12-07 23:40	687d9394	658	0	13		{}
-JDG	2026-12-07 23:40	687d9394	618	0	17		{}
-RUT	2026-12-07 23:40	687d9394	85	0	1		{}
-1SA	2026-12-07 23:40	687d9394	811	1	22	Första Samuelsboken 28:8 265: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
+NUM	2026-12-08 11:35	d76ae333	1288	1	15	Fjärde Moseboken 22:28 93: Åsnan talar men finns inte i scenen	{"Åsnan talar men finns inte i scenen": 1}
+DEU	2026-12-08 11:35	d76ae333	959	0	3		{}
+JOS	2026-12-08 11:35	d76ae333	658	0	8		{}
+JDG	2026-12-08 11:35	d76ae333	618	0	8		{}
+RUT	2026-12-08 11:37	4e339e98	85	0	1		{}
+1SA	2026-12-08 11:37	4e339e98	811	1	13	Första Samuelsboken 28:7 313: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
 2SA	2026-12-08 00:38	be37d6f5	695	0	5		{}
-1KI	2026-12-07 23:42	687d9394	817	0	18		{}
+1KI	2026-12-08 11:37	4e339e98	817	1	7	Första Kungaboken 2:26 369: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
 2KI	2026-12-08 11:24	bbdf58c1	719	1	6	Andra Kungaboken 10:25 405: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
-1CH	2026-12-07 23:42	687d9394	942	0	24		{}
+1CH	2026-12-08 11:37	4e339e98	942	0	8		{}
 2CH	2026-12-07 23:42	687d9394	821	0	24		{}
 EZR	2026-12-07 23:42	687d9394	280	0	7		{}
 NEH	2026-12-07 23:49	aeaa1d42	406	0	10		{}
