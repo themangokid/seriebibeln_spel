@@ -170,7 +170,7 @@ let laddare: js::Tokens = quote! {
         document.addEventListener("visibilitychange", slapp_alla);
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
-        var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now() }; window.matning = matt;
+        var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now(), fonster: [] }; window.matning = matt;
         // bildens lager (himmel, mark, figurer, text): bara de som ändrats byts
         var lagren = scen.children; var forra_lager = []; var forra_delar = []; for (var l0 = 0; l0 < lagren.length; l0++) { forra_delar.push([]); matt.per[l0] = 0; } var svgns = "http://www.w3.org/2000/svg";
         // ett lager i delar (en figur, en sak, ett vågband …): bara de delar som ändrats byts
@@ -185,7 +185,10 @@ let laddare: js::Tokens = quote! {
             for (var li = 0; li < lagren.length; li++) { var ny = delar[li] || ""; if (ny !== forra_lager[li]) { matt.delar = matt.delar + byt_lager(lagren[li], forra_delar[li], ny); forra_lager[li] = ny; matt.lager = matt.lager + 1; matt.per[li] = matt.per[li] + 1; } }
             var t2 = performance.now();
             matt.n = matt.n + 1; matt.wasm = matt.wasm + (t1 - t0); matt.dom = matt.dom + (t2 - t1); matt.kb = s.length / 1024;
-            if (matt.n % 30 == 0 && fps.style.display != "none") { var sek = (t2 - matt.start) / 1000; fps.textContent = Math.round(matt.n / sek) + " bilder/s · spelet " + (matt.wasm / matt.n).toFixed(1) + " ms · ritning " + (matt.dom / matt.n).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
+            // fps-mätaren: den senaste sekunden, inte medel sedan sidan laddades. Bildrutans tid (från förra bildrutan,
+            // som skärmen ser den), arbetet i wasm och på sidan, och den sämsta bildrutan (det som känns som hack)
+            matt.fonster.push([t, t1 - t0, t2 - t1]); while (matt.fonster.length > 0 && t - matt.fonster[0][0] > 1000) { matt.fonster.shift(); }
+            if (matt.n % 15 == 0 && fps.style.display != "none") { var f = matt.fonster; var nf = f.length; var w = 0, d = 0, varst = 0; for (var i = 0; i < nf; i++) { w = w + f[i][1]; d = d + f[i][2]; if (i > 0) { varst = Math.max(varst, f[i][0] - f[i - 1][0]); } } var sek = nf > 1 ? (f[nf - 1][0] - f[0][0]) / 1000 : 1; fps.textContent = Math.round((nf - 1) / Math.max(sek, 0.001)) + " bilder/s · sämsta " + varst.toFixed(1) + " ms · spelet " + (w / Math.max(nf, 1)).toFixed(1) + " ms · ritning " + (d / Math.max(nf, 1)).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
             if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + $(quoted(hjalp.as_str())) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
