@@ -46,6 +46,20 @@ for (i, (namn, kod, ms)) in [("går höger", "KeyD", 1200u64), ("springer", "Shi
     let s = fl.varde(&js_text(&status)?).map_err(|e| Error::msg(e))?;
     rader.push(vec![namn.to_string(), s.as_str().unwrap_or("").to_string(), fil]);
 }
+// nivåredigeraren i webbläsaren: F2, sätt ut en låda ur katalogen, Skicka → texten i rutan
+let red: js::Tokens = quote! { (function () {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "F2" }));
+    var panel = document.getElementById("redpanel").style.display;
+    document.querySelector("#katalog button[data-i='3']").click();
+    document.getElementById("red_skicka").click();
+    return panel + "|" + document.getElementById("red_ut").value.split("\n").length;
+})() };
+let svar = fl.varde(&js_text(&red)?).map_err(|e| Error::msg(e))?;
+let svar = svar.as_str().unwrap_or("").to_string();
+std::thread::sleep(std::time::Duration::from_millis(300));
+fl.skarmbild("ut/bana/redigerare.png").map_err(|e| Error::msg(e))?;
+println!("redigeraren: panelen {svar} rader text (ut/bana/redigerare.png)");
+check!(svar.starts_with("block|"), "redigerarens panel visades inte: {svar}");
 let jsfel = fl.js_fel().to_vec();
 print_table(["steg", "status", "bild"], rader.clone());
 check!(jsfel.is_empty(), "js-fel {jsfel:?}");

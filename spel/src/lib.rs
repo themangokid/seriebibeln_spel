@@ -1,5 +1,6 @@
 //! Spelet: världen + regi + kamera + bild. Används av webbläsaren (WebAssembly) och av körningar i terminalen.
 pub mod bild;
+pub mod redigera;
 pub mod regi;
 pub mod rigg;
 pub mod v3;
@@ -18,6 +19,7 @@ pub mod bokprotokoll;
 #[path = "../design/kontroller.rs"] pub mod kontroller;
 #[path = "../design/nivaer.rs"] pub mod nivaer;
 #[path = "../design/stilar.rs"] pub mod stilar;
+#[path = "../design/katalog.rs"] pub mod katalog;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; }
 
 use bild::{Bubbla, Textruta};
@@ -58,6 +60,8 @@ pub struct Spel {
     pub sikte: Option<(f32, f32)>, pub siktat: Option<usize>, pub z_nere: bool,
     /// spelbara stunder (design/nivaer.rs): på i webbläsaren, av i proven; den som pågår och den som väntar på platsbytet
     pub nivaer_pa: bool, pub niva: Option<Niva>, pub niva_vantar: Option<usize>,
+    /// nivåredigeraren (src/redigera.rs): på/av, det valda, om det dras, lägen att ångra till
+    pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -89,7 +93,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![] };
         s.starta(0);
         s
     }
@@ -478,7 +482,7 @@ impl Spel {
         let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
         self.ut = bild::rita(&self.v, &self.kam, &b, ruta.as_ref(), self.tona);
         self.ut.push_str(bild::LAGER);
-        let mut sk = String::new(); self.rita_niva(&mut sk); self.rita_sikte(&mut sk); self.ut.push_str(&sk);
+        let mut sk = String::new(); self.rita_niva(&mut sk); if self.red { self.rita_red(&mut sk); } else { self.rita_sikte(&mut sk); } self.ut.push_str(&sk);
         if self.klar() && self.serie[self.k].is_none() { self.serie[self.k] = Some(self.ut.clone()); }
         &self.ut
     }
@@ -585,13 +589,24 @@ fn spel() -> &'static mut Spel { unsafe { SPEL.as_mut().expect("init") } }
 #[allow(static_mut_refs)]
 fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn init(w: f32, h: f32) { unsafe { SPEL = Some(Spel::ny(w, h)); } }
-#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } s.styr_vald(tangenter); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
+#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } s.styr_vald(if s.red { kontroller::SLAPP } else { tangenter }); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
 #[no_mangle] pub extern "C" fn nasta() { spel().nasta(); }
 #[no_mangle] pub extern "C" fn forra() { spel().forra(); }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
 #[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
 #[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
+#[no_mangle] pub extern "C" fn red_vaxla() { spel().red_vaxla(); }
+#[no_mangle] pub extern "C" fn ar_red() -> u32 { spel().red as u32 }
+#[no_mangle] pub extern "C" fn red_klick(x: f32, y: f32) -> u32 { spel().red_klick(x, y) as u32 }
+#[no_mangle] pub extern "C" fn red_dra(x: f32, y: f32) { spel().red_dra(x, y); }
+#[no_mangle] pub extern "C" fn red_valt() -> u32 { match spel().red_val { None => 0, Some(redigera::RObj::Block(_)) => 1, _ => 2 } }
+#[no_mangle] pub extern "C" fn red_slapp() { spel().red_slapp(); }
+#[no_mangle] pub extern "C" fn red_hojd(steg: f32) { spel().red_hojd(steg); }
+#[no_mangle] pub extern "C" fn red_placera(i: u32) { spel().red_placera(i as usize); }
+#[no_mangle] pub extern "C" fn red_ta_bort() { spel().red_ta_bort(); }
+#[no_mangle] pub extern "C" fn red_angra() { spel().red_angra(); }
+#[no_mangle] pub extern "C" fn red_text() { let t = spel().red_text(); satt_text(t); }
 #[no_mangle] pub extern "C" fn ar_bana() -> u32 { spel().bana as u32 }
 #[no_mangle] pub extern "C" fn sikte(x: f32, y: f32) { spel().sikte = if x < 0.0 { None } else { Some((x, y)) }; }
 #[no_mangle] pub extern "C" fn defs() { satt_text(Spel::defs()); }
