@@ -64,7 +64,7 @@ pub struct Spel {
     /// nivåredigeraren (src/redigera.rs): på/av, det valda, om det dras, lägen att ångra till
     pub red: bool, pub red_val: Option<redigera::RObj>, pub red_drar: bool, pub red_angra: Vec<redigera::RLage>,
     /// förlåtande hopp (Celeste): ett hopp tryckt strax före landningen sparas (buffert), och man kan hoppa en kort stund efter en kant (coyote time)
-    pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool,
+    pub hopp_buffert: f32, pub coyote: f32, pub hopp_nere: bool, pub hopp_haller: bool,
 }
 
 pub const DT: f32 = 1.0 / 60.0;
@@ -96,7 +96,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false };
         s.starta(0);
         s
     }
@@ -537,9 +537,11 @@ impl Spel {
         if nytt { self.hopp_buffert = 0.12; } else { self.hopp_buffert = (self.hopp_buffert - DT).max(0.0); }
         if ak.mark { self.coyote = 0.1; } else { self.coyote = (self.coyote - DT).max(0.0); }
         if self.hopp_buffert > 0.0 && (ak.mark || self.coyote > 0.0) && ak.vy <= 0.0 {
-            if ak.hallning == 2 { ak.hallning = 0; } else { ak.vy = if ak.hallning == 1 { 7.2 } else { 6.0 }; ak.hallning = 0; ak.mark = false; }
+            if ak.hallning == 2 { ak.hallning = 0; } else { ak.vy = if ak.hallning == 1 { 7.2 } else { 6.0 }; ak.hallning = 0; ak.mark = false; self.hopp_haller = true; }
             self.hopp_buffert = 0.0; self.coyote = 0.0;
         }
+        if self.hopp_haller && (ak.vy <= 0.0 || ak.mark) { self.hopp_haller = false; }
+        if self.hopp_haller && tangenter & HOPPA == 0 { ak.vy *= 0.5; self.hopp_haller = false; }
         self.hopp_nere = tangenter & HOPPA != 0;
     }
     /// hårkorsets punkt på marken (y = 0), om musen pekar under horisonten

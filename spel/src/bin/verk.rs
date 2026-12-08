@@ -149,7 +149,7 @@ fn main() {
                     }
                 }
                 let n = ((sek / spel::DT) as usize).max(1);
-                for j in 0..n { s.styr_vald(if j == 0 { t } else { t & !(ANVAND | LIGGA | HOPPA) }); s.tick(spel::DT, false); }
+                for j in 0..n { s.styr_vald(if j == 0 { t } else { t & !(ANVAND | LIGGA) }); s.tick(spel::DT, false); }
                 s.styr_vald(SLAPP);
                 let a = &s.v.aktorer[du];
                 let bar = s.v.foremal.iter().any(|f| f.2 == Some(du));
@@ -163,6 +163,11 @@ fn main() {
                 let svg = String::from("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\"><defs>") + &defs + "</defs>" + &b + "</svg>";
                 std::fs::write(format!("/tmp/bana-{bild:02}.svg"), svg).unwrap(); bild += 1;
             }
+            // kort och långt hopp: håller man hopptangenten 0,4 s går det högre än om man släpper efter en bild
+            let topp = |hall: usize| { let mut s = spel::Spel::ny_bana(1280.0, 720.0); for _ in 0..30 { s.styr_vald(0); s.tick(spel::DT, false); } let du = s.valt; let mut h = 0f32; for j in 0..90 { s.styr_vald(if j < hall { HOPPA } else { 0 }); s.tick(spel::DT, false); h = h.max(s.v.aktorer[du].pos.y); } h };
+            let (kort, lang) = (topp(1), topp(24));
+            if !(kort > 0.2 && lang > kort * 1.5) { fel.push("kort och långt hopp"); }
+            println!("hopp: kort {kort:.2} m, långt {lang:.2} m");
             if fel.is_empty() { println!("banan: alla {} steg som de ska, {bild} bilder i /tmp/bana-NN.svg", steg.len()); } else { println!("banan: fel i {fel:?}"); std::process::exit(1) }
         }
         Some("nivaprov") => {
@@ -187,7 +192,7 @@ fn main() {
                 let m = &spel::nivaer::MALLAR[mall];
                 let mut sedd = 0;
                 let t0 = t;
-                let (mut fas, mut fast, mut forra_x) = (0, 0, f32::MAX);
+                let (mut fas, mut fast, mut forra_x, mut hall) = (0, 0, f32::MAX, 0);
                 while t - t0 < 150.0 {
                     let n = s.niva.as_ref().unwrap();
                     if n.klar { break; }
@@ -200,7 +205,8 @@ fn main() {
                     let mal = if m.bygge { if fas == 0 && ((p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 || (p.z + 3.2).abs() < 0.3) { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
                     let d = mal - p;
                     let mut tangent = if m.vakter { HUKA } else { 0 };
-                    if m.bygge && fas == 1 { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; } }
+                    if m.bygge && fas == 1 { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; hall = 40; } }
+                    if hall > 0 { hall -= 1; tangent |= HOPPA; }
                     if d.x > 0.3 { tangent |= HOGER } else if d.x < -0.3 { tangent |= VANSTER }
                     if d.z > 0.3 { tangent |= BAK } else if d.z < -0.3 { tangent |= FRAM }
                     let nara = d.plan().len() < if bar { 1.0 } else { 0.9 };
