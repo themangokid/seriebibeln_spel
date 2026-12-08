@@ -167,13 +167,14 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
     enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
+    let bn = block_nycklar(k, &v.block);
     // den som står uppe på ett block ritas framför blocket (annars skymmer blockets framsida honom)
-    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| block_djup(k, bl) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| bn[v.block.iter().position(|x| std::ptr::eq(x, bl)).unwrap_or(0)] - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
-    for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
+    for i in 0..v.block.len() { lista.push((bn[i], D::Block(i))); }
     // flaggan: som en figur – står den uppe på ett block ritas den efter blocket
-    if let Some((p, _)) = v.malflagga { let pa = v.block.iter().filter(|bl| (p.x - bl.c.x).abs() <= bl.h.x && (p.z - bl.c.z).abs() <= bl.h.z && p.y >= bl.c.y + bl.h.y - 0.15).map(|bl| block_djup(k, bl) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(p).min(pa), D::Flagga)); }
+    if let Some((p, _)) = v.malflagga { let pa = v.block.iter().filter(|bl| (p.x - bl.c.x).abs() <= bl.h.x && (p.z - bl.c.z).abs() <= bl.h.z && p.y >= bl.c.y + bl.h.y - 0.15).map(|bl| bn[v.block.iter().position(|x| std::ptr::eq(x, bl)).unwrap_or(0)] - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(p).min(pa), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
@@ -609,4 +610,38 @@ pub fn rita_flagga(s: &mut String, k: &Kamera, p: V3, klar: bool, tid: f32) {
                 r(x + w), r(yt + 0.08 * sc + h + v2), r(x + w * 0.65), r(yt + 0.04 * sc + h - v1), r(x + w * 0.35), r(yt + 0.04 * sc + h + v1), r(x), r(yt + 0.04 * sc + h),
                 r(x), r(yt + 0.04 * sc + h * 0.82), r(x + w * 0.35), r(yt + 0.04 * sc + h * 0.82 + v1), r(x + w * 0.65), r(yt + 0.04 * sc + h * 0.82 - v1), r(x + w), r(yt + 0.08 * sc + h * 0.82 + v2), r((0.035 * sc).max(2.0)));
         }
+}
+
+/// Blockens ritordning, exakt (spel/PERSPECTIVE.md): för varje par söks ett plan som skiljer dem (x, y eller z); det block som
+/// ligger på kamerans sida av planet ritas sist. Paren sorteras topologiskt (det längst bort först när flera är fria, ringar bryts
+/// på samma sätt). Svaret är sorteringsnycklar som följer den ordningen men ligger nära de gamla, så att figurer och saker
+/// fortfarande sorteras in mellan blocken. (Förut: bara avståndet till närmaste punkt – två hus vägg i vägg kunde då byta plats
+/// när kameran stod nära gränsen mellan dem, och det ena husets sida täckte det andras framsida.)
+pub fn block_nycklar(k: &Kamera, bl: &[crate::varld::Block]) -> Vec<f32> {
+    let n = bl.len();
+    let gammal: Vec<f32> = bl.iter().map(|b| block_djup(k, b)).collect();
+    let cam = [k.pos.x, k.pos.y, k.pos.z];
+    let fore = |a: &crate::varld::Block, b: &crate::varld::Block| -> Option<bool> {
+        let (amin, amax) = ([a.c.x - a.h.x, a.c.y - a.h.y, a.c.z - a.h.z], [a.c.x + a.h.x, a.c.y + a.h.y, a.c.z + a.h.z]);
+        let (bmin, bmax) = ([b.c.x - b.h.x, b.c.y - b.h.y, b.c.z - b.h.z], [b.c.x + b.h.x, b.c.y + b.h.y, b.c.z + b.h.z]);
+        for ax in 0..3 {
+            if amax[ax] <= bmin[ax] + 1e-3 { return if cam[ax] >= bmin[ax] { Some(true) } else if cam[ax] <= amax[ax] { Some(false) } else { None }; }
+            if bmax[ax] <= amin[ax] + 1e-3 { return if cam[ax] >= amin[ax] { Some(false) } else if cam[ax] <= bmax[ax] { Some(true) } else { None }; }
+        }
+        None
+    };
+    // a före b (a ritas först)
+    let mut in_grad = vec![0usize; n]; let mut efter: Vec<Vec<usize>> = vec![vec![]; n];
+    for i in 0..n { for j in i + 1..n { match fore(&bl[i], &bl[j]) { Some(true) => { efter[i].push(j); in_grad[j] += 1; } Some(false) => { efter[j].push(i); in_grad[i] += 1; } None => {} } } }
+    let mut klar = vec![false; n]; let mut ordning = vec![];
+    while ordning.len() < n {
+        // fria först, det längst bort; ingen fri (en ring): det längst bort av de kvarvarande
+        let fri = (0..n).filter(|&i| !klar[i] && in_grad[i] == 0).max_by(|&a, &b| gammal[a].total_cmp(&gammal[b]));
+        let i = fri.unwrap_or_else(|| (0..n).filter(|&i| !klar[i]).max_by(|&a, &b| gammal[a].total_cmp(&gammal[b])).unwrap());
+        klar[i] = true; ordning.push(i);
+        for &j in &efter[i] { in_grad[j] = in_grad[j].saturating_sub(1); }
+    }
+    let mut nyckel = vec![0.0; n]; let mut forra = f32::MAX;
+    for &i in &ordning { let k = gammal[i].min(forra - 1e-3); nyckel[i] = k; forra = k; }
+    nyckel
 }
