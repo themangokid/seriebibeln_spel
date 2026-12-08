@@ -10,6 +10,7 @@ flate2 = "1"
 // kapitel_antal, kapitel_nu, zooma, text_ptr/len.
 #[path = "../design/kontroller.rs"] mod kontroller;
 #[path = "../design/katalog.rs"] mod katalog;
+#[path = "../design/banor.rs"] mod banor;
 let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
 let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
@@ -151,6 +152,7 @@ let laddare: js::Tokens = quote! {
         document.getElementById("red_bort").addEventListener("click", function (e) { ex.red_ta_bort(); e.target.blur(); });
         document.getElementById("red_skicka").addEventListener("click", function (e) { ex.red_text(); red_ut.value = text(); red_ut.select(); if (navigator.clipboard) { navigator.clipboard.writeText(red_ut.value).catch(function () {}); } e.target.blur(); });
         document.getElementById("ovning").addEventListener("click", function () { meny.style.display = "none"; ex.bana(); fyll_kapitel(); spela(false); bana = true; });
+        document.querySelectorAll("#meny button[data-bana]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; ex.bana_ur(parseInt(b.getAttribute("data-bana"))); fyll_kapitel(); spela(false); bana = true; }); });
         document.getElementById("ovning_klattra").addEventListener("click", function () { meny.style.display = "none"; ex.klatterbana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
         window.addEventListener("blur", slapp_alla);
@@ -237,7 +239,7 @@ let sida = html! {
                 h2 { "Nya testamentet" }
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 h2 { "Öva" }
-                div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } }
+                div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } @for (i, (namn, _)) in banor::BANOR.iter().enumerate() { button data-bana=(i) { (namn) } } }
                 p class="styr" { "F2 i en övning eller en nivå: nivåredigeraren (flytta, sätt ut, skicka nivån som text)." }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }

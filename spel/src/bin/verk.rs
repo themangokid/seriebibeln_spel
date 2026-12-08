@@ -308,6 +308,9 @@ fn main() {
             s.red_vaxla();
             spara(&mut s);
             println!("{t}");
+            let s2 = spel::Spel::ny_bana_ur_text(1280.0, 720.0, &t);
+            if s2.v.block.len() != s.v.block.len() || s2.v.malflagga.is_none() { fel.push(format!("texten byggdes om till {} block (väntat {})", s2.v.block.len(), s.v.block.len())); }
+            for (_, bt) in spel::banor::BANOR { let b = spel::Spel::ny_bana_ur_text(1280.0, 720.0, bt); if b.v.block.is_empty() || b.v.malflagga.is_none() { fel.push("en bana i design/banor.rs byggdes inte".into()); } }
             if fel.is_empty() { println!("redigeraren: välja, dra, höjd, katalogen ({} poster), ta bort, ångra och skicka fungerar; {bild} bilder i /tmp/red-NN.svg", spel::katalog::KATALOG.len()); } else { println!("redigeraren: fel: {fel:?}"); std::process::exit(1) }
         }
         Some("led") => {
