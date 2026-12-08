@@ -30,7 +30,7 @@ pub const STILAR: [Stil; 5] = [
 ];
 
 /// rörelserna som får förslag (namnen som i rigg::Klipp)
-pub const MED_FORSLAG: &[&str] = &["Sta", "Ga", "Springa", "Huka", "HukaGa", "Hoppa", "Landa", "Krypa", "Tala", "Be"];
+pub const MED_FORSLAG: &[&str] = &["Sta", "Ga", "Springa", "Huka", "HukaGa", "Hoppa", "Landa", "Tala", "Be"];
 
 /// användarens val (rörelse, variant); det som saknas spelas som A. Skrivs in när användaren svarat.
 pub const VALDA: &[(&str, char)] = &[];

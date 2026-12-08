@@ -194,7 +194,7 @@ impl Varld {
             let a = &self.aktorer[i];
             if a.ombord.is_some() || a.sjunker > 0.0 || a.stiger > 0.0 { continue; }
             let spelare = matches!(a.mal, Mal::Riktning(_));
-            let max = match (a.slag, a.springer) { (Slag::Svin, true) => 6.5, (Slag::Svin, false) => 0.9, (_, true) => if spelare { 5.2 } else { 4.2 }, _ => if spelare { 1.6 } else { 1.35 } };
+            let max = match (a.slag, a.springer) { (Slag::Svin, true) => 6.5, (Slag::Svin, false) => 0.9, (_, true) => if spelare { 5.2 } else { 4.2 }, _ => if spelare { 2.0 } else { 1.35 } };
             let max = max * [1.0, 0.45, 0.28][a.hallning.min(2) as usize];
             let mut onskad = V3::default();
             let mut framme = true;
