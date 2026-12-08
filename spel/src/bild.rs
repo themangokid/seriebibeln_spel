@@ -165,13 +165,15 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
+    enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
     // den som står uppe på ett block ritas framför blocket (annars skymmer blockets framsida honom)
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| block_djup(k, bl) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
+    // flaggan: som en figur – står den uppe på ett block ritas den efter blocket
+    if let Some((p, _)) = v.malflagga { let pa = v.block.iter().filter(|bl| (p.x - bl.c.x).abs() <= bl.h.x && (p.z - bl.c.z).abs() <= bl.h.z && p.y >= bl.c.y + bl.h.y - 0.15).map(|bl| block_djup(k, bl) - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(p).min(pa), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
@@ -183,6 +185,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
         match d {
             D::Block(i) => rita_block(&mut s, k, &v.block[*i]),
+            D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
             D::Aktor(i) => rita_aktor(&mut s, v, k, *i),
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
@@ -585,4 +588,25 @@ pub fn block_djup(k: &Kamera, bl: &crate::varld::Block) -> f32 {
     let x = k.pos.x.clamp(bl.c.x - bl.h.x, bl.c.x + bl.h.x);
     let z = k.pos.z.clamp(bl.c.z - bl.h.z, bl.c.z + bl.h.z);
     ((k.pos.x - x).powi(2) + (k.pos.z - z).powi(2)).sqrt()
+}
+
+/// Målflaggan i världen (förut ritades den ovanpå allt som en skylt, så den syntes genom husets vägg när kameran var lägre
+/// än taket). Den sorteras nu in med allt annat: står den på ett block ritas den efter blocket, och ett hus framför skymmer den.
+pub fn rita_flagga(s: &mut String, k: &Kamera, p: V3, klar: bool, tid: f32) {
+    use std::fmt::Write;
+    let r = |v: f32| (v * 10.0).round() / 10.0;
+        if let (Some((x, y, sc)), Some((_, yt, _))) = (k.proj(p), k.proj(p + v3(0.0, 2.2, 0.0))) {
+            // målet: en stång av trä med knopp och ett vajande tygstycke (rött med guldkant), en svag ring på marken
+            let c = if klar { "#7cc46a" } else { "#ffd75e" };
+            let fl = (tid * 12.0).floor() / 12.0;
+            let (w, h) = (0.75 * sc, 0.42 * sc);
+            let v1 = (fl * 5.0).sin() * 0.08 * sc; let v2 = (fl * 5.0 + 1.7).sin() * 0.1 * sc;
+            let tyg = if klar { "#7cc46a" } else { "#c0392b" };
+            let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{c}" opacity=".22"/><path d="M{} {}V{}" stroke="#2a211c" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}V{}" stroke="#8a5a2b" stroke-width="{}" stroke-linecap="round"/><circle cx="{}" cy="{}" r="{}" fill="#e8b84a" stroke="#2a211c" stroke-width="1.5"/><path d="M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z" fill="{tyg}" stroke="#2a211c" stroke-width="2" stroke-linejoin="round"/><path d="M{} {}C{} {} {} {} {} {}" fill="none" stroke="#f3d27a" stroke-width="{}" opacity=".9"/>"##,
+                r(x), r(y), r(1.1 * sc), r(0.32 * sc),
+                r(x), r(y), r(yt), r((0.07 * sc).max(4.0)), r(x), r(y), r(yt), r((0.045 * sc).max(2.5)), r(x), r(yt - 0.03 * sc), r((0.06 * sc).max(3.0)),
+                r(x), r(yt + 0.04 * sc), r(x + w * 0.35), r(yt + 0.04 * sc + v1), r(x + w * 0.65), r(yt + 0.04 * sc - v1), r(x + w), r(yt + 0.08 * sc + v2),
+                r(x + w), r(yt + 0.08 * sc + h + v2), r(x + w * 0.65), r(yt + 0.04 * sc + h - v1), r(x + w * 0.35), r(yt + 0.04 * sc + h + v1), r(x), r(yt + 0.04 * sc + h),
+                r(x), r(yt + 0.04 * sc + h * 0.82), r(x + w * 0.35), r(yt + 0.04 * sc + h * 0.82 + v1), r(x + w * 0.65), r(yt + 0.04 * sc + h * 0.82 - v1), r(x + w), r(yt + 0.08 * sc + h * 0.82 + v2), r((0.035 * sc).max(2.0)));
+        }
 }

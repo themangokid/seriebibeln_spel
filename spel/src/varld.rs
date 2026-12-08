@@ -69,6 +69,8 @@ pub struct Varld {
     pub granser: Option<[f32; 4]>,
     /// block att klättra på (nivåer): stenar, lådor, hus
     pub block: Vec<Block>,
+    /// nivåns mål (läge, nått): ritas i världen
+    pub malflagga: Option<(V3, bool)>,
 }
 
 // ---------------- platsernas mark ----------------
@@ -102,7 +104,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![] };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], malflagga: None };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
