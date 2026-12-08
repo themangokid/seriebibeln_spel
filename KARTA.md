@@ -43,7 +43,7 @@ gitGraph TB:
   branch dok/studie-hus
   commit id: "studie: redigerare, hus, berättelse (ej ihop)"
   checkout main
-  commit id: "1. figurer + saker exakt ordning" type: HIGHLIGHT
+  commit id: "1. figurer + saker exakt ordning (klar)"
   commit id: "2. coyote time, hoppbuffert, korta hopp" type: HIGHLIGHT
   commit id: "3. färre steg, fötter som inte glider" type: HIGHLIGHT
   commit id: "4. Mark 2 som färdig vertikal skiva" type: HIGHLIGHT
