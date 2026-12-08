@@ -167,18 +167,29 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
     enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize) }
     let mut lista: Vec<(f32, D)> = vec![];
-    let bn = block_nycklar(k, &v.block);
-    // den som står uppe på ett block ritas framför blocket (annars skymmer blockets framsida honom)
-    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { let pa = v.block.iter().filter(|bl| (a.pos.x - bl.c.x).abs() <= bl.h.x + 0.3 && (a.pos.z - bl.c.z).abs() <= bl.h.z + 0.3 && a.pos.y >= bl.c.y + bl.h.y - 0.15).map(|bl| bn[v.block.iter().position(|x| std::ptr::eq(x, bl)).unwrap_or(0)] - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(a.pos).min(pa), D::Aktor(i))); } }
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
-    for i in 0..v.block.len() { lista.push((bn[i], D::Block(i))); }
-    // flaggan: som en figur – står den uppe på ett block ritas den efter blocket
-    if let Some((p, _)) = v.malflagga { let pa = v.block.iter().filter(|bl| (p.x - bl.c.x).abs() <= bl.h.x && (p.z - bl.c.z).abs() <= bl.h.z && p.y >= bl.c.y + bl.h.y - 0.15).map(|bl| bn[v.block.iter().position(|x| std::ptr::eq(x, bl)).unwrap_or(0)] - 0.05).fold(f32::MAX, f32::min); lista.push((k.djup(p).min(pa), D::Flagga)); }
+    for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
+    if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
-    lista.sort_by(|a, b| b.0.total_cmp(&a.0));
+    // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
+    // överlappar i bilden avgör ett skiljande plan vem som ritas sist (kamerans sida); resten följer djupet. Topologisk
+    // sortering, det längst bort först bland de fria; ringar bryts på samma sätt.
+    let lada = |d: &D| -> Option<([f32; 3], [f32; 3])> {
+        let bx = |c: V3, hx: f32, y0: f32, y1: f32, hz: f32| Some(([c.x - hx, y0, c.z - hz], [c.x + hx, y1, c.z + hz]));
+        match d {
+            D::Block(i) => { let b = &v.block[*i]; Some(([b.c.x - b.h.x, b.c.y - b.h.y, b.c.z - b.h.z], [b.c.x + b.h.x, b.c.y + b.h.y, b.c.z + b.h.z])) }
+            D::Aktor(i) => { let a = &v.aktorer[*i]; bx(a.pos, 0.3, a.pos.y, a.pos.y + 1.8, 0.15) }
+            D::Flagga => v.malflagga.and_then(|(p, _)| bx(p, 0.1, p.y, p.y + 2.4, 0.05)),
+            D::Foremal(i) => { let f = &v.foremal[*i]; bx(f.0, 0.25, f.0.y, f.0.y + 0.5, 0.2) }
+            D::Sak(_, x, z, _) => bx(v3(*x, 0.0, *z), 0.5, 0.0, 3.0, 0.3),
+            _ => None,
+        }
+    };
+    ordna(&mut lista, k, |d| lada(d), |d| matches!(d, D::Block(_)));
     // det som står längre bort än allt rörligt hör till marklagret
     let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_));
     let mut skilt = false;
@@ -644,4 +655,46 @@ pub fn block_nycklar(k: &Kamera, bl: &[crate::varld::Block]) -> Vec<f32> {
     let mut nyckel = vec![0.0; n]; let mut forra = f32::MAX;
     for &i in &ordning { let k = gammal[i].min(forra - 1e-3); nyckel[i] = k; forra = k; }
     nyckel
+}
+
+/// Ordnar ritlistan (spel/PERSPECTIVE.md). `lada` ger sakens låda i världen (min, max), `block` säger om saken är ett block.
+/// Par där ett block är med och som överlappar i bilden ordnas med ett skiljande plan (det på kamerans sida ritas sist);
+/// övriga följer djupet. Topologisk sortering; bland de fria tas det längst bort först, en ring bryts på samma sätt.
+fn ordna<T>(lista: &mut Vec<(f32, T)>, k: &Kamera, lada: impl Fn(&T) -> Option<([f32; 3], [f32; 3])>, block: impl Fn(&T) -> bool) {
+    let n = lista.len();
+    let cam = [k.pos.x, k.pos.y, k.pos.z];
+    let ladan: Vec<Option<([f32; 3], [f32; 3])>> = lista.iter().map(|(_, d)| lada(d)).collect();
+    // lådan i bilden (hörnen projicerade); None = bakom kameran
+    let ruta = |l: &([f32; 3], [f32; 3])| -> Option<[f32; 4]> {
+        let mut r = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+        for i in 0..8 { let p = v3(if i & 1 == 0 { l.0[0] } else { l.1[0] }, if i & 2 == 0 { l.0[1] } else { l.1[1] }, if i & 4 == 0 { l.0[2] } else { l.1[2] }); let (x, y, _) = k.proj(p)?; r = [r[0].min(x), r[1].min(y), r[2].max(x), r[3].max(y)]; }
+        Some(r)
+    };
+    let rutor: Vec<Option<[f32; 4]>> = ladan.iter().map(|l| l.as_ref().and_then(|l| ruta(l))).collect();
+    let fore = |a: &([f32; 3], [f32; 3]), b: &([f32; 3], [f32; 3])| -> Option<bool> {
+        for ax in 0..3 {
+            if a.1[ax] <= b.0[ax] + 1e-3 { return if cam[ax] >= b.0[ax] { Some(true) } else if cam[ax] <= a.1[ax] { Some(false) } else { None }; }
+            if b.1[ax] <= a.0[ax] + 1e-3 { return if cam[ax] >= a.0[ax] { Some(false) } else if cam[ax] <= b.1[ax] { Some(true) } else { None }; }
+        }
+        None
+    };
+    let mut in_grad = vec![0usize; n]; let mut efter: Vec<Vec<usize>> = vec![vec![]; n];
+    let blocken: Vec<usize> = (0..n).filter(|&i| block(&lista[i].1)).collect();
+    for &i in &blocken {
+        for j in 0..n {
+            if i == j || (block(&lista[j].1) && j < i) { continue; }
+            let (Some(li), Some(lj), Some(ri), Some(rj)) = (&ladan[i], &ladan[j], rutor[i], rutor[j]) else { continue };
+            if ri[2] < rj[0] || rj[2] < ri[0] || ri[3] < rj[1] || rj[3] < ri[1] { continue; }
+            match fore(li, lj) { Some(true) => { efter[i].push(j); in_grad[j] += 1; } Some(false) => { efter[j].push(i); in_grad[i] += 1; } None => {} }
+        }
+    }
+    let mut klar = vec![false; n]; let mut ordning = Vec::with_capacity(n);
+    while ordning.len() < n {
+        let fri = (0..n).filter(|&i| !klar[i] && in_grad[i] == 0).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0));
+        let i = fri.unwrap_or_else(|| (0..n).filter(|&i| !klar[i]).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0)).unwrap());
+        klar[i] = true; ordning.push(i);
+        for &j in &efter[i] { in_grad[j] = in_grad[j].saturating_sub(1); }
+    }
+    let mut gamla: Vec<Option<(f32, T)>> = lista.drain(..).map(Some).collect();
+    for i in ordning { lista.push(gamla[i].take().unwrap()); }
 }
