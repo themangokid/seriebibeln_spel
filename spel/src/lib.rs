@@ -681,6 +681,7 @@ impl Spel {
     }
     /// nivån tas bort (ny takt): figuren, vakterna och sakerna försvinner
     fn avsluta_niva(&mut self) {
+        self.v.malflagga = None;
         if let Some(n) = self.niva.take() {
             self.zoom = n.zoom;
             if let Some(p) = n.forra_plats { self.byte = Some(p); }
@@ -704,6 +705,7 @@ impl Spel {
             self.teleport(du, s);
             return;
         }
+        self.v.malflagga = Some((n.mal, n.klar));
         if n.klar { return; }
         n.klar = match m.satt {
             nivaer::Satt::Na => (p - n.mal).plan().len() < if n.mal.y > 0.0 { 2.4 } else { 1.6 } && p.y > n.mal.y - 0.3,
@@ -720,20 +722,6 @@ impl Spel {
         let Some(n) = self.niva.as_ref() else { return };
         let m = &nivaer::MALLAR[n.mall];
         let r = |v: f32| (v * 10.0).round() / 10.0;
-        if let (Some((x, y, sc)), Some((_, yt, _))) = (self.kam.proj(n.mal), self.kam.proj(n.mal + v3(0.0, 2.2, 0.0))) {
-            // målet: en stång av trä med knopp och ett vajande tygstycke (rött med guldkant), en svag ring på marken
-            let c = if n.klar { "#7cc46a" } else { "#ffd75e" };
-            let fl = (self.v.tid * 12.0).floor() / 12.0;
-            let (w, h) = (0.75 * sc, 0.42 * sc);
-            let v1 = (fl * 5.0).sin() * 0.08 * sc; let v2 = (fl * 5.0 + 1.7).sin() * 0.1 * sc;
-            let tyg = if n.klar { "#7cc46a" } else { "#c0392b" };
-            let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{c}" opacity=".22"/><path d="M{} {}V{}" stroke="#2a211c" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}V{}" stroke="#8a5a2b" stroke-width="{}" stroke-linecap="round"/><circle cx="{}" cy="{}" r="{}" fill="#e8b84a" stroke="#2a211c" stroke-width="1.5"/><path d="M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z" fill="{tyg}" stroke="#2a211c" stroke-width="2" stroke-linejoin="round"/><path d="M{} {}C{} {} {} {} {} {}" fill="none" stroke="#f3d27a" stroke-width="{}" opacity=".9"/>"##,
-                r(x), r(y), r(1.1 * sc), r(0.32 * sc),
-                r(x), r(y), r(yt), r((0.07 * sc).max(4.0)), r(x), r(y), r(yt), r((0.045 * sc).max(2.5)), r(x), r(yt - 0.03 * sc), r((0.06 * sc).max(3.0)),
-                r(x), r(yt + 0.04 * sc), r(x + w * 0.35), r(yt + 0.04 * sc + v1), r(x + w * 0.65), r(yt + 0.04 * sc - v1), r(x + w), r(yt + 0.08 * sc + v2),
-                r(x + w), r(yt + 0.08 * sc + h + v2), r(x + w * 0.65), r(yt + 0.04 * sc + h - v1), r(x + w * 0.35), r(yt + 0.04 * sc + h + v1), r(x), r(yt + 0.04 * sc + h),
-                r(x), r(yt + 0.04 * sc + h * 0.82), r(x + w * 0.35), r(yt + 0.04 * sc + h * 0.82 + v1), r(x + w * 0.65), r(yt + 0.04 * sc + h * 0.82 - v1), r(x + w), r(yt + 0.08 * sc + h * 0.82 + v2), r((0.035 * sc).max(2.0)));
-        }
         for &g in &n.vakter { if let Some((x, y, sc)) = self.kam.proj(self.v.aktorer[g].pos) { let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#c0392b" opacity=".13" stroke="#c0392b" stroke-dasharray="8 6" stroke-width="2"/>"##, r(x), r(y), r(3.0 * sc), r(0.9 * sc)); } }
         let rad = if n.klar { "Klart! Tryck Nästa (eller vänta) för att gå vidare".to_string() }
             else if n.sedd > 0.0 { "Vakten såg dig – börja om (huka: C, ligg: Z)".to_string() }
