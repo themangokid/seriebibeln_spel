@@ -22,12 +22,14 @@ pub struct Pose {
     pub rot: f32,
     /// fötterna ställs på marken
     pub planta: bool,
+    /// 1 = gång: figuren följer höften (som rör sig jämnt), så står foten i marken still; 0 = till 70 % efter fötternas mitt
+    pub gang: f32,
 }
 impl Pose {
     pub fn blanda(&self, o: &Pose, t: f32) -> Pose {
         let l = |a: f32, b: f32| a + (b - a) * t;
         let mut p = *self;
-        p.hx = l(self.hx, o.hx); p.hy = l(self.hy, o.hy); p.kropp = l(self.kropp, o.kropp); p.hals = l(self.hals, o.hals); p.rot = l(self.rot, o.rot);
+        p.hx = l(self.hx, o.hx); p.hy = l(self.hy, o.hy); p.kropp = l(self.kropp, o.kropp); p.hals = l(self.hals, o.hals); p.rot = l(self.rot, o.rot); p.gang = l(self.gang, o.gang);
         for s in 0..2 { for j in 0..3 { p.arm[s][j] = l(self.arm[s][j], o.arm[s][j]); p.ben[s][j] = l(self.ben[s][j], o.ben[s][j]); } }
         p.planta = if t < 0.5 { self.planta } else { o.planta };
         p
@@ -68,8 +70,8 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
     let andas = (t * 1.7).sin();
     match k {
         Klipp::Sta => p([[6.0 + andas, -12.0, 0.0], [3.0 - andas, -10.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], 1.0 + andas * 0.6, 0.0),
-        Klipp::Ga => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.0); p([[-b[0] * 0.8, -18.0, 0.0], [-a[0] * 0.8, -15.0, 0.0]], [a, b], 4.0, h) }
-        Klipp::Springa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.6); p([[-b[0] * 1.1, -85.0, 0.0], [-a[0] * 1.1, -80.0, 0.0]], [[a[0], a[1] * 1.4, a[2]], [b[0], b[1] * 1.4, b[2]]], 15.0, h * 1.5) }
+        Klipp::Ga => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.35); let mut q = p([[-b[0] * 0.8, -18.0, 0.0], [-a[0] * 0.8, -15.0, 0.0]], [a, b], 4.0, h); q.gang = 1.0; q }
+        Klipp::Springa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 1.7); let mut q = p([[-b[0] * 1.1, -85.0, 0.0], [-a[0] * 1.1, -80.0, 0.0]], [[a[0], a[1] * 1.4, a[2]], [b[0], b[1] * 1.4, b[2]]], 15.0, h * 1.5); q.gang = 1.0; q }
         Klipp::Sitta => { let mut q = p([[25.0, -40.0, 0.0], [20.0, -40.0, 0.0]], [[88.0, 88.0, 0.0], [84.0, 92.0, 0.0]], 4.0 + andas * 0.5, -44.0); q.planta = false; q }
         Klipp::SittaMark => { let mut q = p([[30.0, -30.0, 0.0], [20.0, -30.0, 0.0]], [[80.0, 30.0, 0.0], [75.0, 40.0, 0.0]], 8.0, -80.0); q.planta = false; q }
         Klipp::Knaboja => p([[55.0, -35.0, 0.0], [50.0, -35.0, 0.0]], [[2.0, 92.0, 30.0], [-2.0, 92.0, 30.0]], 14.0, 0.0),
@@ -108,7 +110,7 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         // huka: djupt böjda knän, överkroppen fram, armarna framför för balansen
         Klipp::Huka => p([[35.0 + andas, -40.0, 0.0], [25.0 - andas, -45.0, 0.0]], [[85.0, 120.0, -10.0], [60.0, 125.0, 0.0]], 42.0 + andas * 0.5, -46.0),
         // smyga hukad: gångcykeln med böjda knän, korta steg
-        Klipp::HukaGa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 0.7); p([[30.0 - b[0] * 0.4, -45.0, 0.0], [25.0 - a[0] * 0.4, -45.0, 0.0]], [[a[0] + 55.0, a[1] + 85.0, a[2]], [b[0] + 55.0, b[1] + 85.0, b[2]]], 40.0, -42.0 + h) }
+        Klipp::HukaGa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 0.9); let mut q = p([[30.0 - b[0] * 0.4, -45.0, 0.0], [25.0 - a[0] * 0.4, -45.0, 0.0]], [[a[0] + 55.0, a[1] + 85.0, a[2]], [b[0] + 55.0, b[1] + 85.0, b[2]]], 40.0, -42.0 + h); q.gang = 1.0; q }
         // ligga på magen: kroppen vriden framåt, armarna under huvudet
         Klipp::LiggaMage => { let mut q = p([[172.0, 45.0, 0.0], [160.0, 35.0, 0.0]], [[2.0, 4.0, -85.0], [-2.0, 6.0, -85.0]], 0.0, 0.0); q.rot = -88.0 + andas * 0.4; q.hals = -72.0; q }
         // åla: på magen, armarna drar växelvis och knäna växelvis upp
@@ -199,7 +201,7 @@ pub fn leder(p: &Pose) -> Leder {
     // stack knäna ut framför). Till 70 % efter fötternas mitt, resten efter höften, så att gången inte gungar.
     if p.planta && p.rot.abs() < 10.0 {
         let stod = (0..2).map(|s| (l.fotled[s].0 + l.ta[s].0) * 0.5).sum::<f32>() * 0.5;
-        let d = -stod * 0.7;
+        let d = -stod * 0.7 * (1.0 - p.gang);
         let fx = |q: &mut (f32, f32)| q.0 += d;
         fx(&mut l.hoft); fx(&mut l.nacke); fx(&mut l.huvud);
         for s in 0..2 { fx(&mut l.axel[s]); fx(&mut l.armb[s]); fx(&mut l.hand[s]); fx(&mut l.knä[s]); fx(&mut l.fotled[s]); fx(&mut l.ta[s]); }
@@ -535,3 +537,45 @@ pub fn vald_stil(k: Klipp) -> crate::stilar::Stil {
     let v = crate::stilar::VALDA.iter().find(|(r, _)| *r == namn).map(|(_, c)| *c).unwrap_or('A');
     crate::stilar::STILAR.iter().copied().find(|s| s.namn == v).unwrap_or(crate::stilar::STILAR[0])
 }
+
+/// Fötter som står still (fotlås genom tidsförvrängning): för gå, springa och smyga en tabell över hur långt kroppen
+/// ska ha kommit vid varje fas (m), räknat ur hur fort den lägre foten går bakåt i den ritade rörelsen. Fasen drivs sedan
+/// av sträckan, inte av tiden, så att foten i marken följer marken. Där ingen fot sveper (bytet mellan fötterna) går
+/// fasen med minst 30 % av medelfarten, annars skulle den stanna. Springa har en kort svävfas: faktor 1,15 på hela tabellen.
+const FAS_N: usize = 96;
+fn fas_tabell(k: Klipp) -> Option<&'static [f32; FAS_N + 1]> {
+    static T: std::sync::OnceLock<[[f32; FAS_N + 1]; 3]> = std::sync::OnceLock::new();
+    let t = T.get_or_init(|| {
+        let en = |k: Klipp, faktor: f32| {
+            let mark = |l: &Leder, s: usize| (l.fotled[s].1 - 6.0).min(l.ta[s].1 - 3.0);
+            let ls: Vec<Leder> = (0..=FAS_N).map(|i| { let f = i as f32 / FAS_N as f32; leder(&med_stil(k, klipp(k, 0.0, f), &vald_stil(k))) }).collect();
+            let mut d = vec![0f32; FAS_N];
+            for i in 0..FAS_N { let s = if mark(&ls[i], 0) <= mark(&ls[i], 1) { 0 } else { 1 }; d[i] = ((kontakt_x(&ls[i], s) - ls[i].hoft.0) - (kontakt_x(&ls[i + 1], s) - ls[i + 1].hoft.0)).max(0.0) / 100.0; }
+            let medel = d.iter().sum::<f32>() / FAS_N as f32;
+            let mut c = [0f32; FAS_N + 1];
+            for i in 0..FAS_N { c[i + 1] = c[i] + d[i].max(medel * 0.3) * faktor; }
+            c
+        };
+        [en(Klipp::Ga, 1.0), en(Klipp::Springa, 1.15), en(Klipp::HukaGa, 1.0)]
+    });
+    match k { Klipp::Ga => Some(&t[0]), Klipp::Springa => Some(&t[1]), Klipp::HukaGa => Some(&t[2]), _ => None }
+}
+/// Sträckan per cykel (m)
+pub fn steg_per_cykel(k: Klipp) -> f32 { fas_tabell(k).map(|c| c[FAS_N]).unwrap_or(if k == Klipp::Krypa { 0.7 } else { 1.5 }) }
+/// Fasen efter att kroppen gått `ds` meter
+pub fn fas_fram(k: Klipp, fas: f32, ds: f32) -> f32 {
+    let Some(c) = fas_tabell(k) else { return fas + ds / steg_per_cykel(k) };
+    let (n, f) = (fas.floor(), fas - fas.floor());
+    let i = ((f * FAS_N as f32) as usize).min(FAS_N - 1);
+    let u = f * FAS_N as f32 - i as f32;
+    let l = c[FAS_N];
+    let mut s = c[i] + (c[i + 1] - c[i]) * u + ds;
+    let mut varv = 0.0;
+    while s >= l { s -= l; varv += 1.0; }
+    let j = c.partition_point(|&x| x <= s).clamp(1, FAS_N) - 1;
+    let u2 = if c[j + 1] > c[j] { (s - c[j]) / (c[j + 1] - c[j]) } else { 0.0 };
+    n + varv + (j as f32 + u2) / FAS_N as f32
+}
+
+/// Var foten rör marken (x): hälen (fotleden) eller tån, den som är lägst
+pub fn kontakt_x(l: &Leder, s: usize) -> f32 { if l.fotled[s].1 - 6.0 <= l.ta[s].1 - 3.0 { l.fotled[s].0 } else { l.ta[s].0 } }

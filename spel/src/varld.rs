@@ -386,8 +386,7 @@ impl Varld {
                 else if a.ombord.is_none() && fart > 2.4 { Klipp::Springa } else if a.ombord.is_none() && fart > 0.25 { Klipp::Ga } else if let Some(o) = a.over { o } else if a.talar { Klipp::Tala } else { Klipp::Sta };
             if ny != a.klipp { a.forra = a.forra.blanda(&crate::rigg::klipp(a.klipp, tid + i as f32 * 0.7, a.fas), jamn(a.blend)); a.klipp = ny; a.blend = 0.0; }
             a.blend = (a.blend + dt / 0.25).min(1.0);
-            let steg = match a.klipp { Klipp::Springa => 2.8, Klipp::Krypa => 0.7, Klipp::HukaGa => 1.0, _ => 1.5 };
-            a.fas += fart * dt / steg;
+            a.fas = crate::rigg::fas_fram(a.klipp, a.fas, fart * dt);
             a.blink -= dt; if a.blink < -0.12 { a.blink = blinkpaus(self.tid, a.pos.x + a.pos.z * 3.1); }
             a.slap = mot(a.slap, (fart * 6.0).min(14.0), 0.35, dt);
         }

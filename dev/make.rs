@@ -46,6 +46,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: spelbara stunder i hela Bibeln", "cd spel && rx gen/nivaer.rs | tail -1".into(), s(&["spel/design/nivaer.rs", "spel/gen/nivaer.rs"]), true),
     ("spel: övningsbanan (gå, huka, ligg, hoppa, sikta, ta upp)", "cd spel && ./target/snabb/verk bana | tail -1".into(), s(&[]), true),
     ("spel: nivåerna går att klara (en per mall)", "cd spel && ./target/snabb/verk nivaprov bana 0 | tail -1 && ./target/snabb/verk nivaprov klatterbana | tail -1 && ./target/snabb/verk nivaprov | tail -1".into(), s(&[]), true),
+    ("spel: fötter som står still (gå, spring, smyg)", "cd spel && ./target/snabb/verk steg | tail -1".into(), s(&[]), true),
     ("spel: inget flimmer vid zoom och gång (övningsbanan, Apg 12)", "cd spel && ./target/snabb/verk flimmer bana && ./target/snabb/verk flimmer ACT 12:1-12:5 | tail -1".into(), s(&[]), true),
     ("spel: förslag på rörelser (fem stilar)", "cd spel && ./target/snabb/verk forslag".into(), s(&[]), true),
     ("spel: nivåredigeraren (välja, dra, höjd, katalog, ångra, skicka)", "cd spel && ./target/snabb/verk redigera | tail -1".into(), s(&[]), true),

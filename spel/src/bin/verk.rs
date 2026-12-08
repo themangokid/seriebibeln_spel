@@ -322,6 +322,35 @@ fn main() {
             for (_, bt) in spel::banor::BANOR { let b = spel::Spel::ny_bana_ur_text(1280.0, 720.0, bt); if b.v.block.is_empty() || b.v.malflagga.is_none() { fel.push("en bana i design/banor.rs byggdes inte".into()); } }
             if fel.is_empty() { println!("redigeraren: välja, dra, höjd, katalogen ({} poster), ta bort, ångra och skicka fungerar; {bild} bilder i /tmp/red-NN.svg", spel::katalog::KATALOG.len()); } else { println!("redigeraren: fel: {fel:?}"); std::process::exit(1) }
         }
+        Some("steg") => {
+            // steglängd ur den ritade rörelsen, och steg per minut vid spelarens fart (gå 2,0, spring 5,2, smyg 1,0 m/s)
+            use spel::rigg::Klipp as K;
+            for (k, fart) in [(K::Ga, 2.0f32), (K::Springa, 5.2), (K::HukaGa, 1.0), (K::Krypa, 0.6)] { let c = spel::rigg::steg_per_cykel(k); println!("{k:?}: cykel {c:.2} m, {:.0} steg/min vid {fart} m/s", fart / c * 120.0); }
+            // glidning i spelet: spelaren går och springer åt höger; foten som står på marken ska stå still i världen
+            // (springa: figuren ritas alltid med en fot i marken fast löparen svävar en kort stund, därav högre gräns)
+            use spel::kontroller::*;
+            let mut fel = vec![];
+            for (namn, t, grans) in [("gå", HOGER, 0.12f32), ("spring", HOGER | SPRINGA, 0.27), ("smyg", HOGER | HUKA, 0.15)] {
+                let mut s = spel::Spel::ny_bana(1280.0, 720.0); let du = s.valt;
+                for _ in 0..60 { s.styr_vald(t); s.tick(spel::DT, false); }
+                let (mut forra, mut glid, mut gatt): (Option<(usize, f32)>, f32, f32) = (None, 0.0, 0.0); let x0 = s.v.aktorer[du].pos.x;
+                for _ in 0..120 {
+                    s.styr_vald(t); s.tick(spel::DT, false);
+                    let a = &s.v.aktorer[du]; let l = spel::rigg::leder(&s.v.pose(du));
+                    let mk = |f: usize| (l.fotled[f].1 - 6.0).min(l.ta[f].1 - 3.0);
+                    let f0 = if mk(0) <= mk(1) { 0 } else { 1 }; let f = f0 * 2 + (l.fotled[f0].1 - 6.0 > l.ta[f0].1 - 3.0) as usize; // fot och häl/tå
+                    let fx = a.pos.x + spel::rigg::kontakt_x(&l, f0) / 100.0 * a.vand.signum();
+                    if let Some((ff, fx0)) = forra { if ff == f && mk(f0) < 2.0 { glid += (fx - fx0).abs(); } }
+                    if std::env::var("SPAR").is_ok() { println!("  {namn} fot {f} x {fx:.3} mk {:.1} klipp {:?} fas {:.2}", mk(f0), a.klipp, a.fas); }
+                    forra = Some((f, fx));
+                }
+                gatt = gatt.max(s.v.aktorer[du].pos.x - x0);
+                let andel = glid / gatt.max(0.01);
+                println!("{namn}: foten glider {:.0} cm på {:.1} m ({:.0} %)", glid * 100.0, gatt, andel * 100.0);
+                if andel > grans { fel.push(namn); }
+            }
+            if !fel.is_empty() { println!("steg: glider för mycket: {fel:?}"); std::process::exit(1) } else { let spm = |k: K, v: f32| v / spel::rigg::steg_per_cykel(k) * 120.0; println!("steg: fötterna står still i marken; gå {:.0}, spring {:.0}, smyg {:.0} steg/min", spm(K::Ga, 2.0), spm(K::Springa, 5.2), spm(K::HukaGa, 1.0)); }
+        }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();
             let an = Ansikte { mun: 7, blink: false, min: 0, sover: false };
