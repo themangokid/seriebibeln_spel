@@ -59,11 +59,15 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     let botten = blanda_farg(blanda_rgb((0xd8, 0xe9, 0xf2), (0xf2, 0xa8, 0x6a), kv), (0x5a, 0x60, 0x66), storm);
     w!(s, r#"<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{topp}"/><stop offset="1" stop-color="{botten}"/></linearGradient></defs><rect width="{}" height="{}" fill="url(#himmel)"/>"#, N(w_), N(h_));
     w!(s, "<style>{}</style>", toner(&topp, &botten, kv, storm));
+    // himlens lager i delar (2026-12-08): himlen, solen, varje moln, bergen och diset var för sig, så att bara det som
+    // rört sig byts (förut ett enda stycke som skrevs om varje bild när molnen drev)
+    s.push_str(DEL);
     if kv > 0.3 && storm < 0.5 { if let Some((x, y, _)) = k.proj(v3(k.pos.x - 60.0, 14.0, -300.0)) { w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#ffd38a" opacity=".9"/>"##, N(x), N(y), N(w_ * 0.035)); } }
     // moln: förankrade i världen och drivande med vinden (forankrat::moln) – projektionen ger parallaxen, längst bort först
     let mut molnen = crate::forankrat::moln(k, tq, storm); molnen.sort_by(|a, b| a.1.z.total_cmp(&b.1.z));
     for (i, p, bx, by) in molnen {
         if let Some((x, y, sc)) = k.proj(p) {
+            s.push_str(DEL);
             let skala = sc * 0.11;
             let niva = niva_stabil(0xC0 << 32 | i as u64, 400.0 * skala * bx);
             w!(s, r##"<use href="#pmoln{}{niva}" transform="translate({} {}) scale({:.4} {:.4})"/>"##, i % 8, N(x), N(y), skala * bx, skala * by);
@@ -76,14 +80,17 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for lager in 0..2 {
         let z = -420.0 + lager as f32 * 120.0;
         // konturen i fasta världspunkter (förut flyttades rutnätet var 60:e meter och bergen hoppade)
-        let pts = crate::forankrat::berg(k, z, |x| crate::plats::berg_hojd(&brus, typ, x, lager as u32));
         let c0 = blanda_farg(blanda_rgb((0x9a, 0xaa, 0xbc), (0x8a, 0x6a, 0x7a), kv), (0x4a, 0x50, 0x58), storm);
         // längre bort: mer av himlens färg (luftperspektiv), opakt – billigare än genomskinlighet
         let c = if lager == 0 { blanda_farg(c0.as_str(), botten.as_str(), 0.35) } else { c0 };
-        berg_malat(&mut s, k, &pts, &c, kv);
+        // bergen står på ett och samma djup: när kameran går flyttas de bara (bild::cachad), ritade en fjärdedels bild
+        // bredare åt varje håll
+        s.push_str(DEL);
+        cachad(&mut s, k, hash(&(6u8, typ, lager)), Some(hash(&(c.as_str(), (kv * 100.0) as i32))), ([0.0, 0.0, z - 1.0], [0.0, 0.0, z + 1.0]), 0.25, 0.4, |s, kk| { let kb = bredare(kk, 0.25); let pts = crate::forankrat::berg(&kb, z, |x| crate::plats::berg_hojd(&brus, typ, x, lager as u32)); berg_malat(s, &kb, &pts, &c, kv); });
     }
     // dis över horisonten: luftperspektiv, ingen hård linje mellan himmel, berg och mark/sjö (färgen = himlens nederkant;
     // en gradient ärver inte currentColor från den som använder den, så den skrivs här med färgen i)
+    s.push_str(DEL);
     { let (y0, hh) = (k.hor - h_ * 0.09, h_ * 0.13); w!(s, r##"<linearGradient id="dis2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{botten}" stop-opacity="0"/><stop offset=".55" stop-color="{botten}" stop-opacity=".75"/><stop offset="1" stop-color="{botten}" stop-opacity="0"/></linearGradient><rect x="0" y="{}" width="{}" height="{}" fill="url(#dis2)"/>"##, N(y0), N(w_), N(hh)); }
     s.push_str(LAGER);
     // ---- sjön: band av Gerstnervågor, längst bort först ----
