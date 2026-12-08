@@ -31,8 +31,11 @@ Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig
    sparas (nyckel: banans text och skala) så att bara flyttningen räknas varje bildruta (6–12 ms → 1–4 ms). Gradienter
    exakt i grafikkortet (färgtabell, en rad per gradient). `gen/spelare_webgl.rs` lägger WebGL2-ritningen på den
    färdiga sidan → `ut/spelet_webgl.html`; G växlar WebGL/SVG, F visar fps. `dev/webgl_sida.rs` provar sidan i Chrome.
-   Kvar: läsningen av SVG-texten varje bildruta (0,7–2,7 ms) kan hoppa över delar som inte ändrats; gruppers
-   genomskinlighet läggs på varje ritning för sig.
+   Rättat 2026-12-08: former som bara syns en bildruta (figurer i rörelse) sparas inte längre (förut 90 000 sparade
+   former och allt långsammare med tiden; nu runt 10 000 och jämnt). `TID=1 webgl_prov` mäter 1500 bildrutor:
+   2,8 ms per bild (läsa SVG-texten 1,1 ms, nya trianglar 0,7 ms för ~130 former, resten flytt och färg).
+   Kvar: läsningen av SVG-texten kan hoppa över delar som inte ändrats; gruppers genomskinlighet läggs på varje
+   ritning för sig.
 5. Text: som nu (SVG ovanpå) eller som tecken i triangelnät.
 6. Prov i kedjan: samma bild med båda vägarna, jämförd.
 7. Val: WebGL2 när det finns, annars SVG.

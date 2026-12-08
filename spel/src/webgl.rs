@@ -14,15 +14,18 @@ use lyon::tessellation::{BuffersBuilder, FillOptions, FillRule, FillTessellator,
 /// en forms trianglar i dess egna koordinater (sparade: samma form ritas varje bildruta, bara flyttad)
 struct Nat { horn: Vec<[f32; 2]>, index: Vec<u32>, bbox: lyon::math::Box2D, sedd: u32 }
 
-pub struct Gl { defs: scen::Defs, pub horn: Vec<f32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, nat: std::collections::HashMap<(u64, i32, u32), Nat>, bild_nr: u32, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8> }
+pub struct Gl { defs: scen::Defs, pub horn: Vec<f32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashMap<(u64, i32, u32), Nat>, forra_ny: std::collections::HashMap<(u64, i32, u32), Nat>, bild_nr: u32, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8> }
 
 impl Gl {
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, nat: std::collections::HashMap::new(), bild_nr: 0, rader: std::collections::HashMap::new(), tabell: vec![] } }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashMap::new(), forra_ny: std::collections::HashMap::new(), bild_nr: 0, rader: std::collections::HashMap::new(), tabell: vec![] } }
 
     /// en bildruta: allt i scenlistan till trianglar
     pub fn bygg(&mut self, bild: &str) {
         self.horn.clear(); self.index.clear();
+        #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
         let lista = scen::las(bild, &mut self.defs);
+        #[cfg(not(target_arch = "wasm32"))] { self.tid_las = t0.elapsed().as_secs_f32() * 1000.0; }
+        self.tid_nya = 0.0; self.nya = 0;
         self.bild_nr += 1;
         // gradienternas färgtabell (färgerna kan ändras med tiden på dygnet): en rad om 256 punkter per gradient
         let mut id: Vec<&String> = self.defs.gradienter.keys().collect(); id.sort();
@@ -31,7 +34,10 @@ impl Gl {
         for k in &id { let st = match &self.defs.gradienter[*k] { Gradient::Linjar { stopp, .. } | Gradient::Radiell { stopp, .. } => stopp };
             for i in 0..256 { let c = if st.is_empty() { [0.0; 4] } else { stopp_vid(st, i as f32 / 255.0) }; let a = c[3]; self.tabell.extend_from_slice(&[(c[0] * a * 255.0).round() as u8, (c[1] * a * 255.0).round() as u8, (c[2] * a * 255.0).round() as u8, (a * 255.0).round() as u8]); } }
         for r in &lista { self.ritning(r); }
-        // former som inte syntes på länge glöms
+        // former som bara syntes en bildruta (en figur i rörelse) sparas inte: de glöms när nästa bildruta är klar.
+        // Förut sparades allt i 600 bildrutor: 90 000 former, och spelet blev långsammare med tiden (2026-12-08)
+        self.forra_ny = std::mem::take(&mut self.ny);
+        // sparade former som inte syntes på länge glöms
         if self.bild_nr % 300 == 0 { let n = self.bild_nr; self.nat.retain(|_, v| n - v.sedd < 600); }
     }
 
@@ -88,6 +94,9 @@ impl Gl {
     /// formens trianglar: sparade, eller gjorda nu (lyon)
     fn nat_for(&mut self, nyckel: (u64, i32, u32), r: &Ritning, tol: f32, kontur: Option<&scen::Kontur>) {
         if let Some(n) = self.nat.get_mut(&nyckel) { n.sedd = self.bild_nr; return; }
+        if self.ny.contains_key(&nyckel) { return; }
+        if let Some(mut n) = self.forra_ny.remove(&nyckel) { n.sedd = self.bild_nr; self.nat.insert(nyckel, n); return; }
+        #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
         let mut buf: VertexBuffers<[f32; 2], u32> = VertexBuffers::new();
         let ok = match kontur {
             None => self.fyll.tessellate_path(&r.bana, &FillOptions::tolerance(tol).with_fill_rule(FillRule::NonZero), &mut BuffersBuilder::new(&mut buf, |v: FillVertex| v.position().to_array())).is_ok(),
@@ -95,10 +104,12 @@ impl Gl {
         };
         if !ok { buf.vertices.clear(); buf.indices.clear(); }
         let bbox = lyon::algorithms::aabb::bounding_box(r.bana.iter());
-        self.nat.insert(nyckel, Nat { horn: buf.vertices, index: buf.indices, bbox, sedd: self.bild_nr });
+        #[cfg(not(target_arch = "wasm32"))] { self.tid_nya += t0.elapsed().as_secs_f32() * 1000.0; }
+        self.nya += 1;
+        self.ny.insert(nyckel, Nat { horn: buf.vertices, index: buf.indices, bbox, sedd: self.bild_nr });
     }
     fn lagg_nat(&mut self, nyckel: (u64, i32, u32), f: impl Fn(&Gl, f32, f32, &lyon::math::Box2D) -> (f32, f32, ([f32; 4], [f32; 3]))) {
-        let Some(n) = self.nat.get(&nyckel) else { return };
+        let Some(n) = self.nat.get(&nyckel).or_else(|| self.ny.get(&nyckel)) else { return };
         let bas = (self.horn.len() / 9) as u32;
         let mut horn = std::mem::take(&mut self.horn);
         for p in &n.horn { let (x, y, (c, g)) = f(self, p[0], p[1], &n.bbox); horn.extend_from_slice(&[x, y, c[0], c[1], c[2], c[3], g[0], g[1], g[2]]); }
@@ -132,3 +143,4 @@ pub extern "C" fn gl_bygg() -> u32 { let bild = unsafe { crate::TEXT.clone() }; 
 #[no_mangle] pub extern "C" fn gl_index_ptr() -> *const u32 { gl().index.as_ptr() }
 #[no_mangle] pub extern "C" fn gl_tabell_ptr() -> *const u8 { gl().tabell.as_ptr() }
 #[no_mangle] pub extern "C" fn gl_tabell_rader() -> u32 { (gl().tabell.len() / 1024) as u32 }
+impl Gl { /** hur många formers trianglar som är sparade (prov) */ pub fn antal_former(&self) -> usize { self.nat.len() } }
