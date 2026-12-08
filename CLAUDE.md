@@ -76,4 +76,5 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - `spel/FASER.md` – läget per område och faserna framåt.
 - `spel/FRAMSTEG.md` – uppmätta staplar (genererad).
 - `spel/MALA.md` – målarstrategierna; `spel/FORSKNING.md` – källor.
+- `spel/PERSPECTIVE.md` – perspektiv och ritordning (2026-12-08): allt med ett läge i världen går genom djupsorteringen, bara skärmens gränssnitt ritas ovanpå; regelboken och checklistan för nya sorters föremål.
 - `NASTA-RUNDA.md` – seriens buggar och principer (granskning 2026-12-04).
