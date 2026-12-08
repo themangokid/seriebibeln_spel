@@ -130,6 +130,9 @@ let laddare: js::Tokens = quote! {
         document.getElementById("ovning_klattra").addEventListener("click", function () { meny.style.display = "none"; ex.klatterbana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
         window.addEventListener("blur", slapp_alla);
+        // högerklick: ingen meny över spelet, och alla tangenter släpps (förut fastnade en tangent och figuren sprang vidare)
+        window.addEventListener("contextmenu", function (e) { slapp_alla(); if (e.target.closest && e.target.closest("#film")) { e.preventDefault(); } });
+        window.addEventListener("mousedown", function (e) { if (e.button != 0) { slapp_alla(); } });
         document.addEventListener("visibilitychange", slapp_alla);
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek

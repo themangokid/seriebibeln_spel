@@ -106,9 +106,9 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         Klipp::Rora => p([[68.0, -22.0, 0.0], [-6.0, -12.0, 0.0]], [[8.0, 6.0, 0.0], [-6.0, 4.0, 0.0]], 10.0, 0.0),
         // ---- spelets rörelser (och fler för regin) ----
         // huka: djupt böjda knän, överkroppen fram, armarna framför för balansen
-        Klipp::Huka => p([[35.0 + andas, -40.0, 0.0], [25.0 - andas, -45.0, 0.0]], [[85.0, 120.0, -10.0], [60.0, 125.0, 0.0]], 28.0 + andas * 0.5, -40.0),
+        Klipp::Huka => p([[35.0 + andas, -40.0, 0.0], [25.0 - andas, -45.0, 0.0]], [[85.0, 120.0, -10.0], [60.0, 125.0, 0.0]], 42.0 + andas * 0.5, -46.0),
         // smyga hukad: gångcykeln med böjda knän, korta steg
-        Klipp::HukaGa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 0.7); p([[30.0 - b[0] * 0.4, -45.0, 0.0], [25.0 - a[0] * 0.4, -45.0, 0.0]], [[a[0] + 55.0, a[1] + 85.0, a[2]], [b[0] + 55.0, b[1] + 85.0, b[2]]], 30.0, -38.0 + h) }
+        Klipp::HukaGa => { let (a, b, h) = cykel(&GA_NYCKLAR, fas, 0.7); p([[30.0 - b[0] * 0.4, -45.0, 0.0], [25.0 - a[0] * 0.4, -45.0, 0.0]], [[a[0] + 55.0, a[1] + 85.0, a[2]], [b[0] + 55.0, b[1] + 85.0, b[2]]], 40.0, -42.0 + h) }
         // ligga på magen: kroppen vriden framåt, armarna under huvudet
         Klipp::LiggaMage => { let mut q = p([[172.0, 45.0, 0.0], [160.0, 35.0, 0.0]], [[2.0, 4.0, -85.0], [-2.0, 6.0, -85.0]], 0.0, 0.0); q.rot = -88.0 + andas * 0.4; q.hals = -72.0; q }
         // åla: på magen, armarna drar växelvis och knäna växelvis upp
@@ -128,7 +128,7 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         // kasta (sten, nät, lott): armen bakåt och sedan fram över axeln, en gång per sekund
         Klipp::Kasta => { let k = t.fract(); let s = if k < 0.6 { k / 0.6 } else { 1.0 - (k - 0.6) / 0.4 }; let s = s * s * (3.0 - 2.0 * s); p([[-60.0 + (1.0 - s) * 230.0, -40.0 - (1.0 - s) * 20.0, 0.0], [30.0, -30.0, 0.0]], [[25.0, 10.0, 0.0], [-25.0, 10.0, 0.0]], -10.0 + (1.0 - s) * 30.0, -3.0) }
         // landa: djupt i knäna efter hoppet, armarna ut
-        Klipp::Landa => p([[60.0, -20.0, 0.0], [50.0, -25.0, 0.0]], [[75.0, 110.0, -10.0], [55.0, 115.0, 0.0]], 24.0, -30.0),
+        Klipp::Landa => p([[60.0, -20.0, 0.0], [50.0, -25.0, 0.0]], [[75.0, 110.0, -10.0], [55.0, 115.0, 0.0]], 36.0, -34.0),
         // lyfta upp något från marken (böjda knän, rak rygg, händerna nere framför)
         Klipp::Lyfta => p([[45.0, -10.0, 0.0], [40.0, -10.0, 0.0]], [[70.0, 95.0, -10.0], [50.0, 100.0, 0.0]], 35.0, -25.0),
     }
@@ -194,6 +194,15 @@ pub fn leder(p: &Pose) -> Leder {
         let fl = |q: &mut (f32, f32)| q.1 += d;
         fl(&mut l.hoft); fl(&mut l.nacke); fl(&mut l.huvud);
         for s in 0..2 { fl(&mut l.axel[s]); fl(&mut l.armb[s]); fl(&mut l.hand[s]); fl(&mut l.knä[s]); fl(&mut l.fotled[s]); fl(&mut l.ta[s]); }
+    }
+    // tyngdpunkten: figuren står där fötterna står (förut där höften var – lutade han sig fram kom han för långt fram, och i huk
+    // stack knäna ut framför). Till 70 % efter fötternas mitt, resten efter höften, så att gången inte gungar.
+    if p.planta && p.rot.abs() < 10.0 {
+        let stod = (0..2).map(|s| (l.fotled[s].0 + l.ta[s].0) * 0.5).sum::<f32>() * 0.5;
+        let d = -stod * 0.7;
+        let fx = |q: &mut (f32, f32)| q.0 += d;
+        fx(&mut l.hoft); fx(&mut l.nacke); fx(&mut l.huvud);
+        for s in 0..2 { fx(&mut l.axel[s]); fx(&mut l.armb[s]); fx(&mut l.hand[s]); fx(&mut l.knä[s]); fx(&mut l.fotled[s]); fx(&mut l.ta[s]); }
     }
     l
 }
@@ -303,7 +312,8 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         let hal = (fl.0 - dx / len * 3.4, fl.1 - dy / len * 3.4 - 0.8);
         let mut d = vec![(sk(l.knä[i]), sk(fl), r(5.0), r(3.8), hud), (sk(hal), sk(ta), r(3.6), r(2.6), "#6b4a2b")];
         // låret syns bara där inget plagg täcker det (trasor); annars ligger det dolt under tunikan
-        if u.trasor { d.insert(0, (sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), hud)); }
+        // (förut ritades låret bara för trasor – när knät gick fram ur tunikan, i huk och hopp, saknade benet sin övre del)
+        d.insert(0, (sk(l.hoft), sk(l.knä[i]), r(7.0), r(5.4), if u.trasor { hud } else { u.tunika }));
         lem(s, &d, lw);
     };
     // delarna i den ordning som design/lager.rs anger (längst bak först)
