@@ -270,7 +270,9 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
         Slag::Person => {
             let pose = v.pose(i);
             let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
-            rigg::rita_person(s, &a.ut, &pose, x, y, sc / 100.0, a.vand, &ans, a.slap, lw);
+            // under vändningen: smal men aldrig platt (minst 12 % bredd), sedan åt andra hållet
+            let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
+            rigg::rita_person(s, &a.ut, &pose, x, y, sc / 100.0, vv, &ans, a.slap, lw);
         }
     }
     if klipp { s.push_str("</g>"); }
