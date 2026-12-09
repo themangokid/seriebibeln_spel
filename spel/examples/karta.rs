@@ -14,6 +14,9 @@ fn main() {
     let mut nara = Vy::over("", 0, 0, "Jerusalem".into(), 1280.0, 720.0);
     nara.zooma(4.0, 640.0, 360.0);
     fall.push(("jerusalem-nara", nara));
+    let mut narmast = Vy::over("", 0, 0, "Jerusalem".into(), 1280.0, 720.0);
+    narmast.zooma(100.0, 640.0, 360.0);
+    fall.push(("jerusalem-narmast", narmast));
     for (namn, v) in fall {
         let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="720" viewBox="0 0 1280 720">{}</svg>"#, v.svg());
         println!("{namn}: {} kB, skala {:.2}", svg.len() / 1024, v.skala);

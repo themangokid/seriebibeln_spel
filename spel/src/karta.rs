@@ -8,9 +8,12 @@ use std::fmt::Write;
 /// vyn: mitt i kartenheter, skala i bildpunkter per enhet, sidans mått
 pub struct Vy { pub cx: f32, pub cy: f32, pub skala: f32, pub w: f32, pub h: f32, pub nu: Vec<usize>, pub senast: Vec<usize>, pub rubrik: String }
 
-pub const MIN_SKALA: f32 = 0.08;
-pub const MAX_SKALA: f32 = 4.0;
-const KM_PER_ENHET: f32 = 0.5557;
+/// skalorna i bildpunkter per kilometer (oberoende av kartans enhet): hela kartan … en by
+pub const MIN_PER_KM: f32 = 0.14;
+pub const MAX_PER_KM: f32 = 30.0;
+const KM_PER_ENHET: f32 = 111.13 * k::ENHET;
+const MIN_SKALA: f32 = MIN_PER_KM * KM_PER_ENHET;
+const MAX_SKALA: f32 = MAX_PER_KM * KM_PER_ENHET;
 
 /// platserna som versen nämner (index i PLATS_*), viktigast först
 pub fn i_versen(bok: &str, kap: u32, vers: u32) -> Vec<usize> {
@@ -45,13 +48,14 @@ impl Vy {
     }
     pub fn hem(&mut self) {
         let mut p: Vec<(f32, f32)> = self.nu.iter().chain(self.senast.iter()).map(|&i| plats(i)).collect();
-        if p.is_empty() { p.push(hitta("Jerusalem").map(plats).unwrap_or((40.0, 45.0))); }
+        if p.is_empty() { p.push(hitta("Jerusalem").map(plats).unwrap_or((0.0, 0.0))); }
         let (x0, x1) = p.iter().fold((f32::MAX, f32::MIN), |a, q| (a.0.min(q.0), a.1.max(q.0)));
         let (y0, y1) = p.iter().fold((f32::MAX, f32::MIN), |a, q| (a.0.min(q.1), a.1.max(q.1)));
         self.cx = (x0 + x1) / 2.0; self.cy = (y0 + y1) / 2.0;
         // ungefär 500 km över bilden för en plats, annars så att alla får plats med marginal
         let spann = ((x1 - x0) / self.w).max((y1 - y0) / self.h) * 1.6;
-        self.skala = if spann <= 0.0 { self.w / 900.0 } else { (1.0 / spann).min(self.w / 900.0) }.clamp(MIN_SKALA, MAX_SKALA);
+        let hem = self.w / 500.0 * KM_PER_ENHET;
+        self.skala = if spann <= 0.0 { hem } else { (1.0 / spann).min(hem) }.clamp(MIN_SKALA, MAX_SKALA);
         self.begransa();
     }
     pub fn dra(&mut self, dx: f32, dy: f32) { self.cx -= dx / self.skala; self.cy -= dy / self.skala; self.begransa(); }
@@ -143,7 +147,8 @@ impl Vy {
         let _ = write!(s, r##"<use href="#kl" fill="#eddcae"/><use href="#ku" fill="none" stroke="#5b4426" stroke-width="1.3" stroke-linejoin="round"/>"##);
         // floder före sjöarna, så att Jordan inte ritas tvärs över Döda havet
         let flod = self.vag(k::FLOD_P, k::FLOD_S, false);
-        let fb = (0.8 + self.skala * 0.5).min(2.6);
+        let per_km = self.skala / KM_PER_ENHET;
+        let fb = (0.8 + per_km * 0.9).min(3.2);
         let _ = write!(s, r##"<path d="{flod}" fill="none" stroke="#4d7f8a" stroke-width="{fb:.1}" stroke-linecap="round" stroke-linejoin="round"/>"##);
         let sjo = self.vag(k::SJO_P, k::SJO_S, true);
         let _ = write!(s, r##"<path d="{sjo}" fill="#a9c4bb" stroke="#4d6f73" stroke-width="1"/>"##);
@@ -162,8 +167,8 @@ impl Vy {
             let typ = k::PLATS_TYP[i]; let vikt = k::PLATS_VERSER[i] as f32;
             let region = typ == 2;
             // regionnamn bara när man ser en större trakt, och inte när man zoomat långt in
-            if region && mark.is_none() && (self.skala > 2.2 || vikt < 3.0) { continue; }
-            let fs = if region { (13.0 + vikt.sqrt() * 0.25).min(20.0) } else { (10.5 + vikt.sqrt() * 0.12).min(16.0) } + if mark.is_some() { 3.0 } else { 0.0 };
+            if region && mark.is_none() && (self.skala / KM_PER_ENHET > 4.0 || vikt < 3.0) { continue; }
+            let fs = if region { (14.5 + vikt.sqrt() * 0.25).min(22.0) } else { (12.5 + vikt.sqrt() * 0.12).min(18.0) } + if mark.is_some() { 3.0 } else { 0.0 };
             let text = k::PLATS_NAMN[i];
             let tw = fs * 0.56 * text.chars().count() as f32 * if region { 1.25 } else { 1.0 };
             let (tx, ty) = if region { (x - tw / 2.0, y + fs * 0.35) } else { (x + 6.0, y + fs * 0.35) };
