@@ -1,4 +1,4 @@
-# Faser – läge 2026-12-08
+# Faser – läge 2026-12-09
 
 Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.md`. Stående anvisningar: `../CLAUDE.md`.
 
@@ -8,6 +8,7 @@ Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.
 | Text och talare (viktigast) | NT ordalydelse 100 % orörd; talardatans repliker visas 99 %; regissörens talare = datans 98–99 %; Jesus i GT 0. | Pronomen utan talardata 62 % (1 Mos 31: Isak i stället för Jakob). GT-talare aldrig mätta mot facit som NT. Talaretiketten "Och". |
 | Regissör | Seriens plan för hela Bibeln (bibel/manus/bocker) styr plats, tid och vilka som är i bild där texten tiger; valfri bok vid körning; 66 böcker, 31 170 takter på 3,3 s, 0 panik; huvudperson ur texten; reservplats per bok; bakgrundstempus; röster utan kropp. | Pronomen; platsfraser, sittande grupper, folkmassor (Mark 6-testet). |
 | Fysikprov | Hela böcker i rotation (`dev/fysik.rs`, tabell `ut/fysik_bocker.tsv`): 55 av 66 böcker utan fel efter piloten (förut 53); Markus, 1 Mos 0 fel. | Psaltaren 38 (David under marken i bild 1 efter scenbyte – fanns förut i 4 bilder, syns oftare när texten sätter David i bild; poesin väntar). Enstaka talare utanför bild (2 Mos 4:10, Apg 13:10 …). |
+| WebGL (grenen `funktion/webgl`) | Lyon-tessellering, delar sparade i grafikkortet i två stora buffertar, ett ritanrop per bild (multi_draw); figurer som kroppsdelar flyttade kring (0, 0). Stressbanan nativt: går 5,3 ms, still 3,8 ms. | Stabila 144 i användarens webbläsare; block som ritas om när kameran rör sig; tunikans form per pose. |
 | Figurer | Leder som en form, tunika, mantel, hår, skägg; röster utan kropp; Gud bara ljus. | Adam och Eva i tunika; ingen orm; häl/fotskarvar (från 2026-12-04, ej omkontrollerat). |
 | Miljöer / pensel | 26 motiv, tre detaljnivåer, förankrat i världen, mängdtabell, tonklasser för himmel/berg/väggar. | Symbolerna 445 kB växer; delbibliotek, variationsverkstad, användarens dragfil, målning vid första användning. |
 | Spelet | Alla 66 böcker i webbläsaren: menyn har GT och NT, boken laddas när den väljs (`ut/manus/BOK.js`, 1,8 MB för alla, sidan oförändrad 1,9 MB), `?bok=GEN` går direkt; kontrollerat i Chrome (`dev/sida.rs`: GEN, PSA, MRK, REV laddar på ~4 s). WASD, Tab, zoom, kapitel. | "rymd" (1 Mos 1) ritas som skymning med sol och en kruka – behöver stjärnor och ingen mark. Seriens handlingar ("handling: Eva ger Adam") används inte än. Autospel, övergångar, fri rörelse. |
