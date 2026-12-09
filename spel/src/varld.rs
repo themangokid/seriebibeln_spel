@@ -417,10 +417,21 @@ impl Varld {
         // var tolfte bild en topp; nu sprids de över bilderna och tiden per bild blir jämn.
         let rorlig = matches!(a.klipp, crate::rigg::Klipp::Ga | crate::rigg::Klipp::Springa | crate::rigg::Klipp::Hoppa | crate::rigg::Klipp::Rora);
         let fas = (i % 12) as f32 / 144.0;
-        let t = if rorlig { self.tid } else { ((self.tid + fas) * 12.0).floor() / 12.0 } + i as f32 * 0.7;
-        let mal = crate::rigg::klipp(a.klipp, t, a.fas);
+        // (2026-12-09) folket som går utan att styras: gångcykeln i 40 steg (och tiden i 48 steg per sekund), så att
+        // samma poser kommer igen varje cykel och grafikkortet har formerna kvar (bild::FIG_POSER). Den man styr
+        // följer varje bild.
+        let folk = rorlig && !matches!(a.mal, Mal::Riktning(_));
+        let t = if rorlig { if folk { (self.tid * 48.0).floor() / 48.0 } else { self.tid } } else { ((self.tid + fas) * 12.0).floor() / 12.0 } + i as f32 * 0.7;
+        let fas_q = if folk { (a.fas * 40.0).round() / 40.0 } else { a.fas };
+        let mal = crate::rigg::klipp(a.klipp, t, fas_q);
         let mal = crate::rigg::med_stil(a.klipp, mal, &crate::rigg::vald_stil(a.klipp));
-        a.forra.blanda(&mal, jamn(a.blend))
+        let p = a.forra.blanda(&mal, jamn(a.blend));
+        // (2026-12-09) folket som inte styrs: lederna i steg om en halv grad (höften en halv centimeter) – andningen
+        // och gesterna går då runt bland samma poser i stället för att bli nya former varje gång (en halv grad är en
+        // tredjedels bildpunkt på en arm)
+        if matches!(a.mal, Mal::Riktning(_)) { return p; }
+        let q = |x: f32| (x * 2.0).round() / 2.0;
+        crate::rigg::Pose { hx: q(p.hx), hy: q(p.hy), kropp: q(p.kropp), hals: q(p.hals), rot: q(p.rot), arm: p.arm.map(|s| s.map(q)), ben: p.ben.map(|s| s.map(q)), ..p }
     }
 }
 

@@ -82,7 +82,10 @@ impl Gl {
                 let (a, b) = (it.next().unwrap_or(0), it.next().unwrap_or(0));
                 for p in poster.get(a..b).unwrap_or(&[]) {
                     let mat = mul6(&fl, &p.mat);
-                    if !self.rita_kand(p.nyckel, &mat, n) { if let Some(text) = &p.text { self.skapa(p.nyckel, text, &mat, skala_av(&mat), n); } }
+                    if !self.rita_kand(p.nyckel, &mat, n) {
+                        if let Some((st, farg, bredd)) = &p.streck { self.skapa_streck(p.nyckel, st, *farg, *bredd, &mat, n); }
+                        else if let Some(text) = &p.text { self.skapa(p.nyckel, text, &mat, skala_av(&mat), n); }
+                    }
                 }
                 continue;
             }
@@ -195,13 +198,33 @@ impl Gl {
         self.del_skala = skala;
         for r in &lista { self.ritning(r); }
         self.del_skala = 1.0;
+        #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").ok().and_then(|v| v.parse::<u32>().ok()).map_or(false, |b| n == b) { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, text.chars().take(3000).collect::<String>()); }
+        self.lagg_in(nyckel, mat, n);
+    }
+    /// Streck direkt som trianglar (regnet, 2026-12-09): varje streck en fyrhörning med fast färg – ingen text, ingen
+    /// läsning, ingen lyon. `farg` förmultiplicerad.
+    fn skapa_streck(&mut self, nyckel: u64, streck: &[[f32; 4]], farg: [f32; 4], bredd: f32, mat: &[f32; 6], n: u32) {
+        self.horn.clear(); self.index.clear();
+        let b = |v: f32| ((v.clamp(0.0, 1.0) * 255.0).round() as u32) & 0xff;
+        let fg = b(farg[0]) | b(farg[1]) << 8 | b(farg[2]) << 16 | b(farg[3]) << 24;
+        let gz = (-1i16) as u16 as u32;
+        for s in streck {
+            let (dx, dy) = (s[2] - s[0], s[3] - s[1]); let l = (dx * dx + dy * dy).sqrt().max(1e-4);
+            let (nx, ny) = (-dy / l * bredd * 0.5, dx / l * bredd * 0.5);
+            let bas = (self.horn.len() / HORN_ORD) as u32;
+            for (x, y) in [(s[0] + nx, s[1] + ny), (s[2] + nx, s[3] + ny), (s[2] - nx, s[3] - ny), (s[0] - nx, s[1] - ny)] { self.horn.extend_from_slice(&[x.to_bits(), y.to_bits(), fg, 0, gz]); }
+            self.index.extend_from_slice(&[bas, bas + 1, bas + 2, bas, bas + 2, bas + 3]);
+        }
+        self.lagg_in(nyckel, mat, n);
+    }
+    /// delens trianglar (i self.horn, self.index) in i de stora buffertarna, och ritas
+    fn lagg_in(&mut self, nyckel: u64, mat: &[f32; 6], n: u32) {
         self.nasta_id += 1; let id = self.nasta_id;
         // platsen i de stora buffertarna; indexen pekar på delens egna hörn där
         let (h_off, i_off) = if self.index.is_empty() { (0, 0) } else { (self.arena_h.ta((self.horn.len() / 5) as u32), self.arena_i.ta(self.index.len() as u32)) };
         let index: Vec<u32> = self.index.iter().map(|i| i + h_off).collect();
         if !self.index.is_empty() { self.rita.push(id as f32); self.rita.extend_from_slice(mat); self.nya_delar.push(nyckel); self.rita_off.push((i_off * 4) as i32); self.rita_n.push(index.len() as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
         self.delnat.insert(nyckel, (DelNat { id, horn: self.horn.clone(), index, h_off, i_off }, n));
-        #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").ok().and_then(|v| v.parse::<u32>().ok()).map_or(false, |b| n == b) { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, text.chars().take(3000).collect::<String>()); }
     }
     /// formens trianglar: sparade; eller gjorda nu (en snabb solfjäder för konvexa former, annars lyon). En form som
     /// syns för första gången sparas inte (den ritas ur `tmp`); syns den igen i nästa bildruta sparas den.

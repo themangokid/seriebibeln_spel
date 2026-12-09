@@ -112,6 +112,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-09
 
+- (webgl) "Fortsätt": nya former per bild ner från ~20 till ~5. Folket som inte styrs: gångcykeln i 40 steg och lederna i halva grader, så poserna kommer igen och grafikkortet har formerna (64 poser per figur); regnet i WebGL-läget som streck direkt till trianglar (ingen text, ingen lyon). Instruktioner med 50 personer: still −39 %, med kamera −32 % sedan förra incheckningen.
+
 - (webgl) användaren: 60 bilder/s konstant på mobilen, "fortsätt". Gjort: hacken var 120:e bild kom från figurernas posecache (tusentals poser släpptes på en gång, 5 ms) – nu högst 48 poser per figur; folket som inte styrs går i kontrollern varannan bild (dubbla tiden, rakt fram däremellan); ritordningen med en hög i stället för n²; snabb hash i bild.rs. Nativt med 50 personer: 1,8–2,2 ms per bild, sämsta bilden 3,5–4 ms (förut 6–13).
 
 - (webgl) användaren: "ja kör" – figurerna som skelett till grafikkortet. Gjort: i WebGL-läget skriver spelet inga figurer som SVG-text; varje figur blir poster (nyckel + matris, text bara om grafikkortet saknar formen): kapslarna (armar, ben, hals) som data, ärmarna i egna koordinater längs armen, huvudet och plaggen med egen matris, skalan avrundad i steg om 0,5 % (resten i matrisen), sparade per pose. Blockens ytor och markens band ligger i plan: kameran i sidled avbildar dem exakt affint, så de flyttas med en matris i stället för att ritas om (markens fläckar får skevas högst 3 %). Flera konvexa delbanor ritas som solfjädrar (lyon 17 % → 2 %), egen läsare för banornas d. Kontroll: grafikkortets ritlista som SVG mot SVG-vägen av samma läge (webgl_prov GLBILD). Nativt med 50 personer: 3,3–3,8 → 1,9–2,3 ms per bild (still och med kamera).

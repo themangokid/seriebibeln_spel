@@ -833,7 +833,9 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
     let (zn, zf) = REGN_BAND[*band];
     let n = (160.0 * v.regn.clamp(0.0, 2.0)) as usize;
     let hojd = 14.0;
-    let mut d = String::with_capacity(n * 24);
+    let gl = gl_lage_pa();
+    let mut streck: Vec<[f32; 4]> = if gl { Vec::with_capacity(n) } else { vec![] };
+    let mut d = String::with_capacity(if gl { 0 } else { n * 24 });
     for i in 0..n {
         // fast slump per droppe (samma droppe bild efter bild, ingen flimmer)
         let h = |m: u32| { let x = (i as u32).wrapping_mul(2_654_435_761).wrapping_add(m.wrapping_mul(40_503)).wrapping_add(*band as u32 * 97); ((x ^ (x >> 15)).wrapping_mul(2_246_822_519) >> 8) as f32 / 16_777_216.0 };
@@ -844,11 +846,21 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
         let x = k.pos.x - bredd + (x0 - (k.pos.x - bredd)).rem_euclid(bredd * 2.0);
         let y = (h(3) * hojd - v.tid * 9.0).rem_euclid(hojd) - 0.5;
         let (Some(a), Some(b)) = (k.proj(v3(x, y + 0.45, z)), k.proj(v3(x - 0.06, y, z))) else { continue };
-        w!(d, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1));
+        if gl { streck.push([a.0, a.1, b.0, b.1]); } else { w!(d, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1)); }
     }
-    if d.is_empty() { return; }
     let bredd = [1.6, 1.2, 0.9, 0.7][*band];
     let op = [0.55, 0.5, 0.42, 0.35][*band];
+    // WebGL-läget: strecken som trianglar direkt (förut text som lästes och styckades av lyon varje bild)
+    if gl {
+        if streck.is_empty() { return; }
+        let start = poster_mut().len();
+        let nyckel = hash(&(9u8, *band, start, v.tid.to_bits()));
+        let farg = [0xb9 as f32 / 255.0 * op, 0xc7 as f32 / 255.0 * op, 0xd6 as f32 / 255.0 * op, op];
+        poster_mut().push(Post { nyckel, mat: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], text: None, streck: Some((streck, farg, bredd)) });
+        w!(s, "<!--p {}-{}-->", start, start + 1);
+        return;
+    }
+    if d.is_empty() { return; }
     w!(s, r##"<path d="{d}" stroke="#b9c7d6" stroke-opacity="{op}" stroke-width="{bredd}" fill="none"/>"##);
 }
 
@@ -938,7 +950,7 @@ thread_local! { pub static TRAFF: std::cell::RefCell<[usize; 4]> = Default::defa
 
 // ---- WebGL-läget (2026-12-09): figurerna som poster till grafikkortet, utan SVG-text ----
 /// En del för grafikkortet: nyckel (formen), matris, och texten bara om grafikkortet inte redan har formen.
-pub struct Post { pub nyckel: u64, pub mat: [f32; 6], pub text: Option<String> }
+pub struct Post { pub nyckel: u64, pub mat: [f32; 6], pub text: Option<String>, /** streck som trianglar direkt (regnet): ändpunkter, förmultiplicerad färg, bredd */ pub streck: Option<(Vec<[f32; 4]>, [f32; 4], f32)> }
 static mut POSTER: Vec<Post> = Vec::new();
 static mut GL_LAGE: bool = false;
 /// sidan: ritar WebGL (1) eller SVG (0) – i WebGL-läget skrivs figurerna som poster i stället för text
@@ -955,7 +967,7 @@ enum Kalla { Lem(rigg::Lem), Text(String) }
 struct FigPost { nyckel: u64, mat: [f32; 6], kalla: Kalla }
 /// per figur de senaste poserna (högst FIG_POSER): en stilla figurs andning går runt bland samma poser. Förut en enda
 /// karta som rensades var 120:e bild – tusentals poser med text släpptes på en gång (5 ms hack, 2026-12-09).
-const FIG_POSER: usize = 48;
+const FIG_POSER: usize = 64;
 thread_local! { static FIGURER: std::cell::RefCell<std::collections::HashMap<usize, std::collections::VecDeque<(u64, Vec<FigPost>)>>> = Default::default(); }
 
 fn pose_nyckel(p: &rigg::Pose, h: &mut impl std::hash::Hasher) {
@@ -982,7 +994,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
             let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc), N(0.13 * sc));
             let nyckel = crate::webgl::post_nyckel(crate::webgl::hash_bytes(text.as_bytes(), crate::webgl::id_hash()), &[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
             let har = crate::webgl::har(nyckel);
-            poster_mut().push(Post { nyckel, mat: [1.0, 0.0, 0.0, 1.0, gx, gy_], text: if har { None } else { Some(text) } });
+            poster_mut().push(Post { nyckel, mat: [1.0, 0.0, 0.0, 1.0, gx, gy_], text: if har { None } else { Some(text) }, streck: None });
         }
     }
     let sc_q = 1.005f32.powf((sc.ln() / 1.005f32.ln()).round());
@@ -1030,7 +1042,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
             let m = p.mat;
             let mat = [m[0] * f, m[1] * f, m[2] * f, m[3] * f, m[4] * f + x, m[5] * f + y];
             let text = if crate::webgl::har(p.nyckel) { None } else { Some(match &p.kalla { Kalla::Lem(l) => rigg::lem_text(l), Kalla::Text(t) => t.clone() }) };
-            poster_mut().push(Post { nyckel: p.nyckel, mat, text });
+            poster_mut().push(Post { nyckel: p.nyckel, mat, text, streck: None });
         }
     });
     w!(s, "<!--p {}-{}-->", start, poster_mut().len());

@@ -93,3 +93,8 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - Varld::flytta_aktorer: folk på marken som inte styrs går i kontrollern varannan bild (`vantat`, `ruta`).
 - `bild::ordna` med BinaryHeap; `bild::hash` med Fx.
 - Nativt, 50 personer: 1,8–2,2 ms, sämsta 3,5–4 ms.
+
+## 2026-12-09: färre nya former
+- `Varld::pose`: folk som inte styrs – gångcykeln i 40 steg, tiden i 48 per sekund, lederna i halva grader. `FIG_POSER` 64.
+- Regnet: `Post::streck` → `Gl::skapa_streck` (fyrhörningar direkt).
+- callgrind, 50 personer: still 10,7 → 6,5 G instruktioner, med kamera 13,0 → 8,8 G.
