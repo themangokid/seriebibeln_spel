@@ -30,7 +30,7 @@ Ritar main något nytt slag av element eller attribut måste `scen.rs` lära sig
 2–4. **Provversionen** – 2026-12-08: `src/webgl.rs` gör scenlistan till trianglar med lyon; varje forms trianglar
    sparas (nyckel: banans text och skala) så att bara flyttningen räknas varje bildruta (6–12 ms → 1–4 ms). Gradienter
    exakt i grafikkortet (färgtabell, en rad per gradient). `gen/spelare_webgl.rs` lägger WebGL2-ritningen på den
-   färdiga sidan → `ut/spelet_webgl.html`; G växlar WebGL/SVG, F visar fps. `dev/webgl_sida.rs` provar sidan i Chrome.
+   färdiga sidan → `ut/spelet.html` (sedan 2026-12-09; förut `ut/spelet_webgl.html`); G växlar WebGL/SVG, F visar fps. `dev/webgl_sida.rs` provar sidan i Chrome.
    Rättat 2026-12-08: former som bara syns en bildruta (figurer i rörelse) sparas inte längre (förut 90 000 sparade
    former och allt långsammare med tiden; nu runt 10 000 och jämnt). `TID=1 webgl_prov` mäter 1500 bildrutor:
    2,8 ms per bild (läsa SVG-texten 1,1 ms, nya trianglar 0,7 ms för ~130 former, resten flytt och färg).

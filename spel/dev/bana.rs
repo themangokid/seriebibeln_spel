@@ -1,6 +1,6 @@
 #!/usr/bin/env rx
 //! use: js
-//! Övningsbanan i en riktig webbläsare: `rx dev/bana.rs` öppnar ut/spelet.html, väljer Övningsbana i menyn, går, hukar,
+//! Övningsbanan i en riktig webbläsare: `rx dev/bana.rs` öppnar ut/spelet_svg.html, väljer Övningsbana i menyn, går, hukar,
 //! lägger sig, hoppar och siktar med musen (tangent- och mushändelser som en människa), och sparar en skärmbild per steg
 //! i ut/bana/. Fel: JavaScript-fel, ingen figur, eller att figuren inte flyttar sig.
 ---
@@ -10,9 +10,9 @@ serde_json = "1"
 base64 = "0.22"
 ---
 #[path = "webblasare.rs"] mod webblasare;
-need_file("ut/spelet.html")?;
+need_file("ut/spelet_svg.html")?;
 mkdir("ut/bana")?;
-let mut fl = webblasare::Flik::oppna("ut/spelet.html", 1300, 820).map_err(|e| Error::msg(e))?;
+let mut fl = webblasare::Flik::oppna("ut/spelet_svg.html", 1300, 820).map_err(|e| Error::msg(e))?;
 let laddad: js::Tokens = quote! { document.getElementById("ovning") != null && document.getElementById("status").textContent.indexOf("Laddar") < 0 };
 fl.vanta(&js_text(&laddad)?, 30.0).map_err(|e| Error::msg(e))?;
 let starta: js::Tokens = quote! { (function () { document.getElementById("ovning").click(); return true; })() };

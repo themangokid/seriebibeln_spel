@@ -1,6 +1,6 @@
 #!/usr/bin/env rx
 //! use: js
-//! WebGL-grenen: provsidan ut/spelet_webgl.html i huvudlös Chrome med WebGL i mjukvara (SwiftShader). Kontrollerar att
+//! WebGL-grenen: provsidan ut/spelet.html i huvudlös Chrome med WebGL i mjukvara (SwiftShader). Kontrollerar att
 //! WebGL startar och ritar (inga JavaScript-fel), tar skärmbilder med WebGL och med SVG (/tmp/webgl-sida-{gl,svg}.png)
 //! och skriver fps-mätarens rad. Mjukvaru-WebGL säger inget om hastigheten på en riktig dator.
 //! `rx dev/webgl_sida.rs [BOK] [bana N]` (standard MRK); med `bana N` öppnas bana N ur menyn och figuren går åt höger i
@@ -13,8 +13,8 @@ base64 = "0.22"
 ---
 #[path = "webblasare_gl.rs"] mod webblasare;
 let bok = arg(0).unwrap_or("MRK".into());
-need_file("ut/spelet_webgl.html")?;
-let mut f = webblasare::Flik::oppna(&format!("ut/spelet_webgl.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
+need_file("ut/spelet.html")?;
+let mut f = webblasare::Flik::oppna(&format!("ut/spelet.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
 let startad: js::Tokens = quote! { typeof glPa !== "undefined" && glPa && document.getElementById("fps").textContent.indexOf("WebGL") >= 0 };
 let ok = f.vanta(&js_text(&startad)?, 40.0).map_err(|e| Error::msg(e))?;
 if let (Some(b), Some(n)) = (arg(1), arg(2)) { if b == "bana" {
