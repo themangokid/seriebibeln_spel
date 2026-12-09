@@ -112,4 +112,6 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-09
 
+- (webgl) användaren: fps blev sämre (56, sena 4); vill ha ett mätprov som bygger upp stressbanan steg för steg, styr figuren själv och loggar rådata att skicka. Gjort: Mätprov i menyn (`design/matprov.rs`, 11 steg à 4 s × 3 ritvägar: WebGL via kopia, WebGL direkt, SVG; skylt 6 s före), rapport med sammanfattning + rådata, Kopiera/Spara. Felsökt: parserns cache för banor växte till 40 000 och tömdes var ~300:e bild (8–10 ms hack) – borttagen; nativt sämsta bild med 50 personer 15–21 → 4–10 ms. Ny uppladdning: allt nytt i en buffert och grafikkortet kopierar på plats (direkt skrivning i en buffert som ritas kan få drivrutinen att vänta).
+
 - (webgl) användaren: kameran sänker fps (27 när den rör sig, 97 still). Gjort: alla delar i två stora buffertar i grafikkortet och hela bilden i ett ritanrop (WEBGL_multi_draw, matriserna i en textur) i stället för en buffert, VAO och fyra anrop per del (1 600 delar); sidan gör ingen JS-sträng av bildens 470 kB i WebGL-läget (skräpsamling); färgtabellen laddas bara upp när den ändrats; figurerna ritas kring (0, 0) och flyttas (skugga, huvud, tunika samma form var de står); benens längd i steg om 3 % med matrisen som sträcker. Nativt i stressbanan: går 6,1 → 5,3 ms, sämsta 16–23 → 13 ms.

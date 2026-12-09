@@ -15,6 +15,25 @@ fn utan_text(s: &str) -> String {
 }
 
 fn main() {
+    // PROV: mätprovet (design/matprov.rs) som i sidan, nativt: tid per steg för spelet (tick + SVG-text) och WebGL-bygget
+    if let Ok(f) = std::env::var("ENDEL") {
+        let d = std::fs::read_to_string(f).unwrap(); let mut g = spel::webgl::Gl::ny();
+        for i in 0..5 { let t = std::time::Instant::now(); g.bygg(&format!("{}{}", if i % 2 == 0 { "" } else { " " }, d.trim())); println!("{:.3} ms", t.elapsed().as_secs_f64() * 1000.0); }
+        return;
+    }
+    if std::env::var("PROV").is_ok() {
+        spel::init(1280.0, 720.0); spel::matprov::prov_start_rs(); let mut g = spel::webgl::Gl::ny();
+        let mut per: std::collections::BTreeMap<i32, (usize, f64, f64, f64)> = Default::default();
+        loop {
+            let st = spel::matprov::prov_steg_rs(); if st == -1 { break; }
+            let t0 = std::time::Instant::now(); spel::tick(1000.0 / 144.0, 0); let ts = t0.elapsed().as_secs_f64() * 1000.0;
+            let t1 = std::time::Instant::now(); g.bygg(&spel::text_rs()); let tg = t1.elapsed().as_secs_f64() * 1000.0;
+            if st >= 0 && spel::matprov::prov_tid_rs() >= spel::matprov_tabell::UPPVARM && st < 100 { let e = per.entry(st).or_default(); e.0 += 1; e.1 += ts; e.2 += tg; e.3 = e.3.max(ts + tg); if std::env::var("SPIK").is_ok() && ts + tg > 6.0 { let (dr, nd, kb) = g.uppladdning(); println!("spik steg {st}: spelet {ts:.2} webgl {tg:.2} (läsa {:.2}, trianglar {:.2}, {} former), {nd} nya delar av {dr}, {kb:.0} kB", g.tid_las, g.tid_nya, g.nya); } }
+        }
+        println!("former i minnet: {}", g.antal_former());
+        for (st, (n, ts, tg, mx)) in per { println!("{:28} spelet {:.2} ms, webgl {:.2} ms, sämsta {:.2} ms ({n} bilder)", spel::matprov_tabell::STEG[st as usize % 100].namn, ts / n as f64, tg / n as f64, mx); }
+        return;
+    }
     // TID: banan i 1500 bildrutor, figuren går fram och tillbaka; WebGL-vägens tid per 100 bildrutor (blir den långsammare?)
     if std::env::var("TID").is_ok() {
         // TID=N: bana N i design/banor.rs (standard 0; stressbanan är den sista)

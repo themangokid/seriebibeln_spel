@@ -21,10 +21,10 @@ struct DelNat { id: u32, horn: Vec<u32>, index: Vec<u32>, h_off: u32, i_off: u32
 
 fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
 
-pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32> }
+pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)> }
 
 impl Gl {
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![] } }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![] } }
 
     /// en bildruta: delarna (bild.rs skriver bilden i delar; en del som bara flyttats skrivs "<!--t dx dy-->" + samma
     /// text som förut) → trianglar. En del vars text inte ändrats återanvänds helt, bara förskjuten; bara delar som
@@ -45,7 +45,11 @@ impl Gl {
             if d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient") {
                 // bara definitionerna själva: delen kan också rita (himlen, molnen som driver) och ändras då varje bildruta
                 let h = hash(&definitioner(d)); stil = stil.rotate_left(5) ^ h;
-                if self.defdelar.insert(h) { let _ = scen::las_del(d, &mut self.defs); self.ny_def = true; }
+                if self.defdelar.insert(h) {
+                    #[cfg(not(target_arch = "wasm32"))] let td = std::time::Instant::now();
+                    let _ = scen::las_del(d, &mut self.defs); self.ny_def = true;
+                    #[cfg(not(target_arch = "wasm32"))] if std::env::var("DEFS").is_ok() { eprintln!("bild {} defs {:.2} ms, {} kB: {}", self.bild_nr, td.elapsed().as_secs_f32() * 1000.0, d.len() / 1024, definitioner(d).chars().take(160).collect::<String>()); }
+                }
             }
         }
         if self.defdelar.len() > 2000 { self.defdelar.clear(); }
@@ -96,8 +100,8 @@ impl Gl {
                 let index: Vec<u32> = self.index.iter().map(|i| i + h_off).collect();
                 if !self.index.is_empty() { self.rita.push(id as f32); self.rita.extend_from_slice(&mat); self.nya_delar.push(nyckel); self.rita_off.push((i_off * 4) as i32); self.rita_n.push(index.len() as i32); self.rita_mat.extend_from_slice(&mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
                 self.delnat.insert(nyckel, (DelNat { id, horn: self.horn.clone(), index, h_off, i_off }, n));
-                #[cfg(not(target_arch = "wasm32"))] if std::env::var("DYRA").is_ok() { let ms = tdel.elapsed().as_secs_f32() * 1000.0; if ms > 0.08 { eprintln!("bild {n} del {:.2} ms, {} ritningar, {} trianglar: {}", ms, lista.len(), self.index.len() / 3, d.chars().take(70).collect::<String>()); } }
-                #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").ok().and_then(|v| v.parse::<u32>().ok()).map_or(false, |b| n == b) { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, d.chars().take(400).collect::<String>()); }
+                #[cfg(not(target_arch = "wasm32"))] if std::env::var("DYRA").is_ok() { let ms = tdel.elapsed().as_secs_f32() * 1000.0; if ms > 0.08 { eprintln!("bild {n} del {:.2} ms, {} ritningar, {} trianglar: {}", ms, lista.len(), self.index.len() / 3, d.chars().take(3000).collect::<String>()); } }
+                #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").ok().and_then(|v| v.parse::<u32>().ok()).map_or(false, |b| n == b) { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, d.chars().take(3000).collect::<String>()); }
             }
         }
         // delar som inte ritades den här bildrutan tas bort (en figur som flyttat sig är en ny del)
@@ -105,6 +109,10 @@ impl Gl {
         self.delnat.retain(|_, v| { if v.1 != n { if !v.0.index.is_empty() { borta.push(v.0.id); ah.ge(v.0.h_off, (v.0.horn.len() / 5) as u32); ai.ge(v.0.i_off, v.0.index.len() as u32); } false } else { true } });
         // matriserna som en textur: 1024 delar per rad, två RGBA-punkter var
         let rader = self.rita_n.len().div_ceil(1024).max(1); self.rita_mat.resize(rader * 1024 * 8, 0.0);
+        // de nya delarna i en följd: sidan laddar upp dem med ett anrop och låter grafikkortet kopiera dem på plats
+        // (att skriva direkt i en buffert som grafikkortet just ritar ur kan få drivrutinen att vänta eller kopiera allt)
+        self.upp_h.clear(); self.upp_i.clear(); self.upp_fran.clear();
+        for k in &self.nya_delar { if let Some((d, _)) = self.delnat.get(k) { self.upp_fran.push(((self.upp_h.len() / 5) as u32, self.upp_i.len() as u32)); self.upp_h.extend_from_slice(&d.horn); self.upp_i.extend_from_slice(&d.index); } }
         // former som bara syntes en bildruta sparas inte; sparade former som inte syntes på länge glöms
         self.forra_ny = std::mem::take(&mut self.ny);
         if n % 300 == 0 { self.nat.retain(|_, v| n - v.sedd < 600); }
@@ -253,6 +261,13 @@ fn ny_del(i: u32) -> Option<&'static DelNat> { let g = gl(); let k = *g.nya_dela
 #[no_mangle] pub extern "C" fn gl_kap_index() -> u32 { gl().arena_i.kap }
 #[no_mangle] pub extern "C" fn gl_ny_horn_off(i: u32) -> u32 { ny_del(i).map(|d| d.h_off).unwrap_or(0) }
 #[no_mangle] pub extern "C" fn gl_ny_index_off(i: u32) -> u32 { ny_del(i).map(|d| d.i_off).unwrap_or(0) }
+/// samlad uppladdning: alla nya delars hörn och index i följd, och var del i börjar (hörn, index)
+#[no_mangle] pub extern "C" fn gl_upp_h_ptr() -> *const u32 { gl().upp_h.as_ptr() }
+#[no_mangle] pub extern "C" fn gl_upp_h_len() -> u32 { gl().upp_h.len() as u32 }
+#[no_mangle] pub extern "C" fn gl_upp_i_ptr() -> *const u32 { gl().upp_i.as_ptr() }
+#[no_mangle] pub extern "C" fn gl_upp_i_len() -> u32 { gl().upp_i.len() as u32 }
+#[no_mangle] pub extern "C" fn gl_ny_horn_fran(i: u32) -> u32 { gl().upp_fran.get(i as usize).map(|f| f.0).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn gl_ny_index_fran(i: u32) -> u32 { gl().upp_fran.get(i as usize).map(|f| f.1).unwrap_or(0) }
 /// bildrutans ritanrop (ett enda multiDraw): offset, antal, och matriserna (rader à 1024 delar)
 #[no_mangle] pub extern "C" fn gl_off_ptr() -> *const i32 { gl().rita_off.as_ptr() }
 #[no_mangle] pub extern "C" fn gl_n_ptr() -> *const i32 { gl().rita_n.as_ptr() }

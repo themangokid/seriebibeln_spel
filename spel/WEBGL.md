@@ -70,3 +70,8 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - Ritlistan: offset och antal per del, `multiDrawElementsWEBGL`; matrisen ur en RGBA32F-textur (1024 delar per rad) med `gl_DrawID`. Utan tillägget: en uniform och ett anrop per del.
 - WebGL-läget hämtar inte bildens text som JS-sträng; färgtabellen har en version.
 - Figurer ritas kring (0, 0) och flyttas (`bild::flytta_delar`): flytten läggs först i delens egen transform, annars i en `<g>`.
+
+## 2026-12-09: mätprovet
+- Menyn: Mätprov. Stegen i `design/matprov.rs`; rapporten per ritväg och steg (bilder/s, median, 95/99 %, sämsta, sena, spelet, ritning) och rådata per bildruta.
+- Hack var ~300:e bild: `scen::las_del` cachade banor upp till 40 000 och tömde; borttaget.
+- Uppladdning "kopia" (standard): en STREAM-buffert per bild + copyBufferSubData; "direkt": bufferSubData per del. Provet jämför dem.

@@ -7,11 +7,12 @@
 //! med ett anrop (WEBGL_multi_draw, matriserna i en textur).
 //! use: js
 
+#[path = "../design/matprov.rs"] mod matprov;
 let sida = read("ut/spelet.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
-var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "";
+var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glUh = null, glUi = null, glDirekt = false;
 // delarna ligger i två stora buffertar (hörn, index) och ritas med ett enda anrop per bildruta (WEBGL_multi_draw):
 // delens matris hämtas ur en textur med anropets nummer (gl_DrawID). Förut: en buffert och VAO per del, fyra anrop per del.
 function glStart(ex) {
@@ -42,6 +43,9 @@ function glStart(ex) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE0);
     glRader = gl.getUniformLocation(pr, "rader"); gl.uniform1i(gl.getUniformLocation(pr, "t"), 0); gl.uniform1i(gl.getUniformLocation(pr, "mt"), 1);
+    // uppladdningens två buffertar binds först i en egen VAO (en indexbuffert hör till den VAO som är bunden)
+    glTomVao = gl.createVertexArray(); gl.bindVertexArray(glTomVao);
+    glUh = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glUh); glUi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glUi);
     glVao = gl.createVertexArray(); gl.bindVertexArray(glVao);
     glHb = glBuffert(gl.ARRAY_BUFFER, null, ex.gl_kap_horn() * 20); glIb = glBuffert(gl.ELEMENT_ARRAY_BUFFER, null, ex.gl_kap_index() * 4);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -81,10 +85,24 @@ function glRita() {
     // nya delar in på sina platser (minnet läses efter gl_bygg: det kan ha vuxit)
     var mem = glEx.memory.buffer;
     var nn = glEx.gl_nya();
-    gl.bindBuffer(gl.ARRAY_BUFFER, glHb.b);
-    for (var i = 0; i < nn; i++) {
-      gl.bufferSubData(gl.ARRAY_BUFFER, glEx.gl_ny_horn_off(i) * 20, new Uint32Array(mem, glEx.gl_ny_horn_ptr(i), glEx.gl_ny_horn_len(i)));
-      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, glEx.gl_ny_index_off(i) * 4, new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i)));
+    if (glDirekt) {
+      // direkt: varje ny del skrivs på sin plats (drivrutinen kan behöva vänta på bilden som ritas ur bufferten)
+      gl.bindBuffer(gl.ARRAY_BUFFER, glHb.b);
+      for (var i = 0; i < nn; i++) {
+        gl.bufferSubData(gl.ARRAY_BUFFER, glEx.gl_ny_horn_off(i) * 20, new Uint32Array(mem, glEx.gl_ny_horn_ptr(i), glEx.gl_ny_horn_len(i)));
+        gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, glEx.gl_ny_index_off(i) * 4, new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i)));
+      }
+    } else if (nn > 0) {
+      // kopia: allt nytt i två nya små buffertar (ett anrop var), sedan kopierar grafikkortet delarna på plats i sin egen ordning
+      gl.bindVertexArray(glTomVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glUh); gl.bufferData(gl.ARRAY_BUFFER, new Uint32Array(mem, glEx.gl_upp_h_ptr(), glEx.gl_upp_h_len()), gl.STREAM_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glUi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mem, glEx.gl_upp_i_ptr(), glEx.gl_upp_i_len()), gl.STREAM_DRAW);
+      gl.bindVertexArray(glVao);
+      gl.bindBuffer(gl.COPY_READ_BUFFER, glUh); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glHb.b);
+      for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_horn_fran(i) * 20, glEx.gl_ny_horn_off(i) * 20, glEx.gl_ny_horn_len(i) * 4); }
+      gl.bindBuffer(gl.COPY_READ_BUFFER, glUi); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glIb.b);
+      for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_index_fran(i) * 4, glEx.gl_ny_index_off(i) * 4, glEx.gl_ny_index_len(i) * 4); }
+      gl.bindBuffer(gl.COPY_READ_BUFFER, null); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
     }
     gl.viewport(0, 0, W, H); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(glU, 1280, 720);
@@ -102,8 +120,73 @@ function glRita() {
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
 }
+// Mätprovet (menyn): stegen och ritvägarna kommer ur design/matprov.rs (genererat nedan); varje bildruta loggas
+var provForra = -3, provVagNu = -1, provRader = [], provDiv = null, provStart = 0;
+function provSkylt(text) {
+  if (!provDiv) { provDiv = document.createElement("div"); provDiv.style.cssText = "position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(20,16,12,.85);color:#f2e6d0;font:16px system-ui,sans-serif;padding:8px 14px;border-radius:6px;max-width:90vw;text-align:center"; document.body.appendChild(provDiv); }
+  provDiv.style.display = "block"; provDiv.textContent = text;
+}
+function glProvBild(t, wasm, rit) {
+  if (!glEx || typeof glEx.prov_steg !== "function") { return; }
+  var st = glEx.prov_steg();
+  if (st == -3) { return; }
+  if (st == -2) { var kvar = Math.ceil(glEx.prov_tid()); if (provForra != -2 || kvar != provVagNu) { provVagNu = kvar; provSkylt("Mätprovet börjar om " + kvar + " s. Stäng andra program och rör inte musen eller tangenterna. Provet tar ungefär " + PROV_MIN + " minuter och styr figuren själv."); } provForra = -2; provRader = []; provStart = t; return; }
+  if (st == -1) { if (provForra != -1) { provForra = -1; provRapport(); } return; }
+  var vag = Math.floor(st / 100), steg = st % 100;
+  if (vag != provVagNu) {
+    provVagNu = vag; var namn = PROV_VAGAR[vag];
+    glDirekt = namn.indexOf("direkt") >= 0;
+    if (gl && !glFel) { glPa = namn.indexOf("SVG") != 0; glDuk.style.display = glPa ? "block" : "none"; }
+  }
+  if (st != provForra) { provForra = st; provSkylt("Mätprov · " + PROV_VAGAR[vag] + " · steg " + (steg + 1) + " av " + PROV_STEG.length + ": " + PROV_STEG[steg][0]); }
+  var tid = glEx.prov_tid();
+  provRader.push([vag, steg, t - provStart, wasm, rit, tid >= PROV_UPPVARM ? 1 : 0, glPa ? 1 : 0]);
+}
+function provKvantil(a, q) { if (a.length == 0) { return 0; } var i = Math.min(a.length - 1, Math.floor(q * (a.length - 1) + 0.5)); return a[i]; }
+function provRapport() {
+  var r = [];
+  var dbg = gl ? gl.getExtension("WEBGL_debug_renderer_info") : null;
+  r.push("MÄTPROV " + new Date().toISOString());
+  r.push("webbläsare: " + navigator.userAgent);
+  r.push("grafik: " + (gl ? gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : "ingen WebGL2") + " · multi_draw: " + (glMulti ? "ja" : "nej") + (glFel ? " · WebGL-fel: " + glFel : ""));
+  r.push("skärm: " + screen.width + "×" + screen.height + " · pixeltäthet " + (window.devicePixelRatio || 1) + " · fönster " + innerWidth + "×" + innerHeight + " · duk " + (glDuk ? glDuk.width + "×" + glDuk.height : "-"));
+  // bildrutornas avstånd (dt) per steg; skärmens takt = medianen i provets första steg
+  var dts = {}, alla = [];
+  for (var i = 1; i < provRader.length; i++) { var a = provRader[i], f = provRader[i - 1]; if (a[0] != f[0] || a[1] != f[1] || !a[5]) { continue; } var k = a[0] * 100 + a[1]; (dts[k] = dts[k] || []).push(a[2] - f[2]); }
+  var forsta = (dts[0] || []).slice().sort(function (x, y) { return x - y; }); var takt = provKvantil(forsta, 0.5) || 16.7;
+  r.push("skärmens takt (median, första steget): " + takt.toFixed(2) + " ms = " + (1000 / takt).toFixed(0) + " Hz; sen bild = mer än 1,5 × takten");
+  r.push("");
+  r.push("ritväg | steg | bilder/s | median ms | 95 % | 99 % | sämsta | sena | spelet ms | ritning ms | tyngsta arbete ms");
+  for (var v = 0; v < PROV_VAGAR.length; v++) { for (var s = 0; s < PROV_STEG.length; s++) {
+    var k = v * 100 + s; var d = (dts[k] || []).slice().sort(function (x, y) { return x - y; }); if (d.length == 0) { continue; }
+    var sum = 0, sena = 0; for (var i = 0; i < d.length; i++) { sum += d[i]; if (d[i] > takt * 1.5) { sena++; } }
+    var w = 0, ri = 0, n = 0, arb = 0; for (var i = 0; i < provRader.length; i++) { var a = provRader[i]; if (a[0] == v && a[1] == s && a[5]) { w += a[3]; ri += a[4]; n++; arb = Math.max(arb, a[3] + a[4]); } }
+    r.push(PROV_VAGAR[v] + " | " + PROV_STEG[s][0] + " | " + (1000 * d.length / sum).toFixed(0) + " | " + provKvantil(d, 0.5).toFixed(2) + " | " + provKvantil(d, 0.95).toFixed(2) + " | " + provKvantil(d, 0.99).toFixed(2) + " | " + d[d.length - 1].toFixed(1) + " | " + sena + " | " + (w / n).toFixed(2) + " | " + (ri / n).toFixed(2) + " | " + arb.toFixed(1));
+  } }
+  r.push("");
+  r.push("rådata: ritväg;steg;tid ms;spelet ms;ritning ms;räknas;webgl");
+  for (var i = 0; i < provRader.length; i++) { var a = provRader[i]; r.push(a[0] + ";" + a[1] + ";" + a[2].toFixed(2) + ";" + a[3].toFixed(3) + ";" + a[4].toFixed(3) + ";" + a[5] + ";" + a[6]); }
+  var text = r.join("\n");
+  if (provDiv) { provDiv.style.display = "none"; }
+  var ruta = document.createElement("div"); ruta.style.cssText = "position:fixed;inset:40px;z-index:30;background:#1f1b18;color:#f2e6d0;font:14px system-ui,sans-serif;padding:14px;border-radius:8px;display:flex;flex-direction:column;gap:8px";
+  var rubrik = document.createElement("div"); rubrik.textContent = "Mätprovet är klart. Kopiera texten (eller spara filen) och skicka den till Claude.";
+  var falt = document.createElement("textarea"); falt.id = "matprov_rapport"; falt.value = text; falt.readOnly = true; falt.style.cssText = "flex:1;font:12px ui-monospace,monospace;background:#120f0d;color:#f2e6d0;border:1px solid #5a4a3a";
+  var rad = document.createElement("div"); rad.style.cssText = "display:flex;gap:8px";
+  function knapp(namn, gor) { var b = document.createElement("button"); b.textContent = namn; b.addEventListener("click", gor); rad.appendChild(b); return b; }
+  var kopiera = knapp("Kopiera", function () { falt.select(); var ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(text); ok = true; } else { ok = document.execCommand("copy"); } } catch (e) {} kopiera.textContent = ok ? "Kopierat" : "Markerat – tryck Ctrl/Cmd+C"; });
+  knapp("Spara som fil", function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "matprov.txt"; document.body.appendChild(a); a.click(); a.remove(); });
+  knapp("Stäng", function () { ruta.remove(); });
+  ruta.appendChild(rubrik); ruta.appendChild(falt); ruta.appendChild(rad); document.body.appendChild(ruta);
+  if (gl && !glFel) { glPa = true; glDuk.style.display = "block"; } glDirekt = false;
+}
+
 "#####;
-js_check(gl_js)?;
+// mätprovet: stegens och ritvägarnas namn ur design/matprov.rs (samma tabell som wasm kör)
+let steg_js = matprov::STEG.iter().map(|st| format!("[{:?}, {}]", st.namn, st.sek)).collect::<Vec<_>>().join(", ");
+let vagar_js = matprov::VAGAR.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(", ");
+let minuter = (matprov::FORE + matprov::STEG.iter().map(|s| s.sek).sum::<f32>() * matprov::VAGAR.len() as f32) / 60.0;
+let gl_js = format!("var PROV_STEG = [{steg_js}], PROV_VAGAR = [{vagar_js}], PROV_UPPVARM = {}, PROV_MIN = {:?};\n{gl_js}", matprov::UPPVARM, format!("{:.1}", minuter).replace('.', ","));
+js_check(&gl_js)?;
 // krokarna i den färdiga sidan: wasm startad → glStart; varje bild: WebGL ritar i stället för att SVG-lagren byts
 let krokar = [
     ("var ex = r.instance.exports;", "var ex = r.instance.exports; glStart(ex);"),
@@ -111,6 +194,9 @@ let krokar = [
     ("var s = text(); var t1 = performance.now();", "var s = glPa ? \"\" : text(); var t1 = performance.now();"),
     ("var delar = s.split(\"<!--lager-->\");", "if (glPa) { glRita(); } else { var delar = s.split(\"<!--lager-->\");"),
     ("matt.per[li] = matt.per[li] + 1; } }", "matt.per[li] = matt.per[li] + 1; } } }"),
+    ("button id=\"ovning\"", "button id=\"matprov\">Mätprov (fps, ca 2,5 min)</button><button id=\"ovning\""),
+    ("document.getElementById(\"ovning\").addEventListener(", "document.getElementById(\"matprov\").addEventListener(\"click\", function () { meny.style.display = \"none\"; ex.prov_start(); fyll_kapitel(); spela(false); bana = true; }); document.getElementById(\"ovning\").addEventListener("),
+    ("var t2 = performance.now();", "var t2 = performance.now(); glProvBild(t, t1 - t0, t2 - t1);"),
     ("fps.textContent = Math.round(", "fps.textContent = (glPa ? \"WebGL · \" : (glFel ? \"SVG (WebGL: \" + glFel + \") · \" : \"SVG · \")) + Math.round("),
 ];
 let mut ut = sida.clone();

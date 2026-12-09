@@ -136,8 +136,9 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
             "defs" => { if !tom { *i_defs += 1; let mut ny = arv; ny.fyll = Some(Farg::Arv); stack.push(ny); } }
             "symbol" => { if let Some(id) = a.get("id") { *symbol = Some((id.to_string(), vec![])); } let mut ny = Arv::default(); ny.matris = ETT; ny.fyll = Some(Farg::Arv); if !tom { stack.push(ny); } }
             "path" => { if let Some(d) = a.get("d") {
-                if defs.banor.len() > 40_000 { defs.banor.clear(); }
-                let b = defs.banor.entry(form).or_insert_with(|| bana_ur_d(d)).clone();
+                // (2026-12-09) ingen cache för banorna längre: den växte till 40 000 och tömdes, vilket tog 8–10 ms var
+                // 300:e bild (ett hack i provet). En bana läses snabbare än den klonas ur cachen.
+                let _ = form; let b = bana_ur_d(d);
                 rita(b, &arv, symbol, ut, defs);
             } }
             "ellipse" => rita(ellips(tal(&a, "cx", 0.0), tal(&a, "cy", 0.0), tal(&a, "rx", 0.0), tal(&a, "ry", 0.0)), &arv, symbol, ut, defs),
