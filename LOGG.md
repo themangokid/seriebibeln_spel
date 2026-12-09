@@ -112,6 +112,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-09
 
+- (webgl) "Kör på": provade tre saker som inte gav något och togs bort igen – bågar i egen läsare (lyons bågar dyrare än svgtypes), saker flyttade som bilder i sitt djup (ingen skillnad), ritordningens par i hinkar per kolumn (långsammare: lådorna är breda). Kvar: två varningar i rigg.rs rättade. Nativt ligger bilden på 1,3–1,8 ms; nästa steg kräver mätning på användarens dator.
+
 - (webgl) "Fortsätt" (fysiken): den som går på jämn mark utan något inom räckhåll (lådor i världen, andra figurer på avstånd) flyttas rakt utan kontrollerns formkast; fysiken −15 %. Nativt med 50 personer: 1,3 ms per bild still, 1,4 när kameran följer, 1,8 när den dras (morgonen: 3,3–4,8 ms). Kedjan grön (fysik per bok 0 fel, hela Bibeln 0 panik).
 
 - (webgl) "Fortsätt": nya former per bild ner från ~20 till ~5. Folket som inte styrs: gångcykeln i 40 steg och lederna i halva grader, så poserna kommer igen och grafikkortet har formerna (64 poser per figur); regnet i WebGL-läget som streck direkt till trianglar (ingen text, ingen lyon). Instruktioner med 50 personer: still −39 %, med kamera −32 % sedan förra incheckningen.

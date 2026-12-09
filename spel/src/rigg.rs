@@ -247,13 +247,6 @@ fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
     w!(d, "M{} {}L{} {}A{} {} 0 0 0 {} {}L{} {}A{} {} 0 0 0 {} {}Z",
         N(a.0 + nx * ra), N(a.1 + ny * ra), N(b.0 + nx * rb), N(b.1 + ny * rb), N(rb), N(rb), N(b.0 - nx * rb), N(b.1 - ny * rb), N(a.0 - nx * ra), N(a.1 - ny * ra), N(ra), N(ra), N(a.0 + nx * ra), N(a.1 + ny * ra));
 }
-/// En hel lem (överarm + underarm + hand, eller ben + fot) ritad som i Toon Boom: först konturlagret för alla
-/// delar (en path, konturfärg, linjen utanför formen), sedan färglagret ovanpå (en path per färg). Färgen täcker
-/// konturen där delarna möts, så leden syns inte som skarvar – armen blir en sammanhängande form.
-/// Lemmar (armar, ben, händer, fötter): kapslar mellan leder, först alla konturer, sedan färgerna. Varje kapsel ritas i
-/// sina egna koordinater (från 0 0 längs x, så lång som benet) med en transform som vrider och flyttar den till leden
-/// (2026-12-08): formen är då densamma bild efter bild – bara vridningen ändras när figuren rör sig – så att WebGL kan
-/// återanvända trianglarna (förut var varje pose nya former i skärmkoordinater). Bilden blir densamma.
 thread_local! { static KAPSLAR: std::cell::RefCell<std::collections::HashMap<(u32, u32, u32), String>> = Default::default(); }
 /// En kapsel som grafikkortet ritar utan text (WebGL-läget, 2026-12-09): formen (längd och radier i lokala
 /// koordinater), konturen eller färgen, och matrisen som vrider och flyttar den på plats i figuren.
@@ -268,6 +261,13 @@ pub fn lem_text(l: &Lem) -> String {
     let d = KAPSLAR.with(|k| { let mut k = k.borrow_mut(); if k.len() > 4000 { k.clear(); } k.entry(l.form).or_insert_with(|| { let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (f32::from_bits(l.form.0), 0.0), f32::from_bits(l.form.1), f32::from_bits(l.form.2)); d }).clone() });
     if l.kontur { format!(r##"<path d="{d}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(l.bredd)) } else { format!(r##"<path d="{d}" fill="{}"/>"##, l.farg) }
 }
+/// En hel lem (överarm + underarm + hand, eller ben + fot) ritad som i Toon Boom: först konturlagret för alla
+/// delar (en path, konturfärg, linjen utanför formen), sedan färglagret ovanpå (en path per färg). Färgen täcker
+/// konturen där delarna möts, så leden syns inte som skarvar – armen blir en sammanhängande form.
+/// Lemmar (armar, ben, händer, fötter): kapslar mellan leder, först alla konturer, sedan färgerna. Varje kapsel ritas i
+/// sina egna koordinater (från 0 0 längs x, så lång som benet) med en transform som vrider och flyttar den till leden
+/// (2026-12-08): formen är då densamma bild efter bild – bara vridningen ändras när figuren rör sig – så att WebGL kan
+/// återanvända trianglarna (förut var varje pose nya former i skärmkoordinater). Bilden blir densamma.
 fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f32) {
     let lokal = |a: (f32, f32), b: (f32, f32), ra: f32, rb: f32| -> (String, String) {
         let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt();
@@ -360,7 +360,7 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
             let lq = if l > 8.0 { 1.03f32.powf((l.ln() / 1.03f32.ln()).round()) } else { ((l * 4.0).round() / 4.0).max(0.25) };
             let sx = l / lq;
             let (qa, qm) = ((r(ra) * 20.0).round() / 20.0, (r(rm) * 20.0).round() / 20.0);
-            let b = |p: f32, q: f32| (p + (q - p) * 0.35);
+            let b = |p: f32, q: f32| p + (q - p) * 0.35;
             s.push_str(crate::bild::DEL);
             w!(s, r#"<g transform="matrix({} {} {} {} {} {})"><path d="M0 {}L{} {}L{} {}L0 {}Z" fill="{tun}"/><circle cx="0" cy="0" r="{}" fill="{tun}"/><path d="M{} {}L{} {}L{} {}L{} {}" fill="none" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round"/></g>"#,
                 c * sx, sn * sx, -sn, c, ax, ay, N(qa), N(lq), N(qm), N(lq), N(-qm), N(-qa), N(qa), N(b(0.0, lq)), N(b(qa, qm)), N(lq), N(qm), N(lq), N(-qm), N(b(0.0, lq)), N(b(-qa, -qm)), N(lw));
