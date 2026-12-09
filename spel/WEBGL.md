@@ -111,3 +111,9 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - Rust-sidan utan återkommande toppar på stora banan (`HACK=0 SEK=60 HAND=1 webgl_prov`: bildernas tid och lagrens händelser med sekunder).
 - Sidan: `glMts`/`glUpp` – tre omgångar matristextur (texStorage2D) och uppladdningsbuffertar, roterade; inga nya grafikresurser per bild.
 - L i spelet: logg per bild (`glLoggBild`, `glLoggRapport`), samma rapportruta som mätprovet (`visaRapport`).
+
+## 2026-12-09: W/S (djupled)
+- `cachad_plan`: ingen kravs på samma kamera-z/zoom; felet i fjärde hörnet ≤ 0,4 px; `framfor` flyttar punkterna framför kameran; samma kamera eller plan bakom kameran → delen som den är; skevning mätt mot likformig skala.
+- Saker och föremål i WebGL-läget via `cachad_plan` med ett lodrätt plan i sitt djup.
+- Figurernas och skuggans skala i 6 %-steg (`sc_q`).
+- Mätprovet: steget "in och ut i djupled (W/S)". `webgl_prov HACK=N DJUP=1 PERSEK=1` för stora banan.

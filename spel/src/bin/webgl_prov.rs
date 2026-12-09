@@ -53,7 +53,7 @@ fn main() {
         println!("{}", spel::banor::BANOR[nr].0);
         let mut tider = vec![];
         for i in 0..sek * 144 {
-            let fas = (i / (144 * 10)) % 4; let t = match fas { 1 => spel::kontroller::HOGER, 3 => spel::kontroller::VANSTER, _ => 0 };
+            let fas = (i / (144 * 10)) % 4; let djup = std::env::var("DJUP").is_ok(); let t = match (fas, djup) { (1, false) => spel::kontroller::HOGER, (3, false) => spel::kontroller::VANSTER, (1, true) => spel::kontroller::FRAM, (3, true) => spel::kontroller::BAK, _ => 0 };
             let t0 = std::time::Instant::now(); let (tt, _) = spel::tick_delat(1000.0 / 144.0, t); let t1 = std::time::Instant::now();
             g.bygg(&spel::text_rs()); let tg = t1.elapsed().as_secs_f64() * 1000.0; let ts = (t1 - t0).as_secs_f64() * 1000.0;
             let (_, nd, kb) = g.uppladdning(); let om = spel::bild::omritade_ta();
@@ -61,6 +61,14 @@ fn main() {
         }
         let mut m: Vec<f64> = tider.iter().map(|x| x.1 + x.3).collect(); m.sort_by(|a, b| a.total_cmp(b)); let med = m[m.len() / 2];
         println!("median {med:.2} ms, 99 % {:.2}, max {:.2}", m[m.len() * 99 / 100], m[m.len() - 1]);
+        // per sekund: medel och nya delar (som loggen i sidan)
+        for s in 0..sek { let v: Vec<_> = tider.iter().filter(|x| x.0 / 144 == s).collect(); let m = v.iter().map(|x| x.1 + x.3).sum::<f64>() / v.len() as f64; let nd = v.iter().map(|x| x.4).sum::<usize>() as f64 / v.len() as f64; let om = v.iter().map(|x| x.6).sum::<usize>() as f64 / v.len() as f64; println!("{s:3} s: {m:.2} ms, nya delar {nd:.0}, omritade {om:.1}"); }
+        if std::env::var("GLBILD").is_ok() {
+            std::fs::write("/tmp/glbild-b.svg", g.som_svg(1280.0, 720.0)).unwrap();
+            spel::bild::gl_lage(0); let t = spel::rita_nu(); spel::bild::gl_lage(1);
+            std::fs::write("/tmp/glbild-a.svg", format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\" shape-rendering=\"crispEdges\"><rect width=\"1280\" height=\"720\" fill=\"#fff\"/><defs>{}</defs>{}</svg>", spel::Spel::defs(), utan_text(&spel::bild::platt(&t)))).unwrap();
+        }
+        if std::env::var("PERSEK").is_ok() { return; }
         for x in &tider { if x.1 + x.3 > (2.0 * med).max(med + 1.0) && x.0 > 144 { println!("{:6.2} s (bild {}): {:.2} ms = spelet {:.2} (steg {:.2}) + webgl {:.2} (läsa {:.2} trianglar {:.2} former {}), nya delar {}, {:.0} kB, omritade {}", x.0 as f64 / 144.0, x.0, x.1 + x.3, x.1, x.2, x.3, x.7, x.8, x.9, x.4, x.5, x.6); } }
         return;
     }

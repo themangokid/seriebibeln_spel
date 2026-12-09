@@ -152,7 +152,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 // WebGL-läget: bandet ligger i markens plan och flyttas exakt (cachad_plan) i stället för att ritas om
                 // tre punkter i markens plan framför kameran (vilka som helst: planets bild flyttas likadant överallt)
                 let za = ((zf + zn) / 2.0).min(k.pos.z - 2.0);
-                if gl_lage_pa() { cachad_plan(&mut s, k, hash(&(4u8, t, bi)), hash(&(mark.as_str(), pt.inne)), [v3(k.pos.x, 0.0, za), v3(k.pos.x + 10.0, 0.0, za), v3(k.pos.x, 0.0, za - 3.0)], 0.25, 0.03, rita_band); }
+                if gl_lage_pa() { cachad_plan(&mut s, k, hash(&(4u8, t, bi)), hash(&(mark.as_str(), pt.inne)), { let halv = k.w * 0.75 * (k.pos.z - za) / k.f; let zb = zf.min(za - 3.0); [v3(k.pos.x - halv, 0.0, za), v3(k.pos.x + halv, 0.0, za), v3(k.pos.x - halv, 0.0, zb)] }, 0.25, 0.03, rita_band); }
                 else { cachad(&mut s, k, hash(&(4u8, t, bi)), Some(hash(&(mark.as_str(), pt.inne))), ([0.0, 0.0, zf], [0.0, 0.0, zn]), 0.25, 1.2, rita_band); }
             }
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
@@ -244,9 +244,16 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 // växterna svajar (12 gånger i sekunden): då ritas de om; allt annat flyttas bara med kameran
                 let svaj = crate::recept::motiv_for(sort).map(|n| matches!(n, "busk" | "trad" | "oliv" | "palm" | "vass" | "tuva")).unwrap_or(false);
                 let (mn, mx) = lada(d).unwrap();
-                cachad(&mut s, k, hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())), Some(if svaj { tq.to_bits() as u64 } else { 0 }), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq))
+                // WebGL-läget: saken är en platt bild i sitt djup (z) – kameran i sidled flyttar den och i djupled förstorar
+                // den, båda exakt affint (cachad_plan med ett lodrätt plan); förut ritades alla saker om i varje bild när
+                // kameran gled i djupled (2026-12-09, användarens logg)
+                let id = hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())); let giltig = if svaj { tq.to_bits() as u64 } else { 0 };
+                if gl_lage_pa() { cachad_plan(&mut s, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
+                else { cachad(&mut s, k, id, Some(giltig), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
             }
-            D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(3u8, *i)), Some(hash(&(sort, p.x.to_bits(), p.y.to_bits(), p.z.to_bits()))), (mn, mx), f32::INFINITY, 0.4, ritf) } }
+            D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else if gl_lage_pa() {
+                // WebGL-läget: föremålet är en platt bild i sitt djup, som saken (cachad_plan med ett lodrätt plan)
+                cachad_plan(&mut s, k, hash(&(3u8, *i)), hash(&(sort, p.x.to_bits(), p.y.to_bits(), p.z.to_bits())), [v3(p.x, 0.0, p.z), v3(p.x + 1.0, 0.0, p.z), v3(p.x, 1.0, p.z)], f32::INFINITY, f32::INFINITY, ritf) } else { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(3u8, *i)), Some(hash(&(sort, p.x.to_bits(), p.y.to_bits(), p.z.to_bits()))), (mn, mx), f32::INFINITY, 0.4, ritf) } }
             D::Regn(i) => rita_regn(&mut s, v, k, i),
             D::Lank(i) => {
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
@@ -801,7 +808,7 @@ fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([
             }
         }
         #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[1] += 1);
-        if c.1.contains_key(&id) { ta_omritning(); omritad(); }
+        if c.1.contains_key(&id) { ta_omritning(); omritad(); #[cfg(not(target_arch = "wasm32"))] if std::env::var("VEM").is_ok() { eprintln!("cachad djup {:.1}–{:.1} marg {marg} tol {tol}", dmin, dmax); } }
         let mut inne = String::new(); rita(&mut inne, k);
         s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig: giltig.unwrap_or(0), dmin, dmax, inne, sedd: n });
@@ -992,18 +999,20 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     if a.slag != Slag::Person || a.besatt > 0.05 || a.sjunker > 0.0 || a.stiger > 1.2 { return false; }
     let Some((x, y, sc)) = k.proj(a.pos) else { return true };
     let start = poster_mut().len();
-    // skuggan
+    // (2026-12-09) skalan i steg om 6 % (förut 0,5 %): figuren är exakt likformig i skalan, så matrisen tar resten (bara
+    // konturens bredd blir högst 3 % fel). När kameran gled i djupled gav 0,5 %-stegen nya former för alla figurer.
+    let sc_q = 1.06f32.powf((sc.ln() / 1.06f32.ln()).round());
+    let f = sc / sc_q;
+    // skuggan (i samma steg; resten i matrisen)
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) {
-            let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc), N(0.13 * sc));
+            let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc_q), N(0.13 * sc_q));
             let nyckel = crate::webgl::post_nyckel(crate::webgl::hash_bytes(text.as_bytes(), crate::webgl::id_hash()), &[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
             let har = crate::webgl::har(nyckel);
-            poster_mut().push(Post { nyckel, mat: [1.0, 0.0, 0.0, 1.0, gx, gy_], text: if har { None } else { Some(text) }, streck: None });
+            poster_mut().push(Post { nyckel, mat: [f, 0.0, 0.0, f, gx, gy_], text: if har { None } else { Some(text) }, streck: None });
         }
     }
-    let sc_q = 1.005f32.powf((sc.ln() / 1.005f32.ln()).round());
-    let f = sc / sc_q;
     let lw = kontur(sc_q);
     let pose = v.pose(i);
     let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
@@ -1068,14 +1077,29 @@ fn cachad_plan(s: &mut String, k: &Kamera, id: u64, giltig: u64, plan: [V3; 3], 
         let mut c = c.borrow_mut();
         let n = c.0;
         if let Some(e) = c.1.get_mut(&id) {
-            if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && e.giltig == giltig {
-                let kr = Kamera { pos: e.cam, skak: e.skak, ..*k };
-                if let Some(a) = affin(&kr, k, &plan) {
+            // (2026-12-09) också när kameran går i djupled eller zoomar (W/S): då är planets bild inte längre exakt affin,
+            // så felet mäts i planets fjärde hörn (p1 + p2 − p0) – högst 0,4 bildpunkter. Förut ritades allt om i varje
+            // bild så länge kameran gled i djupled (300–800 nya delar per bild, användarens logg).
+            if e.giltig == giltig {
+                let kr = Kamera { pos: e.cam, skak: e.skak, f: e.f, ..*k };
+                // punkterna flyttas i planet så att de ligger framför båda kamerorna (en yta som sträcker sig förbi kameran
+                // gav annars inget svar och ritades om i varje bild)
+                let plan = framfor(plan, e.cam.z.min(k.pos.z) - 1.0);
+                // samma kamera, eller planet helt bakom kameran (syns inte): delen som den är
+                let samma = e.cam == k.pos && e.f == k.f && e.skak == k.skak;
+                let bakom = plan.iter().all(|q| q.z > k.pos.z - 0.25 && q.z > e.cam.z - 0.25);
+                if samma || bakom { s.push_str("<!--t 0 0-->"); skriv_delar(s, &e.inne, "<!--t 0 0-->"); e.sedd = n; return; }
+                let p3 = v3(plan[1].x + plan[2].x - plan[0].x, plan[1].y + plan[2].y - plan[0].y, plan[1].z + plan[2].z - plan[0].z);
+                if let (Some(a), Some(g3), Some(n3)) = (affin(&kr, k, &plan), kr.proj(p3), k.proj(p3)) {
+                    let fel4 = ((a[0] * g3.0 + a[2] * g3.1 + a[4] - n3.0).powi(2) + (a[1] * g3.0 + a[3] * g3.1 + a[5] - n3.1).powi(2)).sqrt();
                     // flytten av bildens mitt får inte vara större än marginalen delen ritades med
                     let (mx, my) = (k.w / 2.0, k.h / 2.0);
                     let (tx, ty) = (a[0] * mx + a[2] * my + a[4] - mx, a[1] * mx + a[3] * my + a[5] - my);
-                    let avvik = (a[0] - 1.0).abs().max(a[1].abs()).max(a[2].abs()).max((a[3] - 1.0).abs());
-                    let inom = |f: f32| avvik <= skev * f && tx.abs() <= marg * k.w * f.min(1.5) + 0.01 && ty.abs() <= marg * k.h * f.min(1.5) + 0.01;
+                    // skevningen: hur långt från en ren förstoring och vridning (som små figurer tål – de ska bli större när
+                    // kameran kommer närmare)
+                    let skala = ((a[0] * a[3] - a[1] * a[2]).abs().sqrt()).max(1e-4);
+                    let avvik = ((a[0] - a[3]).abs() + (a[1] + a[2]).abs()) / 2.0 / skala;
+                    let inom = |f: f32| avvik <= skev * f && fel4 <= 0.4 * f && tx.abs() <= marg * k.w * f.min(1.5) + 0.01 && ty.abs() <= marg * k.h * f.min(1.5) + 0.01;
                     if inom(1.0) || (inom(3.0) && far_vanta()) {
                         let m = format!("<!--m {} {} {} {} {} {}-->", a[0], a[1], a[2], a[3], a[4], a[5]);
                         s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; return;
@@ -1083,7 +1107,7 @@ fn cachad_plan(s: &mut String, k: &Kamera, id: u64, giltig: u64, plan: [V3; 3], 
                 }
             }
         }
-        if c.1.contains_key(&id) { ta_omritning(); omritad(); }
+        if c.1.contains_key(&id) { ta_omritning(); omritad(); #[cfg(not(target_arch = "wasm32"))] if std::env::var("VEM").is_ok() { eprintln!("plan skev {skev}"); } }
         let mut inne = String::new(); rita(&mut inne, k);
         s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig, dmin: 0.0, dmax: 0.0, inne, sedd: n });
@@ -1142,3 +1166,17 @@ thread_local! { static OMRITA_KVAR: std::cell::Cell<usize> = const { std::cell::
 /// får en del som redan finns vänta en bild till? (tar annars en omritning ur bildens budget)
 fn far_vanta() -> bool { gl_lage_pa() && OMRITA_KVAR.with(|c| c.get() == 0) }
 fn ta_omritning() { OMRITA_KVAR.with(|c| c.set(c.get().saturating_sub(1))); }
+
+/// Tre punkter i ett plan, flyttade inom planet tills alla (och det fjärde hörnet) ligger på z ≤ `zmax` (framför
+/// kameran). Ett plan med fast z (en framsida) flyttas inte: ligger det bakom kameran syns det inte.
+fn framfor(p: [V3; 3], zmax: f32) -> [V3; 3] {
+    let (u, v) = (p[1] - p[0], p[2] - p[0]);
+    // riktningen i planet där z minskar mest
+    let w = v3(-(u.x * u.z + v.x * v.z), -(u.y * u.z + v.y * v.z), -(u.z * u.z + v.z * v.z));
+    if w.z > -1e-6 { return p; }
+    let p3 = p[1] + v;
+    let hogst = p.iter().map(|q| q.z).fold(p3.z, f32::max);
+    if hogst <= zmax { return p; }
+    let s = (hogst - zmax) / -w.z;
+    [p[0] + w * s, p[1] + w * s, p[2] + w * s]
+}

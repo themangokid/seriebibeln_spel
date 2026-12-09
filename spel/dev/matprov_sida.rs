@@ -35,4 +35,4 @@ let jsfel = f.js_fel().to_vec();
 let rader = rapport.lines().take_while(|l| !l.starts_with("rådata")).collect::<Vec<_>>().join("\n");
 println!("{rader}\n(rådata: {} rader){}", rapport.lines().count(), if jsfel.is_empty() { String::new() } else { format!("\njs-fel: {jsfel:?}") });
 check!(jsfel.is_empty(), "JavaScript-fel under provet");
-check!(rapport.lines().filter(|l| l.contains(" | ")).count() > 2 * 11, "rapporten saknar steg");
+check!(rapport.lines().filter(|l| l.contains(" | ")).count() > 2 * 12, "rapporten saknar steg");
