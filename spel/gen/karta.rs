@@ -6,17 +6,17 @@
 //!   och sjöar 1:50m, allmän egendom) + platserna i lib/bibeldata.sqlite (Theographic/OpenBible, koordinater och verser)
 //!   → src/gen/karta.rs (kust, sjöar, floder, platser och vilka platser varje vers nämner, som i16-tal) + ut/karta/RAPPORT.md
 //! Projektion: platt (ekvirektangulär) med längdgraderna krympta med cos 32°, så att trakten kring Jerusalem inte blir
-//! utdragen. En enhet = 0,005 breddgrad ≈ 555 m. Origo i 35° Ö, 32° N (nära Jerusalem); y växer söderut som i SVG.
+//! utdragen. En enhet = 0,002 breddgrad ≈ 220 m (i16 räcker för hela rutan). Origo i 35° Ö, 32° N (nära Jerusalem); y växer söderut som i SVG.
 //! Allt förenklas här (Douglas–Peucker) så att spelet bara ritar; spelet hoppar dessutom över punkter som hamnar
 //! närmare än en bildpunkt vid den zoom man har.
 use std::collections::HashMap;
 
 const LON: (f64, f64) = (-10.0, 62.0);
 const LAT: (f64, f64) = (12.0, 46.0);
-const ENHET: f64 = 0.005;
+const ENHET: f64 = 0.002;
 const COS: f64 = 0.848_048; // cos 32°
-const TOL_LAND: f64 = 0.006; // grader; ungefär 600 m
-const TOL_VATTEN: f64 = 0.004;
+const TOL_LAND: f64 = 0.0025; // grader; ungefär 250 m
+const TOL_VATTEN: f64 = 0.002;
 fn proj(lon: f64, lat: f64) -> (i16, i16) { ((((lon - 35.0) * COS) / ENHET).round() as i16, ((32.0 - lat) / ENHET).round() as i16) }
 
 type Linje = Vec<(f64, f64)>;
