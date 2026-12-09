@@ -68,6 +68,7 @@ pub fn fore(dt_ms: f32, tangenter: u32) -> u32 {
         Styr::Hoger => kontroller::HOGER,
         Styr::Vanster => kontroller::VANSTER,
         Styr::FramOchTillbaka => if ((l.t / 0.7) as i32) % 2 == 0 { kontroller::HOGER } else { kontroller::VANSTER },
+        Styr::Djup => if ((l.t / 2.0) as i32) % 2 == 0 { kontroller::FRAM } else { kontroller::BAK },
         // som att dra med höger musknapp: fram och tillbaka, 400 bildpunkter i sekunden
         Styr::Panorera => { let rikt = if ((l.t / 1.5) as i32) % 2 == 0 { 1.0 } else { -1.0 }; crate::kam_dra(400.0 * dt * rikt, 0.0); 0 }
     }

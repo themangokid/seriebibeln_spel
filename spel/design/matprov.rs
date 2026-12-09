@@ -4,7 +4,7 @@
 //! inte: där byggs banan om och bilden sätter sig).
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Styr { Still, Hoger, Vanster, FramOchTillbaka, Panorera }
+pub enum Styr { Still, Hoger, Vanster, FramOchTillbaka, Djup, Panorera }
 
 pub struct Steg { pub namn: &'static str, pub hus: f32, pub regn: bool, pub folk: usize, pub styr: Styr, pub sek: f32 }
 
@@ -24,6 +24,8 @@ pub const STEG: &[Steg] = &[
     Steg { namn: "går höger (kameran följer)", hus: 1.0, regn: true, folk: 50, styr: Styr::Hoger, sek: 4.0 },
     Steg { namn: "går vänster", hus: 1.0, regn: true, folk: 50, styr: Styr::Vanster, sek: 4.0 },
     Steg { namn: "fram och tillbaka", hus: 1.0, regn: true, folk: 50, styr: Styr::FramOchTillbaka, sek: 4.0 },
+    // (2026-12-09) W/S: kameran glider i djupled – det som provet missade (användaren såg hack på stora banan)
+    Steg { namn: "in och ut i djupled (W/S)", hus: 1.0, regn: true, folk: 50, styr: Styr::Djup, sek: 4.0 },
     Steg { namn: "kameran dras (högerklick)", hus: 1.0, regn: true, folk: 50, styr: Styr::Panorera, sek: 4.0 },
 ];
 

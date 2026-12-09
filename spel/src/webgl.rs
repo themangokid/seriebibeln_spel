@@ -56,10 +56,10 @@ impl Gl {
                 }
             }
         }
-        if self.defdelar.len() > 2000 { self.defdelar.clear(); }
+        if self.defdelar.len() > 2000 { self.defdelar.clear(); hand(self.bild_nr, "definitionsdelar tömda"); }
         // gradienternas färgtabell: en rad om 256 punkter per gradient
         // (förut byggdes och laddades tabellen upp varje bildruta; nu bara när en definitionsdel lästs)
-        if self.ny_def || self.bild_nr == 1 { self.ny_def = false;
+        if self.ny_def || self.bild_nr == 1 { self.ny_def = false; hand(self.bild_nr, "ny definition: färgtabell och stil");
         let mut id: Vec<&String> = self.defs.gradienter.keys().collect(); id.sort();
         self.id_hash = hash(&id); self.tabell_ver += 1;
         self.rader = id.iter().enumerate().map(|(i, k)| (k.to_string(), i)).collect();
@@ -101,7 +101,7 @@ impl Gl {
                 // nyckeln: delens text utan transformen, stilen och skalans steg (snabb hash, ingen kopia av texten)
                 let (b0, b1) = delar2.unwrap_or((d, ""));
                 let nyckel = snabb_hash(b1.as_bytes(), snabb_hash(b0.as_bytes(), stil ^ (skala.log2().floor() as i32 as u64).wrapping_mul(0x9E37_79B9)));
-                if self.minne.len() > 50_000 { self.minne.clear(); }
+                if self.minne.len() > 50_000 { self.minne.clear(); hand(self.bild_nr, "minnet tömt"); }
                 self.minne.insert(hd, (nyckel, t, skala)); (nyckel, t, skala) } };
             let mat = mul6(&fl, &t);
             if !self.rita_kand(nyckel, &mat, n) {
@@ -120,7 +120,7 @@ impl Gl {
         for k in &self.nya_delar { if let Some((d, _)) = self.delnat.get(k) { self.upp_fran.push(((self.upp_h.len() / 5) as u32, self.upp_i.len() as u32)); self.upp_h.extend_from_slice(&d.horn); self.upp_i.extend_from_slice(&d.index); } }
         // former som bara syntes en bildruta sparas inte; sparade former som inte syntes på länge glöms
         self.forra_ny = std::mem::take(&mut self.ny);
-        if n % 300 == 0 { self.nat.retain(|_, v| n - v.sedd < 600); }
+        if n % 300 == 0 { let fore = self.nat.len(); self.nat.retain(|_, v| n - v.sedd < 600); hand(n, &format!("former rensade {} av {fore}", fore - self.nat.len())); }
     }
     /// trianglar i bilden (prov)
     pub fn trianglar(&self) -> usize { self.delnat.values().filter(|v| v.1 == self.bild_nr).map(|v| v.0.index.len() / 3).sum() }
@@ -557,3 +557,6 @@ impl Gl {
     }
 }
 fn half(h: u16) -> f32 { let s = if h & 0x8000 != 0 { -1.0 } else { 1.0 }; let e = ((h >> 10) & 0x1f) as i32; let m = (h & 0x3ff) as f32; s * if e == 0 { m / 1024.0 * 2f32.powi(-14) } else { (1.0 + m / 1024.0) * 2f32.powi(e - 15) } }
+
+/// prov (nativt, HAND): en händelse i grafikkortets lager, med bildnummer
+fn hand(n: u32, vad: &str) { #[cfg(not(target_arch = "wasm32"))] if std::env::var("HAND").is_ok() { println!("  händelse {:6.2} s (bild {n}): {vad}", n as f64 / 144.0); } #[cfg(target_arch = "wasm32")] { let _ = (n, vad); } }
