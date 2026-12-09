@@ -809,3 +809,7 @@ pub fn text_rs() -> String { unsafe { TEXT.clone() } }
 /// nativt prov: bildens text i SVG-läget för samma läge (utan att spelet går framåt)
 #[cfg(not(target_arch = "wasm32"))]
 pub fn rita_nu() -> String { spel().rita(0.0).to_string() }
+
+/// nativt prov: som tick, men tiden för spelets steg och för bildens text var för sig (ms)
+#[cfg(not(target_arch = "wasm32"))]
+pub fn tick_delat(dt_ms: f32, tangenter: u32) -> (f64, f64) { let tangenter = matprov::fore(dt_ms, tangenter); let s = spel(); s.styr_vald(tangenter); let t0 = std::time::Instant::now(); s.tick(dt_ms / 1000.0, false); let a = t0.elapsed().as_secs_f64() * 1000.0; let t1 = std::time::Instant::now(); let r = s.rita(dt_ms / 1000.0).to_string(); let b = t1.elapsed().as_secs_f64() * 1000.0; satt_text(r); (a, b) }

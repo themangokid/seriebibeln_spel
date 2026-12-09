@@ -26,10 +26,10 @@ fn main() {
         let mut per: std::collections::BTreeMap<i32, (usize, f64, f64, f64)> = Default::default();
         loop {
             let st = spel::matprov::prov_steg_rs(); if st == -1 { break; } if let Some(b) = bara { if st != b as i32 { break; } }
-            let t0 = std::time::Instant::now(); spel::tick(1000.0 / 144.0, 0); let ts = t0.elapsed().as_secs_f64() * 1000.0;
+            let t0 = std::time::Instant::now(); let (tt, tx) = spel::tick_delat(1000.0 / 144.0, 0); let td = spel::bild::tider(); let ts = t0.elapsed().as_secs_f64() * 1000.0;
             let t1 = std::time::Instant::now(); g.bygg(&spel::text_rs()); let tg = t1.elapsed().as_secs_f64() * 1000.0;
             let tr = spel::bild::TRAFF.with(|t| std::mem::take(&mut *t.borrow_mut())); if std::env::var("TRAFF").is_ok() && st >= 5 && st < 100 && spel::matprov::prov_tid_rs() > 2.0 && spel::matprov::prov_tid_rs() < 2.01 { println!("steg {st}: träffar {}, omritade {} (varav ändrade {}, kameran {})", tr[0], tr[1], tr[2], tr[3]); }
-            if st >= 0 && spel::matprov::prov_tid_rs() >= spel::matprov_tabell::UPPVARM && st < 100 { let e = per.entry(st).or_default(); e.0 += 1; e.1 += ts; e.2 += tg; e.3 = e.3.max(ts + tg); if std::env::var("SPIK").is_ok() && ts + tg > 6.0 { let (dr, nd, kb) = g.uppladdning(); println!("spik steg {st}: spelet {ts:.2} webgl {tg:.2} (läsa {:.2}, trianglar {:.2}, {} former), {nd} nya delar av {dr}, {kb:.0} kB", g.tid_las, g.tid_nya, g.nya); } }
+            if st >= 0 && spel::matprov::prov_tid_rs() >= spel::matprov_tabell::UPPVARM && st < 100 { let e = per.entry(st).or_default(); e.0 += 1; e.1 += ts; e.2 += tg; e.3 = e.3.max(ts + tg); if std::env::var("SPIK").is_ok() && ts + tg > 6.0 { let (dr, nd, kb) = g.uppladdning(); println!("spik steg {st} (steget {tt:.2}, text {tx:.2} = himmel {:.2} mark {:.2} lista {:.2} delar {:.2} rest {:.2}): spelet {ts:.2} webgl {tg:.2} (läsa {:.2}, trianglar {:.2}, {} former), {nd} nya delar av {dr}, {kb:.0} kB", td[0], td[1], td[2], td[3], td[4], g.tid_las, g.tid_nya, g.nya); } }
         }
         println!("former i minnet: {}", g.antal_former());
         // GLBILD: sista bildens ritlista som SVG (/tmp/glbild-b.svg) och SVG-vägens bild av samma läge (-a.svg)

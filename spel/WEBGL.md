@@ -87,3 +87,9 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - `konvex_solfjader` tar flera konvexa delbanor när fyllningen täcker; `scen::bana_snabb` läser d (utom bågar).
 - Kontroll: `GLBILD=1 PROV=1 STEG=8 webgl_prov` → /tmp/glbild-{a,b}.svg.
 - Nativt, 50 personer: still 1,9 ms, med kamera 2,0–2,3 ms (förut 3,3–3,8).
+
+## 2026-12-09: topparna
+- `FIGURER` per figur (högst 48 poser, FIFO) i stället för en karta som rensades var 120:e bild (5 ms).
+- Varld::flytta_aktorer: folk på marken som inte styrs går i kontrollern varannan bild (`vantat`, `ruta`).
+- `bild::ordna` med BinaryHeap; `bild::hash` med Fx.
+- Nativt, 50 personer: 1,8–2,2 ms, sämsta 3,5–4 ms.

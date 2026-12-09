@@ -735,18 +735,35 @@ fn ordna<T>(lista: &mut Vec<(f32, T)>, k: &Kamera, lada: impl Fn(&T) -> Option<(
             match fore(li, lj) { Some(true) => { efter[i].push(j); in_grad[j] += 1; } Some(false) => { efter[j].push(i); in_grad[i] += 1; } None => {} }
         }
     }
+    // (2026-12-09) de fria i en hög efter djupet (förut söktes alla igenom för varje plats: n² med 300 saker)
+    #[derive(PartialEq, PartialOrd)] struct D(f32);
+    impl Eq for D {}
+    impl Ord for D { fn cmp(&self, o: &Self) -> std::cmp::Ordering { self.0.total_cmp(&o.0) } }
+    let mut hog: std::collections::BinaryHeap<(D, usize)> = (0..n).filter(|&i| in_grad[i] == 0).map(|i| (D(lista[i].0), i)).collect();
     let mut klar = vec![false; n]; let mut ordning = Vec::with_capacity(n);
     while ordning.len() < n {
-        let fri = (0..n).filter(|&i| !klar[i] && in_grad[i] == 0).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0));
-        let i = fri.unwrap_or_else(|| (0..n).filter(|&i| !klar[i]).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0)).unwrap());
+        let i = loop { match hog.pop() { Some((_, i)) if !klar[i] => break Some(i), Some(_) => continue, None => break None } };
+        // en ring: den längst bort av de kvarvarande
+        let i = i.unwrap_or_else(|| (0..n).filter(|&i| !klar[i]).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0)).unwrap());
         klar[i] = true; ordning.push(i);
-        for &j in &efter[i] { in_grad[j] = in_grad[j].saturating_sub(1); }
+        for &j in &efter[i] { if in_grad[j] > 0 { in_grad[j] -= 1; if in_grad[j] == 0 && !klar[j] { hog.push((D(lista[j].0), j)); } } }
     }
     let mut gamla: Vec<Option<(f32, T)>> = lista.drain(..).map(Some).collect();
     for i in ordning { lista.push(gamla[i].take().unwrap()); }
 }
 
-fn hash<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
+fn hash<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = Fx(0); t.hash(&mut h); h.finish() }
+/// snabb hash (som FxHash) för bildens nycklar: SipHash tog 3 % av tiden; nycklarna är inga hemligheter
+pub struct Fx(pub u64);
+impl std::hash::Hasher for Fx {
+    fn finish(&self) -> u64 { self.0 }
+    fn write(&mut self, b: &[u8]) { for c in b.chunks(8) { let mut w = [0u8; 8]; w[..c.len()].copy_from_slice(c); self.write_u64(u64::from_le_bytes(w)); } }
+    fn write_u64(&mut self, v: u64) { self.0 = (self.0.rotate_left(5) ^ v).wrapping_mul(0x517c_c1b7_2722_0a95); }
+    fn write_u32(&mut self, v: u32) { self.write_u64(v as u64) }
+    fn write_u8(&mut self, v: u8) { self.write_u64(v as u64) }
+    fn write_usize(&mut self, v: usize) { self.write_u64(v as u64) }
+    fn write_i32(&mut self, v: i32) { self.write_u64(v as u32 as u64) }
+}
 
 /// En del som står still i världen och ritats förut (kamerans läge då, delens djup, texten)
 struct Cachad { cam: V3, f: f32, skak: (f32, f32), giltig: u64, dmin: f32, dmax: f32, inne: String, sedd: u64 }
@@ -841,7 +858,7 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
 pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     use std::hash::{Hash, Hasher};
     let a = &v.aktorer[i];
-    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let mut h = Fx(0);
     let b = |x: f32| x.to_bits();
     i.hash(&mut h);
     if a.slag == Slag::Person {
@@ -936,7 +953,10 @@ fn poster_mut() -> &'static mut Vec<Post> { unsafe { &mut POSTER } }
 /// en figurs del, sparad: varifrån texten kommer om grafikkortet behöver den
 enum Kalla { Lem(rigg::Lem), Text(String) }
 struct FigPost { nyckel: u64, mat: [f32; 6], kalla: Kalla }
-thread_local! { static FIGURER: std::cell::RefCell<(u64, std::collections::HashMap<u64, (u64, Vec<FigPost>)>)> = Default::default(); }
+/// per figur de senaste poserna (högst FIG_POSER): en stilla figurs andning går runt bland samma poser. Förut en enda
+/// karta som rensades var 120:e bild – tusentals poser med text släpptes på en gång (5 ms hack, 2026-12-09).
+const FIG_POSER: usize = 48;
+thread_local! { static FIGURER: std::cell::RefCell<std::collections::HashMap<usize, std::collections::VecDeque<(u64, Vec<FigPost>)>>> = Default::default(); }
 
 fn pose_nyckel(p: &rigg::Pose, h: &mut impl std::hash::Hasher) {
     use std::hash::Hash;
@@ -972,15 +992,15 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
     let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
     let slap = slap_steg(a.slap);
-    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let mut h = Fx(0);
     i.hash(&mut h); pose_nyckel(&pose, &mut h);
     for x in [sc_q, vv, slap] { x.to_bits().hash(&mut h); }
     (a.mun, a.min, a.blink < 0.0, a.sover).hash(&mut h);
     let fnyckel = h.finish();
     FIGURER.with(|c| {
         let mut c = c.borrow_mut();
-        let n = c.0;
-        if !c.1.contains_key(&fnyckel) {
+        let kö = c.entry(i).or_default();
+        if !kö.iter().any(|(k, _)| *k == fnyckel) {
             // ritas: kapslarna samlas som data, resten blir text per del
             rigg::LEMMAR.with(|l| *l.borrow_mut() = Some(vec![]));
             let mut t = String::new();
@@ -991,7 +1011,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
                 if let Some(r) = d.strip_prefix("<!--L ") {
                     let Some(j) = r.split("-->").next().and_then(|x| x.parse::<usize>().ok()) else { continue };
                     let Some(l) = lemmar.get(j) else { continue };
-                    let mut hb = std::collections::hash_map::DefaultHasher::new();
+                    let mut hb = Fx(0);
                     (l.form, l.kontur, &l.farg, (l.bredd * 100.0).round() as i32).hash(&mut hb);
                     fp.push(FigPost { nyckel: crate::webgl::post_nyckel(hb.finish(), &l.mat), mat: l.mat, kalla: Kalla::Lem(l.clone()) });
                 } else if !d.trim().is_empty() {
@@ -1002,10 +1022,10 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
                     fp.push(FigPost { nyckel: crate::webgl::post_nyckel(bas, &mat), mat, kalla: Kalla::Text(text) });
                 }
             }
-            c.1.insert(fnyckel, (n, fp));
+            if kö.len() >= FIG_POSER { kö.pop_front(); }
+            kö.push_back((fnyckel, fp));
         }
-        let (sedd, fp) = c.1.get_mut(&fnyckel).unwrap();
-        *sedd = n;
+        let fp = &kö.iter().find(|(k, _)| *k == fnyckel).unwrap().1;
         for p in fp.iter() {
             let m = p.mat;
             let mat = [m[0] * f, m[1] * f, m[2] * f, m[3] * f, m[4] * f + x, m[5] * f + y];
@@ -1019,7 +1039,6 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
 /// ny bild: posterna töms, figurer som inte syntes på länge glöms
 fn poster_ny_bild() {
     poster_mut().clear();
-    FIGURER.with(|c| { let mut c = c.borrow_mut(); c.0 += 1; let n = c.0; if n % 120 == 0 { c.1.retain(|_, v| n - v.0 < 240); } });
 }
 
 /// (2026-12-09) En del som ligger i ett plan (ett blocks yta, marken): när kameran går i sidled eller höjdled avbildas

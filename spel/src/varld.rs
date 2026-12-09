@@ -33,6 +33,8 @@ pub struct Aktor {
     pub hallning: u8,
     /// sekunder kvar av en kort rörelse (landa efter ett hopp, lyfta upp något)
     pub landar: f32,
+    /// sekunder som fysiken hoppat över (folket som inte styrs går i varannan bild, se flytta_aktorer)
+    pub vantat: f32,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -71,6 +73,8 @@ pub struct Varld {
     pub granser: Option<[f32; 4]>,
     /// block att klättra på (nivåer): stenar, lådor, hus
     pub block: Vec<Block>,
+    /// fysikens bildrutor (varannan bild för folket som inte styrs)
+    pub ruta: u32,
     /// blockens kolliderare (byggs om när redigeraren flyttar ett block)
     pub block_handtag: Vec<ColliderHandle>,
     /// nivåns mål (läge, nått): ritas i världen
@@ -110,7 +114,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0 };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -147,7 +151,7 @@ impl Varld {
         let vand = 1.0;
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0 });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0 });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -189,6 +193,7 @@ impl Varld {
         if self.storm > 0.6 && self.slump.f() < dt * 0.25 { self.blixt = 1.0; }
         self.styr(dt);
         self.flytta_batar(dt);
+        self.ruta = self.ruta.wrapping_add(1);
         self.flytta_aktorer(dt);
         self.fysik_steg(dt);
         self.partiklar_steg(dt);
@@ -297,6 +302,15 @@ impl Varld {
                     if i_vatten(plats, a.pos.x, a.pos.z + a.vel.z * dt * 6.0) { a.vel.z = 0.0; }
                 }
             }
+            // (2026-12-09) folket som går på marken utan att styras av spelaren: kontrollern (tre formkast per steg) i
+            // varannan bild med dubbla tiden; bilden däremellan flyttas figuren rakt fram med sin fart. Med 50 personer
+            // var kontrollern en sjättedel av tiden per bild.
+            {
+                let a = &mut self.aktorer[i];
+                let folk = a.slag == Slag::Person && a.mark && a.vy == 0.0 && !matches!(a.mal, Mal::Riktning(_));
+                if folk && (i as u32 + self.ruta) % 2 == 1 && a.vantat == 0.0 { a.vantat = dt; a.pos.x += a.vel.x * dt; a.pos.z += a.vel.z * dt; continue; }
+            }
+            let dt = dt + std::mem::take(&mut self.aktorer[i].vantat);
             let a = &self.aktorer[i];
             // den som står still på marken står still: förut kröp höjden några tiondels mm per bild (kontrollerns
             // marksnäppning) och figuren ritades om varje bild
