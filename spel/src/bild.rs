@@ -308,7 +308,8 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     // skugga på marken (ljuset från vänster: skuggan åt höger)
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 {
         let gy = v.golv_y(a.pos.x, a.pos.z);
-        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(gx), N(gy_), N(0.5 * sc), N(0.13 * sc)); }
+        // (2026-12-09) en egen del kring (0, 0), flyttad: samma skugga när figuren eller kameran rör sig (WebGL sparar formen)
+        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(0.5 * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
     }
     if a.besatt > 0.05 { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#1a0e14" opacity="{}"/>"##, N(x), N(y - 0.9 * sc), N(0.5 * sc), N(0.98 * sc), N(a.besatt * 0.18)); }
     let klipp = if a.sjunker > 0.0 { w!(s, r#"<g opacity="{}">"#, N((1.0 - a.sjunker / 3.0).max(0.0))); true } else { false };
@@ -319,7 +320,10 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
             let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
             // under vändningen: smal men aldrig platt (minst 12 % bredd), sedan åt andra hållet
             let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
-            rigg::rita_person(s, &a.ut, &pose, x, y, sc / 100.0, vv, &ans, a.slap, lw);
+            // ritad kring (0, 0) och flyttad del för del: tunikan, manteln och huvudet blir samma form var figuren än står
+            let mut t = String::new();
+            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc / 100.0, vv, &ans, a.slap, lw);
+            flytta_delar(s, &t, x, y);
         }
     }
     if klipp { s.push_str("</g>"); }
@@ -862,4 +866,32 @@ fn skriv_delar(s: &mut String, inne: &str, flytt: &str) {
     if !inne.contains(DEL) { s.push_str(inne); return; }
     let mut forst = true;
     for d in inne.split(DEL) { if !forst { s.push_str(DEL); s.push_str(flytt); } s.push_str(d); forst = false; }
+}
+
+/// Delar ritade kring (0, 0) flyttas till (x, y): en del som är ett enda element med en matris får flytten i matrisen
+/// (kroppsdelarna), andra läggs i en <g transform="translate">. Delens text blir då densamma var den än står, och WebGL
+/// ritar den ur sparade trianglar (src/webgl.rs, egen_transform) i stället för att stycka den på nytt varje bild.
+fn flytta_delar(s: &mut String, inne: &str, x: f32, y: f32) {
+    for (j, d) in inne.split(DEL).enumerate() {
+        if j > 0 { s.push_str(DEL); }
+        if d.trim().is_empty() { s.push_str(d); continue; }
+        // ett enda element (rot) som redan har en transform: flytten läggs först i den (huvudet vrids och skalas, lemmarna
+        // har en matris); annars en <g> runt
+        let t = d.trim_start();
+        if en_rot(t) { if let Some(e) = t.find('>') { if let Some(a) = t[..e].find(" transform=\"") { w!(s, "{} transform=\"translate({} {}) {}", &t[..a], N(x), N(y), &t[a + 12..]); continue; } } }
+        w!(s, r#"<g transform="translate({} {})">{d}</g>"#, N(x), N(y));
+    }
+}
+
+/// en del som är ett enda element (med eller utan barn)
+fn en_rot(d: &str) -> bool {
+    let b = d.as_bytes(); let (mut i, mut djup, mut rotter) = (0usize, 0i32, 0);
+    while i < b.len() {
+        if b[i] != b'<' { if djup == 0 && !b[i].is_ascii_whitespace() { return false; } i += 1; continue; }
+        if d[i..].starts_with("<!--") { match d[i..].find("-->") { Some(e) => { i += e + 3; continue; } None => return false } }
+        let Some(e) = d[i..].find('>').map(|e| i + e) else { return false };
+        if b.get(i + 1) == Some(&b'/') { djup -= 1; } else { if djup == 0 { rotter += 1; } if b[e - 1] != b'/' { djup += 1; } }
+        i = e + 1;
+    }
+    rotter == 1 && djup == 0
 }

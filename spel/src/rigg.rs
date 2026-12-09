@@ -260,9 +260,12 @@ fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f
         let (c, sn) = if l > 1e-4 { (dx / l, dy / l) } else { (1.0, 0.0) };
         // längden avrundad till en kvarts bildpunkt, så att samma ben ger samma form (avrundningsfel i vridningen gav
         // annars nya former bild efter bild)
-        let l = (l * 4.0).round() / 4.0;
-        let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (l, 0.0), ra, rb);
-        (d, format!("matrix({} {} {} {} {} {})", N4(c), N4(sn), N4(-sn), N4(c), N(a.0), N(a.1)))
+        // (2026-12-09) och i steg om 3 % (ett ben som förkortas när figuren rör sig gav ändå en ny form var tredje bild):
+        // matrisen sträcker formen till rätt längd, rundningen i ändarna blir högst 1,5 % oval – syns inte
+        let lq = if l > 8.0 { 1.03f32.powf((l.ln() / 1.03f32.ln()).round()) } else { ((l * 4.0).round() / 4.0).max(0.25) };
+        let sx = l / lq;
+        let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (lq, 0.0), ra, rb);
+        (d, format!("matrix({} {} {} {} {} {})", N4(c * sx), N4(sn * sx), N4(-sn), N4(c), N(a.0), N(a.1)))
     };
     // varje kapsel en egen del i bilden (bild::DEL): en del med bara en transform kan WebGL rita ur sparade trianglar
     for (a, b, ra, rb, _) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0)); }

@@ -64,3 +64,9 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - Varje lem och huvudet är en egen del; en del med en enda transform cachas utan transformen och ritas med matris (uniform `m`, `o`).
 - Lemmar ritas i lokala koordinater med längd avrundad till 0,25 px, så samma form återanvänds över poser.
 - Kvar som nya former per bild: skuggellipser, tunikans polygon, ärmar, mantel, nära block när kameran rör sig.
+
+## 2026-12-09: ett ritanrop per bild
+- Delarna i två stora buffertar (`Arena` i src/webgl.rs: fria luckor, fördubbling; sidan kopierar över med copyBufferSubData). Index förskjutna till delens hörn.
+- Ritlistan: offset och antal per del, `multiDrawElementsWEBGL`; matrisen ur en RGBA32F-textur (1024 delar per rad) med `gl_DrawID`. Utan tillägget: en uniform och ett anrop per del.
+- WebGL-läget hämtar inte bildens text som JS-sträng; färgtabellen har en version.
+- Figurer ritas kring (0, 0) och flyttas (`bild::flytta_delar`): flytten läggs först i delens egen transform, annars i en `<g>`.

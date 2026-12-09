@@ -109,3 +109,7 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - (gren `funktion/webgl`) "Det varierar fortfarande, 30–60 och 60–120" (användarens mätare: tyngsta arbete 9–13 ms, spelet 3–4 ms, ritning 4–5 ms) → mätning av bildens delar (`verk tid`, bild::tider/slag_tider): figurerna står för 80 % av tiden att skriva bilden (2,3 av 2,9 ms utanför webbläsaren); himlen, marken, husen och regnet är små.
 
 - 2026-12-08 (webgl): figurerna delas i kroppsdelar som egna delar med egen matris (lemmar i lokala koordinater, fast längd i 0,25 px-steg, höftled); snabb heltals-N och N4; delnycklar hashas utan kopia. Figurernas SVG 2,27 → 0,89 ms; WebGL nativt står 2,5 ms, går 4,6 ms per bild i stressbanan. Nästa: tunika, ärmar, skugga och mantel direkt till grafikkortet.
+
+## 2026-12-09
+
+- (webgl) användaren: kameran sänker fps (27 när den rör sig, 97 still). Gjort: alla delar i två stora buffertar i grafikkortet och hela bilden i ett ritanrop (WEBGL_multi_draw, matriserna i en textur) i stället för en buffert, VAO och fyra anrop per del (1 600 delar); sidan gör ingen JS-sträng av bildens 470 kB i WebGL-läget (skräpsamling); färgtabellen laddas bara upp när den ändrats; figurerna ritas kring (0, 0) och flyttas (skugga, huvud, tunika samma form var de står); benens längd i steg om 3 % med matrisen som sträcker. Nativt i stressbanan: går 6,1 → 5,3 ms, sämsta 16–23 → 13 ms.
