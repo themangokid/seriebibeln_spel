@@ -76,7 +76,8 @@ pub fn bredd(motiv: &str) -> f32 {
 /// hur långt bort (m bakom scenen) en sort placeras: små saker syns inte långt bort, där tar markens drag över
 pub fn synavstand(sort: &str) -> f32 { match sort { "pylon" | "obelisk" => 200.0, "tuva" => 30.0, "sten" => 55.0, "vass" => 50.0, "buske" => 70.0, _ => 90.0 } }
 /// byggnader som står långt bort (tempel på andra stranden): deras eget djup i stället för platsens remsa
-pub fn djup(sort: &str) -> Option<(f32, f32)> { match sort { "pylon" => Some((-80.0, -64.0)), "obelisk" => Some((-78.0, -66.0)), _ => None } }
+/// vattnet börjar vid z = -14 (varld.rs): papyrus och lotus står i vattenbrynet, ankor simmar, hägrar vadar
+pub fn djup(sort: &str) -> Option<(f32, f32)> { match sort { "pylon" => Some((-80.0, -64.0)), "obelisk" => Some((-78.0, -66.0)), "papyrus" => Some((-18.0, -14.5)), "lotus" => Some((-22.0, -15.0)), "anka" => Some((-34.0, -16.0)), "häger" => Some((-16.0, -13.5)), _ => None } }
 /// saker smalare än så här (px) ritas inte: en prick (markens drag ger strukturen där)
 pub const MIN_PX: f32 = 8.0;
 /// detaljnivå efter bredden på skärmen (px): 0 nära, 1 mellan, 2 fjärran
