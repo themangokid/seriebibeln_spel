@@ -4,7 +4,7 @@
 use crate::rigg::{self, Ansikte, KONTUR};
 use crate::v3::*;
 use crate::varld::*;
-use serieverk::svg::N;
+use serieverk::svg::{N, N4};
 use std::fmt::Write;
 macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
@@ -50,7 +50,8 @@ fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
     let mut s = String::with_capacity(120_000);
-    cache_ny_bild();
+    cache_ny_bild(); poster_ny_bild();
+    let mut t_m = Matt::ny();
     let tq = steg(v.tid);
     let (w_, h_) = (k.w, k.h);
     let storm = v.storm; let kv = v.kvall;
@@ -70,7 +71,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             s.push_str(DEL);
             let skala = sc * 0.11;
             let niva = niva_stabil(0xC0 << 32 | i as u64, 400.0 * skala * bx);
-            w!(s, r##"<use href="#pmoln{}{niva}" transform="translate({} {}) scale({:.4} {:.4})"/>"##, i % 8, N(x), N(y), skala * bx, skala * by);
+            w!(s, r##"<use href="#pmoln{}{niva}" transform="translate({} {}) scale({} {})"/>"##, i % 8, N(x), N(y), N4(skala * bx), N4(skala * by));
         }
     }
     // avlägsna berg: höjden är en funktion av världens x (fraktalt Perlinbrus), så bergen står still när kameran
@@ -93,6 +94,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     s.push_str(DEL);
     { let (y0, hh) = (k.hor - h_ * 0.09, h_ * 0.13); w!(s, r##"<linearGradient id="dis2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{botten}" stop-opacity="0"/><stop offset=".55" stop-color="{botten}" stop-opacity=".75"/><stop offset="1" stop-color="{botten}" stop-opacity="0"/></linearGradient><rect x="0" y="{}" width="{}" height="{}" fill="url(#dis2)"/>"##, N(y0), N(w_), N(hh)); }
     s.push_str(LAGER);
+    mat(0, &mut t_m);
     // ---- sjön: band av Gerstnervågor, längst bort först ----
     let n_rad = if matches!(v.plats, Plats::Typ(t) if !crate::plats::PLATSER[t as usize].vatten) { 0 } else { 26 };
     // raderna ligger fast i världens z och punkterna i ett fast rutnät i x (förut följde båda kameran)
@@ -146,7 +148,12 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             for (bi, (zn, zf)) in [(9.0f32, 6.0f32), (6.0, 4.0), (4.0, 2.0), (2.0, 0.0), (0.0, -2.0), (-2.0, -4.0), (-4.0, -7.0), (-7.0, -11.0), (-11.0, -17.0), (-17.0, -26.0), (-26.0, -45.0), (-45.0, -90.0), (-90.0, -260.0)].into_iter().enumerate() {
                 let (zn, zf) = (zn, zf.max(zlag)); if zn <= zf { continue; }
                 s.push_str(DEL);
-                cachad(&mut s, k, hash(&(4u8, t, bi)), Some(hash(&(mark.as_str(), pt.inne))), ([0.0, 0.0, zf], [0.0, 0.0, zn]), 0.25, 1.2, |s, kk| { let kb = bredare(kk, 0.25); if !pt.inne { markflackar(s, &kb, zf, zn, t as u64 + 2, &mark); } markdrag(s, &kb, zf, zn, t as u64 + 2, stil_drag, &mark); });
+                let rita_band = |s: &mut String, kk: &Kamera| { let kb = bredare(kk, 0.25); if !pt.inne { markflackar(s, &kb, zf, zn, t as u64 + 2, &mark); } markdrag(s, &kb, zf, zn, t as u64 + 2, stil_drag, &mark); };
+                // WebGL-läget: bandet ligger i markens plan och flyttas exakt (cachad_plan) i stället för att ritas om
+                // tre punkter i markens plan framför kameran (vilka som helst: planets bild flyttas likadant överallt)
+                let za = ((zf + zn) / 2.0).min(k.pos.z - 2.0);
+                if gl_lage_pa() { cachad_plan(&mut s, k, hash(&(4u8, t, bi)), hash(&(mark.as_str(), pt.inne)), [v3(k.pos.x, 0.0, za), v3(k.pos.x + 10.0, 0.0, za), v3(k.pos.x, 0.0, za - 3.0)], 0.25, 0.03, rita_band); }
+                else { cachad(&mut s, k, hash(&(4u8, t, bi)), Some(hash(&(mark.as_str(), pt.inne))), ([0.0, 0.0, zf], [0.0, 0.0, zn]), 0.25, 1.2, rita_band); }
             }
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
             if pt.inne {
@@ -181,6 +188,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
     enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
+    mat(1, &mut t_m);
     let mut lista: Vec<(f32, D)> = vec![];
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
@@ -206,15 +214,21 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     };
     ordna(&mut lista, k, |d| lada(d), |d| matches!(d, D::Block(_)));
+    mat(2, &mut t_m);
     // det som står längre bort än allt rörligt hör till marklagret
     let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_));
     let mut skilt = false;
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
+        let slag = match d { D::Block(_) => 0, D::Aktor(_) => 1, D::Sak(..) => 2, D::Foremal(_) => 3, D::Regn(_) => 4, _ => 5 };
+        let mut t_d = Matt::ny();
         match d {
+            D::Block(i) if gl_lage_pa() => { let bl = v.block[*i]; rita_block_plan(&mut s, k, &bl, *i); }
+            D::Block(i) if gl_lage_pa() => { let bl = v.block[*i]; rita_block_plan(&mut s, k, &bl, *i); }
             D::Block(i) => { let bl = v.block[*i]; let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(1u8, *i)), Some(hash(&[bl.c.x, bl.c.y, bl.c.z, bl.h.x, bl.h.y, bl.h.z, bl.sort as f32].map(f32::to_bits))), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_block(s, kk, &bl)) }
             D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
             // figurerna: ritas med förra kameran och jämförs; står de still flyttas de bara med kameran
+            D::Aktor(i) if gl_lage_pa() && rita_aktor_gl(&mut s, v, k, *i) => {}
             D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)) }
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
@@ -238,10 +252,12 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 if let Some(kb) = v.fys.kroppar.get(v.bitar[*i].kropp) { let t = kb.translation(); if let Some((x, y, sc)) = k.proj(v3(t.x, t.y, t.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#5a5a5e" stroke-width="{}"/>"##, N(x), N(y), N((0.05 * sc).max(1.5)), N((0.035 * sc).max(1.0)), N((0.018 * sc).max(1.0))); } }
             }
         }
+        slag_mat(slag, &mut t_d);
     }
     if !skilt { s.push_str(LAGER); }
     s.push_str(DEL);
     // ---- markör över Jesus: en liten gyllene pil ovanför huvudet, så att man alltid ser vem han är ----
+    mat(3, &mut t_m);
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.namn == "Jesus" && a.sjunker == 0.0) {
         if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02, a.pos.z)) {
             let r = (0.16 * sc).clamp(5.0, 20.0);
@@ -285,6 +301,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if let Some(r) = ruta { if let Some(b) = rita_textruta(&mut s, r, w_, h_) { upptaget.push(b); } }
     for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
+    mat(4, &mut t_m);
     s
 }
 fn blanda_rgb(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (f32, f32, f32) { (lerp(a.0 as f32, b.0 as f32, t), lerp(a.1 as f32, b.1 as f32, t), lerp(a.2 as f32, b.2 as f32, t)) }
@@ -299,7 +316,8 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     // skugga på marken (ljuset från vänster: skuggan åt höger)
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 {
         let gy = v.golv_y(a.pos.x, a.pos.z);
-        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(gx), N(gy_), N(0.5 * sc), N(0.13 * sc)); }
+        // (2026-12-09) en egen del kring (0, 0), flyttad: samma skugga när figuren eller kameran rör sig (WebGL sparar formen)
+        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(0.5 * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
     }
     if a.besatt > 0.05 { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#1a0e14" opacity="{}"/>"##, N(x), N(y - 0.9 * sc), N(0.5 * sc), N(0.98 * sc), N(a.besatt * 0.18)); }
     let klipp = if a.sjunker > 0.0 { w!(s, r#"<g opacity="{}">"#, N((1.0 - a.sjunker / 3.0).max(0.0))); true } else { false };
@@ -310,7 +328,10 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
             let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
             // under vändningen: smal men aldrig platt (minst 12 % bredd), sedan åt andra hållet
             let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
-            rigg::rita_person(s, &a.ut, &pose, x, y, sc / 100.0, vv, &ans, a.slap, lw);
+            // ritad kring (0, 0) och flyttad del för del: tunikan, manteln och huvudet blir samma form var figuren än står
+            let mut t = String::new();
+            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc / 100.0, vv, &ans, slap_steg(a.slap), lw);
+            flytta_delar(s, &t, x, y);
         }
     }
     if klipp { s.push_str("</g>"); }
@@ -454,7 +475,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
         if bredd * 2.0 < crate::recept::MIN_PX { return; } // en prick: ritas inte
         let niva = niva_stabil(nyckel(1, x, z), bredd * 2.0);
         w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx + bredd * 0.08), N(sy), N(bredd), N(bredd * 0.22));
-        w!(s, r##"<use href="#p{namn}{variant}{niva}" transform="translate({} {}) skewX({}) scale({:.4})"/>"##, N(sx), N(sy), N(svaj), skala);
+        w!(s, r##"<use href="#p{namn}{variant}{niva}" transform="translate({} {}) skewX({}) scale({})"/>"##, N(sx), N(sy), N(svaj), N4(skala));
         return;
     }
     let m = |v: f32| v * sc * st;
@@ -483,7 +504,7 @@ fn rita_foremal(s: &mut String, sort: &str, sx: f32, sy: f32, sc: f32, id: usize
     if px < 3.0 { return; }
     let niva = niva_stabil(0xF0 << 32 | id as u64, px);
     let var = id % 2;
-    w!(s, r##"<use href="#p{namn}{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), k);
+    w!(s, r##"<use href="#p{namn}{var}{niva}" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(k));
 }
 
 /// markens stora fläckar, ljusare och mörkare än grunden: ellipser på marken, projicerade med perspektiv
@@ -588,14 +609,17 @@ fn niva_stabil(nyckel: u64, px: f32) -> &'static str {
 }
 fn nyckel(sort: u64, x: f32, z: f32) -> u64 { sort.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ ((x * 10.0).round() as i64 as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F) ^ ((z * 10.0).round() as i64 as u64) }
 /// ett block i perspektiv: framsidan, sidan mot kameran och ovansidan om kameran är högre
-pub fn rita_block(s: &mut String, k: &Kamera, b: &crate::varld::Block) {
+pub fn rita_block(s: &mut String, k: &Kamera, b: &crate::varld::Block) { rita_block_ytor(s, k, b, 15) }
+/// blockets ytor (1 vänster sida, 2 höger sida, 4 ovansida, 8 framsidan med detaljerna), de som syns
+fn rita_block_ytor(s: &mut String, k: &Kamera, b: &crate::varld::Block, ytor: u8) {
     let (c, h) = (b.c, b.h);
     let p = |x: f32, y: f32, z: f32| k.proj(v3(c.x + x * h.x, c.y + y * h.y, c.z + z * h.z));
     let (fy, sid, topp) = match b.sort { crate::varld::HUS | crate::varld::TRAPPA => ("#d9c49a", "#b49c72", "#bfa274"), crate::varld::LADA => ("#9a6c3c", "#6e4a28", "#b07e4a"), _ => ("#a8957a", "#7d6a52", "#c2b294") };
     let yta = |s: &mut String, q: [Option<(f32, f32, f32)>; 4], f: &str| { if q.iter().all(|x| x.is_some()) { let q: Vec<_> = q.iter().map(|x| x.unwrap()).collect(); w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="{f}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(q[0].0), N(q[0].1), N(q[1].0), N(q[1].1), N(q[2].0), N(q[2].1), N(q[3].0), N(q[3].1), N(kontur(q[0].2))); } };
-    if k.pos.x < c.x - h.x { yta(s, [p(-1.0, -1.0, 1.0), p(-1.0, -1.0, -1.0), p(-1.0, 1.0, -1.0), p(-1.0, 1.0, 1.0)], sid); }
-    if k.pos.x > c.x + h.x { yta(s, [p(1.0, -1.0, 1.0), p(1.0, -1.0, -1.0), p(1.0, 1.0, -1.0), p(1.0, 1.0, 1.0)], sid); }
-    if k.pos.y > c.y + h.y { yta(s, [p(-1.0, 1.0, 1.0), p(1.0, 1.0, 1.0), p(1.0, 1.0, -1.0), p(-1.0, 1.0, -1.0)], topp); }
+    if ytor & 1 != 0 && k.pos.x < c.x - h.x { yta(s, [p(-1.0, -1.0, 1.0), p(-1.0, -1.0, -1.0), p(-1.0, 1.0, -1.0), p(-1.0, 1.0, 1.0)], sid); }
+    if ytor & 2 != 0 && k.pos.x > c.x + h.x { yta(s, [p(1.0, -1.0, 1.0), p(1.0, -1.0, -1.0), p(1.0, 1.0, -1.0), p(1.0, 1.0, 1.0)], sid); }
+    if ytor & 4 != 0 && k.pos.y > c.y + h.y { yta(s, [p(-1.0, 1.0, 1.0), p(1.0, 1.0, 1.0), p(1.0, 1.0, -1.0), p(-1.0, 1.0, -1.0)], topp); }
+    if ytor & 8 == 0 { return; }
     yta(s, [p(-1.0, -1.0, 1.0), p(1.0, -1.0, 1.0), p(1.0, 1.0, 1.0), p(-1.0, 1.0, 1.0)], fy);
     let Some((x0, y0, sc)) = p(-1.0, -1.0, 1.0) else { return };
     let (bw, bh) = (2.0 * h.x * sc, 2.0 * h.y * sc);
@@ -711,24 +735,41 @@ fn ordna<T>(lista: &mut Vec<(f32, T)>, k: &Kamera, lada: impl Fn(&T) -> Option<(
             match fore(li, lj) { Some(true) => { efter[i].push(j); in_grad[j] += 1; } Some(false) => { efter[j].push(i); in_grad[i] += 1; } None => {} }
         }
     }
+    // (2026-12-09) de fria i en hög efter djupet (förut söktes alla igenom för varje plats: n² med 300 saker)
+    #[derive(PartialEq, PartialOrd)] struct D(f32);
+    impl Eq for D {}
+    impl Ord for D { fn cmp(&self, o: &Self) -> std::cmp::Ordering { self.0.total_cmp(&o.0) } }
+    let mut hog: std::collections::BinaryHeap<(D, usize)> = (0..n).filter(|&i| in_grad[i] == 0).map(|i| (D(lista[i].0), i)).collect();
     let mut klar = vec![false; n]; let mut ordning = Vec::with_capacity(n);
     while ordning.len() < n {
-        let fri = (0..n).filter(|&i| !klar[i] && in_grad[i] == 0).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0));
-        let i = fri.unwrap_or_else(|| (0..n).filter(|&i| !klar[i]).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0)).unwrap());
+        let i = loop { match hog.pop() { Some((_, i)) if !klar[i] => break Some(i), Some(_) => continue, None => break None } };
+        // en ring: den längst bort av de kvarvarande
+        let i = i.unwrap_or_else(|| (0..n).filter(|&i| !klar[i]).max_by(|&a, &b| lista[a].0.total_cmp(&lista[b].0)).unwrap());
         klar[i] = true; ordning.push(i);
-        for &j in &efter[i] { in_grad[j] = in_grad[j].saturating_sub(1); }
+        for &j in &efter[i] { if in_grad[j] > 0 { in_grad[j] -= 1; if in_grad[j] == 0 && !klar[j] { hog.push((D(lista[j].0), j)); } } }
     }
     let mut gamla: Vec<Option<(f32, T)>> = lista.drain(..).map(Some).collect();
     for i in ordning { lista.push(gamla[i].take().unwrap()); }
 }
 
-fn hash<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
+fn hash<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mut h = Fx(0); t.hash(&mut h); h.finish() }
+/// snabb hash (som FxHash) för bildens nycklar: SipHash tog 3 % av tiden; nycklarna är inga hemligheter
+pub struct Fx(pub u64);
+impl std::hash::Hasher for Fx {
+    fn finish(&self) -> u64 { self.0 }
+    fn write(&mut self, b: &[u8]) { for c in b.chunks(8) { let mut w = [0u8; 8]; w[..c.len()].copy_from_slice(c); self.write_u64(u64::from_le_bytes(w)); } }
+    fn write_u64(&mut self, v: u64) { self.0 = (self.0.rotate_left(5) ^ v).wrapping_mul(0x517c_c1b7_2722_0a95); }
+    fn write_u32(&mut self, v: u32) { self.write_u64(v as u64) }
+    fn write_u8(&mut self, v: u8) { self.write_u64(v as u64) }
+    fn write_usize(&mut self, v: usize) { self.write_u64(v as u64) }
+    fn write_i32(&mut self, v: i32) { self.write_u64(v as u32 as u64) }
+}
 
 /// En del som står still i världen och ritats förut (kamerans läge då, delens djup, texten)
 struct Cachad { cam: V3, f: f32, skak: (f32, f32), giltig: u64, dmin: f32, dmax: f32, inne: String, sedd: u64 }
 thread_local! { static CACHE: std::cell::RefCell<(u64, std::collections::HashMap<u64, Cachad>)> = std::cell::RefCell::new((0, std::collections::HashMap::new())); }
 /// ny bild: delar som inte syntes på länge glöms
-pub fn cache_ny_bild() { CACHE.with(|c| { let mut c = c.borrow_mut(); c.0 += 1; let n = c.0; if n % 120 == 0 { c.1.retain(|_, v| n - v.sedd < 240); } }); }
+pub fn cache_ny_bild() { OMRITA_KVAR.with(|c| c.set(OMRITA_PER_BILD)); CACHE.with(|c| { let mut c = c.borrow_mut(); c.0 += 1; let n = c.0; if n % 120 == 0 { c.1.retain(|_, v| n - v.sedd < 240); } }); }
 
 /// Prestanda (2026-12-08): när kameran följer figuren ändras varje del i varje bild och sidan byggde om allt (100 kB per
 /// bild). En del som står still i världen flyttas nu bara: går kameran i sidled eller höjdled flyttas allt på samma djup
@@ -747,14 +788,22 @@ fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([
             // flytten för delens mitt (medel av 1/djup)
             let sm = k.f * 0.5 * (1.0 / e.dmin + 1.0 / e.dmax);
             let (tx, ty) = (-dx * sm + k.skak.0 - e.skak.0, dy * sm + k.skak.1 - e.skak.1);
-            if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && fel < tol && tx.abs() <= marg * k.w + 0.01 && ty.abs() <= marg * k.h + 0.01 {
+            let samma_kam = (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3;
+            let inom = |f: f32| fel < tol * f && tx.abs() <= marg * k.w * f.min(1.5) + 0.01 && ty.abs() <= marg * k.h * f.min(1.5) + 0.01;
+            // budgeten slut: delen med egna data som inte ändrats får vänta en bild (felet högst tre gånger det tillåtna)
+            let vanta = samma_kam && !inom(1.0) && inom(3.0) && giltig.is_some_and(|g| g == e.giltig) && far_vanta();
+            if samma_kam && (inom(1.0) || vanta) {
                 // samma del? giltig: delens egna data; annars ritas den med den gamla kameran och jämförs
                 let samma = match giltig { Some(g) => g == e.giltig, None => { let kr = Kamera { pos: e.cam, skak: e.skak, ..*k }; let mut t = String::new(); rita(&mut t, &kr); t == e.inne } };
-                if samma { w!(s, "<!--t {} {}-->", N(tx), N(ty)); s.push_str(&e.inne); e.sedd = n; return; }
+                if samma { let m = format!("<!--t {} {}-->", N(tx), N(ty)); s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[0] += 1); return; }
+                #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[2] += 1);
+            } else { #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[3] += 1);
             }
         }
+        #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[1] += 1);
+        if c.1.contains_key(&id) { ta_omritning(); omritad(); }
         let mut inne = String::new(); rita(&mut inne, k);
-        w!(s, "<!--t 0 0-->"); s.push_str(&inne);
+        s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig: giltig.unwrap_or(0), dmin, dmax, inne, sedd: n });
     });
 }
@@ -789,7 +838,9 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
     let (zn, zf) = REGN_BAND[*band];
     let n = (160.0 * v.regn.clamp(0.0, 2.0)) as usize;
     let hojd = 14.0;
-    let mut d = String::with_capacity(n * 24);
+    let gl = gl_lage_pa();
+    let mut streck: Vec<[f32; 4]> = if gl { Vec::with_capacity(n) } else { vec![] };
+    let mut d = String::with_capacity(if gl { 0 } else { n * 24 });
     for i in 0..n {
         // fast slump per droppe (samma droppe bild efter bild, ingen flimmer)
         let h = |m: u32| { let x = (i as u32).wrapping_mul(2_654_435_761).wrapping_add(m.wrapping_mul(40_503)).wrapping_add(*band as u32 * 97); ((x ^ (x >> 15)).wrapping_mul(2_246_822_519) >> 8) as f32 / 16_777_216.0 };
@@ -800,11 +851,21 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
         let x = k.pos.x - bredd + (x0 - (k.pos.x - bredd)).rem_euclid(bredd * 2.0);
         let y = (h(3) * hojd - v.tid * 9.0).rem_euclid(hojd) - 0.5;
         let (Some(a), Some(b)) = (k.proj(v3(x, y + 0.45, z)), k.proj(v3(x - 0.06, y, z))) else { continue };
-        w!(d, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1));
+        if gl { streck.push([a.0, a.1, b.0, b.1]); } else { w!(d, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1)); }
     }
-    if d.is_empty() { return; }
     let bredd = [1.6, 1.2, 0.9, 0.7][*band];
     let op = [0.55, 0.5, 0.42, 0.35][*band];
+    // WebGL-läget: strecken som trianglar direkt (förut text som lästes och styckades av lyon varje bild)
+    if gl {
+        if streck.is_empty() { return; }
+        let start = poster_mut().len();
+        let nyckel = hash(&(9u8, *band, start, v.tid.to_bits()));
+        let farg = [0xb9 as f32 / 255.0 * op, 0xc7 as f32 / 255.0 * op, 0xd6 as f32 / 255.0 * op, op];
+        poster_mut().push(Post { nyckel, mat: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], text: None, streck: Some((streck, farg, bredd)) });
+        w!(s, "<!--p {}-{}-->", start, start + 1);
+        return;
+    }
+    if d.is_empty() { return; }
     w!(s, r##"<path d="{d}" stroke="#b9c7d6" stroke-opacity="{op}" stroke-width="{bredd}" fill="none"/>"##);
 }
 
@@ -814,7 +875,7 @@ fn rita_regn(s: &mut String, v: &Varld, k: &Kamera, band: &usize) {
 pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     use std::hash::{Hash, Hasher};
     let a = &v.aktorer[i];
-    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let mut h = Fx(0);
     let b = |x: f32| x.to_bits();
     i.hash(&mut h);
     if a.slag == Slag::Person {
@@ -824,9 +885,260 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
         p.planta.hash(&mut h);
     } else { (b(a.fas), b(a.vel.x), b(a.vel.z)).hash(&mut h); }
     // läget på en millimeter när (det som syns: ~0,1 bildpunkt); en stilla figur darrar annars i fysiken
-    for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 1000.0).round() as i32).hash(&mut h); }
-    for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, a.slap] { b(x).hash(&mut h); }
+    // (2026-12-09) på 3 mm när: en stilla figur som darrade en millimeter i fysiken ritades om i var fjärde bild
+    for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 333.0).round() as i32).hash(&mut h); }
+    for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, slap_steg(a.slap)] { b(x).hash(&mut h); }
     (a.mun, a.min).hash(&mut h);
     (a.blink < 0.0, a.sover, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
     h.finish()
 }
+
+/// Mätning av bildens delar (bara utanför webbläsaren; `bild::tider()`): himlen, marken, listan och ordningen, delarna,
+/// resten (pilar, bubblor, text). I wasm gör den ingenting.
+struct Matt { #[cfg(not(target_arch = "wasm32"))] t: std::time::Instant }
+impl Matt { fn ny() -> Matt { Matt { #[cfg(not(target_arch = "wasm32"))] t: std::time::Instant::now() } } }
+thread_local! { static TIDER: std::cell::RefCell<[f64; 5]> = std::cell::RefCell::new([0.0; 5]); }
+#[allow(unused_variables)]
+fn mat(i: usize, m: &mut Matt) {
+    #[cfg(not(target_arch = "wasm32"))] { let n = std::time::Instant::now(); let d = (n - m.t).as_secs_f64() * 1000.0; m.t = n; TIDER.with(|t| t.borrow_mut()[i] += d); }
+}
+/// summan av tiderna sedan förra anropet (ms): himlen, marken, listan och ordningen, delarna, resten
+pub fn tider() -> [f64; 5] { TIDER.with(|t| std::mem::take(&mut *t.borrow_mut())) }
+thread_local! { static SLAG: std::cell::RefCell<[f64; 6]> = std::cell::RefCell::new([0.0; 6]); }
+#[allow(unused_variables)]
+fn slag_mat(i: usize, m: &mut Matt) { #[cfg(not(target_arch = "wasm32"))] { let d = m.t.elapsed().as_secs_f64() * 1000.0; SLAG.with(|t| t.borrow_mut()[i] += d); } }
+/// delarnas tid per slag (ms, sedan förra anropet): block, figurer, saker, föremål, regn, övrigt
+pub fn slag_tider() -> [f64; 6] { SLAG.with(|t| std::mem::take(&mut *t.borrow_mut())) }
+
+/// en cachad dels text, där varje inre del (efter DEL) också får flytten, så att sidan flyttar alla delarna
+fn skriv_delar(s: &mut String, inne: &str, flytt: &str) {
+    if !inne.contains(DEL) { s.push_str(inne); return; }
+    let mut forst = true;
+    for d in inne.split(DEL) { if !forst { s.push_str(DEL); s.push_str(flytt); } s.push_str(d); forst = false; }
+}
+
+/// Delar ritade kring (0, 0) flyttas till (x, y): en del som är ett enda element med en matris får flytten i matrisen
+/// (kroppsdelarna), andra läggs i en <g transform="translate">. Delens text blir då densamma var den än står, och WebGL
+/// ritar den ur sparade trianglar (src/webgl.rs, egen_transform) i stället för att stycka den på nytt varje bild.
+fn flytta_delar(s: &mut String, inne: &str, x: f32, y: f32) {
+    for (j, d) in inne.split(DEL).enumerate() {
+        if j > 0 { s.push_str(DEL); }
+        if d.trim().is_empty() { s.push_str(d); continue; }
+        // ett enda element (rot) som redan har en transform: flytten läggs först i den (huvudet vrids och skalas, lemmarna
+        // har en matris); annars en <g> runt
+        let t = d.trim_start();
+        if en_rot(t) { if let Some(e) = t.find('>') { if let Some(a) = t[..e].find(" transform=\"") { w!(s, "{} transform=\"translate({} {}) {}", &t[..a], N(x), N(y), &t[a + 12..]); continue; } } }
+        w!(s, r#"<g transform="translate({} {})">{d}</g>"#, N(x), N(y));
+    }
+}
+
+/// en del som är ett enda element (med eller utan barn)
+fn en_rot(d: &str) -> bool {
+    let b = d.as_bytes(); let (mut i, mut djup, mut rotter) = (0usize, 0i32, 0);
+    while i < b.len() {
+        if b[i] != b'<' { if djup == 0 && !b[i].is_ascii_whitespace() { return false; } i += 1; continue; }
+        if d[i..].starts_with("<!--") { match d[i..].find("-->") { Some(e) => { i += e + 3; continue; } None => return false } }
+        let Some(e) = d[i..].find('>').map(|e| i + e) else { return false };
+        if b.get(i + 1) == Some(&b'/') { djup -= 1; } else { if djup == 0 { rotter += 1; } if b[e - 1] != b'/' { djup += 1; } }
+        i = e + 1;
+    }
+    rotter == 1 && djup == 0
+}
+
+/// Mantelns släp i steg om en halv grad (2026-12-09): det närmar sig sitt mål utan att nå fram, så en stilla figur
+/// fick en ny bild i varje bildruta (mätprovet: varje figur ritades om varje bild)
+pub fn slap_steg(s: f32) -> f32 { (s * 2.0).round() / 2.0 }
+
+// prov: cachade delar [träffar, ritade om, ändrade, kameran/felet] (nativt)
+#[cfg(not(target_arch = "wasm32"))]
+thread_local! { pub static TRAFF: std::cell::RefCell<[usize; 4]> = Default::default(); }
+
+// ---- WebGL-läget (2026-12-09): figurerna som poster till grafikkortet, utan SVG-text ----
+/// En del för grafikkortet: nyckel (formen), matris, och texten bara om grafikkortet inte redan har formen.
+pub struct Post { pub nyckel: u64, pub mat: [f32; 6], pub text: Option<String>, /** streck som trianglar direkt (regnet): ändpunkter, förmultiplicerad färg, bredd */ pub streck: Option<(Vec<[f32; 4]>, [f32; 4], f32)> }
+static mut POSTER: Vec<Post> = Vec::new();
+static mut GL_LAGE: bool = false;
+/// sidan: ritar WebGL (1) eller SVG (0) – i WebGL-läget skrivs figurerna som poster i stället för text
+#[no_mangle] pub extern "C" fn gl_lage(pa: u32) { unsafe { GL_LAGE = pa != 0; } }
+pub fn gl_lage_pa() -> bool { unsafe { GL_LAGE } }
+/// bildrutans poster (src/webgl.rs läser dem efter tick)
+#[allow(static_mut_refs)]
+pub fn poster() -> &'static [Post] { unsafe { &POSTER } }
+#[allow(static_mut_refs)]
+fn poster_mut() -> &'static mut Vec<Post> { unsafe { &mut POSTER } }
+
+/// en figurs del, sparad: varifrån texten kommer om grafikkortet behöver den
+enum Kalla { Lem(rigg::Lem), Text(String) }
+struct FigPost { nyckel: u64, mat: [f32; 6], kalla: Kalla }
+/// per figur de senaste poserna (högst FIG_POSER): en stilla figurs andning går runt bland samma poser. Förut en enda
+/// karta som rensades var 120:e bild – tusentals poser med text släpptes på en gång (5 ms hack, 2026-12-09).
+const FIG_POSER: usize = 64;
+thread_local! { static FIGURER: std::cell::RefCell<std::collections::HashMap<usize, std::collections::VecDeque<(u64, Vec<FigPost>)>>> = Default::default(); }
+
+fn pose_nyckel(p: &rigg::Pose, h: &mut impl std::hash::Hasher) {
+    use std::hash::Hash;
+    for x in [p.hx, p.hy, p.kropp, p.hals, p.rot, p.gang] { x.to_bits().hash(h); }
+    for s in 0..2 { for j in 0..3 { p.arm[s][j].to_bits().hash(h); p.ben[s][j].to_bits().hash(h); } }
+    p.planta.hash(h);
+}
+
+/// En person i WebGL-läget: skuggan och figurens delar som poster (en markör "<!--p a-b-->" i bilden). Figuren ritas
+/// kring (0, 0) i en avrundad skala (steg om 0,5 %; resten tar matrisen) och sparas per pose och utseende: står den
+/// still återanvänds posterna, går den räknas bara lederna om – kapslarna blir matriser, ingen text. false: ritas som
+/// förut (besatt, sjunker, tas upp: sällsynt).
+fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
+    use std::hash::{Hash, Hasher};
+    let a = &v.aktorer[i];
+    if a.slag != Slag::Person || a.besatt > 0.05 || a.sjunker > 0.0 || a.stiger > 1.2 { return false; }
+    let Some((x, y, sc)) = k.proj(a.pos) else { return true };
+    let start = poster_mut().len();
+    // skuggan
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) {
+        let gy = v.golv_y(a.pos.x, a.pos.z);
+        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) {
+            let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc), N(0.13 * sc));
+            let nyckel = crate::webgl::post_nyckel(crate::webgl::hash_bytes(text.as_bytes(), crate::webgl::id_hash()), &[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+            let har = crate::webgl::har(nyckel);
+            poster_mut().push(Post { nyckel, mat: [1.0, 0.0, 0.0, 1.0, gx, gy_], text: if har { None } else { Some(text) }, streck: None });
+        }
+    }
+    let sc_q = 1.005f32.powf((sc.ln() / 1.005f32.ln()).round());
+    let f = sc / sc_q;
+    let lw = kontur(sc_q);
+    let pose = v.pose(i);
+    let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
+    let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
+    let slap = slap_steg(a.slap);
+    let mut h = Fx(0);
+    i.hash(&mut h); pose_nyckel(&pose, &mut h);
+    for x in [sc_q, vv, slap] { x.to_bits().hash(&mut h); }
+    (a.mun, a.min, a.blink < 0.0, a.sover).hash(&mut h);
+    let fnyckel = h.finish();
+    FIGURER.with(|c| {
+        let mut c = c.borrow_mut();
+        let kö = c.entry(i).or_default();
+        if !kö.iter().any(|(k, _)| *k == fnyckel) {
+            // ritas: kapslarna samlas som data, resten blir text per del
+            rigg::LEMMAR.with(|l| *l.borrow_mut() = Some(vec![]));
+            let mut t = String::new();
+            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc_q / 100.0, vv, &ans, slap, lw);
+            let lemmar = rigg::LEMMAR.with(|l| l.borrow_mut().take()).unwrap_or_default();
+            let mut fp = vec![];
+            for d in t.split(DEL) {
+                if let Some(r) = d.strip_prefix("<!--L ") {
+                    let Some(j) = r.split("-->").next().and_then(|x| x.parse::<usize>().ok()) else { continue };
+                    let Some(l) = lemmar.get(j) else { continue };
+                    let mut hb = Fx(0);
+                    (l.form, l.kontur, &l.farg, (l.bredd * 100.0).round() as i32).hash(&mut hb);
+                    fp.push(FigPost { nyckel: crate::webgl::post_nyckel(hb.finish(), &l.mat), mat: l.mat, kalla: Kalla::Lem(l.clone()) });
+                } else if !d.trim().is_empty() {
+                    // en del med en egen transform (huvudet, ärmen): formen utan transformen, transformen som matris
+                    let (mat, text) = crate::webgl::dela_transform(d).unwrap_or(([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], d.to_string()));
+                    let mut bas = crate::webgl::hash_bytes(text.as_bytes(), 0x51);
+                    if text.contains("url(") || text.contains("href") { bas ^= crate::webgl::id_hash(); }
+                    fp.push(FigPost { nyckel: crate::webgl::post_nyckel(bas, &mat), mat, kalla: Kalla::Text(text) });
+                }
+            }
+            if kö.len() >= FIG_POSER { kö.pop_front(); }
+            kö.push_back((fnyckel, fp));
+        }
+        let fp = &kö.iter().find(|(k, _)| *k == fnyckel).unwrap().1;
+        for p in fp.iter() {
+            let m = p.mat;
+            let mat = [m[0] * f, m[1] * f, m[2] * f, m[3] * f, m[4] * f + x, m[5] * f + y];
+            let text = if crate::webgl::har(p.nyckel) { None } else { Some(match &p.kalla { Kalla::Lem(l) => rigg::lem_text(l), Kalla::Text(t) => t.clone() }) };
+            poster_mut().push(Post { nyckel: p.nyckel, mat, text, streck: None });
+        }
+    });
+    w!(s, "<!--p {}-{}-->", start, poster_mut().len());
+    true
+}
+/// ny bild: posterna töms, figurer som inte syntes på länge glöms
+fn poster_ny_bild() {
+    poster_mut().clear();
+}
+
+/// (2026-12-09) En del som ligger i ett plan (ett blocks yta, marken): när kameran går i sidled eller höjdled avbildas
+/// planet exakt affint (ren nålhålskamera, ingen vridning), så delen ritas en gång och flyttas sedan med en matris ur
+/// tre punkter i planet – den behöver inte ritas om när felet syns. Bara i WebGL-läget (SVG-sidan flyttar bara).
+/// `skev`: hur mycket matrisen får vrida och sträcka (markens fläckar är små ovaler i bilden, inte ritade i planet: de
+/// får bara skevas lite; ett blocks ytor är helt i sitt plan)
+fn cachad_plan(s: &mut String, k: &Kamera, id: u64, giltig: u64, plan: [V3; 3], marg: f32, skev: f32, rita: impl Fn(&mut String, &Kamera)) {
+    CACHE.with(|c| {
+        let mut c = c.borrow_mut();
+        let n = c.0;
+        if let Some(e) = c.1.get_mut(&id) {
+            if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && e.giltig == giltig {
+                let kr = Kamera { pos: e.cam, skak: e.skak, ..*k };
+                if let Some(a) = affin(&kr, k, &plan) {
+                    // flytten av bildens mitt får inte vara större än marginalen delen ritades med
+                    let (mx, my) = (k.w / 2.0, k.h / 2.0);
+                    let (tx, ty) = (a[0] * mx + a[2] * my + a[4] - mx, a[1] * mx + a[3] * my + a[5] - my);
+                    let avvik = (a[0] - 1.0).abs().max(a[1].abs()).max(a[2].abs()).max((a[3] - 1.0).abs());
+                    let inom = |f: f32| avvik <= skev * f && tx.abs() <= marg * k.w * f.min(1.5) + 0.01 && ty.abs() <= marg * k.h * f.min(1.5) + 0.01;
+                    if inom(1.0) || (inom(3.0) && far_vanta()) {
+                        let m = format!("<!--m {} {} {} {} {} {}-->", a[0], a[1], a[2], a[3], a[4], a[5]);
+                        s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; return;
+                    }
+                }
+            }
+        }
+        if c.1.contains_key(&id) { ta_omritning(); omritad(); }
+        let mut inne = String::new(); rita(&mut inne, k);
+        s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
+        c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig, dmin: 0.0, dmax: 0.0, inne, sedd: n });
+    });
+}
+/// matrisen som för planets bild i kameran `fran` till bilden i `till` (tre punkter i planet; None om någon är bakom)
+fn affin(fran: &Kamera, till: &Kamera, p: &[V3; 3]) -> Option<[f32; 6]> {
+    let (a0, a1, a2) = (fran.proj(p[0])?, fran.proj(p[1])?, fran.proj(p[2])?);
+    let (b0, b1, b2) = (till.proj(p[0])?, till.proj(p[1])?, till.proj(p[2])?);
+    // [a c e; b d f] · (x, y, 1) = punkten i nya bilden: två linjära system 3 × 3 med samma matris
+    let det = (a1.0 - a0.0) * (a2.1 - a0.1) - (a2.0 - a0.0) * (a1.1 - a0.1);
+    if det.abs() < 1e-6 { return None; }
+    let (ux, uy, vx, vy) = (a1.0 - a0.0, a1.1 - a0.1, a2.0 - a0.0, a2.1 - a0.1);
+    let los = |q0: f32, q1: f32, q2: f32| { let (d1, d2) = (q1 - q0, q2 - q0); let a = (d1 * vy - d2 * uy) / det; let b = (d2 * ux - d1 * vx) / det; (a, b, q0 - a * a0.0 - b * a0.1) };
+    let (a, c, e) = los(b0.0, b1.0, b2.0);
+    let (b, d, f) = los(b0.1, b1.1, b2.1);
+    Some([a, b, c, d, e, f])
+}
+
+/// Ett block i WebGL-läget: varje synlig yta en egen del i sitt plan (cachad_plan), så att blocket inte ritas om när
+/// kameran går – förut ritades ett tjugotal block om i varje bild när kameran följde figuren.
+fn rita_block_plan(s: &mut String, k: &Kamera, b: &crate::varld::Block, i: usize) {
+    let (c, h) = (b.c, b.h);
+    let geo = hash(&[b.c.x, b.c.y, b.c.z, b.h.x, b.h.y, b.h.z, b.sort as f32].map(f32::to_bits));
+    let pkt = |x: f32, y: f32, z: f32| v3(c.x + x * h.x, c.y + y * h.y, c.z + z * h.z);
+    let ytor: [(u8, bool, [V3; 3]); 4] = [
+        (1, k.pos.x < c.x - h.x, [pkt(-1.0, -1.0, 1.0), pkt(-1.0, -1.0, -1.0), pkt(-1.0, 1.0, 1.0)]),
+        (2, k.pos.x > c.x + h.x, [pkt(1.0, -1.0, 1.0), pkt(1.0, -1.0, -1.0), pkt(1.0, 1.0, 1.0)]),
+        (4, k.pos.y > c.y + h.y, [pkt(-1.0, 1.0, 1.0), pkt(1.0, 1.0, 1.0), pkt(-1.0, 1.0, -1.0)]),
+        (8, true, [pkt(-1.0, -1.0, 1.0), pkt(1.0, -1.0, 1.0), pkt(-1.0, 1.0, 1.0)]),
+    ];
+    let mut forst = true;
+    for (bit, syns, plan) in ytor {
+        if !syns { continue; }
+        if !forst { s.push_str(DEL); } forst = false;
+        cachad_plan(s, k, hash(&(1u8, i, bit)), geo, plan, f32::INFINITY, 0.3, |s, kk| rita_block_ytor(s, kk, b, bit));
+    }
+}
+
+/// prov (nativt): delar som ritades om i cachen sedan förra frågan
+#[cfg(not(target_arch = "wasm32"))]
+thread_local! { static OMRITADE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+#[cfg(not(target_arch = "wasm32"))]
+pub fn omritade_ta() -> usize { OMRITADE.with(|c| c.replace(0)) }
+#[cfg(not(target_arch = "wasm32"))]
+fn omritad() { OMRITADE.with(|c| c.set(c.get() + 1)); }
+#[cfg(target_arch = "wasm32")]
+fn omritad() {}
+
+/// (2026-12-09) Omritningar av delar som redan finns, per bild: när kameran gick behövde ibland 20–40 delar ritas om i
+/// samma bild (husens sidor, markens band), så var femte bild tog dubbelt så lång tid. I WebGL-läget ritas högst
+/// OMRITA_PER_BILD om per bild; de andra visas en bild till med den gamla bilden flyttad – så länge felet är högst tre
+/// gånger det tillåtna (sedan ritas den om ändå).
+const OMRITA_PER_BILD: usize = 4;
+thread_local! { static OMRITA_KVAR: std::cell::Cell<usize> = const { std::cell::Cell::new(OMRITA_PER_BILD) }; }
+/// får en del som redan finns vänta en bild till? (tar annars en omritning ur bildens budget)
+fn far_vanta() -> bool { gl_lage_pa() && OMRITA_KVAR.with(|c| c.get() == 0) }
+fn ta_omritning() { OMRITA_KVAR.with(|c| c.set(c.get().saturating_sub(1))); }

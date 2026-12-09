@@ -10,6 +10,10 @@ crate-type = ["cdylib", "rlib"]
 noise = { version = "0.9", default-features = false }
 rapier3d = { version = "0.27", default-features = false, features = ["dim3", "f32"] }
 serieverk = { path = "..", default-features = false }
+# WebGL-grenen: vektorer → trianglar (som Ruffle), och SVG:ns egna delar (banor, färger, transformer) tolkade
+lyon = "1.0"
+svgtypes = "0.16"
+xmlparser = "0.13"
 
 [profile.release]
 opt-level = 3
@@ -24,7 +28,7 @@ codegen-units = 64
 
 [profile.wasm]
 inherits = "release"
-opt-level = "s"
+opt-level = 3
 lto = true
 codegen-units = 1
 panic = "abort"

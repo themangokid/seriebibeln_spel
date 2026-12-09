@@ -146,3 +146,5 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 - Gud syns aldrig (röst, ljus). Jesus kan aldrig spelas. I GT finns Jesus inte i bild.
 - Allt genereras ur tabeller i Rust; inga specialfall per bild eller per bok; bara SVG.
 - Mät först; budgetar och om-så-regler i `STRATEGI.md`; avbryt det som tar för lång tid.
+- WebGL-grenen (`funktion/webgl`, inte i main förrän klar): `src/bin/webgl_prov.rs`, `dev/webgl_jamfor.rs` `gen/spelare_webgl.rs` (provsidan ut/spelet_webgl.html, ritad med `src/webgl.rs`) och `dev/webgl_sida.rs` (provsidan i Chrome med WebGL i mjukvara, via `dev/webblasare_gl.rs`) – spelets bild genom scenlistan (`src/scen.rs`), jämförd bildpunkt för bildpunkt; se `WEBGL.md`.
+- Mätprovet (WebGL-grenen): stegen i `design/matprov.rs` (bana, regn, folk, styrning; ritvägar), körs av `src/matprov.rs` när man väljer Mätprov i menyn; sidan loggar varje bildruta och visar en rapport att kopiera. `dev/matprov_sida.rs` kör det i Chrome, `PROV=1 webgl_prov` nativt.

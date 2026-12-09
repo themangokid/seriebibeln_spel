@@ -2,6 +2,8 @@
 pub mod bild;
 pub mod redigera;
 pub mod bedom;
+pub mod scen;
+pub mod webgl;
 pub mod regi;
 pub mod rigg;
 pub mod v3;
@@ -22,6 +24,8 @@ pub mod bokprotokoll;
 #[path = "../design/stilar.rs"] pub mod stilar;
 #[path = "../design/katalog.rs"] pub mod katalog;
 #[path = "../design/banor.rs"] pub mod banor;
+#[path = "../design/matprov.rs"] pub mod matprov_tabell;
+pub mod matprov;
 pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; }
 
 use bild::{Bubbla, Textruta};
@@ -619,7 +623,7 @@ fn spel() -> &'static mut Spel { unsafe { SPEL.as_mut().expect("init") } }
 #[allow(static_mut_refs)]
 fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn init(w: f32, h: f32) { unsafe { SPEL = Some(Spel::ny(w, h)); } }
-#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } s.styr_vald(if s.red { kontroller::SLAPP } else { tangenter }); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
+#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let tangenter = matprov::fore(dt_ms, tangenter); let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } s.styr_vald(if s.red { kontroller::SLAPP } else { tangenter }); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
 #[no_mangle] pub extern "C" fn nasta() { spel().nasta(); }
 #[no_mangle] pub extern "C" fn forra() { spel().forra(); }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
@@ -797,3 +801,15 @@ impl Spel {
     }
 }
 #[no_mangle] pub extern "C" fn bana_ur(i: u32) { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); if let Some((_, t)) = banor::BANOR.get(i as usize) { unsafe { SPEL = Some(Spel::ny_bana_ur_text(w, h, t)); } } }
+
+/// bildrutans text (nativt prov)
+#[allow(static_mut_refs)]
+pub fn text_rs() -> String { unsafe { TEXT.clone() } }
+
+/// nativt prov: bildens text i SVG-läget för samma läge (utan att spelet går framåt)
+#[cfg(not(target_arch = "wasm32"))]
+pub fn rita_nu() -> String { spel().rita(0.0).to_string() }
+
+/// nativt prov: som tick, men tiden för spelets steg och för bildens text var för sig (ms)
+#[cfg(not(target_arch = "wasm32"))]
+pub fn tick_delat(dt_ms: f32, tangenter: u32) -> (f64, f64) { let tangenter = matprov::fore(dt_ms, tangenter); let s = spel(); s.styr_vald(tangenter); let t0 = std::time::Instant::now(); s.tick(dt_ms / 1000.0, false); let a = t0.elapsed().as_secs_f64() * 1000.0; let t1 = std::time::Instant::now(); let r = s.rita(dt_ms / 1000.0).to_string(); let b = t1.elapsed().as_secs_f64() * 1000.0; satt_text(r); (a, b) }

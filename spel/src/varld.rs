@@ -33,6 +33,8 @@ pub struct Aktor {
     pub hallning: u8,
     /// sekunder kvar av en kort rörelse (landa efter ett hopp, lyfta upp något)
     pub landar: f32,
+    /// sekunder som fysiken hoppat över (folket som inte styrs går i varannan bild, se flytta_aktorer)
+    pub vantat: f32,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -71,6 +73,8 @@ pub struct Varld {
     pub granser: Option<[f32; 4]>,
     /// block att klättra på (nivåer): stenar, lådor, hus
     pub block: Vec<Block>,
+    /// fysikens bildrutor (varannan bild för folket som inte styrs)
+    pub ruta: u32,
     /// blockens kolliderare (byggs om när redigeraren flyttar ett block)
     pub block_handtag: Vec<ColliderHandle>,
     /// nivåns mål (läge, nått): ritas i världen
@@ -110,7 +114,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0 };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -147,7 +151,7 @@ impl Varld {
         let vand = 1.0;
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0 });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0 });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -189,6 +193,7 @@ impl Varld {
         if self.storm > 0.6 && self.slump.f() < dt * 0.25 { self.blixt = 1.0; }
         self.styr(dt);
         self.flytta_batar(dt);
+        self.ruta = self.ruta.wrapping_add(1);
         self.flytta_aktorer(dt);
         self.fysik_steg(dt);
         self.partiklar_steg(dt);
@@ -250,6 +255,10 @@ impl Varld {
     }
     fn flytta_aktorer(&mut self, dt: f32) {
         let g = 18.0;
+        // (2026-12-09) allt som en figur kan stöta i (lådor i världen, utom marken under fötterna): den som går på jämn
+        // mark utan något inom räckhåll flyttas rakt (samma resultat som kontrollern där), utan formkast. Med 50
+        // personer tog kontrollerns kast en sjundedel av tiden per bild.
+        let hinder: Vec<(Aabb, Option<RigidBodyHandle>)> = self.fys.kolliderare.iter().filter(|(_, c)| c.collision_groups().memberships.intersects(Group::GROUP_1)).map(|(_, c)| (c.compute_aabb(), c.parent())).collect();
         for i in 0..self.aktorer.len() {
             if let Some((b, lokal)) = self.aktorer[i].ombord {
                 let bat = &self.batar[b];
@@ -297,6 +306,15 @@ impl Varld {
                     if i_vatten(plats, a.pos.x, a.pos.z + a.vel.z * dt * 6.0) { a.vel.z = 0.0; }
                 }
             }
+            // (2026-12-09) folket som går på marken utan att styras av spelaren: kontrollern (tre formkast per steg) i
+            // varannan bild med dubbla tiden; bilden däremellan flyttas figuren rakt fram med sin fart. Med 50 personer
+            // var kontrollern en sjättedel av tiden per bild.
+            {
+                let a = &mut self.aktorer[i];
+                let folk = a.slag == Slag::Person && a.mark && a.vy == 0.0 && !matches!(a.mal, Mal::Riktning(_));
+                if folk && (i as u32 + self.ruta) % 2 == 1 && a.vantat == 0.0 { a.vantat = dt; a.pos.x += a.vel.x * dt; a.pos.z += a.vel.z * dt; continue; }
+            }
+            let dt = dt + std::mem::take(&mut self.aktorer[i].vantat);
             let a = &self.aktorer[i];
             // den som står still på marken står still: förut kröp höjden några tiondels mm per bild (kontrollerns
             // marksnäppning) och figuren ritades om varje bild
@@ -304,6 +322,25 @@ impl Varld {
             let onskad = Vector::new(a.vel.x * dt, (a.vy - g * dt) * dt, a.vel.z * dt);
             let kropp = a.kropp;
             let pos = *self.fys.kroppar[kropp].position();
+            if a.mark && a.vy == 0.0 && a.slag == Slag::Person && !i_vatten(self.plats, a.pos.x, a.pos.z) {
+                let (nx, nz) = (a.pos.x + onskad.x, a.pos.z + onskad.z);
+                let golv = self.golv_y(a.pos.x, a.pos.z);
+                let jamn = (a.pos.y - golv).abs() < 0.03 && (self.golv_y(nx, nz) - golv).abs() < 1e-3 && !i_vatten(self.plats, nx, nz);
+                let marg = r + (onskad.x.abs() + onskad.z.abs()) + 0.06;
+                // en annan figur (kapsel): avståndet mellan mitterna i stället för lådan (folk står ofta nära varandra)
+                let fritt = jamn && hinder.iter().all(|(b, agare)| {
+                    if *agare == Some(kropp) || b.maxs.y <= a.pos.y + 0.05 || b.mins.y >= a.pos.y + 2.0 * (hh + r) { return true; }
+                    if agare.is_some() { let (cx, cz) = ((b.mins.x + b.maxs.x) / 2.0, (b.mins.z + b.maxs.z) / 2.0); let rb = (b.maxs.x - b.mins.x) / 2.0; let (dx, dz) = (nx - cx, nz - cz); let m = r + rb + 0.04; return dx * dx + dz * dz > m * m && { let (ex, ez) = (a.pos.x - cx, a.pos.z - cz); ex * ex + ez * ez > m * m }; }
+                    b.maxs.x < a.pos.x - marg || b.mins.x > a.pos.x + marg || b.maxs.z < a.pos.z - marg || b.mins.z > a.pos.z + marg
+                });
+                if fritt {
+                    let ny = pos.translation.vector + Vector::new(onskad.x, 0.0, onskad.z);
+                    self.fys.kroppar[kropp].set_next_kinematic_translation(ny);
+                    let a = &mut self.aktorer[i];
+                    a.pos = v3(ny.x, ny.y - hh - r, ny.z);
+                    continue;
+                }
+            }
             let form = SharedShape::capsule_y(hh, r);
             let qp = self.fys.bf.as_query_pipeline(self.fys.nf.query_dispatcher(), &self.fys.kroppar, &self.fys.kolliderare, QueryFilter::new().exclude_rigid_body(kropp).groups(InteractionGroups::new(Group::GROUP_1, Group::GROUP_1)));
             let rorelse = self.fys.kontroll.move_shape(dt, &qp, &*form, &pos, onskad, |_| {});
@@ -403,10 +440,21 @@ impl Varld {
         // var tolfte bild en topp; nu sprids de över bilderna och tiden per bild blir jämn.
         let rorlig = matches!(a.klipp, crate::rigg::Klipp::Ga | crate::rigg::Klipp::Springa | crate::rigg::Klipp::Hoppa | crate::rigg::Klipp::Rora);
         let fas = (i % 12) as f32 / 144.0;
-        let t = if rorlig { self.tid } else { ((self.tid + fas) * 12.0).floor() / 12.0 } + i as f32 * 0.7;
-        let mal = crate::rigg::klipp(a.klipp, t, a.fas);
+        // (2026-12-09) folket som går utan att styras: gångcykeln i 40 steg (och tiden i 48 steg per sekund), så att
+        // samma poser kommer igen varje cykel och grafikkortet har formerna kvar (bild::FIG_POSER). Den man styr
+        // följer varje bild.
+        let folk = rorlig && !matches!(a.mal, Mal::Riktning(_));
+        let t = if rorlig { if folk { (self.tid * 48.0).floor() / 48.0 } else { self.tid } } else { ((self.tid + fas) * 12.0).floor() / 12.0 } + i as f32 * 0.7;
+        let fas_q = if folk { (a.fas * 40.0).round() / 40.0 } else { a.fas };
+        let mal = crate::rigg::klipp(a.klipp, t, fas_q);
         let mal = crate::rigg::med_stil(a.klipp, mal, &crate::rigg::vald_stil(a.klipp));
-        a.forra.blanda(&mal, jamn(a.blend))
+        let p = a.forra.blanda(&mal, jamn(a.blend));
+        // (2026-12-09) folket som inte styrs: lederna i steg om en halv grad (höften en halv centimeter) – andningen
+        // och gesterna går då runt bland samma poser i stället för att bli nya former varje gång (en halv grad är en
+        // tredjedels bildpunkt på en arm)
+        if matches!(a.mal, Mal::Riktning(_)) { return p; }
+        let q = |x: f32| (x * 2.0).round() / 2.0;
+        crate::rigg::Pose { hx: q(p.hx), hy: q(p.hy), kropp: q(p.kropp), hals: q(p.hals), rot: q(p.rot), arm: p.arm.map(|s| s.map(q)), ben: p.ben.map(|s| s.map(q)), ..p }
     }
 }
 
