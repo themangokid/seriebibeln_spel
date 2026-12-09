@@ -61,6 +61,8 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: fysik per bok (rotation)", "cd spel && rx dev/fysik.rs 4 | tail -1".into(), vec![], false),
     ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into(), s(&["spel/ut/fysik_bocker.tsv", "spel/ut/bibel_prov.md"]), true),
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
+    // WebGL är standard sedan 2026-12-09: sidan som lämnas är ut/spelet_webgl.html (SVG kvar som reserv i samma sida)
+    ("spel: spelaren med WebGL", "cd spel && rx gen/spelare_webgl.rs".into(), s(&[]), false),
     ("spel: spelsidan i Chrome (4 böcker)", "cd spel && rx dev/sida.rs | tail -1".into(), s(&["spel/dev/sida.rs", "spel/dev/webblasare.rs"]), false),
     ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), false),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),

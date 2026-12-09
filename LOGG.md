@@ -112,6 +112,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-09
 
+- Användaren: "Yes try to merge but don't force it". `main` hade inte ändrats sedan grenen skapades: `funktion/webgl` slogs ihop med `--no-ff`, kedjan bygger nu också WebGL-sidan; CLAUDE.md: WebGL standard, arbetet tillbaka på `main`.
+
 - (webgl) Användarens mätprov: WebGL 144 bilder/s i alla steg, 0 sena; arbete 2,2–2,5 ms med 50 personer, men var femte bild 4–7 ms när kameran går (husens sidor och markens band ritades om i klumpar). Gjort: högst 4 omritningar per bild i WebGL-läget, de andra visas en bild till med den gamla bilden flyttad (högst tre gånger det tillåtna felet, planen är exakta ändå). Nativt: 99 % av bilderna 3,6–4,2 → 2,4–3,0 ms, omritningar per bild högst 42 → 14–20. Det gamla lagertestet rättat (tunikans kropp har den mörkare skuggfärgen); alla 16 test gröna.
 
 - (webgl) "Kör på": provade tre saker som inte gav något och togs bort igen – bågar i egen läsare (lyons bågar dyrare än svgtypes), saker flyttade som bilder i sitt djup (ingen skillnad), ritordningens par i hinkar per kolumn (långsammare: lådorna är breda). Kvar: två varningar i rigg.rs rättade. Nativt ligger bilden på 1,3–1,8 ms; nästa steg kräver mätning på användarens dator.
