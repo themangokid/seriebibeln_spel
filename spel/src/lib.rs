@@ -26,7 +26,8 @@ pub mod bokprotokoll;
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; }
+pub mod karta;
 
 use bild::{Bubbla, Textruta};
 use regi::*;
@@ -652,6 +653,18 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn kapitel(n: u32) { spel().kapitel(n); }
 #[no_mangle] pub extern "C" fn kapitel_antal() -> u32 { spel().takter.iter().map(|t| t.kap).max().unwrap_or(1) }
 #[no_mangle] pub extern "C" fn kapitel_nu() -> u32 { let s = spel(); s.takter[s.k].kap }
+// kartan (src/karta.rs): sidan skickar musen, spelet ritar kartan som SVG-text
+static mut KARTA: Option<karta::Vy> = None;
+#[allow(static_mut_refs)]
+fn karta_rita() { if let Some(v) = unsafe { KARTA.as_ref() } { satt_text(v.svg()); } }
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn karta_oppna(w: f32, h: f32) { let s = spel(); let (bok, kap, vers, rubrik) = if s.bana || s.takter.is_empty() { (String::new(), 0, 0, "Bibelns länder".to_string()) } else { let t = &s.takter[s.k]; (s.bok.clone(), t.kap, t.vers, s.rubrik()) }; unsafe { KARTA = Some(karta::Vy::over(&bok, kap, vers, rubrik, w, h)); } karta_rita(); }
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn karta_dra(dx: f32, dy: f32) { if let Some(v) = unsafe { KARTA.as_mut() } { v.dra(dx, dy); } karta_rita(); }
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn karta_zooma(f: f32, x: f32, y: f32) { if let Some(v) = unsafe { KARTA.as_mut() } { v.zooma(f, x, y); } karta_rita(); }
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn karta_hem() { if let Some(v) = unsafe { KARTA.as_mut() } { v.hem(); } karta_rita(); }
 #[no_mangle] pub extern "C" fn zooma(faktor: f32) { let s = spel(); s.zoom = (s.zoom * faktor).clamp(0.35, 3.0); }
 #[no_mangle] pub extern "C" fn serie() {
     // serien för kapitlet man är i (hela boken är för stor för en sida)
