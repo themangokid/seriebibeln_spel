@@ -769,7 +769,7 @@ impl std::hash::Hasher for Fx {
 struct Cachad { cam: V3, f: f32, skak: (f32, f32), giltig: u64, dmin: f32, dmax: f32, inne: String, sedd: u64 }
 thread_local! { static CACHE: std::cell::RefCell<(u64, std::collections::HashMap<u64, Cachad>)> = std::cell::RefCell::new((0, std::collections::HashMap::new())); }
 /// ny bild: delar som inte syntes på länge glöms
-pub fn cache_ny_bild() { CACHE.with(|c| { let mut c = c.borrow_mut(); c.0 += 1; let n = c.0; if n % 120 == 0 { c.1.retain(|_, v| n - v.sedd < 240); } }); }
+pub fn cache_ny_bild() { OMRITA_KVAR.with(|c| c.set(OMRITA_PER_BILD)); CACHE.with(|c| { let mut c = c.borrow_mut(); c.0 += 1; let n = c.0; if n % 120 == 0 { c.1.retain(|_, v| n - v.sedd < 240); } }); }
 
 /// Prestanda (2026-12-08): när kameran följer figuren ändras varje del i varje bild och sidan byggde om allt (100 kB per
 /// bild). En del som står still i världen flyttas nu bara: går kameran i sidled eller höjdled flyttas allt på samma djup
@@ -788,7 +788,11 @@ fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([
             // flytten för delens mitt (medel av 1/djup)
             let sm = k.f * 0.5 * (1.0 / e.dmin + 1.0 / e.dmax);
             let (tx, ty) = (-dx * sm + k.skak.0 - e.skak.0, dy * sm + k.skak.1 - e.skak.1);
-            if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && fel < tol && tx.abs() <= marg * k.w + 0.01 && ty.abs() <= marg * k.h + 0.01 {
+            let samma_kam = (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3;
+            let inom = |f: f32| fel < tol * f && tx.abs() <= marg * k.w * f.min(1.5) + 0.01 && ty.abs() <= marg * k.h * f.min(1.5) + 0.01;
+            // budgeten slut: delen med egna data som inte ändrats får vänta en bild (felet högst tre gånger det tillåtna)
+            let vanta = samma_kam && !inom(1.0) && inom(3.0) && giltig.is_some_and(|g| g == e.giltig) && far_vanta();
+            if samma_kam && (inom(1.0) || vanta) {
                 // samma del? giltig: delens egna data; annars ritas den med den gamla kameran och jämförs
                 let samma = match giltig { Some(g) => g == e.giltig, None => { let kr = Kamera { pos: e.cam, skak: e.skak, ..*k }; let mut t = String::new(); rita(&mut t, &kr); t == e.inne } };
                 if samma { let m = format!("<!--t {} {}-->", N(tx), N(ty)); s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[0] += 1); return; }
@@ -797,6 +801,7 @@ fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([
             }
         }
         #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[1] += 1);
+        if c.1.contains_key(&id) { ta_omritning(); omritad(); }
         let mut inne = String::new(); rita(&mut inne, k);
         s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig: giltig.unwrap_or(0), dmin, dmax, inne, sedd: n });
@@ -1070,13 +1075,15 @@ fn cachad_plan(s: &mut String, k: &Kamera, id: u64, giltig: u64, plan: [V3; 3], 
                     let (mx, my) = (k.w / 2.0, k.h / 2.0);
                     let (tx, ty) = (a[0] * mx + a[2] * my + a[4] - mx, a[1] * mx + a[3] * my + a[5] - my);
                     let avvik = (a[0] - 1.0).abs().max(a[1].abs()).max(a[2].abs()).max((a[3] - 1.0).abs());
-                    if avvik <= skev && tx.abs() <= marg * k.w + 0.01 && ty.abs() <= marg * k.h + 0.01 {
+                    let inom = |f: f32| avvik <= skev * f && tx.abs() <= marg * k.w * f.min(1.5) + 0.01 && ty.abs() <= marg * k.h * f.min(1.5) + 0.01;
+                    if inom(1.0) || (inom(3.0) && far_vanta()) {
                         let m = format!("<!--m {} {} {} {} {} {}-->", a[0], a[1], a[2], a[3], a[4], a[5]);
                         s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; return;
                     }
                 }
             }
         }
+        if c.1.contains_key(&id) { ta_omritning(); omritad(); }
         let mut inne = String::new(); rita(&mut inne, k);
         s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig, dmin: 0.0, dmax: 0.0, inne, sedd: n });
@@ -1115,3 +1122,23 @@ fn rita_block_plan(s: &mut String, k: &Kamera, b: &crate::varld::Block, i: usize
         cachad_plan(s, k, hash(&(1u8, i, bit)), geo, plan, f32::INFINITY, 0.3, |s, kk| rita_block_ytor(s, kk, b, bit));
     }
 }
+
+/// prov (nativt): delar som ritades om i cachen sedan förra frågan
+#[cfg(not(target_arch = "wasm32"))]
+thread_local! { static OMRITADE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+#[cfg(not(target_arch = "wasm32"))]
+pub fn omritade_ta() -> usize { OMRITADE.with(|c| c.replace(0)) }
+#[cfg(not(target_arch = "wasm32"))]
+fn omritad() { OMRITADE.with(|c| c.set(c.get() + 1)); }
+#[cfg(target_arch = "wasm32")]
+fn omritad() {}
+
+/// (2026-12-09) Omritningar av delar som redan finns, per bild: när kameran gick behövde ibland 20–40 delar ritas om i
+/// samma bild (husens sidor, markens band), så var femte bild tog dubbelt så lång tid. I WebGL-läget ritas högst
+/// OMRITA_PER_BILD om per bild; de andra visas en bild till med den gamla bilden flyttad – så länge felet är högst tre
+/// gånger det tillåtna (sedan ritas den om ändå).
+const OMRITA_PER_BILD: usize = 4;
+thread_local! { static OMRITA_KVAR: std::cell::Cell<usize> = const { std::cell::Cell::new(OMRITA_PER_BILD) }; }
+/// får en del som redan finns vänta en bild till? (tar annars en omritning ur bildens budget)
+fn far_vanta() -> bool { gl_lage_pa() && OMRITA_KVAR.with(|c| c.get() == 0) }
+fn ta_omritning() { OMRITA_KVAR.with(|c| c.set(c.get().saturating_sub(1))); }

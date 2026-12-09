@@ -112,6 +112,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-09
 
+- (webgl) Användarens mätprov: WebGL 144 bilder/s i alla steg, 0 sena; arbete 2,2–2,5 ms med 50 personer, men var femte bild 4–7 ms när kameran går (husens sidor och markens band ritades om i klumpar). Gjort: högst 4 omritningar per bild i WebGL-läget, de andra visas en bild till med den gamla bilden flyttad (högst tre gånger det tillåtna felet, planen är exakta ändå). Nativt: 99 % av bilderna 3,6–4,2 → 2,4–3,0 ms, omritningar per bild högst 42 → 14–20. Det gamla lagertestet rättat (tunikans kropp har den mörkare skuggfärgen); alla 16 test gröna.
+
 - (webgl) "Kör på": provade tre saker som inte gav något och togs bort igen – bågar i egen läsare (lyons bågar dyrare än svgtypes), saker flyttade som bilder i sitt djup (ingen skillnad), ritordningens par i hinkar per kolumn (långsammare: lådorna är breda). Kvar: två varningar i rigg.rs rättade. Nativt ligger bilden på 1,3–1,8 ms; nästa steg kräver mätning på användarens dator.
 
 - (webgl) "Fortsätt" (fysiken): den som går på jämn mark utan något inom räckhåll (lådor i världen, andra figurer på avstånd) flyttas rakt utan kontrollerns formkast; fysiken −15 %. Nativt med 50 personer: 1,3 ms per bild still, 1,4 när kameran följer, 1,8 när den dras (morgonen: 3,3–4,8 ms). Kedjan grön (fysik per bok 0 fel, hela Bibeln 0 panik).

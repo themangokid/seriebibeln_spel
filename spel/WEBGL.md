@@ -102,3 +102,7 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 ## 2026-12-09: fysiken
 - `Varld::flytta_aktorer`: `hinder` (lådorna i GROUP_1); jämn mark och fritt (andra kapslar som cirklar) → rak flytt utan `move_shape`.
 - Nativt, 50 personer: still 1,3 ms, kameran följer 1,4 ms, kameran dras 1,8 ms.
+
+## 2026-12-09: topparna när kameran går
+- `OMRITA_PER_BILD` (4) i bild.rs: `cachad` och `cachad_plan` får visa en del som redan finns en bild till (felet ≤ 3 × tillåtet) när budgeten är slut; tvingas annars.
+- webgl_prov PROV: per steg median och 99 % av bildtiden, nya delar och omritningar per bild.

@@ -564,7 +564,8 @@ mod lagertest {
             let mut s = String::new();
             rita_person(&mut s, &u, &klipp(k, 0.3, 0.2), 0.0, 0.0, 1.0, 1.0, &a, 0.0, 1.0);
             let framre_ben = s.find("fill=\"#111111\"").expect("ben");
-            let tunika = s.find("fill=\"#222222\" stroke").expect("tunika");
+            // tunikans kropp: konturen och den mörkare skuggfärgen under (morkare 0,82), sedan ljusa fältet ovanpå
+            let tunika = s.find(&format!("fill=\"{}\" stroke", morkare(u.tunika, 0.82))).expect("tunika");
             let huvud = s.find("<ellipse cx=\"0\" cy=\"0\"").expect("huvud");
             let arm = s.rfind("fill=\"#222222\"/>").expect("ärm");
             assert!(framre_ben < tunika, "{k:?}: benet ritas ovanpå tunikan");
