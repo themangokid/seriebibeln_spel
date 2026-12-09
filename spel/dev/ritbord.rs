@@ -5,12 +5,12 @@
 #[path = "../src/pensel.rs"] mod pensel;
 #[path = "../design/recept.rs"] mod recept;
 let mut namn: Vec<String> = args();
-if namn.is_empty() { namn = recept::RECEPT.iter().map(|r| r.0.to_string()).filter(|n| pensel::saker::har(n)).collect(); }
+if namn.is_empty() { namn = recept::alla().into_iter().map(|r| r.0.to_string()).filter(|n| pensel::saker::har(n)).collect(); }
 let (cell_b, cell_h) = (360.0f32, 300.0f32);
 let mut kropp = String::new();
 let mut max_var = 1;
 for (rad, n) in namn.iter().enumerate() {
-    let Some((_, antal, farger)) = recept::RECEPT.iter().find(|r| r.0 == n.as_str()) else { println!("okänt recept: {n}"); continue };
+    let Some((_, antal, farger)) = recept::alla().into_iter().find(|r| r.0 == n.as_str()) else { println!("okänt recept: {n}"); continue };
     max_var = max_var.max(*antal);
     let halv = recept::bredd(n);
     // skalan ur den största varianten (verklig utsträckning, inte bara bredden)

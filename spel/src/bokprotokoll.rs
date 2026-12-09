@@ -48,7 +48,7 @@ pub fn skriv(bok: &str, bibeln: &BTreeMap<String, (BTreeSet<String>, usize)>) ->
     let rader = crate::las::rader(bok, (1, 1), (999, 999))?;
     let plan = crate::las::plan(bok);
     let reserv = crate::plats::ur_namn(crate::plats::bokplats::for_bok(bok));
-    let takter = regi::takter_ur_plan(rader.clone().into_iter(), true, reserv, &plan);
+    let takter = regi::regional(bok, regi::takter_ur_plan(rader.clone().into_iter(), true, reserv, &plan));
     let namn = include_str!("../../../bibel/data/bocker.tsv").lines().find(|l| l.starts_with(&format!("{bok}\t"))).and_then(|l| l.split('\t').nth(1)).unwrap_or(bok).to_string();
     let mut md = format!("# Bokprotokoll: {namn} ({bok})\n\nGenererat av `verk bok {bok}` ur verser.tsv, talare_ext.tsv och seriens plan. [ ] = saknas, [x] = finns.\n\n");
 

@@ -38,7 +38,7 @@ fn skift(d: &mut Duk, r: &mut Rng, x0: f32, x1: f32, y0: f32, y1: f32, hojd: f32
 fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n).map(|i| { let a = i as f32 / n as f32 * 6.283; (c.0 + a.cos() * rx, c.1 + a.sin() * ry) }).collect() }
 
 /// sant om sorten finns här
-pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla") }
+pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrskorg") }
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -255,6 +255,104 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             let skaft = vec![(-3.0, y), (3.0, y), (2.0, y + 28.0), (-2.0, y + 28.0)]; block(d, r, &skaft, &tra, 0.8);
             d.yta(laga((0.0, y), 12.0, 30.0, 0.15), lab("#ec8a24")); d.yta(laga((0.0, y), 6.0, 18.0, 0.15), lab("#ffe08a"));
         }
+        "pylon" => {
+            // tempelport (2 Mos 2, Nildeltat): två torn med lutande väggar, hålkälslist och rundstav, port i mitten, reliefband,
+            // flaggstänger i nischer. Mått i cm (24 × 18 m). Variant 1: smalare och lägre.
+            let k = if var == 1 { 0.8 } else { 1.0 };
+            let (b, h, lut) = (1200.0 * k, 1800.0 * k, 110.0 * k);
+            let sten = valorer(f(0)); let ockra = lab(f(1)); let bla = lab(f(2));
+            // terrassen den står på: andra stranden, kaj med trappa ner i vattnet
+            let terr = valorer("#c9b27a");
+            block(d, r, &vec![(-b * 1.6, 160.0), (b * 1.6, 160.0), (b * 1.5, 0.0), (-b * 1.5, 0.0)], &terr, 2.0);
+            if d.reg.detalj == 0 { let mut trappa = vec![]; for i in 0..4 { let s = i as f32; trappa.push((-260.0 + s * 30.0, 160.0 - s * 40.0)); trappa.push((-260.0 + s * 30.0, 120.0 - s * 40.0)); } for i in (0..4).rev() { let s = i as f32; trappa.push((260.0 - s * 30.0, 120.0 - s * 40.0)); trappa.push((260.0 - s * 30.0, 160.0 - s * 40.0)); } d.yta(trappa, mix(terr.mitt, terr.ljus, 0.3)); }
+            for s in [-1.0f32, 1.0] {
+                let (yt, in_) = (b * s, 160.0 * k * s);
+                let torn = vec![(yt, 0.0), (in_, 0.0), (in_ + lut * 0.2 * s, -h), (yt - lut * s, -h)];
+                block(d, r, &torn, &sten, 3.0);
+                // hålkälslisten överst och rundstaven längs kanten
+                platt(d, r, vec![(yt - lut * s - 30.0 * s, -h), (in_ + lut * 0.2 * s - 10.0 * s, -h), (in_ + lut * 0.2 * s - 10.0 * s, -h - 70.0 * k), (yt - lut * s - 40.0 * s, -h - 70.0 * k)], mix(sten.mitt, sten.ljus, 0.4), 1.6);
+                if d.reg.detalj < 2 {
+                    // tre reliefband: rader av figurer (pinnar och ovaler) i ockra och blått
+                    // reliefband: en rad stående figurer som ett sicksackdrag per färg (ett element per rad och färg)
+                    for (i, yy) in [0.34f32, 0.66].iter().enumerate() {
+                        let y = -h * yy; let (xa, xb) = (yt.min(in_) + lut * 0.6, yt.max(in_) - lut * 0.6);
+                        d.band(vec![(xa, y + 40.0, 1.2), (xb, y + 40.0, 1.2)], mix(sten.skugga, sten.mitt, 0.3));
+                        if d.reg.detalj == 0 { for (j, c) in [ockra, bla].into_iter().enumerate() { let mut zz = vec![]; let mut x = xa + 40.0 + j as f32 * 45.0 + i as f32 * 20.0; while x < xb - 40.0 { zz.push((x, y + 30.0, 3.0)); zz.push((x + 4.0, y - 80.0 + r.s() * 6.0, 4.0)); zz.push((x + 8.0, y + 30.0, 3.0)); x += 90.0; } if zz.len() > 2 { d.band(zz, c); } } }
+                    }
+                    // flaggstång i nisch med röd vimpel
+                    let x = (yt + in_) / 2.0 + 120.0 * s;
+                    d.yta(rekt(x - 22.0, 0.0, x + 22.0, -h * 0.98), sten.skugga);
+                    d.band(vec![(x, 0.0, 3.0), (x, -h * 1.12, 2.0)], lab("#6b4a2b"));
+                    d.yta(vec![(x, -h * 1.12), (x + 120.0 * s, -h * 1.08), (x, -h * 1.04)], ockra);
+                }
+            }
+            // porten: lägre, med list, öppningen mörk
+            let port = rekt(-160.0 * k, 0.0, 160.0 * k, -h * 0.62);
+            block(d, r, &port, &sten, 2.4);
+            platt(d, r, rekt(-80.0 * k, 0.0, 80.0 * k, -h * 0.42), lab(MORKT), 1.0);
+            platt(d, r, rekt(-180.0 * k, -h * 0.62, 180.0 * k, -h * 0.66), mix(sten.mitt, sten.ljus, 0.4), 1.2);
+            platt(d, r, vec![(-120.0 * k, -h * 0.58), (0.0, -h * 0.6), (120.0 * k, -h * 0.58), (0.0, -h * 0.56)], lab("#d4a63a"), 0.6); // solskivan med vingar
+        }
+        "obelisk" => {
+            // röd granit, förgylld pyramidion, hieroglyfkolumn (streck); 20 m (variant 1: 15 m)
+            let h = if var == 1 { 1000.0 } else { 1300.0 };
+            let g = valorer(f(0)); let guld = valorer(f(1));
+            let (bot, top) = (110.0 * h / 2000.0, 70.0 * h / 2000.0);
+            block(d, r, &vec![(-260.0, 120.0), (260.0, 120.0), (240.0, 0.0), (-240.0, 0.0)], &valorer("#c9b27a"), 1.4); // sockel på stranden
+            block(d, r, &vec![(-bot, 0.0), (bot, 0.0), (top, -h), (-top, -h)], &g, 2.2);
+            block(d, r, &vec![(-top, -h), (top, -h), (0.0, -h - top * 1.6)], &guld, 1.6);
+            if d.reg.detalj == 0 { let mut y = -h * 0.08; while y > -h * 0.9 { d.band(vec![(-12.0, y, 1.5), (12.0, y, 1.5)], g.skugga); y -= 45.0 + r.s() * 8.0; } }
+        }
+        "lerhus" => {
+            // hus av soltorkat tegel (2 Mos 1:14): platt tak med bröstvärn, liten dörr, små fönster, trappa upp på taket
+            let (b, h) = ([520.0, 640.0, 440.0, 700.0][var % 4], [300.0, 360.0, 280.0, 420.0][var % 4]);
+            let v = valorer(f(var % 2));
+            let kropp = vec![(-b / 2.0, 0.0), (b / 2.0, 0.0), (b / 2.0 - 8.0, -h), (-b / 2.0 + 6.0, -h)];
+            block(d, r, &kropp, &v, 2.2);
+            platt(d, r, rekt(-b / 2.0 - 10.0, -h, b / 2.0 + 10.0, -h - 30.0), mix(v.mitt, v.ljus, 0.3), 1.4);
+            platt(d, r, valv(-b * 0.2, 45.0, 130.0), lab(MORKT), 1.0);
+            if d.reg.detalj < 2 { for x in [b * 0.15, b * 0.33] { platt(d, r, rekt(x - 20.0, -h * 0.72, x + 20.0, -h * 0.58), lab(MORKT), 0.8); } }
+            if var % 2 == 0 && d.reg.detalj < 2 { for i in 0..5 { let s = i as f32; platt(d, r, rekt(b / 2.0 + s * 30.0, -h + s * h / 5.0, b / 2.0 + 30.0 + s * 30.0, -h + (s + 1.0) * h / 5.0), v.skugga, 0.8); } }
+            if d.reg.detalj == 0 { skift(d, r, -b / 2.0, b / 2.0, -h, 0.0, 22.0, v.skugga); }
+        }
+        "papyrus" => {
+            // papyrus i vattenbrynet: 7–12 stjälkar, 2–4 m, med solfjäderlika toppar
+            let v = valorer(f(0)); let topp = valorer(f(1));
+            let n = 7 + var * 2; let mut toppar: Vec<Vec<P>> = vec![];
+            for i in 0..n {
+                let x = (i as f32 - n as f32 / 2.0) * 9.0 + r.s() * 6.0; let h = r.m(150.0, 300.0); let lut = r.s() * 30.0;
+                d.band(vec![(x, 0.0, 2.4), (x + lut * 0.5, -h * 0.5, 2.0), (x + lut, -h, 1.4)], if i % 2 == 0 { v.mitt } else { v.skugga });
+                let (tx, ty) = (x + lut, -h);
+                let mut sol = vec![(tx, ty)]; for j in 0..9 { let a = -2.6 + j as f32 * 0.65 + r.s() * 0.08; sol.push((tx + a.cos() * 20.0, ty + a.sin() * 18.0 - 5.0)); }
+                d.yta(sol.clone(), topp.mitt); toppar.push(sol);
+            }
+            // tuschen sist: slumpen för formen är då redan dragen, så formen blir densamma på alla nivåer
+            if d.reg.detalj == 0 { for sol in &toppar { tusch(d, r, sol, 0.8, lab(TUSCH)); } }
+        }
+        "papyrskorg" => {
+            // arken av papyrus, bestruken med jordbeck och tjära (2 Mos 2:3): avlång korg med lock, flätade band, svart botten
+            let v = valorer(f(0)); let beck = lab(f(1));
+            let kropp = vec![(-45.0, -6.0), (-40.0, -26.0), (40.0, -26.0), (45.0, -6.0), (36.0, 0.0), (-36.0, 0.0)];
+            block(d, r, &kropp, &v, 1.6);
+            platt(d, r, vec![(-44.0, -8.0), (44.0, -8.0), (36.0, 0.0), (-36.0, 0.0)], beck, 1.0);
+            platt(d, r, vec![(-42.0, -26.0), (-30.0, -40.0), (30.0, -40.0), (42.0, -26.0)], mix(v.mitt, v.ljus, 0.3), 1.4);
+            if d.reg.detalj == 0 { for i in 0..7 { let x = -36.0 + i as f32 * 12.0; d.band(vec![(x, -9.0, 0.8), (x + 2.0, -25.0, 0.8)], v.skugga); } }
+        }
         _ => {}
+    }
+}
+
+/// ett motiv ur vårt SVG-bibliotek (design/recept_svg.rs, gen/svgbibliotek.rs): formen är källans, målningen spelets –
+/// de stora delarna i tre valörer med tusch (block), de små platta; längre bort faller småbitarna bort. Varianten skiftar valören.
+pub fn mala_svg(delar: &[(&str, &[(f32, f32)])], d: &mut Duk, r: &mut Rng, var: usize) {
+    let yta = |p: &[(f32, f32)]| { let mut s = 0.0; for i in 0..p.len() { let (a, b) = (p[i], p[(i + 1) % p.len()]); s += a.0 * b.1 - b.0 * a.1; } (s / 2.0).abs() };
+    let storst = delar.iter().map(|(_, p)| yta(p)).fold(1.0f32, f32::max);
+    let skift = [0.0f32, 0.05, -0.04][var % 3];
+    for (c, p) in delar {
+        let a = yta(p) / storst;
+        if (d.reg.detalj >= 2 && a < 0.08) || (d.reg.detalj == 1 && a < 0.02) { continue; }
+        let mut v = valorer(c); for x in [&mut v.skugga, &mut v.mitt, &mut v.ljus] { x[0] += skift; }
+        let vikt = (yta(p).sqrt() * 0.025).clamp(0.7, 3.0);
+        if a > 0.15 { block(d, r, p, &v, vikt); } else { platt(d, r, p.to_vec(), v.mitt, if a > 0.04 { vikt * 0.6 } else { 0.0 }); }
     }
 }

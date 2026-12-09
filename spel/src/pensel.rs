@@ -42,6 +42,8 @@ pub fn rgb(c: Lab) -> [u8; 4] {
 }
 pub fn mix(a: Lab, b: Lab, t: f32) -> Lab { [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] }
 /// valörerna ur en mittfärg, som KLAD:s foliage: skugga mörkare och kallare, ljus ljusare och varmare
+/// vårt SVG-bibliotek (gen/svgbibliotek.rs): formerna som penseln målar i spelets stil
+#[path = "../design/recept_svg.rs"] pub mod svgbib;
 pub struct Valorer { pub skugga: Lab, pub mitt: Lab, pub ljus: Lab, pub glod: Lab }
 pub fn valorer(hex: &str) -> Valorer { let m = lab(hex); let d = |s: [f32; 3]| [m[0] + s[0], m[1] + s[1], m[2] + s[2]]; Valorer { skugga: d([-0.13, -0.006, -0.03]), mitt: m, ljus: d([0.15, -0.012, 0.05]), glod: d([0.1, -0.03, 0.09]) } }
 
@@ -530,7 +532,8 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..4 { let x = r.s() * b * 0.35; let y = -h * r.m(0.2, 0.7); d.band(vec![(x - 40.0, y, 0.3), (x, y + r.s() * 4.0, 1.6), (x + 40.0, y + 2.0, 0.3)], v.skugga); } } }
             gras(&mut d, &mut r, b * 0.5, 12.0, 8, &marken, 6.0);
         }
-        _ => if saker::har(sort) { let var = variant_av(sort, fro); saker::mala(sort, &mut d, &mut r, farger, var) },
+        _ => if saker::har(sort) { let var = variant_av(sort, fro); saker::mala(sort, &mut d, &mut r, farger, var) }
+             else if let Some(delar) = svgbib::motiv(sort) { let var = variant_av(sort, fro); saker::mala_svg(delar, &mut d, &mut r, var) },
     }
     d.motiv(String::new())
 }

@@ -72,7 +72,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - BibleData får användas (2026-12-09, ja från användaren).
 
 ## Eget SVG-bibliotek (2026-12-09)
-- Bygg ett eget SVG-bibliotek för projektet ur öppna källor (sök brett och djupt), i prioritetsordning efter scenbehovet (`spel/ut/behov/BEHOV.md`). Stil: inte ikoner, inte fotorealism – tecknat men trovärdigt och bibliskt/historiskt riktigt. Handritning (KLAD) så lite som möjligt i början: enkel version först, förfining senare. Användarens tips: github.com/kazuhito84455/QGISsvgAnimals (bra), github.com/anto1/city-icons (bara inspiration), svgrepo.com (insekter; svgrepo.com/vectors/DJUR). Licensen kontrolleras för varje källa (repot är publikt).
+- Bygg ett eget SVG-bibliotek för projektet ur öppna källor (sök brett och djupt), i prioritetsordning efter scenbehovet (`spel/ut/behov/BEHOV.md`). Stil: inte ikoner, inte fotorealism – tecknat men trovärdigt och bibliskt/historiskt riktigt. Handritning (KLAD) så lite som möjligt i början: enkel version först, förfining senare. Användarens tips: github.com/kazuhito84455/QGISsvgAnimals (bra), github.com/anto1/city-icons (bara inspiration), svgrepo.com (insekter; svgrepo.com/vectors/DJUR). Licensen kontrolleras för varje källa (repot är publikt). CC BY-SA är tillåtet (2026-12-10: "You can use this"); ändrade filer förblir CC BY-SA och står i kreditfilen. Stilen ska vara densamma som spelets nuvarande även med nya SVG:er.
 
 ## Bibeldata (prompt 3, 2026-12-07/08)
 - `spel/gen/bibeldata.rs` → `spel/lib/bibeldata.sqlite`, uppslag `rsk tools/vers.rs BOK K:V`. Zip-filerna i `../bibel/kalla/oppna` (utanför repot). Talare: MACULA (NT) och STEPBible TAHOT (GT, berättande "och han sa X").

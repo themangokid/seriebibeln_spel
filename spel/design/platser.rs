@@ -29,6 +29,8 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("gravar vid sjön", ["gravarna", "gadarenernas", "gerasenernas", "gergesenernas"], true, false, (52.0, 200.0), "#b89a6a", 3, ["grav", "klippa"], "Gerasa"),
     p!("berg", ["berget", "bergen", "olivberget", "berg"], false, false, (70.0, 160.0), "#a89a6a", 4, ["sten", "buske", "tuva"], ""),
     p!("öken", ["öknen", "ödemarken", "öde plats", "öde trakt", "ödemark"], false, false, (30.0, 320.0), "#d9c08a", 5, ["sten"], ""),
+    // Nilen i Nildeltat (2 Mos 1–2; byts in för "flod" i Egypten av design/region.rs): platt land, papyrus, palmer, lertegelhus och tempel
+    p!("nilstrand", ["nilen", "nilens"], true, false, (0.0, 1.0), "#c9b27a", 21, ["papyrus", "palm"], ""),
     p!("flod", ["jordan", "floden", "älven"], true, false, (36.0, 240.0), "#a8a070", 6, ["vass", "tuva", "träd"], ""),
     p!("väg", ["vägen", "vägkanten", "på väg", "landsvägen"], false, false, (40.0, 220.0), "#c8a878", 7, ["sten", "träd", "tuva", "palm"], ""),
     p!("stad", ["staden", "städerna", "byn", "byarna", "gatan", "gatorna", "torget", "torgen", "porten", "stadsporten",

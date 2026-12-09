@@ -474,7 +474,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     if let Some(namn) = crate::recept::motiv_for(sort) {
         // penselns motiv ("p"+namn+variant+nivå, design/recept.rs); nivån efter storleken på skärmen
-        let antal = crate::recept::RECEPT.iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1);
+        let antal = crate::recept::alla().iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1);
         let variant = ((x * 7.3 + z * 13.1).abs() as usize) % antal;
         let svaj = if matches!(namn, "busk" | "trad" | "oliv" | "palm" | "vass" | "tuva") { (tid * 1.8 + x).sin() * 1.2 } else { 0.0 };
         let skala = sc / 100.0 * st;

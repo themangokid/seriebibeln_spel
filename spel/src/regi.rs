@@ -342,6 +342,14 @@ pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, Str
 
 /// `facit = false` stänger av talardatan som facit, så att proben kan mäta hur bra subjektsupplösningen själv är.
 pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> { takter_ur_reserv(rader, facit_pa, Plats::Strand) }
+/// regionen avgör hur platsen ser ut (design/region.rs): "floden" i 2 Mos 2 är Nilen
+pub fn regional(bok: &str, mut takter: Vec<Takt>) -> Vec<Takt> {
+    for t in takter.iter_mut() { let kap = t.kap; for h in t.handlingar.iter_mut() { if let H::Plats(p) = h { if let Plats::Typ(i) = *p {
+        let namn = crate::plats::PLATSER[i as usize].namn;
+        if let Some(r) = crate::region::REGION.iter().find(|r| r.0 == bok && kap >= r.1 && kap <= r.2 && r.3 == namn) { *p = crate::plats::ur_namn(r.4); }
+    } } } }
+    takter
+}
 pub fn takter_ur_reserv(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool, reserv: Plats) -> Vec<Takt> { takter_ur_plan(rader, facit_pa, reserv, &Default::default()) }
 #[path = "../design/serieplats.rs"]
 pub mod serieplats;
@@ -730,7 +738,8 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll]) {
         if std::env::var("REGI_SPAR").is_ok() { eprintln!("  ställer ut {} ({medlemmar})", info.namn); }
         let mut aktorer = vec![];
         for m in 0..medlemmar {
-            let Some(u) = crate::utseende::utseende_ur(info.besk, &if m == 0 { info.namn.to_string() } else { format!("{}#{m}", info.namn) }) else { continue };
+            let besk = crate::region::drakt(info.namn, info.besk);
+            let Some(u) = crate::utseende::utseende_ur(&besk, &if m == 0 { info.namn.to_string() } else { format!("{}#{m}", info.namn) }) else { continue };
             let pos = if medlemmar == 1 { let p = v3(2.2 + (np % 5) as f32 * 1.5 + (np / 5 % 2) as f32 * 0.75, 0.0, 0.6 - (np / 5) as f32 * 1.3 - (np % 2) as f32 * 0.3); p } else { let p = v3(4.0 + (gm % kol) as f32 * 1.15 + (gm / kol % 2) as f32 * 0.55, 0.0, -3.0 - (gm / kol) as f32 * 1.1 - (gm % 2) as f32 * 0.25); gm += 1; let _ = (ng, m); p };
             let a = v.ny_aktor(info.namn, Slag::Person, u, pos);
             v.aktorer[a].vand = -1.0;

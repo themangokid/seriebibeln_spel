@@ -66,5 +66,5 @@ pub fn ratta(bok: &str, plan: &mut std::collections::HashMap<(u32, u32), crate::
 /// takterna för ett avsnitt ur valfri bok
 pub fn takter(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Takt>, String> {
     let reserv = crate::plats::ur_namn(crate::plats::bokplats::for_bok(bok));
-    Ok(crate::regi::takter_ur_plan(rader(bok, fran, till)?.into_iter(), true, reserv, &plan(bok)))
+    Ok(crate::regi::regional(bok, crate::regi::takter_ur_plan(rader(bok, fran, till)?.into_iter(), true, reserv, &plan(bok))))
 }
