@@ -1,5 +1,5 @@
 #!/usr/bin/env rx
-//! gen: pack: WebGL-grenens provsida – ut/spelet.html (byggd av gen/spelare.rs, med grenens wasm) + WebGL2-ritning → ut/spelet_webgl.html
+//! gen: pack: spelet – ut/spelet_svg.html (gen/spelare.rs) + WebGL2-ritning → ut/spelet.html (WebGL, SVG som reserv) och ut/spelet.zip
 //! Sidgeneratorn på main rörs inte: den färdiga sidan får en liten genererad WebGL-del, och bildrutan ritas med
 //! trianglarna från wasm (src/webgl.rs: gl_bygg, gl_horn_ptr/len, gl_index_ptr) i stället för att SVG-lagren byts.
 //! G växlar mellan WebGL och SVG; fps-mätaren (F) visar vilken väg som ritar, och varför WebGL inte startade om den inte
@@ -8,7 +8,7 @@
 //! use: js
 
 #[path = "../design/matprov.rs"] mod matprov;
-let sida = read("ut/spelet.html")?;
+let sida = read("ut/spelet_svg.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
@@ -256,11 +256,13 @@ let krokar = [
 let mut ut = sida.clone();
 for (fran, till) in krokar {
     let n = ut.matches(fran).count();
-    check!(n == 1, "kroken {fran:?} finns {n} gånger i ut/spelet.html (gen/spelare.rs har ändrats: uppdatera kroken)");
+    check!(n == 1, "kroken {fran:?} finns {n} gånger i ut/spelet_svg.html (gen/spelare.rs har ändrats: uppdatera kroken)");
     ut = ut.replacen(fran, till, 1);
 }
 let Some(i) = ut.find("<script") else { bail!("ingen <script> i sidan") };
 ut.insert_str(i, &format!("<script>{gl_js}</script>"));
 let ut = ut.replace("Mätprov (fps, ca 2,5 min)", &format!("Mätprov (fps, ca {} min)", format!("{:.1}", minuter).replace('.', ",")));
-write("ut/spelet_webgl.html", &ut)?;
-println!("ut/spelet_webgl.html: {} KB (G växlar WebGL/SVG, F visar fps)", ut.len() / 1024);
+write("ut/spelet.html", &ut)?;
+let _ = std::fs::remove_file("ut/spelet_webgl.html");
+let (c, _, e) = sh_full("cd ut && rm -f spelet.zip && zip -q -r spelet.zip spelet.html manus")?; check!(c == 0, "zip: {e}");
+println!("ut/spelet.html: {} KB (WebGL, G växlar till SVG, F visar fps); ut/spelet.zip {} KB", ut.len() / 1024, std::fs::metadata("ut/spelet.zip")?.len() / 1024);

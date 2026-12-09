@@ -1,6 +1,6 @@
 #!/usr/bin/env rx
 //! use: js
-//! Prestanda i en riktig webbläsare: `rx dev/prestanda.rs [BOK:KAP …] [SEK]` spelar sidan (ut/spelet.html) i huvudlös Chrome
+//! Prestanda i en riktig webbläsare: `rx dev/prestanda.rs [BOK:KAP …] [SEK]` spelar sidan (ut/spelet_svg.html) i huvudlös Chrome
 //! och läser sidans mätare (window.matning): bildrutor per sekund, ms i spelet (wasm) och i webbläsarens ritning, sidans storlek.
 //! Huvudlös Chrome utan grafikkort: siffrorna jämförs före och efter, de är inte vad en vanlig dator får.
 ---
@@ -14,11 +14,11 @@ let mut a = args();
 let sek: f32 = a.last().and_then(|s| s.parse().ok()).unwrap_or(6.0);
 a.retain(|s| s.parse::<f32>().is_err());
 let fall: Vec<String> = if a.is_empty() { ["JON:1", "MRK:4", "GEN:1", "ACT:12"].iter().map(|s| s.to_string()).collect() } else { a };
-need_file("ut/spelet.html")?;
+need_file("ut/spelet_svg.html")?;
 let mut rader = vec![];
 for f in &fall {
     let (bok, kap) = f.split_once(':').unwrap_or((f.as_str(), "1"));
-    let mut fl = webblasare::Flik::oppna(&format!("ut/spelet.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
+    let mut fl = webblasare::Flik::oppna(&format!("ut/spelet_svg.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
     let laddad: js::Tokens = quote! { document.querySelectorAll("#kapitel option").length > 1 || document.getElementById("status").textContent.indexOf("takt") >= 0 };
     fl.vanta(&js_text(&laddad)?, 30.0).map_err(|e| Error::msg(e))?;
     let byt: js::Tokens = quote! { (function () { var k = document.getElementById("kapitel"); k.value = $(quoted(kap)); k.dispatchEvent(new Event("change")); return true; })() };

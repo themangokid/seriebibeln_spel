@@ -1,6 +1,6 @@
 #!/usr/bin/env rx
 //! use: js
-//! Spelsidan i en riktig webbläsare: `rx dev/sida.rs [BOK …]` öppnar ut/spelet.html?bok=BOK i huvudlös Chrome,
+//! Spelsidan i en riktig webbläsare: `rx dev/sida.rs [BOK …]` öppnar ut/spelet_svg.html?bok=BOK i huvudlös Chrome,
 //! väntar (verklig tid, högst 30 s) tills boken är laddad och spelar – rubriken bär bokens namn och kapitellistan
 //! har bokens antal kapitel – och kontrollerar att inga JavaScript-fel kom. Skärmbild: /tmp/spelsida-BOK.png.
 //! Utan BOK: GEN, PSA, MRK, REV (början, poesi, den inkompilerade boken, slutet).
@@ -13,14 +13,14 @@ base64 = "0.22"
 #[path = "webblasare.rs"] mod webblasare;
 let a = args();
 let bocker: Vec<String> = if a.is_empty() { ["GEN", "PSA", "MRK", "REV"].iter().map(|s| s.to_string()).collect() } else { a };
-need_file("ut/spelet.html")?;
+need_file("ut/spelet_svg.html")?;
 let namn_tsv = read("../../bibel/data/bocker.tsv")?;
 let kapitel_i = |bok: &str| -> usize { read(&format!("/tmp/spel_manus/{bok}.txt")).unwrap_or_default().lines().filter_map(|l| l.split_once(':')?.0.parse::<u32>().ok()).max().unwrap_or(0) as usize };
 let mut fel = vec![];
 for bok in &bocker {
     let namn = namn_tsv.lines().find(|l| l.starts_with(&format!("{bok}\t"))).and_then(|l| l.split('\t').nth(1)).unwrap_or("?").to_string();
     let t = std::time::Instant::now();
-    let mut f = webblasare::Flik::oppna(&format!("ut/spelet.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
+    let mut f = webblasare::Flik::oppna(&format!("ut/spelet_svg.html?bok={bok}"), 1300, 820).map_err(|e| Error::msg(e))?;
     let klar: js::Tokens = quote! { document.getElementById("status").textContent.indexOf($(quoted(namn.as_str()))) >= 0 };
     let laddad = f.vanta(&js_text(&klar)?, 30.0).map_err(|e| Error::msg(e))?;
     let antal: js::Tokens = quote! { document.querySelectorAll("#kapitel option").length };

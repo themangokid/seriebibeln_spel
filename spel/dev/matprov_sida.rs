@@ -10,8 +10,8 @@ serde_json = "1"
 base64 = "0.22"
 ---
 #[path = "webblasare_gl.rs"] mod webblasare;
-need_file("ut/spelet_webgl.html")?;
-let mut f = webblasare::Flik::oppna("ut/spelet_webgl.html?bok=MRK", 1300, 820).map_err(|e| Error::msg(e))?;
+need_file("ut/spelet.html")?;
+let mut f = webblasare::Flik::oppna("ut/spelet.html?bok=MRK", 1300, 820).map_err(|e| Error::msg(e))?;
 let startad: js::Tokens = quote! { typeof glPa !== "undefined" && glPa && document.getElementById("matprov") != null };
 let ok = f.vanta(&js_text(&startad)?, 40.0).map_err(|e| Error::msg(e))?;
 check!(ok, "sidan startade inte med WebGL och en mätprovsknapp");

@@ -1,5 +1,5 @@
 #!/usr/bin/env rx
-//! gen: pack: spelaren i en HTML-fil – spel (Rust → WebAssembly) + genererad laddare + sida → ut/spelet.html
+//! gen: pack: spelaren i en HTML-fil – spel (Rust → WebAssembly) + genererad laddare + sida → ut/spelet_svg.html (mellanled: gen/spelare_webgl.rs gör spelet, ut/spelet.html)
 //! use: html css js
 ---
 [dependencies]
@@ -281,8 +281,7 @@ let sida = html! {
     }
 };
 std::fs::create_dir_all("ut")?;
-write("ut/spelet.html", &sida.into_string())?;
+write("ut/spelet_svg.html", &sida.into_string())?;
 // att lämna: sidan + manus/ i en zip (sidan laddar manus/BOK.js bredvid sig)
 let _ = std::fs::remove_file("ut/spelet.zip");
-let (c, _, e) = sh_full("cd ut && zip -q -r spelet.zip spelet.html manus")?; check!(c == 0, "zip: {e}");
-println!("ut/spelet.html: wasm {} KB ({} KB packat), sida {} KB; manus 66 böcker {manus_kb} KB i ut/manus/ (laddas per bok); ut/spelet.zip {} KB", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet.html")?.len() / 1024, std::fs::metadata("ut/spelet.zip")?.len() / 1024);
+println!("ut/spelet_svg.html: wasm {} KB ({} KB packat), sida {} KB; manus 66 böcker {manus_kb} KB i ut/manus/ (laddas per bok)", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet_svg.html")?.len() / 1024);
