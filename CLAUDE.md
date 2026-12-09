@@ -71,6 +71,9 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - **Research-rutin:** behöver något kollas på nätet, fråga: "Kan du slå på research?"
 - BibleData får användas (2026-12-09, ja från användaren).
 
+## Eget SVG-bibliotek (2026-12-09)
+- Bygg ett eget SVG-bibliotek för projektet ur öppna källor (sök brett och djupt), i prioritetsordning efter scenbehovet (`spel/ut/behov/BEHOV.md`). Stil: inte ikoner, inte fotorealism – tecknat men trovärdigt och bibliskt/historiskt riktigt. Handritning (KLAD) så lite som möjligt i början: enkel version först, förfining senare. Användarens tips: github.com/kazuhito84455/QGISsvgAnimals (bra), github.com/anto1/city-icons (bara inspiration), svgrepo.com (insekter; svgrepo.com/vectors/DJUR). Licensen kontrolleras för varje källa (repot är publikt).
+
 ## Bibeldata (prompt 3, 2026-12-07/08)
 - `spel/gen/bibeldata.rs` → `spel/lib/bibeldata.sqlite`, uppslag `rsk tools/vers.rs BOK K:V`. Zip-filerna i `../bibel/kalla/oppna` (utanför repot). Talare: MACULA (NT) och STEPBible TAHOT (GT, berättande "och han sa X").
 - **BibleData** (Brady Stephenson, CC BY 4.0, `bible-data-main.zip`) ligger bredvid men används inte än: tredje källa för personer per vers, namn/titlar till samma person, släktskap, livslängder (åldrande), Naves ämnen (trådar). Användaren 2026-12-08: "vänta, men fråga när vi kommer dit" – **fråga honom när massproduktionen av material börjar.**
