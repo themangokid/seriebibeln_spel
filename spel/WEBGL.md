@@ -98,3 +98,7 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - `Varld::pose`: folk som inte styrs – gångcykeln i 40 steg, tiden i 48 per sekund, lederna i halva grader. `FIG_POSER` 64.
 - Regnet: `Post::streck` → `Gl::skapa_streck` (fyrhörningar direkt).
 - callgrind, 50 personer: still 10,7 → 6,5 G instruktioner, med kamera 13,0 → 8,8 G.
+
+## 2026-12-09: fysiken
+- `Varld::flytta_aktorer`: `hinder` (lådorna i GROUP_1); jämn mark och fritt (andra kapslar som cirklar) → rak flytt utan `move_shape`.
+- Nativt, 50 personer: still 1,3 ms, kameran följer 1,4 ms, kameran dras 1,8 ms.

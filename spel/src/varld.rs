@@ -255,6 +255,10 @@ impl Varld {
     }
     fn flytta_aktorer(&mut self, dt: f32) {
         let g = 18.0;
+        // (2026-12-09) allt som en figur kan stöta i (lådor i världen, utom marken under fötterna): den som går på jämn
+        // mark utan något inom räckhåll flyttas rakt (samma resultat som kontrollern där), utan formkast. Med 50
+        // personer tog kontrollerns kast en sjundedel av tiden per bild.
+        let hinder: Vec<(Aabb, Option<RigidBodyHandle>)> = self.fys.kolliderare.iter().filter(|(_, c)| c.collision_groups().memberships.intersects(Group::GROUP_1)).map(|(_, c)| (c.compute_aabb(), c.parent())).collect();
         for i in 0..self.aktorer.len() {
             if let Some((b, lokal)) = self.aktorer[i].ombord {
                 let bat = &self.batar[b];
@@ -318,6 +322,25 @@ impl Varld {
             let onskad = Vector::new(a.vel.x * dt, (a.vy - g * dt) * dt, a.vel.z * dt);
             let kropp = a.kropp;
             let pos = *self.fys.kroppar[kropp].position();
+            if a.mark && a.vy == 0.0 && a.slag == Slag::Person && !i_vatten(self.plats, a.pos.x, a.pos.z) {
+                let (nx, nz) = (a.pos.x + onskad.x, a.pos.z + onskad.z);
+                let golv = self.golv_y(a.pos.x, a.pos.z);
+                let jamn = (a.pos.y - golv).abs() < 0.03 && (self.golv_y(nx, nz) - golv).abs() < 1e-3 && !i_vatten(self.plats, nx, nz);
+                let marg = r + (onskad.x.abs() + onskad.z.abs()) + 0.06;
+                // en annan figur (kapsel): avståndet mellan mitterna i stället för lådan (folk står ofta nära varandra)
+                let fritt = jamn && hinder.iter().all(|(b, agare)| {
+                    if *agare == Some(kropp) || b.maxs.y <= a.pos.y + 0.05 || b.mins.y >= a.pos.y + 2.0 * (hh + r) { return true; }
+                    if agare.is_some() { let (cx, cz) = ((b.mins.x + b.maxs.x) / 2.0, (b.mins.z + b.maxs.z) / 2.0); let rb = (b.maxs.x - b.mins.x) / 2.0; let (dx, dz) = (nx - cx, nz - cz); let m = r + rb + 0.04; return dx * dx + dz * dz > m * m && { let (ex, ez) = (a.pos.x - cx, a.pos.z - cz); ex * ex + ez * ez > m * m }; }
+                    b.maxs.x < a.pos.x - marg || b.mins.x > a.pos.x + marg || b.maxs.z < a.pos.z - marg || b.mins.z > a.pos.z + marg
+                });
+                if fritt {
+                    let ny = pos.translation.vector + Vector::new(onskad.x, 0.0, onskad.z);
+                    self.fys.kroppar[kropp].set_next_kinematic_translation(ny);
+                    let a = &mut self.aktorer[i];
+                    a.pos = v3(ny.x, ny.y - hh - r, ny.z);
+                    continue;
+                }
+            }
             let form = SharedShape::capsule_y(hh, r);
             let qp = self.fys.bf.as_query_pipeline(self.fys.nf.query_dispatcher(), &self.fys.kroppar, &self.fys.kolliderare, QueryFilter::new().exclude_rigid_body(kropp).groups(InteractionGroups::new(Group::GROUP_1, Group::GROUP_1)));
             let rorelse = self.fys.kontroll.move_shape(dt, &qp, &*form, &pos, onskad, |_| {});
