@@ -22,7 +22,7 @@ fn main() {
         return;
     }
     if std::env::var("PROV").is_ok() {
-        spel::init(1280.0, 720.0); let bara: Option<usize> = std::env::var("STEG").ok().and_then(|v| v.parse().ok()); match bara { Some(b) => spel::matprov::prov_start_fran(b), None => spel::matprov::prov_start_rs() } let mut g = spel::webgl::Gl::ny();
+        spel::init(1280.0, 720.0); let bara: Option<usize> = std::env::var("STEG").ok().and_then(|v| v.parse().ok()); match bara { Some(b) => spel::matprov::prov_start_fran(b), None => spel::matprov::prov_start_rs() } let g = spel::webgl::global(); spel::bild::gl_lage(if std::env::var("SVGLAGE").is_ok() { 0 } else { 1 });
         let mut per: std::collections::BTreeMap<i32, (usize, f64, f64, f64)> = Default::default();
         loop {
             let st = spel::matprov::prov_steg_rs(); if st == -1 { break; } if let Some(b) = bara { if st != b as i32 { break; } }
@@ -32,6 +32,12 @@ fn main() {
             if st >= 0 && spel::matprov::prov_tid_rs() >= spel::matprov_tabell::UPPVARM && st < 100 { let e = per.entry(st).or_default(); e.0 += 1; e.1 += ts; e.2 += tg; e.3 = e.3.max(ts + tg); if std::env::var("SPIK").is_ok() && ts + tg > 6.0 { let (dr, nd, kb) = g.uppladdning(); println!("spik steg {st}: spelet {ts:.2} webgl {tg:.2} (läsa {:.2}, trianglar {:.2}, {} former), {nd} nya delar av {dr}, {kb:.0} kB", g.tid_las, g.tid_nya, g.nya); } }
         }
         println!("former i minnet: {}", g.antal_former());
+        // GLBILD: sista bildens ritlista som SVG (/tmp/glbild-b.svg) och SVG-vägens bild av samma läge (-a.svg)
+        if std::env::var("GLBILD").is_ok() {
+            std::fs::write("/tmp/glbild-b.svg", g.som_svg(1280.0, 720.0)).unwrap();
+            spel::bild::gl_lage(0); let t = spel::rita_nu(); spel::bild::gl_lage(1);
+            std::fs::write("/tmp/glbild-a.svg", format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\" shape-rendering=\"crispEdges\"><rect width=\"1280\" height=\"720\" fill=\"#fff\"/><defs>{}</defs>{}</svg>", spel::Spel::defs(), utan_text(&spel::bild::platt(&t)))).unwrap();
+        }
         for (st, (n, ts, tg, mx)) in per { println!("{:28} spelet {:.2} ms, webgl {:.2} ms, sämsta {:.2} ms ({n} bilder)", spel::matprov_tabell::STEG[st as usize % 100].namn, ts / n as f64, tg / n as f64, mx); }
         return;
     }

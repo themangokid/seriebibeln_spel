@@ -196,6 +196,8 @@ let krokar = [
     ("matt.per[li] = matt.per[li] + 1; } }", "matt.per[li] = matt.per[li] + 1; } } }"),
     ("button id=\"ovning\"", "button id=\"matprov\">Mätprov (fps, ca 2,5 min)</button><button id=\"ovning\""),
     ("document.getElementById(\"ovning\").addEventListener(", "document.getElementById(\"matprov\").addEventListener(\"click\", function () { meny.style.display = \"none\"; ex.prov_start(); fyll_kapitel(); spela(false); bana = true; }); document.getElementById(\"ovning\").addEventListener("),
+    // figurerna som poster till grafikkortet bara när WebGL ritar (src/bild.rs, rita_aktor_gl)
+    ("ex.tick(dt, tangenter | slapp);", "if (ex.gl_lage) { ex.gl_lage(glPa ? 1 : 0); } ex.tick(dt, tangenter | slapp);"),
     ("var t2 = performance.now();", "var t2 = performance.now(); glProvBild(t, t1 - t0, t2 - t1);"),
     ("fps.textContent = Math.round(", "fps.textContent = (glPa ? \"WebGL · \" : (glFel ? \"SVG (WebGL: \" + glFel + \") · \" : \"SVG · \")) + Math.round("),
 ];

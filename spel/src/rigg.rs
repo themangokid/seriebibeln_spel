@@ -255,6 +255,19 @@ fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
 /// (2026-12-08): formen är då densamma bild efter bild – bara vridningen ändras när figuren rör sig – så att WebGL kan
 /// återanvända trianglarna (förut var varje pose nya former i skärmkoordinater). Bilden blir densamma.
 thread_local! { static KAPSLAR: std::cell::RefCell<std::collections::HashMap<(u32, u32, u32), String>> = Default::default(); }
+/// En kapsel som grafikkortet ritar utan text (WebGL-läget, 2026-12-09): formen (längd och radier i lokala
+/// koordinater), konturen eller färgen, och matrisen som vrider och flyttar den på plats i figuren.
+#[derive(Clone)]
+pub struct Lem { pub form: (u32, u32, u32), pub kontur: bool, pub farg: String, pub bredd: f32, pub mat: [f32; 6] }
+thread_local! {
+    /// Some: lem() samlar kapslarna här och skriver bara en markör "<!--L i-->" som egen del (bild::rita_aktor_gl)
+    pub static LEMMAR: std::cell::RefCell<Option<Vec<Lem>>> = const { std::cell::RefCell::new(None) };
+}
+/// kapselns text (bara när grafikkortet inte redan har formen)
+pub fn lem_text(l: &Lem) -> String {
+    let d = KAPSLAR.with(|k| { let mut k = k.borrow_mut(); if k.len() > 4000 { k.clear(); } k.entry(l.form).or_insert_with(|| { let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (f32::from_bits(l.form.0), 0.0), f32::from_bits(l.form.1), f32::from_bits(l.form.2)); d }).clone() });
+    if l.kontur { format!(r##"<path d="{d}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(l.bredd)) } else { format!(r##"<path d="{d}" fill="{}"/>"##, l.farg) }
+}
 fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f32) {
     let lokal = |a: (f32, f32), b: (f32, f32), ra: f32, rb: f32| -> (String, String) {
         let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt();
@@ -272,6 +285,24 @@ fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f
         (d, format!("matrix({} {} {} {} {} {})", N4(c * sx), N4(sn * sx), N4(-sn), N4(c), N(a.0), N(a.1)))
     };
     // varje kapsel en egen del i bilden (bild::DEL): en del med bara en transform kan WebGL rita ur sparade trianglar
+    // WebGL-läget: kapslarna som data (ingen text), en markör per kapsel i samma ordning som texten skulle ha haft
+    let samlar = LEMMAR.with(|l| l.borrow().is_some());
+    if samlar {
+        let geo: Vec<((u32, u32, u32), [f32; 6])> = delar.iter().map(|(a, b, ra, rb, _)| {
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt();
+            let (c, sn) = if l > 1e-4 { (dx / l, dy / l) } else { (1.0, 0.0) };
+            let lq = if l > 8.0 { 1.03f32.powf((l.ln() / 1.03f32.ln()).round()) } else { ((l * 4.0).round() / 4.0).max(0.25) };
+            let sx = l / lq;
+            let (qa, qb) = ((ra * 20.0).round() / 20.0, (rb * 20.0).round() / 20.0);
+            ((lq.to_bits(), qa.to_bits(), qb.to_bits()), [c * sx, sn * sx, -sn, c, a.0, a.1])
+        }).collect();
+        LEMMAR.with(|l| { let mut l = l.borrow_mut(); let v = l.as_mut().unwrap();
+            for (form, mat) in &geo { s.push_str(crate::bild::DEL); w!(s, "<!--L {}-->", v.len()); v.push(Lem { form: *form, kontur: true, farg: String::new(), bredd: lw * 2.0, mat: *mat }); }
+            for ((form, mat), (_, _, _, _, c)) in geo.iter().zip(delar) { s.push_str(crate::bild::DEL); w!(s, "<!--L {}-->", v.len()); v.push(Lem { form: *form, kontur: false, farg: c.to_string(), bredd: 0.0, mat: *mat }); }
+        });
+        s.push_str(crate::bild::DEL);
+        return;
+    }
     // varje kapsel räknas en gång (förut två: en för konturen, en för fyllningen)
     let lokala: Vec<(String, String)> = delar.iter().map(|(a, b, ra, rb, _)| lokal(*a, *b, *ra, *rb)).collect();
     let bredd = N(lw * 2.0);
@@ -320,6 +351,22 @@ pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k:
         let p = |q: (f32, f32), n: f32| sk((q.0 + nx * n, q.1 + ny * n));
         let (a1, a2, m1, m2) = (p(a, ra), p(a, -ra), p(m, rm), p(m, -rm));
         let (ax, ay) = sk(a);
+        // WebGL-läget: ärmen i egna koordinater längs armen (längden i steg om 3 %, matrisen vrider och sträcker), så
+        // att samma ärm blir samma form i alla poser (2026-12-09). Ärmen är symmetrisk kring armen, så vändningen
+        // spelar ingen roll.
+        if samlar() {
+            let (sa, sm) = ((ax, ay), sk(m)); let (dx, dy) = (sm.0 - sa.0, sm.1 - sa.1); let l = (dx * dx + dy * dy).sqrt();
+            let (c, sn) = if l > 1e-4 { (dx / l, dy / l) } else { (1.0, 0.0) };
+            let lq = if l > 8.0 { 1.03f32.powf((l.ln() / 1.03f32.ln()).round()) } else { ((l * 4.0).round() / 4.0).max(0.25) };
+            let sx = l / lq;
+            let (qa, qm) = ((r(ra) * 20.0).round() / 20.0, (r(rm) * 20.0).round() / 20.0);
+            let b = |p: f32, q: f32| (p + (q - p) * 0.35);
+            s.push_str(crate::bild::DEL);
+            w!(s, r#"<g transform="matrix({} {} {} {} {} {})"><path d="M0 {}L{} {}L{} {}L0 {}Z" fill="{tun}"/><circle cx="0" cy="0" r="{}" fill="{tun}"/><path d="M{} {}L{} {}L{} {}L{} {}" fill="none" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round"/></g>"#,
+                c * sx, sn * sx, -sn, c, ax, ay, N(qa), N(lq), N(qm), N(lq), N(-qm), N(-qa), N(qa), N(b(0.0, lq)), N(b(qa, qm)), N(lq), N(qm), N(lq), N(-qm), N(b(0.0, lq)), N(b(-qa, -qm)), N(lw));
+            s.push_str(crate::bild::DEL);
+            return;
+        }
         w!(s, r#"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="{tun}"/><circle cx="{}" cy="{}" r="{}" fill="{tun}"/>"#, N(a1.0), N(a1.1), N(m1.0), N(m1.1), N(m2.0), N(m2.1), N(a2.0), N(a2.1), N(ax), N(ay), N(r(ra)));
         // sidolinjerna börjar en bit ner på ärmen: närmast axeln ligger ärmen över tunikan och ska inte ha någon söm
         let fr = |p: (f32, f32), q: (f32, f32)| (p.0 + (q.0 - p.0) * 0.35, p.1 + (q.1 - p.1) * 0.35);
@@ -600,3 +647,6 @@ pub fn fas_fram(k: Klipp, fas: f32, ds: f32) -> f32 {
 
 /// Var foten rör marken (x): hälen (fotleden) eller tån, den som är lägst
 pub fn kontakt_x(l: &Leder, s: usize) -> f32 { if l.fotled[s].1 - 6.0 <= l.ta[s].1 - 3.0 { l.fotled[s].0 } else { l.ta[s].0 } }
+
+/// samlar lem() kapslarna som data (WebGL-läget)?
+pub fn samlar() -> bool { LEMMAR.with(|l| l.borrow().is_some()) }

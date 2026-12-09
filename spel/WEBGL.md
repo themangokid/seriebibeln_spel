@@ -80,3 +80,10 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - Mac, Intel Iris Plus 655 (Metal), 145 Hz. Kopia: 144 upp till 10 personer, 101 med 50, 69–83 med kamera; arbete 9,5–14 ms per bild. Direkt: 3–4 bilder/s. SVG: 20 med 50 personer.
 - Därefter −23 % instruktioner i steget med 50 personer (callgrind): `minne` (text → nyckel, matris), `las_transform`, `dela`, `rigg::KAPSLAR`, `slap_steg`, figurens läge på 3 mm.
 - Nästa: figurerna utan text i WebGL-läget (skelettet direkt till grafikkortet), och block som ritas om när kameran rör sig.
+
+## 2026-12-09: figurerna som skelett, planen affint
+- `bild::rita_aktor_gl` (WebGL-läget, `gl_lage` från sidan): skugga + figurens delar som `Post` (nyckel, matris, text vid behov) bakom markören `<!--p a-b-->`; kapslar via `rigg::LEMMAR`/`lem_text`, ärmar lokalt, delar med egen transform delas (`webgl::dela_transform`). Figurer sparas per pose, utseende och avrundad skala.
+- `bild::cachad_plan`: en del i ett plan flyttas med matrisen ur tre punkter (`affin`), markör `<!--m a b c d e f-->`; block i ytor (`rita_block_plan`), markens band (skev ≤ 3 %).
+- `konvex_solfjader` tar flera konvexa delbanor när fyllningen täcker; `scen::bana_snabb` läser d (utom bågar).
+- Kontroll: `GLBILD=1 PROV=1 STEG=8 webgl_prov` → /tmp/glbild-{a,b}.svg.
+- Nativt, 50 personer: still 1,9 ms, med kamera 2,0–2,3 ms (förut 3,3–3,8).

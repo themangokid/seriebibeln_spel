@@ -21,10 +21,10 @@ struct DelNat { id: u32, horn: Vec<u32>, index: Vec<u32>, h_off: u32, i_off: u32
 
 fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
 
-pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32)> }
+pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32)>, /** fyllningen täcker: flera konvexa delbanor får ritas var för sig */ flera_ok: bool }
 
 impl Gl {
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000) } }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000), flera_ok: false } }
 
     /// en bildruta: delarna (bild.rs skriver bilden i delar; en del som bara flyttats skrivs "<!--t dx dy-->" + samma
     /// text som förut) → trianglar. En del vars text inte ändrats återanvänds helt, bara förskjuten; bara delar som
@@ -36,15 +36,16 @@ impl Gl {
         // (2026-12-09) bilden delas i ett svep över '<' (memchr), och samtidigt märks delarna med definitioner: förut
         // söktes hela texten (500 kB) igenom sex gånger med strängsökning, 9 % av tiden
         let (delar_text, med_def) = dela(bild);
-        let mut delar: Vec<(f32, f32, &str)> = Vec::with_capacity(delar_text.len());
+        let mut delar: Vec<([f32; 6], &str)> = Vec::with_capacity(delar_text.len());
         for d in delar_text {
-            if let Some(r) = d.strip_prefix("<!--t ") { if let Some(e) = r.find("-->") { let mut it = r[..e].split_whitespace().filter_map(|x| x.parse::<f32>().ok()); delar.push((it.next().unwrap_or(0.0), it.next().unwrap_or(0.0), &r[e + 3..])); continue; } }
-            delar.push((0.0, 0.0, d));
+            // "<!--t dx dy-->": flyttad; "<!--m a b c d e f-->": ett plan som kameran sett från ett nytt håll (bild::cachad_plan)
+            if let Some(r) = d.strip_prefix("<!--t ").or_else(|| d.strip_prefix("<!--m ")) { if let Some(e) = r.find("-->") { let tal: Vec<f32> = r[..e].split_whitespace().filter_map(|x| x.parse::<f32>().ok()).collect(); let m = if tal.len() == 6 { [tal[0], tal[1], tal[2], tal[3], tal[4], tal[5]] } else { [1.0, 0.0, 0.0, 1.0, tal.first().copied().unwrap_or(0.0), tal.get(1).copied().unwrap_or(0.0)] }; delar.push((m, &r[e + 3..])); continue; } }
+            delar.push(([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], d));
         }
         // först delarna med definitioner (textens tecken, gradienter, färgklasser), när de ändrats; deras text ingår i
         // nyckeln för varje del, så att en del ritas om när tecknen eller färgerna bytts
         let mut stil = 0u64;
-        for (j, (_, _, d)) in delar.iter().enumerate() {
+        for (j, (_, d)) in delar.iter().enumerate() {
             if med_def[j] {
                 // bara definitionerna själva: delen kan också rita (himlen, molnen som driver) och ändras då varje bildruta
                 let h = hash(&definitioner(d)); stil = stil.rotate_left(5) ^ h;
@@ -67,14 +68,24 @@ impl Gl {
             for i in 0..256 { let c = if st.is_empty() { [0.0; 4] } else { stopp_vid(st, i as f32 / 255.0) }; let a = c[3]; self.tabell.extend_from_slice(&[(c[0] * a * 255.0).round() as u8, (c[1] * a * 255.0).round() as u8, (c[2] * a * 255.0).round() as u8, (a * 255.0).round() as u8]); } }
         }
         stil ^= self.id_hash;
-        if std::env::var("DELAR").is_ok() && self.bild_nr % 100 == 0 { let defd: Vec<usize> = delar.iter().filter(|(_, _, d)| d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient")).map(|(_, _, d)| d.len()).collect(); let traff = delar.iter().filter(|(_, _, d)| self.delnat.contains_key(&hash(&(*d, stil)))).count(); eprintln!("bild {}: {} delar, {} träffar, stil {:x}, definitionsdelar {:?}", self.bild_nr, delar.len(), traff, stil, defd); }
+        if std::env::var("DELAR").is_ok() && self.bild_nr % 100 == 0 { let defd: Vec<usize> = delar.iter().filter(|(_, d)| d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient")).map(|(_, d)| d.len()).collect(); let traff = delar.iter().filter(|(_, d)| self.delnat.contains_key(&hash(&(*d, stil)))).count(); eprintln!("bild {}: {} delar, {} träffar, stil {:x}, definitionsdelar {:?}", self.bild_nr, delar.len(), traff, stil, defd); }
         #[cfg(not(target_arch = "wasm32"))] { self.tid_las = 0.0; let _ = t0; }
         // Delarna ligger kvar i grafikkortet (sidan har en buffert per del): här bara vilka delar som ritas och var
         // (`rita`: id, dx, dy), vilka som är nya och ska laddas upp (`nya_delar`) och vilka som inte syntes och tas bort
         // (`borta`). Förut laddades alla trianglar upp varje bildruta (1,3 MB).
         self.rita.clear(); self.nya_delar.clear(); self.borta.clear(); self.rita_off.clear(); self.rita_n.clear(); self.rita_mat.clear();
         let n = self.bild_nr;
-        for (dx, dy, d) in delar {
+        let poster = crate::bild::poster();
+        for (fl, d) in delar {
+            if let Some(r) = d.strip_prefix("<!--p ") {
+                let mut it = r.split(|c: char| c == ' ' || c == '-').filter_map(|x| x.parse::<usize>().ok());
+                let (a, b) = (it.next().unwrap_or(0), it.next().unwrap_or(0));
+                for p in poster.get(a..b).unwrap_or(&[]) {
+                    let mat = mul6(&fl, &p.mat);
+                    if !self.rita_kand(p.nyckel, &mat, n) { if let Some(text) = &p.text { self.skapa(p.nyckel, text, &mat, skala_av(&mat), n); } }
+                }
+                continue;
+            }
             // en del som är ett enda element med en transform (en kroppsdel, ett huvud, ett moln): formen utan
             // transformen är nyckeln, transformen blir delens matris i grafikkortet. Samma kroppsdel i en ny pose är då
             // samma trianglar, bara vridna – ingenting läses eller styckas om när figurerna rör sig.
@@ -89,28 +100,10 @@ impl Gl {
                 let nyckel = snabb_hash(b1.as_bytes(), snabb_hash(b0.as_bytes(), stil ^ (skala.log2().floor() as i32 as u64).wrapping_mul(0x9E37_79B9)));
                 if self.minne.len() > 50_000 { self.minne.clear(); }
                 self.minne.insert(hd, (nyckel, t, skala)); (nyckel, t, skala) } };
-            let mat = [t[0], t[1], t[2], t[3], t[4] + dx, t[5] + dy];
-            if let Some(m) = self.delnat.get_mut(&nyckel) {
-                m.1 = n;
-                if !m.0.index.is_empty() { self.rita.push(m.0.id as f32); self.rita.extend_from_slice(&mat); self.rita_off.push((m.0.i_off * 4) as i32); self.rita_n.push(m.0.index.len() as i32); self.rita_mat.extend_from_slice(&mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
-            } else {
-                #[cfg(not(target_arch = "wasm32"))] let t1 = std::time::Instant::now();
-                #[cfg(not(target_arch = "wasm32"))] let tdel = std::time::Instant::now();
+            let mat = mul6(&fl, &t);
+            if !self.rita_kand(nyckel, &mat, n) {
                 let utan: std::borrow::Cow<str> = match egen_transform(d).map(|x| x.1) { Some((b0, b1)) => format!("{b0}{b1}").into(), None => d.into() };
-                let lista = scen::las_del(&utan, &mut self.defs);
-                #[cfg(not(target_arch = "wasm32"))] { self.tid_las += t1.elapsed().as_secs_f32() * 1000.0; }
-                self.horn.clear(); self.index.clear();
-                self.del_skala = skala;
-                for r in &lista { self.ritning(r); }
-                self.del_skala = 1.0;
-                self.nasta_id += 1; let id = self.nasta_id;
-                // platsen i de stora buffertarna; indexen pekar på delens egna hörn där
-                let (h_off, i_off) = if self.index.is_empty() { (0, 0) } else { (self.arena_h.ta((self.horn.len() / 5) as u32), self.arena_i.ta(self.index.len() as u32)) };
-                let index: Vec<u32> = self.index.iter().map(|i| i + h_off).collect();
-                if !self.index.is_empty() { self.rita.push(id as f32); self.rita.extend_from_slice(&mat); self.nya_delar.push(nyckel); self.rita_off.push((i_off * 4) as i32); self.rita_n.push(index.len() as i32); self.rita_mat.extend_from_slice(&mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
-                self.delnat.insert(nyckel, (DelNat { id, horn: self.horn.clone(), index, h_off, i_off }, n));
-                #[cfg(not(target_arch = "wasm32"))] if std::env::var("DYRA").is_ok() { let ms = tdel.elapsed().as_secs_f32() * 1000.0; if ms > 0.08 { eprintln!("bild {n} del {:.2} ms, {} ritningar, {} trianglar: {}", ms, lista.len(), self.index.len() / 3, d.chars().take(3000).collect::<String>()); } }
-                #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").ok().and_then(|v| v.parse::<u32>().ok()).map_or(false, |b| n == b) { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, d.chars().take(3000).collect::<String>()); }
+                self.skapa(nyckel, &utan, &mat, skala, n);
             }
         }
         // delar som inte ritades den här bildrutan tas bort (en figur som flyttat sig är en ny del)
@@ -169,8 +162,12 @@ impl Gl {
         let tol = (0.25 / 2f32.powi(steg + 1)).max(1e-4);
         let tr = |x: f32, y: f32| (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]);
         if let Some(f) = r.fyll.clone() {
-            let nyckel = (r.form, steg, 0u32);
+            // täckande fyllning: flera konvexa delbanor (stenar, fläckar) kan ritas som solfjädrar var för sig
+            let tacker = matches!(&f, Farg::Fast(c) if c[3] * r.opacitet >= 0.999);
+            let nyckel = (r.form, steg, if tacker { 0u32 } else { 2u32 });
+            self.flera_ok = tacker;
             self.nat_for(nyckel, r, tol, None);
+            self.flera_ok = false;
             if let Farg::Fast(c) = &f { let a = c[3] * r.opacitet; self.lagg_fast(nyckel, &m, [c[0] * a, c[1] * a, c[2] * a, a]); }
             else { self.lagg_nat(nyckel, |s, x, y, bbox| { let (sx, sy) = tr(x, y); (sx, sy, s.farg_vid(&f, r.opacitet, bbox, x, y)) }); }
         }
@@ -181,6 +178,31 @@ impl Gl {
             let a = k.farg[3] * r.opacitet; let _ = c; self.lagg_fast(nyckel, &m, [k.farg[0] * a, k.farg[1] * a, k.farg[2] * a, a]);
         }
     }
+    /// en del som redan finns i grafikkortet: rita den med matrisen (false: den finns inte)
+    fn rita_kand(&mut self, nyckel: u64, mat: &[f32; 6], n: u32) -> bool {
+        let Some(m) = self.delnat.get_mut(&nyckel) else { return false };
+        m.1 = n;
+        if !m.0.index.is_empty() { self.rita.push(m.0.id as f32); self.rita.extend_from_slice(mat); self.rita_off.push((m.0.i_off * 4) as i32); self.rita_n.push(m.0.index.len() as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
+        true
+    }
+    /// en ny del: läs texten (utan transform), stycka den i trianglar med toleransen för skalan, lägg den i de stora
+    /// buffertarna och rita den
+    fn skapa(&mut self, nyckel: u64, text: &str, mat: &[f32; 6], skala: f32, n: u32) {
+        #[cfg(not(target_arch = "wasm32"))] let t1 = std::time::Instant::now();
+        let lista = scen::las_del(text, &mut self.defs);
+        #[cfg(not(target_arch = "wasm32"))] { self.tid_las += t1.elapsed().as_secs_f32() * 1000.0; }
+        self.horn.clear(); self.index.clear();
+        self.del_skala = skala;
+        for r in &lista { self.ritning(r); }
+        self.del_skala = 1.0;
+        self.nasta_id += 1; let id = self.nasta_id;
+        // platsen i de stora buffertarna; indexen pekar på delens egna hörn där
+        let (h_off, i_off) = if self.index.is_empty() { (0, 0) } else { (self.arena_h.ta((self.horn.len() / 5) as u32), self.arena_i.ta(self.index.len() as u32)) };
+        let index: Vec<u32> = self.index.iter().map(|i| i + h_off).collect();
+        if !self.index.is_empty() { self.rita.push(id as f32); self.rita.extend_from_slice(mat); self.nya_delar.push(nyckel); self.rita_off.push((i_off * 4) as i32); self.rita_n.push(index.len() as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
+        self.delnat.insert(nyckel, (DelNat { id, horn: self.horn.clone(), index, h_off, i_off }, n));
+        #[cfg(not(target_arch = "wasm32"))] if std::env::var("NYA").ok().and_then(|v| v.parse::<u32>().ok()).map_or(false, |b| n == b) { eprintln!("ny del {} kB: {}", self.horn.len() * 4 / 1024, text.chars().take(3000).collect::<String>()); }
+    }
     /// formens trianglar: sparade; eller gjorda nu (en snabb solfjäder för konvexa former, annars lyon). En form som
     /// syns för första gången sparas inte (den ritas ur `tmp`); syns den igen i nästa bildruta sparas den.
     fn nat_for(&mut self, nyckel: (u64, i32, u32), r: &Ritning, tol: f32, kontur: Option<&scen::Kontur>) {
@@ -188,7 +210,7 @@ impl Gl {
         #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
         let mut n = std::mem::replace(&mut self.tmp, Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 });
         n.horn.clear(); n.index.clear();
-        let snabb = kontur.is_none() && konvex_solfjader(&r.bana, tol, &mut n.horn, &mut n.index);
+        let snabb = kontur.is_none() && konvex_solfjader(&r.bana, tol, &mut n.horn, &mut n.index, self.flera_ok);
         if !snabb {
             n.horn.clear(); n.index.clear();
             let mut buf: VertexBuffers<[f32; 2], u32> = VertexBuffers { vertices: std::mem::take(&mut n.horn), indices: std::mem::take(&mut n.index) };
@@ -306,29 +328,39 @@ impl Arena {
 impl Gl { /** hur många formers trianglar som är sparade (prov) */ pub fn antal_former(&self) -> usize { self.nat.len() } }
 
 /// en sluten, konvex form med en enda delbana → solfjäder av trianglar i `p` och `idx` (false: lyon får göra det)
-fn konvex_solfjader(bana: &lyon::path::Path, tol: f32, p: &mut Vec<[f32; 2]>, idx: &mut Vec<u32>) -> bool {
+fn konvex_solfjader(bana: &lyon::path::Path, tol: f32, p: &mut Vec<[f32; 2]>, idx: &mut Vec<u32>, flera: bool) -> bool {
     use lyon::path::iterator::PathIterator;
-    let mut delbanor = 0;
+    // (2026-12-09) flera delbanor (markens stenar och fläckar: många ellipser i en bana) när fyllningen täcker: varje
+    // delbana konvex och alla åt samma håll – då är NonZero-fyllningen deras union, och solfjädrarna ger samma bild.
+    // Förut gick sådana banor till lyon (17 % av tiden när kameran rörde sig).
+    let mut start = 0usize; let mut tecken_alla = 0.0f32; let mut delbanor = 0;
+    let mut avsluta = |p: &mut Vec<[f32; 2]>, idx: &mut Vec<u32>, start: usize, tecken_alla: &mut f32| -> bool {
+        let mut n = p.len() - start;
+        if n > 1 && (p[start][0] - p[p.len() - 1][0]).abs() < 1e-4 && (p[start][1] - p[p.len() - 1][1]).abs() < 1e-4 { p.pop(); n -= 1; }
+        if n < 3 { p.truncate(start); return true; }
+        // konvex: alla kryssprodukter (som inte är noll) har samma tecken
+        let mut tecken = 0.0f32;
+        for i in 0..n {
+            let (a, b, c) = (p[start + i], p[start + (i + 1) % n], p[start + (i + 2) % n]);
+            let k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+            if k.abs() < 1e-6 { continue; }
+            if tecken == 0.0 { tecken = k.signum(); } else if k.signum() != tecken { return false; }
+        }
+        if tecken != 0.0 { if *tecken_alla == 0.0 { *tecken_alla = tecken; } else if tecken != *tecken_alla { return false; } }
+        let s = start as u32;
+        for i in 1..n as u32 - 1 { idx.extend_from_slice(&[s, s + i, s + i + 1]); }
+        true
+    };
     for ev in bana.iter().flattened(tol) {
         match ev {
-            lyon::path::Event::Begin { at } => { delbanor += 1; if delbanor > 1 { return false; } p.push(at.to_array()); }
+            lyon::path::Event::Begin { at } => { delbanor += 1; if delbanor > 1 && !flera { return false; } start = p.len(); p.push(at.to_array()); }
             lyon::path::Event::Line { to, .. } => p.push(to.to_array()),
-            lyon::path::Event::End { .. } => {}
+            lyon::path::Event::End { .. } => { if !avsluta(p, idx, start, &mut tecken_alla) { return false; } start = p.len(); }
             _ => return false,
         }
     }
-    if p.len() > 1 && (p[0][0] - p[p.len() - 1][0]).abs() < 1e-4 && (p[0][1] - p[p.len() - 1][1]).abs() < 1e-4 { p.pop(); }
-    if p.len() < 3 { return false; }
-    // konvex: alla kryssprodukter (som inte är noll) har samma tecken
-    let n = p.len(); let mut tecken = 0.0f32;
-    for i in 0..n {
-        let (a, b, c) = (p[i], p[(i + 1) % n], p[(i + 2) % n]);
-        let k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
-        if k.abs() < 1e-6 { continue; }
-        if tecken == 0.0 { tecken = k.signum(); } else if k.signum() != tecken { return false; }
-    }
-    for i in 1..n as u32 - 1 { idx.extend_from_slice(&[0, i, i + 1]); }
-    true
+    if start < p.len() && !avsluta(p, idx, start, &mut tecken_alla) { return false; }
+    !idx.is_empty()
 }
 
 /// det i en del som definierar (<defs>, <style>, gradienter), inte det som ritas
@@ -448,3 +480,57 @@ fn las_transform(t: &str) -> Option<[f32; 6]> {
     assert!(las_transform("skew(3)").is_none());
     let (d, f) = dela("a<!--del-->b<defs/><!--lager-->c<!--del--><linearGradient/>"); assert_eq!(d, vec!["a", "b<defs/>", "c", "<linearGradient/>"]); assert_eq!(f, vec![false, true, false, true]);
 }
+
+/// skalan i en matris (för toleransen när en del styckas)
+pub fn skala_av(m: &[f32; 6]) -> f32 { (m[0] * m[3] - m[1] * m[2]).abs().sqrt().max(1e-4) }
+/// en posts nyckel: delens egen nyckel och skalans steg (en del styckas om när den blivit dubbelt så stor eller liten)
+pub fn post_nyckel(bas: u64, mat: &[f32; 6]) -> u64 { snabb_hash(&(skala_av(mat).log2().round() as i32).to_le_bytes(), bas) }
+/// finns delen redan i grafikkortet? (bild.rs: då behövs ingen text för den)
+pub fn har(nyckel: u64) -> bool { gl().delnat.contains_key(&nyckel) }
+/// gradienternas uppsättning (en del med gradient beror på färgtabellens rader)
+pub fn id_hash() -> u64 { gl().id_hash }
+/// den gemensamma (sidan och provet använder samma)
+pub fn global() -> &'static mut Gl { gl() }
+/// snabb hash för bild.rs
+pub fn hash_bytes(b: &[u8], fro: u64) -> u64 { snabb_hash(b, fro) }
+/// en del med en enda rot som har en transform: matrisen och texten utan transformen (bild.rs, figurernas delar)
+pub fn dela_transform(d: &str) -> Option<([f32; 6], String)> { egen_transform(d).map(|(m, (a, b))| (m, format!("{a}{b}"))) }
+
+/// a · b (matriser a b c d e f som i SVG)
+fn mul6(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] { [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]] }
+
+impl Gl {
+    /// Prov (nativt): bildrutans ritlista som SVG – varje triangel med sin färg, efter delens matris, som grafikkortet
+    /// ritar den. Jämförs med SVG-vägens bild av samma läge (webgl_prov GLBILD).
+    pub fn som_svg(&self, w: f32, h: f32) -> String {
+        use std::fmt::Write;
+        let per_id: std::collections::HashMap<u32, &DelNat> = self.delnat.values().map(|v| (v.0.id, &v.0)).collect();
+        let mut s = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" shape-rendering="crispEdges"><rect width="{w}" height="{h}" fill="#fff"/>"##);
+        let rader = (self.tabell.len() / 1024).max(1);
+        for d in self.rita.chunks_exact(7) {
+            let Some(del) = per_id.get(&(d[0] as u32)) else { continue };
+            let m = [d[1], d[2], d[3], d[4], d[5], d[6]];
+            let hrn = |i: u32| { let j = (i - del.h_off) as usize * 5; &del.horn[j..j + 5] };
+            for t in del.index.chunks_exact(3) {
+                let v = [hrn(t[0]), hrn(t[1]), hrn(t[2])];
+                let p = |x: &[u32]| { let (x, y) = (f32::from_bits(x[0]), f32::from_bits(x[1])); (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]) };
+                let c = v[0][2]; let fa = |k: u32| ((c >> (8 * k)) & 0xff) as f32 / 255.0;
+                let gz = (v[0][4] & 0xffff) as u16 as i16 as f32;
+                // färgen: fast, eller ur gradienttabellen vid triangelns mitt
+                let (r, g, b, a) = if gz > -1.5 && gz < -0.5 { (fa(0), fa(1), fa(2), fa(3)) } else {
+                    let uv = |x: &[u32]| (half(x[3] as u16), half((x[3] >> 16) as u16));
+                    let (u, vv) = { let q: Vec<(f32, f32)> = v.iter().map(|x| uv(x)).collect(); ((q[0].0 + q[1].0 + q[2].0) / 3.0, (q[0].1 + q[1].1 + q[2].1) / 3.0) };
+                    let sv = if gz >= 0.0 { u } else { (u * u + vv * vv).sqrt() }; let rad = if gz >= 0.0 { gz } else { -gz - 2.0 } as usize;
+                    let i = (rad.min(rader - 1) * 256 + (sv.clamp(0.0, 1.0) * 255.0) as usize) * 4;
+                    let t = |k: usize| self.tabell.get(i + k).copied().unwrap_or(0) as f32 / 255.0;
+                    let va = fa(3); (t(0) * va, t(1) * va, t(2) * va, t(3) * va)
+                };
+                if a < 0.002 { continue; }
+                let (p0, p1, p2) = (p(v[0]), p(v[1]), p(v[2]));
+                let _ = write!(s, r#"<path d="M{:.2} {:.2}L{:.2} {:.2}L{:.2} {:.2}Z" fill="rgb({},{},{})" fill-opacity="{:.3}"/>"#, p0.0, p0.1, p1.0, p1.1, p2.0, p2.1, (r / a * 255.0).round().min(255.0), (g / a * 255.0).round().min(255.0), (b / a * 255.0).round().min(255.0), a);
+            }
+        }
+        s.push_str("</svg>"); s
+    }
+}
+fn half(h: u16) -> f32 { let s = if h & 0x8000 != 0 { -1.0 } else { 1.0 }; let e = ((h >> 10) & 0x1f) as i32; let m = (h & 0x3ff) as f32; s * if e == 0 { m / 1024.0 * 2f32.powi(-14) } else { (1.0 + m / 1024.0) * 2f32.powi(e - 15) } }

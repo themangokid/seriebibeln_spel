@@ -67,6 +67,9 @@ impl<'t> Attr<'t> { fn get(&self, k: &str) -> Option<&&'t str> { self.0.iter().f
 fn tal(a: &Attr, k: &str, std: f32) -> f32 { a.get(k).and_then(|v| v.trim().parse().ok()).unwrap_or(std) }
 
 fn bana_ur_d(d: &str) -> Path {
+    // (2026-12-09) en egen läsare för det bilden skriver (M L H V Q C A Z, absolut och relativt): svgtypes läste
+    // talen tecken för tecken och tog 15 % av tiden när kameran rörde sig; annat (S, T, exponenter) → svgtypes
+    if let Some(p) = bana_snabb(d) { return p; }
     let mut b = Path::builder();
     let mut oppen = false;
     for seg in svgtypes::SimplifyingPathParser::from(d) {
@@ -255,3 +258,83 @@ fn form_nyckel<T: std::hash::Hash>(t: &T) -> u64 { use std::hash::Hasher; let mu
 /// en del av bilden (mellan <!--del--> och <!--lager-->) för sig, utan sin flytt; symboler, gradienter och klasser ur
 /// tidigare delar gäller (WebGL-vägen läser bara delar som ändrats)
 pub fn las_del(del: &str, defs: &mut Defs) -> Vec<Ritning> { let mut ut = vec![]; las_in(&format!("<svg>{del}</svg>"), defs, &mut ut); ut }
+
+/// snabb läsning av en banas d (None: något den inte kan, då läser svgtypes)
+fn bana_snabb(d: &str) -> Option<Path> {
+    use lyon::path::builder::SvgPathBuilder;
+    use lyon::math::{point as pt, vector as ve};
+    let b = d.as_bytes(); let n = b.len();
+    let mut i = 0usize;
+    let hoppa = |i: &mut usize| { while *i < n && (b[*i] == b' ' || b[*i] == b',' || b[*i] == b'\n' || b[*i] == b'\t' || b[*i] == b'\r') { *i += 1; } };
+    let tal = |i: &mut usize| -> Option<f32> {
+        hoppa(i);
+        let s = *i; let mut j = *i;
+        if j < n && (b[j] == b'-' || b[j] == b'+') { j += 1; }
+        let (mut siffror, mut punkt) = (false, false);
+        while j < n { let c = b[j]; if c.is_ascii_digit() { siffror = true; j += 1; } else if c == b'.' && !punkt { punkt = true; j += 1; } else { break; } }
+        if !siffror || (j < n && (b[j] == b'e' || b[j] == b'E')) { return None; }
+        *i = j;
+        // heltal och decimaler utan float-parse (talen är korta)
+        let t = &d[s..j];
+        let (neg, t) = match t.as_bytes()[0] { b'-' => (true, &t[1..]), b'+' => (false, &t[1..]), _ => (false, t) };
+        let (hel, dec) = t.split_once('.').unwrap_or((t, ""));
+        if hel.len() + dec.len() > 9 { return t.parse::<f32>().ok().map(|v| if neg { -v } else { v }); }
+        let mut v = 0u32; for c in hel.bytes() { v = v * 10 + (c - b'0') as u32; }
+        let mut f = v as f64; let mut skala = 1.0f64; let mut dv = 0u32;
+        for c in dec.bytes() { dv = dv * 10 + (c - b'0') as u32; skala *= 10.0; }
+        f += dv as f64 / skala;
+        Some(if neg { -f as f32 } else { f as f32 })
+    };
+    let flagga = |i: &mut usize| -> Option<bool> { hoppa(i); if *i < n && (b[*i] == b'0' || b[*i] == b'1') { *i += 1; Some(b[*i - 1] == b'1') } else { None } };
+    let mut p = Path::svg_builder();
+    let mut cmd = 0u8;
+    loop {
+        hoppa(&mut i);
+        if i >= n { break; }
+        let c = b[i];
+        if c.is_ascii_alphabetic() { cmd = c; i += 1; if cmd == b'Z' || cmd == b'z' { p.close(); continue; } }
+        else if cmd == 0 || cmd == b'Z' || cmd == b'z' { return None; }
+        match cmd {
+            b'M' => { let (x, y) = (tal(&mut i)?, tal(&mut i)?); p.move_to(pt(x, y)); cmd = b'L'; }
+            b'm' => { let (x, y) = (tal(&mut i)?, tal(&mut i)?); p.relative_move_to(ve(x, y)); cmd = b'l'; }
+            b'L' => { let (x, y) = (tal(&mut i)?, tal(&mut i)?); p.line_to(pt(x, y)); }
+            b'l' => { let (x, y) = (tal(&mut i)?, tal(&mut i)?); p.relative_line_to(ve(x, y)); }
+            b'H' => { let x = tal(&mut i)?; p.horizontal_line_to(x); }
+            b'h' => { let x = tal(&mut i)?; p.relative_horizontal_line_to(x); }
+            b'V' => { let y = tal(&mut i)?; p.vertical_line_to(y); }
+            b'v' => { let y = tal(&mut i)?; p.relative_vertical_line_to(y); }
+            b'Q' => { let (x1, y1, x, y) = (tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?); p.quadratic_bezier_to(pt(x1, y1), pt(x, y)); }
+            b'q' => { let (x1, y1, x, y) = (tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?); p.relative_quadratic_bezier_to(ve(x1, y1), ve(x, y)); }
+            b'C' => { let (x1, y1, x2, y2, x, y) = (tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?); p.cubic_bezier_to(pt(x1, y1), pt(x2, y2), pt(x, y)); }
+            b'c' => { let (x1, y1, x2, y2, x, y) = (tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?, tal(&mut i)?); p.relative_cubic_bezier_to(ve(x1, y1), ve(x2, y2), ve(x, y)); }
+            // bågar: svgtypes gör om dem till kurvor som styckas glesare än lyons bågar (provat 2026-12-09)
+            _ => return None,
+        }
+    }
+    Some(p.build())
+}
+#[test]
+fn bana_snabb_prov() {
+    // samma bana som svgtypes (punkterna efter utplattning, och lika många delbanor)
+    use lyon::path::iterator::PathIterator;
+    assert!(bana_snabb("M0 0a1 1 0 1 0 2 0").is_none());
+    for d in ["M10 20L30 40L50 10Z", "M3.4 -94.3L12.9 -72.6L5.8 -69.6L-3.2 -91.5Z", "M1 2Q3 4 5 6Q7 8 9 1Z", "M0 0h10v10h-10z", "m5 5l10 0l0 10z", "M0 0C1 2 3 4 5 6", "M2.5 -91.9Q-6.4 -77.8 -7.3 -63.3Q-3.4 -77.4 -2.5 -91.9Z", "M.5.5L1.5.5L1 2Z"] {
+        let a = bana_snabb(d).expect(d);
+        let mut b = Path::builder(); let mut oppen = false;
+        for seg in svgtypes::SimplifyingPathParser::from(d) { match seg.unwrap() {
+            svgtypes::SimplePathSegment::MoveTo { x, y } => { if oppen { b.end(false); } b.begin(point(x as f32, y as f32)); oppen = true; }
+            svgtypes::SimplePathSegment::LineTo { x, y } => { b.line_to(point(x as f32, y as f32)); }
+            svgtypes::SimplePathSegment::Quadratic { x1, y1, x, y } => { b.quadratic_bezier_to(point(x1 as f32, y1 as f32), point(x as f32, y as f32)); }
+            svgtypes::SimplePathSegment::CurveTo { x1, y1, x2, y2, x, y } => { b.cubic_bezier_to(point(x1 as f32, y1 as f32), point(x2 as f32, y2 as f32), point(x as f32, y as f32)); }
+            svgtypes::SimplePathSegment::ClosePath => { b.end(true); oppen = false; }
+        } }
+        if oppen { b.end(false); }
+        let bb = b.build();
+        let box_a = lyon::algorithms::aabb::bounding_box(a.iter()); let box_b = lyon::algorithms::aabb::bounding_box(bb.iter());
+        assert!((box_a.min - box_b.min).length() < 0.05 && (box_a.max - box_b.max).length() < 0.05, "{d}: {box_a:?} {box_b:?}");
+        let ant = |p: &Path| p.iter().flattened(0.05).filter(|e| matches!(e, lyon::path::Event::Begin { .. })).count();
+        assert_eq!(ant(&a), ant(&bb), "{d}");
+    }
+    assert!(bana_snabb("M1e3 2L3 4").is_none());
+    assert!(bana_snabb("M0 0S1 2 3 4").is_none());
+}

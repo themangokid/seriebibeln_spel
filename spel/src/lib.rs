@@ -805,3 +805,7 @@ impl Spel {
 /// bildrutans text (nativt prov)
 #[allow(static_mut_refs)]
 pub fn text_rs() -> String { unsafe { TEXT.clone() } }
+
+/// nativt prov: bildens text i SVG-läget för samma läge (utan att spelet går framåt)
+#[cfg(not(target_arch = "wasm32"))]
+pub fn rita_nu() -> String { spel().rita(0.0).to_string() }
