@@ -21,10 +21,10 @@ struct DelNat { id: u32, horn: Vec<u32>, index: Vec<u32>, h_off: u32, i_off: u32
 
 fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
 
-pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)> }
+pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32)> }
 
 impl Gl {
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![] } }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000) } }
 
     /// en bildruta: delarna (bild.rs skriver bilden i delar; en del som bara flyttats skrivs "<!--t dx dy-->" + samma
     /// text som förut) → trianglar. En del vars text inte ändrats återanvänds helt, bara förskjuten; bara delar som
@@ -33,16 +33,19 @@ impl Gl {
         self.horn.clear(); self.index.clear();
         self.tid_nya = 0.0; self.nya = 0; self.bild_nr += 1;
         #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
-        let mut delar: Vec<(f32, f32, &str)> = vec![];
-        for lager in bild.split("<!--lager-->") { for d in lager.split("<!--del-->") {
+        // (2026-12-09) bilden delas i ett svep över '<' (memchr), och samtidigt märks delarna med definitioner: förut
+        // söktes hela texten (500 kB) igenom sex gånger med strängsökning, 9 % av tiden
+        let (delar_text, med_def) = dela(bild);
+        let mut delar: Vec<(f32, f32, &str)> = Vec::with_capacity(delar_text.len());
+        for d in delar_text {
             if let Some(r) = d.strip_prefix("<!--t ") { if let Some(e) = r.find("-->") { let mut it = r[..e].split_whitespace().filter_map(|x| x.parse::<f32>().ok()); delar.push((it.next().unwrap_or(0.0), it.next().unwrap_or(0.0), &r[e + 3..])); continue; } }
             delar.push((0.0, 0.0, d));
-        } }
+        }
         // först delarna med definitioner (textens tecken, gradienter, färgklasser), när de ändrats; deras text ingår i
         // nyckeln för varje del, så att en del ritas om när tecknen eller färgerna bytts
         let mut stil = 0u64;
-        for (_, _, d) in &delar {
-            if d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient") {
+        for (j, (_, _, d)) in delar.iter().enumerate() {
+            if med_def[j] {
                 // bara definitionerna själva: delen kan också rita (himlen, molnen som driver) och ändras då varje bildruta
                 let h = hash(&definitioner(d)); stil = stil.rotate_left(5) ^ h;
                 if self.defdelar.insert(h) {
@@ -75,11 +78,17 @@ impl Gl {
             // en del som är ett enda element med en transform (en kroppsdel, ett huvud, ett moln): formen utan
             // transformen är nyckeln, transformen blir delens matris i grafikkortet. Samma kroppsdel i en ny pose är då
             // samma trianglar, bara vridna – ingenting läses eller styckas om när figurerna rör sig.
-            let (t, delar2) = match egen_transform(d) { Some((t, b)) => (t, Some(b)), None => ([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], None) };
-            let skala = (t[0] * t[3] - t[1] * t[2]).abs().sqrt().max(1e-4);
-            // nyckeln: delens text utan transformen, stilen och skalans steg (snabb hash, ingen kopia av texten)
-            let (b0, b1) = delar2.unwrap_or((d, ""));
-            let nyckel = snabb_hash(b1.as_bytes(), snabb_hash(b0.as_bytes(), stil ^ (skala.log2().floor() as i32 as u64).wrapping_mul(0x9E37_79B9)));
+            // (2026-12-09) delens hela text → nyckel och matris, ihågkommet: samma text nästa bild behöver inte läsas igen
+            // (transformen lästes förut för varje del i varje bild: 11 % av tiden)
+            let hd = snabb_hash(d.as_bytes(), stil);
+            let (nyckel, t, skala) = match self.minne.get(&hd) { Some(&v) => v, None => {
+                let (t, delar2) = match egen_transform(d) { Some((t, b)) => (t, Some(b)), None => ([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], None) };
+                let skala = (t[0] * t[3] - t[1] * t[2]).abs().sqrt().max(1e-4);
+                // nyckeln: delens text utan transformen, stilen och skalans steg (snabb hash, ingen kopia av texten)
+                let (b0, b1) = delar2.unwrap_or((d, ""));
+                let nyckel = snabb_hash(b1.as_bytes(), snabb_hash(b0.as_bytes(), stil ^ (skala.log2().floor() as i32 as u64).wrapping_mul(0x9E37_79B9)));
+                if self.minne.len() > 50_000 { self.minne.clear(); }
+                self.minne.insert(hd, (nyckel, t, skala)); (nyckel, t, skala) } };
             let mat = [t[0], t[1], t[2], t[3], t[4] + dx, t[5] + dy];
             if let Some(m) = self.delnat.get_mut(&nyckel) {
                 m.1 = n;
@@ -87,7 +96,7 @@ impl Gl {
             } else {
                 #[cfg(not(target_arch = "wasm32"))] let t1 = std::time::Instant::now();
                 #[cfg(not(target_arch = "wasm32"))] let tdel = std::time::Instant::now();
-                let utan: std::borrow::Cow<str> = match delar2 { Some((b0, b1)) => format!("{b0}{b1}").into(), None => d.into() };
+                let utan: std::borrow::Cow<str> = match egen_transform(d).map(|x| x.1) { Some((b0, b1)) => format!("{b0}{b1}").into(), None => d.into() };
                 let lista = scen::las_del(&utan, &mut self.defs);
                 #[cfg(not(target_arch = "wasm32"))] { self.tid_las += t1.elapsed().as_secs_f32() * 1000.0; }
                 self.horn.clear(); self.index.clear();
@@ -340,7 +349,8 @@ fn egen_transform(d: &str) -> Option<([f32; 6], (&str, &str))> {
     // bara en rot: räkna element på djup 0 (kommentarer hoppas över)
     let b = d.as_bytes(); let (mut i, mut djup, mut rotter) = (0usize, 0i32, 0);
     while i < b.len() {
-        if b[i] != b'<' { i += 1; continue; }
+        // nästa '<' med memchr (förut byte för byte)
+        match d[i..].find('<') { Some(p) => i += p, None => break }
         if d[i..].starts_with("<!--") { i = d[i..].find("-->").map(|e| i + e + 3).unwrap_or(b.len()); continue; }
         let e = match d[i..].find('>') { Some(e) => i + e, None => return None };
         if b[i + 1] == b'/' { djup -= 1; } else { if djup == 0 { rotter += 1; } if b[e - 1] != b'/' { djup += 1; } }
@@ -350,8 +360,8 @@ fn egen_transform(d: &str) -> Option<([f32; 6], (&str, &str))> {
     let tagg_slut = d.find('>')?;
     let a = d[..tagg_slut].find(" transform=\"")?;
     let v0 = a + 12; let v1 = v0 + d[v0..].find('"')?;
-    let m: svgtypes::Transform = d[v0..v1].parse().ok()?;
-    Some(([m.a as f32, m.b as f32, m.c as f32, m.d as f32, m.e as f32, m.f as f32], (&d[..a], &d[v1 + 1..])))
+    let m = match las_transform(&d[v0..v1]) { Some(m) => m, None => { let m: svgtypes::Transform = d[v0..v1].parse().ok()?; [m.a as f32, m.b as f32, m.c as f32, m.d as f32, m.e as f32, m.f as f32] } };
+    Some((m, (&d[..a], &d[v1 + 1..])))
 }
 
 /// ord (4 byte) per hörn
@@ -386,4 +396,55 @@ fn snabb_hash(b: &[u8], fro: u64) -> u64 {
     for w in &mut c { h = (h.rotate_left(5) ^ u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]])).wrapping_mul(K); }
     for &x in c.remainder() { h = (h.rotate_left(5) ^ x as u64).wrapping_mul(K); }
     h
+}
+
+/// Bilden i delar ("<!--lager-->" och "<!--del-->" skiljer), och för varje del om den har definitioner (<defs>, <style>,
+/// <symbol>, gradienter). Ett svep: bara vid varje '<' (memchr) jämförs några byte.
+fn dela(bild: &str) -> (Vec<&str>, Vec<bool>) {
+    let b = bild.as_bytes();
+    let (mut delar, mut def) = (Vec::with_capacity(2048), Vec::with_capacity(2048));
+    let (mut start, mut i, mut har) = (0usize, 0usize, false);
+    while let Some(p) = bild[i..].find('<') {
+        let j = i + p; let r = &b[j..];
+        let skilje = if r.starts_with(b"<!--del-->") { 10 } else if r.starts_with(b"<!--lager-->") { 12 } else { 0 };
+        if skilje > 0 { delar.push(&bild[start..j]); def.push(har); har = false; start = j + skilje; i = start; continue; }
+        if !har && (r.starts_with(b"<defs") || r.starts_with(b"<symbol") || r.starts_with(b"<style") || r.starts_with(b"<linearGradient") || r.starts_with(b"<radialGradient")) { har = true; }
+        i = j + 1;
+    }
+    delar.push(&bild[start..]); def.push(har);
+    (delar, def)
+}
+
+/// En transformlista som bilden skriver den (matrix, translate, scale, rotate med tal), utan svgtypes: den lästes för
+/// varje del i varje bildruta och tog 11 % av tiden. Något annat → None (då får svgtypes läsa den).
+fn las_transform(t: &str) -> Option<[f32; 6]> {
+    let mul = |a: [f32; 6], b: [f32; 6]| [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    let mut m = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let mut rest = t.trim();
+    while !rest.is_empty() {
+        let o = rest.find('(')?; let s = rest.find(')')?; if s < o { return None; }
+        let namn = rest[..o].trim();
+        let mut tal = [0f32; 6]; let mut n = 0;
+        for x in rest[o + 1..s].split(|c: char| c == ' ' || c == ',').filter(|x| !x.is_empty()) { if n == 6 { return None; } tal[n] = x.parse().ok()?; n += 1; }
+        let f = match (namn, n) {
+            ("matrix", 6) => tal,
+            ("translate", 1) => [1.0, 0.0, 0.0, 1.0, tal[0], 0.0],
+            ("translate", 2) => [1.0, 0.0, 0.0, 1.0, tal[0], tal[1]],
+            ("scale", 1) => [tal[0], 0.0, 0.0, tal[0], 0.0, 0.0],
+            ("scale", 2) => [tal[0], 0.0, 0.0, tal[1], 0.0, 0.0],
+            ("rotate", 1) => { let (s, c) = tal[0].to_radians().sin_cos(); [c, s, -s, c, 0.0, 0.0] }
+            _ => return None,
+        };
+        m = mul(m, f);
+        rest = rest[s + 1..].trim_start_matches([' ', ',']);
+    }
+    Some(m)
+}
+#[test] fn transform_prov() {
+    for t in ["matrix(0.5 0.1 -0.1 0.5 10 20)", "translate(3 4) translate(1.5 -2) rotate(30) scale(2 1.5)", "translate(7)", "scale(2)", "translate(1,2) rotate(-12.5)"] {
+        let s: svgtypes::Transform = t.parse().unwrap(); let a = las_transform(t).unwrap();
+        for (x, y) in a.iter().zip([s.a, s.b, s.c, s.d, s.e, s.f]) { assert!((x - y as f32).abs() < 1e-4, "{t}: {a:?}"); }
+    }
+    assert!(las_transform("skew(3)").is_none());
+    let (d, f) = dela("a<!--del-->b<defs/><!--lager-->c<!--del--><linearGradient/>"); assert_eq!(d, vec!["a", "b<defs/>", "c", "<linearGradient/>"]); assert_eq!(f, vec![false, true, false, true]);
 }

@@ -75,3 +75,8 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 - Menyn: Mätprov. Stegen i `design/matprov.rs`; rapporten per ritväg och steg (bilder/s, median, 95/99 %, sämsta, sena, spelet, ritning) och rådata per bildruta.
 - Hack var ~300:e bild: `scen::las_del` cachade banor upp till 40 000 och tömde; borttaget.
 - Uppladdning "kopia" (standard): en STREAM-buffert per bild + copyBufferSubData; "direkt": bufferSubData per del. Provet jämför dem.
+
+## 2026-12-09: användarens mätprov
+- Mac, Intel Iris Plus 655 (Metal), 145 Hz. Kopia: 144 upp till 10 personer, 101 med 50, 69–83 med kamera; arbete 9,5–14 ms per bild. Direkt: 3–4 bilder/s. SVG: 20 med 50 personer.
+- Därefter −23 % instruktioner i steget med 50 personer (callgrind): `minne` (text → nyckel, matris), `las_transform`, `dela`, `rigg::KAPSLAR`, `slap_steg`, figurens läge på 3 mm.
+- Nästa: figurerna utan text i WebGL-läget (skelettet direkt till grafikkortet), och block som ritas om när kameran rör sig.

@@ -207,5 +207,6 @@ for (fran, till) in krokar {
 }
 let Some(i) = ut.find("<script") else { bail!("ingen <script> i sidan") };
 ut.insert_str(i, &format!("<script>{gl_js}</script>"));
+let ut = ut.replace("Mätprov (fps, ca 2,5 min)", &format!("Mätprov (fps, ca {} min)", format!("{:.1}", minuter).replace('.', ",")));
 write("ut/spelet_webgl.html", &ut)?;
 println!("ut/spelet_webgl.html: {} KB (G växlar WebGL/SVG, F visar fps)", ut.len() / 1024);

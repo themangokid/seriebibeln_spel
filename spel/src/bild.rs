@@ -322,7 +322,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
             let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
             // ritad kring (0, 0) och flyttad del för del: tunikan, manteln och huvudet blir samma form var figuren än står
             let mut t = String::new();
-            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc / 100.0, vv, &ans, a.slap, lw);
+            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc / 100.0, vv, &ans, slap_steg(a.slap), lw);
             flytta_delar(s, &t, x, y);
         }
     }
@@ -763,9 +763,12 @@ fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([
             if (e.cam.z - k.pos.z).abs() < 1e-4 && (e.f - k.f).abs() < 1e-3 && fel < tol && tx.abs() <= marg * k.w + 0.01 && ty.abs() <= marg * k.h + 0.01 {
                 // samma del? giltig: delens egna data; annars ritas den med den gamla kameran och jämförs
                 let samma = match giltig { Some(g) => g == e.giltig, None => { let kr = Kamera { pos: e.cam, skak: e.skak, ..*k }; let mut t = String::new(); rita(&mut t, &kr); t == e.inne } };
-                if samma { let m = format!("<!--t {} {}-->", N(tx), N(ty)); s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; return; }
+                if samma { let m = format!("<!--t {} {}-->", N(tx), N(ty)); s.push_str(&m); skriv_delar(s, &e.inne, &m); e.sedd = n; #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[0] += 1); return; }
+                #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[2] += 1);
+            } else { #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[3] += 1);
             }
         }
+        #[cfg(not(target_arch = "wasm32"))] TRAFF.with(|t| t.borrow_mut()[1] += 1);
         let mut inne = String::new(); rita(&mut inne, k);
         s.push_str("<!--t 0 0-->"); skriv_delar(s, &inne, "<!--t 0 0-->");
         c.1.insert(id, Cachad { cam: k.pos, f: k.f, skak: k.skak, giltig: giltig.unwrap_or(0), dmin, dmax, inne, sedd: n });
@@ -837,8 +840,9 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
         p.planta.hash(&mut h);
     } else { (b(a.fas), b(a.vel.x), b(a.vel.z)).hash(&mut h); }
     // läget på en millimeter när (det som syns: ~0,1 bildpunkt); en stilla figur darrar annars i fysiken
-    for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 1000.0).round() as i32).hash(&mut h); }
-    for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, a.slap] { b(x).hash(&mut h); }
+    // (2026-12-09) på 3 mm när: en stilla figur som darrade en millimeter i fysiken ritades om i var fjärde bild
+    for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 333.0).round() as i32).hash(&mut h); }
+    for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, slap_steg(a.slap)] { b(x).hash(&mut h); }
     (a.mun, a.min).hash(&mut h);
     (a.blink < 0.0, a.sover, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
     h.finish()
@@ -895,3 +899,11 @@ fn en_rot(d: &str) -> bool {
     }
     rotter == 1 && djup == 0
 }
+
+/// Mantelns släp i steg om en halv grad (2026-12-09): det närmar sig sitt mål utan att nå fram, så en stilla figur
+/// fick en ny bild i varje bildruta (mätprovet: varje figur ritades om varje bild)
+pub fn slap_steg(s: f32) -> f32 { (s * 2.0).round() / 2.0 }
+
+// prov: cachade delar [träffar, ritade om, ändrade, kameran/felet] (nativt)
+#[cfg(not(target_arch = "wasm32"))]
+thread_local! { pub static TRAFF: std::cell::RefCell<[usize; 4]> = Default::default(); }

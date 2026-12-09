@@ -254,6 +254,7 @@ fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
 /// sina egna koordinater (från 0 0 längs x, så lång som benet) med en transform som vrider och flyttar den till leden
 /// (2026-12-08): formen är då densamma bild efter bild – bara vridningen ändras när figuren rör sig – så att WebGL kan
 /// återanvända trianglarna (förut var varje pose nya former i skärmkoordinater). Bilden blir densamma.
+thread_local! { static KAPSLAR: std::cell::RefCell<std::collections::HashMap<(u32, u32, u32), String>> = Default::default(); }
 fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f32) {
     let lokal = |a: (f32, f32), b: (f32, f32), ra: f32, rb: f32| -> (String, String) {
         let (dx, dy) = (b.0 - a.0, b.1 - a.1); let l = (dx * dx + dy * dy).sqrt();
@@ -264,12 +265,18 @@ fn lem(s: &mut String, delar: &[((f32, f32), (f32, f32), f32, f32, &str)], lw: f
         // matrisen sträcker formen till rätt längd, rundningen i ändarna blir högst 1,5 % oval – syns inte
         let lq = if l > 8.0 { 1.03f32.powf((l.ln() / 1.03f32.ln()).round()) } else { ((l * 4.0).round() / 4.0).max(0.25) };
         let sx = l / lq;
-        let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (lq, 0.0), ra, rb);
+        // (2026-12-09) kapselns bana ihågkommen per längd och radier (radierna på en tjugondels bildpunkt): att skriva
+        // bågarna som text var den största kostnaden när figurerna ritades om
+        let (qa, qb) = ((ra * 20.0).round() / 20.0, (rb * 20.0).round() / 20.0);
+        let d = KAPSLAR.with(|k| { let mut k = k.borrow_mut(); if k.len() > 4000 { k.clear(); } k.entry((lq.to_bits(), qa.to_bits(), qb.to_bits())).or_insert_with(|| { let mut d = String::new(); kapsel_d(&mut d, (0.0, 0.0), (lq, 0.0), qa, qb); d }).clone() });
         (d, format!("matrix({} {} {} {} {} {})", N4(c * sx), N4(sn * sx), N4(-sn), N4(c), N(a.0), N(a.1)))
     };
     // varje kapsel en egen del i bilden (bild::DEL): en del med bara en transform kan WebGL rita ur sparade trianglar
-    for (a, b, ra, rb, _) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"#, N(lw * 2.0)); }
-    for (a, b, ra, rb, c) in delar { let (d, t) = lokal(*a, *b, *ra, *rb); s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{c}"/>"#); }
+    // varje kapsel räknas en gång (förut två: en för konturen, en för fyllningen)
+    let lokala: Vec<(String, String)> = delar.iter().map(|(a, b, ra, rb, _)| lokal(*a, *b, *ra, *rb)).collect();
+    let bredd = N(lw * 2.0);
+    for (d, t) in &lokala { s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{KONTUR}" stroke="{KONTUR}" stroke-width="{bredd}" stroke-linejoin="round"/>"#); }
+    for ((d, t), (_, _, _, _, c)) in lokala.iter().zip(delar) { s.push_str(crate::bild::DEL); w!(s, r#"<path d="{d}" transform="{t}" fill="{c}"/>"#); }
     s.push_str(crate::bild::DEL);
 }
 /// en lins från a till b, bredast på mitten (w = halva bredden): veck, ljuskanter. Skärmkoordinater.

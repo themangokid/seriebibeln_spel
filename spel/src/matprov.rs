@@ -101,3 +101,5 @@ fn bana_prov() {
 pub fn prov_start_rs() { prov_start() }
 pub fn prov_steg_rs() -> i32 { prov_steg() }
 pub fn prov_tid_rs() -> f32 { prov_tid() }
+/// nativt prov: börja vid ett visst steg utan skylten
+pub fn prov_start_fran(steg: usize) { prov_start(); let l = lage(); l.fore = 0.0; l.steg = steg; bygg(&STEG[steg]); }

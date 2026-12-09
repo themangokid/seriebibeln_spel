@@ -27,5 +27,6 @@ pub const STEG: &[Steg] = &[
     Steg { namn: "kameran dras (högerklick)", hus: 1.0, regn: true, folk: 50, styr: Styr::Panorera, sek: 4.0 },
 ];
 
-/// ritvägarna som provas, i ordning: WebGL med uppladdning via kopia i grafikkortet, WebGL med direkt uppladdning, SVG
-pub const VAGAR: &[&str] = &["WebGL (kopia)", "WebGL (direkt)", "SVG"];
+/// ritvägarna som provas, i ordning. 2026-12-09: "WebGL (direkt)" (bufferSubData per del) gav 3–4 bilder/s på
+/// användarens Mac (Intel Iris, Metal) mot 69–144 med kopian; den provas inte längre (namnet med "direkt" slår på den).
+pub const VAGAR: &[&str] = &["WebGL", "SVG"];
