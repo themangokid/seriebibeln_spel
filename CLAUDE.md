@@ -64,6 +64,13 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## Bibelspelet 2027 (2026-12-07)
 - Användarens stora prompt sparad ordagrant i `prompter/bibelspelet-2027.md`; planen i `prompter/PLAN-2027.md`: tolv numrerade prompter. **Han väljer vilka och i vilken ordning; kör inget innan.** Minst en incheckning per prompt. Grundregel: texten och rätt talare först, spelet får aldrig arbeta emot oss; avancerad spelmekanik dokumenteras men byggs inte än.
 
+## En sanning (2026-12-09)
+- **Bibeltexten är den enda sanningen** och ändras aldrig. Alla andra källor (Theographic, STEPBible, OpenBible, MACULA, BibleData, seriens plan) är vittnen som kopplas till versnyckeln; krockar mellan dem dokumenteras alltid, även när de kan lösas.
+- Två nivåer: det texten säger (resor "från X till Y", platser som nämns, talare) får **aldrig** vara fel i spelet. Var en vers utspelar sig när texten inte säger det får vara en gissning – då visar spelet en not ("Platsen anges inte i texten – vi visar …").
+- Arbeta med program (rx/rsk, metaprogram, diffar), inte genom att läsa allt själv.
+- **Research-rutin:** behöver något kollas på nätet, fråga: "Kan du slå på research?"
+- BibleData får användas (2026-12-09, ja från användaren).
+
 ## Bibeldata (prompt 3, 2026-12-07/08)
 - `spel/gen/bibeldata.rs` → `spel/lib/bibeldata.sqlite`, uppslag `rsk tools/vers.rs BOK K:V`. Zip-filerna i `../bibel/kalla/oppna` (utanför repot). Talare: MACULA (NT) och STEPBible TAHOT (GT, berättande "och han sa X").
 - **BibleData** (Brady Stephenson, CC BY 4.0, `bible-data-main.zip`) ligger bredvid men används inte än: tredje källa för personer per vers, namn/titlar till samma person, släktskap, livslängder (åldrande), Naves ämnen (trådar). Användaren 2026-12-08: "vänta, men fråga när vi kommer dit" – **fråga honom när massproduktionen av material börjar.**
