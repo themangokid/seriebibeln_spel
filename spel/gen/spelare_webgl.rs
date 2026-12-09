@@ -12,7 +12,7 @@ let sida = read("ut/spelet.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
-var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glUh = null, glUi = null, glDirekt = false;
+var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
 // delarna ligger i två stora buffertar (hörn, index) och ritas med ett enda anrop per bildruta (WEBGL_multi_draw):
 // delens matris hämtas ur en textur med anropets nummer (gl_DrawID). Förut: en buffert och VAO per del, fyra anrop per del.
 function glStart(ex) {
@@ -38,14 +38,15 @@ function glStart(ex) {
     glTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    glMt = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, glMt);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // (2026-12-09) matriserna och uppladdningen i tre omgångar som roteras, skapade en gång och bara skrivna i:
+    // förut gjordes texturen och två buffertar om i varje bildruta, och drivrutinen fick städa upp tusentals
+    // kasserade resurser (troligen hacken med jämna mellanrum)
+    for (var j = 0; j < 3; j++) { glMts.push({ t: null, kap: 0 }); glUpp.push({ h: null, hn: 0, i: null, iN: 0 }); }
     gl.activeTexture(gl.TEXTURE0);
     glRader = gl.getUniformLocation(pr, "rader"); gl.uniform1i(gl.getUniformLocation(pr, "t"), 0); gl.uniform1i(gl.getUniformLocation(pr, "mt"), 1);
     // uppladdningens två buffertar binds först i en egen VAO (en indexbuffert hör till den VAO som är bunden)
     glTomVao = gl.createVertexArray(); gl.bindVertexArray(glTomVao);
-    glUh = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glUh); glUi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glUi);
+    for (var j = 0; j < 3; j++) { var u = glUpp[j]; u.h = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, u.h); u.i = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, u.i); }
     glVao = gl.createVertexArray(); gl.bindVertexArray(glVao);
     glHb = glBuffert(gl.ARRAY_BUFFER, null, ex.gl_kap_horn() * 20); glIb = glBuffert(gl.ELEMENT_ARRAY_BUFFER, null, ex.gl_kap_index() * 4);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -75,7 +76,9 @@ function glRita() {
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
     var dpr = window.devicePixelRatio || 1; var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; }
-    glDuk.style.left = x0 + "px"; glDuk.style.top = y0 + "px"; glDuk.style.width = bw + "px"; glDuk.style.height = bh + "px";
+    // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
+    var lage = x0 + "," + y0 + "," + bw + "," + bh;
+    if (lage != glLage) { glLage = lage; glDuk.style.left = x0 + "px"; glDuk.style.top = y0 + "px"; glDuk.style.width = bw + "px"; glDuk.style.height = bh + "px"; }
     var nd = glEx.gl_bygg();
     gl.bindVertexArray(glVao);
     // buffertarna växer om delarna inte längre får plats
@@ -94,10 +97,15 @@ function glRita() {
       }
     } else if (nn > 0) {
       // kopia: allt nytt i två nya små buffertar (ett anrop var), sedan kopierar grafikkortet delarna på plats i sin egen ordning
+      // omgången som användes för tre bilder sedan (grafikkortet är klart med den); växer bara när den inte räcker
+      var u = glUpp[glRunda % 3], hl = glEx.gl_upp_h_len(), il = glEx.gl_upp_i_len();
       gl.bindVertexArray(glTomVao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, glUh); gl.bufferData(gl.ARRAY_BUFFER, new Uint32Array(mem, glEx.gl_upp_h_ptr(), glEx.gl_upp_h_len()), gl.STREAM_DRAW);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glUi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mem, glEx.gl_upp_i_ptr(), glEx.gl_upp_i_len()), gl.STREAM_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, u.h); if (hl * 4 > u.hn) { u.hn = Math.max(hl * 4, u.hn * 2, 65536); gl.bufferData(gl.ARRAY_BUFFER, u.hn, gl.DYNAMIC_DRAW); glLogg.vaxt++; }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint32Array(mem, glEx.gl_upp_h_ptr(), hl));
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, u.i); if (il * 4 > u.iN) { u.iN = Math.max(il * 4, u.iN * 2, 65536); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u.iN, gl.DYNAMIC_DRAW); glLogg.vaxt++; }
+      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, new Uint32Array(mem, glEx.gl_upp_i_ptr(), il));
       gl.bindVertexArray(glVao);
+      var glUh = u.h, glUi = u.i;
       gl.bindBuffer(gl.COPY_READ_BUFFER, glUh); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glHb.b);
       for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_horn_fran(i) * 20, glEx.gl_ny_horn_off(i) * 20, glEx.gl_ny_horn_len(i) * 4); }
       gl.bindBuffer(gl.COPY_READ_BUFFER, glUi); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glIb.b);
@@ -112,7 +120,20 @@ function glRita() {
     gl.uniform1f(glRader, Math.max(rader, 1));
     // delarnas matriser (a b c d e f): två punkter per del, 1024 delar per rad
     var mr = glEx.gl_mat_rader();
-    gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 2048, mr, 0, gl.RGBA, gl.FLOAT, new Float32Array(mem, glEx.gl_mat_ptr(), mr * 8192)); gl.activeTexture(gl.TEXTURE0);
+    var mt = glMts[glRunda % 3];
+    gl.activeTexture(gl.TEXTURE1);
+    if (mr > mt.kap) {
+      // en ny textur bara när raderna inte räcker (fast storlek, texStorage2D); annars skrivs den gamla
+      if (mt.t) { gl.deleteTexture(mt.t); }
+      mt.kap = Math.max(mr, mt.kap * 2, 2); mt.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, mt.t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 2048, mt.kap); glLogg.vaxt++;
+    } else { gl.bindTexture(gl.TEXTURE_2D, mt.t); }
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 2048, mr, gl.RGBA, gl.FLOAT, new Float32Array(mem, glEx.gl_mat_ptr(), mr * 8192));
+    gl.activeTexture(gl.TEXTURE0);
+    glRunda++;
+    glLogg.nd = nd; glLogg.nn = nn; glLogg.kb = (glEx.gl_upp_h_len() + glEx.gl_upp_i_len()) * 4 / 1024;
     // bildrutans delar i målarordning
     var off = new Int32Array(mem, glEx.gl_off_ptr(), nd), antal = new Int32Array(mem, glEx.gl_n_ptr(), nd);
     if (glMulti) { if (nd > 0) { glMulti.multiDrawElementsWEBGL(gl.TRIANGLES, antal, 0, gl.UNSIGNED_INT, off, 0, nd); } }
@@ -127,6 +148,7 @@ function provSkylt(text) {
   provDiv.style.display = "block"; provDiv.textContent = text;
 }
 function glProvBild(t, wasm, rit) {
+  glLoggBild(t, wasm, rit);
   if (!glEx || typeof glEx.prov_steg !== "function") { return; }
   var st = glEx.prov_steg();
   if (st == -3) { return; }
@@ -141,6 +163,34 @@ function glProvBild(t, wasm, rit) {
   if (st != provForra) { provForra = st; provSkylt("Mätprov · " + PROV_VAGAR[vag] + " · steg " + (steg + 1) + " av " + PROV_STEG.length + ": " + PROV_STEG[steg][0]); }
   var tid = glEx.prov_tid();
   provRader.push([vag, steg, t - provStart, wasm, rit, tid >= PROV_UPPVARM ? 1 : 0, glPa ? 1 : 0]);
+}
+// Logg (tangenten L, 2026-12-09): varje bildruta medan man spelar som vanligt – avstånd, spelet, ritningen, nya delar,
+// uppladdat, nya resurser i grafikkortet, wasm-minnet och JavaScript-minnet (Chrome). L igen: rapporten att kopiera.
+window.addEventListener("keydown", function (e) {
+  if (e.code != "KeyL" || e.repeat) { return; }
+  if (!glLogg.pa) { glLogg.pa = true; glLogg.rader = []; glLogg.start = performance.now(); provSkylt("Loggar varje bild – spela som vanligt, tryck L igen för att stoppa"); setTimeout(function () { if (provDiv && glLogg.pa) { provDiv.style.display = "none"; } }, 2500); }
+  else { glLogg.pa = false; glLoggRapport(); }
+});
+function glLoggBild(t, wasm, rit) {
+  if (!glLogg.pa) { glLogg.forra = t; return; }
+  var mb = glEx && glEx.memory ? glEx.memory.buffer.byteLength / 1048576 : 0;
+  var hp = performance.memory ? performance.memory.usedJSHeapSize / 1048576 : -1;
+  glLogg.rader.push([t - glLogg.start, t - glLogg.forra, wasm, rit, glPa ? glLogg.nd : -1, glPa ? glLogg.nn : -1, glPa ? glLogg.kb : -1, glLogg.vaxt, mb, hp]);
+  glLogg.forra = t; glLogg.vaxt = 0;
+}
+function glLoggRapport() {
+  var r = glLogg.rader, ut = [];
+  var d = r.map(function (x) { return x[1]; }).slice().sort(function (a, b) { return a - b; }); var takt = d.length ? d[Math.floor(d.length / 2)] : 16.7;
+  var sena = r.filter(function (x) { return x[1] > takt * 1.5; });
+  ut.push("LOGG " + new Date().toISOString() + " · " + navigator.userAgent);
+  ut.push("bilder " + r.length + " · takt (median) " + takt.toFixed(2) + " ms · sena (> 1,5 × takten) " + sena.length + (glFel ? " · WebGL-fel: " + glFel : ""));
+  // de sena bilderna med tid: syns ett mönster (var n:e sekund) och vad hände just då?
+  ut.push("sena bilder: tid s; avstånd ms; spelet ms; ritning ms");
+  for (var i = 0; i < sena.length; i++) { var x = sena[i]; ut.push((x[0] / 1000).toFixed(2) + "; " + x[1].toFixed(1) + "; " + x[2].toFixed(2) + "; " + x[3].toFixed(2)); }
+  ut.push("");
+  ut.push("rådata: tid ms;avstånd ms;spelet ms;ritning ms;ritanrop;nya delar;uppladdat kB;nya resurser;wasm MB;js MB");
+  for (var i = 0; i < r.length; i++) { var x = r[i]; ut.push(x[0].toFixed(1) + ";" + x[1].toFixed(2) + ";" + x[2].toFixed(3) + ";" + x[3].toFixed(3) + ";" + x[4] + ";" + x[5] + ";" + x[6].toFixed(1) + ";" + x[7] + ";" + x[8].toFixed(1) + ";" + x[9].toFixed(1)); }
+  visaRapport("Loggen är klar. Kopiera texten (eller spara filen) och skicka den till Claude.", ut.join("\n"), "logg.txt");
 }
 function provKvantil(a, q) { if (a.length == 0) { return 0; } var i = Math.min(a.length - 1, Math.floor(q * (a.length - 1) + 0.5)); return a[i]; }
 function provRapport() {
@@ -166,18 +216,20 @@ function provRapport() {
   r.push("");
   r.push("rådata: ritväg;steg;tid ms;spelet ms;ritning ms;räknas;webgl");
   for (var i = 0; i < provRader.length; i++) { var a = provRader[i]; r.push(a[0] + ";" + a[1] + ";" + a[2].toFixed(2) + ";" + a[3].toFixed(3) + ";" + a[4].toFixed(3) + ";" + a[5] + ";" + a[6]); }
-  var text = r.join("\n");
+  visaRapport("Mätprovet är klart. Kopiera texten (eller spara filen) och skicka den till Claude.", r.join("\n"), "matprov.txt");
+  if (gl && !glFel) { glPa = true; glDuk.style.display = "block"; } glDirekt = false;
+}
+function visaRapport(rubriktext, text, filnamn) {
   if (provDiv) { provDiv.style.display = "none"; }
   var ruta = document.createElement("div"); ruta.style.cssText = "position:fixed;inset:40px;z-index:30;background:#1f1b18;color:#f2e6d0;font:14px system-ui,sans-serif;padding:14px;border-radius:8px;display:flex;flex-direction:column;gap:8px";
-  var rubrik = document.createElement("div"); rubrik.textContent = "Mätprovet är klart. Kopiera texten (eller spara filen) och skicka den till Claude.";
+  var rubrik = document.createElement("div"); rubrik.textContent = rubriktext;
   var falt = document.createElement("textarea"); falt.id = "matprov_rapport"; falt.value = text; falt.readOnly = true; falt.style.cssText = "flex:1;font:12px ui-monospace,monospace;background:#120f0d;color:#f2e6d0;border:1px solid #5a4a3a";
   var rad = document.createElement("div"); rad.style.cssText = "display:flex;gap:8px";
   function knapp(namn, gor) { var b = document.createElement("button"); b.textContent = namn; b.addEventListener("click", gor); rad.appendChild(b); return b; }
   var kopiera = knapp("Kopiera", function () { falt.select(); var ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(text); ok = true; } else { ok = document.execCommand("copy"); } } catch (e) {} kopiera.textContent = ok ? "Kopierat" : "Markerat – tryck Ctrl/Cmd+C"; });
-  knapp("Spara som fil", function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "matprov.txt"; document.body.appendChild(a); a.click(); a.remove(); });
+  knapp("Spara som fil", function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = filnamn; document.body.appendChild(a); a.click(); a.remove(); });
   knapp("Stäng", function () { ruta.remove(); });
   ruta.appendChild(rubrik); ruta.appendChild(falt); ruta.appendChild(rad); document.body.appendChild(ruta);
-  if (gl && !glFel) { glPa = true; glDuk.style.display = "block"; } glDirekt = false;
 }
 
 "#####;

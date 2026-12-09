@@ -45,6 +45,25 @@ fn main() {
         return;
     }
     // TID: banan i 1500 bildrutor, figuren går fram och tillbaka; WebGL-vägens tid per 100 bildrutor (blir den långsammare?)
+    // HACK=N [SEK=60]: bana N som i sidan (WebGL-läget, global ritning), 10 s still, 10 s höger, 10 s vänster …;
+    // skriver bilderna som tar mer än dubbla medianen, med tid i sekunder och vad som var nytt (för hack med jämna mellanrum)
+    if let Ok(nr) = std::env::var("HACK") {
+        let nr: usize = nr.parse().unwrap_or(0); let sek: usize = std::env::var("SEK").ok().and_then(|v| v.parse().ok()).unwrap_or(60);
+        spel::init(1280.0, 720.0); spel::ladda_bana(nr); spel::bild::gl_lage(1); let g = spel::webgl::global();
+        println!("{}", spel::banor::BANOR[nr].0);
+        let mut tider = vec![];
+        for i in 0..sek * 144 {
+            let fas = (i / (144 * 10)) % 4; let t = match fas { 1 => spel::kontroller::HOGER, 3 => spel::kontroller::VANSTER, _ => 0 };
+            let t0 = std::time::Instant::now(); let (tt, _) = spel::tick_delat(1000.0 / 144.0, t); let t1 = std::time::Instant::now();
+            g.bygg(&spel::text_rs()); let tg = t1.elapsed().as_secs_f64() * 1000.0; let ts = (t1 - t0).as_secs_f64() * 1000.0;
+            let (_, nd, kb) = g.uppladdning(); let om = spel::bild::omritade_ta();
+            tider.push((i, ts, tt, tg, nd, kb, om, g.tid_las, g.tid_nya, g.nya));
+        }
+        let mut m: Vec<f64> = tider.iter().map(|x| x.1 + x.3).collect(); m.sort_by(|a, b| a.total_cmp(b)); let med = m[m.len() / 2];
+        println!("median {med:.2} ms, 99 % {:.2}, max {:.2}", m[m.len() * 99 / 100], m[m.len() - 1]);
+        for x in &tider { if x.1 + x.3 > (2.0 * med).max(med + 1.0) && x.0 > 144 { println!("{:6.2} s (bild {}): {:.2} ms = spelet {:.2} (steg {:.2}) + webgl {:.2} (läsa {:.2} trianglar {:.2} former {}), nya delar {}, {:.0} kB, omritade {}", x.0 as f64 / 144.0, x.0, x.1 + x.3, x.1, x.2, x.3, x.7, x.8, x.9, x.4, x.5, x.6); } }
+        return;
+    }
     if std::env::var("TID").is_ok() {
         // TID=N: bana N i design/banor.rs (standard 0; stressbanan är den sista)
         let nb = std::env::var("TID").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(0).min(spel::banor::BANOR.len() - 1);

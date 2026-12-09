@@ -106,3 +106,8 @@ cargo build --profile snabb --bin webgl_prov && ./target/snabb/webgl_prov && rsk
 ## 2026-12-09: topparna när kameran går
 - `OMRITA_PER_BILD` (4) i bild.rs: `cachad` och `cachad_plan` får visa en del som redan finns en bild till (felet ≤ 3 × tillåtet) när budgeten är slut; tvingas annars.
 - webgl_prov PROV: per steg median och 99 % av bildtiden, nya delar och omritningar per bild.
+
+## 2026-12-09: hack med jämna mellanrum (fix/hack)
+- Rust-sidan utan återkommande toppar på stora banan (`HACK=0 SEK=60 HAND=1 webgl_prov`: bildernas tid och lagrens händelser med sekunder).
+- Sidan: `glMts`/`glUpp` – tre omgångar matristextur (texStorage2D) och uppladdningsbuffertar, roterade; inga nya grafikresurser per bild.
+- L i spelet: logg per bild (`glLoggBild`, `glLoggRapport`), samma rapportruta som mätprovet (`visaRapport`).

@@ -112,6 +112,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-09
 
+- (fix/hack) användaren: på den stora banan faller fps från 144 till 60–80 med jämna mellanrum (var 5–10 s), inte i stressprovet. Mätt nativt (webgl_prov HACK=0, 60 s): spelet och ritningen i Rust har inga återkommande toppar (median 0,17 ms) – hacket sitter i webbläsaren/grafikkortet. Troligast: sidan skapade om matristexturen (texImage2D) och två uppladdningsbuffertar (bufferData) i varje bildruta – drivrutinen samlar kasserade resurser och städar med jämna mellanrum. Gjort: tre omgångar texturer och buffertar som skapas en gång och roteras (texStorage2D + texSubImage2D, bufferSubData), kanvasens stil skrivs bara vid ändring; tangenten L loggar varje bild under vanligt spel (avstånd, spelet, ritning, nya delar, uppladdat, nya resurser, wasm- och JS-minne) för att se mönstret.
+
 - Användaren: "Yes try to merge but don't force it". `main` hade inte ändrats sedan grenen skapades: `funktion/webgl` slogs ihop med `--no-ff`, kedjan bygger nu också WebGL-sidan; CLAUDE.md: WebGL standard, arbetet tillbaka på `main`.
 
 - (webgl) Användarens mätprov: WebGL 144 bilder/s i alla steg, 0 sena; arbete 2,2–2,5 ms med 50 personer, men var femte bild 4–7 ms när kameran går (husens sidor och markens band ritades om i klumpar). Gjort: högst 4 omritningar per bild i WebGL-läget, de andra visas en bild till med den gamla bilden flyttad (högst tre gånger det tillåtna felet, planen är exakta ändå). Nativt: 99 % av bilderna 3,6–4,2 → 2,4–3,0 ms, omritningar per bild högst 42 → 14–20. Det gamla lagertestet rättat (tunikans kropp har den mörkare skuggfärgen); alla 16 test gröna.
