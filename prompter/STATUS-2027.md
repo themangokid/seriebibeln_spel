@@ -20,7 +20,7 @@ Avstämd mot `PLAN-2027.md`, `LOGG.md`, grenarna och koden på `main` (aad01e9),
 
 ## Turlista framåt (förslag, du väljer)
 
-1. **Karta** (ny, din önskan 2026-12-09) – grunden för att automatiskt lägga in bibliska platser och bilder.
+1. ✅ **Karta** (2026-12-09): knappen Karta eller M i spelet. Nästa steg och riskerna: `IDEER-KARTA.md`.
 2. Prompt 4: tabellen film/spel/text – billig, styr allt annat.
 3. Prompt 7: Jona på rygg, ropbubblor, Jesu markör.
 4. Prompt 6: regn bara enligt texten, träd och moln.

@@ -65,6 +65,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // är bara ett mellanled för proven i webbläsaren
     ("spel: spelet (WebGL)", "cd spel && rx gen/spelare_webgl.rs".into(), s(&[]), false),
     ("spel: spelsidan i Chrome (4 böcker)", "cd spel && rx dev/sida.rs | tail -1".into(), s(&["spel/dev/sida.rs", "spel/dev/webblasare.rs"]), false),
+    ("spel: kartan i spelsidan (M)", "cd spel && rx dev/karta_sida.rs | tail -1".into(), s(&["spel/dev/karta_sida.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), false),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
     ("storlekar (städar själv över budget)", "rx dev/stada.rs auto | tail -3".into(), vec![], false),
