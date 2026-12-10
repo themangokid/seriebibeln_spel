@@ -8,4 +8,6 @@ pub const BANOR: &[(&str, &str)] = &[
     // stressprov (gen/stressbana.rs): den stora banan tio gånger, i rader bakåt så att allt syns samtidigt, och regn –
     // målet är jämna 144 bilder/s även här
     ("5. Över taken ×10 i regn (stressprov)", include_str!("banor_stress.txt")),
+    // IMPROV-Test (gen/improv.rs, 2026-12-10): en egyptisk stad ovanifrån med KLAD-målade hus – ett prov på hur mycket som går att generera
+    ("6. IMPROV-Test: Egypten ovanifrån", include_str!("banor_improv.txt")),
 ];

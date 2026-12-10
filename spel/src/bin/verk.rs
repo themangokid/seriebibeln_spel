@@ -478,7 +478,7 @@ fn main() {
             let sort = a.get(1).cloned().unwrap_or("busk".into());
             let mut reg = pensel::Reglage::default();
             let (mut fran, mut till) = (0u64, 8u64);
-            let mut farger: Vec<String> = spel::recept::RECEPT.iter().find(|r| r.0 == sort).map(|r| r.2.iter().map(|s| s.to_string()).collect()).unwrap_or(vec!["#5a7a42".into()]);
+            let mut farger: Vec<String> = spel::recept::alla().into_iter().find(|r| r.0 == sort).map(|r| r.2.iter().map(|s| s.to_string()).collect()).unwrap_or(vec!["#5a7a42".into()]);
             let mut ut = format!("/tmp/mala-{sort}.svg");
             for x in &a[2..] {
                 let Some((k, v)) = x.split_once('=') else { continue };
@@ -511,7 +511,7 @@ fn main() {
             // formen med färgen utskriven (palettens ordning kan skilja mellan nivåerna)
             let nyckel = |m: &pensel::drag::Motiv, d: &pensel::drag::Del| { use pensel::drag::Del::*; let c = m.palett.get(d.farg() as usize).copied().unwrap_or_default(); match d { Yta { ringar, .. } => format!("Y{c:?}{ringar:?}"), Band { pkt, .. } => format!("B{c:?}{pkt:?}"), Blad { a, b, w, .. } => format!("L{c:?}{a:?}{b:?}{w}") } };
             let (mut fel, mut alla) = (vec![], 0);
-            for (namn, _, farger) in spel::recept::RECEPT.iter() {
+            for (namn, _, farger) in spel::recept::alla().into_iter() {
                 for i in 0..fron {
                     let m = |n: u8| pensel::mala_med(namn, farger, pensel::fro(namn, i as usize), (-0.6, -0.8), pensel::Reglage { detalj: n, ..Default::default() });
                     let (nara, fjarr) = (m(0), m(2));
@@ -531,7 +531,7 @@ fn main() {
             let fron: usize = opt("fron").and_then(|s| s.parse().ok()).unwrap_or(4);
             let detalj: u8 = opt("detalj").and_then(|s| s.parse().ok()).unwrap_or(0);
             let ut = opt("ut").unwrap_or("/tmp/ark/alla.svg".into());
-            let recept: Vec<_> = spel::recept::RECEPT.iter().filter(|r| valda.as_ref().map(|v| v.iter().any(|x| x == r.0)).unwrap_or(true)).collect();
+            let recept: Vec<_> = spel::recept::alla().into_iter().filter(|r| valda.as_ref().map(|v| v.iter().any(|x| x == r.0)).unwrap_or(true)).collect();
             let (cw, ch) = (260.0f32, 220.0f32);
             let mut svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><style>{}</style><rect width="100%" height="100%" fill="#8fb4d8"/>"##, 110.0 + fron as f32 * cw, recept.len() as f32 * ch, spel::bild::toner_dag());
             for (rad, (namn, _, farger)) in recept.iter().enumerate() {
@@ -564,6 +564,7 @@ fn main() {
                         Hur::Tathet(l, _, h) => { let (za, zb) = sakernas_z_for(t, r.sort); let ha = (6000.0 - 14.0) * (zb - za) / 10_000.0; let d = n / ha; (format!("{l:.0}–{h:.0} /ha"), format!("{d:.0} /ha"), d >= l * 0.85 && d <= h * 1.15) }
                         Hur::Antal(l, _, h) => (format!("{l}–{h} st"), format!("{n:.0} st"), n >= l as f32 && n <= h as f32),
                         Hur::Rad(steg) => (format!("var {steg} m"), format!("{n:.0} st"), n > 0.0),
+                        Hur::Fast(x, z) => (format!("vid ({x}, {z})"), format!("{n:.0} st"), n <= 1.0),
                     };
                     println!("{:<13} {:<12} {:>22} {:>9} {} {}", t.namn, r.sort, rimligt, placerat, if ok { " " } else { "!" }, r.kalla.chars().take(70).collect::<String>());
                     if !ok { fel.push(format!("{} {}: {placerat}, rimligt {rimligt}", t.namn, r.sort)); }

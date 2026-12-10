@@ -81,6 +81,10 @@ pub struct Varld {
     pub malflagga: Option<(V3, bool)>,
     /// regn: 0 = inget, 1 = kraftigt (droppar i världen, bild.rs)
     pub regn: f32,
+    /// kulisser ur banans text (MOTIV-rader): penselns eller KLAD:s motiv, (sort, x, z, skala)
+    pub kuliss: Vec<(&'static str, f32, f32, f32)>,
+    /// kameran ur banans text (KAMERA-rad): höjd över marken (m) och horisontens läge (andel av bildens höjd) – ovanifrån
+    pub kamera: Option<(f32, f32)>,
 }
 
 // ---------------- platsernas mark ----------------
@@ -114,7 +118,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, ruta: 0 };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], kamera: None, ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();

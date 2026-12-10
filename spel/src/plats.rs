@@ -43,7 +43,7 @@ pub fn byggare(typ: usize) -> Option<crate::varld::Plats> {
 }
 /// var sakerna står: z-spannet (inne vid bakväggen, vid vatten på stranden, annars ute på marken)
 /// z-spannet för en viss sort: aldrig längre bort än sortens synavstånd
-pub fn sakernas_z_for(t: &PlatsTyp, sort: &str) -> (f32, f32) { let (za, zb) = sakernas_z(t); (za.max(-crate::recept::synavstand(sort)), zb) }
+pub fn sakernas_z_for(t: &PlatsTyp, sort: &str) -> (f32, f32) { if let Some(z) = crate::recept::djup(sort) { return z; } let (za, zb) = sakernas_z(t); (za.max(-crate::recept::synavstand(sort)), zb) }
 pub fn sakernas_z(t: &PlatsTyp) -> (f32, f32) { if t.inne { (-9.0, -7.0) } else if t.vatten { (-12.0, -4.0) } else { (-90.0, -5.0) } }
 
 /// saker på en generisk plats inom [x0, x1]: (sort, x, z, storlek), ur mängdtabellen (design/mangd.rs).
@@ -79,6 +79,7 @@ pub fn saker(typ: usize, x0: f32, x1: f32) -> Vec<(&'static str, f32, f32, f32)>
                 }
             }
             Hur::Rad(steg) => for x in rutnat(x0, x1, steg) { if x >= x0 && x < x1 { ut.push((r.sort, x, za, 1.0)); } },
+            Hur::Fast(x, z) => if x >= x0 && x < x1 { ut.push((r.sort, x, z, 1.0)); },
         }
     }
     ut

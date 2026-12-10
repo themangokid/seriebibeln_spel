@@ -16,10 +16,10 @@ let fron: usize = args().get(0).and_then(|a| a.parse().ok()).unwrap_or(0);
 // 1) måla allt, och ta tid
 let t0 = Instant::now();
 let mut motiv = vec![];
-for (namn, antal, farger) in recept::RECEPT { for i in 0..*antal { let mut m = pensel::mala(namn, farger, pensel::fro(namn, i), recept::LJUS); m.namn = format!("p{namn}{i}"); motiv.push((namn.to_string(), m)); } }
+for (namn, antal, farger) in recept::alla() { for i in 0..antal { let mut m = pensel::mala(namn, farger, pensel::fro(namn, i), recept::LJUS); m.namn = format!("p{namn}{i}"); motiv.push((namn.to_string(), m)); } }
 let mala_ms = t0.elapsed().as_secs_f64() * 1000.0;
 let t1 = Instant::now();
-let defs = pensel::symboler(recept::RECEPT, recept::LJUS);
+let defs = pensel::symboler(&recept::alla(), recept::LJUS);
 let svg_ms = t1.elapsed().as_secs_f64() * 1000.0;
 
 // 2) per motiv: element, kB, ritkostnad i normal skala
@@ -64,7 +64,7 @@ write("ut/pensel.txt", &text)?;
 // 3) kontaktark och närbild
 let mut ark = String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1700"><rect width="100%" height="100%" fill="#e8dcc0"/><defs>"##);
 ark.push_str(&defs); ark.push_str("</defs>");
-for (rad, (namn, antal, _)) in recept::RECEPT.iter().enumerate() { for i in 0..*antal { let (x, y) = (150.0 + i as f32 * 380.0, 190.0 + rad as f32 * 205.0); ark.push_str(&format!(r##"<use href="#p{namn}{i}" transform="translate({x} {y}) scale({})"/>"##, skala(namn) * 0.55)); } }
+for (rad, (namn, antal, _)) in recept::alla().into_iter().enumerate() { for i in 0..antal { let (x, y) = (150.0 + i as f32 * 380.0, 190.0 + rad as f32 * 205.0); ark.push_str(&format!(r##"<use href="#p{namn}{i}" transform="translate({x} {y}) scale({})"/>"##, skala(namn) * 0.55)); } }
 ark.push_str("</svg>");
 write("ut/pensel.svg", &ark)?;
 write("ut/pensel_nara.svg", &format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 520"><rect width="100%" height="100%" fill="#cfdde6"/><rect y="440" width="1400" height="80" fill="#c8b48c"/><defs>{defs}</defs><use href="#pbusk1" transform="translate(150 450) scale(1.5)"/><use href="#ptrad0" transform="translate(420 450) scale(0.75)"/><use href="#poliv1" transform="translate(640 450) scale(0.9)"/><use href="#phus1" transform="translate(980 450) scale(0.7)"/><use href="#psten2" transform="translate(1230 450) scale(1.3)"/><use href="#pvass0" transform="translate(1330 450) scale(1.1)"/><use href="#ppalm0" transform="translate(1300 450) scale(0.0)"/></svg>"##))?;
@@ -72,7 +72,7 @@ write("ut/pensel_nara.svg", &format!(r##"<svg xmlns="http://www.w3.org/2000/svg"
 // 4) frö-ark: fler förslag per sort att välja bland
 if fron > 0 {
     let mut fa = String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1700"><rect width="100%" height="100%" fill="#e8dcc0"/>"##);
-    for (rad, (namn, _, farger)) in recept::RECEPT.iter().enumerate() { for i in 0..fron { let m = pensel::mala(namn, farger, pensel::fro(namn, 1000 + i), recept::LJUS); fa.push_str(&format!(r##"<g transform="translate({} {}) scale({})">{}</g>"##, 150.0 + i as f32 * 2200.0 / fron as f32, 190.0 + rad as f32 * 205.0, skala(namn) * 0.55, klad_drag::motiv_svg(&m))); } }
+    for (rad, (namn, _, farger)) in recept::alla().into_iter().enumerate() { for i in 0..fron { let m = pensel::mala(namn, farger, pensel::fro(namn, 1000 + i), recept::LJUS); fa.push_str(&format!(r##"<g transform="translate({} {}) scale({})">{}</g>"##, 150.0 + i as f32 * 2200.0 / fron as f32, 190.0 + rad as f32 * 205.0, skala(namn) * 0.55, klad_drag::motiv_svg(&m))); } }
     fa.push_str("</svg>"); write("ut/pensel_fron.svg", &fa)?;
 }
 check!(fel.is_empty(), "över budgeten: {}", fel.join(", "));

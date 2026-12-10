@@ -4,7 +4,7 @@
 //! `verk mangd` kontrollerar att det som placeras ligger i spannet och att en bild håller budgeten.
 //! Källorna står i FORSKNING.md, avsnitt 15.
 
-pub enum Hur { Tathet(f32, f32, f32), Antal(u32, u32, u32), Rad(f32) }
+pub enum Hur { Tathet(f32, f32, f32), Antal(u32, u32, u32), Rad(f32), Fast(f32, f32) }
 pub struct Mangd { pub plats: &'static str, pub sort: &'static str, pub hur: Hur, pub kalla: &'static str }
 const fn m(plats: &'static str, sort: &'static str, hur: Hur, kalla: &'static str) -> Mangd { Mangd { plats, sort, hur, kalla } }
 use Hur::*;
@@ -18,6 +18,20 @@ pub const MANGD: &[Mangd] = &[
     m("berg", "tuva", Tathet(100.0, 150.0, 800.0), "bedömning; typvärdet lågt för budgeten (markens egna drag ger också strån)"),
     m("öken", "sten", Tathet(50.0, 150.0, 500.0), "bedömning: grus- och stenslätt"),
     m("öken", "buske", Tathet(0.0, 8.0, 30.0), "Judeens öken: växtligheten samlas i wadierna (Danin m.fl.); sluttningarna nästan kala – bedömning"),
+    // Nilen (2 Mos 2:1–10, arbetsbladet 2026-12-10): siffrorna ur scenbehovet (design/behov.rs), bedömning
+    m("nilstrand", "papyrus", Tathet(300.0, 900.0, 2500.0), "bedömning: papyrus täckte Deltats stränder (2 Mos 2:3 \"i vassen\")"),
+    m("nilstrand", "palm", Tathet(20.0, 60.0, 150.0), "bedömning: dadelpalmer längs Nilen"),
+    m("nilstrand", "lotus", Tathet(40.0, 120.0, 400.0), "bedömning: lotus i vattenbrynet"),
+    m("nilstrand", "häger", Antal(2, 4, 8), "bedömning: hägrar och ibisar i vassen"),
+    m("nilstrand", "anka", Antal(3, 6, 12), "bedömning"),
+    // ingen tempelport och inga obelisker vid floden: texten nämner inga byggnader där (bara Faraos dotter som kom ner för att bada,
+    // 2:5); krukor bara där texten säger att man hämtar vatten (användaren 2026-12-10)
+    m("nilstrand", "motstrand", Rad(30.0), "bedömning: Nilen är 0,5–1 km bred; andra stranden syns (användaren 2026-12-10: \"ser ut som ett hav\")"),
+    m("nilstrand", "tuva", Tathet(100.0, 300.0, 800.0), "bedömning: grästuvor på stranden; papyrusen står i vattnet"),
+    // nivåerna går från vänster till höger (användaren 2026-12-10): staden till vänster på sand, sedan ner till Nilen åt höger
+    m("nilstrand", "pylon", Fast(-30.0, -12.5), "bedömning: Faraos stad till vänster; hon kommer därifrån ner till floden (2:5)"),
+    m("nilstrand", "lerhus", Fast(-52.0, -10.0), "bedömning: hus i staden"),
+    m("nilstrand", "lerhus", Fast(-12.0, -11.0), "bedömning: sista huset före stranden"),
     m("flod", "vass", Tathet(200.0, 600.0, 2000.0), "bedömning: vasskanter längs Jordan"),
     m("flod", "träd", Tathet(10.0, 40.0, 120.0), "bedömning: tamarisk och poppel i strandsnåret"),
     m("flod", "tuva", Tathet(100.0, 250.0, 800.0), "bedömning"),

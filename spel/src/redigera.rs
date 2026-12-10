@@ -114,7 +114,7 @@ impl Spel {
     }
     /// en bana ur text in i världen: block, saker, flaggan och start (det som bärs ligger kvar)
     pub fn tillampa_text(&mut self, text: &str) {
-        self.v.block.clear(); self.v.foremal.retain(|f| f.2.is_some()); self.v.regn = 0.0;
+        self.v.block.clear(); self.v.foremal.retain(|f| f.2.is_some()); self.v.regn = 0.0; self.v.kuliss.clear(); self.v.kamera = None;
         let mut mal = None; let mut start = None; let mut folk: Vec<(usize, f32, f32, f32, f32)> = vec![];
         for rad in text.lines() {
             let d: Vec<&str> = rad.split_whitespace().collect();
@@ -124,6 +124,9 @@ impl Spel {
                 Some("SAK") => { if let Some(p) = katalog::KATALOG.iter().find_map(|p| match p.sort { katalog::Sort::Sak(n) if Some(&n) == d.get(1) => Some(n), _ => None }) { let (x, z) = (tal(2), tal(3)); let y = self.v.golv_y(x, z); self.v.foremal.push((v3(x, y, z), p, None)); } }
                 Some("FLAGGA") => mal = Some(v3(tal(1), tal(2), tal(3))),
                 Some("REGN") => self.v.regn = tal(1),
+                Some("PLATS") => { let namn = d[1..].join(" "); if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == namn) { self.v.plats = varld::Plats::Typ(t as u8); } }
+                Some("KAMERA") => self.v.kamera = Some((tal(1), tal(2))),
+                Some("MOTIV") => { if let Some(sort) = d.get(1).and_then(|n| kuliss_namn(n)) { self.v.kuliss.push((sort, tal(2), tal(3), if d.len() > 4 { tal(4) } else { 1.0 })); } }
                 Some("FOLK") => folk.push((tal(1) as usize, tal(2), tal(3), tal(4), tal(5))),
                 Some("START") => start = Some(v3(tal(1), 0.05, tal(2))),
                 _ => {}
@@ -245,4 +248,10 @@ impl Spel {
             }
         }
     }
+}
+
+/// en kuliss ur banans text: penselns recept (design/recept.rs) eller KLAD:s motiv ("klad:egyhus"), som statisk text
+pub fn kuliss_namn(n: &str) -> Option<&'static str> {
+    if let Some(k) = crate::recept::KLAD_KULISS.iter().find(|k| **k == n) { return Some(k); }
+    crate::recept::alla().into_iter().map(|r| r.0).find(|r| *r == n)
 }

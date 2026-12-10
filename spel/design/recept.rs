@@ -37,7 +37,17 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("pengar", 3, &["#8a5a32"]), ("brev", 3, &["#e6d8b0"]), ("bojor", 3, &["#5a5550"]), ("frukt", 3, &["#5a3a6a"]), ("sang", 3, &["#c8b898"]),
     ("talt", 3, &["#2e2824"]), ("sandal", 3, &["#8a5a32"]), ("stol", 3, &["#8a6a44"]), ("ankare", 3, &["#4a4440"]), ("orm", 3, &["#8a7a4a"]),
     ("fonster", 3, &["#7a5232"]), ("fackla", 2, &["#6b4a2b"]),
+    // Egypten (2 Mos 2, arbetsbladet 2026-12-10): generatorer i src/saker.rs – arkitekturen är geometri, den ritas inte för hand
+    ("pylon", 2, &["#e6dcc4", "#b5482f", "#2f6ea3"]), ("obelisk", 2, &["#b5604a", "#d4a63a"]), ("lerhus", 4, &["#c8a274", "#a8835a"]),
+    ("papyrus", 4, &["#5f8a3a", "#8aa04a"]), ("papyrustopp", 2, &["#5f8a3a", "#8aa04a"]), ("papyrskorg", 2, &["#b89a5a", "#2a2018"]),
+    ("motstrand", 2, &["#c9b27a", "#4f7a3a"]), ("villa", 2, &["#ece2cc", "#b8a070"]), ("silo", 2, &["#c09a6a"]), ("stand", 3, &["#8a6a44"]), ("pyramid", 2, &["#dcc79a"]),
 ];
+/// vårt SVG-bibliotek (gen/svgbibliotek.rs): former ur öppna samlingar, målade av penseln
+#[path = "recept_svg.rs"] pub mod svg;
+/// KLAD-målade kulisser (gen/klad_bak.rs → lib/klad_egypten.bin, symbolerna "k{namn}{variant}"), namn i banornas text
+pub const KLAD_KULISS: &[&str] = &["klad:egyhus"];
+/// alla recept: de skrivna här och bibliotekets
+pub fn alla() -> Vec<(&'static str, usize, &'static [&'static str])> { RECEPT.iter().copied().chain(svg::RECEPT_SVG.iter().copied()).collect() }
 
 /// budgetar per motiv (provet gen/mala.rs stoppar bygget om de överskrids)
 pub const MAX_ELEMENT: usize = 40;
@@ -57,16 +67,20 @@ pub fn motiv_for(sort: &str) -> Option<&'static str> {
         "port" | "portar" | "stadsport" => "port", "dörr" | "dörrar" => "dorr", "skepp" | "skeppet" => "skepp", "altare" | "altaret" => "altare", "svärd" | "svärdet" => "svard",
         "pengar" | "mynt" | "silvermynt" | "pung" => "pengar", "brev" | "brevet" => "brev", "bojor" | "fotbojor" | "stock" => "bojor", "frukt" | "druvor" | "fikon" | "granatäpple" => "frukt",
         "säng" | "bädd" | "bår" => "sang", "tält" => "talt", "sko" | "skor" | "sandal" | "sandaler" => "sandal", "stol" | "domarsäte" => "stol", "ankare" => "ankare", "orm" | "huggorm" => "orm", "fönster" | "fonster" => "fonster", "fackla" | "facklor" => "fackla", "dorr" => "dorr", "sang" => "sang",
-        _ => return None })
+        "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid" => return ["pylon", "obelisk", "lerhus", "papyrus", "papyrustopp", "papyrskorg", "motstrand", "villa", "silo", "stand", "pyramid"].into_iter().find(|x| *x == sort),
+        _ => return svg::MOTIV.iter().find(|m| m.0 == sort).map(|m| m.0) })
 }
 /// kontaktskuggans halva bredd i cm (ungefär motivets halva bredd)
 pub fn bredd(motiv: &str) -> f32 {
     match motiv { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, "klippa" => 220.0, "hus" => 330.0, "mur" => 280.0,
         "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0,
-        "port" => 400.0, "dorr" => 70.0, "skepp" => 1300.0, "altare" => 75.0, "svard" => 40.0, "pengar" => 15.0, "brev" => 13.0, "bojor" => 40.0, "frukt" => 15.0, "sang" => 95.0, "talt" => 330.0, "sandal" => 18.0, "stol" => 28.0, "ankare" => 50.0, "orm" => 40.0, "fonster" => 45.0, "fackla" => 12.0, _ => 100.0 }
+        "pylon" => 1200.0, "obelisk" => 110.0, "lerhus" => 300.0, "papyrus" => 80.0, "papyrustopp" => 30.0, "motstrand" => 1600.0, "villa" => 500.0, "silo" => 420.0, "stand" => 200.0, "pyramid" => 1150.0, "papyrskorg" => 45.0, "port" => 400.0, "dorr" => 70.0, "skepp" => 1300.0, "altare" => 75.0, "svard" => 40.0, "pengar" => 15.0, "brev" => 13.0, "bojor" => 40.0, "frukt" => 15.0, "sang" => 95.0, "talt" => 330.0, "sandal" => 18.0, "stol" => 28.0, "ankare" => 50.0, "orm" => 40.0, "fonster" => 45.0, "fackla" => 12.0, _ => svg::halv_bredd(motiv).unwrap_or(100.0) }
 }
 /// hur långt bort (m bakom scenen) en sort placeras: små saker syns inte långt bort, där tar markens drag över
-pub fn synavstand(sort: &str) -> f32 { match sort { "tuva" => 30.0, "sten" => 55.0, "vass" => 50.0, "buske" => 70.0, _ => 90.0 } }
+pub fn synavstand(sort: &str) -> f32 { match sort { "pylon" | "obelisk" | "motstrand" | "pyramid" => 200.0, "tuva" => 30.0, "sten" => 55.0, "vass" => 50.0, "buske" => 70.0, _ => 90.0 } }
+/// byggnader som står långt bort (tempel på andra stranden): deras eget djup i stället för platsens remsa
+/// vattnet börjar vid z = -14 (varld.rs): papyrus och lotus står i vattenbrynet, ankor simmar, hägrar vadar
+pub fn djup(sort: &str) -> Option<(f32, f32)> { match sort { "motstrand" => Some((-62.0, -62.0)), "papyrus" => Some((-15.5, -12.0)), "lotus" => Some((-22.0, -15.0)), "anka" => Some((-34.0, -16.0)), "häger" => Some((-16.0, -13.5)), _ => None } }
 /// saker smalare än så här (px) ritas inte: en prick (markens drag ger strukturen där)
 pub const MIN_PX: f32 = 8.0;
 /// detaljnivå efter bredden på skärmen (px): 0 nära, 1 mellan, 2 fjärran
