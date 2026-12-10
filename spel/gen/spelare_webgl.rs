@@ -74,7 +74,7 @@ function glRita() {
     // viewBox 1280 × 720 mitt i rutan (som SVG:n), skarpt på skärmar med högre upplösning
     var k = Math.min(r.width / 1280, r.height / 720); var bw = 1280 * k, bh = 720 * k;
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
-    var dpr = window.devicePixelRatio || 1; var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
+    var dpr = (window.devicePixelRatio || 1) * glSkala; var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; }
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
@@ -147,8 +147,22 @@ function provSkylt(text) {
   if (!provDiv) { provDiv = document.createElement("div"); provDiv.style.cssText = "position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(20,16,12,.85);color:#f2e6d0;font:16px system-ui,sans-serif;padding:8px 14px;border-radius:6px;max-width:90vw;text-align:center"; document.body.appendChild(provDiv); }
   provDiv.style.display = "block"; provDiv.textContent = text;
 }
+// (2026-12-10) upplösningen följer grafikkortet: blir för många bilder sena (grafikkortet hinner inte) ritas duken med
+// färre bildpunkter, ner till sidans egna (CSS-)bildpunkter och sedan högst till 75 %; finns det marginal går den upp igen.
+// Allt ritas fortfarande – bara skärpan ändras. Mätprovet kör alltid i full upplösning.
+var glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0;
+function glSkalaBild(t) {
+  if (glSkT) { glSkPer.push(t - glSkT); } glSkT = t;
+  if (glSkPer.length < 72) { return; }
+  var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.2)];
+  var sena = glSkPer.filter(function (d) { return d > takt * 1.6; }).length / glSkPer.length; glSkPer = [];
+  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 0.75 / dpr);
+  if (glEx && typeof glEx.prov_steg === "function" && glEx.prov_steg() >= -2) { glSkala = 1; return; }
+  if (sena > 0.08 && glSkala > golv) { glSkala = Math.max(golv, glSkala * 0.85); glSkVila = 0; }
+  else if (sena < 0.01) { glSkVila += 1; if (glSkVila >= 6 && glSkala < 1) { glSkala = Math.min(1, glSkala * 1.1); glSkVila = 0; } }
+}
 function glProvBild(t, wasm, rit) {
-  glLoggBild(t, wasm, rit);
+  glLoggBild(t, wasm, rit); glSkalaBild(t);
   if (!glEx || typeof glEx.prov_steg !== "function") { return; }
   var st = glEx.prov_steg();
   if (st == -3) { return; }
@@ -199,7 +213,7 @@ function provRapport() {
   r.push("MÄTPROV " + new Date().toISOString());
   r.push("webbläsare: " + navigator.userAgent);
   r.push("grafik: " + (gl ? gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : "ingen WebGL2") + " · multi_draw: " + (glMulti ? "ja" : "nej") + (glFel ? " · WebGL-fel: " + glFel : ""));
-  r.push("skärm: " + screen.width + "×" + screen.height + " · pixeltäthet " + (window.devicePixelRatio || 1) + " · fönster " + innerWidth + "×" + innerHeight + " · duk " + (glDuk ? glDuk.width + "×" + glDuk.height : "-"));
+  r.push("skärm: " + screen.width + "×" + screen.height + " · pixeltäthet " + (window.devicePixelRatio || 1) + " · upplösning " + Math.round(glSkala * 100) + " %" + " · fönster " + innerWidth + "×" + innerHeight + " · duk " + (glDuk ? glDuk.width + "×" + glDuk.height : "-"));
   // bildrutornas avstånd (dt) per steg; skärmens takt = medianen i provets första steg
   var dts = {}, alla = [];
   for (var i = 1; i < provRader.length; i++) { var a = provRader[i], f = provRader[i - 1]; if (a[0] != f[0] || a[1] != f[1] || !a[5]) { continue; } var k = a[0] * 100 + a[1]; (dts[k] = dts[k] || []).push(a[2] - f[2]); }
