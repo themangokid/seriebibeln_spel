@@ -20,6 +20,8 @@ pub mod las;
 pub mod bokprotokoll;
 #[path = "../design/recept.rs"] pub mod recept;
 #[path = "../design/region.rs"] pub mod region;
+/// KLAD:s målade egyptiska hus (gen/klad_bak.rs), packade drag → SVG-symboler "kegyhus0..3"
+pub const KLAD_EGYPTEN: &[u8] = include_bytes!("../lib/klad_egypten.bin");
 #[path = "../design/kontroller.rs"] pub mod kontroller;
 #[path = "../design/nivaer.rs"] pub mod nivaer;
 #[path = "../design/stilar.rs"] pub mod stilar;
@@ -413,6 +415,7 @@ impl Spel {
         // glidningen i x är snabbare än förr (utan lång svans: framme på ungefär en sekund)
         if self.kam_glider[0] { self.kam.pos.x = mot(self.kam.pos.x, mal.x, if foljer { tau } else { 0.45 }, dt); if (mal.x - self.kam.pos.x).abs() < 0.04 { self.kam.pos.x = mal.x; } }
         // höjden glider också bara när skillnaden syns: förut närmade den sig målet utan slut och hela bilden byggdes om varje bild
+        let mal = if let Some((y, hor)) = self.v.kamera { self.kam.hor = self.kam.h * hor; v3(mal.x, y, mal.z) } else { mal };
         if (mal.y - self.kam.pos.y).abs() > 0.05 { self.kam.pos.y = mot(self.kam.pos.y, mal.y, tau, dt); }
         if self.kam_glider[1] { self.kam.pos.z = mot(self.kam.pos.z, mal.z, tau * 1.3, dt); if (mal.z - self.kam.pos.z).abs() < 0.04 { self.kam.pos.z = mal.z; } }
         // perspektivregeln gäller den verkliga kameran, inte bara målet: en åskådare framför kameran får inte
@@ -502,7 +505,7 @@ impl Spel {
         &self.ut
     }
     /// allt som ritas många gånger finns en gång här: bokstäverna och miljöns symboler (gen/miljo.rs)
-    pub fn defs() -> String { format!("{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS)) }
+    pub fn defs() -> String { format!("{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN)) }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).

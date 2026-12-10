@@ -31,6 +31,8 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("öken", ["öknen", "ödemarken", "öde plats", "öde trakt", "ödemark"], false, false, (30.0, 320.0), "#d9c08a", 5, ["sten"], ""),
     // Nilen i Nildeltat (2 Mos 1–2; byts in för "flod" i Egypten av design/region.rs): platt land, papyrus, palmer, lertegelhus och tempel
     p!("nilstrand", ["nilen", "nilens"], true, false, (0.0, 1.0), "#c9b27a", 21, ["papyrus", "palm"], ""),
+    // IMPROV-Test (2026-12-10): en egyptisk stad på torrt land, sedd ovanifrån (banor_improv.txt); inga ord i texten väljer den än
+    p!("egyptisk stad", [], false, false, (0.0, 1.0), "#d4bd8c", 23, ["palm"], ""),
     p!("flod", ["jordan", "floden", "älven"], true, false, (36.0, 240.0), "#a8a070", 6, ["vass", "tuva", "träd"], ""),
     p!("väg", ["vägen", "vägkanten", "på väg", "landsvägen"], false, false, (40.0, 220.0), "#c8a878", 7, ["sten", "träd", "tuva", "palm"], ""),
     p!("stad", ["staden", "städerna", "byn", "byarna", "gatan", "gatorna", "torget", "torgen", "porten", "stadsporten",

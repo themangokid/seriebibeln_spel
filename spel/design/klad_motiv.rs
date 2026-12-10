@@ -35,4 +35,6 @@ pub const MOTIV: &[Motiv] = &[
     Motiv { namn: "sten", varianter: 4, farger: &["#a8957a"] },
     Motiv { namn: "hus", varianter: 3, farger: &["#d8c4a0", "#cdb48c", "#e0ceaa"] },
     Motiv { namn: "tuva", varianter: 4, farger: &["#6a8a44", "#8a8a52"] },
+    // Egypten (IMPROV-Test 2026-12-10): husen av soltorkat tegel, målade av KLAD (vektorer) – spelet använder dem (lib/klad_egypten.bin)
+    Motiv { namn: "egyhus", varianter: 4, farger: &["#c8a274", "#b98a5a", "#d6b98a", "#a8835a"] },
 ];

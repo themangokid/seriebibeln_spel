@@ -26,6 +26,7 @@ pub const MANGD: &[Mangd] = &[
     m("nilstrand", "anka", Antal(3, 6, 12), "bedömning"),
     // ingen tempelport och inga obelisker vid floden: texten nämner inga byggnader där (bara Faraos dotter som kom ner för att bada,
     // 2:5); krukor bara där texten säger att man hämtar vatten (användaren 2026-12-10)
+    m("nilstrand", "motstrand", Rad(30.0), "bedömning: Nilen är 0,5–1 km bred; andra stranden syns (användaren 2026-12-10: \"ser ut som ett hav\")"),
     m("nilstrand", "tuva", Tathet(100.0, 300.0, 800.0), "bedömning: grästuvor på stranden; papyrusen står i vattnet"),
     // nivåerna går från vänster till höger (användaren 2026-12-10): staden till vänster på sand, sedan ner till Nilen åt höger
     m("nilstrand", "pylon", Fast(-30.0, -12.5), "bedömning: Faraos stad till vänster; hon kommer därifrån ner till floden (2:5)"),

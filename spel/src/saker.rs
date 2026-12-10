@@ -38,7 +38,7 @@ fn skift(d: &mut Duk, r: &mut Rng, x0: f32, x1: f32, y0: f32, y1: f32, hojd: f32
 fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n).map(|i| { let a = i as f32 / n as f32 * 6.283; (c.0 + a.cos() * rx, c.1 + a.sin() * ry) }).collect() }
 
 /// sant om sorten finns här
-pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg") }
+pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid") }
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -328,6 +328,58 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             }
             // tuschen sist: slumpen för formen är då redan dragen, så formen blir densamma på alla nivåer
             let _ = &toppar;
+        }
+        "motstrand" => {
+            // andra stranden av Nilen (en lång låg remsa med palmkronor och hus i siluett): floden blir en flod, inte ett hav
+            let sand = valorer(f(0)); let gron = valorer(f(1));
+            let b = 1600.0;
+            let mut strand = vec![(-b, 0.0)]; for i in 0..=16 { let x = -b + i as f32 * b / 8.0; strand.push((x, -90.0 - r.m(0.0, 40.0))); } strand.push((b, 0.0));
+            block(d, r, &strand, &sand, 1.6);
+            for i in 0..9 { let x = -b + 120.0 + i as f32 * (2.0 * b - 240.0) / 8.0 + r.s() * 60.0; let h = r.m(300.0, 520.0);
+                d.band(vec![(x, -100.0, 5.0), (x + r.s() * 20.0, -h, 3.5)], lab("#6b5a40"));
+                let k = klump(r, (x, -h), 70.0, 30.0, 12, 0.35); d.yta(k, if i % 2 == 0 { gron.mitt } else { gron.skugga }); }
+            for i in 0..3 { let x = -b * 0.6 + i as f32 * b * 0.55; platt(d, r, rekt(x - 120.0, -100.0, x + 120.0, -240.0), mix(sand.mitt, sand.ljus, 0.4), 1.0); platt(d, r, rekt(x - 20.0, -100.0, x + 20.0, -160.0), lab(MORKT), 0.0); }
+        }
+        "villa" => {
+            // förnämt hus i två våningar: vit puts, takterrass med skärmtak på stolpar, fönsterband, trädgårdsmur med port
+            let v = valorer(f(0)); let tak = valorer(f(1));
+            let (b, h) = ([800.0, 960.0][var % 2], [560.0, 640.0][var % 2]);
+            block(d, r, &vec![(-b / 2.0, 0.0), (b / 2.0, 0.0), (b / 2.0 - 6.0, -h), (-b / 2.0 + 6.0, -h)], &v, 2.2);
+            platt(d, r, rekt(-b / 2.0 - 12.0, -h, b / 2.0 + 12.0, -h - 28.0), mix(v.mitt, v.ljus, 0.4), 1.4);
+            for x in [-b * 0.3, -b * 0.1, b * 0.1, b * 0.3] { platt(d, r, rekt(x - 22.0, -h * 0.8, x + 22.0, -h * 0.7), lab(MORKT), 0.8); }
+            platt(d, r, valv(0.0, 55.0, 160.0), lab(MORKT), 1.0);
+            // skärmtaket på taket (vass på stolpar)
+            for x in [-b * 0.35, b * 0.05] { d.band(vec![(x, -h - 28.0, 3.0), (x, -h - 200.0, 3.0)], lab("#6b4a2b")); }
+            block(d, r, &vec![(-b * 0.42, -h - 200.0), (b * 0.12, -h - 200.0), (b * 0.15, -h - 230.0), (-b * 0.45, -h - 230.0)], &tak, 1.2);
+            // trädgårdsmuren framför
+            platt(d, r, rekt(-b / 2.0 - 160.0, 0.0, -b / 2.0, -160.0), mix(v.mitt, v.skugga, 0.4), 1.2);
+        }
+        "silo" => {
+            // spannmålsmagasin: tre kupoler av lertegel på en plattform, stege, liten lucka högt upp (som i gravmålningarna)
+            let v = valorer(f(0));
+            platt(d, r, rekt(-420.0, 0.0, 420.0, -80.0), mix(v.mitt, v.skugga, 0.4), 1.4);
+            for (i, x) in [-260.0f32, 0.0, 260.0].iter().enumerate() { let h = [380.0, 440.0, 360.0][i];
+                let mut k = vec![(x - 130.0, -80.0)]; for j in 0..=12 { let a = 3.14159 * j as f32 / 12.0; k.push((x - a.cos() * 130.0, -80.0 - (h - 80.0) * a.sin().powf(0.7))); } k.push((x + 130.0, -80.0));
+                block(d, r, &k, &v, 2.0); platt(d, r, rekt(x - 18.0, -h * 0.85, x + 18.0, -h * 0.75), lab(MORKT), 0.6); }
+            d.band(vec![(430.0, 0.0, 3.0), (300.0, -330.0, 3.0)], lab("#6b4a2b"));
+        }
+        "stand" => {
+            // marknadsstånd: skärmtak av randigt tyg på fyra stolpar, ett bord med korgar och krukor
+            let tyg = lab(["#b5482f", "#2f6ea3", "#c8a040"][var % 3]); let ljust = lab("#efe6d2"); let tra = valorer("#8a6a44");
+            for x in [-160.0f32, 160.0] { d.band(vec![(x, 0.0, 4.0), (x, -230.0, 4.0)], tra.skugga); }
+            let tak = vec![(-200.0, -230.0), (200.0, -230.0), (180.0, -270.0), (-180.0, -270.0)];
+            d.yta(tak.clone(), ljust); for i in 0..5 { let x = -200.0 + i as f32 * 80.0; d.yta(vec![(x, -230.0), (x + 40.0, -230.0), (x + 38.0, -270.0), (x - 2.0, -270.0)], tyg); }
+            tusch(d, r, &tak, 1.0, lab(TUSCH));
+            block(d, r, &rekt(-170.0, 0.0, 170.0, -90.0), &tra, 1.2);
+            for x in [-110.0f32, -30.0, 60.0, 120.0] { let k = klump(r, (x, -112.0), 26.0, 22.0, 10, 0.1); platt(d, r, k, lab(if x < 0.0 { "#c8a060" } else { "#b0683a" }), 0.8); }
+        }
+        "pyramid" => {
+            // pyramid i fjärran (bara i IMPROV-provet: vid Nildeltats städer syns inga pyramider), ljus sida och skuggsida
+            let v = valorer(f(0));
+            let (b, h) = (2300.0 * if var == 1 { 0.7 } else { 1.0 }, 1460.0 * if var == 1 { 0.7 } else { 1.0 });
+            d.yta(vec![(-b / 2.0, 0.0), (b * 0.1, 0.0), (0.0, -h)], v.ljus);
+            d.yta(vec![(b * 0.1, 0.0), (b / 2.0, 0.0), (0.0, -h)], v.skugga);
+            tusch(d, r, &vec![(-b / 2.0, 0.0), (b / 2.0, 0.0), (0.0, -h)], 2.0, lab(TUSCH));
         }
         "papyrustopp" => {
             // papyrustoppen för sig (användaren 2026-12-10: stråna på land, toppen som ett eget motiv): en solfjäder av blad

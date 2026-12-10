@@ -197,6 +197,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
+    { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 30.0; for &(sort, x, z, st) in &v.kuliss { if (x - k.pos.x).abs() < halv { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
@@ -472,6 +473,14 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
+    // KLAD:s målade motiv (vektorer, lib/klad_egypten.bin): fyra varianter efter platsen
+    if let Some(namn) = sort.strip_prefix("klad:") {
+        let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;
+        if 250.0 * skala < crate::recept::MIN_PX { return; }
+        w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx), N(sy), N(260.0 * skala), N(55.0 * skala));
+        w!(s, r##"<use href="#k{namn}{variant}" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala));
+        return;
+    }
     if let Some(namn) = crate::recept::motiv_for(sort) {
         // penselns motiv ("p"+namn+variant+nivå, design/recept.rs); nivån efter storleken på skärmen
         let antal = crate::recept::alla().iter().find(|v| v.0 == namn).map(|v| v.1).unwrap_or(1);
