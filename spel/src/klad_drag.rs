@@ -27,6 +27,40 @@ impl Del { pub fn farg(&self) -> u8 { match self { Del::Yta { farg, .. } | Del::
 #[derive(Clone, Debug, PartialEq)]
 pub struct Motiv { pub namn: String, pub palett: Vec<[u8; 4]>, pub delar: Vec<Del> }
 
+// ---------------- förenkla (för spelet: färre hörn, samma bild på avstånd) ----------------
+fn dp(p: &[(f32, f32)], tol: f32) -> Vec<(f32, f32)> {
+    if p.len() < 4 { return p.to_vec(); }
+    let mut behall = vec![false; p.len()]; behall[0] = true; *behall.last_mut().unwrap() = true;
+    let mut st = vec![(0usize, p.len() - 1)];
+    while let Some((a, b)) = st.pop() {
+        let (dx, dy) = (p[b].0 - p[a].0, p[b].1 - p[a].1); let l = (dx * dx + dy * dy).sqrt().max(1e-6);
+        let (mut mi, mut md) = (0, 0.0f32);
+        for i in a + 1..b { let d = ((p[i].0 - p[a].0) * dy - (p[i].1 - p[a].1) * dx).abs() / l; if d > md { md = d; mi = i; } }
+        if md > tol { behall[mi] = true; st.push((a, mi)); st.push((mi, b)); }
+    }
+    p.iter().zip(behall).filter(|x| x.1).map(|x| *x.0).collect()
+}
+/// ett motiv med färre hörn: ringar och drag förenklas (tolerans i motivets enhet), delar mindre än `minst` tas bort
+pub fn forenkla(m: &Motiv, tol: f32, minst: f32) -> Motiv {
+    let storlek = |p: &mut dyn Iterator<Item = (f32, f32)>| { let (mut x0, mut x1, mut y0, mut y1) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN); for (x, y) in p { x0 = x0.min(x); x1 = x1.max(x); y0 = y0.min(y); y1 = y1.max(y); } (x1 - x0).max(y1 - y0) };
+    let mut delar = vec![];
+    for d in &m.delar { match d {
+        Del::Yta { farg, ringar } => {
+            let r: Vec<Vec<(f32, f32)>> = ringar.iter().filter(|r| storlek(&mut r.iter().copied()) >= minst).map(|r| dp(r, tol)).filter(|r| r.len() >= 3).collect();
+            if !r.is_empty() { delar.push(Del::Yta { farg: *farg, ringar: r }); }
+        }
+        Del::Band { farg, pkt } => {
+            if storlek(&mut pkt.iter().map(|p| (p.0, p.1))) < minst { continue; }
+            let mut ut: Vec<(f32, f32, f32)> = vec![pkt[0]];
+            for p in &pkt[1..] { let s = ut.last().unwrap(); if ((p.0 - s.0).powi(2) + (p.1 - s.1).powi(2)).sqrt() >= tol * 2.0 { ut.push(*p); } }
+            if ut.len() < 2 { ut.push(*pkt.last().unwrap()); }
+            delar.push(Del::Band { farg: *farg, pkt: ut });
+        }
+        annat => delar.push(annat.clone()),
+    } }
+    Motiv { namn: m.namn.clone(), palett: m.palett.clone(), delar }
+}
+
 // ---------------- packa ----------------
 fn uv(ut: &mut Vec<u8>, mut v: u64) { loop { let b = (v & 0x7f) as u8; v >>= 7; if v == 0 { ut.push(b); break; } ut.push(b | 0x80); } }
 fn iv(ut: &mut Vec<u8>, v: i64) { uv(ut, ((v << 1) ^ (v >> 63)) as u64); }

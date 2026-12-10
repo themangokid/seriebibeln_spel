@@ -68,7 +68,7 @@ fn main() {
             spel::bild::gl_lage(0); let t = spel::rita_nu(); spel::bild::gl_lage(1);
             std::fs::write("/tmp/glbild-a.svg", format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\" shape-rendering=\"crispEdges\"><rect width=\"1280\" height=\"720\" fill=\"#fff\"/><defs>{}</defs>{}</svg>", spel::Spel::defs(), utan_text(&spel::bild::platt(&t)))).unwrap();
         }
-        if std::env::var("PERSEK").is_ok() { return; }
+        if std::env::var("PERSEK").is_ok() { let (dr, _, _) = g.uppladdning(); println!("sista bilden: {} delar, {} trianglar, {} hörn i arenan", dr, g.trianglar(), g.horn.len() / 5); return; }
         for x in &tider { if x.1 + x.3 > (2.0 * med).max(med + 1.0) && x.0 > 144 { println!("{:6.2} s (bild {}): {:.2} ms = spelet {:.2} (steg {:.2}) + webgl {:.2} (läsa {:.2} trianglar {:.2} former {}), nya delar {}, {:.0} kB, omritade {}", x.0 as f64 / 144.0, x.0, x.1 + x.3, x.1, x.2, x.3, x.7, x.8, x.9, x.4, x.5, x.6); } }
         return;
     }
