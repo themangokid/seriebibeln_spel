@@ -190,7 +190,9 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
     mat(1, &mut t_m);
     let mut lista: Vec<(f32, D)> = vec![];
-    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { lista.push((k.djup(a.pos), D::Aktor(i))); } }
+    // figurer utanför bilden i sidled ritas inte (IMPROV-Test har 162 personer längs 140 m; 2026-12-10)
+    let i_bild = |p: V3| k.proj(p).map(|(sx, _, sc)| { let m = 1.5 * sc + 20.0; sx > -m && sx < k.w + m }).unwrap_or(false);
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig && i_bild(a.pos) { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
@@ -471,12 +473,19 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
 }
 
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
+/// KLAD-målade kulisser ritas som KLAD:s drag först när de är så här breda på skärmen (px), annars penselns enklare motiv
+const KLAD_NARA_PX: f32 = 220.0;
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
+    // utanför bilden i sidled: inget att rita (kulisserna i banorna ligger längs hela banan)
+    let halv = crate::recept::bredd(sort.strip_prefix("klad:").map(|_| "lerhus").unwrap_or(sort)) * sc / 100.0 * st * 1.3 + 40.0;
+    if sx + halv < 0.0 || sx - halv > k.w { return; }
     // KLAD:s målade motiv (vektorer, lib/klad_egypten.bin): fyra varianter efter platsen
     if let Some(namn) = sort.strip_prefix("klad:") {
         let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;
         if 250.0 * skala < crate::recept::MIN_PX { return; }
+        // långt bort: penselns lerhus i stället (KLAD-husets drag syns ändå inte, och de kostar ~100 gånger fler trianglar)
+        if 500.0 * skala < KLAD_NARA_PX { return rita_sak(s, k, "lerhus", x, z, st, tid); }
         w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx), N(sy), N(260.0 * skala), N(55.0 * skala));
         w!(s, r##"<use href="#k{namn}{variant}" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala));
         return;
