@@ -35,3 +35,11 @@ panic = "abort"
 # utan namn- och felsökningsdelar: spelet blir mindre (samma kod)
 strip = true
 debug = false
+
+# wasmsnabb: för att prova i webbläsaren – ingen länktidsoptimering, inkrementellt (gen/spelare.rs med SNABB=1); mät aldrig bildtakten på den
+[profile.wasmsnabb]
+inherits = "release"
+opt-level = 3
+lto = false
+incremental = true
+codegen-units = 16

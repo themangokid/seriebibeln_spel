@@ -340,7 +340,7 @@ fn main() {
             println!("{t}");
             let s2 = spel::Spel::ny_bana_ur_text(1280.0, 720.0, &t);
             if s2.v.block.len() != s.v.block.len() || s2.v.malflagga.is_none() { fel.push(format!("texten byggdes om till {} block (väntat {})", s2.v.block.len(), s.v.block.len())); }
-            for (namn, bt) in spel::banor::BANOR { let b = spel::Spel::ny_bana_ur_text(1280.0, 720.0, bt); if b.v.block.is_empty() || b.v.malflagga.is_none() { fel.push("en bana i design/banor.rs byggdes inte".into()); } match b.red_dom() { Some(d) if d.klar => println!("omdöme {namn}: {}", d.text), d => fel.push(format!("omdöme {namn}: {:?}", d.map(|d| d.text))) } }
+            for (namn, bt) in spel::banor::BANOR { let b = spel::Spel::ny_bana_ur_text(1280.0, 720.0, bt); if (b.v.block.is_empty() && b.v.kuliss.is_empty()) || b.v.malflagga.is_none() { fel.push(format!("banan \"{namn}\" i design/banor.rs byggdes inte (inga block eller kulisser, eller ingen flagga)")); } match b.red_dom() { Some(d) if d.klar => println!("omdöme {namn}: {}", d.text), d => fel.push(format!("omdöme {namn}: {:?}", d.map(|d| d.text))) } }
             // botens omdöme och förslagen: klätterbanan går, varianterna går, en flagga 9 m upp går inte
             let mut s3 = spel::Spel::ny_bana_ur_text(1280.0, 720.0, spel::banor::BANOR[0].1);
             match s3.red_dom() { Some(d) if d.klar => println!("omdöme {}: {}", spel::banor::BANOR[0].0, d.text), d => fel.push(format!("omdöme bana 1: {:?}", d.map(|d| d.text))) }
