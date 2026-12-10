@@ -79,6 +79,7 @@ pub fn saker(typ: usize, x0: f32, x1: f32) -> Vec<(&'static str, f32, f32, f32)>
                 }
             }
             Hur::Rad(steg) => for x in rutnat(x0, x1, steg) { if x >= x0 && x < x1 { ut.push((r.sort, x, za, 1.0)); } },
+            Hur::Fast(x, z) => if x >= x0 && x < x1 { ut.push((r.sort, x, z, 1.0)); },
         }
     }
     ut

@@ -38,7 +38,7 @@ fn skift(d: &mut Duk, r: &mut Rng, x0: f32, x1: f32, y0: f32, y1: f32, hojd: f32
 fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n).map(|i| { let a = i as f32 / n as f32 * 6.283; (c.0 + a.cos() * rx, c.1 + a.sin() * ry) }).collect() }
 
 /// sant om sorten finns här
-pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrskorg") }
+pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg") }
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -324,10 +324,16 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
                 d.band(vec![(x, 0.0, 2.4), (x + lut * 0.5, -h * 0.5, 2.0), (x + lut, -h, 1.4)], if i % 2 == 0 { v.mitt } else { v.skugga });
                 let (tx, ty) = (x + lut, -h);
                 let mut sol = vec![(tx, ty)]; for j in 0..9 { let a = -2.6 + j as f32 * 0.65 + r.s() * 0.08; sol.push((tx + a.cos() * 20.0, ty + a.sin() * 18.0 - 5.0)); }
-                d.yta(sol.clone(), topp.mitt); toppar.push(sol);
+                let _ = (&sol, &topp);
             }
             // tuschen sist: slumpen för formen är då redan dragen, så formen blir densamma på alla nivåer
-            if d.reg.detalj == 0 { for sol in &toppar { tusch(d, r, sol, 0.8, lab(TUSCH)); } }
+            let _ = &toppar;
+        }
+        "papyrustopp" => {
+            // papyrustoppen för sig (användaren 2026-12-10: stråna på land, toppen som ett eget motiv): en solfjäder av blad
+            let topp = valorer(f(1));
+            let mut sol = vec![(0.0, 0.0)]; for j in 0..11 { let a = -2.9 + j as f32 * 0.58 + r.s() * 0.06; sol.push((a.cos() * 30.0, -12.0 + a.sin() * 28.0)); }
+            block(d, r, &sol, &topp, 1.0);
         }
         "papyrskorg" => {
             // arken av papyrus, bestruken med jordbeck och tjära (2 Mos 2:3): avlång korg med lock, flätade band, svart botten
