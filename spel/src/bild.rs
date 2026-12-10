@@ -474,7 +474,7 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
 
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
 /// KLAD-målade kulisser ritas som KLAD:s drag först när de är så här breda på skärmen (px), annars penselns enklare motiv
-const KLAD_NARA_PX: f32 = 220.0;
+const KLAD_NARA_PX: f32 = 110.0;
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     // utanför bilden i sidled: inget att rita (kulisserna i banorna ligger längs hela banan)
