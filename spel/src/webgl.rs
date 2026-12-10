@@ -21,6 +21,8 @@ struct DelNat { id: u32, horn: Vec<u32>, index: Vec<u32>, h_off: u32, i_off: u32
 
 fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
 
+/// bildrutor som en del som inte syns ligger kvar i grafikkortet (3 s vid 144 bilder/s)
+const KVAR: u32 = 432;
 pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32)>, /** fyllningen täcker: flera konvexa delbanor får ritas var för sig */ flera_ok: bool }
 
 impl Gl {
@@ -111,7 +113,9 @@ impl Gl {
         }
         // delar som inte ritades den här bildrutan tas bort (en figur som flyttat sig är en ny del)
         let (borta, ah, ai) = (&mut self.borta, &mut self.arena_h, &mut self.arena_i);
-        self.delnat.retain(|_, v| { if v.1 != n { if !v.0.index.is_empty() { borta.push(v.0.id); ah.ge(v.0.h_off, (v.0.horn.len() / 5) as u32); ai.ge(v.0.i_off, v.0.index.len() as u32); } false } else { true } });
+        // (2026-12-10) kvar i grafikkortet i KVAR bilder efter att de syntes sist: går man fram och tillbaka eller kommer ett
+        // hus in i bilden igen ritas det direkt, utan att läsas, styckas och laddas upp på nytt
+        self.delnat.retain(|_, v| { if n.wrapping_sub(v.1) > KVAR { if !v.0.index.is_empty() { borta.push(v.0.id); ah.ge(v.0.h_off, (v.0.horn.len() / 5) as u32); ai.ge(v.0.i_off, v.0.index.len() as u32); } false } else { true } });
         // matriserna som en textur: 1024 delar per rad, två RGBA-punkter var
         let rader = self.rita_n.len().div_ceil(1024).max(1); self.rita_mat.resize(rader * 1024 * 8, 0.0);
         // de nya delarna i en följd: sidan laddar upp dem med ett anrop och låter grafikkortet kopiera dem på plats

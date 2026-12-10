@@ -326,6 +326,7 @@ impl Spel {
         // de som flyr ut ur bilden försvinner
         let kx = self.kam.pos.x;
         for a in &mut self.v.aktorer { if matches!(a.mal, Mal::Riktning(_)) && a.slag == Slag::Person && (a.pos.x - kx).abs() > 60.0 { a.synlig = false; } }
+        { let k = &self.kam; let halv = k.synligt(k.djup(v3(0.0, 0.0, -70.0))) / 2.0 + 12.0; self.v.syns_x = (k.pos.x - halv, k.pos.x + halv); }
         self.v.steg(dt);
         self.niva_steg(dt);
         for f in self.v.foremal.iter_mut() { if let Some(a) = f.2 { let ak = &self.v.aktorer[a]; f.0 = v3(ak.pos.x + 0.35 * ak.vand, ak.pos.y + 0.95, ak.pos.z + 0.05); } }

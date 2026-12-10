@@ -85,6 +85,8 @@ pub struct Varld {
     pub kuliss: Vec<(&'static str, f32, f32, f32)>,
     /// kameran ur banans text (KAMERA-rad): höjd över marken (m) och horisontens läge (andel av bildens höjd) – ovanifrån
     pub kamera: Option<(f32, f32)>,
+    /// det kameran ser i sidled (x från–till, med marginal): banornas folk utanför simuleras inte fullt (spel.rs sätter det)
+    pub syns_x: (f32, f32),
 }
 
 // ---------------- platsernas mark ----------------
@@ -118,7 +120,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], kamera: None, ruta: 0 };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -316,6 +318,8 @@ impl Varld {
             {
                 let a = &mut self.aktorer[i];
                 let folk = a.slag == Slag::Person && a.mark && a.vy == 0.0 && !matches!(a.mal, Mal::Riktning(_));
+                let utanfor = a.pos.x < self.syns_x.0 || a.pos.x > self.syns_x.1;
+                if folk && utanfor && matches!(a.mal, Mal::Ingen) && a.vel.x.abs() + a.vel.z.abs() < 0.05 { continue; }
                 if folk && (i as u32 + self.ruta) % 2 == 1 && a.vantat == 0.0 { a.vantat = dt; a.pos.x += a.vel.x * dt; a.pos.z += a.vel.z * dt; continue; }
             }
             let dt = dt + std::mem::take(&mut self.aktorer[i].vantat);
