@@ -191,15 +191,15 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     mat(1, &mut t_m);
     let mut lista: Vec<(f32, D)> = vec![];
     // figurer utanför bilden i sidled ritas inte (IMPROV-Test har 162 personer längs 140 m; 2026-12-10)
-    let i_bild = |p: V3| k.proj(p).map(|(sx, _, sc)| { let m = 1.5 * sc + 20.0; sx > -m && sx < k.w + m }).unwrap_or(false);
+    let i_bild = |p: V3| k.proj(p).map(|(sx, _, sc)| { let m = 3.0 * sc + k.w * 0.2 + 40.0; !KULLA.load(std::sync::atomic::Ordering::Relaxed) || (sx > -m && sx < k.w + m) }).unwrap_or(false);
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig && i_bild(a.pos) { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
-    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 12.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
-    { let halv = k.synligt(k.djup(v3(0.0, 0.0, -90.0))) / 2.0 + 30.0; for &(sort, x, z, st) in &v.kuliss { if (x - k.pos.x).abs() < halv { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    { let _ = (); for &(sort, x, z, st) in &v.kuliss { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
@@ -472,12 +472,33 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
     s.push_str("</g>");
 }
 
+/// Kullning av saker utanför bilden (av bara för provet dev/kullning.rs: bilden ska bli exakt densamma med och utan).
+static KULLA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+pub fn kullning(pa: bool) { KULLA.store(pa, std::sync::atomic::Ordering::Relaxed); }
+/// KLAD-motivens verkliga bredd åt sidorna (största av varianterna), uppmätt ur penseldragen en gång
+fn klad_halv(namn: &str) -> f32 {
+    static M: std::sync::OnceLock<std::collections::HashMap<String, f32>> = std::sync::OnceLock::new();
+    let m = M.get_or_init(|| { let mut m = std::collections::HashMap::new(); for mo in crate::pensel::drag::packa_upp(crate::KLAD_EGYPTEN) {
+        // symbolnamn k{namn}{variant}: variantsiffran bort
+        let bas = mo.namn.trim_start_matches('k').trim_end_matches(|c: char| c.is_ascii_digit()).to_string();
+        let b = crate::pensel::drag::halv_bredd(&mo); let e = m.entry(bas).or_insert(0.0f32); *e = e.max(b); } m });
+    m.get(namn).copied().unwrap_or(600.0).max(260.0)
+}
+/// Syns saken (eller kan den synas)? Bara det som med säkerhetsmarginal ligger helt utanför bilden i sidled sorteras bort:
+/// sakens verkliga bredd × 1,5 plus en femtedel av bildens bredd. Inget tas bort ur banan; det som kommer in i bilden ritas.
+pub fn sak_i_bild(k: &Kamera, sort: &str, x: f32, z: f32, st: f32) -> bool {
+    if !KULLA.load(std::sync::atomic::Ordering::Relaxed) { return true; }
+    let Some((sx, _, sc)) = k.proj(v3(x, 0.0, z)) else { return false };
+    let enhet = match sort.strip_prefix("klad:") { Some(n) => klad_halv(n), None => crate::recept::bredd(crate::recept::motiv_for(sort).unwrap_or(sort)) };
+    let halv = enhet * sc / 100.0 * st * 1.5 + k.w * 0.2 + 40.0;
+    sx + halv >= 0.0 && sx - halv <= k.w
+}
+
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
-    // utanför bilden i sidled: inget att rita (kulisserna i banorna ligger längs hela banan)
-    let halv = crate::recept::bredd(sort.strip_prefix("klad:").map(|_| "lerhus").unwrap_or(sort)) * sc / 100.0 * st * 1.3 + 40.0;
-    if sx + halv < 0.0 || sx - halv > k.w { return; }
+    // utanför bilden i sidled: inget att rita – men bara det som helt säkert ligger utanför (sak_i_bild)
+    if !sak_i_bild(k, sort, x, z, st) { return; }
     // KLAD:s målade motiv (vektorer, lib/klad_egypten.bin): fyra varianter efter platsen
     if let Some(namn) = sort.strip_prefix("klad:") {
         let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;

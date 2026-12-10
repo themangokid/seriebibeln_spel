@@ -177,6 +177,17 @@ pub fn motiv_svg(m: &Motiv) -> String {
     ut
 }
 
+/// motivets bredd åt sidorna från fotpunkten (största |x| i alla delar, med penseldragens bredd), i motivets enheter
+pub fn halv_bredd(m: &Motiv) -> f32 {
+    let mut b: f32 = 0.0;
+    for d in &m.delar { match d {
+        Del::Yta { ringar, .. } => for r in ringar { for p in r { b = b.max(p.0.abs()); } },
+        Del::Band { pkt, .. } => for p in pkt { b = b.max(p.0.abs() + p.2); },
+        Del::Blad { a, b: c, w, .. } => { b = b.max(a.0.abs() + w).max(c.0.abs() + w); }
+    } }
+    b
+}
+
 /// alla motiv som <symbol id="namn"> för <defs>
 pub fn symboler(b: &[u8]) -> String {
     packa_upp(b).iter().map(|m| format!(r#"<symbol id="{}" overflow="visible">{}</symbol>"#, m.namn, motiv_svg(m))).collect()

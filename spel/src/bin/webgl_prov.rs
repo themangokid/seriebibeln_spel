@@ -47,6 +47,27 @@ fn main() {
     // TID: banan i 1500 bildrutor, figuren går fram och tillbaka; WebGL-vägens tid per 100 bildrutor (blir den långsammare?)
     // HACK=N [SEK=60]: bana N som i sidan (WebGL-läget, global ritning), 10 s still, 10 s höger, 10 s vänster …;
     // skriver bilderna som tar mer än dubbla medianen, med tid i sekunder och vad som var nytt (för hack med jämna mellanrum)
+    // KULL=N [SEK=40]: bana N, gå åt höger hela vägen; varje sekund samma bild två gånger – med kullning (a) och utan (b) –
+    // till /tmp/kull-NNN-{a,b}.svg. dev/kullning.rs jämför dem bildpunkt för bildpunkt: inget som syns får saknas.
+    if let Ok(nr) = std::env::var("KULL") {
+        let nr: usize = nr.parse().unwrap_or(0); let sek: usize = std::env::var("SEK").ok().and_then(|v| v.parse().ok()).unwrap_or(40);
+        spel::init(1280.0, 720.0); spel::ladda_bana(nr); spel::bild::gl_lage(1); let g = spel::webgl::global();
+        let _ = std::fs::create_dir_all("/tmp/kull"); for f in std::fs::read_dir("/tmp/kull").unwrap().flatten() { let _ = std::fs::remove_file(f.path()); }
+        let sida = |t: &str| format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\" shape-rendering=\"crispEdges\"><rect width=\"1280\" height=\"720\" fill=\"#fff\"/><defs>{}</defs>{}</svg>", spel::Spel::defs(), utan_text(&spel::bild::platt(t)));
+        for i in 0..sek * 144 {
+            let t = if i < 144 { 0 } else { spel::kontroller::HOGER };
+            let _ = spel::tick_delat(1000.0 / 144.0, t); g.bygg(&spel::text_rs());
+            if i % 144 == 143 {
+                // c: det WebGL ritar (scenlistan som SVG), med grafikkortets delar som de ligger kvar – som i sidan
+                let t = spel::rita_nu(); g.bygg(&t);
+                std::fs::write(format!("/tmp/kull/{:03}-c.svg", i / 144), g.som_svg(1280.0, 720.0)).unwrap();
+                spel::bild::gl_lage(0); spel::bild::kullning(true); let a = spel::rita_nu(); spel::bild::kullning(false); let b = spel::rita_nu(); spel::bild::kullning(true);
+                std::fs::write(format!("/tmp/kull/{:03}-a.svg", i / 144), sida(&a)).unwrap(); std::fs::write(format!("/tmp/kull/{:03}-b.svg", i / 144), sida(&b)).unwrap(); spel::bild::gl_lage(1);
+            }
+        }
+        println!("{} bilder i /tmp/kull", sek);
+        return;
+    }
     if let Ok(nr) = std::env::var("HACK") {
         let nr: usize = nr.parse().unwrap_or(0); let sek: usize = std::env::var("SEK").ok().and_then(|v| v.parse().ok()).unwrap_or(60);
         spel::init(1280.0, 720.0); spel::ladda_bana(nr); spel::bild::gl_lage(1); let g = spel::webgl::global();
