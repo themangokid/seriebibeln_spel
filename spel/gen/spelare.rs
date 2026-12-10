@@ -11,12 +11,17 @@ flate2 = "1"
 #[path = "../design/kontroller.rs"] mod kontroller;
 #[path = "../design/katalog.rs"] mod katalog;
 #[path = "../design/banor.rs"] mod banor;
-let (c, _, e) = sh_full("RUSTC_BOOTSTRAP=1 cargo build --profile wasm --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q")?;
+// SNABB=1 (dev/spela.rs): wasm utan länktidsoptimering (4–6 s i stället för 17 s efter en ändring) och manus bara om verk ändrats.
+// Det bygget är för att se och prova; bildtakten mäts på det vanliga bygget (kedjan).
+let snabb = env("SNABB").is_some();
+let profil = if snabb { "wasmsnabb" } else { "wasm" };
+let (c, _, e) = sh_full(&format!("RUSTC_BOOTSTRAP=1 cargo build --profile {profil} --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q"))?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
-let rå = std::fs::read("target/wasm32-unknown-unknown/wasm/spel.wasm")?;
+let rå = std::fs::read(format!("target/wasm32-unknown-unknown/{profil}/spel.wasm"))?;
 // manus per bok som data bredvid sidan (ut/manus/BOK.js, laddas först när boken väljs): verk manus → gzip → base64
-let (c, _, e) = sh_full("cargo build -q --profile snabb --bin verk && ./target/snabb/verk manus ut=/tmp/spel_manus")?;
-check!(c == 0, "verk manus:\n{e}");
+// i snabbläget görs manus bara om när det saknas eller MANUS=1 (regin, texten eller planen ändrad); kedjan gör alltid om dem
+let manus_aktuellt = snabb && env("MANUS").is_none() && exists("ut/manus/MRK.js");
+if !manus_aktuellt { let (c, _, e) = sh_full("cargo build -q --profile snabb --bin verk && ./target/snabb/verk manus ut=/tmp/spel_manus")?; check!(c == 0, "verk manus:\n{e}"); }
 fn gz(b: &[u8]) -> Result<Vec<u8>> { use std::io::Write; let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best()); e.write_all(b)?; Ok(e.finish()?) }
 fn b64(b: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -25,10 +30,10 @@ fn b64(b: &[u8]) -> String {
         for k in 0..4 { if k <= ch.len() { s.push(T[(n >> (18 - 6 * k) & 63) as usize] as char); } else { s.push('='); } } }
     s
 }
-let _ = std::fs::remove_dir_all("ut/manus");
+if !manus_aktuellt { let _ = std::fs::remove_dir_all("ut/manus"); }
 std::fs::create_dir_all("ut/manus")?;
 let mut manus_kb = 0;
-for p in glob("/tmp/spel_manus/*.txt")? {
+for p in if manus_aktuellt { vec![] } else { glob("/tmp/spel_manus/*.txt")? } {
     let bok = p.s().rsplit('/').next().unwrap().trim_end_matches(".txt").to_string();
     let data = b64(&gz(&std::fs::read(p.s())?)?);
     let fil: js::Tokens = quote! { bibelManus($(quoted(bok.as_str())), $(quoted(data.as_str()))); };
@@ -272,7 +277,7 @@ let (gt_bocker, nt_bocker) = alla.split_at(delning);
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
-        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Bibeln – spelet" } style { (PreEscaped(stil)) } }
+        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Bibeln – spelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
         body {
             header {
                 button id="menyknapp" { "☰ Meny" }
@@ -323,4 +328,5 @@ std::fs::create_dir_all("ut")?;
 write("ut/spelet_svg.html", &sida.into_string())?;
 // att lämna: sidan + manus/ i en zip (sidan laddar manus/BOK.js bredvid sig)
 let _ = std::fs::remove_file("ut/spelet.zip");
-println!("ut/spelet_svg.html: wasm {} KB ({} KB packat), sida {} KB; manus 66 böcker {manus_kb} KB i ut/manus/ (laddas per bok)", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet_svg.html")?.len() / 1024);
+if manus_aktuellt { manus_kb = 0; }
+println!("ut/spelet_svg.html: wasm {} KB ({} KB packat), sida {} KB; manus 66 böcker {} i ut/manus/ (laddas per bok)", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet_svg.html")?.len() / 1024, if manus_aktuellt { "oförändrade (MANUS=1 gör om)".to_string() } else { format!("{manus_kb} KB") });
