@@ -76,6 +76,10 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Nästan alla nivåer går från vänster till höger (framåt). Där texten flyttar någon (staden → floden) börjar man till vänster och går åt höger; byggnader placeras efter det (`Fast(x, z)` i `design/mangd.rs`).
 - Bara det texten nämner eller det som hör till platsen: inga krukor utan att någon hämtar vatten, inga djur som texten inte ger skäl till (inte åsna eller katt vid Nilen i 2 Mos 2).
 
+## Ta aldrig bort något för prestandans skull (2026-12-10)
+- "Du tog bort massor och det får du inte göra" / "do not REMOVE houses permanently": prestanda löses aldrig genom att ta bort, förenkla bort eller byta ut något i en bana (hus, tempel, folk, detaljer). Det som inte syns får låta bli att ritas – men bara det som med säkerhet ligger utanför bilden (`bild::sak_i_bild`: verklig bredd × 1,5 + en femtedel av bildens bredd).
+- Varje ändring i kullning eller rendering bevisas med `rsk dev/kullning.rs N`: banan gås igenom, och bilden med kullning, utan kullning och den WebGL ritar ska vara densamma. Fäller provet: fixa, lämna inte ut.
+
 ## Eget SVG-bibliotek (2026-12-09)
 - Bygg ett eget SVG-bibliotek för projektet ur öppna källor (sök brett och djupt), i prioritetsordning efter scenbehovet (`spel/ut/behov/BEHOV.md`). Stil: inte ikoner, inte fotorealism – tecknat men trovärdigt och bibliskt/historiskt riktigt. Handritning (KLAD) så lite som möjligt i början: enkel version först, förfining senare. Användarens tips: github.com/kazuhito84455/QGISsvgAnimals (bra), github.com/anto1/city-icons (bara inspiration), svgrepo.com (insekter; svgrepo.com/vectors/DJUR). Licensen kontrolleras för varje källa (repot är publikt). CC BY-SA är tillåtet (2026-12-10: "You can use this"); ändrade filer förblir CC BY-SA och står i kreditfilen. Stilen ska vara densamma som spelets nuvarande även med nya SVG:er.
 
