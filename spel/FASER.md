@@ -1,10 +1,11 @@
-# Faser – läge 2026-12-09
+# Faser – läge 2026-12-10
 
 Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.md`. Stående anvisningar: `../CLAUDE.md`.
 
 ## Läget per område
 | Område | Gjort och verifierat | Kvar |
 |---|---|---|
+| Första GT-nivån (2 Mos 2, Nilen) och eget SVG-bibliotek | 17 motiv ur Fluent Emoji Flat målade av penseln i spelets stil (`gen/svgbibliotek.rs`); Egyptens arkitektur som generatorer; platstypen nilstrand, regionen byter "floden" till Nilen; staden till vänster, Nilen åt höger. På grenen `funktion/niva-egypten` tills användaren säger ja. | Talarfel i 2 Mos 2:10 (hela versen i bubblan); arken placeras inte; planens grova scen i 2:3; fåglar och insekter rör sig inte; KLAD inte använt. |
 | Text och talare (viktigast) | NT ordalydelse 100 % orörd; talardatans repliker visas 99 %; regissörens talare = datans 98–99 %; Jesus i GT 0. | Pronomen utan talardata 62 % (1 Mos 31: Isak i stället för Jakob). GT-talare aldrig mätta mot facit som NT. Talaretiketten "Och". |
 | Regissör | Seriens plan för hela Bibeln (bibel/manus/bocker) styr plats, tid och vilka som är i bild där texten tiger; valfri bok vid körning; 66 böcker, 31 170 takter på 3,3 s, 0 panik; huvudperson ur texten; reservplats per bok; bakgrundstempus; röster utan kropp. | Pronomen; platsfraser, sittande grupper, folkmassor (Mark 6-testet). |
 | Fysikprov | Hela böcker i rotation (`dev/fysik.rs`, tabell `ut/fysik_bocker.tsv`): 55 av 66 böcker utan fel efter piloten (förut 53); Markus, 1 Mos 0 fel. | Psaltaren 38 (David under marken i bild 1 efter scenbyte – fanns förut i 4 bilder, syns oftare när texten sätter David i bild; poesin väntar). Enstaka talare utanför bild (2 Mos 4:10, Apg 13:10 …). |
