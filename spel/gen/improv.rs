@@ -37,7 +37,9 @@ motiv(&mut t, "obelisk", 42.0, -24.0, 1.0); motiv(&mut t, "obelisk", 58.0, -24.0
 let mut x = -30.0f32; while x < 140.0 { motiv(&mut t, "papyrus", x + slump() * 3.0, -66.0, 1.2); x += 4.0; }
 let mut x = -30.0f32; while x < 150.0 { motiv(&mut t, "motstrand", x, -95.0, 1.0); x += 30.0; }
 motiv(&mut t, "pyramid", 20.0, -170.0, 1.0); motiv(&mut t, "pyramid", 60.0, -185.0, 0.8); motiv(&mut t, "pyramid", 95.0, -175.0, 0.6);
-// folk på gatorna: 40 personer
+// folk: 40 på vägen framme och 50 utspridda mellan kvarteren och på tvärgatorna i djupet (användaren 2026-12-10:
+// "lite folk utspritt generellt sätt, inte bara på vägen … en stad med liv")
 t.push_str("FOLK 20 -10 60 -2.5 -0.5\nFOLK 20 60 125 -2.5 -0.5\n");
+for (n, z0, z1) in [(24, -15.5, -13.5), (22, -22.5, -20.5), (22, -29.5, -27.5), (20, -33.0, -31.0), (18, -43.5, -41.5), (16, -61.0, -59.0)] { t.push_str(&format!("FOLK {n} -15 125 {z0:.1} {z1:.1}\n")); }
 write("design/banor_improv.txt", &t)?;
-println!("IMPROV-Test: {} kulisser ({}) + 40 personer → design/banor_improv.txt", antal.values().sum::<usize>(), antal.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join(", "));
+println!("IMPROV-Test: {} kulisser ({}) + 162 personer → design/banor_improv.txt", antal.values().sum::<usize>(), antal.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join(", "));
