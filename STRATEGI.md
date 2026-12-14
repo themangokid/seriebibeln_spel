@@ -68,6 +68,7 @@ Baslinjeenhet för spelet: en vanlig bärbar dator i Chrome, en kärna. Mätning
 - Spelet skriver bilden som SVG-text och WebGL känner igen en del på texten **utan transform** (+ skalans steg). En del som har skärmens läge i själva formen (`cx="965"`, `d="M965 …"`) eller är två element utan egen transform byggs därför om – läses, styckas, laddas upp – varje gång den skrivs på ett nytt ställe. Husen skrevs så (skugga + hus i en del): 80 % av allt som laddades upp när man gick, 575 kB per hus.
 - Regel: allt som står still i världen och ritas i WebGL-läget skrivs **ett element per del** (`DEL` emellan), ritat kring (0, 0), med läget i `transform` (`translate(…) scale(…)`). Mät med `NYALOGG=1 KULL=N ./target/snabb/webgl_prov 2>nya.txt`: varje ny del en rad; samma form många gånger = fel.
 - Tunga motiv (KLAD) förvärms när banan laddas (`bild::forvarm`, `<!--v-->`) och ligger kvar hela banan.
+- **Ingen indexbuffert** (2026-12-14, användarens L-logg på Mac): varje bild med en uppladdning – hur liten den än var, 1 del eller 4 kB – tog en hel skärmuppdatering extra (13,8 ms i stället för 6,9), bilder utan uppladdning gick i 144. Orsaken (ANGLE-utvecklarna om Metal: täta uppdateringar av indexbuffertar läses tillbaka för indexkontrollen): vi kopierade nya delar in i en gemensam indexbuffert. Nu är delarna triangellistor och ritas med `multiDrawArraysWEBGL` – ingen indexbuffert att kontrollera. Skriv aldrig till en `ELEMENT_ARRAY_BUFFER` medan spelet går.
 
 ## 4. Arbetsflödet: färdiga verktyg + rx-kedjor
 

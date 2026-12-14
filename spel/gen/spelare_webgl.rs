@@ -93,7 +93,6 @@ function glRita() {
       gl.bindBuffer(gl.ARRAY_BUFFER, glHb.b);
       for (var i = 0; i < nn; i++) {
         gl.bufferSubData(gl.ARRAY_BUFFER, glEx.gl_ny_horn_off(i) * 20, new Uint32Array(mem, glEx.gl_ny_horn_ptr(i), glEx.gl_ny_horn_len(i)));
-        gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, glEx.gl_ny_index_off(i) * 4, new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i)));
       }
     } else if (nn > 0) {
       // kopia: allt nytt i två nya små buffertar (ett anrop var), sedan kopierar grafikkortet delarna på plats i sin egen ordning
@@ -102,14 +101,11 @@ function glRita() {
       gl.bindVertexArray(glTomVao);
       gl.bindBuffer(gl.ARRAY_BUFFER, u.h); if (hl * 4 > u.hn) { u.hn = Math.max(hl * 4, u.hn * 2, 65536); gl.bufferData(gl.ARRAY_BUFFER, u.hn, gl.DYNAMIC_DRAW); glLogg.vaxt++; }
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint32Array(mem, glEx.gl_upp_h_ptr(), hl));
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, u.i); if (il * 4 > u.iN) { u.iN = Math.max(il * 4, u.iN * 2, 65536); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u.iN, gl.DYNAMIC_DRAW); glLogg.vaxt++; }
-      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, new Uint32Array(mem, glEx.gl_upp_i_ptr(), il));
+      // (2026-12-14) ingen indexbuffert längre: delarna är triangellistor och ritas med drawArrays (src/webgl.rs, DelNat)
       gl.bindVertexArray(glVao);
       var glUh = u.h, glUi = u.i;
       gl.bindBuffer(gl.COPY_READ_BUFFER, glUh); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glHb.b);
       for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_horn_fran(i) * 20, glEx.gl_ny_horn_off(i) * 20, glEx.gl_ny_horn_len(i) * 4); }
-      gl.bindBuffer(gl.COPY_READ_BUFFER, glUi); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glIb.b);
-      for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_index_fran(i) * 4, glEx.gl_ny_index_off(i) * 4, glEx.gl_ny_index_len(i) * 4); }
       gl.bindBuffer(gl.COPY_READ_BUFFER, null); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
     }
     gl.viewport(0, 0, W, H); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -136,8 +132,9 @@ function glRita() {
     glLogg.nd = nd; glLogg.nn = nn; glLogg.kb = (glEx.gl_upp_h_len() + glEx.gl_upp_i_len()) * 4 / 1024;
     // bildrutans delar i målarordning
     var off = new Int32Array(mem, glEx.gl_off_ptr(), nd), antal = new Int32Array(mem, glEx.gl_n_ptr(), nd);
-    if (glMulti) { if (nd > 0) { glMulti.multiDrawElementsWEBGL(gl.TRIANGLES, antal, 0, gl.UNSIGNED_INT, off, 0, nd); } }
-    else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawElements(gl.TRIANGLES, antal[i], gl.UNSIGNED_INT, off[i]); } }
+    // off = första hörnet, antal = hörn (triangellistor; inget index som webbläsaren måste läsa tillbaka och kontrollera)
+    if (glMulti) { if (nd > 0) { glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, 0, antal, 0, nd); } }
+    else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } }
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
 }
