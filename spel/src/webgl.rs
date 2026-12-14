@@ -542,6 +542,7 @@ fn mul6(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] { [a[0] * b[0] + a[2] * b[1], a[
 impl Gl {
     /// Prov (nativt): bildrutans ritlista som SVG – varje triangel med sin färg, efter delens matris, som grafikkortet
     /// ritar den. Jämförs med SVG-vägens bild av samma läge (webgl_prov GLBILD).
+    #[cfg(not(target_arch = "wasm32"))]
     /// prov: scenen som SVG (en `<path>` per triangel – stor, bara för att titta; proven använder `som_bild`)
     pub fn som_svg(&self, w: f32, h: f32) -> String {
         use std::fmt::Write;
@@ -551,6 +552,7 @@ impl Gl {
         });
         s.push_str("</svg>"); s
     }
+    #[cfg(not(target_arch = "wasm32"))]
     /// prov: scenen rastrerad direkt, `ut_b` punkter bred, RGBA. Samma som rsvg ger för `som_svg` (crispEdges: en punkt
     /// hör till triangeln om dess mitt gör det; färgen avrundad som i SVG-texten), men ~100 gånger snabbare – ingen 40 MB text att tolka
     pub fn som_bild(&self, w: f32, h: f32, ut_b: u32) -> (u32, u32, Vec<u8>) {
@@ -579,6 +581,7 @@ impl Gl {
         for c in px.chunks_exact(3) { ut.extend(c.iter().map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8)); ut.push(255); }
         (ut_b, ut_h, ut)
     }
+    #[cfg(not(target_arch = "wasm32"))]
     /// prov: varje triangel i scenen – tre hörn i skärmens punkter och färgen (rgba, förmultiplicerad), efter samma regler
     /// som grafikkortet: fast färg eller ur gradienttabellen vid triangelns mitt
     fn for_varje_triangel(&self, mut f: impl FnMut([(f32, f32); 3], [f32; 4])) {
