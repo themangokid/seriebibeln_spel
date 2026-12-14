@@ -60,7 +60,9 @@ fn main() {
             if i % 144 == 143 {
                 // c: det WebGL ritar (scenlistan som SVG), med grafikkortets delar som de ligger kvar – som i sidan
                 let t = spel::rita_nu(); g.bygg(&t);
-                std::fs::write(format!("/tmp/kull/{:03}-c.svg", i / 144), g.som_svg(1280.0, 720.0)).unwrap();
+                // rå bildpunkter 640×360 (som_bild: samma som rsvg på som_svg, ~100× snabbare); KULLSVG=1 skriver även SVG:en
+                let (_, _, px) = g.som_bild(1280.0, 720.0, 640); std::fs::write(format!("/tmp/kull/{:03}-c.rgba", i / 144), px).unwrap();
+                if std::env::var("KULLSVG").is_ok() { std::fs::write(format!("/tmp/kull/{:03}-c.svg", i / 144), g.som_svg(1280.0, 720.0)).unwrap(); }
                 spel::bild::gl_lage(0); spel::bild::kullning(true); let a = spel::rita_nu(); spel::bild::kullning(false); let b = spel::rita_nu(); spel::bild::kullning(true);
                 std::fs::write(format!("/tmp/kull/{:03}-a.svg", i / 144), sida(&a)).unwrap(); std::fs::write(format!("/tmp/kull/{:03}-b.svg", i / 144), sida(&b)).unwrap(); spel::bild::gl_lage(1);
             }

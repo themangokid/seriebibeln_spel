@@ -10,7 +10,7 @@ RUT	2026-12-10 08:58	fbba61a5	85	0	1		{}
 1SA	2026-12-10 08:58	fbba61a5	811	1	8	Första Samuelsboken 28:7 261: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
 2SA	2026-12-14 23:39	81cb57c5	695	0	4		{}
 1KI	2026-12-10 08:59	fbba61a5	817	1	9	Första Kungaboken 2:26 413: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
-2KI	2026-12-10 00:34	cdd255c4	719	1	6	Andra Kungaboken 10:25 421: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
+2KI	2026-12-14 23:49	415af205	719	1	8	Andra Kungaboken 10:25 421: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
 1CH	2026-12-10 08:59	fbba61a5	942	0	11		{}
 2CH	2026-12-10 09:02	5d2b3d5d	821	0	11		{}
 EZR	2026-12-10 09:02	5d2b3d5d	280	0	4		{}
@@ -18,7 +18,7 @@ NEH	2026-12-10 09:02	5d2b3d5d	406	0	4		{}
 EST	2026-12-10 09:02	5d2b3d5d	167	0	2		{}
 JOB	2026-12-10 09:10	abca14df	1070	0	1		{}
 PSA	2026-12-10 09:10	abca14df	2527	0	18		{}
-PRO	2026-12-10 00:34	cdd255c4	915	0	4		{}
+PRO	2026-12-14 23:49	415af205	915	0	5		{}
 ECC	2026-12-10 09:10	abca14df	222	0	0		{}
 SNG	2026-12-10 09:10	abca14df	117	0	0		{}
 ISA	2026-12-10 10:20	ab73466d	1292	0	8		{}
@@ -55,8 +55,8 @@ COL	2026-12-14 23:37	81cb57c5	95	0	0		{}
 1TI	2026-12-14 23:37	81cb57c5	113	0	0		{}
 2TI	2026-12-14 23:39	81cb57c5	83	0	0		{}
 TIT	2026-12-14 23:39	81cb57c5	46	0	0		{}
-PHM	2026-12-10 00:32	1a516456	25	0	0		{}
-HEB	2026-12-10 00:32	1a516456	303	0	13		{}
+PHM	2026-12-14 23:49	415af205	25	0	0		{}
+HEB	2026-12-14 23:49	415af205	303	0	16		{}
 JAS	2026-12-10 00:34	cdd255c4	108	0	0		{}
 1PE	2026-12-10 00:34	cdd255c4	105	0	1		{}
 2PE	2026-12-10 08:23	cdd255c4	61	0	0		{}

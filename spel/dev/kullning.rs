@@ -1,7 +1,9 @@
 #!/usr/bin/env rsk
 // Prov: inget som syns får saknas. Bana N (förval 3, IMPROV-Test) gås igenom åt höger; varje sekund:
 //   a = spelets bild med kullning, b = samma bild utan kullning, c = det WebGL ritar (scenlistan, med delarna som ligger kvar
-//   i grafikkortet – precis som i sidan). Ritas med rsvg-convert och jämförs bildpunkt för bildpunkt.
+//   i grafikkortet – precis som i sidan). a och b ritas med rsvg-convert; c rastreras direkt i Rust (`Gl::som_bild`, samma
+//   regler som crispEdges – förut rsvg på en 42 MB SVG, 29 s per bild och 10–20 min för provet; jämfört 2026-12-15: högst
+//   8 av 36 punkter i en ruta skiljer, gränsen är 29) – och jämförs bildpunkt för bildpunkt.
 // Gränser: a och b exakt lika (ingen punkt skiljer mer än 8/255); c får inte sakna något som a har (inga fläckar
 // med tydligt annan färg, minst två rutor om 6×6 i 640 punkters bredd ≈ föremål större än 24 punkter på skärmen;
 // gradienter, skuggor och kanter skiljer lite, det är tillåtet). Den sämsta bilden sparas som /tmp/kull-samst.png (överst a, under c, rött = skiljer).
@@ -11,9 +13,11 @@ sh!("cd {} && cargo build -q --profile snabb --bin webgl_prov 2>&1 | tail -3", q
 println!("{}", sh!("cd {} && KULL={bana} SEK={sek} ./target/snabb/webgl_prov", quote(&cwd().s()))?);
 let skiljer = |p: &image::Rgba<u8>, q: &image::Rgba<u8>| p.0.iter().zip(q.0.iter()).any(|(x, y)| (*x as i32 - *y as i32).abs() > 8);
 let resultat: Vec<(String, usize, f64)> = glob("/tmp/kull/*-a.svg")?.par_iter().map(|a| {
-    let (b, c) = (a.s().replace("-a.svg", "-b.svg"), a.s().replace("-a.svg", "-c.svg"));
+    let (b, c) = (a.s().replace("-a.svg", "-b.svg"), a.s().replace("-a.svg", "-c.rgba"));
     let png = |s: &str| { let p = s.replace(".svg", ".png"); let _ = sh!("rsvg-convert -w 640 {} -o {}", quote(s), quote(&p)); image::open(&p).map(|i| i.to_rgba8()).ok() };
-    let (ia, ib, ic) = (png(&a.s()), png(&b), png(&c));
+    let ic = read_bytes(&c).ok().and_then(|v| image::RgbaImage::from_raw(640, 360, v));
+    if let Some(i) = &ic { let _ = i.save(c.replace(".rgba", ".png")); }
+    let (ia, ib) = (png(&a.s()), png(&b));
     let ab = match (&ia, &ib) { (Some(x), Some(y)) => x.pixels().zip(y.pixels()).filter(|(p, q)| skiljer(p, q)).count(), _ => usize::MAX };
     // WebGL: ett saknat föremål = en sammanhängande fläck med tydligt annan färg. Rutor om 6×6 punkter där minst 80 %
     // skiljer mer än 48/255 räknas (en pyramid ≈ tio rutor); gradienter och kanter (skuggor) skiljer mindre och spritt; himlen (blå i båda) räknas inte – WebGL tecknar dess
