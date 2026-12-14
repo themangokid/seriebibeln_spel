@@ -199,6 +199,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
     { let _ = (); for &(sort, x, z, st) in &v.kuliss { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
@@ -472,6 +473,26 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
     s.push_str("</g>");
 }
 
+/// (2026-12-14) Förvärmning: första bilden med en ny bana skriver varje KLAD-motiv (alla fyra varianter) i de storlekar
+/// det kommer att ritas i (sin skala ×½, ×1, ×2), märkt "<!--v-->". WebGL styckar och laddar upp dem direkt, ritar dem inte,
+/// och håller dem kvar hela banan – så att inget tungt behöver göras när man går (ett hus ≈ 500 kB, 20 ms att stycka).
+fn forvarm(s: &mut String, k: &Kamera, kuliss: &[(&'static str, f32, f32, f32)]) {
+    thread_local! { static SIST: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) }; }
+    let id = (kuliss.as_ptr() as usize, kuliss.len());
+    if kuliss.is_empty() || SIST.with(|c| c.get()) == id { return; }
+    SIST.with(|c| c.set(id));
+    let mut sett = std::collections::HashSet::new();
+    for &(sort, x, z, st) in kuliss {
+        let Some(namn) = sort.strip_prefix("klad:") else { continue };
+        let Some((_, _, sc)) = k.proj(v3(x, 0.0, z)) else { continue };
+        let skala = sc / 100.0 * st;
+        for f in [0.5f32, 1.0, 2.0] { let oktav = (skala * f).log2().floor() as i32;
+            for variant in 0..4 { if !sett.insert((namn, variant, oktav)) { continue; }
+                s.push_str(DEL); w!(s, r##"<!--v--><use href="#k{namn}{variant}" transform="scale({})"/>"##, N4(2f32.powi(oktav) * 1.4)); } }
+    }
+    s.push_str(DEL);
+}
+
 /// Kullning av saker utanför bilden (av bara för provet dev/kullning.rs: bilden ska bli exakt densamma med och utan).
 static KULLA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 pub fn kullning(pa: bool) { KULLA.store(pa, std::sync::atomic::Ordering::Relaxed); }
@@ -503,8 +524,14 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
     if let Some(namn) = sort.strip_prefix("klad:") {
         let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;
         if 250.0 * skala < crate::recept::MIN_PX { return; }
-        w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx), N(sy), N(260.0 * skala), N(55.0 * skala));
+        // (2026-12-14) skuggan och huset som två delar, var och en med egen transform och sina mått i motivets enheter:
+        // WebGL känner då igen samma hus var det än står och bara flyttar det (förut stod skärmens läge i texten, och varje
+        // omritning när kameran gick läste, styckade och laddade upp hela huset på nytt – 575 kB, 80 % av allt uppladdat)
+        s.push_str(DEL);
+        w!(s, r##"<ellipse cx="0" cy="0" rx="260" ry="55" fill="url(#kontakt)" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala));
+        s.push_str(DEL);
         w!(s, r##"<use href="#k{namn}{variant}" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala));
+        s.push_str(DEL);
         return;
     }
     if let Some(namn) = crate::recept::motiv_for(sort) {
@@ -516,8 +543,13 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
         let bredd = crate::recept::bredd(namn) * skala;
         if bredd * 2.0 < crate::recept::MIN_PX { return; } // en prick: ritas inte
         let niva = niva_stabil(nyckel(1, x, z), bredd * 2.0);
-        w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(sx + bredd * 0.08), N(sy), N(bredd), N(bredd * 0.22));
+        // skuggan och saken som två delar med egen transform (se KLAD ovan): måtten i motivets enheter, skärmens läge i transformen
+        let b = crate::recept::bredd(namn);
+        s.push_str(DEL);
+        w!(s, r##"<ellipse cx="{}" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {}) scale({})"/>"##, N(b * 0.08), N(b), N(b * 0.22), N(sx), N(sy), N4(skala));
+        s.push_str(DEL);
         w!(s, r##"<use href="#p{namn}{variant}{niva}" transform="translate({} {}) skewX({}) scale({})"/>"##, N(sx), N(sy), N(svaj), N4(skala));
+        s.push_str(DEL);
         return;
     }
     let m = |v: f32| v * sc * st;
@@ -703,12 +735,17 @@ pub fn rita_flagga(s: &mut String, k: &Kamera, p: V3, klar: bool, tid: f32) {
             let (w, h) = (0.75 * sc, 0.42 * sc);
             let v1 = (fl * 5.0).sin() * 0.08 * sc; let v2 = (fl * 5.0 + 1.7).sin() * 0.1 * sc;
             let tyg = if klar { "#7cc46a" } else { "#c0392b" };
+            // (2026-12-14) ritad kring (0, 0), läget i <g transform>: förut stod skärmens läge i texten och WebGL byggde om
+            // flaggan i varje bild när kameran gick; nu ändras formen bara när tyget vajar (12 gånger i sekunden)
+            let _ = write!(s, r##"<g transform="translate({} {})">"##, r(x), r(y));
+            let (x, y, yt) = (0.0f32, 0.0f32, yt - y);
             let _ = write!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="{c}" opacity=".22"/><path d="M{} {}V{}" stroke="#2a211c" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}V{}" stroke="#8a5a2b" stroke-width="{}" stroke-linecap="round"/><circle cx="{}" cy="{}" r="{}" fill="#e8b84a" stroke="#2a211c" stroke-width="1.5"/><path d="M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z" fill="{tyg}" stroke="#2a211c" stroke-width="2" stroke-linejoin="round"/><path d="M{} {}C{} {} {} {} {} {}" fill="none" stroke="#f3d27a" stroke-width="{}" opacity=".9"/>"##,
                 r(x), r(y), r(1.1 * sc), r(0.32 * sc),
                 r(x), r(y), r(yt), r((0.07 * sc).max(4.0)), r(x), r(y), r(yt), r((0.045 * sc).max(2.5)), r(x), r(yt - 0.03 * sc), r((0.06 * sc).max(3.0)),
                 r(x), r(yt + 0.04 * sc), r(x + w * 0.35), r(yt + 0.04 * sc + v1), r(x + w * 0.65), r(yt + 0.04 * sc - v1), r(x + w), r(yt + 0.08 * sc + v2),
                 r(x + w), r(yt + 0.08 * sc + h + v2), r(x + w * 0.65), r(yt + 0.04 * sc + h - v1), r(x + w * 0.35), r(yt + 0.04 * sc + h + v1), r(x), r(yt + 0.04 * sc + h),
                 r(x), r(yt + 0.04 * sc + h * 0.82), r(x + w * 0.35), r(yt + 0.04 * sc + h * 0.82 + v1), r(x + w * 0.65), r(yt + 0.04 * sc + h * 0.82 - v1), r(x + w), r(yt + 0.08 * sc + h * 0.82 + v2), r((0.035 * sc).max(2.0)));
+            s.push_str("</g>");
         }
 }
 

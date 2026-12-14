@@ -64,6 +64,11 @@ Baslinjeenhet för spelet: en vanlig bärbar dator i Chrome, en kärna. Mätning
 - Innan något skalas upp ×10 (en bok → hela NT, ett motiv → tusen): räkna på det först (t.ex. Markus = 678 av 31 102 verser: allt som tar 12 s för Markus tar 9 min för Bibeln).
 - Annars inte. Ingen optimering utan en mätning som visar ett problem.
 
+### WebGL-regeln (2026-12-14, grundorsaken till hacken när man går)
+- Spelet skriver bilden som SVG-text och WebGL känner igen en del på texten **utan transform** (+ skalans steg). En del som har skärmens läge i själva formen (`cx="965"`, `d="M965 …"`) eller är två element utan egen transform byggs därför om – läses, styckas, laddas upp – varje gång den skrivs på ett nytt ställe. Husen skrevs så (skugga + hus i en del): 80 % av allt som laddades upp när man gick, 575 kB per hus.
+- Regel: allt som står still i världen och ritas i WebGL-läget skrivs **ett element per del** (`DEL` emellan), ritat kring (0, 0), med läget i `transform` (`translate(…) scale(…)`). Mät med `NYALOGG=1 KULL=N ./target/snabb/webgl_prov 2>nya.txt`: varje ny del en rad; samma form många gånger = fel.
+- Tunga motiv (KLAD) förvärms när banan laddas (`bild::forvarm`, `<!--v-->`) och ligger kvar hela banan.
+
 ## 4. Arbetsflödet: färdiga verktyg + rx-kedjor
 
 Tanken: Rust-program som byggs **en gång** och är tillräckligt dynamiska för att styras med argument; rx-skript kedjar dem som skalkommandon (men i Rust, med kontroller och ångra).
