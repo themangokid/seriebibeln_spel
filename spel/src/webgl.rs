@@ -21,7 +21,14 @@ struct Nat { horn: Vec<[f32; 2]>, index: Vec<u32>, bbox: lyon::math::Box2D, sedd
 /// h_off, n hörn). Förut ritades delarna ur en gemensam indexbuffert, och varje ny del i den fick webbläsaren att läsa
 /// tillbaka och kontrollera indexen innan nästa bild – på Mac (Chrome/Safari via ANGLE och Metal) en hel bild för varje
 /// uppladdning, hur liten den än var. Utan index finns inget att kontrollera.
-struct DelNat { id: u32, horn: Vec<u32>, h_off: u32, n: u32 }
+/// (2026-12-15) Ritläget går att byta i sidan (tangenten I) för att mäta på användarens dator: 0 = index, nya delar
+/// kopierade på grafikkortet (som före 12-14); 1 = utan index (triangellistor, drawArrays); 2 = index, indexen skrivna
+/// direkt från processorn (webbläsaren har dem då utan att läsa tillbaka). Samma bild i alla tre.
+/// `n`: antal index (läge 0, 2) eller hörn (läge 1) som ritas.
+struct DelNat { id: u32, horn: Vec<u32>, index: Vec<u32>, h_off: u32, i_off: u32, n: u32 }
+pub static LAGE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
+fn lage() -> u32 { LAGE.load(std::sync::atomic::Ordering::Relaxed) }
+fn indexerat() -> bool { lage() != 1 }
 
 fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let mut h = std::collections::hash_map::DefaultHasher::new(); t.hash(&mut h); h.finish() }
 
@@ -119,17 +126,17 @@ impl Gl {
             }
         }
         // delar som inte ritades den här bildrutan tas bort (en figur som flyttat sig är en ny del)
-        let (borta, ah) = (&mut self.borta, &mut self.arena_h);
+        let (borta, ah, ai) = (&mut self.borta, &mut self.arena_h, &mut self.arena_i);
         // (2026-12-10) kvar i grafikkortet i KVAR bilder efter att de syntes sist: går man fram och tillbaka eller kommer ett
         // hus in i bilden igen ritas det direkt, utan att läsas, styckas och laddas upp på nytt
         let fast = &self.fast;
-        self.delnat.retain(|k, v| { if n.wrapping_sub(v.1) > KVAR && !fast.contains(k) { if v.0.n > 0 { borta.push(v.0.id); ah.ge(v.0.h_off, v.0.n); } false } else { true } });
+        self.delnat.retain(|k, v| { if n.wrapping_sub(v.1) > KVAR && !fast.contains(k) { if v.0.n > 0 { borta.push(v.0.id); ah.ge(v.0.h_off, (v.0.horn.len() / 5) as u32); if !v.0.index.is_empty() { ai.ge(v.0.i_off, v.0.index.len() as u32); } } false } else { true } });
         // matriserna som en textur: 1024 delar per rad, två RGBA-punkter var
         let rader = self.rita_n.len().div_ceil(1024).max(1); self.rita_mat.resize(rader * 1024 * 8, 0.0);
         // de nya delarna i en följd: sidan laddar upp dem med ett anrop och låter grafikkortet kopiera dem på plats
         // (att skriva direkt i en buffert som grafikkortet just ritar ur kan få drivrutinen att vänta eller kopiera allt)
         self.upp_h.clear(); self.upp_i.clear(); self.upp_fran.clear();
-        for k in &self.nya_delar { if let Some((d, _)) = self.delnat.get(k) { self.upp_fran.push(((self.upp_h.len() / 5) as u32, 0)); self.upp_h.extend_from_slice(&d.horn); } }
+        for k in &self.nya_delar { if let Some((d, _)) = self.delnat.get(k) { self.upp_fran.push(((self.upp_h.len() / 5) as u32, self.upp_i.len() as u32)); self.upp_h.extend_from_slice(&d.horn); self.upp_i.extend_from_slice(&d.index); } }
         // former som bara syntes en bildruta sparas inte; sparade former som inte syntes på länge glöms
         self.forra_ny = std::mem::take(&mut self.ny);
         if n % 300 == 0 { let fore = self.nat.len(); self.nat.retain(|_, v| n - v.sedd < 600); hand(n, &format!("former rensade {} av {fore}", fore - self.nat.len())); }
@@ -197,7 +204,7 @@ impl Gl {
     fn rita_kand(&mut self, nyckel: u64, mat: &[f32; 6], n: u32) -> bool {
         let Some(m) = self.delnat.get_mut(&nyckel) else { return false };
         m.1 = n;
-        if m.0.n > 0 { self.rita.push(m.0.id as f32); self.rita.extend_from_slice(mat); self.rita_off.push(m.0.h_off as i32); self.rita_n.push(m.0.n as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
+        if m.0.n > 0 { self.rita.push(m.0.id as f32); self.rita.extend_from_slice(mat); self.rita_off.push(if m.0.index.is_empty() { m.0.h_off } else { m.0.i_off * 4 } as i32); self.rita_n.push(m.0.n as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
         true
     }
     /// en ny del: läs texten (utan transform), stycka den i trianglar med toleransen för skalan, lägg den i de stora
@@ -235,13 +242,21 @@ impl Gl {
     fn lagg_in(&mut self, nyckel: u64, mat: &[f32; 6], n: u32) {
         self.nasta_id += 1; let id = self.nasta_id;
         // platsen i de stora buffertarna; indexen pekar på delens egna hörn där
-        // triangellistan: hörnen i trianglarnas ordning (indexen löses upp här, en gång)
-        let mut horn = Vec::with_capacity(self.index.len() * 5);
-        for &i in &self.index { let j = i as usize * 5; horn.extend_from_slice(&self.horn[j..j + 5]); }
-        let nh = self.index.len() as u32;
-        let h_off = if nh == 0 { 0 } else { self.arena_h.ta(nh) };
-        if nh > 0 { self.rita.push(id as f32); self.rita.extend_from_slice(mat); self.nya_delar.push(nyckel); self.rita_off.push(h_off as i32); self.rita_n.push(nh as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
-        self.delnat.insert(nyckel, (DelNat { id, horn, h_off, n: nh }, n));
+        let tom = self.index.is_empty();
+        let (horn, index, h_off, i_off, nh, off) = if indexerat() {
+            // index: hörnen en gång, indexen pekar på dem (absoluta i arenan)
+            let (h_off, i_off) = if tom { (0, 0) } else { (self.arena_h.ta((self.horn.len() / 5) as u32), self.arena_i.ta(self.index.len() as u32)) };
+            let index: Vec<u32> = self.index.iter().map(|i| i + h_off).collect();
+            let nh = index.len() as u32; (self.horn.clone(), index, h_off, i_off, nh, (i_off * 4) as i32)
+        } else {
+            // triangellistan: hörnen i trianglarnas ordning (indexen löses upp här, en gång)
+            let mut horn = Vec::with_capacity(self.index.len() * 5);
+            for &i in &self.index { let j = i as usize * 5; horn.extend_from_slice(&self.horn[j..j + 5]); }
+            let nh = self.index.len() as u32; let h_off = if tom { 0 } else { self.arena_h.ta(nh) };
+            (horn, vec![], h_off, 0, nh, h_off as i32)
+        };
+        if nh > 0 { self.rita.push(id as f32); self.rita.extend_from_slice(mat); self.nya_delar.push(nyckel); self.rita_off.push(off); self.rita_n.push(nh as i32); self.rita_mat.extend_from_slice(mat); self.rita_mat.extend_from_slice(&[0.0, 0.0]); }
+        self.delnat.insert(nyckel, (DelNat { id, horn, index, h_off, i_off, n: nh }, n));
     }
     /// formens trianglar: sparade; eller gjorda nu (en snabb solfjäder för konvexa former, annars lyon). En form som
     /// syns för första gången sparas inte (den ritas ur `tmp`); syns den igen i nästa bildruta sparas den.
@@ -318,8 +333,8 @@ fn ny_del(i: u32) -> Option<&'static DelNat> { let g = gl(); let k = *g.nya_dela
 #[no_mangle] pub extern "C" fn gl_ny_id(i: u32) -> u32 { ny_del(i).map(|d| d.id).unwrap_or(0) }
 #[no_mangle] pub extern "C" fn gl_ny_horn_ptr(i: u32) -> *const u32 { ny_del(i).map(|d| d.horn.as_ptr()).unwrap_or(std::ptr::null()) }
 #[no_mangle] pub extern "C" fn gl_ny_horn_len(i: u32) -> u32 { ny_del(i).map(|d| d.horn.len() as u32).unwrap_or(0) }
-#[no_mangle] pub extern "C" fn gl_ny_index_ptr(_i: u32) -> *const u32 { std::ptr::null() }
-#[no_mangle] pub extern "C" fn gl_ny_index_len(_i: u32) -> u32 { 0 }
+#[no_mangle] pub extern "C" fn gl_ny_index_ptr(i: u32) -> *const u32 { ny_del(i).map(|d| d.index.as_ptr()).unwrap_or(std::ptr::null()) }
+#[no_mangle] pub extern "C" fn gl_ny_index_len(i: u32) -> u32 { ny_del(i).map(|d| d.index.len() as u32).unwrap_or(0) }
 /// delar att ta bort ur grafikkortet
 #[no_mangle] pub extern "C" fn gl_borta() -> u32 { gl().borta.len() as u32 }
 #[no_mangle] pub extern "C" fn gl_borta_id(i: u32) -> u32 { gl().borta.get(i as usize).copied().unwrap_or(0) }
@@ -331,7 +346,7 @@ fn ny_del(i: u32) -> Option<&'static DelNat> { let g = gl(); let k = *g.nya_dela
 #[no_mangle] pub extern "C" fn gl_kap_horn() -> u32 { gl().arena_h.kap }
 #[no_mangle] pub extern "C" fn gl_kap_index() -> u32 { gl().arena_i.kap }
 #[no_mangle] pub extern "C" fn gl_ny_horn_off(i: u32) -> u32 { ny_del(i).map(|d| d.h_off).unwrap_or(0) }
-#[no_mangle] pub extern "C" fn gl_ny_index_off(_i: u32) -> u32 { 0 }
+#[no_mangle] pub extern "C" fn gl_ny_index_off(i: u32) -> u32 { ny_del(i).map(|d| d.i_off).unwrap_or(0) }
 /// samlad uppladdning: alla nya delars hörn och index i följd, och var del i börjar (hörn, index)
 #[no_mangle] pub extern "C" fn gl_upp_h_ptr() -> *const u32 { gl().upp_h.as_ptr() }
 #[no_mangle] pub extern "C" fn gl_upp_h_len() -> u32 { gl().upp_h.len() as u32 }
@@ -412,7 +427,7 @@ fn definitioner(d: &str) -> String {
     }
     ut
 }
-impl Gl { /** prov: delar som ritas, nya delar och kB som laddas upp i bildrutan */ pub fn uppladdning(&self) -> (usize, usize, f32) { let kb: usize = self.nya_delar.iter().filter_map(|k| self.delnat.get(k)).map(|v| v.0.horn.len() * 4).sum(); (self.rita.len() / 7, self.nya_delar.len(), kb as f32 / 1024.0) } }
+impl Gl { /** prov: delar som ritas, nya delar och kB som laddas upp i bildrutan */ pub fn uppladdning(&self) -> (usize, usize, f32) { let kb: usize = self.nya_delar.iter().filter_map(|k| self.delnat.get(k)).map(|v| v.0.horn.len() * 4 + v.0.index.len() * 4).sum(); (self.rita.len() / 7, self.nya_delar.len(), kb as f32 / 1024.0) } }
 
 /// en del som är ett enda element (med innehåll) vars starttagg har en transform → (transformen, delen utan den)
 fn egen_transform(d: &str) -> Option<([f32; 6], (&str, &str))> {
@@ -550,8 +565,8 @@ impl Gl {
         for d in self.rita.chunks_exact(7) {
             let Some(del) = per_id.get(&(d[0] as u32)) else { continue };
             let m = [d[1], d[2], d[3], d[4], d[5], d[6]];
-            for t in del.horn.chunks_exact(15) {
-                let v = [&t[0..5], &t[5..10], &t[10..15]];
+            let tri: Vec<[&[u32]; 3]> = if del.index.is_empty() { del.horn.chunks_exact(15).map(|t| [&t[0..5], &t[5..10], &t[10..15]]).collect() } else { let hrn = |i: u32| { let j = (i - del.h_off) as usize * 5; &del.horn[j..j + 5] }; del.index.chunks_exact(3).map(|t| [hrn(t[0]), hrn(t[1]), hrn(t[2])]).collect() };
+            for v in tri {
                 let p = |x: &[u32]| { let (x, y) = (f32::from_bits(x[0]), f32::from_bits(x[1])); (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]) };
                 let c = v[0][2]; let fa = |k: u32| ((c >> (8 * k)) & 0xff) as f32 / 255.0;
                 let gz = (v[0][4] & 0xffff) as u16 as i16 as f32;
@@ -576,3 +591,7 @@ fn half(h: u16) -> f32 { let s = if h & 0x8000 != 0 { -1.0 } else { 1.0 }; let e
 
 /// prov (nativt, HAND): en händelse i grafikkortets lager, med bildnummer
 fn hand(n: u32, vad: &str) { #[cfg(not(target_arch = "wasm32"))] if std::env::var("HAND").is_ok() { println!("  händelse {:6.2} s (bild {n}): {vad}", n as f64 / 144.0); } #[cfg(target_arch = "wasm32")] { let _ = (n, vad); } }
+
+/// sidan: byt ritläge (0 index/kopia, 1 utan index, 2 index/direkt); alla delar byggs om i det nya läget
+#[no_mangle] pub extern "C" fn gl_satt_ritlage(m: u32) { LAGE.store(m.min(2), std::sync::atomic::Ordering::Relaxed); let g = gl(); g.delnat.clear(); g.fast.clear(); g.arena_h = Arena::ny(1 << 18); g.arena_i = Arena::ny(1 << 20); }
+#[no_mangle] pub extern "C" fn gl_ritlage() -> u32 { lage() }

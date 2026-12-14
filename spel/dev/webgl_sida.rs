@@ -26,7 +26,19 @@ if let (Some(b), Some(n)) = (arg(1), arg(2)) { if b == "bana" {
     f.varde(&js_text(&ner)?).map_err(|e| Error::msg(e))?;
     std::thread::sleep(std::time::Duration::from_millis(3000));
 } }
+// RITLAGE=M: byt ritläge (0 index/kopia, 1 utan index, 2 index/direkt; tangenten I i sidan) innan skärmbilden
+if let Some(m) = env("RITLAGE").and_then(|v| v.parse::<u32>().ok()) {
+    let satt: js::Tokens = quote! { (function () { glEx.gl_satt_ritlage($(m.to_string())); return glEx.gl_ritlage(); })() };
+    let fick = f.varde(&js_text(&satt)?).map_err(|e| Error::msg(e))?;
+    println!("ritläge {}", fick);
+    std::thread::sleep(std::time::Duration::from_millis(2500));
+}
 std::thread::sleep(std::time::Duration::from_millis(1500));
+// WebGL:s egen felflagga (fel i ritanropen kastar inga JS-fel)
+let glfel: js::Tokens = quote! { (gl ? gl.getError() : -1) };
+let glf = f.varde(&js_text(&glfel)?).map_err(|e| Error::msg(e))?.as_i64().unwrap_or(-1);
+println!("gl.getError() = {glf}");
+check!(glf == 0, "WebGL-fel {glf}");
 let fps: js::Tokens = quote! { document.getElementById("fps").textContent };
 let rad = f.varde(&js_text(&fps)?).map_err(|e| Error::msg(e))?.as_str().unwrap_or("").to_string();
 f.skarmbild("/tmp/webgl-sida-gl.png").map_err(|e| Error::msg(e))?;
