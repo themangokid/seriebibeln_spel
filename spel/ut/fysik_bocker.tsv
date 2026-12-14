@@ -1,5 +1,5 @@
 bok	datum	kod	takter	fel	sekunder	forsta_fel	feltyper
-GEN	2026-12-14 23:23	7d9680e9	1533	0	16		{}
+GEN	2026-12-14 23:39	81cb57c5	1533	0	16		{}
 EXO	2026-12-10 08:23	cdd255c4	1213	0	11		{}
 LEV	2026-12-10 08:23	cdd255c4	859	0	2		{}
 NUM	2026-12-10 08:26	cdd255c4	1288	1	17	Fjärde Moseboken 22:28 93: Åsnan talar men finns inte i scenen	{"Åsnan talar men finns inte i scenen": 1}
@@ -8,7 +8,7 @@ JOS	2026-12-10 08:50	bf19262e	658	0	5		{}
 JDG	2026-12-10 08:50	bf19262e	618	0	5		{}
 RUT	2026-12-10 08:58	fbba61a5	85	0	1		{}
 1SA	2026-12-10 08:58	fbba61a5	811	1	8	Första Samuelsboken 28:7 261: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
-2SA	2026-12-14 23:23	7d9680e9	695	0	4		{}
+2SA	2026-12-14 23:39	81cb57c5	695	0	4		{}
 1KI	2026-12-10 08:59	fbba61a5	817	1	9	Första Kungaboken 2:26 413: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
 2KI	2026-12-10 00:34	cdd255c4	719	1	6	Andra Kungaboken 10:25 421: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
 1CH	2026-12-10 08:59	fbba61a5	942	0	11		{}
@@ -49,12 +49,12 @@ ROM	2026-12-14 22:41	81cb57c5	433	0	1		{}
 GAL	2026-12-14 22:57	81cb57c5	149	0	0		{}
 EPH	2026-12-14 22:57	81cb57c5	155	0	0		{}
 PHP	2026-12-14 22:57	81cb57c5	104	0	0		{}
-COL	2026-12-14 23:05	7d9680e9	95	0	0		{}
-1TH	2026-12-14 23:05	7d9680e9	89	0	0		{}
-2TH	2026-12-14 23:05	7d9680e9	47	0	0		{}
-1TI	2026-12-14 23:05	7d9680e9	113	0	0		{}
-2TI	2026-12-14 23:23	7d9680e9	83	0	0		{}
-TIT	2026-12-14 23:23	7d9680e9	46	0	0		{}
+COL	2026-12-14 23:37	81cb57c5	95	0	0		{}
+1TH	2026-12-14 23:37	81cb57c5	89	0	0		{}
+2TH	2026-12-14 23:37	81cb57c5	47	0	0		{}
+1TI	2026-12-14 23:37	81cb57c5	113	0	0		{}
+2TI	2026-12-14 23:39	81cb57c5	83	0	0		{}
+TIT	2026-12-14 23:39	81cb57c5	46	0	0		{}
 PHM	2026-12-10 00:32	1a516456	25	0	0		{}
 HEB	2026-12-10 00:32	1a516456	303	0	13		{}
 JAS	2026-12-10 00:34	cdd255c4	108	0	0		{}
