@@ -53,9 +53,6 @@ function glStart(ex) {
     glPa = true; glDuk.style.display = "block";
     var f = document.getElementById("fps"); if (f) { f.style.display = "block"; }
     window.addEventListener("keydown", function (e) { if (e.code == "KeyG") { glPa = !glPa; glDuk.style.display = glPa ? "block" : "none"; } });
-    // I: byt ritläge (prov på den här datorn; allt byggs om i det nya läget)
-    var glLagen = ["index, kopierat", "utan index", "index, direkt"];
-    window.addEventListener("keydown", function (e) { if (e.code == "KeyI" && !e.repeat && glEx) { var m = (glEx.gl_ritlage() + 1) % 3; glEx.gl_satt_ritlage(m); provSkylt("Ritläge " + m + ": " + glLagen[m]); } });
   } catch (fel) { glFel = String(fel); glPa = false; }
 }
 // en stor buffert (VAO:n bunden); växer den kopieras det gamla innehållet över i grafikkortet
@@ -96,7 +93,6 @@ function glRita() {
       gl.bindBuffer(gl.ARRAY_BUFFER, glHb.b);
       for (var i = 0; i < nn; i++) {
         gl.bufferSubData(gl.ARRAY_BUFFER, glEx.gl_ny_horn_off(i) * 20, new Uint32Array(mem, glEx.gl_ny_horn_ptr(i), glEx.gl_ny_horn_len(i)));
-        if (glEx.gl_ritlage() != 1) { gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, glEx.gl_ny_index_off(i) * 4, new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i))); }
       }
     } else if (nn > 0) {
       // kopia: allt nytt i två nya små buffertar (ett anrop var), sedan kopierar grafikkortet delarna på plats i sin egen ordning
@@ -105,18 +101,11 @@ function glRita() {
       gl.bindVertexArray(glTomVao);
       gl.bindBuffer(gl.ARRAY_BUFFER, u.h); if (hl * 4 > u.hn) { u.hn = Math.max(hl * 4, u.hn * 2, 65536); gl.bufferData(gl.ARRAY_BUFFER, u.hn, gl.DYNAMIC_DRAW); glLogg.vaxt++; }
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint32Array(mem, glEx.gl_upp_h_ptr(), hl));
-      // (2026-12-15) ritläget (tangenten I, src/webgl.rs LAGE): 0 index kopierat på grafikkortet, 1 utan index, 2 index skrivet direkt
-      var lage = glEx.gl_ritlage();
-      if (lage == 0) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, u.i); if (il * 4 > u.iN) { u.iN = Math.max(il * 4, u.iN * 2, 65536); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u.iN, gl.DYNAMIC_DRAW); glLogg.vaxt++; }
-        gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, new Uint32Array(mem, glEx.gl_upp_i_ptr(), il)); }
+      // (2026-12-14) ingen indexbuffert längre: delarna är triangellistor och ritas med drawArrays (src/webgl.rs, DelNat)
       gl.bindVertexArray(glVao);
       var glUh = u.h, glUi = u.i;
       gl.bindBuffer(gl.COPY_READ_BUFFER, glUh); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glHb.b);
       for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_horn_fran(i) * 20, glEx.gl_ny_horn_off(i) * 20, glEx.gl_ny_horn_len(i) * 4); }
-      if (lage == 0) { gl.bindBuffer(gl.COPY_READ_BUFFER, glUi); gl.bindBuffer(gl.COPY_WRITE_BUFFER, glIb.b);
-        for (var i = 0; i < nn; i++) { gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, glEx.gl_ny_index_fran(i) * 4, glEx.gl_ny_index_off(i) * 4, glEx.gl_ny_index_len(i) * 4); } }
-      if (lage == 2) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glIb.b);
-        for (var i = 0; i < nn; i++) { gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, glEx.gl_ny_index_off(i) * 4, new Uint32Array(mem, glEx.gl_ny_index_ptr(i), glEx.gl_ny_index_len(i))); } }
       gl.bindBuffer(gl.COPY_READ_BUFFER, null); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
     }
     gl.viewport(0, 0, W, H); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -143,14 +132,9 @@ function glRita() {
     glLogg.nd = nd; glLogg.nn = nn; glLogg.kb = (glEx.gl_upp_h_len() + glEx.gl_upp_i_len()) * 4 / 1024;
     // bildrutans delar i målarordning
     var off = new Int32Array(mem, glEx.gl_off_ptr(), nd), antal = new Int32Array(mem, glEx.gl_n_ptr(), nd);
-    // läge 1: off = första hörnet, antal = hörn (triangellistor); läge 0 och 2: off = byte i indexbufferten, antal = index
-    if (glEx.gl_ritlage() == 1) {
-      if (glMulti) { if (nd > 0) { glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, 0, antal, 0, nd); } }
-      else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } }
-    } else {
-      if (glMulti) { if (nd > 0) { glMulti.multiDrawElementsWEBGL(gl.TRIANGLES, antal, 0, gl.UNSIGNED_INT, off, 0, nd); } }
-      else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawElements(gl.TRIANGLES, antal[i], gl.UNSIGNED_INT, off[i]); } }
-    }
+    // off = första hörnet, antal = hörn (triangellistor; inget index som webbläsaren måste läsa tillbaka och kontrollera)
+    if (glMulti) { if (nd > 0) { glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, 0, antal, 0, nd); } }
+    else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } }
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
 }
@@ -202,7 +186,7 @@ function glLoggBild(t, wasm, rit) {
   if (!glLogg.pa) { glLogg.forra = t; return; }
   var mb = glEx && glEx.memory ? glEx.memory.buffer.byteLength / 1048576 : 0;
   var hp = performance.memory ? performance.memory.usedJSHeapSize / 1048576 : -1;
-  glLogg.rader.push([t - glLogg.start, t - glLogg.forra, wasm, rit, glPa ? glLogg.nd : -1, glPa ? glLogg.nn : -1, glPa ? glLogg.kb : -1, glLogg.vaxt, mb, hp, glEx ? glEx.gl_ritlage() : -1]);
+  glLogg.rader.push([t - glLogg.start, t - glLogg.forra, wasm, rit, glPa ? glLogg.nd : -1, glPa ? glLogg.nn : -1, glPa ? glLogg.kb : -1, glLogg.vaxt, mb, hp]);
   glLogg.forra = t; glLogg.vaxt = 0;
 }
 function glLoggRapport() {
@@ -211,14 +195,12 @@ function glLoggRapport() {
   var sena = r.filter(function (x) { return x[1] > takt * 1.5; });
   ut.push("LOGG " + new Date().toISOString() + " · " + navigator.userAgent);
   ut.push("bilder " + r.length + " · takt (median) " + takt.toFixed(2) + " ms · sena (> 1,5 × takten) " + sena.length + (glFel ? " · WebGL-fel: " + glFel : ""));
-  // per ritläge (tangenten I): median och andel sena – samma plats, samma zoom, så jämförs bara ritsättet
-  for (var m = 0; m < 3; m++) { var dm = r.filter(function (x) { return x[10] == m; }).map(function (x) { return x[1]; }).sort(function (a, b) { return a - b; }); if (dm.length > 20) { var med = dm[Math.floor(dm.length / 2)]; var s = dm.filter(function (v) { return v > 10.5; }).length; ut.push("ritläge " + m + ": " + dm.length + " bilder · median " + med.toFixed(2) + " ms · över 10,5 ms " + (100 * s / dm.length).toFixed(0) + " %"); } }
   // de sena bilderna med tid: syns ett mönster (var n:e sekund) och vad hände just då?
   ut.push("sena bilder: tid s; avstånd ms; spelet ms; ritning ms");
   for (var i = 0; i < sena.length; i++) { var x = sena[i]; ut.push((x[0] / 1000).toFixed(2) + "; " + x[1].toFixed(1) + "; " + x[2].toFixed(2) + "; " + x[3].toFixed(2)); }
   ut.push("");
-  ut.push("rådata: tid ms;avstånd ms;spelet ms;ritning ms;ritanrop;nya delar;uppladdat kB;nya resurser;wasm MB;js MB;ritläge");
-  for (var i = 0; i < r.length; i++) { var x = r[i]; ut.push(x[0].toFixed(1) + ";" + x[1].toFixed(2) + ";" + x[2].toFixed(3) + ";" + x[3].toFixed(3) + ";" + x[4] + ";" + x[5] + ";" + x[6].toFixed(1) + ";" + x[7] + ";" + x[8].toFixed(1) + ";" + x[9].toFixed(1) + ";" + x[10]); }
+  ut.push("rådata: tid ms;avstånd ms;spelet ms;ritning ms;ritanrop;nya delar;uppladdat kB;nya resurser;wasm MB;js MB");
+  for (var i = 0; i < r.length; i++) { var x = r[i]; ut.push(x[0].toFixed(1) + ";" + x[1].toFixed(2) + ";" + x[2].toFixed(3) + ";" + x[3].toFixed(3) + ";" + x[4] + ";" + x[5] + ";" + x[6].toFixed(1) + ";" + x[7] + ";" + x[8].toFixed(1) + ";" + x[9].toFixed(1)); }
   visaRapport("Loggen är klar. Kopiera texten (eller spara filen) och skicka den till Claude.", ut.join("\n"), "logg.txt");
 }
 function provKvantil(a, q) { if (a.length == 0) { return 0; } var i = Math.min(a.length - 1, Math.floor(q * (a.length - 1) + 0.5)); return a[i]; }

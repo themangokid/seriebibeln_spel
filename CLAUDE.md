@@ -76,6 +76,11 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Nästan alla nivåer går från vänster till höger (framåt). Där texten flyttar någon (staden → floden) börjar man till vänster och går åt höger; byggnader placeras efter det (`Fast(x, z)` i `design/mangd.rs`).
 - Bara det texten nämner eller det som hör till platsen: inga krukor utan att någon hämtar vatten, inga djur som texten inte ger skäl till (inte åsna eller katt vid Nilen i 2 Mos 2).
 
+## Bildtakten är löst (2026-12-15) – läs `LOSTA-PROBLEM.md` innan du rör renderingen
+- `main` kör versionen som inte laggade: bygget från `fix/utan-index`, byte för byte samma `spelet.html` som `spelet_9.zip` (144 bilder/s hos användaren). Provet med tre ritlägen är ångrat.
+- Ett element per del med läget i `transform`, aldrig skärmkoordinater i formen. Skriv aldrig till en indexbuffert medan spelet går (Mac/Metal tappar då en hel bild). Ingenting tas bort för prestandans skull.
+- **Triangelbudget per bild: 14 000–30 000, högst ~50 000.** Mät med `PERSEK=1 HACK=N ./target/snabb/webgl_prov`. IMPROV ligger på 257 000 på grund av KLAD-husen (~8 700 trianglar var) – görs lättare senare, enligt planen i `LOSTA-PROBLEM.md`.
+
 ## Ta aldrig bort något för prestandans skull (2026-12-10)
 - "Du tog bort massor och det får du inte göra" / "do not REMOVE houses permanently": prestanda löses aldrig genom att ta bort, förenkla bort eller byta ut något i en bana (hus, tempel, folk, detaljer). Det som inte syns får låta bli att ritas – men bara det som med säkerhet ligger utanför bilden (`bild::sak_i_bild`: verklig bredd × 1,5 + en femtedel av bildens bredd).
 - Varje ändring i kullning eller rendering bevisas med `rsk dev/kullning.rs N`: banan gås igenom, och bilden med kullning, utan kullning och den WebGL ritar ska vara densamma. Fäller provet: fixa, lämna inte ut.
