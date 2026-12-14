@@ -32,3 +32,14 @@ Målet är en generell lösning i rx, så att samma fel inte kommer tillbaka fö
 2. **Ett prov i kedjan.** En generator styckar varje motiv i referensstorleken och skriver en tabell (motiv → trianglar). Kedjan fäller när ett motiv går över sin budget. Då hittas ett för tungt motiv när det görs, inte när det laggar hos användaren.
 3. **Färdiga SVG:er gjorda av människor**, med få former, som grund (vårt SVG-bibliotek, `design/svgbibliotek.rs`) och dekorerade i spelets stil. Färre, större former och inga hundratals små penseldrag.
 4. **KLAD-husen** görs om lättare (färre drag, större ytor), eller förenklas efter storleken på skärmen så att inget syns skilja (bevisat bildpunkt för bildpunkt). Inget hus tas bort eller byts ut.
+
+## Hur lång tid proven tar, och varför (metatest 2026-12-15)
+
+| Körning | Före | Nu | Vad den gör |
+|---|---|---|---|
+| `rsk dev/kullning.rs 3` (synprovet) | 10–20 min | 1 min 42 s | spelar banan 40 s och jämför 40 bilder tre sätt. Tiden gick till att rsvg tolkade WebGL-bilden som 42 MB SVG (en `<path>` per triangel, 257 000 st): 29 s per bild. Nu rastreras den direkt i Rust (`Gl::som_bild`, samma regler; jämfört med rsvg: högst 8 av 36 punkter i en ruta skiljer, provet fäller vid 29). Kvar: själva spelningen (~75 s). |
+| `rx dev/make.rs`, inget ändrat | 21 s | 0 s | fysikrotationen (4 hela böcker) kördes varje gång; nu bara när spelets kod eller `dev/fysik.rs` ändrats. Alla böcker: `rx dev/fysik.rs 66` i `spel/`. |
+| `rx dev/make.rs`, kod ändrad | ~100 s | ~100 s | fysikrotationen 28 s, wasm med länktidsoptimering ("spelaren") 25 s, prov i Chrome ~20 s. Behövs före sammanslagning. |
+| `rx dev/spela.rs bana N` | ~5–7 s | – | bara sidan, för att prova (mät aldrig bildtakten på det bygget). |
+
+Om en körning tar mer än några minuter: mät först vilken del (`time` på varje del), gissa inte.

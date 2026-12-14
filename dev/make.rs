@@ -58,7 +58,9 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: referenser (granskade avsnitt, alla böcker)", "cd spel && rx dev/referenser.rs".into(), s(&["spel/ut/ref/*.txt"]), true),
     // fysik för hela böcker, 4 per körning i rotation (aldrig provade och äldre kod först); fel står i ut/fysik_bocker.tsv
-    ("spel: fysik per bok (rotation)", "cd spel && rx dev/fysik.rs 4 | tail -1".into(), vec![], false),
+    // (2026-12-15) bara när spelets kod eller fysikprovet ändrats – förut varje körning, 20 s även när inget ändrats.
+    // Alla böcker på en gång: `rx dev/fysik.rs 66` i spel/.
+    ("spel: fysik per bok (rotation)", "cd spel && rx dev/fysik.rs 4 | tail -1".into(), s(&["spel/dev/fysik.rs"]), false),
     ("spel: framsteg", "cd spel && rx gen/framsteg.rs".into(), s(&["spel/ut/fysik_bocker.tsv", "spel/ut/bibel_prov.md"]), true),
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
     // WebGL är standard sedan 2026-12-09: spelet är ut/spelet.html (SVG kvar som reserv i samma sida); ut/spelet_svg.html

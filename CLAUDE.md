@@ -79,6 +79,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## Bildtakten är löst (2026-12-15) – läs `LOSTA-PROBLEM.md` innan du rör renderingen
 - `main` kör versionen som inte laggade: bygget från `fix/utan-index`, byte för byte samma `spelet.html` som `spelet_9.zip` (144 bilder/s hos användaren). Provet med tre ritlägen är ångrat.
 - Ett element per del med läget i `transform`, aldrig skärmkoordinater i formen. Skriv aldrig till en indexbuffert medan spelet går (Mac/Metal tappar då en hel bild). Ingenting tas bort för prestandans skull.
+- Synprovet tar ~1,7 min (förut 10–20 min: rsvg på en 42 MB SVG; nu rastreras WebGL-bilden i Rust). Kedjan utan ändringar: 0 s. Tabell i `LOSTA-PROBLEM.md`.
 - **Triangelbudget per bild: 14 000–30 000, högst ~50 000.** Mät med `PERSEK=1 HACK=N ./target/snabb/webgl_prov`. IMPROV ligger på 257 000 på grund av KLAD-husen (~8 700 trianglar var) – görs lättare senare, enligt planen i `LOSTA-PROBLEM.md`.
 
 ## Ta aldrig bort något för prestandans skull (2026-12-10)

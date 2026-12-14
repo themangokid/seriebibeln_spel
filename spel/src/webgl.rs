@@ -542,10 +542,47 @@ fn mul6(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] { [a[0] * b[0] + a[2] * b[1], a[
 impl Gl {
     /// Prov (nativt): bildrutans ritlista som SVG – varje triangel med sin färg, efter delens matris, som grafikkortet
     /// ritar den. Jämförs med SVG-vägens bild av samma läge (webgl_prov GLBILD).
+    /// prov: scenen som SVG (en `<path>` per triangel – stor, bara för att titta; proven använder `som_bild`)
     pub fn som_svg(&self, w: f32, h: f32) -> String {
         use std::fmt::Write;
-        let per_id: std::collections::HashMap<u32, &DelNat> = self.delnat.values().map(|v| (v.0.id, &v.0)).collect();
         let mut s = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" shape-rendering="crispEdges"><rect width="{w}" height="{h}" fill="#fff"/>"##);
+        self.for_varje_triangel(|[p0, p1, p2], [r, g, b, a]| {
+            let _ = write!(s, r#"<path d="M{:.2} {:.2}L{:.2} {:.2}L{:.2} {:.2}Z" fill="rgb({},{},{})" fill-opacity="{:.3}"/>"#, p0.0, p0.1, p1.0, p1.1, p2.0, p2.1, (r / a * 255.0).round().min(255.0), (g / a * 255.0).round().min(255.0), (b / a * 255.0).round().min(255.0), a);
+        });
+        s.push_str("</svg>"); s
+    }
+    /// prov: scenen rastrerad direkt, `ut_b` punkter bred, RGBA. Samma som rsvg ger för `som_svg` (crispEdges: en punkt
+    /// hör till triangeln om dess mitt gör det; färgen avrundad som i SVG-texten), men ~100 gånger snabbare – ingen 40 MB text att tolka
+    pub fn som_bild(&self, w: f32, h: f32, ut_b: u32) -> (u32, u32, Vec<u8>) {
+        let k = ut_b as f32 / w; let ut_h = (h * k).round() as u32;
+        let mut px = vec![1.0f32; (ut_b * ut_h * 3) as usize];
+        self.for_varje_triangel(|hp, [r, g, b, a]| {
+            let q = hp.map(|(x, y)| (x * k, y * k));
+            let kant = |a: (f32, f32), b: (f32, f32), x: f32, y: f32| (b.0 - a.0) * (y - a.1) - (b.1 - a.1) * (x - a.0);
+            let yta = kant(q[0], q[1], q[2].0, q[2].1); if yta.abs() < 1e-9 { return; }
+            let (x0, x1) = (q.iter().map(|p| p.0).fold(f32::MAX, f32::min), q.iter().map(|p| p.0).fold(f32::MIN, f32::max));
+            let (y0, y1) = (q.iter().map(|p| p.1).fold(f32::MAX, f32::min), q.iter().map(|p| p.1).fold(f32::MIN, f32::max));
+            let (bx0, bx1) = ((x0 - 0.5).ceil().max(0.0) as i64, ((x1 - 0.5).floor() as i64).min(ut_b as i64 - 1));
+            let (by0, by1) = ((y0 - 0.5).ceil().max(0.0) as i64, ((y1 - 0.5).floor() as i64).min(ut_h as i64 - 1));
+            let a = (a * 1000.0).round() / 1000.0; if a <= 0.0 { return; }
+            let ra = |c: f32| (c / a * 255.0).round().min(255.0) / 255.0; let (r, g, b) = (ra(r), ra(g), ra(b));
+            for y in by0..=by1 { for x in bx0..=bx1 {
+                let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
+                let (e0, e1, e2) = (kant(q[0], q[1], cx, cy), kant(q[1], q[2], cx, cy), kant(q[2], q[0], cx, cy));
+                let inne = if yta > 0.0 { e0 >= 0.0 && e1 >= 0.0 && e2 >= 0.0 } else { e0 <= 0.0 && e1 <= 0.0 && e2 <= 0.0 };
+                if !inne { continue; }
+                let i = ((y as u32 * ut_b + x as u32) * 3) as usize;
+                px[i] = r * a + px[i] * (1.0 - a); px[i + 1] = g * a + px[i + 1] * (1.0 - a); px[i + 2] = b * a + px[i + 2] * (1.0 - a);
+            } }
+        });
+        let mut ut = Vec::with_capacity((ut_b * ut_h * 4) as usize);
+        for c in px.chunks_exact(3) { ut.extend(c.iter().map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8)); ut.push(255); }
+        (ut_b, ut_h, ut)
+    }
+    /// prov: varje triangel i scenen – tre hörn i skärmens punkter och färgen (rgba, förmultiplicerad), efter samma regler
+    /// som grafikkortet: fast färg eller ur gradienttabellen vid triangelns mitt
+    fn for_varje_triangel(&self, mut f: impl FnMut([(f32, f32); 3], [f32; 4])) {
+        let per_id: std::collections::HashMap<u32, &DelNat> = self.delnat.values().map(|v| (v.0.id, &v.0)).collect();
         let rader = (self.tabell.len() / 1024).max(1);
         for d in self.rita.chunks_exact(7) {
             let Some(del) = per_id.get(&(d[0] as u32)) else { continue };
@@ -565,11 +602,9 @@ impl Gl {
                     let va = fa(3); (t(0) * va, t(1) * va, t(2) * va, t(3) * va)
                 };
                 if a < 0.002 { continue; }
-                let (p0, p1, p2) = (p(v[0]), p(v[1]), p(v[2]));
-                let _ = write!(s, r#"<path d="M{:.2} {:.2}L{:.2} {:.2}L{:.2} {:.2}Z" fill="rgb({},{},{})" fill-opacity="{:.3}"/>"#, p0.0, p0.1, p1.0, p1.1, p2.0, p2.1, (r / a * 255.0).round().min(255.0), (g / a * 255.0).round().min(255.0), (b / a * 255.0).round().min(255.0), a);
+                f([p(v[0]), p(v[1]), p(v[2])], [r, g, b, a]);
             }
         }
-        s.push_str("</svg>"); s
     }
 }
 fn half(h: u16) -> f32 { let s = if h & 0x8000 != 0 { -1.0 } else { 1.0 }; let e = ((h >> 10) & 0x1f) as i32; let m = (h & 0x3ff) as f32; s * if e == 0 { m / 1024.0 * 2f32.powi(-14) } else { (1.0 + m / 1024.0) * 2f32.powi(e - 15) } }
