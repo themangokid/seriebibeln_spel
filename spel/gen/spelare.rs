@@ -43,6 +43,8 @@ for p in if manus_aktuellt { vec![] } else { glob("/tmp/spel_manus/*.txt")? } {
 }
 // gzip (läses upp i webbläsaren med DecompressionStream): mindre fil, samma spel
 let wasm = gz(&rå)?;
+// 2026-12-15 ("mer biblisk, Garamond, mer bibel-lik"): EB Garamond (SIL OFL) inbäddat – samma typsnitt som texten i bilden
+let fonter: String = [("500", "normal"), ("500", "italic"), ("600", "normal")].iter().map(|(v, st)| { let f = std::fs::read(format!("../kalla/@fontsource__eb-garamond/files/eb-garamond-latin-{v}-{st}.woff2")).expect("EB Garamond (rx dev/hamta.rs)"); format!("@font-face{{font-family:'EB Garamond';font-weight:{v};font-style:{st};src:url(data:font/woff2;base64,{}) format('woff2')}}", b64(&f)) }).collect();
 let b64 = b64(&wasm);
 let (w, h) = (1280, 720);
 // tangentkartan och hjälptexten ur handlingstabellen (design/kontroller.rs): samma bitar som spelet läser
@@ -162,6 +164,9 @@ let laddare: js::Tokens = quote! {
             else if (e.key == "+" || e.code == "NumpadAdd") { ex.zooma(0.85); }
             else if (e.key == "-" || e.code == "NumpadSubtract") { ex.zooma(1.18); }
         });
+        var merl = document.getElementById("mer_lista");
+        knapp("mer", function () { merl.classList.toggle("visa"); });
+        merl.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { merl.classList.remove("visa"); }); });
         var meny = document.getElementById("meny");
         document.querySelectorAll("#meny button[data-bok]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; ladda_bok(b.getAttribute("data-bok")); }); });
         var fraga = new URLSearchParams(location.search).get("bok");
@@ -382,10 +387,19 @@ let laddare: js::Tokens = quote! {
 let js = js_text(&laddare)?;
 js_check(&js)?;
 let stil = css(r#"
-$mork: #1d1a17; $ljus: #f6efe0;
-body { margin: 0; background: $mork; color: $ljus; font-family: "Comic Neue", system-ui, sans-serif; }
-header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; flex-wrap: nowrap; height: 2.4rem; overflow: hidden; white-space: nowrap;
-  button { background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 6px; padding: .35rem .8rem; font-size: .95rem; cursor: pointer; &:hover { background: #4a4038; } }
+/* 2026-12-15 ("snyggare, mer biblisk, Garamond"): mörkt läder, pergament, guld och rubrikrött – som en tryckt bibel */
+$mork: #17110c; $ljus: #efe4cc; $guld: #c8a050; $brun: #6b4a2a; $rod: #a8262a; $perg: #f4ead2; $sepia: #2b1d12;
+body { margin: 0; background: radial-gradient(ellipse at center, #221a13 0%, $mork 70%); color: $ljus; font-family: 'EB Garamond', 'Garamond', Georgia, serif; font-weight: 500; min-height: 100vh; }
+button, select { font-family: inherit; }
+header { display: flex; gap: .45rem; align-items: center; padding: .45rem .9rem; flex-wrap: nowrap; height: 2.5rem; overflow: visible; white-space: nowrap;
+  background: linear-gradient(#2a1f16, #1c150f); border-bottom: 1px solid rgba(200,160,80,.45); box-shadow: 0 1px 0 rgba(0,0,0,.6);
+  button { background: transparent; color: $ljus; border: 1px solid rgba(200,160,80,.4); border-radius: 4px; padding: .3rem .75rem; font-size: 1.05rem; letter-spacing: .02em; cursor: pointer;
+    &:hover { background: rgba(200,160,80,.14); border-color: $guld; } }
+  select { background: #241a12; color: $ljus; border: 1px solid rgba(200,160,80,.4); border-radius: 4px; padding: .25rem .4rem; font-size: 1rem; }
+  .mitt { display: flex; gap: .35rem; margin: 0 auto; } .hoger { display: flex; gap: .35rem; align-items: center; position: relative; }
+  #mer_lista { display: none; position: fixed; right: .6rem; top: 3.1rem; z-index: 20; flex-direction: column; gap: .3rem; padding: .5rem; background: #1c150f; border: 1px solid $guld; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
+    button { text-align: left; } }
+  #mer_lista.visa { display: flex; }
 }
 #rad { width: var(--filmb); max-width: none; box-sizing: border-box; margin: .3rem auto 0; padding: 0 .8rem; height: 1.4rem; line-height: 1.4rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .85; }
 #fps { position: fixed; right: .5rem; bottom: .5rem; z-index: 5; background: rgba(0,0,0,.6); padding: .2rem .5rem; border-radius: 4px; font: 12px monospace; }
@@ -395,12 +409,21 @@ header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; f
 #film { width: var(--filmb); max-width: none; display: block; margin: 0 auto; background: #000; aspect-ratio: 16 / 9; }
 footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85rem; opacity: .8; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   pre { white-space: pre-wrap; margin: 0; } }
-#meny { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(20, 16, 12, .92);
-  section { max-height: 92vh; overflow: auto; max-width: 900px; padding: 1.5rem 2rem; background: #2a231c; border: 2px solid #6a5a48; border-radius: 12px; }
-  h1 { margin: 0 0 .3rem; font-size: 2rem; } h2 { margin: .6rem 0 0; font-size: 1.1rem; } p { opacity: .85; }
-  .bocker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .4rem; margin: 1rem 0; }
-  .bocker button { text-align: left; } .bocker button:disabled { opacity: .35; cursor: default; }
-  .styr { font-size: .9rem; opacity: .8; } }
+#meny { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(12, 9, 6, .9);
+  section { position: relative; max-height: 92vh; overflow: auto; width: min(980px, 94vw); box-sizing: border-box; padding: 2.2rem 3rem 1.6rem; color: $sepia;
+    background: radial-gradient(ellipse at 50% 40%, #f8f0dc 0%, $perg 60%, #e6d6b2 100%); border: 1px solid $brun; outline: 1px solid #b8956a; outline-offset: -8px; border-radius: 3px; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
+  h1 { margin: 0; text-align: center; font-weight: 600; font-size: 2.6rem; letter-spacing: .08em; font-variant: small-caps; color: $sepia; }
+  .undertitel { text-align: center; margin: .2rem 0 1.2rem; font-style: italic; color: $rod; font-size: 1.1rem; }
+  .testamenten { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; }
+  h2 { margin: .4rem 0 .4rem; text-align: center; font-weight: 600; font-variant: small-caps; letter-spacing: .06em; font-size: 1.3rem; color: $rod; border-bottom: 1px solid #b8956a; padding-bottom: .2rem; }
+  /* uppifrån och ned i två spalter, som i en biblisk innehållsförteckning */
+  .bocker { column-count: 2; column-gap: 1.2rem; margin: .4rem 0 1rem; }
+  .bocker button { display: block; width: 100%; break-inside: avoid; text-align: left; background: none; border: 0; color: $sepia; font-size: 1.08rem; padding: .12rem 0; cursor: pointer; border-bottom: 1px dotted transparent; &:hover { color: $rod; border-bottom-color: $rod; } }
+  .bocker button:disabled { opacity: .35; cursor: default; }
+  details { margin: .6rem 0; border-top: 1px solid #b8956a; padding-top: .5rem; } summary { cursor: pointer; font-variant: small-caps; letter-spacing: .05em; font-size: 1.1rem; color: $brun; }
+  .ova { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; button { background: none; color: $sepia; border: 1px solid #b8956a; border-radius: 3px; padding: .2rem .6rem; font-size: .98rem; cursor: pointer; &:hover { border-color: $rod; color: $rod; } } }
+  #tillbaka { position: absolute; right: 1.2rem; top: 1rem; background: none; border: 0; color: $brun; font-size: 1.05rem; cursor: pointer; &:hover { color: $rod; } }
+  .styr { font-size: .92rem; color: #5a4632; margin: .3rem 0; } }
 #redpanel { position: fixed; right: .6rem; top: 3.2rem; width: 17rem; max-height: 80vh; overflow: auto; z-index: 8; background: #2a231c; border: 2px solid #ffd75e; border-radius: 10px; padding: .6rem .8rem;
   h3 { margin: 0 0 .4rem; } input { width: 100%; box-sizing: border-box; padding: .3rem; margin-bottom: .4rem; }
   #katalog { display: flex; flex-wrap: wrap; gap: .25rem; } button { background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 6px; padding: .25rem .5rem; cursor: pointer; &:hover { background: #4a4038; } }
@@ -454,7 +477,7 @@ body.hel { header, footer { display: none; } #film { position: fixed; inset: 0; 
 /* 2026-12-15: muspekaren döljs över bilden (siktet är spelets hårkors); utvecklarraden bara med F9 */
 body:not(.pek) #film { cursor: none; }
 footer { display: none; } body.utv footer { display: block; }
-.zoom { display: inline-flex; align-items: center; gap: 0; border: 1px solid #6a5a48; border-radius: 6px; overflow: hidden;
+.zoom { display: inline-flex; align-items: center; gap: 0; border: 1px solid rgba(200,160,80,.4); border-radius: 4px; overflow: hidden;
   button { border: 0; border-radius: 0; padding: .35rem .7rem; } span { padding: 0 .4rem; font-size: .85rem; opacity: .8; } }
 "#)?;
 // böckerna i menyn: alla 66 i boklistans ordning (GT till och med MAL), namnen ur bocker.tsv
@@ -465,29 +488,32 @@ let (gt_bocker, nt_bocker) = alla.split_at(delning);
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
-        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"; meta name="mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"; meta name="theme-color" content="#1d1a17"; title { "Seriebibelspelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
+        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"; meta name="mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"; meta name="theme-color" content="#1d1a17"; title { "Seriebibelspelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(fonter.as_str())) } style { (PreEscaped(stil)) } }
         body {
             script { (PreEscaped(tidig_js.as_str())) }
             header {
                 button id="menyknapp" { "☰ Meny" }
                 select id="kapitel" {}
-                button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
-                button id="valj" { "Välj figur (Tab)" } span class="zoom" { button id="langre" title="Zooma ut (−)" { "－" } span { "Zoom" } button id="narmare" title="Zooma in (+)" { "＋" } } button id="kartknapp" { "🗺 Karta (M)" } button id="helskarm" { "⛶ Helskärm" } button id="peklage" { "📱 Pekläge" } button id="matare" class="dold" { "📊" }
+                div class="mitt" { button id="forra" title="Föregående vers (←)" { "◀" } button id="spela" { "▶ Spela" } button id="nasta" title="Nästa vers (Enter)" { "▶" } }
+                div class="hoger" { span class="zoom" { button id="langre" title="Zooma ut (−)" { "－" } span { "Zoom" } button id="narmare" title="Zooma in (+)" { "＋" } } button id="kartknapp" title="Karta (M)" { "Karta" } button id="helskarm" title="Helskärm" { "⛶" } button id="mer" title="Mer" { "⋯" }
+                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } }
+                }
             }
             div id="meny" { section {
-                button id="tillbaka" style="float:right" { "✕ Tillbaka" }
+                button id="tillbaka" { "✕ Stäng" }
                 h1 { "Seriebibelspelet" }
-                p { "Varje vers ordagrant ur Svenska Reformationsbibeln. Spelet går av sig självt; du kan när som helst ta en figur och gå omkring." }
-                h2 { "Gamla testamentet" }
-                div class="bocker" { @for (kod, namn) in gt_bocker { button data-bok=(kod) { (namn) } } }
-                h2 { "Nya testamentet" }
-                div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
-                h2 { "Öva" }
-                div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } @for (i, (namn, _)) in banor::BANOR.iter().enumerate() { button data-bana=(i) { (namn) } } }
-                p class="styr" { "Version: " (version) " · " span id="pekinfo" {} }
-                p class="styr pektext" { "Pekskärm: " (hjalp_pek) " · ⛶: helskärm" }
-                p class="styr" { "F2 i en övning eller en nivå: nivåredigeraren (flytta, sätt ut, skicka nivån som text)." }
-                p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · F9: utvecklarraden" }
+                p class="undertitel" { "Varje vers ordagrant ur Svenska Reformationsbibeln" }
+                div class="testamenten" {
+                    div { h2 { "Gamla testamentet" } div class="bocker" { @for (kod, namn) in gt_bocker { button data-bok=(kod) { (namn) } } } }
+                    div { h2 { "Nya testamentet" } div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } } }
+                }
+                details { summary { "Kortkommandon" }
+                    p class="styr" { "Spelet går av sig självt; du kan när som helst ta en figur och gå omkring (Jesus kan inte väljas)." }
+                    p class="styr" { "Tab: välj figur · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · M: karta" }
+                    p class="styr pektext" { "Pekskärm: " (hjalp_pek) " · ⛶: helskärm" } }
+                details { summary { "Öva och prov" }
+                    div class="ova" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } @for (i, (namn, _)) in banor::BANOR.iter().enumerate() { button data-bana=(i) { (namn) } } }
+                    p class="styr" id="version" { "F2 i en övning: nivåredigeraren · F9: utvecklarraden · Version: " (version) " · " span id="pekinfo" {} } }
             } }
             div id="fps" style="display:none" {}
             div id="pek" {

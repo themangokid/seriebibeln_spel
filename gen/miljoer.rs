@@ -7,7 +7,7 @@ resvg = "0.45"
 ---
 let data: &'static [u8] = Box::leak(read_bytes("lib/bibliotek.bin")?.into_boxed_slice());
 let bib = serieverk::pack::las(data).map_err(std::io::Error::other)?;
-let ttf = read_bytes("lib/comic-neue-700.ttf")?;
+let ttf = read_bytes("lib/typsnitt.ttf")?;
 // svenskt visningsnamn per miljö (första ordet i språktabellen som pekar dit)
 let namn_for = |m: &str| serieverk::begrepp::sprak::MILJOORD.iter().find(|(_, v)| *v == m).map(|(k, _)| k.to_string()).unwrap_or(m.to_string());
 let mut manus = String::from("titel: Miljögalleri\nrutor per sida: 9\nfigur: Kim = kvinna, gul tröja\n");

@@ -2,7 +2,7 @@
 //! inputs: src/ruta.rs src/text.rs
 //! BIBELTEXTEN I EN RIKTIG WEBBLÄSARE: headless Chrome ritar de sidor som har mest text i minst rutor
 //! (och ett slumpurval), mäter varje textrads verkliga yta (getBBox) och jämför med textrutan/bubblan och rutan.
-//! Körs två gånger: med rätt typsnitt (Comic Neue, inbäddat) och med ett mycket bredare reservtypsnitt
+//! Körs två gånger: med rätt typsnitt (EB Garamond, inbäddat) och med ett mycket bredare reservtypsnitt
 //! (DejaVu Sans) – textLength ska hålla raden inne i rutan även då.
 //! Användning: rx dev/checks/text_webblasare.rs [KATALOG] [ANTAL]
 
@@ -13,7 +13,7 @@ let mut sidor: Vec<(usize, String)> = std::fs::read_dir(&dir)?.filter_map(|e| e.
 sidor.sort();
 let mut urval: Vec<String> = sidor.iter().rev().take(antal / 2).map(|(_, p)| p.clone()).collect();
 urval.extend(sidor.iter().step_by(97).take(antal - antal / 2).map(|(_, p)| p.clone()));
-let woff = std::fs::read("lib/comic-neue-700.woff2")?;
+let woff = std::fs::read("lib/typsnitt.woff2")?;
 let b64 = {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut s = String::new();
@@ -48,14 +48,14 @@ let matning: js::Tokens = quote! {
 let js = js_text(&matning)?;
 js_check(&js)?;
 let mut summa = 0;
-for (namn, familj) in [("Comic Neue (rätt typsnitt)", "'Comic Neue'"), ("DejaVu Sans (bredare reserv)", "'DejaVu Sans'")] {
+for (namn, familj) in [("EB Garamond (rätt typsnitt)", "'EB Garamond'"), ("DejaVu Sans (bredare reserv)", "'DejaVu Sans'")] {
     let mut kropp = String::new();
     for p in &urval {
         let svg = read(p)?;
-        let svg = svg.replace("'Comic Neue','Comic Sans MS','Chalkboard SE',sans-serif", &familj.replace('\'', "&apos;"));
+        let svg = svg.replace("'EB Garamond','Garamond','Georgia',serif", &familj.replace('\'', "&apos;"));
         kropp.push_str(&format!("<div class=\"sida\" data-namn=\"{}\">{}</div>", p.rsplit('/').next().unwrap_or(""), svg.split_once("<svg").map(|(_, r)| format!("<svg{r}")).unwrap_or_default()));
     }
-    let sida = format!("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>@font-face{{font-family:'Comic Neue';font-weight:700;src:url(data:font/woff2;base64,{b64})}} div.sida svg{{width:800px;height:auto}}</style></head><body><pre id=\"ut\">ej körd</pre>{kropp}<script>document.fonts.ready.then(function(){{{js}}});</script></body></html>");
+    let sida = format!("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>@font-face{{font-family:'EB Garamond';font-weight:500;src:url(data:font/woff2;base64,{b64})}} div.sida svg{{width:800px;height:auto}}</style></head><body><pre id=\"ut\">ej körd</pre>{kropp}<script>document.fonts.ready.then(function(){{{js}}});</script></body></html>");
     write("/tmp/text_webblasare.html", &sida)?;
     let dom = rendered_dom("/tmp/text_webblasare.html")?;
     let ut = dom.split("<pre id=\"ut\">").nth(1).and_then(|s| s.split("</pre>").next()).unwrap_or("ingen mätning").to_string();

@@ -23,7 +23,7 @@ let e = |s: String| Error::msg(s);
 let (bred, hog) = (844u32, 390u32); // en vanlig telefon liggande (CSS-bildpunkter)
 let mut f = webblasare::Flik::oppna("ut/spelet.html", bred, hog).map_err(e)?;
 let _ = f.vanta("document.getElementById('pekinfo') && document.getElementById('pekinfo').textContent.length > 0", 20.0);
-let dator = f.varde("[document.body.classList.contains('pek') ? 1 : 0, document.getElementById('pekinfo').textContent, document.querySelector('#meny .styr').textContent]").map_err(e)?;
+let dator = f.varde("[document.body.classList.contains('pek') ? 1 : 0, document.getElementById('pekinfo').textContent, document.getElementById('version').textContent]").map_err(e)?;
 println!("datorn: {dator}");
 check_eq!(dator[0].as_i64(), Some(0), "pekläget är på på en dator utan pekskärm");
 check!(dator[2].as_str().unwrap_or("").contains("Version: "), "versionen syns inte i menyn");

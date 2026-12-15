@@ -5,7 +5,7 @@
 const PAKET: &[&str] = &[
     "@iconify-json/twemoji", "@iconify-json/fluent-emoji-flat", "@iconify-json/streamline-emojis",
     "@iconify-json/noto", "@iconify-json/game-icons", "@iconify-json/fa6-solid", "@iconify-json/mdi",
-    "@iconify-json/ph", "@iconify-json/healthicons", "@iconify-json/openmoji", "emojibase-data", "@fontsource/comic-neue",
+    "@iconify-json/ph", "@iconify-json/healthicons", "@iconify-json/openmoji", "emojibase-data", "@fontsource/comic-neue", "@fontsource/eb-garamond",
     // kartan (gen/karta.rs): Natural Earth via world-atlas (land 1:10m) och sane-topojson (floder och sjöar 1:50m), allmän egendom
     "world-atlas", "sane-topojson",
 ];

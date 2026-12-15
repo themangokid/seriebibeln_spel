@@ -94,7 +94,7 @@ for s in &saknas { println!("  SAKNAS: {s}"); }
 check!(saknas.is_empty(), "bibeltext saknas i serien");
 // PNG för granskning
 let mut opt = resvg::usvg::Options::default();
-opt.fontdb_mut().load_font_data(read_bytes("lib/comic-neue-700.ttf")?);
+opt.fontdb_mut().load_font_data(read_bytes("lib/typsnitt.ttf")?);
 mkdir("ut/luk10")?;
 for (i, svg) in serie.sidor.iter().enumerate() {
     let tree = resvg::usvg::Tree::from_str(svg, &opt)?;
