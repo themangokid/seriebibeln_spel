@@ -22,9 +22,15 @@ let bana: u32 = if arg(0).as_deref() == Some("bana") { arg(1).and_then(|n| n.par
 let e = |s: String| Error::msg(s);
 let (bred, hog) = (844u32, 390u32); // en vanlig telefon liggande (CSS-bildpunkter)
 let mut f = webblasare::Flik::oppna("ut/spelet.html", bred, hog).map_err(e)?;
+let _ = f.vanta("document.getElementById('pekinfo') && document.getElementById('pekinfo').textContent.length > 0", 20.0);
+let dator = f.varde("[document.body.classList.contains('pek') ? 1 : 0, document.getElementById('pekinfo').textContent, document.querySelector('#meny .styr').textContent]").map_err(e)?;
+println!("datorn: {dator}");
+check_eq!(dator[0].as_i64(), Some(0), "pekläget är på på en dator utan pekskärm");
+check!(dator[2].as_str().unwrap_or("").contains("Version: "), "versionen syns inte i menyn");
 let telefon = |f: &mut webblasare::Flik, w: u32, h: u32| -> Result<()> {
     f.anrop("Emulation.setDeviceMetricsOverride", json!({ "width": w, "height": h, "deviceScaleFactor": 2, "mobile": true, "screenOrientation": if w > h { json!({ "type": "landscapePrimary", "angle": 90 }) } else { json!({ "type": "portraitPrimary", "angle": 0 }) } })).map_err(|s| Error::msg(s))?;
     f.anrop("Emulation.setTouchEmulationEnabled", json!({ "enabled": true, "maxTouchPoints": 5 })).map_err(|s| Error::msg(s))?;
+    f.anrop("Emulation.setUserAgentOverride", json!({ "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" })).map_err(|s| Error::msg(s))?;
     Ok(())
 };
 telefon(&mut f, bred, hog)?;
@@ -47,9 +53,8 @@ let finger = |f: &mut webblasare::Flik, typ: &str, pkt: &[(f64, f64, u32)]| -> R
 let vanta = |f: &mut webblasare::Flik, har: u32, inte: u32| -> Result<u32> { let _ = f.vanta(&format!("(window.pekprov() & {har}) == {har} && (window.pekprov() & {inte}) == 0"), 2.0); Ok(f.varde("window.pekprov()").map_err(|s| Error::msg(s))?.as_u64().unwrap_or(9999) as u32) };
 
 // ---- liggande ----
-// ett första finger slår på pekläget (även om webbläsaren inte säger "grov pekare")
-finger(&mut f, "touchStart", &[(600.0, 120.0, 9)])?; finger(&mut f, "touchEnd", &[])?;
-std::thread::sleep(std::time::Duration::from_millis(300));
+// inget finger än: pekläget ska redan vara på (2026-12-15: "den verkar inte registrera att det är mobil")
+let info = f.varde("document.getElementById('pekinfo').textContent").map_err(e)?; println!("telefonen: {info}");
 let lage = varde(&mut f, quote! { (function () { var r = document.getElementById("film").getBoundingClientRect(); return [document.body.classList.contains("pek") ? 1 : 0, getComputedStyle(document.querySelector("header")).display, Math.round(r.width), Math.round(r.height), getComputedStyle(document.getElementById("pekrad")).display, getComputedStyle(document.getElementById("vrid")).display, document.querySelectorAll(".pekknapp").length]; })() })?;
 println!("liggande: {lage}");
 check_eq!(lage[0].as_i64(), Some(1), "pekläget slogs inte på");
@@ -116,6 +121,33 @@ println!("stående ändå: {st}");
 check_eq!(st[0].as_str(), Some("none"), "\"Spela stående ändå\" tar inte bort uppmaningen");
 check_eq!(st[1].as_str(), Some("block"), "pekkontrollerna syns inte i stående");
 f.skarmbild("/tmp/mobil-staende.png").map_err(e)?;
+// knappen Pekläge: av, och valet står kvar efter omladdning; ?pek=1 tvingar på
+telefon(&mut f, bred, hog)?;
+varde(&mut f, quote! { (function () { document.getElementById("peklage").click(); return 1; })() })?;
+check_eq!(varde(&mut f, quote! { document.body.classList.contains("pek") ? 1 : 0 })?.as_i64(), Some(0), "knappen Pekläge slår inte av");
+f.anrop("Page.reload", json!({})).map_err(e)?;
+let _ = f.vanta("document.getElementById('pekinfo') && document.getElementById('pekinfo').textContent.length > 0", 20.0);
+let kvar = varde(&mut f, quote! { [document.body.classList.contains("pek") ? 1 : 0, document.getElementById("pekinfo").textContent] })?;
+println!("efter knappen och omladdning: {kvar}");
+check_eq!(kvar[0].as_i64(), Some(0), "valet med knappen sparas inte");
+f.anrop("Page.navigate", json!({ "url": format!("file://{}?pek=1", std::fs::canonicalize("ut/spelet.html")?.display()) })).map_err(e)?;
+let _ = f.vanta("document.getElementById('pekinfo') && document.getElementById('pekinfo').textContent.length > 0", 20.0);
+check_eq!(varde(&mut f, quote! { document.body.classList.contains("pek") ? 1 : 0 })?.as_i64(), Some(1), "?pek=1 slår inte på pekläget");
+varde(&mut f, quote! { (function () { try { localStorage.removeItem("pek"); } catch (x) {} return 1; })() })?;
+// spelet kan inte starta (en äldre webbläsare utan DecompressionStream): pekläget ska ändå vara på och felet synas
+f.anrop("Page.enable", json!({})).map_err(e)?;
+f.anrop("Page.addScriptToEvaluateOnNewDocument", json!({ "source": "Object.defineProperty(window, 'DecompressionStream', { value: undefined, configurable: true });" })).map_err(e)?;
+f.anrop("Page.reload", json!({})).map_err(e)?;
+let _ = f.vanta("document.getElementById('status') && document.getElementById('status').textContent.indexOf('Fel') >= 0", 20.0);
+let trasig = varde(&mut f, quote! { [document.body.classList.contains("pek") ? 1 : 0, document.getElementById("status").textContent] })?;
+println!("spelet startar inte: {trasig}");
+check_eq!(trasig[0].as_i64(), Some(1), "pekläget beror på att spelet startat");
+check!(trasig[1].as_str().unwrap_or("").starts_with("Fel: "), "felet syns inte (står: {})", trasig[1]);
+let fel_nu: Vec<String> = f.js_fel().iter().filter(|x| !x.contains("DecompressionStream")).cloned().collect();
+for x in &fel_nu { println!("JS-fel: {x}"); }
+check!(fel_nu.is_empty(), "JavaScript-fel på telefonen");
+checks_done();
+std::process::exit(0);
 for fel in f.js_fel() { println!("JS-fel: {fel}"); }
 check!(f.js_fel().is_empty(), "JavaScript-fel på telefonen");
 checks_done();

@@ -177,3 +177,9 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
   - säkra marginaler (notch), viewport för mobil, mätaren flyttad bort från knapparna, sidfoten gömd i pekläge;
   - siktet räknar nu med svarta kanter (helskärm som inte är 16:9) – förut hamnade det fel där.
   Prov: `dev/mobil.rs` (Chrome som telefon, riktiga pekhändelser, 21 kontroller) i kedjan.
+- (fix/mobil-robust) "Den verkar inte registrera att det är mobil. Kan du göra detta mer robust?" → pekläget avgjordes inne i spelets laddning (bara "grov pekare" eller ett finger) – startade wasm inte, eller sa webbläsaren något annat, kom inga kontroller. Nu:
+  - ett tidigt skript först i sidan avgör pekläget innan spelet laddas (pekskärm som pekare, mobil webbläsare, iPad, pekpunkter på liten skärm, ett finger);
+  - knappen 📱 Pekläge (sparas) och `?pek=1`/`?pek=0`;
+  - menyn visar version (byggtid · incheckning) och pekläget med orsak;
+  - fel syns i statusraden i stället för "Laddar …".
+  Provet: dator → av, iPhone → på före första fingret, knappen sparas, ?pek=1, spel som inte startar → kontroller + felet syns (28 kontroller).

@@ -58,6 +58,7 @@ pub const PEKRAD: &[(&str, &str, &str)] = &[
     ("kartknapp", "🗺", "Karta"),
     ("matare", "📊", "Mätaren"),
     ("helskarm", "⛶", "Helskärm"),
+    ("peklage", "🖱", "Pekläge av (tangentbord och mus)"),
 ];
 
 /// hjälptexten för pekskärm
