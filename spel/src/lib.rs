@@ -172,7 +172,8 @@ impl Spel {
             for i in har..n {
                 let mut s = Slump::ny(&format!("{st}{i}"));
                 let x = { let d = s.mellan(3.0, 11.0); if s.mellan(0.0, 1.0) < 0.5 { -d } else { d } };
-                self.v.textsaker.push((st, mitt + x, s.mellan(-9.0, -3.0), s.mellan(0.9, 1.1)));
+                // nära, bland och framför dem som är i bild: längre bak börjar vattnet på en strand
+                self.v.textsaker.push((st, mitt + x, s.mellan(-5.5, -1.5), s.mellan(0.9, 1.1)));
             }
         }
     }

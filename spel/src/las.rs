@@ -65,25 +65,23 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
             }
         }
     }
-    // föremålen berättaren nämner (föremålsregistret → src/gen/textsaker.rs), bara i berättande böcker och bara före
-    // replikens kolon: "tolv korgar" ställer ut tolv korgar, "boskap" en blandad hjord. Repliker, bilder och syner ställs inte ut.
+    // föremålen berättaren nämner (föremålsregistret → src/gen/textsaker.rs), bara i berättande böcker och bara i
+    // berättarens delar (samma delning som texten: en replik som fortsätter över versgränsen, Mark 6:35–36, är fortfarande
+    // en replik). "tolv korgar" ställer ut tolv korgar, "boskap" en blandad hjord. Repliker, bilder och syner ställs inte ut.
     if crate::gen::textsaker::BERATTANDE.contains(&bok) {
-        let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
-        for l in verser.lines() {
-            let c: Vec<&str> = l.split('\t').collect();
-            if c.len() < 4 || c[0] != bok { continue; }
-            let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
+        for (k, v, delar) in rader(bok, (0, 0), (u32::MAX, u32::MAX)).unwrap_or_default() {
             let Some(p) = plan.get_mut(&(k, v)) else { continue };
-            p.saker = saker_i(c[3]);
+            let ber: String = delar.iter().filter(|d| d.0 == "ber").map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
+            p.saker = saker_i(&ber);
         }
     }
     plan
 }
 
-/// föremålen i en vers (berättarens del, före replikens kolon): (sort, antal), varje sort en gång med det största antalet
+/// föremålen i berättarens text: (sort, antal), varje sort en gång med det största antalet
 pub fn saker_i(text: &str) -> Vec<(String, u32)> {
     use crate::gen::textsaker::{TAL, TEXTSAKER};
-    let ber = text.split(':').next().unwrap_or("").to_lowercase();
+    let ber = text.to_lowercase();
     let ord: Vec<&str> = ber.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
     let mut ut: Vec<(String, u32)> = vec![];
     for (i, w) in ord.iter().enumerate() {

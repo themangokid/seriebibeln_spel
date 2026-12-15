@@ -290,6 +290,13 @@ pub fn takter() -> Vec<Takt> {
 /// Platsbyte: en sats med ett rörelse- eller lägesverb och en plats ("gick in i synagogan", "var i öknen",
 /// "kom över … in i gadarenernas land"). Satser utan sådant verb ("höll till uppe i bergen", "störtade ner i sjön")
 /// byter inte plats, så en scen ligger kvar där den är.
+/// Att gå i land: från sjön till stranden (Mark 6:34 "när Jesus steg i land", 6:54 "steg ur båten", Joh 21:9, Apg 27:44).
+/// En förflyttning (verb i samma sats) och ett av uttrycken för land; "han var ensam på land" (Mark 6:47) är ingen.
+pub fn i_land(text: &str) -> bool {
+    const VERB: &[&str] = &["steg", "gick", "klev", "kom", "kommit", "rodde", "drog", "tog", "simmade", "räddades", "räddade", "hoppade", "kastade", "lade"];
+    const LAND: &[&str] = &["i land", "på land", "till land", "ur båten", "ur båtarna", "ur skeppet", "till stranden", "upp på stranden", "i hamn"];
+    text.split(|c| matches!(c, ',' | '.' | ':' | ';' | '!' | '?')).any(|s| { let l = s.to_lowercase(); let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).collect(); ord.iter().any(|w| VERB.contains(w)) && LAND.iter().any(|x| ord.windows(x.split(' ').count()).any(|w| w.join(" ") == *x)) })
+}
 pub fn plats_byte(text: &str) -> Option<Plats> {
     const VERB: &[&str] = &["gick", "kom", "for", "drog", "steg", "begav", "vandrade", "återvände", "vände", "tillbaka", "seglade", "reste", "rodde", "anlände", "ledde", "förde", "fördes", "leddes", "var", "satt", "låg", "bodde", "stannade", "kommit", "gått", "farit", "följde", "fördes",
         // att sättas eller hållas någonstans är också en plats för scenen ("satte honom i fängelse", "förvarades i fängelset", Apg 12)
@@ -484,6 +491,8 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         // platsen: första takten får en plats; sedan byts den bara när berättelsen säger att någon går dit
         // ("gick in i synagogan", "kom till Betania") – inte när en plats bara nämns ("berättade det i staden")
         let mut byte = plats_byte(&berattat(&delar));
+        // på sjön och texten säger att de går i land: stranden (planen kan stå kvar på sjön, Mark 6:34–44)
+        if byte.is_none() && nu == Some(Plats::Sjo) && i_land(&berattat(&delar)) { byte = Some(crate::plats::ur_namn("sjöstrand")); }
         // "lyste i rummet" i ett fängelse är samma rum: ett allmänt rumsord byter inte från en plats inomhus till ett hus
         if let (Some(b), Some(n)) = (byte, nu) { let l = berattat(&delar).to_lowercase(); let inne = |p: Plats| matches!(p, Plats::Typ(i) if crate::plats::PLATSER.get(i as usize).map_or(false, |x| x.inne)); if b != n && inne(n) && inne(b) && !l.contains("huset") && !l.contains("hus ") && !l.contains("salen") { byte = None; } }
         if let (Some(fp), false) = (plats_fran(&berattat(&delar)), scen_fran_text) {
