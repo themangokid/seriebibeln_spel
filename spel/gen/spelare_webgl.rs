@@ -153,7 +153,7 @@ function glSkalaBild(t) {
   if (glSkPer.length < 72) { return; }
   var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.2)];
   var sena = glSkPer.filter(function (d) { return d > takt * 1.6; }).length / glSkPer.length; glSkPer = [];
-  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 0.75 / dpr);
+  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1 / dpr); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
   if (glEx && typeof glEx.prov_steg === "function" && glEx.prov_steg() >= -2) { glSkala = 1; return; }
   if (sena > 0.08 && glSkala > golv) { glSkala = Math.max(golv, glSkala * 0.85); glSkVila = 0; }
   else if (sena < 0.01) { glSkVila += 1; if (glSkVila >= 6 && glSkala < 1) { glSkala = Math.min(1, glSkala * 1.1); glSkVila = 0; } }

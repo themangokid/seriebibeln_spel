@@ -452,7 +452,7 @@ impl Spel {
         if self.takter[self.k].handlingar.iter().any(|h| matches!(h, H::Hjord)) && self.v.plats == Plats::Gerasa { fokus = v3(9.0, 3.5, -16.0); d = 34.0; }
         // dödzon: ett nytt avstånd som bara skiljer lite från det förra behålls inte (kameran står still)
         if self.kam_d > 0.0 && !foljer && (d / self.kam_d - 1.0).abs() < 0.25 { d = self.kam_d; } else { self.kam_d = d; }
-        d = (d * self.zoom).clamp(2.2, 80.0);
+        d = (d * self.zoom).clamp(2.2, 240.0);
         let mut mal = v3(fokus.x, fokus.y + 1.3 + d * 0.075, fokus.z + d);
         // Perspektivregel: ingen i bild som inte är med i handlingen får synas mer än dubbelt så stor som de i fokus
         // (annars skymmer en åskådare i förgrunden). Kameran backar: avstånd till åskådaren ≥ avstånd till fokus / 2,
@@ -704,7 +704,7 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
 #[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
 /// höger musknapp dragen (px): kameran följer musen åt motsatt håll, som när man drar i en karta
-#[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-30.0, 30.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 12.0), s.kam_skjut.z); s.styr_t = s.styr_t.max(0.5); }
+#[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-60.0, 60.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 60.0) /* högre upp (var 12) */, s.kam_skjut.z); s.styr_t = s.styr_t.max(0.5); }
 #[no_mangle] pub extern "C" fn red_vaxla() { spel().red_vaxla(); }
 #[no_mangle] pub extern "C" fn ar_red() -> u32 { spel().red as u32 }
 #[no_mangle] pub extern "C" fn red_klick(x: f32, y: f32) -> u32 { spel().red_klick(x, y) as u32 }
@@ -737,7 +737,7 @@ fn karta_rita() { if let Some(v) = unsafe { KARTA.as_ref() } { satt_text(v.svg()
 #[no_mangle] pub extern "C" fn karta_zooma(f: f32, x: f32, y: f32) { if let Some(v) = unsafe { KARTA.as_mut() } { v.zooma(f, x, y); } karta_rita(); }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn karta_hem() { if let Some(v) = unsafe { KARTA.as_mut() } { v.hem(); } karta_rita(); }
-#[no_mangle] pub extern "C" fn zooma(faktor: f32) { let s = spel(); s.zoom = (s.zoom * faktor).clamp(0.35, 3.0); }
+#[no_mangle] pub extern "C" fn zooma(faktor: f32) { let s = spel(); s.zoom = (s.zoom * faktor).clamp(0.35, 8.0); /* 2026-12-15: längre ut under provtiden (var 3.0) */ }
 #[no_mangle] pub extern "C" fn serie() {
     // serien för kapitlet man är i (hela boken är för stor för en sida)
     let s = spel(); let (w, h) = (s.kam.w, s.kam.h); let kap = s.takter[s.k].kap;

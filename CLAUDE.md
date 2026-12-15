@@ -153,5 +153,6 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## Spelets gränssnitt (2026-12-15, ordagrant i `prompter/2026-12-15-spelets-granssnitt.md`)
 - "Det är viktigare att du inte försöker fixa saker och sen så blir det fel": se över, fråga, gör sedan. Önskelistan och vad som är gjort står i `UI-LISTA.md`.
 - Spelet ska räknas med fullskärm, mycket större; kanske en Tauri-app senare. Koordinater och "Dina flyttar" får inte synas i en spelbar version (GitHub Pages). "Visa som serie" tas bort helt (en annan app).
+- **Beslut 2026-12-15:** Enter = nästa vers, mellanslag = hoppa; vänster musknapp = kameran (dra), använd/ta upp/släpp på E, högerklick ledigt; namnet är **Seriebibelspelet**; i släktled står bara de som nämns kvar som figurer, och ett namnband överst växer led för led ("de är uppräknade så de bör vara animerade").
 - **Ligga ner:** tas bort ur knapparna för tillfället, men koden tas inte bort – påminn användaren om det.
 - Bildtakten (två loggar från hans Mac): 144 bilder/s upp till ~800 delar per bild, 48 bilder/s vid 2 800 (troligen Matt 1, där alla förfäder står kvar i bild – skärmbilden visar det, loggen säger inte var).
