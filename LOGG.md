@@ -183,3 +183,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
   - menyn visar version (byggtid · incheckning) och pekläget med orsak;
   - fel syns i statusraden i stället för "Laddar …".
   Provet: dator → av, iPhone → på före första fingret, knappen sparas, ?pek=1, spel som inte startar → kontroller + felet syns (28 kontroller).
+- (fix/mobil-layout) "Det funkar men fixa uppenbara buggar" (hans skärmbild, Brave på Android, liggande):
+  - statusraden låg över spelets versruta – nu nere till vänster;
+  - raden överst (nio knappar) täckte versrutans slut – nu sex som alltid syns plus "⋯" som fäller ut karta, mätare och pekläge (`PEKRAD` fick kolumnen alltid synlig);
+  - mätaren låg under WebGL-duken (samma lager) och klipptes – nu ovanpå, nere till vänster ovanför statusraden.
+  Provet `dev/mobil.rs` kontrollerar alla tre (31 kontroller). Inte rättat än, väntar på hans ja: "Johannes" och "Johannes döparen" är två figurer i seriens plan för Markus (`41-MRK.txt`) fast det är samma person – kan inte slås ihop på namnet (1:19 är Sebedaios son), måste kopplas vers för vers till rätt person.

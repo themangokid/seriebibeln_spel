@@ -62,6 +62,12 @@ check_eq!(lage[1].as_str(), Some("none"), "huvudraden syns i liggande");
 check!(lage[2].as_i64() == Some(bred as i64) && lage[3].as_i64() == Some(hog as i64), "bilden fyller inte skärmen: {lage}");
 check_eq!(lage[4].as_str(), Some("flex"), "raden överst syns inte");
 check_eq!(lage[5].as_str(), Some("none"), "vrid-uppmaningen syns i liggande");
+// 2026-12-15 (hans skärmbild): statusraden låg över spelets versruta, raden överst täckte den, mätaren låg under duken
+let plats = varde(&mut f, quote! { (function () { var r = document.getElementById("rad").getBoundingClientRect(); var p = document.getElementById("pekrad").getBoundingClientRect(); var fp = document.getElementById("fps"); var m = fp.getBoundingClientRect(); var duk = document.querySelector("canvas"); var over = !duk ? "ingen duk" : (parseInt(getComputedStyle(fp).zIndex) > parseInt(getComputedStyle(duk).zIndex) ? "fps" : "duken"); return [Math.round(r.top), Math.round(p.width), over]; })() })?;
+println!("statusraden överst vid {}, raden överst {} bred, ovanpå mätaren: {}", plats[0], plats[1], plats[2]);
+check!(plats[0].as_i64().unwrap_or(0) > (hog / 2) as i64, "statusraden ligger i övre halvan – över spelets versruta");
+check!(plats[1].as_i64().unwrap_or(9999) <= (bred as f64 * 0.45) as i64, "raden överst är för bred (täcker versrutan)");
+check!(plats[2].as_str() == Some("fps"), "mätaren ligger under WebGL-duken ({})", plats[2]);
 let knappar = kontroller::HANDLINGAR.iter().filter(|h| !h.pek.is_empty()).count() as i64;
 check_eq!(lage[6].as_i64(), Some(knappar), "en knapp per handling i tabellen");
 
