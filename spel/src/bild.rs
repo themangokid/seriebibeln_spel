@@ -200,6 +200,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
+    for &(sort, x, z, st) in &v.textsaker { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     { let _ = (); for &(sort, x, z, st) in &v.kuliss { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }

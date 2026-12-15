@@ -32,7 +32,7 @@ pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; }
 pub mod karta;
 
 use bild::{Bubbla, Textruta};
@@ -115,7 +115,7 @@ impl Spel {
     /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
     /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
     pub fn ny_bana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], kvall: Some(0.0) };
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], kvall: Some(0.0) };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "bana");
@@ -132,7 +132,7 @@ impl Spel {
     }
     /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
     pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], kvall: Some(0.0) };
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], kvall: Some(0.0) };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "klatterbana");
@@ -156,6 +156,25 @@ impl Spel {
         for a in &mut self.v.aktorer { if matches!(a.over, Some(Klipp::Vacka | Klipp::Skrika | Klipp::Befalla | Klipp::Ge | Klipp::Ta | Klipp::Rora | Klipp::Peka)) { a.over = None; } a.talar = false; a.mun = 7; }
         self.ko = ko;
         self.satt_skyltar(k);
+        self.satt_saker(k);
+    }
+    /// Föremålen texten nämner vid takt `k` (Takt::saker) ställs ut nära dem som är i bild och står kvar resten av scenen;
+    /// samma sort läggs bara till upp till det största antalet texten nämnt. Platsen ur sortens och ordningens frö.
+    fn satt_saker(&mut self, k: usize) {
+        // aldrig på öppet vatten (sjön): där flyter de; platsen kan vara fel i planen (Mark 6:39 "i det gröna gräset" står på sjön)
+        if self.bana || self.v.plats == varld::Plats::Sjo { return; }
+        let Some(t) = self.takter.get(k) else { return };
+        let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
+        let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
+        for (sort, n) in t.saker.clone() {
+            let Some(st) = gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter()).find(|s| **s == sort).copied() else { continue };
+            let har = self.v.textsaker.iter().filter(|x| x.0 == st).count() as u32;
+            for i in har..n {
+                let mut s = Slump::ny(&format!("{st}{i}"));
+                let x = { let d = s.mellan(3.0, 11.0); if s.mellan(0.0, 1.0) < 0.5 { -d } else { d } };
+                self.v.textsaker.push((st, mitt + x, s.mellan(-9.0, -3.0), s.mellan(0.9, 1.1)));
+            }
+        }
     }
     /// Namnskyltarna för roller som byter namn i boken (design/namnbyten.rs), vid takt `k`: namnet texten använder i den
     /// senaste versen som nämner personen (Jakob heter Jakob långt efter 1 Mos 32), i namnbytesversen det nya namnet. Det
@@ -311,6 +330,7 @@ impl Spel {
                 self.v = Varld::ny(p, "plats");
                 self.v.skyltar = skyltar;
                 self.r = bygg_scen(&mut self.v, &self.takter, self.k, p);
+                self.satt_saker(self.k);
                 self.v.forbered();
                 self.ombord_vantar.clear();
                 self.byte = None; self.forsta_bild = true;

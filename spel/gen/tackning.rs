@@ -16,6 +16,8 @@ let saker_rs = read("src/saker.rs")?;
 let handritat: Vec<String> = re(r#""([a-z]+)""#).captures_iter(saker_rs.lines().find(|l| l.contains("pub fn har(")).unwrap_or("")).map(|c| c[1].to_string()).collect();
 let mut ikon: HashMap<String, String> = HashMap::new(); // ordform → begrepp
 for l in lines("ut/ikoner/ordikon.tsv")?.into_iter().skip(1) { let c: Vec<&str> = l.split('\t').collect(); if c.len() > 2 && !c[2].is_empty() { ikon.insert(c[0].to_string(), c[2].to_string()); } }
+// bron till spelet (src/gen/textsaker.rs): ord som spelet ställer ut i scenen med penselns sorter
+let bro: HashSet<String> = re(r#"(?m)^    \("([^"]+)", &\["#).captures_iter(&read("src/gen/textsaker.rs").unwrap_or_default()).map(|c| c[1].to_string()).collect();
 let traff = |lista: &Vec<String>, v: &str| lista.iter().any(|r| v == r || (r.len() >= 3 && v.starts_with(r.as_str())));
 // miljön: platstyperna (design/platser.rs: namn, ord och det som hör till platsen) och seriens platssorter; mark och himmel finns i varje bana
 let platser_rs = read("design/platser.rs")?;
@@ -27,7 +29,7 @@ let grafik_for = |grund: &str, former: &[String], klass: &str| -> &'static str {
     // kroppsdelar och kläder ritar figuren (leder, tunika, mantel, hår, skägg)
     if klass == "Kropp" || klass == "Klader" || matches!(grund, "mantel" | "livklädnad" | "bälte" | "säcktyg") { "figuren" }
     else if miljo.contains(grund) || former.iter().any(|f| miljo.contains(f)) { "miljön" }
-    else if traff(&recept, &v) { "målat" } else if traff(&handritat, &v) { "handritat" }
+    else if traff(&recept, &v) || bro.contains(grund) || former.iter().any(|f| bro.contains(f)) { "målat" } else if traff(&handritat, &v) { "handritat" }
     else if ikon.contains_key(grund) || former.iter().any(|f| ikon.contains_key(f)) { "ikon" } else { "saknas" }
 };
 // bäst först; figuren och miljön ritar det själva (kroppsdelar, mark, himmel, platstypernas saker)

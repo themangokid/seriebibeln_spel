@@ -81,7 +81,7 @@ fn main() {
             loop {
                 s.tick(spel::DT, false);
                 let b = s.rita_platt(spel::DT);
-                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}{}", n / var, s.rubrik(), s.v.plats, { let mut k: Vec<String> = s.v.skyltar.iter().map(|(r, x)| format!("{r}={}{}", x.visa, x.tillagg.as_ref().map(|g| format!(" ({g})")).unwrap_or_default())).collect(); k.sort(); if k.is_empty() { String::new() } else { format!(" | {}", k.join("; ")) } }); }
+                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}{}{}", n / var, s.rubrik(), s.v.plats, { let mut k: Vec<String> = s.v.skyltar.iter().map(|(r, x)| format!("{r}={}{}", x.visa, x.tillagg.as_ref().map(|g| format!(" ({g})")).unwrap_or_default())).collect(); k.sort(); if k.is_empty() { String::new() } else { format!(" | {}", k.join("; ")) } }, { let mut m: std::collections::BTreeMap<&str, usize> = Default::default(); for t in &s.v.textsaker { *m.entry(t.0).or_default() += 1; } if m.is_empty() { String::new() } else { format!(" || {}", m.iter().map(|(s, n)| format!("{s}×{n}")).collect::<Vec<_>>().join(" ")) } }); }
                 n += 1;
                 if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
                 if n > 60 * 600 { break; }
