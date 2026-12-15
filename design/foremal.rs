@@ -160,6 +160,18 @@ pub const ORD: &[Ord] = &[
     Ord { grund: "offergåva", former: &[], klass: Klass::Foremal, status: Status::Granskad },
     Ord { grund: "stad", former: &["stad", "staden", "städer", "städerna", "stadens", "städernas"], klass: Klass::Byggnad, status: Status::Granskad },
     Ord { grund: "öken", former: &["öken", "öknen", "öknar", "öknarna", "öknens"], klass: Klass::Natur, status: Status::Granskad },
+    // andra granskningen (täckningens arbetslista, 2026-12-15): verb och adjektiv som såg ut som föremål
+    Ord { grund: "fyllde", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "brast", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "raka", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "svepte", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "förleda", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "lättare", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "torra", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "välluktande", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "osyrade", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "silvret", former: &[], klass: Klass::Inte, status: Status::Granskad },
+    Ord { grund: "byggnadsarbetare", former: &[], klass: Klass::Person, status: Status::Granskad },
 ];
 
 pub const VISA: &[Visa] = &[
