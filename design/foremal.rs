@@ -35,6 +35,9 @@ pub enum Status { Forslag, Granskad, Bekraftad }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Var { Allt, Slag(&'static str), Bok(&'static str), Vers(&'static str) }
 
+/// vad som ritar ett föremål i spelet: penselns sorter (design/recept.rs, recept_svg.rs, src/saker.rs), turvis när
+/// det är flera (en hjord: oxar, får och getter), och hur många som visas när texten inte säger ett antal
+pub struct Rita { pub grund: &'static str, pub sorter: &'static [&'static str], pub antal: u8, pub varfor: &'static str, pub status: Status }
 pub struct Ord { pub grund: &'static str, pub former: &'static [&'static str], pub klass: Klass, pub status: Status }
 pub struct Visa { pub grund: &'static str, pub var: Var, pub visning: Visning, pub motiv: &'static str, pub varfor: &'static str, pub status: Status }
 
@@ -172,6 +175,42 @@ pub const ORD: &[Ord] = &[
     Ord { grund: "osyrade", former: &[], klass: Klass::Inte, status: Status::Granskad },
     Ord { grund: "silvret", former: &[], klass: Klass::Inte, status: Status::Granskad },
     Ord { grund: "byggnadsarbetare", former: &[], klass: Klass::Person, status: Status::Granskad },
+];
+
+/// Det lätta först (2026-12-15, användaren: "kör det lätta först"): sådant som är många av en sort eller ett material
+/// ritas med det som redan finns. Ord vars grundform redan är en av penselns sorter (korg, bröd, åsna …) behöver ingen rad.
+pub const RITA: &[Rita] = &[
+    // hjordar och flockar ur djurmotiven (svg-biblioteket): turvis, så en hjord blandas som texten säger "får och getter"
+    Rita { grund: "boskap", sorter: &["oxe", "tacka", "get"], antal: 6, varfor: "boskap = nötkreatur, får och getter (1 Mos 13:2, 30:43)", status: Status::Granskad },
+    Rita { grund: "hjord", sorter: &["tacka", "get"], antal: 6, varfor: "hjord: småboskap i första hand (1 Mos 29:2)", status: Status::Granskad },
+    Rita { grund: "får", sorter: &["tacka"], antal: 4, varfor: "", status: Status::Granskad },
+    Rita { grund: "lamm", sorter: &["tacka"], antal: 1, varfor: "lammet ritas som ett får tills ett eget motiv finns", status: Status::Forslag },
+    Rita { grund: "bagge", sorter: &["tacka"], antal: 1, varfor: "baggen ritas som ett får tills ett eget motiv (horn) finns", status: Status::Forslag },
+    Rita { grund: "get", sorter: &["get"], antal: 2, varfor: "", status: Status::Granskad },
+    Rita { grund: "bock", sorter: &["get"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "killing", sorter: &["get"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "oxe", sorter: &["oxe"], antal: 2, varfor: "", status: Status::Granskad },
+    Rita { grund: "oxar", sorter: &["oxe"], antal: 2, varfor: "", status: Status::Granskad },
+    Rita { grund: "tjur", sorter: &["oxe"], antal: 1, varfor: "tjuren ritas som en oxe tills ett eget motiv finns", status: Status::Forslag },
+    Rita { grund: "kalv", sorter: &["oxe"], antal: 1, varfor: "kalven ritas som en oxe tills ett eget motiv finns", status: Status::Forslag },
+    Rita { grund: "ko", sorter: &["oxe"], antal: 2, varfor: "", status: Status::Forslag },
+    Rita { grund: "kor", sorter: &["oxe"], antal: 3, varfor: "", status: Status::Forslag },
+    Rita { grund: "åsna", sorter: &["åsna"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "kamel", sorter: &["kamel"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "fåglar", sorter: &["duva", "örn"], antal: 5, varfor: "fåglar utan art: småfåglar som duvor, en rovfågel bland dem", status: Status::Forslag },
+    Rita { grund: "duva", sorter: &["duva"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "örn", sorter: &["örn"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "fisk", sorter: &["fisk"], antal: 2, varfor: "", status: Status::Granskad },
+    Rita { grund: "groda", sorter: &["groda"], antal: 6, varfor: "grodorna i Egypten (2 Mos 8)", status: Status::Granskad },
+    // material och förråd: det som görs av dem, i det kärl man bar dem i
+    Rita { grund: "vin", sorter: &["amfora"], antal: 1, varfor: "vin förvarades i amforor och lerkrukor", status: Status::Granskad },
+    Rita { grund: "olja", sorter: &["amfora"], antal: 1, varfor: "olivolja i krukor och amforor", status: Status::Granskad },
+    Rita { grund: "mat", sorter: &["tunnbröd", "kruka"], antal: 2, varfor: "mat: bröd och en kruka", status: Status::Forslag },
+    Rita { grund: "guld", sorter: &["pengar"], antal: 1, varfor: "guld i berättelsen är oftast betalning eller gåva; ritas som pung/mynt tills föremål av guld har egna motiv", status: Status::Forslag },
+    Rita { grund: "silver", sorter: &["pengar"], antal: 1, varfor: "silver = pengar (1 Mos 23:16, \"400 siklar silver\")", status: Status::Granskad },
+    Rita { grund: "siklar", sorter: &["pengar"], antal: 1, varfor: "", status: Status::Granskad },
+    Rita { grund: "talent", sorter: &["pengar"], antal: 1, varfor: "", status: Status::Forslag },
+    Rita { grund: "denar", sorter: &["pengar"], antal: 1, varfor: "", status: Status::Granskad },
 ];
 
 pub const VISA: &[Visa] = &[

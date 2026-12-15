@@ -65,7 +65,34 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
             }
         }
     }
+    // föremålen berättaren nämner (föremålsregistret → src/gen/textsaker.rs), bara i berättande böcker och bara före
+    // replikens kolon: "tolv korgar" ställer ut tolv korgar, "boskap" en blandad hjord. Repliker, bilder och syner ställs inte ut.
+    if crate::gen::textsaker::BERATTANDE.contains(&bok) {
+        let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
+        for l in verser.lines() {
+            let c: Vec<&str> = l.split('\t').collect();
+            if c.len() < 4 || c[0] != bok { continue; }
+            let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
+            let Some(p) = plan.get_mut(&(k, v)) else { continue };
+            p.saker = saker_i(c[3]);
+        }
+    }
     plan
+}
+
+/// föremålen i en vers (berättarens del, före replikens kolon): (sort, antal), varje sort en gång med det största antalet
+pub fn saker_i(text: &str) -> Vec<(String, u32)> {
+    use crate::gen::textsaker::{TAL, TEXTSAKER};
+    let ber = text.split(':').next().unwrap_or("").to_lowercase();
+    let ord: Vec<&str> = ber.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
+    let mut ut: Vec<(String, u32)> = vec![];
+    for (i, w) in ord.iter().enumerate() {
+        let Some((_, sorter, standard)) = TEXTSAKER.iter().find(|t| t.0 == *w) else { continue };
+        let n = i.checked_sub(1).and_then(|j| TAL.iter().find(|t| t.0 == ord[j])).map(|t| t.1).unwrap_or(*standard).min(12);
+        let per = n.div_ceil(sorter.len() as u32).max(1);
+        for s in sorter.iter() { match ut.iter_mut().find(|x| x.0 == *s) { Some(x) => x.1 = x.1.max(per), None => ut.push((s.to_string(), per)) } }
+    }
+    ut
 }
 
 /// En figur per person (gen/personer.rs → lib/personer.tsv, 2026-12-15): samma person under två namn ("Johannes" och
