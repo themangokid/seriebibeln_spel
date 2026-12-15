@@ -387,9 +387,12 @@ body { margin: 0; background: $mork; color: $ljus; font-family: "Comic Neue", sy
 header { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; flex-wrap: nowrap; height: 2.4rem; overflow: hidden; white-space: nowrap;
   button { background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 6px; padding: .35rem .8rem; font-size: .95rem; cursor: pointer; &:hover { background: #4a4038; } }
 }
-#rad { max-width: 1280px; margin: .3rem auto 0; padding: 0 .8rem; height: 1.4rem; line-height: 1.4rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .85; }
+#rad { width: var(--filmb); max-width: none; box-sizing: border-box; margin: .3rem auto 0; padding: 0 .8rem; height: 1.4rem; line-height: 1.4rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .85; }
 #fps { position: fixed; right: .5rem; bottom: .5rem; z-index: 5; background: rgba(0,0,0,.6); padding: .2rem .5rem; border-radius: 4px; font: 12px monospace; }
-#film { width: 100%; max-width: 1280px; display: block; margin: 0 auto; background: #000; aspect-ratio: 16 / 9; }
+/* 2026-12-15 ("räkna med att man spelar det i fullskärm, mycket större"): bilden fyller fönstret i 16:9 – så bred som
+   fönstret medger, eller så hög som höjden under menyraden och statusraden medger – inte längre högst 1280 punkter */
+:root { --filmb: min(100vw - 1rem, (100vh - 5.4rem) * 16 / 9); }
+#film { width: var(--filmb); max-width: none; display: block; margin: 0 auto; background: #000; aspect-ratio: 16 / 9; }
 footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85rem; opacity: .8; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   pre { white-space: pre-wrap; margin: 0; } }
 #meny { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(20, 16, 12, .92);

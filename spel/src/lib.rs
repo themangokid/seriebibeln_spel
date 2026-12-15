@@ -157,6 +157,49 @@ impl Spel {
         self.ko = ko;
         self.satt_skyltar(k);
         self.satt_saker(k);
+        self.satt_led(k, false);
+    }
+    /// Släktled (2026-12-15: "de är uppräknade så de bör vara animerade"; Matt 1 hade alla förfäder i bild samtidigt,
+    /// 2 800 delar och 48 bilder/s): i en släktled står bara
+    /// de som nämns i versen och i versen före kvar. Den äldre generationen går ut åt vänster och göms när den lämnat
+    /// bilden; de som nämns kommer fram till mitten, i den ordning texten nämner dem.
+    fn satt_led(&mut self, k: usize, direkt: bool) {
+        if self.bana || k >= self.takter.len() { return; }
+        let s0 = (0..=k).rev().find(|&j| matches!(self.takter[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(0);
+        let personer: Vec<Roll> = regi::scenens_roller(&self.takter, s0).into_iter().filter(|r| matches!(r.info().slag, gen::rollista::RollSlag::Person)).collect();
+        // en släktled känns igen på texten, inte på antalet: "födde" eller "son till" minst fyra gånger i scenen (Matt 1,
+        // Luk 3, 1 Mos 5, 1 Krön 1–9). En vanlig scen med många personer, som alla är där, rörs inte.
+        let led_ord: usize = (s0..self.takter.len()).take_while(|&j| j == s0 || !matches!(self.takter[j].handlingar.first(), Some(H::Plats(_)))).flat_map(|j| self.takter[j].delar.iter().filter(|d| !d.tal).map(|d| { let l = d.text.to_lowercase(); l.matches("födde").count() + l.matches("son till").count() })).sum();
+        if led_ord < 4 || personer.len() < 3 { return; }
+        // de som texten nämner i versen (samma regler som för scenen, men bara för en takt) – inte planens lista, som tar
+        // med fler än versen nämner; nämner versen ingen som har en roll står de förra kvar
+        let namnda = |j: usize| -> Vec<Roll> { regi::scenens_roller(&self.takter[j..=j], 0).into_iter().filter(|r| personer.contains(r)).collect() };
+        let nu = namnda(k);
+        // bandet: alla som nämnts hittills i scenen, i textens ordning (vid ombygge mitt i scenen: från scenens början)
+        for j in if direkt { s0..=k } else { k..=k } { for r in namnda(j) { let n = r.info().namn.to_string(); if !self.v.led_namn.contains(&n) { self.v.led_namn.push(n); } } }
+        if nu.is_empty() && !direkt { return; }
+        let mut kvar: Vec<Roll> = vec![];
+        if k > s0 { for r in namnda(k - 1) { if !kvar.contains(&r) { kvar.push(r); } } }
+        for r in &nu { if !kvar.contains(r) { kvar.push(*r); } }
+        let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
+        let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
+        let mut plats = 0usize;
+        for r in &personer {
+            let med = kvar.contains(r);
+            for a in self.roller(*r) {
+                let ak = &mut self.v.aktorer[a];
+                if med {
+                    let x = mitt - (kvar.len() as f32 - 1.0) * 0.9 + plats as f32 * 1.8;
+                    ak.synlig = true; ak.mal = Mal::Punkt(v3(x, 0.0, if plats % 2 == 0 { 0.0 } else { -0.8 })); ak.framme = false;
+                    self.v.led_ut.retain(|(i, _)| *i != a);
+                } else if direkt { ak.synlig = false; ak.mal = Mal::Ingen;
+                } else if ak.synlig && !self.v.led_ut.iter().any(|(i, _)| *i == a) {
+                    ak.mal = Mal::Riktning(v3(-1.0, 0.0, 0.05)); ak.over = None; ak.framme = false;
+                    self.v.led_ut.push((a, mitt - 14.0));
+                }
+            }
+            if med { plats += 1; }
+        }
     }
     /// Föremålen texten nämner vid takt `k` (Takt::saker) ställs ut nära dem som är i bild och står kvar resten av scenen;
     /// samma sort läggs bara till upp till det största antalet texten nämnt. Platsen ur sortens och ordningens frö.
@@ -317,6 +360,8 @@ impl Spel {
     pub fn tick(&mut self, dt: f32, snabb: bool) {
         let mut kvar = dt.min(0.1);
         while kvar > 1e-4 { let d = kvar.min(DT * if snabb { 2.0 } else { 1.0 }); self.steg(d, snabb); kvar -= d; }
+        // släktled: de som gått ut åt vänster göms när de lämnat bilden
+        if !self.v.led_ut.is_empty() { let ut = std::mem::take(&mut self.v.led_ut); for (a, grans) in ut { if self.v.aktorer[a].pos.x < grans { self.v.aktorer[a].synlig = false; self.v.aktorer[a].mal = Mal::Ingen; } else { self.v.led_ut.push((a, grans)); } } }
         if !snabb { self.kamera(dt); }
     }
     fn steg(&mut self, dt: f32, snabb: bool) {
@@ -332,6 +377,7 @@ impl Spel {
                 self.v.skyltar = skyltar;
                 self.r = bygg_scen(&mut self.v, &self.takter, self.k, p);
                 self.satt_saker(self.k);
+                self.satt_led(self.k, true);
                 self.v.forbered();
                 self.ombord_vantar.clear();
                 self.byte = None; self.forsta_bild = true;
