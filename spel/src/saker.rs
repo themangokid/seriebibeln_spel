@@ -39,7 +39,7 @@ fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n
 
 /// sant om sorten finns här
 pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid"
-    | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn") }
+    | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa") }
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -396,6 +396,43 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             platt(d, r, vec![(-44.0, -8.0), (44.0, -8.0), (36.0, 0.0), (-36.0, 0.0)], beck, 1.0);
             platt(d, r, vec![(-42.0, -26.0), (-30.0, -40.0), (30.0, -40.0), (42.0, -26.0)], mix(v.mitt, v.ljus, 0.3), 1.4);
             if d.reg.detalj == 0 { for i in 0..7 { let x = -36.0 + i as f32 * 12.0; d.band(vec![(x, -9.0, 0.8), (x + 2.0, -25.0, 0.8)], v.skugga); } }
+        }
+        // ── andra omgången (2026-12-15): säd, avgud, tamburin, gräshoppa ──
+        "sad" => {
+            // 0 kärve bunden med halm (1 Mos 37:7), 1 stående strån med ax på åkern, 2 en hög tröskad säd
+            let halm = valorer(f(0)); let ax = lab("#c89a3a");
+            match var % 3 {
+                0 => { let k = vec![(-14.0, 0.0), (-8.0, -40.0), (-16.0, -78.0), (16.0, -78.0), (8.0, -40.0), (14.0, 0.0)]; block(d, r, &k, &halm, 1.2);
+                       d.band(vec![(-9.0, -42.0, 2.0), (9.0, -40.0, 2.0)], halm.skugga);
+                       if d.reg.detalj == 0 { for i in 0..7 { let x = -14.0 + i as f32 * 4.6; d.band(vec![(x * 0.6, -60.0, 0.6), (x, -88.0, 1.4)], ax); } } }
+                1 => { for i in 0..11 { let x = -30.0 + i as f32 * 6.0 + r.s() * 2.0; let top = -r.m(80.0, 100.0); let b = x + r.s() * 6.0; d.band(vec![(x, 0.0, 0.8), (b, top, 0.7)], halm.skugga); d.yta(ellips((b, top - 6.0), 1.8, 7.0, 8), ax); } }
+                _ => { let k = klump(r, (0.0, -14.0), 40.0, 15.0, 20, 0.05); let mut k2 = k.clone(); for q in &mut k2 { if q.1 > 0.0 { q.1 = 0.0; } } block(d, r, &k2, &valorer("#c8a050"), 1.2); }
+            }
+        }
+        "avgud" => {
+            // 0 liten gudabild av brons på en sockel (kanaaneisk statyett), 1 rest sten (massebah), 2 Asherapåle av trä
+            match var % 3 {
+                0 => { let sockel = rekt(-10.0, -8.0, 10.0, 0.0); block(d, r, &sockel, &valorer("#b8a684"), 0.8); let brons = valorer(f(0));
+                       let kropp = vec![(-4.0, -8.0), (-5.0, -30.0), (-3.0, -36.0), (3.0, -36.0), (5.0, -30.0), (4.0, -8.0)]; block(d, r, &kropp, &brons, 0.7);
+                       d.yta(ellips((0.0, -40.0), 3.2, 4.0, 10), brons.mitt); platt(d, r, vec![(-3.0, -43.0), (0.0, -52.0), (3.0, -43.0)], brons.skugga, 0.5);
+                       d.band(vec![(4.0, -32.0, 1.4), (9.0, -40.0, 1.2), (8.0, -47.0, 1.0)], brons.skugga); d.band(vec![(-4.0, -32.0, 1.4), (-8.0, -24.0, 1.2)], brons.skugga); }
+                1 => { let s = vec![(-20.0, 0.0), (-22.0, -90.0), (-12.0, -120.0), (8.0, -122.0), (20.0, -95.0), (18.0, 0.0)]; block(d, r, &s, &valorer("#a89a84"), 1.6); }
+                _ => { let tra = valorer("#7a5a3a"); d.band(vec![(0.0, 0.0, 9.0), (0.0, -200.0, 7.0)], tra.skugga); d.band(vec![(1.0, -2.0, 5.0), (1.0, -198.0, 4.0)], tra.mitt);
+                       if d.reg.detalj == 0 { for y in [-150.0f32, -110.0, -70.0] { d.band(vec![(-5.0, y, 1.0), (5.0, y - 4.0, 1.0)], tra.skugga); } } d.yta(ellips((0.0, -205.0), 9.0, 8.0, 10), lab("#6a8a44")); }
+            }
+        }
+        "tamburin" => {
+            // handtrumma (2 Mos 15:20, Mirjam): ram med skinn; 0 stående, 1 liggande
+            let ram = valorer(f(0)); let skinn = valorer("#e0cca0");
+            if var % 2 == 0 { let e = ellips((0.0, -16.0), 5.0, 16.0, 20); block(d, r, &e, &ram, 0.8); d.yta(ellips((1.5, -16.0), 2.6, 13.0, 16), skinn.mitt); }
+            else { let e = ellips((0.0, -3.0), 16.0, 4.5, 20); block(d, r, &e, &ram, 0.8); d.yta(ellips((0.0, -4.0), 13.0, 3.0, 16), skinn.mitt); }
+        }
+        "grashoppa" => {
+            // gräshoppa: kropp, huvud, långa bakben
+            let v = valorer(f(0));
+            let k = vec![(-6.0, -2.0), (4.0, -3.0), (6.0, -2.0), (4.0, -1.0), (-6.0, -1.0)]; block(d, r, &k, &v, 0.3);
+            d.yta(ellips((6.5, -2.4), 1.4, 1.2, 8), v.skugga);
+            d.band(vec![(-2.0, -2.5, 0.4), (-5.0, -5.5, 0.4), (-8.0, 0.0, 0.3)], v.skugga); d.band(vec![(2.0, -1.0, 0.3), (3.0, 0.0, 0.3)], v.skugga);
         }
         // ── femton vardagsföremål (2026-12-15, täckningens arbetslista; förlagor: tabun/tannur = stympad kon av lera med öppning
         //    upptill, ~1 m; kinnor = smal asymmetrisk lyra med tvärok, ~9 strängar (Megiddo-elfenbenet); stridsvagn med sexekrade

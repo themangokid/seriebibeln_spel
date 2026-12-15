@@ -225,7 +225,7 @@ let mut sma: BTreeSet<String> = re(r#""([a-zåäö]+)""#).captures_iter(&motiv_r
 for c in re(r#"(?m)^\s*\("([a-zåäö_]+)","#).captures_iter(&read("design/recept_svg.rs")?) { sma.insert(c[1].to_string()); }
 const INTE_UR_TEXTEN: &[&str] = &["hus", "mur", "port", "portar", "stadsport", "dörr", "dörrar", "klippa", "grav", "trappa", "pelare", "sten", "tuva", "vass", "buske", "palm", "träd", "olivträd", "pylon", "obelisk", "lerhus", "papyrus", "papyrustopp", "motstrand", "villa", "silo", "stand", "pyramid", "lotus", "tron", "skepp", "skeppet", "tält", "stock"];
 // former som också är vanliga verb eller andra ord ("han får", "tacka Gud")
-const FEL_FORMER: &[&str] = &["får", "tacka", "tackar", "tackade", "tacken", "korn", "ko", "mat"];
+const FEL_FORMER: &[&str] = &["får", "tacka", "tackar", "tackade", "tacken", "ko", "mat"];
 let mut bro: Vec<(String, Vec<String>, u32)> = vec![];
 for (g, fs) in &former_av {
     let Some(k) = klass.get(g) else { continue };
