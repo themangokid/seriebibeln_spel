@@ -38,6 +38,8 @@ pub enum H {
 pub struct Del { pub tal: bool, pub vem: String, pub text: String }
 #[derive(Clone, Debug)]
 pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handlingar: Vec<H>,
+    /// namnskyltarna i versen (manus::Plan::skyltar): (roll, namnet texten använder om personen)
+    pub skyltar: Vec<(String, String)>,
     /// de som seriens plan har i bild i versen (bibel/manus/bocker); None = ingen plan, rollerna räknas fram ur texten
     pub med: Option<Vec<Roll>>,
     /// seriens tid på dygnet som kvällsljus (dag 0, morgon 0,3, kväll/natt 1); None = ingen plan
@@ -504,7 +506,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
             if Some(p) != nu || ny_ort { h.insert(0, H::Plats(p)); nu = Some(p); scen_idx = ut.len(); scen_fran_text = byte.is_some(); }
         }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }) });
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }) });
     }
     ut
 }

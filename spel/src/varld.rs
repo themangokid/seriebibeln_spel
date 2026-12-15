@@ -16,6 +16,12 @@ pub enum Slag { Person, Svin }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Mal { Ingen, Punkt(V3), Aktor(usize, f32), FlyFran(usize), Riktning(V3) }
 
+/// En namnskylt som kan byta namn (design/namnbyten.rs): namnet texten använder, det gamla inom parentes resten av
+/// scenen efter ett namnbyte, och bytet som en kort animation (det gamla glider upp och bleknar, det nya glider upp på
+/// plats; vid själva namnbytet även en varm ljusring)
+#[derive(Clone, Debug, Default)]
+pub struct Skylt { pub visa: String, pub tillagg: Option<String>, pub forra: Option<String>, pub byt_t: f32, pub ring: bool }
+
 pub struct Aktor {
     pub namn: String, pub slag: Slag, pub ut: Utseende,
     pub pos: V3, pub vel: V3, pub vy: f32, pub vand: f32, pub mark: bool,
@@ -67,6 +73,8 @@ pub struct Varld {
     pub fys: Fysik, pub aktorer: Vec<Aktor>, pub batar: Vec<Bat>, pub partiklar: Vec<Partikel>, pub bitar: Vec<Bit>,
     pub plats: Plats, pub storm: f32, pub storm_mal: f32, pub tid: f32, pub kvall: f32, pub blixt: f32, pub slump: Slump,
     pub morker_fran: Option<(usize, Vec<usize>, f32)>,
+    /// namnskyltarna för roller som byter namn i boken (design/namnbyten.rs): roll → skylt (Spel::starta sätter dem)
+    pub skyltar: std::collections::HashMap<String, Skylt>,
     /// lösa föremål som spelaren kan plocka upp (E): (plats, sort, bärs av aktör)
     pub foremal: Vec<(V3, &'static str, Option<usize>)>,
     /// scenens gränser för människor (x0, x1, z0, z1): ingen går ut ur scenen, hur länge man än håller en tangent
@@ -120,7 +128,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();

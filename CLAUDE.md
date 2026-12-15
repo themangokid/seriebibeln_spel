@@ -49,6 +49,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - KLAD är läraren/referensen, `pensel` är verktyget. "Kopiera allt du behöver."
 - Var effektiv: använd programmen som finns.
 - "Gamla prompter" = det användaren skrivit i **den här chatten**. Leta inte i andra chattar eller filer på disken utan att bli ombedd.
+- **Kedjan döljer inga fel** (2026-12-15): `dev/make.rs` kör varje steg med `set -o pipefail`; förut gav `| tail -1` felkoden 0 och tre fel låg dolda. Ett utrett fel som väntar på en egen gren står i `KANDA_FEL` med skäl: det syns som KÄNT FEL varje gång, och kedjan fäller när det går igenom tills raden tas bort. Kör `rx dev/make.rs alla` när kedjan ändrats.
 - Håll dokumenten i takt med koden: `LOGG.md` varje tur, `spel/FASER.md` och `spel/FRAMSTEG.md` (genereras: `rx gen/framsteg.rs` i `spel/`) när läget ändras. `dev/checks/dokument.rs` fäller kedjan när de släpar.
 
 ## Resurser som redan finns (glöm inte – skannat 2026-12-05)
@@ -101,7 +102,12 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## En figur per person (2026-12-15)
 - "Johannes" och "Johannes döparen" var två figurer i Mark 1. `gen/personer.rs` kopplar varje namn i planen och talardatan till en person (Theographic i bibeldatan: den med namnet som nämns närmast, högst 15 verser bort). Varje person får ett rollnamn per bok, och `las::plan` och `las::rader` byter namnet, så figur, talare och utseende blir samma roll.
 - Bara samma namn med eller utan tillnamn slås ihop (Johannes/Johannes döparen, Herodes/Herodes den store). Rollnamnet är det med tillnamn. Ett namn som boken använder för flera personer blir aldrig rollnamn.
-- Riktiga namnbyten (Abram/Abraham, Saul/Paulus, Simon/Petrus, Jakob/Israel) slås INTE ihop automatiskt. Skylten ska följa texten, och Theographic märker folket Israel som patriarken. De står som förslag i `ut/personer/RAPPORT.md` och väntar på hans beslut.
+- **Namnbyten** (2026-12-15: "de ska se likadana ut, men när de byter namn bör det vara en animation och illustrerat"; "stryka kan indikera att någon har dött – kör på något annat"):
+  - `design/namnbyten.rs` är en granskad tabell, kontrollerad mot vår text (4 Mos 13:17; Sarai/Sarah; Saulus). Där blir namnen en roll med ett utseende, men bara där texten handlar om samma person (persontabellen: Simon seloten blir aldrig Petrus).
+  - Skylten följer namnet texten använder om personen i versen och behåller det tills texten nämner ett annat; namnet räknas nativt när manus görs (`las::plan` → fjärde fältet på planraden).
+  - I namnbytesversen glider det gamla namnet upp och bleknar, det nya glider upp på plats, och en varm ljusring syns. **Ingen överstrykning.** Resten av scenen (minst tre verser) visar "Paulus (Saulus)". Där Gud ger namnet syns bara ljus.
+  - Prov: `dev/namnbyten.rs`.
+- Theographic märker folket Israel som patriarken, så automatiska sammanslagningar av olika namn görs aldrig. Bara tabellen gör det.
 - Prov: `dev/personer.rs` (fäller utan tabellen).
 
 ## Ta aldrig bort något för prestandans skull (2026-12-10)
