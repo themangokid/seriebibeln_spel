@@ -70,6 +70,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into(), s(&[]), true),
     ("spel: täckning NT (regissören)", "cd spel && ./target/snabb/examples/tackning".into(), s(&[]), true),
     ("spel: platser NT", "cd spel && ./target/snabb/examples/platser".into(), s(&[]), true),
+    ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: referenser (granskade avsnitt, alla böcker)", "cd spel && rx dev/referenser.rs".into(), s(&["spel/ut/ref/*.txt"]), true),
     // fysik för hela böcker, 4 per körning i rotation (aldrig provade och äldre kod först); fel står i ut/fysik_bocker.tsv

@@ -75,6 +75,14 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
             p.saker = saker_i(&ber);
         }
     }
+    // namnen i texten → personens roll (en figur per person, också för namn som regissören läser ur texten)
+    let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
+    for l in verser.lines() {
+        let c: Vec<&str> = l.split('\t').collect();
+        if c.len() < 4 || c[0] != bok { continue; }
+        let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
+        if let Some(p) = plan.get_mut(&(k, v)) { p.namn = namn_i(bok, k, v, c[3]); }
+    }
     plan
 }
 
@@ -113,9 +121,25 @@ pub fn personer_ur(text: &str) -> Personer {
 pub fn person_i(t: &Personer, bok: &str, k: u32, v: u32, namn: &str) -> String {
     t.get(&(bok.to_string(), namn.to_string())).and_then(|l| l.iter().find(|(a, b, _)| *a <= (k, v) && (k, v) <= *b)).map(|x| x.2.clone()).unwrap_or_else(|| namn.to_string())
 }
-pub fn person(bok: &str, k: u32, v: u32, namn: &str) -> String {
+fn tabell() -> &'static Personer {
     static T: std::sync::OnceLock<Personer> = std::sync::OnceLock::new();
-    person_i(T.get_or_init(|| personer_ur(&std::fs::read_to_string(PERSONER).unwrap_or_default())), bok, k, v, namn)
+    T.get_or_init(|| personer_ur(&std::fs::read_to_string(PERSONER).unwrap_or_default()))
+}
+pub fn person(bok: &str, k: u32, v: u32, namn: &str) -> String { person_i(tabell(), bok, k, v, namn) }
+/// namnen i versens text som persontabellen gör till en annan roll: (namnet, rollnamnet). Namnet räknas som ord
+/// ("Johannes" men inte "Johannesbrevet"); ett längre namn som står i texten ("Johannes döparen") går före.
+pub fn namn_i(bok: &str, k: u32, v: u32, text: &str) -> Vec<(String, String)> {
+    let ord: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let mut ut = vec![];
+    for (b, namn) in tabell().keys() {
+        if b != bok { continue; }
+        let nw: Vec<&str> = namn.split_whitespace().collect();
+        if !ord.windows(nw.len()).any(|w| w == nw.as_slice()) { continue; }
+        let r = person(bok, k, v, namn);
+        if r != *namn && !ut.iter().any(|(t, _): &(String, String)| t == namn) { ut.push((namn.clone(), r)); }
+    }
+    ut.sort();
+    ut
 }
 
 /// rättelser ur bibeldatan (gen/bibeldata.rs): där de öppna källorna är säkra rättas seriens plan

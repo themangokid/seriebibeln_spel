@@ -13,7 +13,11 @@ pub struct Plan { pub plats: String, pub tid: String, pub figurer: Vec<String>,
     /// personen) – räknas nativt med persontabellen (las::plan) och följer med i manus till webbläsaren
     pub skyltar: Vec<(String, String)>,
     /// föremålen berättaren nämner i versen och hur många (src/gen/textsaker.rs, ur föremålsregistret): (sort, antal)
-    pub saker: Vec<(String, u32)> }
+    pub saker: Vec<(String, u32)>,
+    /// namnen texten använder i versen och vilken roll de är (2026-12-16: "Johannes" i Mark 1:4 blev en egen figur bredvid
+    /// Johannes döparen – regissören läste namnet ur texten förbi persontabellen): (namnet i rollistan, personens rollnamn).
+    /// Räknas nativt med persontabellen (las::plan); regissören byter varje roll den hittar i texten genom listan.
+    pub namn: Vec<(String, String)> }
 
 pub fn skriv_med_plan(rader: &[Rad], plan: &std::collections::HashMap<(u32, u32), Plan>) -> String {
     let mut s = String::new();
@@ -23,6 +27,9 @@ pub fn skriv_med_plan(rader: &[Rad], plan: &std::collections::HashMap<(u32, u32)
         s.push_str(huvud); s.push('\n');
         if let Some(p) = plan.get(&(r.0, r.1)) {
             let sa = if p.saker.is_empty() { String::new() } else { format!("\t{}", p.saker.iter().map(|(s, n)| format!("{s}*{n}")).collect::<Vec<_>>().join(",")) };
+            // fälten 4–6 (skyltar, föremål, namn) skrivs bara när något av dem eller ett senare finns
+            let na = if p.namn.is_empty() { String::new() } else { format!("\t{}", p.namn.iter().map(|(t, r)| format!("{t}>{r}")).collect::<Vec<_>>().join(",")) };
+            let sa = if sa.is_empty() && !na.is_empty() { "\t".to_string() } else { sa } + &na;
             let sk = if p.skyltar.is_empty() && sa.is_empty() { String::new() } else { format!("\t{}", p.skyltar.iter().map(|(r, n)| format!("{r}={n}")).collect::<Vec<_>>().join(",")) } + &sa;
             s.push_str(&format!("@{}\t{}\t{}{sk}\n", p.plats, p.tid, p.figurer.join(",")));
         }
@@ -36,7 +43,7 @@ pub fn las_plan(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
     for l in text.lines() {
         if let Some(p) = l.strip_prefix('@') {
             let c: Vec<&str> = p.split('\t').collect();
-            ut.insert(nu, Plan { plats: c.first().unwrap_or(&"").to_string(), tid: c.get(1).unwrap_or(&"").to_string(), figurer: c.get(2).map(|f| f.split(',').filter(|x| !x.is_empty()).map(String::from).collect()).unwrap_or_default(), skyltar: c.get(3).map(|f| f.split(',').filter_map(|x| x.split_once('=')).map(|(r, n)| (r.to_string(), n.to_string())).collect()).unwrap_or_default(), saker: c.get(4).map(|f| f.split(',').filter_map(|x| x.split_once('*')).map(|(s, n)| (s.to_string(), n.parse().unwrap_or(1))).collect()).unwrap_or_default() });
+            ut.insert(nu, Plan { plats: c.first().unwrap_or(&"").to_string(), tid: c.get(1).unwrap_or(&"").to_string(), figurer: c.get(2).map(|f| f.split(',').filter(|x| !x.is_empty()).map(String::from).collect()).unwrap_or_default(), skyltar: c.get(3).map(|f| f.split(',').filter_map(|x| x.split_once('=')).map(|(r, n)| (r.to_string(), n.to_string())).collect()).unwrap_or_default(), saker: c.get(4).map(|f| f.split(',').filter_map(|x| x.split_once('*')).map(|(s, n)| (s.to_string(), n.parse().unwrap_or(1))).collect()).unwrap_or_default(), namn: c.get(5).map(|f| f.split(',').filter_map(|x| x.split_once('>')).map(|(t, r)| (t.to_string(), r.to_string())).collect()).unwrap_or_default() });
         } else if !l.starts_with('\t') {
             if let Some((k, v)) = l.split_once(':') { if let (Ok(k), Ok(v)) = (k.trim().parse(), v.trim().parse()) { nu = (k, v); } }
         }
@@ -51,7 +58,7 @@ pub fn las_serie(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
     let (mut kap, mut vers) = (0u32, 0u32);
     let (mut plats, mut tid, mut fig) = (String::new(), String::new(), Vec::<String>::new());
     let mut lagg = |k: u32, v: u32, plats: &str, tid: &str, fig: &[String], ut: &mut std::collections::HashMap<(u32, u32), Plan>| {
-        let e = ut.entry((k, v)).or_insert_with(|| Plan { plats: plats.into(), tid: tid.into(), figurer: vec![], skyltar: vec![], saker: vec![] });
+        let e = ut.entry((k, v)).or_insert_with(|| Plan { plats: plats.into(), tid: tid.into(), figurer: vec![], skyltar: vec![], saker: vec![], namn: vec![] });
         for f in fig { if !e.figurer.contains(f) { e.figurer.push(f.clone()); } }
     };
     for l in text.lines() {
