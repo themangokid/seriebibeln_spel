@@ -487,8 +487,10 @@ fn forvarm(s: &mut String, k: &Kamera, kuliss: &[(&'static str, f32, f32, f32)])
         let Some((_, _, sc)) = k.proj(v3(x, 0.0, z)) else { continue };
         let skala = sc / 100.0 * st;
         for f in [0.5f32, 1.0, 2.0] { let oktav = (skala * f).log2().floor() as i32;
-            for variant in 0..4 { if !sett.insert((namn, variant, oktav)) { continue; }
-                s.push_str(DEL); w!(s, r##"<!--v--><use href="#k{namn}{variant}" transform="scale({})"/>"##, N4(2f32.powi(oktav) * 1.4)); } }
+            // samma versioner som rita_sak kan välja inom skalaoktaven: den vid oktavens nedre och den vid dess övre kant
+            // (en skalaoktav kan spänna över två detaljnivåer – annars byggs en ny när man går, ~4 ms)
+            for variant in 0..4 { for kant in [1.0f32, 1.999] { let id = klad_symbol(namn, variant, 2f32.powi(oktav) * kant); if !sett.insert((id.clone(), oktav)) { continue; }
+                s.push_str(DEL); w!(s, r##"<!--v--><use href="#{id}" transform="scale({})"/>"##, N4(2f32.powi(oktav) * 1.4)); } } }
     }
     s.push_str(DEL);
 }
@@ -496,6 +498,26 @@ fn forvarm(s: &mut String, k: &Kamera, kuliss: &[(&'static str, f32, f32, f32)])
 /// Kullning av saker utanför bilden (av bara för provet dev/kullning.rs: bilden ska bli exakt densamma med och utan).
 static KULLA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 pub fn kullning(pa: bool) { KULLA.store(pa, std::sync::atomic::Ordering::Relaxed); }
+/// verkliga bildpunkter per enhet i bildens 1280 (dukens bredd / 1280 – sidan sätter den när duken ändras; nativt 2,0,
+/// en Retina-skärm i helskärm, så att proven inte ser för lätta ut)
+static PIXLAR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x4000_0000);
+pub fn satt_pixlar(f: f32) { if f.is_finite() && f > 0.0 { PIXLAR.store(f.to_bits(), std::sync::atomic::Ordering::Relaxed); } }
+fn pixlar() -> f32 { f32::from_bits(PIXLAR.load(std::sync::atomic::Ordering::Relaxed)) }
+static LOD_PA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// prov: detaljnivåerna av (originalen överallt) – synprovet jämför banans bild med och utan
+pub fn detaljniva(pa: bool) { LOD_PA.store(pa, std::sync::atomic::Ordering::Relaxed); }
+/// Detaljnivå (2026-12-15, generellt för alla motiv i KLAD-formatet): symbolen för ett motiv som är `skala` stort i bilden –
+/// den lätta versionen för oktaven av dess verkliga bredd på skärmen (gen/lod.rs: bevisad i oktavens övre storlek, medel-ΔE
+/// under den minsta märkbara skillnaden och inga fläckar), annars originalet (större än 1024 bildpunkter, eller ingen version).
+fn klad_symbol(namn: &str, variant: usize, skala: f32) -> String {
+    if !LOD_PA.load(std::sync::atomic::Ordering::Relaxed) { return format!("k{namn}{variant}"); }
+    static LOD: std::sync::OnceLock<std::collections::HashSet<String>> = std::sync::OnceLock::new();
+    let lod = LOD.get_or_init(|| crate::pensel::drag::packa_upp(crate::KLAD_LOD).into_iter().map(|m| m.namn).collect());
+    let bredd = 2.0 * klad_halv(namn) * skala * pixlar();
+    let o = bredd.max(1.0).log2().floor() as i32;
+    if o < 10 { let id = format!("k{namn}{variant}o{}", o.max(5)); if lod.contains(&id) { return id; } }
+    format!("k{namn}{variant}")
+}
 /// KLAD-motivens verkliga bredd åt sidorna (största av varianterna), uppmätt ur penseldragen en gång
 fn klad_halv(namn: &str) -> f32 {
     static M: std::sync::OnceLock<std::collections::HashMap<String, f32>> = std::sync::OnceLock::new();
@@ -530,7 +552,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
         s.push_str(DEL);
         w!(s, r##"<ellipse cx="0" cy="0" rx="260" ry="55" fill="url(#kontakt)" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala));
         s.push_str(DEL);
-        w!(s, r##"<use href="#k{namn}{variant}" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala));
+        w!(s, r##"<use href="#{}" transform="translate({} {}) scale({})"/>"##, klad_symbol(namn, variant, skala), N(sx), N(sy), N4(skala));
         s.push_str(DEL);
         return;
     }

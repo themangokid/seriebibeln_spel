@@ -80,7 +80,13 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - `main` kör versionen som inte laggade: bygget från `fix/utan-index`, byte för byte samma `spelet.html` som `spelet_9.zip` (144 bilder/s hos användaren). Provet med tre ritlägen är ångrat.
 - Ett element per del med läget i `transform`, aldrig skärmkoordinater i formen. Skriv aldrig till en indexbuffert medan spelet går (Mac/Metal tappar då en hel bild). Ingenting tas bort för prestandans skull.
 - Synprovet tar ~1,7 min (förut 10–20 min: rsvg på en 42 MB SVG; nu rastreras WebGL-bilden i Rust). Kedjan utan ändringar: 0 s. Tabell i `LOSTA-PROBLEM.md`.
-- **Triangelbudget per bild: 14 000–30 000, högst ~50 000.** Mät med `PERSEK=1 HACK=N ./target/snabb/webgl_prov`. IMPROV ligger på 257 000 på grund av KLAD-husen (~8 700 trianglar var) – görs lättare senare, enligt planen i `LOSTA-PROBLEM.md`.
+- **Triangelbudget per bild: 14 000–30 000, högst ~50 000.** Kedjan mäter varje bana (`dev/trianglar.rs`, spärrhake med tak per undantag).
+- **Detaljnivå efter skärmstorleken** (2026-12-15, "en generell lösning … över allt", gren `funktion/detaljniva` tills användaren sagt ja):
+  - renderaren förenklar varje form till en halv bildpunkt (`webgl.rs: lod_bana`);
+  - målade motiv får lätta versioner per oktav, bevisade mot originalet (`gen/lod.rs`: ΔE under JND, inga fläckar);
+  - versionen väljs efter verkliga bildpunkter.
+  - IMPROV gick från 258 000 till 80 000 trianglar. Resten är husens ~1 000 synliga penseldrag. Lättare målning ändrar utseendet och är hans beslut.
+  - Nya målade motiv läggs i KLAD-formatet, så får de detaljnivåer av sig själva.
 
 ## Ta aldrig bort något för prestandans skull (2026-12-10)
 - "Du tog bort massor och det får du inte göra" / "do not REMOVE houses permanently": prestanda löses aldrig genom att ta bort, förenkla bort eller byta ut något i en bana (hus, tempel, folk, detaljer). Det som inte syns får låta bli att ritas – men bara det som med säkerhet ligger utanför bilden (`bild::sak_i_bild`: verklig bredd × 1,5 + en femtedel av bildens bredd).

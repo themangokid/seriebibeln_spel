@@ -75,7 +75,7 @@ function glRita() {
     var k = Math.min(r.width / 1280, r.height / 720); var bw = 1280 * k, bh = 720 * k;
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
     var dpr = (window.devicePixelRatio || 1) * glSkala; var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
-    if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; }
+    if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; if (glEx.gl_pixlar) glEx.gl_pixlar(W / 1280); }
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
     if (lage != glLage) { glLage = lage; glDuk.style.left = x0 + "px"; glDuk.style.top = y0 + "px"; glDuk.style.width = bw + "px"; glDuk.style.height = bh + "px"; }

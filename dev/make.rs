@@ -41,7 +41,12 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: penseln målar motiven", "cd spel && rx gen/mala.rs".into(), s(&[]), true),
     ("spel: Markus som takter", "cd spel && rx gen/manus.rs MRK 1:1-16:20".into(), s(&[]), true),
     // alla spelets program byggs i ett svep med snabbprofilen (ingen länktidsoptimering: 1 s i stället för 13 s)
+    // detaljnivåer för målade motiv (2026-12-15): lätta versioner per oktav av skärmstorleken, bevisade mot originalet;
+    // byggs in i wasm (lib/klad_lod.bin), så före bygget
+    ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
+    // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
+    ("spel: triangelbudget per bana", "cd spel && rx dev/trianglar.rs | tail -6".into(), s(&["spel/dev/trianglar.rs", "spel/lib/*.bin"]), false),
     ("spel: mängder rimliga, inom budget", "cd spel && ./target/snabb/verk mangd | tail -1".into(), s(&[]), true),
     ("spel: spelbara stunder i hela Bibeln", "cd spel && rx gen/nivaer.rs | tail -1".into(), s(&["spel/design/nivaer.rs", "spel/gen/nivaer.rs"]), true),
     ("spel: övningsbanan (gå, huka, ligg, hoppa, sikta, ta upp)", "cd spel && ./target/snabb/verk bana | tail -1".into(), s(&[]), true),

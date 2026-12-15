@@ -22,6 +22,8 @@ pub mod bokprotokoll;
 #[path = "../design/region.rs"] pub mod region;
 /// KLAD:s målade egyptiska hus (gen/klad_bak.rs), packade drag → SVG-symboler "kegyhus0..3"
 pub const KLAD_EGYPTEN: &[u8] = include_bytes!("../lib/klad_egypten.bin");
+/// detaljnivåer av KLAD-motiven, en per oktav av bredden på skärmen (gen/lod.rs, bevisade mot originalet): k{namn}{variant}o{oktav}
+pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/kontroller.rs"] pub mod kontroller;
 #[path = "../design/nivaer.rs"] pub mod nivaer;
 #[path = "../design/stilar.rs"] pub mod stilar;
@@ -506,7 +508,7 @@ impl Spel {
         &self.ut
     }
     /// allt som ritas många gånger finns en gång här: bokstäverna och miljöns symboler (gen/miljo.rs)
-    pub fn defs() -> String { format!("{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN)) }
+    pub fn defs() -> String { format!("{}{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN), pensel::drag::symboler(KLAD_LOD)) }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
