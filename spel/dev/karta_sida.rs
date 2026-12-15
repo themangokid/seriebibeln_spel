@@ -20,7 +20,7 @@ check!(f.vanta(&js_text(&laddad)?, 40.0).map_err(Error::msg)?, "boken laddades i
 let tangent = |kod: &str| -> Result<String> { let q: js::Tokens = quote! { (function () { window.dispatchEvent(new KeyboardEvent("keydown", { code: $(quoted(kod)), key: "x", bubbles: true })); return 1; })() }; js_text(&q) };
 let pausa: js::Tokens = quote! { (function () { document.getElementById("spela").click(); return 1; })() };
 f.varde(&js_text(&pausa)?).map_err(Error::msg)?;
-for _ in 0..takter { f.varde(&tangent("Space")?).map_err(Error::msg)?; std::thread::sleep(std::time::Duration::from_millis(150)); }
+for _ in 0..takter { f.varde(&tangent("Enter")?).map_err(Error::msg)?; std::thread::sleep(std::time::Duration::from_millis(150)); }
 std::thread::sleep(std::time::Duration::from_millis(600));
 let status: js::Tokens = quote! { document.getElementById("status").textContent };
 let fore = f.varde(&js_text(&status)?).map_err(Error::msg)?.as_str().unwrap_or("").to_string();

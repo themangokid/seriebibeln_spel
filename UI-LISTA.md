@@ -6,26 +6,26 @@ som inte behöver beslut görs först. **Nu:** = det som gäller om han inte sva
 ## A. Går att göra direkt (inga beslut)
 | # | Önskemål | Hur | Status |
 |---|---|---|---|
-| A1 | Siktet och muspekaren syns samtidigt | Dölj muspekaren över spelet när siktet visas | ☐ |
-| A2 | Högerklick "ballar ur" | Ingen webbläsarmeny, inga kvarhängande drag-lägen; högerklick blir ledigt (se B2) | ☐ |
-| A3 | Zooma ut mer och gå högre upp (under provtiden) | Större gränser för kamerans avstånd och höjd | ☐ |
-| A4 | Koordinaterna och "Dina flyttar" ska inte synas | Bara i utvecklarläget (en tangent), aldrig i en spelbar version | ☐ |
-| A5 | Kartan laggar mycket | Mäta först: hur mycket ritas om per bildruta, hur stor kartan är | ☐ |
-| A6 | Pixligt vid webbläsarens zoom (Ctrl +/−), texten blir dålig | Följ `devicePixelRatio` när den ändras: rita om i full upplösning | ☐ |
-| A7 | Zooma in och ut kan vara en knapp | En knapp med + och − | ☐ |
-| A8 | "Visa som serie" ska bort | Tas bort helt (en annan app) | ☐ |
-| A9 | Pekläget på datorn: spaken hoppar 0 → 150 → 0 | Fel i hur musen följs när pekläget är på med mus | ☐ |
-| A10 | Svårt att förstå hur man går ur pekläget; knapparna för små | Tydlig knapp med text ("Pekläge på/av") och större ikoner | ☐ |
-| A11 | Spring-knappen behövs inte; ligga är dålig | Ta bort spring och ligga ur pekknapparna (ligga: koden kvar, påminn) | ☐ |
+| A1 | Siktet och muspekaren syns samtidigt | Muspekaren dold över bilden (siktet är spelets hårkors) | ☑ |
+| A2 | Högerklick "ballar ur" | Högerklick gör inget längre (ingen meny, släpper tangenterna); kameran på vänster knapp | ☑ |
+| A3 | Zooma ut mer och gå högre upp (under provtiden) | Zoom ut till 8× (var 3×), kameran upp till 60 m (var 12) | ☑ |
+| A4 | Koordinaterna och "Dina flyttar" ska inte synas | Dolda; F9 visar utvecklarraden. Spelbar version utan raden alls: när GitHub Pages blir aktuellt | ◐ |
+| A5 | Kartan laggar mycket | Kartan (upp till 400 KB SVG) ritades om för varje musrörelse; nu flyttas den med en transform och ritas om en gång när rörelsen tar slut | ☑ |
+| A6 | Pixligt vid webbläsarens zoom (Ctrl +/−), texten blir dålig | Den adaptiva upplösningen gick ned till 0,75 bildpunkt per CSS-punkt; nu aldrig under 1 | ☑ |
+| A7 | Zooma in och ut kan vara en knapp | En knapp: − Zoom + | ☑ |
+| A8 | "Visa som serie" ska bort | Borttagen ur sidan | ☑ |
+| A9 | Pekläget på datorn: spaken hoppar 0 → 150 → 0 | Musen startade textval/drag och fångsten släpptes; avstängt på pekytorna – behöver provas på hans dator | ◐ |
+| A10 | Svårt att förstå hur man går ur pekläget; knapparna för små | Större knappar; ⋯ fäller ut med text, bl.a. "🖱 Mus och tangenter (går ur pekläget)" | ☑ |
+| A11 | Spring-knappen behövs inte; ligga är dålig | Borta ur pekknapparna (spring: spaken ut mot kanten; ligga: koden och Z kvar – påminn) | ☑ |
 
 ## B. Behöver ett beslut (frågor ställda 2026-12-15)
 | # | Önskemål | Fråga | Nu: |
 |---|---|---|---|
-| B1 | Hoppa med mellanslag i stället för J | Vilken tangent blir "nästa vers" (i dag mellanslag)? | Enter |
-| B2 | Vrida/dra kameran med vänsterklick i stället för högerklick | Vad gör ett vanligt vänsterklick (utan att dra), som i dag är "använd/ta upp"? | Klick = använd, dra = kamera |
-| B3 | Byt namn på "Bibeln – spelet"; ordet seriebibelspelet får användas | Vilket namn? | Seriebibeln – spelet |
+| B1 | Hoppa med mellanslag i stället för J | **Beslut:** Enter = nästa vers, mellanslag = hoppa | ☑ |
+| B2 | Vrida/dra kameran med vänsterklick i stället för högerklick | **Beslut:** vänster knapp = kameran; använd/ta upp/släpp ligger på E ("Har vi inte E som equip?"); högerklick ledigt | ☑ |
+| B3 | Byt namn på "Bibeln – spelet" | **Beslut:** Seriebibelspelet | ☑ |
 | B4 | Alltid en figur vald, slippa klicka på porträttet; "släpp figur" i stället | Vilken figur är vald från början? | Den första som är i bild (aldrig Jesus) |
-| B5 | Troligen Matt 1 som laggar (alla förfäder står kvar: 2 800 delar, 48 bilder/s) | Släktled: bara de som nämns står kvar, eller slå ihop ritningen? | Bara de som nämns i versen |
+| B5 | Troligen Matt 1 som laggar (alla förfäder står kvar: 2 800 delar, 48 bilder/s) | **Beslut:** "de är uppräknade så de bör vara animerade … kör på A": bara de som nämns står kvar som figurer, den äldre generationen går ut åt vänster; ett band med namnen växer led för led överst, så hela släktleden syns | ☐ |
 
 ## C. Större (efter A och B)
 | # | Önskemål | Plan | Status |

@@ -150,14 +150,9 @@ let laddare: js::Tokens = quote! {
         knapp("narmare", function () { ex.zooma(0.85); });
         knapp("langre", function () { ex.zooma(1.18); });
         document.getElementById("film").addEventListener("wheel", function (e) { ex.zooma(e.deltaY < 0 ? 0.92 : 1.09); e.preventDefault(); }, { passive: false });
-        knapp("serie", function () {
-            var o = document.getElementById("serievy");
-            o.innerHTML = "<p>Ritar serien …</p>"; o.style.display = "block";
-            setTimeout(function () { ex.serie(); o.innerHTML = "<button id=\"stang\">Stäng</button><main>" + text() + "</main>"; document.getElementById("stang").addEventListener("click", function () { o.style.display = "none"; }); }, 30);
-        });
         window.addEventListener("keydown", function (e) {
             if (bit_for(e)) { tangenter = tangenter | bit_for(e); e.preventDefault(); }
-            else if (e.code == "Space" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
+            else if (e.code == "Enter" || e.code == "NumpadEnter" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
             else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
             else if (e.code == "KeyF") { var f = document.getElementById("fps"); f.style.display = f.style.display == "none" ? "block" : "none"; }
@@ -175,7 +170,7 @@ let laddare: js::Tokens = quote! {
         document.getElementById("menyknapp").addEventListener("click", function (e) { spelade = spelar; spela(false); meny.style.display = "flex"; e.target.blur(); });
         document.getElementById("tillbaka").addEventListener("click", function (e) { meny.style.display = "none"; if (spelade) { spela(true); } e.target.blur(); });
         window.addEventListener("keyup", function (e) { if (bit_for(e)) { tangenter = tangenter & ~bit_for(e); slapp = 128; } });
-        // musen siktar (hårkorset), ett klick är "använd"
+        // musen siktar (hårkorset); vänster musknapp drar kameran, använd ligger på E (2026-12-15)
         var film = document.getElementById("film");
         // en punkt på skärmen → bildens 1280 × 720, med de svarta kanterna när rutan inte är 16:9 (helskärm på en telefon)
         function bildpos(e) { var r = film.getBoundingClientRect(); var k = Math.min(r.width / W, r.height / H); return [(e.clientX - r.left - (r.width - W * k) / 2) / k, (e.clientY - r.top - (r.height - H * k) / 2) / k]; }
@@ -183,8 +178,6 @@ let laddare: js::Tokens = quote! {
         function sikta(e) { var p = bildpos(e); ex.sikte(p[0], p[1]); }
         film.addEventListener("mousemove", sikta);
         film.addEventListener("mouseleave", function () { ex.sikte(-1, -1); });
-        film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); tangenter = tangenter | 64; e.preventDefault(); } });
-        window.addEventListener("mouseup", function () { if (tangenter & 64) { tangenter = tangenter & ~64; slapp = 128; } });
         // nivåredigeraren: all logik i spelet (src/redigera.rs); här bara musen, tangenterna och panelen
         var red = false; var red_dra = false; var redpanel = document.getElementById("redpanel"); var red_ut = document.getElementById("red_ut");
         function red_uppdatera() { red = ex.ar_red() == 1; redpanel.style.display = red ? "block" : "none"; }
@@ -219,35 +212,42 @@ let laddare: js::Tokens = quote! {
         // högerklick: ingen meny över spelet, och alla tangenter släpps (förut fastnade en tangent och figuren sprang vidare)
         window.addEventListener("contextmenu", function (e) { slapp_alla(); if (e.target.closest && e.target.closest("#film")) { e.preventDefault(); } });
         window.addEventListener("mousedown", function (e) { if (e.button != 0) { slapp_alla(); } });
-        // höger musknapp: dra i bilden för att flytta kameran
+        // vänster musknapp: dra i bilden för att flytta kameran (2026-12-15: förut höger, högerklick är nu ledigt)
         var hdra = null;
-        film.addEventListener("mousedown", function (e) { if (e.button == 2) { hdra = [e.clientX, e.clientY]; e.preventDefault(); } });
+        film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); hdra = [e.clientX, e.clientY]; e.preventDefault(); } });
         window.addEventListener("mousemove", function (e) { if (hdra) { var s = bildskala(); ex.kam_dra((e.clientX - hdra[0]) * s, (e.clientY - hdra[1]) * s); hdra = [e.clientX, e.clientY]; } });
-        window.addEventListener("mouseup", function (e) { if (e.button == 2) { hdra = null; } });
+        window.addEventListener("mouseup", function (e) { if (e.button == 0) { hdra = null; } });
+        // F9: utvecklarraden (hjälptexten, den valda, dina flyttar) – syns inte annars, aldrig i en spelbar version
+        window.addEventListener("keydown", function (e) { if (e.code == "F9") { document.body.classList.toggle("utv"); e.preventDefault(); } });
         document.addEventListener("visibilitychange", slapp_alla);
         // kartan (src/karta.rs ritar; här bara musen och tangenterna). Spelet pausas medan kartan är öppen.
         var kartvy = document.getElementById("kartvy"); var ksvg = document.getElementById("kartsvg"); var karta_pa = false; var kspelade = false;
-        var kdra = null; var kvantar = null;
-        function karta_ritad() { ksvg.innerHTML = text(); }
+        var kdra = null;
+        // 2026-12-15 ("kartan laggar jättemycket"): förut ritade wasm om hela kartan (upp till 400 KB SVG) för varje
+        // musrörelse och sidan tolkade om den varje bildruta. Nu flyttas och skalas den ritade kartan med en transform
+        // medan man drar eller zoomar, och ritas om en gång när rörelsen tar slut.
+        var kflytt = { s: 1, tx: 0, ty: 0 }; var kklar = null;
+        function karta_ritad() { ksvg.innerHTML = "<g id=\"kflytt\">" + text() + "</g>"; kflytt = { s: 1, tx: 0, ty: 0 }; }
+        function karta_visa_flytt() { var g = document.getElementById("kflytt"); if (g) { g.setAttribute("transform", "translate(" + kflytt.tx + " " + kflytt.ty + ") scale(" + kflytt.s + ")"); } }
+        function karta_klar() { if (kklar) { clearTimeout(kklar); kklar = null; } if (kflytt.s == 1 && kflytt.tx == 0 && kflytt.ty == 0) { return; } var f = kflytt; if (f.s != 1) { ex.karta_zooma(f.s, 0, 0); } ex.karta_dra(f.tx, f.ty); karta_ritad(); }
+        function karta_snart() { if (kklar) { clearTimeout(kklar); } kklar = setTimeout(karta_klar, 150); }
         function karta_visa(pa) {
             if (pa == karta_pa) { return; }
             karta_pa = pa;
             if (pa) { kspelade = spelar; spela(false); slapp_alla(); kartvy.style.display = "flex"; var r = ksvg.getBoundingClientRect(); ksvg.setAttribute("viewBox", "0 0 " + r.width + " " + r.height); ex.karta_oppna(r.width, r.height); karta_ritad(); }
             else { kartvy.style.display = "none"; if (kspelade) { spela(true); } }
         }
-        // en ritning per bildruta, hur många musrörelser som än kommer
-        function karta_senare(f) { if (kvantar) { kvantar.push(f); return; } kvantar = [f]; requestAnimationFrame(function () { var l = kvantar; kvantar = null; for (var i = 0; i < l.length; i++) { l[i](); } karta_ritad(); }); }
         knapp("kartknapp", function () { karta_visa(true); });
         knapp("karta_stang", function () { karta_visa(false); });
-        knapp("karta_hem", function () { ex.karta_hem(); karta_ritad(); });
+        knapp("karta_hem", function () { karta_klar(); ex.karta_hem(); karta_ritad(); });
         function kmitt() { var r = ksvg.getBoundingClientRect(); return [r.width / 2, r.height / 2]; }
-        knapp("karta_in", function () { var m = kmitt(); ex.karta_zooma(1.4, m[0], m[1]); karta_ritad(); });
-        knapp("karta_ut", function () { var m = kmitt(); ex.karta_zooma(1 / 1.4, m[0], m[1]); karta_ritad(); });
+        knapp("karta_in", function () { karta_klar(); var m = kmitt(); ex.karta_zooma(1.4, m[0], m[1]); karta_ritad(); });
+        knapp("karta_ut", function () { karta_klar(); var m = kmitt(); ex.karta_zooma(1 / 1.4, m[0], m[1]); karta_ritad(); });
         ksvg.addEventListener("mousedown", function (e) { if (e.button == 0) { kdra = [e.clientX, e.clientY]; ksvg.style.cursor = "grabbing"; e.preventDefault(); } });
-        window.addEventListener("mousemove", function (e) { if (kdra && karta_pa) { var dx = e.clientX - kdra[0], dy = e.clientY - kdra[1]; kdra = [e.clientX, e.clientY]; karta_senare(function () { ex.karta_dra(dx, dy); }); } });
-        window.addEventListener("mouseup", function () { if (kdra) { kdra = null; ksvg.style.cursor = "grab"; } });
-        ksvg.addEventListener("wheel", function (e) { var r = ksvg.getBoundingClientRect(); var x = e.clientX - r.left, y = e.clientY - r.top; var f = e.deltaY < 0 ? 1.15 : 1 / 1.15; karta_senare(function () { ex.karta_zooma(f, x, y); }); e.preventDefault(); }, { passive: false });
-        ksvg.addEventListener("dblclick", function (e) { var r = ksvg.getBoundingClientRect(); ex.karta_zooma(1.8, e.clientX - r.left, e.clientY - r.top); karta_ritad(); });
+        window.addEventListener("mousemove", function (e) { if (kdra && karta_pa) { kflytt.tx += e.clientX - kdra[0]; kflytt.ty += e.clientY - kdra[1]; kdra = [e.clientX, e.clientY]; karta_visa_flytt(); } });
+        window.addEventListener("mouseup", function () { if (kdra) { kdra = null; ksvg.style.cursor = "grab"; karta_klar(); } });
+        ksvg.addEventListener("wheel", function (e) { var r = ksvg.getBoundingClientRect(); var x = e.clientX - r.left, y = e.clientY - r.top; var f = e.deltaY < 0 ? 1.15 : 1 / 1.15; kflytt = { s: kflytt.s * f, tx: f * kflytt.tx + (1 - f) * x, ty: f * kflytt.ty + (1 - f) * y }; karta_visa_flytt(); karta_snart(); e.preventDefault(); }, { passive: false });
+        ksvg.addEventListener("dblclick", function (e) { karta_klar(); var r = ksvg.getBoundingClientRect(); ex.karta_zooma(1.8, e.clientX - r.left, e.clientY - r.top); karta_ritad(); });
         window.addEventListener("resize", function () { if (karta_pa) { karta_pa = false; karta_visa(true); } });
         window.addEventListener("keydown", function (e) {
             if (e.target && e.target.tagName == "INPUT") { return; }
@@ -280,6 +280,8 @@ let laddare: js::Tokens = quote! {
             if (l > SPAK_R * 0.25) { var s = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)); b = SEKTOR[(s + 8) % 8]; if (l > SPAK_R * 0.92) { b = b | SPRINGA; } }
             pek_satt(b, knapp_bitar);
         }
+        spakyta.addEventListener("dragstart", function (e) { e.preventDefault(); });
+        spakyta.addEventListener("mousedown", function (e) { e.preventDefault(); });
         spakyta.addEventListener("pointerdown", function (e) { if (spak) { return; } spak = { id: e.pointerId, x: e.clientX, y: e.clientY }; spakyta.setPointerCapture(e.pointerId); spakbas.style.left = e.clientX + "px"; spakbas.style.top = e.clientY + "px"; spakbas.style.display = "block"; spak_flytta(e); e.preventDefault(); });
         spakyta.addEventListener("pointermove", function (e) { if (spak && e.pointerId == spak.id) { spak_flytta(e); e.preventDefault(); } });
         function spak_slapp(e) { if (spak && e.pointerId == spak.id) { spak = null; spakbas.style.display = "none"; spakknopp.style.transform = ""; pek_satt(0, knapp_bitar); } }
@@ -323,11 +325,11 @@ let laddare: js::Tokens = quote! {
         ksvg.addEventListener("pointermove", function (e) {
             if (!(e.pointerId in kf)) { return; }
             var f = kf[e.pointerId]; var ids = Object.keys(kf);
-            if (ids.length == 1) { var dx = e.clientX - f[0], dy = e.clientY - f[1]; karta_senare(function () { ex.karta_dra(dx, dy); }); }
+            if (ids.length == 1) { kflytt.tx += e.clientX - f[0]; kflytt.ty += e.clientY - f[1]; karta_visa_flytt(); }
             kf[e.pointerId] = [e.clientX, e.clientY];
-            if (ids.length == 2) { var a = kf[ids[0]], b = kf[ids[1]]; var d = Math.hypot(a[0] - b[0], a[1] - b[1]); var r = ksvg.getBoundingClientRect(); var mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top; if (knyp) { var z = d / knyp; karta_senare(function () { ex.karta_zooma(z, mx, my); }); } knyp = d; }
+            if (ids.length == 2) { var a = kf[ids[0]], b = kf[ids[1]]; var d = Math.hypot(a[0] - b[0], a[1] - b[1]); var r = ksvg.getBoundingClientRect(); var mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top; if (knyp) { var z = d / knyp; kflytt = { s: kflytt.s * z, tx: z * kflytt.tx + (1 - z) * mx, ty: z * kflytt.ty + (1 - z) * my }; karta_visa_flytt(); } knyp = d; }
         });
-        function karta_slapp(e) { delete kf[e.pointerId]; knyp = null; }
+        function karta_slapp(e) { delete kf[e.pointerId]; knyp = null; if (Object.keys(kf).length == 0) { karta_klar(); } }
         ksvg.addEventListener("pointerup", karta_slapp); ksvg.addEventListener("pointercancel", karta_slapp);
         // helskärm (och liggande där webbläsaren tillåter att låsa det; på iPhone: lägg sidan på hemskärmen)
         function i_helskarm() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
@@ -418,6 +420,8 @@ body.pek footer { display: none; }
 @media (orientation: portrait) { body.pek #fps { top: auto; bottom: calc(.4rem + env(safe-area-inset-bottom)); } }
 body.pek { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 body.pek #film, body.pek #kartsvg, #pek, #pekrad { touch-action: none; }
+/* 2026-12-15: med mus i pekläget startade webbläsaren ett textval eller drag, fångsten släpptes och spaken hoppade tillbaka */
+#pek, #pek *, #pekrad, #pekrad * { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
 header { overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 body.pek #pek { display: block; position: fixed; inset: 0; z-index: 7; pointer-events: none; }
 #spakyta { position: absolute; left: 0; bottom: 0; width: 42%; height: 65%; pointer-events: auto; }
@@ -428,8 +432,10 @@ body.pek #pek { display: block; position: fixed; inset: 0; z-index: 7; pointer-e
   .ikon { font-size: 1.5rem; line-height: 1; } .ord { font-size: .6rem; opacity: .85; }
   &.nere { background: rgba(255,215,94,.55); border-color: #ffd75e; } }
 #pekrad { position: fixed; top: calc(.35rem + env(safe-area-inset-top)); right: calc(.4rem + env(safe-area-inset-right)); z-index: 8; flex-direction: column; align-items: flex-end; gap: .3rem;
-  .rad { display: flex; gap: .3rem; } .mer { display: none; } &.visa_mer .mer { display: flex; }
-  button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(246,239,224,.4); background: rgba(29,26,23,.55); color: $ljus; font-size: 1.1rem; padding: 0; } }
+  .rad { display: flex; gap: .3rem; } .mer { display: none; flex-direction: column; align-items: stretch; } &.visa_mer .mer { display: flex; }
+  button { width: 48px; height: 48px; border-radius: 10px; border: 1px solid rgba(246,239,224,.4); background: rgba(29,26,23,.7); color: $ljus; font-size: 1.45rem; padding: 0; }
+  /* den utfällda raden: ikon och text, så att man ser vad knappen gör ("Mus och tangenter" går ur pekläget) */
+  .mer button { width: auto; height: 44px; display: flex; align-items: center; gap: .5rem; padding: 0 .8rem; font-size: 1rem; text-align: left; } .mer button .ikon { font-size: 1.35rem; } }
 #vrid { position: fixed; inset: 0; z-index: 15; background: rgba(20,16,12,.94); align-items: center; justify-content: center; text-align: center; padding: 2rem;
   .stor { font-size: 4rem; margin: 0; } button { margin-top: 1rem; background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 8px; padding: .6rem 1.2rem; font-size: 1rem; } }
 // liggande på pekskärm (eller helskärm): bilden fyller skärmen, sidans rader göms, raden överst tar över
@@ -442,10 +448,11 @@ body.pek #pek { display: block; position: fixed; inset: 0; z-index: 7; pointer-e
   body.pek #spakyta { height: 45%; }
 }
 body.hel { header, footer { display: none; } #film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; margin: 0; } #pekrad { display: flex; } }
-#serievy { display: none; position: fixed; inset: 0; overflow: auto; background: #111; padding: 1rem;
-  main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  figure { margin: 0; background: #fff; color: #222; } svg { width: 100%; height: auto; display: block; }
-  figcaption { font-size: .8rem; padding: 2px 6px; } button { margin-bottom: .6rem; } }
+/* 2026-12-15: muspekaren döljs över bilden (siktet är spelets hårkors); utvecklarraden bara med F9 */
+body:not(.pek) #film { cursor: none; }
+footer { display: none; } body.utv footer { display: block; }
+.zoom { display: inline-flex; align-items: center; gap: 0; border: 1px solid #6a5a48; border-radius: 6px; overflow: hidden;
+  button { border: 0; border-radius: 0; padding: .35rem .7rem; } span { padding: 0 .4rem; font-size: .85rem; opacity: .8; } }
 "#)?;
 // böckerna i menyn: alla 66 i boklistans ordning (GT till och med MAL), namnen ur bocker.tsv
 let bocker_tsv = read("../../bibel/data/bocker.tsv")?;
@@ -455,18 +462,18 @@ let (gt_bocker, nt_bocker) = alla.split_at(delning);
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
-        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"; meta name="mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"; meta name="theme-color" content="#1d1a17"; title { "Bibeln – spelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
+        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"; meta name="mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"; meta name="theme-color" content="#1d1a17"; title { "Seriebibelspelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
         body {
             script { (PreEscaped(tidig_js.as_str())) }
             header {
                 button id="menyknapp" { "☰ Meny" }
                 select id="kapitel" {}
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
-                button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" } button id="kartknapp" { "🗺 Karta (M)" } button id="helskarm" { "⛶ Helskärm" } button id="peklage" { "📱 Pekläge" } button id="matare" class="dold" { "📊" }
+                button id="valj" { "Välj figur (Tab)" } span class="zoom" { button id="langre" title="Zooma ut (−)" { "－" } span { "Zoom" } button id="narmare" title="Zooma in (+)" { "＋" } } button id="kartknapp" { "🗺 Karta (M)" } button id="helskarm" { "⛶ Helskärm" } button id="peklage" { "📱 Pekläge" } button id="matare" class="dold" { "📊" }
             }
             div id="meny" { section {
                 button id="tillbaka" style="float:right" { "✕ Tillbaka" }
-                h1 { "Bibeln – spelet" }
+                h1 { "Seriebibelspelet" }
                 p { "Varje vers ordagrant ur Svenska Reformationsbibeln. Spelet går av sig självt; du kan när som helst ta en figur och gå omkring." }
                 h2 { "Gamla testamentet" }
                 div class="bocker" { @for (kod, namn) in gt_bocker { button data-bok=(kod) { (namn) } } }
@@ -477,7 +484,7 @@ let sida = html! {
                 p class="styr" { "Version: " (version) " · " span id="pekinfo" {} }
                 p class="styr pektext" { "Pekskärm: " (hjalp_pek) " · ⛶: helskärm" }
                 p class="styr" { "F2 i en övning eller en nivå: nivåredigeraren (flytta, sätt ut, skicka nivån som text)." }
-                p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
+                p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · F9: utvecklarraden" }
             } }
             div id="fps" style="display:none" {}
             div id="pek" {
@@ -487,7 +494,7 @@ let sida = html! {
             }
             div id="pekrad" {
                 div class="rad" { @for (id, ikon, text, _) in kontroller::PEKRAD.iter().filter(|k| k.3) { button data-klick=(id) title=(text) aria-label=(text) { (ikon) } } button id="pekmer" title="Mer" aria-label="Mer" { "⋯" } }
-                div class="rad mer" { @for (id, ikon, text, _) in kontroller::PEKRAD.iter().filter(|k| !k.3) { button data-klick=(id) title=(text) aria-label=(text) { (ikon) } } }
+                div class="rad mer" { @for (id, ikon, text, _) in kontroller::PEKRAD.iter().filter(|k| !k.3) { button data-klick=(id) title=(text) aria-label=(text) { span class="ikon" { (ikon) } span { (text) } } } }
             }
             div id="vrid" { div { p class="stor" { "⟳" } p { "Vrid telefonen till liggande – då fyller spelet skärmen." } button id="staende" { "Spela stående ändå" } } }
             div id="redpanel" style="display:none" {
@@ -502,10 +509,9 @@ let sida = html! {
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} g {} } }
             div id="rad" { span id="status" { "Laddar …" } }
             footer {
-                div { "Nästa/mellanslag: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · den valda: " (hjalp) " · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel · M: karta" br; "Vald: " span id="valt" {} }
+                div { "Nästa/Enter: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · den valda: " (hjalp) " · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel · M: karta" br; "Vald: " span id="valt" {} }
                 div { "Dina flyttar (rättelser som kan läggas på manuset):" pre id="rattelser" {} }
             }
-            div id="serievy" {}
             div id="kartvy" style="display:none" {
                 div class="kartrad" { button id="karta_hem" { "⌖ Versen" } button id="karta_in" { "＋" } button id="karta_ut" { "－" } span { "Dra för att flytta · hjulet zoomar · M eller Esc stänger" } button id="karta_stang" { "✕ Stäng" } }
                 svg id="kartsvg" xmlns="http://www.w3.org/2000/svg" {}

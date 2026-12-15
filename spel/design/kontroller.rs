@@ -32,11 +32,13 @@ pub const HANDLINGAR: &[Handling] = &[
     Handling { namn: "vänster", bit: VANSTER, tangenter: &["KeyA"], bara_bana: &["ArrowLeft"], text: "A", pek: "" },
     Handling { namn: "bak", bit: BAK, tangenter: &["KeyS"], bara_bana: &["ArrowDown"], text: "S", pek: "" },
     Handling { namn: "höger", bit: HOGER, tangenter: &["KeyD"], bara_bana: &["ArrowRight"], text: "D", pek: "" },
-    Handling { namn: "hoppa", bit: HOPPA, tangenter: &["KeyJ"], bara_bana: &["Space"], text: "J (mellanslag på en bana)", pek: "⤒" },
-    Handling { namn: "spring", bit: SPRINGA, tangenter: &["ShiftLeft", "ShiftRight"], bara_bana: &[], text: "skift", pek: "»" },
-    Handling { namn: "använd / ta upp / släpp", bit: ANVAND, tangenter: &["KeyE"], bara_bana: &[], text: "E eller klick", pek: "✋" },
+    // 2026-12-15: "hoppa på mellanslag istället för J"; nästa vers är Enter
+    Handling { namn: "hoppa", bit: HOPPA, tangenter: &["Space"], bara_bana: &[], text: "mellanslag", pek: "⤒" },
+    Handling { namn: "spring", bit: SPRINGA, tangenter: &["ShiftLeft", "ShiftRight"], bara_bana: &[], text: "skift", pek: "" }, // ingen pekknapp: joysticken ut mot kanten springer (2026-12-15)
+    Handling { namn: "använd / ta upp / släpp", bit: ANVAND, tangenter: &["KeyE"], bara_bana: &[], text: "E", pek: "✋" }, // vänster musknapp drar kameran (2026-12-15)
     Handling { namn: "huka", bit: HUKA, tangenter: &["KeyC", "ControlLeft"], bara_bana: &[], text: "C (håll)", pek: "⤓" },
-    Handling { namn: "ligga ner / resa sig", bit: LIGGA, tangenter: &["KeyZ"], bara_bana: &[], text: "Z", pek: "⟂" },
+    // 2026-12-15: "ligga är kass" – ur pekknapparna för tillfället, men koden och Z finns kvar: påminn användaren innan den tas bort helt
+    Handling { namn: "ligga ner / resa sig", bit: LIGGA, tangenter: &["KeyZ"], bara_bana: &[], text: "Z", pek: "" },
 ];
 
 /// hjälptexten: "W A S D: gå · skift: spring · …"
@@ -44,6 +46,7 @@ pub fn hjalp() -> String {
     let mut ut = vec!["WASD: gå".to_string()];
     for h in HANDLINGAR.iter().filter(|h| h.bit & RIKTNING == 0) { ut.push(format!("{}: {}", h.text, h.namn)); }
     ut.push("musen: sikta".into());
+    ut.push("vänster musknapp: dra kameran".into());
     ut.join(" · ")
 }
 
@@ -60,7 +63,7 @@ pub const PEKRAD: &[(&str, &str, &str, bool)] = &[
     ("helskarm", "⛶", "Helskärm", true),
     ("kartknapp", "🗺", "Karta", false),
     ("matare", "📊", "Mätaren", false),
-    ("peklage", "🖱", "Pekläge av (tangentbord och mus)", false),
+    ("peklage", "🖱", "Mus och tangenter (går ur pekläget)", false),
 ];
 
 /// hjälptexten för pekskärm
