@@ -281,11 +281,33 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
             let fs = (0.12 * sc).clamp(9.0, 15.0);
-            let b = serieverk::text::bredd(&a.namn, fs);
             let ty = y - r * 1.2 - fs * 0.45;
+            // namnskylten: rollens namn, eller – för den som byter namn i boken (design/namnbyten.rs) – namnet texten
+            // använder, med det gamla inom parentes efter ett namnbyte. Ett byte är en mjuk övergång (det gamla glider upp
+            // och bleknar, det nya glider upp på plats; ingen överstrykning), vid själva namnbytet med en varm ljusring.
+            let sk = v.skyltar.get(&a.namn);
+            let nu = sk.map(|s| match &s.tillagg { Some(g) => format!("{} ({g})", s.visa), None => s.visa.clone() }).unwrap_or_else(|| a.namn.clone());
+            const BYT: f32 = 0.9;
+            let t_byt = sk.map(|s| v.tid - s.byt_t).unwrap_or(f32::MAX);
+            let forra = sk.and_then(|s| s.forra.clone()).filter(|_| (0.0..BYT).contains(&t_byt));
+            let p = (t_byt / BYT).clamp(0.0, 1.0); let p = p * p * (3.0 - 2.0 * p); // mjuk start och slut
+            let b = serieverk::text::bredd(&nu, fs).max(forra.as_ref().map(|f| serieverk::text::bredd(f, fs) * (1.0 - p)).unwrap_or(0.0));
+            if sk.map(|s| s.ring).unwrap_or(false) && (0.0..1.8).contains(&t_byt) {
+                let q = t_byt / 1.8;
+                w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#ffe9a8" opacity="{}"/>"##, N(x), N(ty - fs * 0.33), N(b / 2.0 + fs * (0.8 + q * 1.4)), N(fs * (1.0 + q * 1.1)), N4(0.35 * (1.0 - q)));
+                w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#ffd75e" stroke-width="{}" opacity="{}"/>"##, N(x), N(ty - fs * 0.33), N(b / 2.0 + fs * (0.5 + q * 1.8)), N(fs * (0.8 + q * 1.4)), N(fs * 0.16), N4(0.8 * (1.0 - q)));
+            }
             w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#f7f2e4" opacity=".85"/>"##, N(x - b / 2.0 - fs * 0.25), N(ty - fs * 0.95), N(b + fs * 0.5), N(fs * 1.25), N(fs * 0.3));
             let mut t = String::new();
-            textrader(&mut t, &[a.namn.clone()], usize::MAX, x, ty, fs, true, false, "#2a2622");
+            match &forra {
+                Some(f) => {
+                    let mut g = String::new(); textrader(&mut g, &[f.clone()], usize::MAX, x, ty - fs * 0.5 * p, fs, true, false, "#2a2622");
+                    w!(t, r##"<g opacity="{}">{g}</g>"##, N4(1.0 - p));
+                    let mut n = String::new(); textrader(&mut n, &[nu.clone()], usize::MAX, x, ty + fs * 0.5 * (1.0 - p), fs, true, false, "#2a2622");
+                    w!(t, r##"<g opacity="{}">{n}</g>"##, N4(p));
+                }
+                None => textrader(&mut t, &[nu.clone()], usize::MAX, x, ty, fs, true, false, "#2a2622"),
+            }
             s.push_str(&t);
         }
     }

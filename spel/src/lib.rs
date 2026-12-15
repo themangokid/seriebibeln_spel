@@ -25,6 +25,7 @@ pub const KLAD_EGYPTEN: &[u8] = include_bytes!("../lib/klad_egypten.bin");
 /// detaljnivåer av KLAD-motiven, en per oktav av bredden på skärmen (gen/lod.rs, bevisade mot originalet): k{namn}{variant}o{oktav}
 pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/kontroller.rs"] pub mod kontroller;
+#[path = "../design/namnbyten.rs"] pub mod namnbyten;
 #[path = "../design/nivaer.rs"] pub mod nivaer;
 #[path = "../design/stilar.rs"] pub mod stilar;
 #[path = "../design/katalog.rs"] pub mod katalog;
@@ -91,14 +92,14 @@ impl Spel {
     /// ett avsnitt ur valfri bok, läst ur bibeltexten vid körning (ingen omkompilering)
     #[cfg(not(target_arch = "wasm32"))]
     pub fn ur_bok(w: f32, h: f32, bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Spel, String> {
-        let mut s = Spel::med_takter(w, h, las::takter(bok, fran, till)?); s.bok = bok.to_string(); Ok(s)
+        let mut s = Spel::med_takter(w, h, las::takter(bok, fran, till)?); s.bok = bok.to_string(); s.satt_skyltar(s.k); Ok(s)
     }
     /// en hel bok ur manus som data (src/manus.rs) – så laddar webbläsaren vilken bok som helst
     pub fn ur_manus(w: f32, h: f32, bok: &str, text: &str) -> Option<Spel> {
         let reserv = plats::ur_namn(plats::bokplats::for_bok(bok));
         let t = regi::regional(bok, regi::takter_ur_plan(manus::las(text).into_iter(), true, reserv, &manus::las_plan(text)));
         if t.is_empty() { return None; }
-        let mut s = Spel::med_takter(w, h, t); s.bok = bok.to_string(); Some(s)
+        let mut s = Spel::med_takter(w, h, t); s.bok = bok.to_string(); s.satt_skyltar(s.k); Some(s)
     }
     pub fn med_takter(w: f32, h: f32, takter: Vec<Takt>) -> Spel {
         let p = match takter[0].handlingar.first() { Some(H::Plats(p)) => *p, _ => Plats::Strand };
@@ -114,7 +115,7 @@ impl Spel {
     /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
     /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
     pub fn ny_bana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), kvall: Some(0.0) };
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], kvall: Some(0.0) };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "bana");
@@ -131,7 +132,7 @@ impl Spel {
     }
     /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
     pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), kvall: Some(0.0) };
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], kvall: Some(0.0) };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "klatterbana");
@@ -154,6 +155,45 @@ impl Spel {
         // tillfälliga rörelser släpps vid ny takt
         for a in &mut self.v.aktorer { if matches!(a.over, Some(Klipp::Vacka | Klipp::Skrika | Klipp::Befalla | Klipp::Ge | Klipp::Ta | Klipp::Rora | Klipp::Peka)) { a.over = None; } a.talar = false; a.mun = 7; }
         self.ko = ko;
+        self.satt_skyltar(k);
+    }
+    /// Namnskyltarna för roller som byter namn i boken (design/namnbyten.rs), vid takt `k`: namnet texten använder i den
+    /// senaste versen som nämner personen (Jakob heter Jakob långt efter 1 Mos 32), i namnbytesversen det nya namnet. Det
+    /// gamla namnet står inom parentes i scenen där bytet skedde (minst tre verser). Räknas ur texten varje gång – samma
+    /// skylt oavsett om man spelat dit eller hoppat. Byts skylten startar animationen; i namnbytesversen med ljusring.
+    fn satt_skyltar(&mut self, k: usize) {
+        let rader: Vec<&namnbyten::Namnbyte> = namnbyten::i_bok(&self.bok).collect();
+        if rader.is_empty() || self.bana { self.v.skyltar.clear(); return; }
+        // bara bokens roller (spelet skapas med standardboken och får sin bok efteråt)
+        self.v.skyltar.retain(|r, _| rader.iter().any(|x| x.roll == r));
+        let namnbyte_i = |j: usize, roll: &str| rader.iter().find(|r| r.roll == roll && (r.kap, r.vers) == (self.takter[j].kap, self.takter[j].vers)).copied();
+        let mut roller: Vec<&str> = rader.iter().map(|r| r.roll).collect(); roller.dedup();
+        for roll in roller {
+            // senaste versen som nämner personen (eller ett namnbyte), bakåt från k
+            let mut visa: Option<String> = None;
+            for j in (0..=k).rev() {
+                if let Some(r) = namnbyte_i(j, roll) { visa = Some(r.till.to_string()); break; }
+                // namnet texten använder om personen i versen (räknat när manus gjordes: las::plan)
+                if let Some((_, n)) = self.takter[j].skyltar.iter().find(|x| x.0 == roll) { visa = Some(n.clone()); break; }
+            }
+            // ingen vers ännu: före bokens första namnbyte det gamla namnet, annars rollens
+            let forsta = rader.iter().filter(|r| r.roll == roll).min_by_key(|r| (r.kap, r.vers));
+            let visa = visa.unwrap_or_else(|| forsta.map(|r| if (self.takter[k].kap, self.takter[k].vers) < (r.kap, r.vers) { r.fran } else { roll }).unwrap_or(roll).to_string());
+            // det gamla namnet inom parentes: senaste namnbytet före eller i takten, i samma scen eller högst två takter sedan
+            let tillagg = (0..=k).rev().find_map(|j| namnbyte_i(j, roll).map(|r| (j, r))).and_then(|(j, r)| {
+                let samma_scen = !self.takter[j + 1..=k].iter().any(|t| matches!(t.handlingar.first(), Some(H::Plats(_))));
+                (visa == r.till && (samma_scen || k - j < 3)).then(|| r.fran.to_string())
+            });
+            let ceremoni = namnbyte_i(k, roll);
+            let forra = self.v.skyltar.get(roll).map(|s| s.visa.clone());
+            let ny = match (forra, ceremoni) {
+                // namnbytet: alltid med animation och ljusring, även när man hoppat direkt hit
+                (_, Some(r)) => Skylt { visa, tillagg, forra: Some(r.fran.to_string()), byt_t: self.v.tid, ring: true },
+                (Some(f), None) if f != visa => Skylt { visa, tillagg, forra: Some(f), byt_t: self.v.tid, ring: false },
+                (_, None) => { let gammal = self.v.skyltar.get(roll).cloned().unwrap_or_default(); Skylt { visa, tillagg, ..gammal } }
+            };
+            self.v.skyltar.insert(roll.to_string(), ny);
+        }
     }
     pub fn nasta(&mut self) { if self.k + 1 < self.takter.len() { self.starta(self.k + 1); } }
     /// en takt bakåt: spelet är deterministiskt, så världen byggs om och spolas fram
@@ -265,7 +305,11 @@ impl Spel {
         if let Some(p) = self.byte {
             self.tona = (self.tona + dt / 0.6).min(1.0);
             if self.tona >= 1.0 || snabb {
+                // skyltarna följer med till den nya platsen; en animation som inte hunnit spelas börjar när scenen tonar in
+                let (mut skyltar, gammal_tid) = (std::mem::take(&mut self.v.skyltar), self.v.tid);
+                for x in skyltar.values_mut() { x.byt_t = if gammal_tid - x.byt_t < 1.0 { 0.0 } else { -100.0 }; }
                 self.v = Varld::ny(p, "plats");
+                self.v.skyltar = skyltar;
                 self.r = bygg_scen(&mut self.v, &self.takter, self.k, p);
                 self.v.forbered();
                 self.ombord_vantar.clear();

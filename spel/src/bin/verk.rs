@@ -81,7 +81,7 @@ fn main() {
             loop {
                 s.tick(spel::DT, false);
                 let b = s.rita_platt(spel::DT);
-                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}", n / var, s.rubrik(), s.v.plats); }
+                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}{}", n / var, s.rubrik(), s.v.plats, { let mut k: Vec<String> = s.v.skyltar.iter().map(|(r, x)| format!("{r}={}{}", x.visa, x.tillagg.as_ref().map(|g| format!(" ({g})")).unwrap_or_default())).collect(); k.sort(); if k.is_empty() { String::new() } else { format!(" | {}", k.join("; ")) } }); }
                 n += 1;
                 if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
                 if n > 60 * 600 { break; }
@@ -564,7 +564,9 @@ fn main() {
                         Hur::Tathet(l, _, h) => { let (za, zb) = sakernas_z_for(t, r.sort); let ha = (6000.0 - 14.0) * (zb - za) / 10_000.0; let d = n / ha; (format!("{l:.0}–{h:.0} /ha"), format!("{d:.0} /ha"), d >= l * 0.85 && d <= h * 1.15) }
                         Hur::Antal(l, _, h) => (format!("{l}–{h} st"), format!("{n:.0} st"), n >= l as f32 && n <= h as f32),
                         Hur::Rad(steg) => (format!("var {steg} m"), format!("{n:.0} st"), n > 0.0),
-                        Hur::Fast(x, z) => (format!("vid ({x}, {z})"), format!("{n:.0} st"), n <= 1.0),
+                        // en fast placering: precis en av sorten vid sin plats (förut jämfördes alla av sorten med 1 – två
+                        // avsiktliga lerhus vid Nilen gav fel, som pipefail avslöjade 2026-12-15)
+                        Hur::Fast(x, z) => { let vid = alla.iter().filter(|s| s.0 == r.sort && (s.1 - x).abs() < 1.5 && (s.2 - z).abs() < 1.5).count(); (format!("vid ({x}, {z})"), format!("{vid} st där"), vid == 1) }
                     };
                     println!("{:<13} {:<12} {:>22} {:>9} {} {}", t.namn, r.sort, rimligt, placerat, if ok { " " } else { "!" }, r.kalla.chars().take(70).collect::<String>());
                     if !ok { fel.push(format!("{} {}: {placerat}, rimligt {rimligt}", t.namn, r.sort)); }

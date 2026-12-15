@@ -47,6 +47,24 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
         for f in &p.figurer { let n = person(bok, *k, *v, f); if !ut.contains(&n) { ut.push(n); } }
         p.figurer = ut;
     }
+    // namnskyltarna (design/namnbyten.rs): i varje vers namnet texten använder om personen – längsta formen först, och
+    // bara där persontabellen säger att det är samma person (rollens eget namn gäller alltid)
+    let rader_nb: Vec<_> = crate::namnbyten::i_bok(bok).collect();
+    if !rader_nb.is_empty() {
+        let mut roller: Vec<&str> = rader_nb.iter().map(|r| r.roll).collect(); roller.sort(); roller.dedup();
+        let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
+        for l in verser.lines() {
+            let c: Vec<&str> = l.split('\t').collect();
+            if c.len() < 4 || c[0] != bok { continue; }
+            let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
+            let Some(p) = plan.get_mut(&(k, v)) else { continue };
+            for roll in &roller {
+                let mut former: Vec<&str> = rader_nb.iter().filter(|r| r.roll == *roll).flat_map(|r| r.namn.iter().copied()).collect();
+                former.sort_by_key(|f| std::cmp::Reverse(f.len())); former.dedup();
+                if let Some(f) = former.iter().find(|f| crate::namnbyten::i_texten(c[3], f) && (**f == *roll || person(bok, k, v, f) == *roll)) { p.skyltar.push((roll.to_string(), f.to_string())); }
+            }
+        }
+    }
     plan
 }
 
