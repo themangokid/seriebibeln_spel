@@ -26,7 +26,45 @@ Det här är problem som har kostat dagar och som är lösta. Gör dem inte igen
 - Vad som byggs om när man går: `NYALOGG=1 KULL=N SEK=20 ./target/snabb/webgl_prov 2>nya.txt` – varje ny del en rad; samma form många gånger = fel.
 - I webbläsaren: tangenten L (logg). Jämför sena bilder mot ritanrop och uppladdat kB. Två loggar från olika scener kan inte jämföras.
 
-## Plan: rita med få trianglar (inte gjort än)
+## Den generella lösningen: detaljnivå efter skärmstorleken (2026-12-15, gren `funktion/detaljniva`)
+Användaren: "Du ska absolut fixa husen, men för en generell lösning så att det fungerar mer eller mindre över allt." Tre delar, alla generella:
+
+1. **I renderaren, för allt** (`webgl.rs: lod_bana`): varje form av raka linjestycken förenklas med skärmens tolerans innan den blir trianglar. Hörn som flyttar formen mindre än en halv bildpunkt blir inga trianglar, och en fläck under en halv bildpunkt åt alla håll fyller ingen bildpunkt. Gäller KLAD, penseln, SVG-biblioteket och allt som kommer. Nära kameran blir toleransen liten och allt kommer tillbaka.
+2. **För målade motiv** (`gen/lod.rs` → `lib/klad_lod.bin`): en lätt version per oktav av bredden på skärmen (32–1024 verkliga bildpunkter).
+   - Lagren plattas till uppifrån (i_overlay): det som ligger helt under täckande fläckar ritas inte.
+   - Det som täcker räknas en kvarts tolerans in från kanten, och en grundmålning (silhuetten i väggens färg) ligger underst, så att inga fogar visar bakgrunden.
+   - Konturerna förenklas till en halv bildpunkt.
+   - **Beviset** ritar original och lätt version i oktavens övre storlek. Gränserna: medel-ΔE ≤ 2,0 (under den minsta märkbara skillnaden, JND ≈ 2,3) och inga fläckar (samma regel som synprovet).
+   - Klarar en version inte beviset provas halva och sedan en fjärdedels tolerans, sist originalet.
+   - Spelet väljer version efter husets **verkliga** bildpunkter (dukens bredd/1280, som sidan anger, `gl_pixlar`). Förvärmningen bygger båda versionerna som en skalaoktav kan ge.
+3. **Kontroller i kedjan**:
+   - `dev/trianglar.rs` mäter varje bana. Den fäller vid över 50 000, eller över taket för en bana i undantagstabellen; taket får bara sänkas.
+   - `dev/kullning.rs` jämför nu också banans bild med originalmotiven mot bilden med de lätta versionerna (d), och inga fläckar får skilja.
+
+**Resultat** (faktor 2 = en Retina-skärm):
+
+| Bana | Före | Efter |
+|---|---|---|
+| IMPROV | 258 600 | 79 800 (×3,2 färre) |
+| Över taken | 14 250 | 12 200 |
+| Taket igen | 13 650 | 11 700 |
+| Stressprovet | 30 900 | 28 600 |
+
+- KLAD-huset: 15 000 → 2 500–4 500 trianglar i de storlekar det syns i.
+- Första bildrutan på IMPROV: 437 → 296 ms. Medianen 1,08 → 0,95 ms. Inga nya stora delar när man går.
+- Synprovet är grönt (40/40, inget saknas, detaljnivåerna skiljer i 0 bilder).
+
+**Provat och förkastat (skriv inte om det):**
+- Slå ihop närliggande färger: gav inga färre trianglar men suddade väggens struktur.
+- Förenkla penseldragens mittlinje: fler trianglar och större skillnad.
+- En hel bildpunkts tolerans: 3,5–5,5 % av punkterna skiljer märkbart.
+- Hoppa över bitar under ¼–1 bildpunkt² (`MINYTA`): 15–20 % färre, men 4–8 % av punkterna skiljer märkbart.
+- Exakt tillplattning utan krympning: ljusa fogar.
+- Bara alfa 255 som täckande: dubbelt så många trianglar.
+
+**Kvar:** IMPROV ligger på ~80 000 trianglar. Varje KLAD-hus har ~1 000 synliga penselfläckar även i den lätta versionen, och ~20 hus syns samtidigt. Under 50 000 kommer banan bara om husen målas med färre, större drag (eller får en enklare förlaga). Det ändrar hur de ser ut, så det är användarens beslut.
+
+## Plan: rita med få trianglar (punkt 1–2 kvar; 4 gjord som detaljnivåer ovan)
 Målet är en generell lösning i rx, så att samma fel inte kommer tillbaka för varje nytt motiv.
 1. **Budget per motiv i recepten.** Varje motiv i `design/recept.rs` (och KLAD-motiven) får ett tak för trianglar i sin vanliga storlek på skärmen (t.ex. ett hus ≤ 600, en figur ≤ 150, ett träd ≤ 300).
 2. **Ett prov i kedjan.** En generator styckar varje motiv i referensstorleken och skriver en tabell (motiv → trianglar). Kedjan fäller när ett motiv går över sin budget. Då hittas ett för tungt motiv när det görs, inte när det laggar hos användaren.

@@ -64,7 +64,9 @@ fn main() {
                 let (_, _, px) = g.som_bild(1280.0, 720.0, 640); std::fs::write(format!("/tmp/kull/{:03}-c.rgba", i / 144), px).unwrap();
                 if std::env::var("KULLSVG").is_ok() { std::fs::write(format!("/tmp/kull/{:03}-c.svg", i / 144), g.som_svg(1280.0, 720.0)).unwrap(); }
                 spel::bild::gl_lage(0); spel::bild::kullning(true); let a = spel::rita_nu(); spel::bild::kullning(false); let b = spel::rita_nu(); spel::bild::kullning(true);
-                std::fs::write(format!("/tmp/kull/{:03}-a.svg", i / 144), sida(&a)).unwrap(); std::fs::write(format!("/tmp/kull/{:03}-b.svg", i / 144), sida(&b)).unwrap(); spel::bild::gl_lage(1);
+                std::fs::write(format!("/tmp/kull/{:03}-a.svg", i / 144), sida(&a)).unwrap(); std::fs::write(format!("/tmp/kull/{:03}-b.svg", i / 144), sida(&b)).unwrap();
+                // d: samma bild med originalmotiven (ingen detaljnivå) – de lätta versionerna får inte ändra något som syns
+                spel::bild::detaljniva(false); let d = spel::rita_nu(); spel::bild::detaljniva(true); std::fs::write(format!("/tmp/kull/{:03}-d.svg", i / 144), sida(&d)).unwrap(); spel::bild::gl_lage(1);
             }
         }
         println!("{} bilder i /tmp/kull", sek);

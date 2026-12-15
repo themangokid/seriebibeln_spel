@@ -250,13 +250,16 @@ impl Gl {
         #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
         let mut n = std::mem::replace(&mut self.tmp, Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 });
         n.horn.clear(); n.index.clear();
-        let snabb = kontur.is_none() && konvex_solfjader(&r.bana, tol, &mut n.horn, &mut n.index, self.flera_ok);
+        // detaljnivå efter skärmstorleken (lod_bana): hörn under en halv bildpunkt blir inga trianglar
+        let lod = if LOD.load(std::sync::atomic::Ordering::Relaxed) { lod_bana(&r.bana, tol * 2.0, kontur.is_none()) } else { None };
+        let bana = lod.as_ref().unwrap_or(&r.bana);
+        let snabb = kontur.is_none() && konvex_solfjader(bana, tol, &mut n.horn, &mut n.index, self.flera_ok);
         if !snabb {
             n.horn.clear(); n.index.clear();
             let mut buf: VertexBuffers<[f32; 2], u32> = VertexBuffers { vertices: std::mem::take(&mut n.horn), indices: std::mem::take(&mut n.index) };
             let ok = match kontur {
-                None => self.fyll.tessellate_path(&r.bana, &FillOptions::tolerance(tol).with_fill_rule(FillRule::NonZero), &mut BuffersBuilder::new(&mut buf, |v: FillVertex| v.position().to_array())).is_ok(),
-                Some(k) => { let o = StrokeOptions::tolerance(tol).with_line_width(k.bredd).with_line_join(if k.rund_fog { LineJoin::Round } else { LineJoin::Miter }).with_line_cap(if k.rund_ande { LineCap::Round } else { LineCap::Butt }); self.kontur.tessellate_path(&r.bana, &o, &mut BuffersBuilder::new(&mut buf, |v: StrokeVertex| v.position().to_array())).is_ok() }
+                None => self.fyll.tessellate_path(bana, &FillOptions::tolerance(tol).with_fill_rule(FillRule::NonZero), &mut BuffersBuilder::new(&mut buf, |v: FillVertex| v.position().to_array())).is_ok(),
+                Some(k) => { let o = StrokeOptions::tolerance(tol).with_line_width(k.bredd).with_line_join(if k.rund_fog { LineJoin::Round } else { LineJoin::Miter }).with_line_cap(if k.rund_ande { LineCap::Round } else { LineCap::Butt }); self.kontur.tessellate_path(bana, &o, &mut BuffersBuilder::new(&mut buf, |v: StrokeVertex| v.position().to_array())).is_ok() }
             };
             if !ok { buf.vertices.clear(); buf.indices.clear(); }
             n.horn = buf.vertices; n.index = buf.indices;
@@ -329,6 +332,8 @@ fn ny_del(i: u32) -> Option<&'static DelNat> { let g = gl(); let k = *g.nya_dela
 #[no_mangle] pub extern "C" fn gl_tabell_ver() -> u32 { gl().tabell_ver }
 /// de stora buffertarnas storlek (hörn, index): växer de gör sidan större buffertar och kopierar över
 #[no_mangle] pub extern "C" fn gl_kap_horn() -> u32 { gl().arena_h.kap }
+/// dukens verkliga bildpunkter per enhet i bildens 1280 (detaljnivån väljs efter dem, bild::klad_symbol)
+#[no_mangle] pub extern "C" fn gl_pixlar(f: f32) { crate::bild::satt_pixlar(f); }
 #[no_mangle] pub extern "C" fn gl_kap_index() -> u32 { gl().arena_i.kap }
 #[no_mangle] pub extern "C" fn gl_ny_horn_off(i: u32) -> u32 { ny_del(i).map(|d| d.h_off).unwrap_or(0) }
 #[no_mangle] pub extern "C" fn gl_ny_index_off(_i: u32) -> u32 { 0 }
@@ -368,6 +373,64 @@ impl Arena {
 impl Gl { /** hur många formers trianglar som är sparade (prov) */ pub fn antal_former(&self) -> usize { self.nat.len() } }
 
 /// en sluten, konvex form med en enda delbana → solfjäder av trianglar i `p` och `idx` (false: lyon får göra det)
+static LOD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// prov: detaljnivån av (false) eller på (true, förval) – synprovet jämför bilderna
+pub fn lod(pa: bool) { LOD.store(pa, std::sync::atomic::Ordering::Relaxed); }
+/// Detaljnivå efter skärmstorleken (2026-12-15, generellt för alla motiv: KLAD, penseln, SVG-biblioteket): en bana av
+/// raka linjestycken förenklas (Douglas–Peucker) med toleransen `tol` – formens egna enheter för ~0,25–0,5 bildpunkter
+/// på skärmen – så att hörn som flyttar formen mindre än en halv bildpunkt inte blir trianglar. En sluten delbana som är
+/// mindre än `tol` åt alla håll (en fläck under en halv bildpunkt) fyller ingen bildpunkt och hoppas över (bara fyllningar;
+/// ett streck har sin bredd). Nära kameran är toleransen liten och allt kommer tillbaka: inget som syns tas bort.
+/// Delbanor med kurvor lämnas orörda (lyon delar dem redan efter toleransen). `None`: inget att förenkla.
+pub fn lod_bana(bana: &lyon::path::Path, tol: f32, fyll: bool) -> Option<lyon::path::Path> {
+    use lyon::path::Event;
+    if tol <= 0.0 { return None; }
+    let mut ut = lyon::path::Path::builder();
+    let (mut pkt, mut bara_linjer, mut andrat) = (Vec::<lyon::math::Point>::new(), true, false);
+    let mut kurvor: Vec<Event<lyon::math::Point, lyon::math::Point>> = vec![];
+    for e in bana.iter() {
+        match e {
+            Event::Begin { at } => { pkt.clear(); pkt.push(at); bara_linjer = true; kurvor.clear(); kurvor.push(e); }
+            Event::Line { to, .. } => { pkt.push(to); kurvor.push(e); }
+            Event::Quadratic { .. } | Event::Cubic { .. } => { bara_linjer = false; kurvor.push(e); }
+            Event::End { close, .. } => {
+                kurvor.push(e);
+                if !bara_linjer {
+                    // orörd: samma händelser
+                    for k in &kurvor { match *k {
+                        Event::Begin { at } => { ut.begin(at); }
+                        Event::Line { to, .. } => { ut.line_to(to); }
+                        Event::Quadratic { ctrl, to, .. } => { ut.quadratic_bezier_to(ctrl, to); }
+                        Event::Cubic { ctrl1, ctrl2, to, .. } => { ut.cubic_bezier_to(ctrl1, ctrl2, to); }
+                        Event::End { close, .. } => { ut.end(close); }
+                    } }
+                    continue;
+                }
+                let (mut x0, mut x1, mut y0, mut y1) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
+                for p in &pkt { x0 = x0.min(p.x); x1 = x1.max(p.x); y0 = y0.min(p.y); y1 = y1.max(p.y); }
+                if fyll && (x1 - x0).max(y1 - y0) < tol { andrat = true; continue; }
+                let kvar = dp_punkter(&pkt, tol);
+                if kvar.len() < pkt.len() { andrat = true; }
+                if kvar.len() < 2 { continue; }
+                ut.begin(kvar[0]); for p in &kvar[1..] { ut.line_to(*p); } ut.end(close);
+            }
+        }
+    }
+    if andrat { Some(ut.build()) } else { None }
+}
+fn dp_punkter(p: &[lyon::math::Point], tol: f32) -> Vec<lyon::math::Point> {
+    if p.len() < 4 { return p.to_vec(); }
+    let mut behall = vec![false; p.len()]; behall[0] = true; *behall.last_mut().unwrap() = true;
+    let mut st = vec![(0usize, p.len() - 1)];
+    while let Some((a, b)) = st.pop() {
+        if b <= a + 1 { continue; }
+        let (dx, dy) = (p[b].x - p[a].x, p[b].y - p[a].y); let l = (dx * dx + dy * dy).sqrt();
+        let (mut mi, mut md) = (0, 0.0f32);
+        for i in a + 1..b { let d = if l < 1e-6 { ((p[i].x - p[a].x).powi(2) + (p[i].y - p[a].y).powi(2)).sqrt() } else { ((p[i].x - p[a].x) * dy - (p[i].y - p[a].y) * dx).abs() / l }; if d > md { md = d; mi = i; } }
+        if md > tol { behall[mi] = true; st.push((a, mi)); st.push((mi, b)); }
+    }
+    p.iter().zip(behall).filter(|x| x.1).map(|x| *x.0).collect()
+}
 fn konvex_solfjader(bana: &lyon::path::Path, tol: f32, p: &mut Vec<[f32; 2]>, idx: &mut Vec<u32>, flera: bool) -> bool {
     use lyon::path::iterator::PathIterator;
     // (2026-12-09) flera delbanor (markens stenar och fläckar: många ellipser i en bana) när fyllningen täcker: varje
