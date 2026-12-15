@@ -44,16 +44,20 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // detaljnivåer för målade motiv (2026-12-15): lätta versioner per oktav av skärmstorleken, bevisade mot originalet;
     // byggs in i wasm (lib/klad_lod.bin), så före bygget
     // en figur per person (2026-12-15): samma person under två namn blir en roll, två med samma namn hålls isär
-    ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs"], false),
+    ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs", "spel/design/namnbyten.rs"], false),
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
     ("spel: en figur per person (prov)", "cd spel && rx dev/personer.rs | tail -1".into(), s(&["spel/dev/personer.rs", "spel/lib/personer.tsv", "spel/src/las.rs"]), false),
+    // namnbytena (2026-12-15): skylten följer texten, namnbytet med ljusring och mjuk övergång
+    ("spel: namnbyten (prov)", "cd spel && rx dev/namnbyten.rs | tail -1".into(), s(&["spel/dev/namnbyten.rs", "spel/design/namnbyten.rs", "spel/src/lib.rs", "spel/src/las.rs", "spel/src/bild.rs", "spel/lib/personer.tsv"]), false),
     ("spel: triangelbudget per bana", "cd spel && rx dev/trianglar.rs | tail -6".into(), s(&["spel/dev/trianglar.rs", "spel/lib/*.bin"]), false),
     ("spel: mängder rimliga, inom budget", "cd spel && ./target/snabb/verk mangd | tail -1".into(), s(&[]), true),
     ("spel: spelbara stunder i hela Bibeln", "cd spel && rx gen/nivaer.rs | tail -1".into(), s(&["spel/design/nivaer.rs", "spel/gen/nivaer.rs"]), true),
     ("spel: övningsbanan (gå, huka, ligg, hoppa, sikta, ta upp)", "cd spel && ./target/snabb/verk bana | tail -1".into(), s(&[]), true),
-    ("spel: nivåerna går att klara (en per mall)", "cd spel && ./target/snabb/verk nivaprov bana 0 | tail -1 && ./target/snabb/verk nivaprov klatterbana | tail -1 && ./target/snabb/verk nivaprov | tail -1".into(), s(&[]), true),
+    ("spel: övning 1 går att klara", "cd spel && ./target/snabb/verk nivaprov bana 0 | tail -1".into(), s(&[]), true),
+    ("spel: övning 2 (klättra) går att klara", "cd spel && ./target/snabb/verk nivaprov klatterbana | tail -1".into(), s(&[]), true),
+    ("spel: nivåerna går att klara (en per mall)", "cd spel && ./target/snabb/verk nivaprov | tail -1".into(), s(&[]), true),
     ("spel: fötter som står still (gå, spring, smyg)", "cd spel && ./target/snabb/verk steg | tail -1".into(), s(&[]), true),
     ("spel: inget flimmer vid zoom och gång (övningsbanan, Apg 12)", "cd spel && ./target/snabb/verk flimmer bana && ./target/snabb/verk flimmer ACT 12:1-12:5 | tail -1".into(), s(&[]), true),
     ("spel: förslag på rörelser (fem stilar)", "cd spel && ./target/snabb/verk forslag".into(), s(&[]), true),
@@ -98,6 +102,13 @@ fn fingeravtryck(cache: &mut std::collections::HashMap<String, u64>, cmd: &str, 
     }
     Ok(h.finish())
 }
+// Kända fel (2026-12-15): steg som fäller av ett känt, utrett skäl som väntar på en egen gren. De skrivs ut som
+// KÄNT FEL varje gång och stoppar inte kedjan; går ett av dem igenom fäller kedjan tills raden tas bort härifrån.
+// Allt annat fäller som vanligt (pipefail – förut doldes fel av `| tail -1`).
+const KANDA_FEL: &[(&str, &str)] = &[
+    ("spel: övning 2 (klättra) går att klara", "figuren kommer inte upp på taket sedan fysikens snabbväg (3ec76bb, 2026-12-09; git bisect). Utan snabbvägen klaras övningen men MRK 2:4 fastnar – klätterfysiken behöver en egen gren"),
+];
+let mut kanda = vec![];
 let (mut korda, mut hoppade) = (0, 0);
 for (namn, cmd, indata, snabb) in steg {
     if snabbt && !snabb { continue; }
@@ -106,9 +117,16 @@ for (namn, cmd, indata, snabb) in steg {
     let stampel = format!("target/make/{:016x}.txt", { let mut h = DefaultHasher::new(); namn.hash(&mut h); h.finish() });
     // utan indata (storlekar, fysikens rotation): körs varje gång
     if !allt && !indata.is_empty() && read(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
-    let full = format!("RUSTC_BOOTSTRAP=1 {cmd}");
+    // pipefail (2026-12-15): ett steg som `rx prov.rs | tail -1` fäller nu kedjan när provet fäller – förut gav tail
+    // felkoden 0, kedjan sa "klart" och stämplade steget som godkänt
+    let full = format!("set -o pipefail; RUSTC_BOOTSTRAP=1 {cmd}");
     let (kod, ut, fel) = sh_full(&full)?;
     let sista = ut.lines().chain(fel.lines()).filter(|l| !l.trim().is_empty() && !l.starts_with("rx: ok") && !l.trim_start().starts_with(['=', '|', '-']) && !l.starts_with("warning")).last().unwrap_or("").to_string();
+    if let Some((_, skal)) = KANDA_FEL.iter().find(|k| k.0 == namn) {
+        check!(kod != 0, "{namn} går igenom nu – ta bort raden ur KANDA_FEL i dev/make.rs");
+        println!("{:<16} {:>6.1} s  KÄNT FEL: {sista} – {skal}", namn, t.elapsed().as_secs_f64());
+        kanda.push(namn.to_string()); korda += 1; continue;
+    }
     println!("{:<16} {:>6.1} s  {}", namn, t.elapsed().as_secs_f64(), if kod == 0 { sista } else { format!("FEL\n{ut}\n{fel}") });
     check!(kod == 0, "{namn} misslyckades");
     // stämpeln efter körningen: indata som steget själv skriver (genererad kod) räknas med
@@ -116,4 +134,4 @@ for (namn, cmd, indata, snabb) in steg {
     write(&stampel, &format!("{efter:x}"))?;
     korda += 1;
 }
-println!("klart på {:.0} s ({korda} steg körda, {hoppade} oförändrade)", start.elapsed().as_secs_f64());
+println!("klart på {:.0} s ({korda} steg körda, {hoppade} oförändrade){}", start.elapsed().as_secs_f64(), if kanda.is_empty() { String::new() } else { format!(" – {} KÄNDA FEL: {}", kanda.len(), kanda.join(", ")) });

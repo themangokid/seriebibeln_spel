@@ -199,3 +199,19 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
   - namnbyten (Abram/Abraham, Saul/Paulus, Jakob/Israel – Theographic märker folket Israel som patriarken) slås inte ihop – förslag i rapporten.
   Resultat: Johannes döparen i MAT/MRK/LUK/JHN, Herodes den store (bara Matt 2), Filippus evangelisten och Ananias i Damaskus (Apg). Sebedaios son och Antipas oförändrade. Prov `dev/personer.rs` (19 kontroller, fäller utan tabellen) i kedjan.
 - (fråga, ingen kod) "De ska se likadana ut, men när de byter namn bör det vara en animation och illustrerat, och kanske stå Saul/Paul 2–3 verser efter namnbytet – vad passar bäst?" → förslag: en figur och ett utseende per person; skylten följer namnet texten använder i versen (Jakob kallas Jakob långt efter 1 Mos 32); vid själva namnbytet en kort animation på namnskylten (gamla namnet bleknar/stryks, nya skrivs fram), aldrig en gestalt för Gud; dubbelnamnet "Paulus (Saul)" scenen ut, inte ett fast antal verser; namnbytena som en tabell med versen (1 Mos 17:5, 17:15, 32:28, 35:10, 41:45; 4 Mos 13:16; Dan 1:7; Joh 1:42; Mark 3:16; Apg 13:9). Väntar på hans ja.
+- (funktion/namnbyten) "Det blir bra men stryka kan indikera att någon har dött eller bli för dramatiskt – kör på något annat" → namnbytena byggda utan överstrykning:
+  - `design/namnbyten.rs`: 15 namnbyten, kontrollerade mot vår text. Rättat mot mitt förslag: 4 Mos 13:17 (inte 13:16), Sarai/Sarah, Saulus, Matt 16:18 ("du är Petrus").
+  - `gen/personer.rs` slår ihop namnen till en roll där texten handlar om samma person.
+  - Skylten följer namnet texten använder om personen. Det räknas nativt i `las::plan` och följer med i manus, så webbläsaren och verktygen visar samma; förut hoppade Petrus skylt till "Simon" i Mark 3:18 (seloten).
+  - Animationen: det gamla glider upp och bleknar, det nya glider upp på plats, en varm ljusring, och "Paulus (Saulus)" scenen ut.
+  - Rättat på vägen: skylten från standardboken blev kvar; skyltarna försvann vid scenbyte.
+  - Kvar i planen: Abraham står inte i bild i 1 Mos 17:4–5, så hans namnbyte syns inte där (planens lucka).
+  Prov `dev/namnbyten.rs` (16 kontroller) i kedjan.
+- (funktion/namnbyten, forts.) dubbelkoll med hela kedjan avslöjade att **kedjan dolde fel**: steg som `rx prov.rs | tail -1` fick felkoden från tail (0), kedjan sa "klart" och stämplade steget som godkänt. Rättat:
+  - `set -o pipefail` i `dev/make.rs`. Tre dolda fel kom fram.
+  - (1) Namnbytesprovet: generatorn valde ibland Simon seloten för Mark 3:16. Orsaken var HashMap-ordning; nu går rollens namn först, sedan närmast, sedan id, och lika nära ger inget byte. Fyra körningar ger samma kontrollsumma.
+  - (2) `verk mangd`: fasta placeringar jämfördes med alla av sorten (två avsiktliga lerhus vid Nilen gav fel); nu precis en vid sin plats.
+  - (3) Övning 2 (klättra) går inte att klara sedan 2026-12-09 (git bisect: 3ec76bb, fysikens snabbväg). Utan snabbvägen klaras den, men då fastnar MRK 2:4 – fysiken lämnad orörd, egen gren behövs.
+  - Kedjan har nu `KANDA_FEL`: syns som KÄNT FEL varje gång och stoppar inte; går det igenom fäller kedjan tills raden tas bort.
+  - Nivåprovet delat i tre steg (förut stoppade första felet de andra).
+  - Hela kedjan `alla`: 54 steg gröna + 1 känt fel.
