@@ -26,7 +26,8 @@ pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, 
         let nasta = tal.get(&(bok.to_string(), k, v + 1)).map(|n| n.iter().any(|x| t.contains(x))).unwrap_or(false);
         let (mut delar, f2) = delning::dela(c[3], &t, fort.as_deref(), nasta);
         fort = f2;
-        for d in &mut delar { d.1 = crate::plats::bokplats::talare(bok, &d.1).to_string(); }
+        // talaren: bokens rollnamn för personen (en figur per person – "Johannes" i Mark 1:4 är Johannes döparen)
+        for d in &mut delar { d.1 = person(bok, k, v, crate::plats::bokplats::talare(bok, &d.1)); }
         let delar = match crate::regi::brev(bok) { Some(f) => crate::regi::som_brev(f, delar), None => delar };
         if (k, v) >= fran { ut.push((k, v, delar)); }
     }
@@ -40,7 +41,38 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
     let fil = std::fs::read_dir(&kat).ok().and_then(|d| d.flatten().map(|e| e.path()).find(|p| p.file_name().map(|n| n.to_string_lossy().ends_with(&format!("-{bok}.txt"))).unwrap_or(false)));
     let mut plan = fil.and_then(|f| std::fs::read_to_string(f).ok()).map(|t| crate::manus::las_serie(&t)).unwrap_or_default();
     ratta(bok, &mut plan, &std::fs::read_to_string(RATTELSER).unwrap_or_default());
+    // en figur per person: varje namn blir personens rollnamn i boken, och samma person står bara en gång i versen
+    for ((k, v), p) in plan.iter_mut() {
+        let mut ut: Vec<String> = vec![];
+        for f in &p.figurer { let n = person(bok, *k, *v, f); if !ut.contains(&n) { ut.push(n); } }
+        p.figurer = ut;
+    }
     plan
+}
+
+/// En figur per person (gen/personer.rs → lib/personer.tsv, 2026-12-15): samma person under två namn ("Johannes" och
+/// "Johannes döparen") blir en roll, och två personer med samma namn (döparen och Sebedaios son) hålls isär – avgjort
+/// vers för vers av vem texten nämner närmast. Namn som inte står i tabellen är oförändrade.
+pub const PERSONER: &str = "lib/personer.tsv";
+type Personer = std::collections::HashMap<(String, String), Vec<((u32, u32), (u32, u32), String)>>;
+/// tabellen ur texten (`bok namn från_k från_v till_k till_v rollnamn person`)
+pub fn personer_ur(text: &str) -> Personer {
+    let mut t: Personer = Default::default();
+    for l in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&str> = l.split('\t').collect();
+        if c.len() < 7 { continue; }
+        let tal = |i: usize| c[i].parse::<u32>().unwrap_or(0);
+        t.entry((c[0].to_string(), c[1].to_string())).or_default().push(((tal(2), tal(3)), (tal(4), tal(5)), c[6].to_string()));
+    }
+    t
+}
+/// namnet i boken vid versen → personens rollnamn (oförändrat om tabellen inte säger annat)
+pub fn person_i(t: &Personer, bok: &str, k: u32, v: u32, namn: &str) -> String {
+    t.get(&(bok.to_string(), namn.to_string())).and_then(|l| l.iter().find(|(a, b, _)| *a <= (k, v) && (k, v) <= *b)).map(|x| x.2.clone()).unwrap_or_else(|| namn.to_string())
+}
+pub fn person(bok: &str, k: u32, v: u32, namn: &str) -> String {
+    static T: std::sync::OnceLock<Personer> = std::sync::OnceLock::new();
+    person_i(T.get_or_init(|| personer_ur(&std::fs::read_to_string(PERSONER).unwrap_or_default())), bok, k, v, namn)
 }
 
 /// rättelser ur bibeldatan (gen/bibeldata.rs): där de öppna källorna är säkra rättas seriens plan

@@ -43,9 +43,12 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // alla spelets program byggs i ett svep med snabbprofilen (ingen länktidsoptimering: 1 s i stället för 13 s)
     // detaljnivåer för målade motiv (2026-12-15): lätta versioner per oktav av skärmstorleken, bevisade mot originalet;
     // byggs in i wasm (lib/klad_lod.bin), så före bygget
+    // en figur per person (2026-12-15): samma person under två namn blir en roll, två med samma namn hålls isär
+    ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs"], false),
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
+    ("spel: en figur per person (prov)", "cd spel && rx dev/personer.rs | tail -1".into(), s(&["spel/dev/personer.rs", "spel/lib/personer.tsv", "spel/src/las.rs"]), false),
     ("spel: triangelbudget per bana", "cd spel && rx dev/trianglar.rs | tail -6".into(), s(&["spel/dev/trianglar.rs", "spel/lib/*.bin"]), false),
     ("spel: mängder rimliga, inom budget", "cd spel && ./target/snabb/verk mangd | tail -1".into(), s(&[]), true),
     ("spel: spelbara stunder i hela Bibeln", "cd spel && rx gen/nivaer.rs | tail -1".into(), s(&["spel/design/nivaer.rs", "spel/gen/nivaer.rs"]), true),
