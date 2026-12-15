@@ -125,6 +125,13 @@ let laddare: js::Tokens = quote! {
         knapp("forra", function () { ex.forra(); });
         knapp("spela", function () { spela(!spelar); });
         knapp("valj", function () { ex.valj(); });
+        knapp("slapp", function () { ex.slapp(); });
+        // textstorleken (C4): normal, stor, störst – sparas i webbläsaren (kan saknas: privat läge, en förhandsvisning)
+        var TEXTSTEG = [[1.0, "normal"], [1.3, "stor"], [1.6, "störst"]], textsteg = 0;
+        try { textsteg = parseInt(localStorage.getItem("textstorlek") || "0") % 3 || 0; } catch (x) {}
+        function satt_text_steg(n) { textsteg = n % 3; ex.textstorlek(TEXTSTEG[textsteg][0]); document.getElementById("textstorlek").textContent = "Text: " + TEXTSTEG[textsteg][1] + " (T)"; try { localStorage.setItem("textstorlek", String(textsteg)); } catch (x) {} }
+        satt_text_steg(textsteg);
+        knapp("textstorlek", function () { satt_text_steg(textsteg + 1); });
         var kapval = document.getElementById("kapitel");
         function fyll_kapitel() { kapval.innerHTML = ""; for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); } }
         fyll_kapitel();
@@ -161,6 +168,8 @@ let laddare: js::Tokens = quote! {
             else if (e.code == "PageDown") { kap(ex.kapitel_nu() + 1); e.preventDefault(); }
             else if (e.code == "PageUp") { kap(ex.kapitel_nu() - 1); e.preventDefault(); }
             else if (e.code == "Tab") { ex.valj(); e.preventDefault(); }
+            else if (e.code == "Escape" && !karta_pa) { ex.slapp(); }
+            else if (e.code == "KeyT") { satt_text_steg(textsteg + 1); }
             else if (e.key == "+" || e.code == "NumpadAdd") { ex.zooma(0.85); }
             else if (e.key == "-" || e.code == "NumpadSubtract") { ex.zooma(1.18); }
         });
@@ -496,7 +505,7 @@ let sida = html! {
                 select id="kapitel" {}
                 div class="mitt" { button id="forra" title="Föregående vers (←)" { "◀" } button id="spela" { "▶ Spela" } button id="nasta" title="Nästa vers (Enter)" { "▶" } }
                 div class="hoger" { span class="zoom" { button id="langre" title="Zooma ut (−)" { "－" } span { "Zoom" } button id="narmare" title="Zooma in (+)" { "＋" } } button id="kartknapp" title="Karta (M)" { "Karta" } button id="helskarm" title="Helskärm" { "⛶" } button id="mer" title="Mer" { "⋯" }
-                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } }
+                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="slapp" { "Släpp figur (Esc)" } button id="textstorlek" { "Text: normal (T)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } }
                 }
             }
             div id="meny" { section {
@@ -509,7 +518,7 @@ let sida = html! {
                 }
                 details { summary { "Kortkommandon" }
                     p class="styr" { "Spelet går av sig självt; du kan när som helst ta en figur och gå omkring (Jesus kan inte väljas)." }
-                    p class="styr" { "Tab: välj figur · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · M: karta" }
+                    p class="styr" { "En figur är vald från början (aldrig Jesus) · Tab: välj en annan · Esc: släpp figuren · T: textstorlek · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · M: karta" }
                     p class="styr pektext" { "Pekskärm: " (hjalp_pek) " · ⛶: helskärm" } }
                 details { summary { "Öva och prov" }
                     div class="ova" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } @for (i, (namn, _)) in banor::BANOR.iter().enumerate() { button data-bana=(i) { (namn) } } }
@@ -538,7 +547,7 @@ let sida = html! {
             svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox=(format!("0 0 {w} {h}")) { defs id="defs" {} g id="scen" { g {} g {} g {} g {} g {} } }
             div id="rad" { span id="status" { "Laddar …" } }
             footer {
-                div { "Nästa/Enter: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · den valda: " (hjalp) " · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel · M: karta" br; "Vald: " span id="valt" {} }
+                div { "Nästa/Enter: nästa takt · ◀: en takt bakåt · P: spela/pausa · Tab: välj figur (Jesus kan inte väljas) · Esc: släpp · T: textstorlek · den valda: " (hjalp) " · +/− eller hjulet: zooma · PgUp/PgDn eller listan: byt kapitel · M: karta" br; "Vald: " span id="valt" {} }
                 div { "Dina flyttar (rättelser som kan läggas på manuset):" pre id="rattelser" {} }
             }
             div id="kartvy" style="display:none" {

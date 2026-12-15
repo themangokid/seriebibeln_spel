@@ -63,7 +63,7 @@ pub struct Spel {
     pub ko_vantat: f32,
     /// kamerans mål och de i fokus (för felsökning och kontroller)
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
-    pub valt: usize, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
+    pub valt: usize, pub slappt: bool, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
     pub forsta_bild: bool,
     /// sekunder kvar som kameran följer den figur spelaren styr; E-tangentens förra läge
     pub styr_t: f32, pub e_nere: bool,
@@ -108,7 +108,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
@@ -711,7 +711,24 @@ impl Spel {
         let c = if self.siktat.is_some() { "#fff3c4" } else { "#ffffff" };
         let _ = write!(s, r##"<g transform="translate({} {})" stroke-linecap="round"><path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" stroke="#2a211c" stroke-width="5" opacity=".55"/><path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" stroke="{c}" stroke-width="2"/><circle r="1.6" fill="{c}"/></g>"##, n(x), n(y));
     }
+    /// alltid en figur (2026-12-15, B4: "du ska inte behöva klicka på den första gången, sen ska man kunna gå ut … cancel
+    /// character"): har spelaren inte släppt figuren och ingen går att styra, väljs den som står närmast bildens mitt
+    /// (aldrig Jesus, bara den som syns). Väljs ingen (ingen i bild) görs ett nytt försök nästa bild.
+    pub fn valj_standard(&mut self) {
+        if self.slappt || self.far_styras(self.valt) { return; }
+        let mitt = self.kam.w / 2.0;
+        let i = (0..self.v.aktorer.len()).filter(|&i| self.far_styras(i))
+            .filter_map(|i| { let (x, _, _) = self.kam.proj(self.v.aktorer[i].pos)?; (x > 0.0 && x < self.kam.w).then_some((i, (x - mitt).abs())) })
+            .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| i);
+        if let Some(i) = i { self.valt = i; }
+    }
+    /// "släpp figur": ingen vald tills spelaren väljer igen (Tab)
+    pub fn slapp(&mut self) {
+        if let Some(ak) = self.v.aktorer.get_mut(self.valt) { if matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } }
+        self.valt = usize::MAX; self.slappt = true; self.styr_t = 0.0;
+    }
     pub fn valj_nasta(&mut self) {
+        self.slappt = false;
         // den man släpper stannar (annars går den vidare i all oändlighet med den sista riktningen)
         if let Some(ak) = self.v.aktorer.get_mut(self.valt) { if matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } }
         let n = self.v.aktorer.len();
@@ -742,7 +759,9 @@ fn spel() -> &'static mut Spel { unsafe { SPEL.as_mut().expect("init") } }
 #[allow(static_mut_refs)]
 fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn init(w: f32, h: f32) { unsafe { SPEL = Some(Spel::ny(w, h)); } }
-#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let tangenter = matprov::fore(dt_ms, tangenter); let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } s.styr_vald(if s.red { kontroller::SLAPP } else { tangenter }); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
+#[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let tangenter = matprov::fore(dt_ms, tangenter); let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } if !s.bana && !s.red { s.valj_standard(); } s.styr_vald(if s.red { kontroller::SLAPP } else { tangenter }); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
+#[no_mangle] pub extern "C" fn slapp() { spel().slapp(); }
+#[no_mangle] pub extern "C" fn textstorlek(f: f32) { bild::satt_textskala(f); }
 #[no_mangle] pub extern "C" fn nasta() { spel().nasta(); }
 #[no_mangle] pub extern "C" fn forra() { spel().forra(); }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }

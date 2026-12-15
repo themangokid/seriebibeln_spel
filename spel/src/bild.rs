@@ -433,6 +433,12 @@ pub fn rita_bat(s: &mut String, v: &Varld, k: &Kamera, i: usize, del: u8) {
 }
 
 // ---------------- text (bibeltexten: bokstavskonturer, ryms alltid) ----------------
+/// textstorleken (2026-12-15, C4: "när det passar hade det varit bra om texten kunde vara större … en inställning"):
+/// 1.0 normal, 1.3 stor, 1.6 störst – versrutan och pratbubblorna, i bildpunkter efter fönstrets storlek. En inställning
+/// för hela sidan (spelaren väljer den), därför här och inte per värld.
+static TEXTSKALA: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x3f80_0000);
+pub fn satt_textskala(f: f32) { TEXTSKALA.store(f.clamp(0.8, 2.0).to_bits(), std::sync::atomic::Ordering::Relaxed); }
+pub fn textskala() -> f32 { f32::from_bits(TEXTSKALA.load(std::sync::atomic::Ordering::Relaxed)) }
 fn rader_som_ryms(text: &str, maxb: f32, maxh: f32, fs0: f32) -> (Vec<String>, f32) {
     let mut fs = fs0;
     loop {
@@ -457,8 +463,10 @@ fn textrader(s: &mut String, rader: &[String], visat: usize, x: f32, y0: f32, fs
 }
 fn rita_textruta(s: &mut String, r: &Textruta, w: f32, h: f32) -> Option<(f32, f32, f32, f32)> {
     if r.text.is_empty() { return None; }
-    let fs0 = (w * 0.021).clamp(13.0, 22.0);
-    let (rader, fs) = rader_som_ryms(&r.text, w * 0.62, h * 0.3, fs0);
+    // större text får mer av bilden: bredare och högre ruta, men aldrig mer än 90 % av bredden och halva höjden
+    let ts = textskala();
+    let fs0 = (w * 0.021).clamp(13.0, 22.0) * ts;
+    let (rader, fs) = rader_som_ryms(&r.text, (w * 0.62 * ts.sqrt()).min(w * 0.9), (h * 0.3 * ts).min(h * 0.5), fs0);
     let tw = rader.iter().map(|x| serieverk::text::bredd(x, fs)).fold(0.0, f32::max);
     let (bw, bh) = (tw + fs * 1.4, rader.len() as f32 * fs * 1.2 + fs * 0.8);
     // 2026-12-15 ("mer biblisk, Garamond"): pergament, tunn brun dubbelram, rak Garamond; versnumret rött som i en tryckt
@@ -499,8 +507,9 @@ fn rita_ledband(s: &mut String, namn: &[String], w: f32, h: f32) {
 }
 /// Bubblans storlek (för placeringen): (bredd, höjd, rader, fs)
 pub fn bubbla_matt(text: &str, w: f32, h: f32) -> (f32, f32, Vec<String>, f32) {
-    let fs0 = (w * 0.02).clamp(13.0, 21.0);
-    let (rader, fs) = rader_som_ryms(text, (w * 0.34).min(380.0), h * 0.34, fs0);
+    let ts = textskala();
+    let fs0 = (w * 0.02).clamp(13.0, 21.0) * ts;
+    let (rader, fs) = rader_som_ryms(text, (w * 0.34).min(380.0) * ts.sqrt(), (h * 0.34 * ts).min(h * 0.5), fs0);
     let tw = rader.iter().map(|x| serieverk::text::bredd(x, fs)).fold(0.0, f32::max);
     (tw + fs * 1.8, rader.len() as f32 * fs * 1.2 + fs * 1.0, rader, fs)
 }

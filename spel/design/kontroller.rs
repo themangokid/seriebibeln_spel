@@ -62,6 +62,8 @@ pub const PEKRAD: &[(&str, &str, &str, bool)] = &[
     ("valj", "👤", "Välj figur", true),
     ("helskarm", "⛶", "Helskärm", true),
     ("kartknapp", "🗺", "Karta", false),
+    ("slapp", "✋", "Släpp figur", false),
+    ("textstorlek", "🔠", "Textstorlek", false),
     ("matare", "📊", "Mätaren", false),
     ("peklage", "🖱", "Mus och tangenter (går ur pekläget)", false),
 ];

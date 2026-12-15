@@ -84,6 +84,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // spelet på en telefon (2026-12-15): Chrome som telefon med pekskärm – joystick, knappar, tryck, nyp, liggande/stående
     ("spel: telefonen (pekskärm)", "cd spel && rx dev/mobil.rs | tail -1".into(), s(&["spel/dev/mobil.rs", "spel/gen/spelare.rs", "spel/gen/spelare_webgl.rs", "spel/design/kontroller.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("spel: spelsidan i Chrome (4 böcker)", "cd spel && rx dev/sida.rs | tail -1".into(), s(&["spel/dev/sida.rs", "spel/dev/webblasare.rs"]), false),
+    ("spel: alltid en figur, Esc släpper, textstorlek (B4, C4)", "cd spel && rx dev/standardfigur.rs | tail -1".into(), s(&["spel/dev/standardfigur.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("spel: kartan i spelsidan (M)", "cd spel && rx dev/karta_sida.rs | tail -1".into(), s(&["spel/dev/karta_sida.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), false),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
