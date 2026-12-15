@@ -42,7 +42,7 @@ impl Flik {
         f.anrop("Runtime.enable", serde_json::json!({}))?;
         Ok(f)
     }
-    fn anrop(&mut self, metod: &str, param: serde_json::Value) -> Result<serde_json::Value, String> {
+    pub fn anrop(&mut self, metod: &str, param: serde_json::Value) -> Result<serde_json::Value, String> {
         self.id += 1; let id = self.id;
         self.ws.send(tungstenite::Message::text(serde_json::json!({"id": id, "method": metod, "params": param}).to_string())).map_err(|e| e.to_string())?;
         loop {

@@ -88,6 +88,11 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
   - IMPROV gick från 258 000 till 80 000 trianglar. Resten är husens ~1 000 synliga penseldrag. Lättare målning ändrar utseendet och är hans beslut.
   - Nya målade motiv läggs i KLAD-formatet, så får de detaljnivåer av sig själva.
 
+## Telefonen (2026-12-15)
+- "Lägg till fullscreen, joystick och andra mobilanpassade kontroller, rotation och allt som behövs": pekstyrningen är en del av sidan (`gen/spelare.rs`). Knapparna och raden överst genereras ur `design/kontroller.rs` (`HANDLINGAR.pek`, `PEKRAD`): en ny handling får en knapp av sig själv. Samma bitar som tangenterna, så spelet ser ingen skillnad.
+- Inga tidsgränser i gester: ett tryck i bilden är "använd" i två bildrutor, inte i en tid, och ett tryck räknas oavsett längd. På en långsam telefon kommer händelserna sent.
+- Proven: `rx dev/mobil.rs` (Chrome som telefon, riktiga pekhändelser) i kedjan.
+
 ## Ta aldrig bort något för prestandans skull (2026-12-10)
 - "Du tog bort massor och det får du inte göra" / "do not REMOVE houses permanently": prestanda löses aldrig genom att ta bort, förenkla bort eller byta ut något i en bana (hus, tempel, folk, detaljer). Det som inte syns får låta bli att ritas – men bara det som med säkerhet ligger utanför bilden (`bild::sak_i_bild`: verklig bredd × 1,5 + en femtedel av bildens bredd).
 - Varje ändring i kullning eller rendering bevisas med `rsk dev/kullning.rs N`: banan gås igenom, och bilden med kullning, utan kullning och den WebGL ritar ska vara densamma. Fäller provet: fixa, lämna inte ut.
