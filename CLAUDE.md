@@ -149,3 +149,9 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - **Fjärde omgången** (2026-12-15, "fortsätt och gör fler"): en generator för fyrfotadjur (`saker.rs: fyrfota`, nivå 1) ger lejon, varg, björn och räv ur samma kropp; kvarnsten, skära, yxa, vinpress, kista/fotpall/offerkista, tyg, lövhydda, alabasterflaska ritade. Beslutstabellen har ett beslut per ord – `gen/foremal.rs` stoppar vid dubbletter (fett, stoft och sol fanns två gånger, och den sista vann tyst).
 - **Femte omgången** (2026-12-15, "gör de"): gren (palmkvist, lövgren), blomma (liljor), stentavlor (hela, sönderslagna) ritade; den långa svansen löst med beslut (svinhjord, fårhjord, linnebindlar, purpur, spira, cittra …). Generatorn stoppar också vid två Rita-rader för samma ord. Täckningen 96 %.
 - **Att gå i land** (2026-12-15, "rätta först"): på sjön och texten säger att någon går i land eller kliver ur båten (`regi::i_land`: förflyttningsverb + "i land", "ur båten" …) flyttar scenen till stranden. Förut satte "i båten" (Mark 6:32) platsen för resten av kapitlet, och bespisningen hamnade på sjön. "Han var ensam på land" (6:47) är ingen förflyttning.
+
+## Spelets gränssnitt (2026-12-15, ordagrant i `prompter/2026-12-15-spelets-granssnitt.md`)
+- "Det är viktigare att du inte försöker fixa saker och sen så blir det fel": se över, fråga, gör sedan. Önskelistan och vad som är gjort står i `UI-LISTA.md`.
+- Spelet ska räknas med fullskärm, mycket större; kanske en Tauri-app senare. Koordinater och "Dina flyttar" får inte synas i en spelbar version (GitHub Pages). "Visa som serie" tas bort helt (en annan app).
+- **Ligga ner:** tas bort ur knapparna för tillfället, men koden tas inte bort – påminn användaren om det.
+- Bildtakten (två loggar från hans Mac): 144 bilder/s upp till ~800 delar per bild, 48 bilder/s vid 2 800 (troligen Matt 1, där alla förfäder står kvar i bild – skärmbilden visar det, loggen säger inte var).
