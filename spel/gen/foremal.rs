@@ -220,7 +220,7 @@ tx.commit()?;
 // Landskap och byggnader ställs inte ut ur texten ("Israels hus" är en släkt): de kommer ur platsen (design/platser.rs, mangd.rs).
 let rita_rad = re(r#"Rita \{ grund: "([^"]+)", sorter: &\[([^\]]*)\], antal: (\d+),"#);
 let mut rita: BTreeMap<String, (Vec<String>, u32)> = BTreeMap::new();
-for c in rita_rad.captures_iter(&beslut_text) { rita.insert(c[1].to_string(), (re(r#""([^"]+)""#).captures_iter(&c[2]).map(|x| x[1].to_string()).collect(), c[3].parse().unwrap_or(1))); }
+for c in rita_rad.captures_iter(&beslut_text) { check!(!rita.contains_key(&c[1]), "beslutstabellen har två Rita-rader för {}", &c[1]); rita.insert(c[1].to_string(), (re(r#""([^"]+)""#).captures_iter(&c[2]).map(|x| x[1].to_string()).collect(), c[3].parse().unwrap_or(1))); }
 let recept_rs = read("design/recept.rs")?;
 let motiv_rad = recept_rs.lines().skip_while(|l| !l.contains("pub fn motiv_for")).take_while(|l| !l.starts_with("/// kontaktskuggans")).collect::<Vec<_>>().join("\n");
 let mut sma: BTreeSet<String> = re(r#""([a-zåäö]+)""#).captures_iter(&motiv_rad).map(|c| c[1].to_string()).collect();
