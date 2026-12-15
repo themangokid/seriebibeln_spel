@@ -91,7 +91,12 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 ## Telefonen (2026-12-15)
 - "Lägg till fullscreen, joystick och andra mobilanpassade kontroller, rotation och allt som behövs": pekstyrningen är en del av sidan (`gen/spelare.rs`). Knapparna och raden överst genereras ur `design/kontroller.rs` (`HANDLINGAR.pek`, `PEKRAD`): en ny handling får en knapp av sig själv. Samma bitar som tangenterna, så spelet ser ingen skillnad.
 - Inga tidsgränser i gester: ett tryck i bilden är "använd" i två bildrutor, inte i en tid, och ett tryck räknas oavsett längd. På en långsam telefon kommer händelserna sent.
-- Proven: `rx dev/mobil.rs` (Chrome som telefon, riktiga pekhändelser) i kedjan.
+- **Pekläget avgörs först i sidan, oberoende av spelet** (2026-12-15: "den verkar inte registrera att det är mobil"):
+  - tecken: pekskärm som pekare, mobil webbläsare, iPad, pekpunkter på liten skärm, ett finger;
+  - knappen 📱 Pekläge (sparas) och `?pek=1`/`?pek=0` går före allt;
+  - menyn visar version (byggtid + incheckning) och om pekläget är på och varför;
+  - startar spelet inte, syns felet i stället för "Laddar …".
+- Proven: `rx dev/mobil.rs` (Chrome som en iPhone, riktiga pekhändelser, 28 kontroller, även dator utan pekskärm och spel som inte startar) i kedjan.
 
 ## Ta aldrig bort något för prestandans skull (2026-12-10)
 - "Du tog bort massor och det får du inte göra" / "do not REMOVE houses permanently": prestanda löses aldrig genom att ta bort, förenkla bort eller byta ut något i en bana (hus, tempel, folk, detaljer). Det som inte syns får låta bli att ritas – men bara det som med säkerhet ligger utanför bilden (`bild::sak_i_bild`: verklig bredd × 1,5 + en femtedel av bildens bredd).

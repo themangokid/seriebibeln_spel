@@ -50,6 +50,54 @@ let karta = |bana: bool| -> String { let mut d = vec![]; for h in kontroller::HA
 let (bit_js, bana_js) = (karta(false), karta(true));
 let hjalp = kontroller::hjalp();
 let hjalp_pek = kontroller::hjalp_pek();
+// version i menyn (2026-12-15: "jag får en gammal version"): när sidan byggdes och från vilken incheckning
+let ur = |p: &str, a: &[&str]| std::process::Command::new(p).args(a).output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+let andrad = !ur("git", &["status", "--porcelain", "--", "src", "gen", "design"]).is_empty();
+let version = format!("{} · {}{}", ur("date", &["+%Y-%m-%d %H:%M"]), ur("git", &["rev-parse", "--short", "HEAD"]), if andrad { " + ändringar" } else { "" });
+// Det tidiga skriptet, först i sidan (2026-12-15: "den verkar inte registrera att det är mobil"): pekläget avgörs innan
+// spelet laddats – kommer wasm aldrig igång syns ändå kontrollerna och felet. Pekläge om:
+//   adressen säger det (?pek=1 / ?pek=0), knappen Pekläge valt det (sparas), annars något tecken på en telefon eller
+//   platta: pekskärm som pekare, en mobil webbläsare, en iPad (säger sig vara Mac men har pekpunkter), pekpunkter på en
+//   liten skärm – och alltid när ett finger rör skärmen (om ingen valt av).
+let tidig: js::Tokens = quote! {
+    (function () {
+        var q = null; try { q = new URLSearchParams(location.search).get("pek"); } catch (x) {}
+        var sparat = null; try { sparat = localStorage.getItem("pek"); } catch (x) {}
+        function mm(m) { try { return window.matchMedia(m).matches; } catch (x) { return false; } }
+        var ua = navigator.userAgent || ""; var punkter = navigator.maxTouchPoints || 0;
+        var liten = Math.min(screen.width || 9999, screen.height || 9999) <= 1024;
+        var skal = [];
+        if (mm("(pointer: coarse)")) { skal.push("pekskärm som pekare"); }
+        if (/iPhone|iPad|iPod|Android|Mobile|Silk|Kindle/i.test(ua)) { skal.push("mobil webbläsare"); }
+        if (/Macintosh/.test(ua) && punkter > 1) { skal.push("iPad"); }
+        if (liten && (punkter > 0 || mm("(any-pointer: coarse)") || ("ontouchstart" in window))) { skal.push("pekskärm på liten skärm"); }
+        var valt = null; var orsak;
+        if (q === "1" || q === "0") { valt = q === "1"; orsak = "valt i adressen (?pek=" + q + ")"; }
+        else if (sparat === "1" || sparat === "0") { valt = sparat === "1"; orsak = "valt med knappen Pekläge"; }
+        var pa = valt !== null ? valt : skal.length > 0;
+        if (valt === null) { orsak = pa ? skal.join(", ") : "ingen pekskärm hittad – knappen 📱 Pekläge slår på det"; }
+        function visa() { var i = document.getElementById("pekinfo"); if (i) { i.textContent = "Pekläge: " + (pa ? "på" : "av") + " (" + orsak + ")"; } }
+        window.pekLage = function (p, o) { pa = p; orsak = o; if (p) { document.body.classList.add("pek"); } else { document.body.classList.remove("pek"); } visa(); };
+        window.pekLage(pa, orsak);
+        document.addEventListener("DOMContentLoaded", visa);
+        // ett finger på skärmen slår på pekläget – utom när någon valt av det
+        function finger() { if (!pa && valt !== false) { window.pekLage(true, "ett finger rörde skärmen"); } }
+        window.addEventListener("touchstart", finger, { passive: true, capture: true });
+        window.addEventListener("pointerdown", function (e) { if (e.pointerType == "touch") { finger(); } }, true);
+        // knappen Pekläge (huvudraden; raden överst trycker samma knapp): byter och sparar valet
+        document.addEventListener("click", function (e) {
+            var b = e.target && e.target.closest ? e.target.closest("#peklage") : null; if (!b) { return; }
+            valt = !pa; try { localStorage.setItem("pek", valt ? "1" : "0"); } catch (x) {}
+            window.pekLage(valt, "valt med knappen Pekläge"); b.blur();
+        });
+        // fel syns i stället för "Laddar …" för evigt
+        function fel(t) { var s = document.getElementById("status"); if (s) { s.textContent = "Fel: " + t; } var i = document.getElementById("pekinfo"); if (i) { i.textContent = i.textContent + " · Fel: " + t; } }
+        window.addEventListener("error", function (e) { fel(e.message || String(e.error || e)); });
+        window.addEventListener("unhandledrejection", function (e) { fel(String(e.reason)); });
+    })();
+};
+let tidig_js = js_text(&tidig)?;
+js_check(&tidig_js)?;
 let laddare: js::Tokens = quote! {
     var W = $w; var H = $h;
     var bin = atob(document.getElementById("wasm").textContent);
@@ -220,9 +268,7 @@ let laddare: js::Tokens = quote! {
         function pek_ram() { if (anvand_puls > 0) { anvand_puls = anvand_puls - 1; if (anvand_puls == 0) { slapp = 128; } } }
         // för provet dev/mobil.rs: vilka handlingar pekstyrningen ger just nu
         window.pekprov = pek_bitar; window.pekanvand = function () { return anvand_antal; };
-        function pek_lage(pa) { if (pa) { document.body.classList.add("pek"); } else { document.body.classList.remove("pek"); } }
-        pek_lage(window.matchMedia("(pointer: coarse)").matches);
-        window.addEventListener("touchstart", function () { pek_lage(true); }, { passive: true, capture: true });
+        // (pekläget slås på av det tidiga skriptet först i sidan – oberoende av att spelet laddats)
         // joysticken: dyker upp där tummen landar; åtta riktningar, ut mot kanten = spring
         var spakyta = document.getElementById("spakyta"); var spakbas = document.getElementById("spakbas"); var spakknopp = document.getElementById("spakknopp");
         var spak = null; var SPAK_R = 56;
@@ -407,11 +453,12 @@ let sida = html! {
     html lang="sv" {
         head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"; meta name="mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"; meta name="theme-color" content="#1d1a17"; title { "Bibeln – spelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
         body {
+            script { (PreEscaped(tidig_js.as_str())) }
             header {
                 button id="menyknapp" { "☰ Meny" }
                 select id="kapitel" {}
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
-                button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" } button id="kartknapp" { "🗺 Karta (M)" } button id="helskarm" { "⛶ Helskärm" } button id="matare" class="dold" { "📊" }
+                button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" } button id="kartknapp" { "🗺 Karta (M)" } button id="helskarm" { "⛶ Helskärm" } button id="peklage" { "📱 Pekläge" } button id="matare" class="dold" { "📊" }
             }
             div id="meny" { section {
                 button id="tillbaka" style="float:right" { "✕ Tillbaka" }
@@ -423,6 +470,7 @@ let sida = html! {
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 h2 { "Öva" }
                 div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } @for (i, (namn, _)) in banor::BANOR.iter().enumerate() { button data-bana=(i) { (namn) } } }
+                p class="styr" { "Version: " (version) " · " span id="pekinfo" {} }
                 p class="styr pektext" { "Pekskärm: " (hjalp_pek) " · ⛶: helskärm" }
                 p class="styr" { "F2 i en övning eller en nivå: nivåredigeraren (flytta, sätt ut, skicka nivån som text)." }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
