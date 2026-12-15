@@ -51,4 +51,12 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("syn i himlen", ["tronen", "tronens", "lammet", "de fyra levande väsendena", "himlen öppnad"], false, false, (0.0, 1.0), "#f4ead0", 18, ["moln", "tron"], ""),
     // rymden före och under skapelsen (seriens "rymd", 1 Mos 1): inga ord i texten väljer den, bara seriens plan
     p!("rymd", [], false, false, (0.0, 1.0), "#1d2340", 19, [], ""),
+    // landskapen (2026-12-15, täckningens arbetslista: "kör det lätta först"): seriens "ang" (öppet land, 8 914 rutor) och
+    // "aker" (975) ritades som väg. Ord i texten bara där de är entydiga: "höjden" är också ett mått ("fem alnar i höjden"),
+    // "marken" är också det man faller till – de väljer ingen plats.
+    p!("äng", ["ängen", "ängarna", "betesmarken", "betesmarkerna", "i det gröna gräset", "på gräset"], false, false, (36.0, 260.0), "#9aa066", 24, ["tuva", "buske", "träd"], ""),
+    p!("åker", ["åkern", "åkrarna", "åkrar", "fältet", "fälten", "sädesfältet", "sädesfälten", "vetefältet", "kornfältet"], false, false, (30.0, 300.0), "#c4a862", 25, ["tuva", "sten"], ""),
+    p!("dal", ["dalen", "dalgången", "dalarna", "dalar"], false, false, (95.0, 140.0), "#a89c66", 26, ["buske", "tuva", "sten", "träd"], ""),
+    p!("bergsbygd", ["bergsbygden", "bergsbygd", "bergstrakterna", "bergstrakten"], false, false, (80.0, 170.0), "#a6966a", 27, ["sten", "buske", "olivträd", "tuva"], ""),
+    p!("offerhöjd", ["offerhöjden", "offerhöjderna", "offerhöjder", "offerkullen"], false, false, (60.0, 160.0), "#a8946a", 28, ["altare", "sten", "träd"], ""),
 ];
