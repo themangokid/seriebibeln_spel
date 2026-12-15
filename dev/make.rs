@@ -48,6 +48,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
+    ("spel: föremålsregistret (gen/foremal.rs)", "cd spel && rsk gen/foremal.rs | tail -1".into(), s(&["spel/gen/foremal.rs", "design/foremal.rs", "design/textslag.rs", "design/bibelord.rs", "design/ordlista.rs"]), false),
     ("spel: en figur per person (prov)", "cd spel && rx dev/personer.rs | tail -1".into(), s(&["spel/dev/personer.rs", "spel/lib/personer.tsv", "spel/src/las.rs"]), false),
     // namnbytena (2026-12-15): skylten följer texten, namnbytet med ljusring och mjuk övergång
     ("spel: namnbyten (prov)", "cd spel && rx dev/namnbyten.rs | tail -1".into(), s(&["spel/dev/namnbyten.rs", "spel/design/namnbyten.rs", "spel/src/lib.rs", "spel/src/las.rs", "spel/src/bild.rs", "spel/lib/personer.tsv"]), false),
