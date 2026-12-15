@@ -22,7 +22,13 @@ check!(saker_i(&v2411).contains("kamel×10"), "1 Mos 24:10 \"tio kameler\": {v24
 let h = scen("GEN", "13:1-13:7")?;
 let v136 = h.iter().rev().find(|l| l.contains(" 13:6 ")).cloned().unwrap_or_default();
 for s in ["oxe", "tacka", "get"] { check!(saker_i(&v136).contains(s), "1 Mos 13:2 boskap → blandad hjord ({s}): {v136}"); }
+// 1 Sam 16:13 "Samuel tog oljehornet": oljehornet, och "bröder" är aldrig bröd (felet 2026-12-15)
+let s = scen("1SA", "16:12-16:13")?;
+let v1613 = s.last().cloned().unwrap_or_default();
+check!(saker_i(&v1613).contains("oljehorn×1") && !saker_i(&v1613).contains("bröd"), "1 Sam 16:13: {v1613}");
+let bro = read("src/gen/textsaker.rs")?;
+for fel in ["bröder", "fruktar", "fåror", "stolt", "vinna"] { check!(!bro.contains(&format!("(\"{fel}\"")), "{fel} är inget föremål"); }
 // bara berättande böcker: i Psaltaren ställs ingenting ut
 let p = scen("PSA", "23:1-23:6")?;
 check!(p.iter().all(|l| saker_i(l).is_empty()), "Psaltaren är poesi, inget ska ställas ut");
-println!("föremålen ur texten: Mark 6 på stranden efter \"steg i land\", tolv korgar, inget i repliken{}, 1 Mos 24 tio kameler, 1 Mos 13 en blandad hjord, Psaltaren tom", if sjo { " och inget på sjön" } else { "" });
+println!("föremålen ur texten: Mark 6 på stranden efter \"steg i land\", tolv korgar, inget i repliken{}, 1 Mos 24 tio kameler, 1 Mos 13 en blandad hjord, 1 Sam 16:13 oljehornet, Psaltaren tom", if sjo { " och inget på sjön" } else { "" });

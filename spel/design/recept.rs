@@ -37,6 +37,10 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("pengar", 3, &["#8a5a32"]), ("brev", 3, &["#e6d8b0"]), ("bojor", 3, &["#5a5550"]), ("frukt", 3, &["#5a3a6a"]), ("sang", 3, &["#c8b898"]),
     ("talt", 3, &["#2e2824"]), ("sandal", 3, &["#8a5a32"]), ("stol", 3, &["#8a6a44"]), ("ankare", 3, &["#4a4440"]), ("orm", 3, &["#8a7a4a"]),
     ("fonster", 3, &["#7a5232"]), ("fackla", 2, &["#6b4a2b"]),
+    // femton vardagsföremål (2026-12-15, src/saker.rs)
+    ("vagn", 3, &["#8a6a44"]), ("brunn", 3, &["#b8a684"]), ("bagare", 3, &["#a8643a"]), ("skal", 3, &["#a8643a"]), ("rokelsekar", 3, &["#9a7a3a"]),
+    ("lott", 3, &["#8a6a44"]), ("basun", 3, &["#d8c8a0"]), ("oljehorn", 2, &["#c8b088"]), ("spjut", 3, &["#8a6a44"]), ("stav", 3, &["#7a5a3a"]),
+    ("lyra", 2, &["#8a5a32"]), ("cymbal", 2, &["#b08a4a"]), ("ok", 2, &["#8a6a44"]), ("sigill", 3, &["#6a5a4a"]), ("ugn", 3, &["#b88a5a"]),
     // Egypten (2 Mos 2, arbetsbladet 2026-12-10): generatorer i src/saker.rs – arkitekturen är geometri, den ritas inte för hand
     ("pylon", 2, &["#e6dcc4", "#b5482f", "#2f6ea3"]), ("obelisk", 2, &["#b5604a", "#d4a63a"]), ("lerhus", 4, &["#c8a274", "#a8835a"]),
     ("papyrus", 4, &["#5f8a3a", "#8aa04a"]), ("papyrustopp", 2, &["#5f8a3a", "#8aa04a"]), ("papyrskorg", 2, &["#b89a5a", "#2a2018"]),
@@ -68,12 +72,18 @@ pub fn motiv_for(sort: &str) -> Option<&'static str> {
         "pengar" | "mynt" | "silvermynt" | "pung" => "pengar", "brev" | "brevet" => "brev", "bojor" | "fotbojor" | "stock" => "bojor", "frukt" | "druvor" | "fikon" | "granatäpple" => "frukt",
         "säng" | "bädd" | "bår" => "sang", "tält" => "talt", "sko" | "skor" | "sandal" | "sandaler" => "sandal", "stol" | "domarsäte" => "stol", "ankare" => "ankare", "orm" | "huggorm" => "orm", "fönster" | "fonster" => "fonster", "fackla" | "facklor" => "fackla", "dorr" => "dorr", "sang" => "sang",
         "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid" => return ["pylon", "obelisk", "lerhus", "papyrus", "papyrustopp", "papyrskorg", "motstrand", "villa", "silo", "stand", "pyramid"].into_iter().find(|x| *x == sort),
+        "vagn" | "vagnen" | "vagnar" | "vagnarna" | "kärra" | "kärran" | "stridsvagn" | "stridsvagnen" | "stridsvagnar" | "stridsvagnarna" => "vagn", "brunn" | "brunnen" | "brunnar" => "brunn",
+        "bägare" | "bägaren" | "bägarna" => "bagare", "skål" | "skålen" | "skålar" | "skålarna" | "fat" | "fatet" => "skal", "rökelsekar" | "rökelsekaret" | "fyrfat" | "fyrfatet" => "rokelsekar",
+        "lott" | "lotten" | "lotter" | "lotterna" => "lott", "basun" | "basunen" | "basuner" | "basunerna" | "trumpet" | "trumpeten" | "trumpeter" | "trumpeterna" => "basun", "oljehorn" | "oljehornet" => "oljehorn",
+        "spjut" | "spjutet" | "spjuten" | "lans" | "lansen" => "spjut", "stav" | "staven" | "stavar" | "herdestav" => "stav", "lyra" | "lyran" | "lyror" | "harpa" | "harpan" | "harpor" => "lyra",
+        "cymbal" | "cymbaler" | "cymbalerna" => "cymbal", "ok" | "oket" => "ok", "sigill" | "sigillet" | "sigillring" | "sigillringen" => "sigill", "ugn" | "ugnen" | "ugnar" => "ugn",
         _ => return svg::MOTIV.iter().find(|m| m.0 == sort).map(|m| m.0) })
 }
 /// kontaktskuggans halva bredd i cm (ungefär motivets halva bredd)
 pub fn bredd(motiv: &str) -> f32 {
     match motiv { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, "klippa" => 220.0, "hus" => 330.0, "mur" => 280.0,
         "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0,
+        "vagn" => 120.0, "brunn" => 90.0, "bagare" => 7.0, "skal" => 18.0, "rokelsekar" => 25.0, "lott" => 10.0, "basun" => 30.0, "oljehorn" => 12.0, "spjut" => 20.0, "stav" => 10.0, "lyra" => 20.0, "cymbal" => 22.0, "ok" => 80.0, "sigill" => 6.0, "ugn" => 55.0,
         "pylon" => 1200.0, "obelisk" => 110.0, "lerhus" => 300.0, "papyrus" => 80.0, "papyrustopp" => 30.0, "motstrand" => 1600.0, "villa" => 500.0, "silo" => 420.0, "stand" => 200.0, "pyramid" => 1150.0, "papyrskorg" => 45.0, "port" => 400.0, "dorr" => 70.0, "skepp" => 1300.0, "altare" => 75.0, "svard" => 40.0, "pengar" => 15.0, "brev" => 13.0, "bojor" => 40.0, "frukt" => 15.0, "sang" => 95.0, "talt" => 330.0, "sandal" => 18.0, "stol" => 28.0, "ankare" => 50.0, "orm" => 40.0, "fonster" => 45.0, "fackla" => 12.0, _ => svg::halv_bredd(motiv).unwrap_or(100.0) }
 }
 /// hur långt bort (m bakom scenen) en sort placeras: små saker syns inte långt bort, där tar markens drag över
