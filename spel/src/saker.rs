@@ -40,7 +40,7 @@ fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n
 /// sant om sorten finns här
 pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid"
     | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa" | "skold" | "sack" | "krona" | "bage" | "torn"
-    | "lejon" | "varg" | "bjorn" | "rav" | "kvarnsten" | "skara" | "yxa" | "vinpress" | "kista" | "tyg" | "hydda" | "alabaster") }
+    | "lejon" | "varg" | "bjorn" | "rav" | "kvarnsten" | "skara" | "yxa" | "vinpress" | "kista" | "tyg" | "hydda" | "alabaster" | "gren" | "blomma" | "stentavlor") }
 
 /// Fyrfotadjur från sidan (nivå 1 i ritprotokollet: en kropp, många djur): längd och höjd i cm, man (lejon), spetsiga öron
 /// (varg, räv), svansens tjocklek och tofs. Huvudet åt höger.
@@ -428,6 +428,29 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             platt(d, r, vec![(-44.0, -8.0), (44.0, -8.0), (36.0, 0.0), (-36.0, 0.0)], beck, 1.0);
             platt(d, r, vec![(-42.0, -26.0), (-30.0, -40.0), (30.0, -40.0), (42.0, -26.0)], mix(v.mitt, v.ljus, 0.3), 1.4);
             if d.reg.detalj == 0 { for i in 0..7 { let x = -36.0 + i as f32 * 12.0; d.band(vec![(x, -9.0, 0.8), (x + 2.0, -25.0, 0.8)], v.skugga); } }
+        }
+        // ── femte omgången (2026-12-15): gren, blomma, stentavlor ──
+        "gren" => {
+            // 0 palmkvist (Joh 12:13), 1 lövgren, 2 en hög avbrutna kvistar
+            let gron = valorer(f(0)); let tra = lab("#7a5a3a");
+            match var % 3 {
+                0 => { d.band(vec![(0.0, 0.0, 1.0), (10.0, -60.0, 0.8)], tra); for i in 0..9 { let t = 0.25 + i as f32 * 0.08; let (x, y) = (10.0 * t, -60.0 * t); for s in [-1.0f32, 1.0] { d.band(vec![(x, y, 0.8), (x + s * 14.0, y + 4.0, 0.3)], gron.mitt); } } }
+                1 => { d.band(vec![(0.0, 0.0, 1.4), (6.0, -40.0, 1.0), (2.0, -70.0, 0.6)], tra); for (x, y) in [(6.0f32, -30.0f32), (2.0, -50.0), (4.0, -66.0), (-6.0, -42.0)] { let k = klump(r, (x, y), 9.0, 6.0, 10, 0.1); block(d, r, &k, &gron, 0.5); } }
+                _ => { for i in 0..5 { let x = -20.0 + i as f32 * 9.0; d.band(vec![(x, -2.0, 1.2), (x + 18.0 + r.s() * 4.0, -6.0 - i as f32, 1.0)], tra); } }
+            }
+        }
+        "blomma" => {
+            // vilda blommor och liljor (Matt 6:28): 0 en tuva med blommor, 1 en lilja, 2 spridda
+            let stjalk = lab("#5a7a3a"); let kron = valorer(f(0));
+            let n = match var % 3 { 1 => 1, 0 => 5, _ => 8 };
+            for i in 0..n { let x = if n == 1 { 0.0 } else { -24.0 + i as f32 * 48.0 / n as f32 + r.s() * 3.0 }; let h = r.m(18.0, 34.0);
+                d.band(vec![(x, 0.0, 0.5), (x + r.s() * 3.0, -h, 0.4)], stjalk); let b = vec![(x - 3.0, -h + 1.0), (x - 2.0, -h - 5.0), (x, -h - 2.0), (x + 2.0, -h - 5.0), (x + 3.0, -h + 1.0)]; block(d, r, &b, &kron, 0.3); }
+        }
+        "stentavlor" => {
+            // två stentavlor med rundad överkant (2 Mos 31:18, 34:1), skrivna på båda sidor; 1 sönderslagna (32:19)
+            let sten = valorer(f(0));
+            if var % 2 == 0 { for x in [-13.0f32, 13.0] { let t = { let mut v = valv(x, 11.0, 34.0); v.reverse(); v }; block(d, r, &t, &sten, 0.8); if d.reg.detalj == 0 { for k in 0..5 { let y = -10.0 - k as f32 * 6.0; d.band(vec![(x - 7.0, y, 0.4), (x + 7.0, y, 0.4)], sten.skugga); } } } }
+            else { for (x, y, a) in [(-14.0f32, -6.0f32, 1.0f32), (2.0, -4.0, -1.0), (16.0, -5.0, 1.0)] { let k = vec![(x - 8.0, y + 4.0), (x - 6.0 * a, y - 9.0), (x + 7.0, y - 6.0), (x + 8.0, y + 4.0)]; block(d, r, &k, &sten, 0.6); } }
         }
         // ── fjärde omgången (2026-12-15): vilda djur ur en kropp, redskap och hushåll ──
         "lejon" => fyrfota(d, r, &valorer(f(0)), Fyrfota { l: 190.0, h: 100.0, man: true, spetsora: false, svans: 3.0, tofs: true, tung: false }, var),
