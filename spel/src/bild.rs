@@ -333,6 +333,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // ---- text ----
     let mut upptaget: Vec<(f32, f32, f32, f32)> = vec![];
     if let Some(r) = ruta { if let Some(b) = rita_textruta(&mut s, r, w_, h_) { upptaget.push(b); } }
+    if v.led_namn.len() > 1 { rita_ledband(&mut s, &v.led_namn, w_, h_); }
     for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     mat(4, &mut t_m);
@@ -463,6 +464,18 @@ fn rita_textruta(s: &mut String, r: &Textruta, w: f32, h: f32) -> Option<(f32, f
     w!(s, r##"<rect x="10" y="10" width="{}" height="{}" fill="#fbf1c7" stroke="{KONTUR}" stroke-width="2.4"/>"##, N(bw), N(bh));
     textrader(s, &rader, r.visat, 10.0 + fs * 0.7, 10.0 + fs * 0.4 + fs * 0.95, fs, false, true, KONTUR);
     Some((10.0, 10.0, bw, bh))
+}
+/// Släktledens band längst ner (2026-12-15): hela kedjan i textens ordning, "Abraham – Isak – …"; blir den för lång
+/// syns slutet, med "..." först (bara tecken som finns i glyferna: › och … saknas, då ritas raden inte alls)
+fn rita_ledband(s: &mut String, namn: &[String], w: f32, h: f32) {
+    let fs = (w * 0.016).clamp(11.0, 18.0);
+    let mut fran = 0;
+    let rad = |f: usize| -> String { let r = namn[f..].join(" – "); if f > 0 { format!("... – {r}") } else { r } };
+    while fran + 1 < namn.len() && serieverk::text::bredd(&rad(fran), fs) > w - fs * 2.0 { fran += 1; }
+    let text = rad(fran);
+    let bh = fs * 1.7;
+    w!(s, r##"<rect x="0" y="{}" width="{}" height="{}" fill="#fbf1c7" fill-opacity="0.88" stroke="{KONTUR}" stroke-width="1.6"/>"##, N(h - bh), N(w), N(bh));
+    textrader(s, &[text], usize::MAX, fs, h - bh + fs * 1.18, fs, false, true, KONTUR);
 }
 /// Bubblans storlek (för placeringen): (bredd, höjd, rader, fs)
 pub fn bubbla_matt(text: &str, w: f32, h: f32) -> (f32, f32, Vec<String>, f32) {

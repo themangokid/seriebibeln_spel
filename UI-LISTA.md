@@ -25,14 +25,14 @@ som inte behöver beslut görs först. **Nu:** = det som gäller om han inte sva
 | B2 | Vrida/dra kameran med vänsterklick i stället för högerklick | **Beslut:** vänster knapp = kameran; använd/ta upp/släpp ligger på E ("Har vi inte E som equip?"); högerklick ledigt | ☑ |
 | B3 | Byt namn på "Bibeln – spelet" | **Beslut:** Seriebibelspelet | ☑ |
 | B4 | Alltid en figur vald, slippa klicka på porträttet; "släpp figur" i stället | Vilken figur är vald från början? | Den första som är i bild (aldrig Jesus) |
-| B5 | Troligen Matt 1 som laggar (alla förfäder står kvar: 2 800 delar, 48 bilder/s) | **Beslut:** "de är uppräknade så de bör vara animerade … kör på A": bara de som nämns står kvar som figurer, den äldre generationen går ut åt vänster; ett band med namnen växer led för led överst, så hela släktleden syns | ☐ |
+| B5 | Troligen Matt 1 som laggar (alla förfäder står kvar: 2 800 delar, 48 bilder/s) | **Beslut:** "de är uppräknade så de bör vara animerade … kör på A": bara de som texten nämner i versen och versen före står kvar, den äldre generationen går ut åt vänster; ett band längst ner visar hela kedjan i textens ordning. Känns igen på texten ("födde"/"son till" minst fyra gånger) | ☑ |
 
 ## C. Större (efter A och B)
 | # | Önskemål | Plan | Status |
 |---|---|---|---|
 | C1 | Menyn: snyggare knappar, mindre text under "Öva" | Ny meny i samma stil som spelet; kortkommandon under en egen rubrik | ☐ |
 | C2 | Menyraden har för mycket | En meny (≡) med det som sällan används; kvar på raden: föregående/nästa, paus, zoom | ☐ |
-| C3 | Hela upplägget räknar med fullskärm, mycket större | Layout för fullskärm först; Tauri-app senare | ☐ |
+| C3 | Hela upplägget räknar med fullskärm, mycket större | Bilden fyller nu fönstret i 16:9 (förut högst 1280 punkter); resten av layouten och Tauri senare | ◐ |
 | C4 | Bibeltexten större, ibland | En inställning för textstorlek (normal/stor), större som standard i fullskärm | ☐ |
 | C5 | Kontrollerna i pekläget ska gå att förstå (mus/pek) | Samma utseende på alla knappar, text under ikonerna | ☐ |
 
