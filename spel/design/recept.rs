@@ -41,6 +41,8 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("vagn", 3, &["#8a6a44"]), ("brunn", 3, &["#b8a684"]), ("bagare", 3, &["#a8643a"]), ("skal", 3, &["#a8643a"]), ("rokelsekar", 3, &["#9a7a3a"]),
     ("lott", 3, &["#8a6a44"]), ("basun", 3, &["#d8c8a0"]), ("oljehorn", 2, &["#c8b088"]), ("spjut", 3, &["#8a6a44"]), ("stav", 3, &["#7a5a3a"]),
     ("lyra", 2, &["#8a5a32"]), ("cymbal", 2, &["#b08a4a"]), ("ok", 2, &["#8a6a44"]), ("sigill", 3, &["#6a5a4a"]), ("ugn", 3, &["#b88a5a"]),
+    ("lejon", 2, &["#c89a5a"]), ("varg", 2, &["#8a8278"]), ("bjorn", 2, &["#6a4a30"]), ("rav", 2, &["#b8642a"]), ("kvarnsten", 3, &["#9a9284"]), ("skara", 2, &["#7a5a3a"]),
+    ("yxa", 2, &["#7a5a3a"]), ("vinpress", 2, &["#b8a684"]), ("kista", 3, &["#8a6a44"]), ("tyg", 3, &["#e0d8c4"]), ("hydda", 1, &["#7a5a3a"]), ("alabaster", 2, &["#e8e0d0"]),
     ("skold", 3, &["#8a5a32"]), ("sack", 3, &["#b8a07a"]), ("krona", 3, &["#d8b040"]), ("bage", 3, &["#7a5a3a"]), ("torn", 2, &["#c0ae8a"]),
     ("sad", 3, &["#d8b860"]), ("avgud", 3, &["#9a7a3a"]), ("tamburin", 2, &["#8a6a44"]), ("grashoppa", 2, &["#8a8a44"]),
     // Egypten (2 Mos 2, arbetsbladet 2026-12-10): generatorer i src/saker.rs – arkitekturen är geometri, den ritas inte för hand
@@ -81,6 +83,10 @@ pub fn motiv_for(sort: &str) -> Option<&'static str> {
         "cymbal" | "cymbaler" | "cymbalerna" => "cymbal", "ok" | "oket" => "ok", "sigill" | "sigillet" | "sigillring" | "sigillringen" => "sigill", "ugn" | "ugnen" | "ugnar" => "ugn",
         "säd" | "säden" | "kärve" | "kärvar" | "kärvarna" | "vete" | "vetet" | "ax" | "axen" => "sad", "avgud" | "avgudar" | "avgudarna" | "avgudabild" | "avgudabilder" | "gudabild" | "gudabilden" => "avgud",
         "tamburin" | "tamburiner" | "puka" | "pukor" => "tamburin",
+        "lejon" | "lejonet" | "lejonen" | "lejonets" | "lejoninna" | "lejonunge" => "lejon", "varg" | "vargen" | "vargar" | "vargarna" => "varg", "björn" | "björnen" | "björnar" | "björnarna" => "bjorn", "räv" | "räven" | "rävar" | "rävarna" => "rav",
+        "kvarnsten" | "kvarnstenen" | "kvarnstenar" | "kvarn" | "kvarnen" => "kvarnsten", "skära" | "skäran" | "skäror" => "skara", "yxa" | "yxan" | "yxor" | "yxorna" => "yxa", "vinpress" | "vinpressen" | "vinpressar" | "presskar" | "presskaret" => "vinpress",
+        "kista" | "kistan" | "kistor" | "offerkista" | "offerkistan" | "fotpall" | "fotpallen" => "kista", "tyg" | "tyget" | "linnetyg" | "linnetyget" | "duk" | "duken" | "linneduk" | "linneduken" => "tyg", "hydda" | "hyddan" | "hyddor" | "lövhydda" | "lövhyddor" | "lövhyddorna" => "hydda",
+        "alabasterflaska" | "alabasterflaskan" => "alabaster",
         "sköld" | "skölden" | "sköldar" | "sköldarna" => "skold", "säck" | "säcken" | "säckar" | "säckarna" => "sack", "krona" | "kronan" | "kronor" | "diadem" | "diademet" => "krona",
         "båge" | "bågen" | "bågar" | "bågarna" | "pil" | "pilar" | "pilarna" | "koger" => "bage", "torn" | "tornet" | "vakttorn" | "vakttornet" => "torn", "gräshoppa" | "gräshoppor" | "gräshopporna" => "grashoppa",
         _ => return svg::MOTIV.iter().find(|m| m.0 == sort).map(|m| m.0) })
@@ -89,7 +95,7 @@ pub fn motiv_for(sort: &str) -> Option<&'static str> {
 pub fn bredd(motiv: &str) -> f32 {
     match motiv { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, "klippa" => 220.0, "hus" => 330.0, "mur" => 280.0,
         "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0,
-        "vagn" => 120.0, "brunn" => 90.0, "bagare" => 7.0, "skal" => 18.0, "rokelsekar" => 25.0, "lott" => 10.0, "basun" => 30.0, "oljehorn" => 12.0, "spjut" => 20.0, "stav" => 10.0, "lyra" => 20.0, "cymbal" => 22.0, "ok" => 80.0, "sigill" => 6.0, "ugn" => 55.0, "skold" => 34.0, "sack" => 26.0, "krona" => 11.0, "bage" => 12.0, "torn" => 70.0, "sad" => 30.0, "avgud" => 22.0, "tamburin" => 16.0, "grashoppa" => 6.0,
+        "vagn" => 120.0, "brunn" => 90.0, "bagare" => 7.0, "skal" => 18.0, "rokelsekar" => 25.0, "lott" => 10.0, "basun" => 30.0, "oljehorn" => 12.0, "spjut" => 20.0, "stav" => 10.0, "lyra" => 20.0, "cymbal" => 22.0, "ok" => 80.0, "sigill" => 6.0, "ugn" => 55.0, "lejon" => 100.0, "varg" => 70.0, "bjorn" => 90.0, "rav" => 40.0, "kvarnsten" => 40.0, "skara" => 16.0, "yxa" => 22.0, "vinpress" => 90.0, "kista" => 32.0, "tyg" => 30.0, "hydda" => 90.0, "alabaster" => 5.0, "skold" => 34.0, "sack" => 26.0, "krona" => 11.0, "bage" => 12.0, "torn" => 70.0, "sad" => 30.0, "avgud" => 22.0, "tamburin" => 16.0, "grashoppa" => 6.0,
         "pylon" => 1200.0, "obelisk" => 110.0, "lerhus" => 300.0, "papyrus" => 80.0, "papyrustopp" => 30.0, "motstrand" => 1600.0, "villa" => 500.0, "silo" => 420.0, "stand" => 200.0, "pyramid" => 1150.0, "papyrskorg" => 45.0, "port" => 400.0, "dorr" => 70.0, "skepp" => 1300.0, "altare" => 75.0, "svard" => 40.0, "pengar" => 15.0, "brev" => 13.0, "bojor" => 40.0, "frukt" => 15.0, "sang" => 95.0, "talt" => 330.0, "sandal" => 18.0, "stol" => 28.0, "ankare" => 50.0, "orm" => 40.0, "fonster" => 45.0, "fackla" => 12.0, _ => svg::halv_bredd(motiv).unwrap_or(100.0) }
 }
 /// hur långt bort (m bakom scenen) en sort placeras: små saker syns inte långt bort, där tar markens drag över

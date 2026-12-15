@@ -21,7 +21,7 @@ let bro: HashSet<String> = re(r#"(?m)^    \("([^"]+)", &\["#).captures_iter(&rea
 let traff = |lista: &Vec<String>, v: &str| lista.iter().any(|r| v == r || (r.len() >= 3 && v.starts_with(r.as_str())));
 // miljön: platstyperna (design/platser.rs: namn, ord och det som hör till platsen) och seriens platssorter; mark och himmel finns i varje bana
 let platser_rs = read("design/platser.rs")?;
-let mut miljo: HashSet<String> = ["land", "jord", "mark", "himmel", "väg", "stad", "hus", "hem", "ingång", "rum", "tempel", "tabernakel", "tabernaklet", "förgård", "landsbygden", "stig", "höjd", "djup", "regn", "sand", "vingård", "vatten", "sol", "stjärna", "källa", "vattenkälla", "uppenbarelsetält", "fästning"].iter().map(|x| x.to_string()).collect();
+let mut miljo: HashSet<String> = ["land", "jord", "mark", "himmel", "väg", "stad", "hus", "hem", "ingång", "rum", "tempel", "tabernakel", "tabernaklet", "förgård", "landsbygden", "stig", "höjd", "djup", "regn", "sand", "vingård", "vatten", "sol", "stjärna", "källa", "vattenkälla", "uppenbarelsetält", "fästning", "måne", "rök", "pelargång"].iter().map(|x| x.to_string()).collect();
 for l in platser_rs.lines().filter(|l| l.trim_start().starts_with("p!(")) { for c in re(r#""([a-zåäö ]+)""#).captures_iter(l) { miljo.insert(c[1].to_string()); } }
 for c in re(r#"\("[a-z_]+", "([^"]+)"\)"#).captures_iter(&read("design/serieplats.rs")?) { miljo.insert(c[1].to_string()); }
 let grafik_for = |grund: &str, former: &[String], klass: &str| -> &'static str {

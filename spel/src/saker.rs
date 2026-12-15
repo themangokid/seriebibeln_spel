@@ -39,7 +39,39 @@ fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n
 
 /// sant om sorten finns här
 pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid"
-    | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa" | "skold" | "sack" | "krona" | "bage" | "torn") }
+    | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa" | "skold" | "sack" | "krona" | "bage" | "torn"
+    | "lejon" | "varg" | "bjorn" | "rav" | "kvarnsten" | "skara" | "yxa" | "vinpress" | "kista" | "tyg" | "hydda" | "alabaster") }
+
+/// Fyrfotadjur från sidan (nivå 1 i ritprotokollet: en kropp, många djur): längd och höjd i cm, man (lejon), spetsiga öron
+/// (varg, räv), svansens tjocklek och tofs. Huvudet åt höger.
+struct Fyrfota { l: f32, h: f32, man: bool, spetsora: bool, svans: f32, tofs: bool, tung: bool }
+fn fyrfota(d: &mut Duk, r: &mut Rng, v: &Valorer, f: Fyrfota, var: usize) {
+    let (l, h) = (f.l * r.m(0.95, 1.05), f.h * r.m(0.95, 1.05));
+    let ben = h * if f.tung { 0.38 } else { 0.5 };
+    let (bx0, bx1) = (-l * 0.45, l * 0.3);
+    // ben (bortre mörkare), sedan kroppen
+    for (x, mork) in [(bx0 + 4.0, true), (bx1 - 4.0, true), (bx0 + 12.0, false), (bx1 + 4.0, false)] {
+        let fot = if var % 2 == 1 && !mork { x + 6.0 } else { x };
+        d.band(vec![(x, -ben - 4.0, h * 0.07), (fot, 0.0, h * 0.055)], if mork { v.skugga } else { v.mitt });
+    }
+    let kropp = klump(r, ((bx0 + bx1) / 2.0, -ben - h * 0.22), (bx1 - bx0) / 2.0 + 6.0, h * if f.tung { 0.3 } else { 0.22 }, 20, 0.04);
+    block(d, r, &kropp, v, 1.2);
+    // svans
+    let sv = vec![(bx0 - 2.0, -ben - h * 0.32, f.svans), (bx0 - l * 0.18, -ben - h * 0.12, f.svans * 0.9), (bx0 - l * 0.24, -ben + h * 0.05, f.svans * 0.7)];
+    d.band(sv, v.skugga);
+    if f.tofs { d.yta(ellips((bx0 - l * 0.24, -ben + h * 0.07), f.svans * 1.6, f.svans * 1.6, 8), lab(MORKT)); }
+    // hals och huvud
+    let (hx, hy) = (bx1 + l * 0.14, -ben - h * if f.tung { 0.45 } else { 0.55 });
+    // halsen från bringan upp till huvudet
+    d.band(vec![(bx1 - 2.0, -ben - h * 0.25, h * 0.13), (hx - h * 0.02, hy + h * 0.02, h * 0.1)], v.mitt);
+    if f.man { let m = klump(r, (bx1 + l * 0.06, hy + h * 0.05), h * 0.26, h * 0.3, 18, 0.12); block(d, r, &m, &valorer("#8a5a2a"), 1.0); }
+    let huvud = vec![(hx - h * 0.12, hy - h * 0.12), (hx + h * 0.08, hy - h * 0.1), (hx + h * 0.24, hy + h * 0.02), (hx + h * 0.22, hy + h * 0.08), (hx + h * 0.02, hy + h * 0.12), (hx - h * 0.12, hy + h * 0.08)];
+    block(d, r, &huvud, v, 0.9);
+    d.yta(ellips((hx + h * 0.22, hy + h * 0.04), h * 0.03, h * 0.03, 6), lab(MORKT));
+    d.yta(ellips((hx + h * 0.04, hy - h * 0.03), h * 0.022, h * 0.022, 6), lab(MORKT));
+    let ora = if f.spetsora { vec![(hx - h * 0.1, hy - h * 0.1), (hx - h * 0.06, hy - h * 0.26), (hx + h * 0.0, hy - h * 0.1)] } else { ellips((hx - h * 0.05, hy - h * 0.12), h * 0.05, h * 0.05, 8) };
+    platt(d, r, ora, v.skugga, 0.5);
+}
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -396,6 +428,74 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             platt(d, r, vec![(-44.0, -8.0), (44.0, -8.0), (36.0, 0.0), (-36.0, 0.0)], beck, 1.0);
             platt(d, r, vec![(-42.0, -26.0), (-30.0, -40.0), (30.0, -40.0), (42.0, -26.0)], mix(v.mitt, v.ljus, 0.3), 1.4);
             if d.reg.detalj == 0 { for i in 0..7 { let x = -36.0 + i as f32 * 12.0; d.band(vec![(x, -9.0, 0.8), (x + 2.0, -25.0, 0.8)], v.skugga); } }
+        }
+        // ── fjärde omgången (2026-12-15): vilda djur ur en kropp, redskap och hushåll ──
+        "lejon" => fyrfota(d, r, &valorer(f(0)), Fyrfota { l: 190.0, h: 100.0, man: true, spetsora: false, svans: 3.0, tofs: true, tung: false }, var),
+        "varg" => fyrfota(d, r, &valorer(f(0)), Fyrfota { l: 130.0, h: 80.0, man: false, spetsora: true, svans: 6.0, tofs: false, tung: false }, var),
+        "bjorn" => fyrfota(d, r, &valorer(f(0)), Fyrfota { l: 170.0, h: 110.0, man: false, spetsora: false, svans: 2.0, tofs: false, tung: true }, var),
+        "rav" => fyrfota(d, r, &valorer(f(0)), Fyrfota { l: 80.0, h: 42.0, man: false, spetsora: true, svans: 6.0, tofs: false, tung: false }, var),
+        "kvarnsten" => {
+            // 0 handkvarn: liggande underliggare och löpare (2 Mos 11:5), 1 stor rund kvarnsten (dras av åsna, Mark 9:42), 2 stående kvarnsten
+            let sten = valorer(f(0));
+            match var % 3 {
+                0 => { let u = vec![(-30.0, 0.0), (-34.0, -10.0), (30.0, -14.0), (34.0, 0.0)]; block(d, r, &u, &sten, 1.0); let lop = klump(r, (0.0, -18.0), 14.0, 6.0, 12, 0.05); block(d, r, &lop, &sten, 0.8); }
+                1 => { let e = ellips((0.0, -14.0), 60.0, 14.0, 24); block(d, r, &e, &sten, 1.4); d.yta(ellips((0.0, -16.0), 10.0, 3.0, 12), lab(MORKT)); }
+                _ => { let e = ellips((0.0, -55.0), 14.0, 55.0, 24); block(d, r, &e, &sten, 1.4); d.yta(ellips((2.0, -55.0), 3.0, 9.0, 10), lab(MORKT)); }
+            }
+        }
+        "skara" => {
+            // skära med skaft av trä och böjd egg (5 Mos 16:9); 0 liggande, 1 med en kärve bredvid
+            let jarn = valorer("#8a8480"); let tra = lab(f(0));
+            d.band(vec![(-16.0, -2.0, 1.6), (-4.0, -3.0, 1.6)], tra);
+            let egg = kurva((-4.0, -3.0), (10.0, -14.0), (16.0, -2.0), 1.6, 1.0, 10); d.yta(band_yta(&egg), jarn.mitt); tusch(d, r, &band_yta(&egg), 0.4, lab(TUSCH));
+            if var % 2 == 1 { let k = vec![(24.0, 0.0), (28.0, -30.0), (22.0, -55.0), (40.0, -55.0), (34.0, -30.0), (38.0, 0.0)]; block(d, r, &k, &valorer("#d8b860"), 0.8); }
+        }
+        "yxa" => {
+            // yxa med skaft och blad av järn eller brons; 0 liggande, 1 i en stubbe
+            let jarn = valorer("#7a7470"); let tra = lab(f(0));
+            if var % 2 == 0 { d.band(vec![(-28.0, -2.0, 1.8), (20.0, -3.0, 1.8)], tra); let b = vec![(14.0, -3.0), (16.0, -14.0), (26.0, -16.0), (26.0, 6.0), (16.0, 4.0)]; block(d, r, &b, &jarn, 0.6); }
+            else { let st = rekt(-22.0, -24.0, 22.0, 0.0); block(d, r, &st, &valorer("#8a6a44"), 1.0); d.yta(ellips((0.0, -24.0), 22.0, 5.0, 14), lab("#c8a070")); d.band(vec![(0.0, -26.0, 1.8), (18.0, -64.0, 1.6)], tra); let b = vec![(-2.0, -24.0), (-12.0, -34.0), (-6.0, -40.0), (4.0, -30.0)]; block(d, r, &b, &jarn, 0.5); }
+        }
+        "vinpress" => {
+            // vinpress uthuggen i berget: ett grunt trampkar och ett lägre uppsamlingskar (Jes 5:2); 1 med druvor i karet
+            let sten = valorer(f(0));
+            let kar = vec![(-90.0, 0.0), (-90.0, -28.0), (20.0, -28.0), (20.0, 0.0)]; block(d, r, &kar, &sten, 1.4);
+            d.yta(ellips((-35.0, -28.0), 52.0, 8.0, 18), if var % 2 == 1 { lab("#6a2a4a") } else { lab(MORKT) });
+            let lag = vec![(30.0, 0.0), (30.0, -16.0), (80.0, -16.0), (80.0, 0.0)]; block(d, r, &lag, &sten, 1.0); d.yta(ellips((55.0, -16.0), 22.0, 4.0, 12), lab("#4a1a2a"));
+            d.band(vec![(20.0, -24.0, 1.6), (32.0, -16.0, 1.4)], sten.skugga);
+        }
+        "kista" => {
+            // 0 kista av trä med lock, 1 fotpall, 2 offerkista med ett hål i locket (2 Kung 12:9)
+            let tra = valorer(f(0));
+            match var % 3 {
+                1 => { let t = rekt(-24.0, -14.0, 24.0, -8.0); block(d, r, &t, &tra, 0.8); for x in [-18.0f32, 18.0] { d.band(vec![(x, -8.0, 1.8), (x, 0.0, 1.8)], tra.skugga); } }
+                _ => { let k = rekt(-30.0, -36.0, 30.0, 0.0); block(d, r, &k, &tra, 1.2); let lock = rekt(-32.0, -42.0, 32.0, -36.0); block(d, r, &lock, &tra, 0.8);
+                       d.band(vec![(-30.0, -18.0, 1.0), (30.0, -18.0, 1.0)], valorer("#8a8070").skugga); if var % 3 == 2 { d.yta(ellips((0.0, -42.0), 6.0, 1.4, 8), lab(MORKT)); } }
+            }
+        }
+        "tyg" => {
+            // tyg: 0 vikt linne, 1 en rulle, 2 ett utbrett klädesplagg
+            let v = valorer(f(0));
+            match var % 3 {
+                0 => { for i in 0..3 { let y = -4.0 - i as f32 * 4.0; let t = rekt(-20.0 + i as f32, y - 4.0, 20.0 - i as f32, y); block(d, r, &t, &v, 0.5); } }
+                1 => { let e = rekt(-26.0, -14.0, 26.0, 0.0); block(d, r, &e, &v, 0.7); d.yta(ellips((26.0, -7.0), 3.0, 7.0, 10), v.skugga); }
+                _ => { let k = vec![(-40.0, 0.0), (-34.0, -4.0), (-10.0, -3.0), (10.0, -5.0), (36.0, -3.0), (40.0, 0.0)]; block(d, r, &k, &v, 0.7); }
+            }
+        }
+        "hydda" => {
+            // lövhydda av stänger och grenar (3 Mos 23:42, Neh 8:15, Jona 4:5): fyra stolpar, ett tak av löv
+            let tra = lab(f(0)); let lov = valorer("#6a8a44");
+            for x in [-70.0f32, -40.0, 40.0, 70.0] { d.band(vec![(x, 0.0, 2.4), (x * 0.95, -170.0, 2.2)], tra); }
+            let tak = klump(r, (0.0, -180.0), 90.0, 22.0, 22, 0.12); block(d, r, &tak, &lov, 1.4);
+            if d.reg.detalj == 0 { for _ in 0..6 { let x = r.m(-80.0, 80.0); d.band(vec![(x, -170.0, 2.0), (x + r.s() * 10.0, -140.0, 1.2)], lov.mitt); } }
+        }
+        "alabaster" => {
+            // alabasterflaska med smal hals (Mark 14:3); 0 hel, 1 med avbruten hals (hon bröt flaskan)
+            let v = valorer(f(0));
+            let k = vec![(-3.0, 0.0), (-5.0, -6.0), (-4.5, -13.0), (-1.6, -16.0), (-1.4, -20.0), (1.4, -20.0), (1.6, -16.0), (4.5, -13.0), (5.0, -6.0), (3.0, 0.0)];
+            let k: Vec<P> = if var % 2 == 1 { k.into_iter().map(|p: P| (p.0, p.1.max(-17.0f32))).collect() } else { k };
+            block(d, r, &k, &v, 0.4);
+            if var % 2 == 1 { d.yta(ellips((7.0, -1.0), 2.0, 1.0, 6), v.mitt); }
         }
         // ── tredje omgången (2026-12-15): det som syns som ikon i flest scener ──
         "skold" => {
