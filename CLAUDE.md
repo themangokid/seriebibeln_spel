@@ -133,3 +133,10 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - `spel/MALA.md` – målarstrategierna; `spel/FORSKNING.md` – källor.
 - `spel/PERSPECTIVE.md` – perspektiv och ritordning (2026-12-08): allt med ett läge i världen går genom djupsorteringen, bara skärmens gränssnitt ritas ovanpå; regelboken och checklistan för nya sorters föremål.
 - `NASTA-RUNDA.md` – seriens buggar och principer (granskning 2026-12-04).
+
+## Föremålsregistret (2026-12-15)
+- "Kan du komma på ett state där vi kan ta fram och räkna alla objekt i Bibeln, både manuellt och med generatorer?" + "vi måste manuellt rätta till dem för att få den korrekta bibliska representationen" + "koda generatorer först":
+  - `spel/gen/foremal.rs` läser hela vår text: ordformer → grundformer (böjningar ihop), klass (beslut → kända ord → MACULA-förslag i NT → kön), varje omnämnande per vers med antal ("tolv korgar"), berättare/replik och textslag (`design/textslag.rs`), och ett förslag på visningssätt (Scen, Tal, Bild, Syn, Föreskrift, Minne, BaraText).
+  - `design/foremal.rs` är det manuella lagret och går före allt: `Ord` (former och klass), `Visa` (visningssätt per Allt/Slag/Bok/Vers, mest precis vinner, med motiv och skäl). Status Förslag/Granskad/Bekräftad; bara användaren bekräftar en tolkning.
+  - Ut: `spel/ut/foremal/FOREMAL.md` (räkningen), `GRANSKA.md` (kön, störst påverkan först, med **Nu:**), `foremal.sqlite`; uppslag `rsk tools/foremal.rs BOK K:V[-V]` och `rsk tools/foremal.rs ord korg`. Inga verstexter och inga MACULA-koder i rapporterna.
+  - UBS (bara realia, fauna, flora) läggs till senare som vittne, inget annat från UBS.
