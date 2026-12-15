@@ -28,6 +28,8 @@ let ord_rad = re(r#"Ord \{ grund: "([^"]+)", former: &\[([^\]]*)\], klass: Klass
 let mut beslut_klass: HashMap<String, (String, String)> = HashMap::new(); // grundform → (klass, status)
 let mut beslut_former: HashMap<String, String> = HashMap::new();          // form → grundform
 for c in ord_rad.captures_iter(&beslut_text) {
+    // ett beslut per ord: en dubblett tyst vinner den sista raden (fett blev mat igen 2026-12-15)
+    check!(!beslut_klass.contains_key(&c[1]), "beslutstabellen har två Ord-rader för {}", &c[1]);
     beslut_klass.insert(c[1].to_string(), (c[3].to_string(), c[4].to_string()));
     for f in c[2].split(',').map(|s| s.trim().trim_matches('"')).filter(|s| !s.is_empty()) { beslut_former.insert(f.to_lowercase(), c[1].to_string()); }
 }
