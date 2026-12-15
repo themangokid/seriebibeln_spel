@@ -39,7 +39,7 @@ fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n
 
 /// sant om sorten finns här
 pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid"
-    | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa") }
+    | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa" | "skold" | "sack" | "krona" | "bage" | "torn") }
 
 pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
     let f = |i: usize| farger[i % farger.len()];
@@ -396,6 +396,46 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             platt(d, r, vec![(-44.0, -8.0), (44.0, -8.0), (36.0, 0.0), (-36.0, 0.0)], beck, 1.0);
             platt(d, r, vec![(-42.0, -26.0), (-30.0, -40.0), (30.0, -40.0), (42.0, -26.0)], mix(v.mitt, v.ljus, 0.3), 1.4);
             if d.reg.detalj == 0 { for i in 0..7 { let x = -36.0 + i as f32 * 12.0; d.band(vec![(x, -9.0, 0.8), (x + 2.0, -25.0, 0.8)], v.skugga); } }
+        }
+        // ── tredje omgången (2026-12-15): det som syns som ikon i flest scener ──
+        "skold" => {
+            // 0 rund sköld av läder på trä med bronsbuckla, 1 stor avlång sköld (bärs framför spjutkämpen), 2 liggande rund
+            let lader = valorer(f(0)); let brons = valorer("#b08a4a");
+            match var % 3 {
+                1 => { let s = vec![(-28.0, 0.0), (-30.0, -100.0), (-20.0, -115.0), (20.0, -115.0), (30.0, -100.0), (28.0, 0.0)]; block(d, r, &s, &lader, 1.4); d.band(vec![(0.0, -110.0, 1.4), (0.0, -4.0, 1.4)], lader.skugga); }
+                2 => { let e = ellips((0.0, -6.0), 34.0, 8.0, 20); block(d, r, &e, &lader, 1.0); d.yta(ellips((0.0, -8.0), 8.0, 2.4, 10), brons.ljus); }
+                _ => { let e = ellips((0.0, -34.0), 34.0, 34.0, 24); block(d, r, &e, &lader, 1.2); d.ytor(ring((0.0, -34.0), 34.0, 34.0, 3.0, 24), brons.skugga); d.yta(ellips((0.0, -34.0), 9.0, 9.0, 12), brons.ljus); }
+            }
+        }
+        "sack" => {
+            // säck av säckväv eller skinn, knuten upptill; 0 stående, 1 två stående, 2 liggande
+            let v = valorer(f(0));
+            let sack = |d: &mut Duk, r: &mut Rng, x: f32, h: f32| { let k = vec![(x - 22.0, 0.0), (x - 26.0, -h * 0.5), (x - 14.0, -h * 0.85), (x - 6.0, -h), (x + 6.0, -h), (x + 14.0, -h * 0.85), (x + 26.0, -h * 0.5), (x + 22.0, 0.0)]; block(d, r, &k, &v, 1.0); d.band(vec![(x - 7.0, -h * 0.88, 1.4), (x + 7.0, -h * 0.88, 1.4)], v.skugga); };
+            match var % 3 { 0 => sack(d, r, 0.0, 60.0), 1 => { sack(d, r, -18.0, 55.0); sack(d, r, 20.0, 62.0); } _ => { let k = klump(r, (0.0, -14.0), 34.0, 14.0, 18, 0.06); let mut k2 = k.clone(); for q in &mut k2 { if q.1 > 0.0 { q.1 = 0.0; } } block(d, r, &k2, &v, 1.0); } }
+        }
+        "krona" => {
+            // 0 diadem (ett band av guld), 1 krona med uddar (kungens, 2 Sam 12:30), 2 lagerkrans
+            match var % 3 {
+                2 => { d.ytor(ring((0.0, -4.0), 10.0, 3.5, 1.6, 16), lab("#6a8a44")); }
+                1 => { let g = valorer("#d8b040"); let k = vec![(-10.0, 0.0), (-11.0, -8.0), (-7.0, -5.0), (-3.5, -10.0), (0.0, -5.0), (3.5, -10.0), (7.0, -5.0), (11.0, -8.0), (10.0, 0.0)]; block(d, r, &k, &g, 0.5); d.yta(ellips((0.0, -3.0), 1.6, 1.6, 6), lab("#a03030")); }
+                _ => { let g = valorer("#d8b040"); d.ytor(ring((0.0, -3.0), 10.0, 3.0, 1.4, 16), g.mitt); d.yta(ellips((0.0, -5.0), 1.4, 1.4, 6), lab("#3a6aa0")); }
+            }
+        }
+        "bage" => {
+            // 0 båge (sammansatt, svängd) med koger och pilar, 1 bara båge, 2 pilar i ett koger
+            let tra = lab(f(0)); let kog = valorer("#8a5a32");
+            if var % 3 != 2 { d.band(vec![(0.0, -2.0, 1.6), (-8.0, -30.0, 2.0), (-4.0, -50.0, 2.0), (4.0, -62.0, 1.6)], tra); d.band(vec![(0.0, -2.0, 0.3), (4.0, -62.0, 0.3)], lab("#e8dcc0")); }
+            if var % 3 != 1 { let x = if var % 3 == 2 { 0.0 } else { 16.0 }; let k = vec![(x - 5.0, 0.0), (x - 6.0, -40.0), (x + 6.0, -40.0), (x + 5.0, 0.0)]; block(d, r, &k, &kog, 0.7); for i in 0..4 { let px = x - 4.0 + i as f32 * 2.6; d.band(vec![(px, -40.0, 0.5), (px + 1.0, -52.0, 0.5)], tra); d.yta(ellips((px + 1.0, -53.0), 1.2, 2.2, 6), lab("#e8e0d0")); } }
+        }
+        "torn" => {
+            // vakttorn av sten (i vingården, Jes 5:2; på muren); 0 runt, 1 fyrkantigt med lövhydda ovanpå
+            let sten = valorer(f(0));
+            let (b, h) = (r.m(110.0, 140.0), r.m(320.0, 400.0));
+            let k = if var % 2 == 0 { vec![(-b / 2.0, 0.0), (-b * 0.42, -h), (b * 0.42, -h), (b / 2.0, 0.0)] } else { rekt(-b / 2.0, -h, b / 2.0, 0.0) };
+            block(d, r, &k, &sten, 2.2); skift(d, r, -b / 2.0, b / 2.0, -h, 0.0, 26.0, mix(sten.skugga, sten.mitt, 0.3));
+            d.yta(valv(0.0, 40.0, 70.0), lab(MORKT));
+            if var % 2 == 1 { let tak = vec![(-b * 0.5, -h), (0.0, -h - 50.0), (b * 0.5, -h)]; block(d, r, &tak, &valorer("#8a7a4a"), 1.0); }
+            else { for i in 0..4 { let x = -b * 0.4 + i as f32 * b * 0.27; d.yta(rekt(x - 8.0, -h - 18.0, x + 8.0, -h), sten.mitt); } }
         }
         // ── andra omgången (2026-12-15): säd, avgud, tamburin, gräshoppa ──
         "sad" => {

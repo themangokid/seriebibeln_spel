@@ -21,7 +21,7 @@ let bro: HashSet<String> = re(r#"(?m)^    \("([^"]+)", &\["#).captures_iter(&rea
 let traff = |lista: &Vec<String>, v: &str| lista.iter().any(|r| v == r || (r.len() >= 3 && v.starts_with(r.as_str())));
 // miljön: platstyperna (design/platser.rs: namn, ord och det som hör till platsen) och seriens platssorter; mark och himmel finns i varje bana
 let platser_rs = read("design/platser.rs")?;
-let mut miljo: HashSet<String> = ["land", "jord", "mark", "himmel", "väg", "stad", "hus", "hem", "ingång", "rum", "tempel", "tabernakel", "tabernaklet", "förgård", "landsbygden", "stig", "höjd", "djup", "regn", "sand", "vingård"].iter().map(|x| x.to_string()).collect();
+let mut miljo: HashSet<String> = ["land", "jord", "mark", "himmel", "väg", "stad", "hus", "hem", "ingång", "rum", "tempel", "tabernakel", "tabernaklet", "förgård", "landsbygden", "stig", "höjd", "djup", "regn", "sand", "vingård", "vatten", "sol", "stjärna", "källa", "vattenkälla", "uppenbarelsetält", "fästning"].iter().map(|x| x.to_string()).collect();
 for l in platser_rs.lines().filter(|l| l.trim_start().starts_with("p!(")) { for c in re(r#""([a-zåäö ]+)""#).captures_iter(l) { miljo.insert(c[1].to_string()); } }
 for c in re(r#"\("[a-z_]+", "([^"]+)"\)"#).captures_iter(&read("design/serieplats.rs")?) { miljo.insert(c[1].to_string()); }
 let grafik_for = |grund: &str, former: &[String], klass: &str| -> &'static str {
@@ -59,7 +59,8 @@ for r in sql_rows(&fdb, "SELECT bok, kap, vers, grund, visning FROM omnamnande",
 const KOLUMNER: &[&str] = &["inga föremål", "figuren", "miljön", "målat", "handritat", "ikon", "saknas"];
 let mut sc_niva: BTreeMap<(String, &'static str), usize> = BTreeMap::new(); // (läge, sämsta nivå) → scener
 let mut sc_per_bok: BTreeMap<String, [usize; 8]> = BTreeMap::new(); // bok → [scener, utan föremål, figuren … saknas]
-let mut saknas_i_scen: HashMap<String, HashSet<usize>> = HashMap::new(); // grund → scener där den saknas
+let mut saknas_i_scen: HashMap<String, HashSet<usize>> = HashMap::new();
+let mut ikon_i_scen: HashMap<String, HashSet<usize>> = HashMap::new(); // grund → scener där den bara är en ikon // grund → scener där den saknas
 let mut bokordning: Vec<String> = vec![];
 for (si, s) in scener.iter().enumerate() {
     if !bokordning.contains(&s.bok) { bokordning.push(s.bok.clone()); }
@@ -71,6 +72,7 @@ for (si, s) in scener.iter().enumerate() {
             let n = NIVAER.iter().position(|x| *x == t.grafik).unwrap_or(5);
             sammast = Some(sammast.map(|m: usize| m.max(n)).unwrap_or(n));
             if t.grafik == "saknas" && matches!(s.lage.as_str(), "spel" | "film") { saknas_i_scen.entry(g.clone()).or_default().insert(si); }
+            if t.grafik == "ikon" && matches!(s.lage.as_str(), "spel" | "film") { ikon_i_scen.entry(g.clone()).or_default().insert(si); }
         }
     }
     let kol = sammast.map(|m| m + 1).unwrap_or(0); // 0 = inga föremål i scenen
@@ -114,6 +116,9 @@ for (g, n) in lista.iter().take(100) { let t = &typer[*g]; md.push_str(&format!(
 let alla_saknade: HashSet<usize> = saknas_i_scen.values().flatten().copied().collect();
 let upplast = |k: usize| -> usize { let ritade: HashSet<&String> = lista.iter().take(k).map(|x| x.0).collect(); alla_saknade.iter().filter(|s| !saknas_i_scen.iter().any(|(g, ss)| !ritade.contains(g) && ss.contains(*s))).count() };
 md.push_str(&format!("\nScener där inget längre saknas om listan ritas uppifrån: de 20 första → {}, de 50 första → {}, de 100 första → {}, alla {} → {}.\n\n", upplast(20), upplast(50), upplast(100), lista.len(), upplast(lista.len())));
+md.push_str("## Ikoner som ska ritas, flest scener först\n\nSyns redan, men som platshållare i husstilen. Att rita dem höjer scenerna från ikon till målat.\n\n| Föremål | Klass | Scener | Omnämnanden |\n|---|---|---|---|\n");
+for (g, n) in ikon_i_scen.iter().map(|(g, s)| (g, s.len())).sorted_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0))).take(60) { let t = &typer[g]; md.push_str(&format!("| {g} | {} | {n} | {} |\n", t.klass, t.antal)); }
+md.push_str("\n");
 md.push_str("## Per bok (spel och film)\n\n| Bok | Scener | inga föremål | figuren/miljön | målat/handritat | sämst ikon | något saknas |\n|---|---|---|---|---|---|---|\n");
 for b in &bokordning { if let Some(e) = sc_per_bok.get(b) { if e[0] > 0 { md.push_str(&format!("| {b} | {} | {} | {} | {} | {} | {} |\n", e[0], e[1], e[2] + e[3], e[4] + e[5], e[6], e[7])); } } }
 write("ut/tackning/TACKNING.md", &md)?;
