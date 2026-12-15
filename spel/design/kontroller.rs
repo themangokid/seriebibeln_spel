@@ -47,18 +47,20 @@ pub fn hjalp() -> String {
     ut.join(" · ")
 }
 
-/// pekskärmens rad överst (helskärm och liggande): (knappen på sidan som trycks, ikon, text). Knapparna gör exakt det
-/// som sidans egna knappar gör – en tabell, så att raden aldrig hamnar i otakt med sidan.
-pub const PEKRAD: &[(&str, &str, &str)] = &[
-    ("menyknapp", "☰", "Meny"),
-    ("forra", "◀", "Föregående takt"),
-    ("spela", "⏯", "Spela / pausa"),
-    ("nasta", "▶", "Nästa takt"),
-    ("valj", "👤", "Välj figur"),
-    ("kartknapp", "🗺", "Karta"),
-    ("matare", "📊", "Mätaren"),
-    ("helskarm", "⛶", "Helskärm"),
-    ("peklage", "🖱", "Pekläge av (tangentbord och mus)"),
+/// pekskärmens rad överst (helskärm och liggande): (knappen på sidan som trycks, ikon, text, alltid synlig). Knapparna
+/// gör exakt det som sidans egna knappar gör – en tabell, så att raden aldrig hamnar i otakt med sidan. Raden får inte
+/// täcka spelets versruta uppe till vänster (2026-12-15, telefonen: nio knappar var för brett), så bara det som används
+/// hela tiden syns; resten fälls ut med "⋯".
+pub const PEKRAD: &[(&str, &str, &str, bool)] = &[
+    ("menyknapp", "☰", "Meny", true),
+    ("forra", "◀", "Föregående takt", true),
+    ("spela", "⏯", "Spela / pausa", true),
+    ("nasta", "▶", "Nästa takt", true),
+    ("valj", "👤", "Välj figur", true),
+    ("helskarm", "⛶", "Helskärm", true),
+    ("kartknapp", "🗺", "Karta", false),
+    ("matare", "📊", "Mätaren", false),
+    ("peklage", "🖱", "Pekläge av (tangentbord och mus)", false),
 ];
 
 /// hjälptexten för pekskärm

@@ -292,7 +292,9 @@ let laddare: js::Tokens = quote! {
             k.addEventListener("pointerup", upp); k.addEventListener("pointercancel", upp); k.addEventListener("lostpointercapture", upp);
         });
         // raden överst (helskärm/liggande): trycker sidans egna knappar (design/kontroller.rs: PEKRAD)
-        document.querySelectorAll("#pekrad button").forEach(function (b) { b.addEventListener("click", function (e) { var mal = document.getElementById(b.getAttribute("data-klick")); if (mal) { mal.click(); } b.blur(); e.preventDefault(); }); });
+        var pekrad = document.getElementById("pekrad");
+        document.querySelectorAll("#pekrad button[data-klick]").forEach(function (b) { b.addEventListener("click", function (e) { var mal = document.getElementById(b.getAttribute("data-klick")); if (mal) { mal.click(); } pekrad.classList.remove("visa_mer"); b.blur(); e.preventDefault(); }); });
+        knapp("pekmer", function () { pekrad.classList.toggle("visa_mer"); });
         // ett kort tryck i bilden: sikta och "använd" (som ett musklick); två fingrar: nyp = zooma, dra = flytta kameran
         var fingrar = {}; var tryck = null; var nyp = null;
         function antal_fingrar() { return Object.keys(fingrar).length; }
@@ -409,9 +411,10 @@ body.pek .pektext { display: block; }
 // mätaren (WebGL-sidan visar den från start) uppe till vänster, under statusraden – inte under knapparna
 // mätaren (WebGL-sidan visar den från start): liggande uppe till vänster under statusraden, stående nere till vänster –
 // aldrig under knapparna eller över huvudraden; tangenthjälpen i sidfoten betyder inget på en pekskärm
-body.pek #fps { left: calc(.5rem + env(safe-area-inset-left)); right: auto; max-width: 42vw; white-space: normal; font-size: 10px; pointer-events: none; }
+body.pek #fps { left: calc(.5rem + env(safe-area-inset-left)); right: auto; max-width: 42vw; white-space: normal; font-size: 10px; pointer-events: none; z-index: 9; }
 body.pek footer { display: none; }
-@media (orientation: landscape) { body.pek #fps { top: calc(2.4rem + env(safe-area-inset-top)); bottom: auto; } }
+// liggande: spelets versruta ligger uppe till vänster – statusraden och mätaren nere till vänster (mätaren ovanför)
+@media (orientation: landscape) { body.pek #fps { top: auto; bottom: calc(2.3rem + env(safe-area-inset-bottom)); } }
 @media (orientation: portrait) { body.pek #fps { top: auto; bottom: calc(.4rem + env(safe-area-inset-bottom)); } }
 body.pek { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 body.pek #film, body.pek #kartsvg, #pek, #pekrad { touch-action: none; }
@@ -424,14 +427,15 @@ body.pek #pek { display: block; position: fixed; inset: 0; z-index: 7; pointer-e
 .pekknapp { direction: ltr; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(246,239,224,.55); background: rgba(29,26,23,.45); color: $ljus; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; touch-action: none;
   .ikon { font-size: 1.5rem; line-height: 1; } .ord { font-size: .6rem; opacity: .85; }
   &.nere { background: rgba(255,215,94,.55); border-color: #ffd75e; } }
-#pekrad { position: fixed; top: calc(.4rem + env(safe-area-inset-top)); right: calc(.5rem + env(safe-area-inset-right)); z-index: 8; gap: .35rem;
-  button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(246,239,224,.4); background: rgba(29,26,23,.55); color: $ljus; font-size: 1.2rem; padding: 0; } }
+#pekrad { position: fixed; top: calc(.35rem + env(safe-area-inset-top)); right: calc(.4rem + env(safe-area-inset-right)); z-index: 8; flex-direction: column; align-items: flex-end; gap: .3rem;
+  .rad { display: flex; gap: .3rem; } .mer { display: none; } &.visa_mer .mer { display: flex; }
+  button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(246,239,224,.4); background: rgba(29,26,23,.55); color: $ljus; font-size: 1.1rem; padding: 0; } }
 #vrid { position: fixed; inset: 0; z-index: 15; background: rgba(20,16,12,.94); align-items: center; justify-content: center; text-align: center; padding: 2rem;
   .stor { font-size: 4rem; margin: 0; } button { margin-top: 1rem; background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 8px; padding: .6rem 1.2rem; font-size: 1rem; } }
 // liggande på pekskärm (eller helskärm): bilden fyller skärmen, sidans rader göms, raden överst tar över
 @media (orientation: landscape) {
   body.pek { header, footer { display: none; } #film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; margin: 0; } #pekrad { display: flex; }
-    #rad { position: fixed; top: calc(.5rem + env(safe-area-inset-top)); left: calc(.6rem + env(safe-area-inset-left)); max-width: 45vw; margin: 0; padding: .1rem .5rem; z-index: 6; font-size: .8rem; background: rgba(0,0,0,.45); border-radius: 6px; pointer-events: none; } }
+    #rad { position: fixed; top: auto; bottom: calc(.4rem + env(safe-area-inset-bottom)); left: calc(.6rem + env(safe-area-inset-left)); max-width: 48vw; margin: 0; padding: .1rem .5rem; z-index: 6; font-size: .8rem; background: rgba(0,0,0,.45); border-radius: 6px; pointer-events: none; } }
 }
 @media (orientation: portrait) {
   body.pek:not(.staende) #vrid { display: flex; }
@@ -481,7 +485,10 @@ let sida = html! {
                 div id="spakbas" { div id="spakknopp" {} }
                 div id="pekknappar" { @for h in kontroller::HANDLINGAR.iter().filter(|h| !h.pek.is_empty()) { button class="pekknapp" data-bit=(h.bit) title=(h.namn) { span class="ikon" { (h.pek) } span class="ord" { (h.namn.split(' ').next().unwrap_or("")) } } } }
             }
-            div id="pekrad" { @for (id, ikon, text) in kontroller::PEKRAD { button data-klick=(id) title=(text) aria-label=(text) { (ikon) } } }
+            div id="pekrad" {
+                div class="rad" { @for (id, ikon, text, _) in kontroller::PEKRAD.iter().filter(|k| k.3) { button data-klick=(id) title=(text) aria-label=(text) { (ikon) } } button id="pekmer" title="Mer" aria-label="Mer" { "⋯" } }
+                div class="rad mer" { @for (id, ikon, text, _) in kontroller::PEKRAD.iter().filter(|k| !k.3) { button data-klick=(id) title=(text) aria-label=(text) { (ikon) } } }
+            }
             div id="vrid" { div { p class="stor" { "⟳" } p { "Vrid telefonen till liggande – då fyller spelet skärmen." } button id="staende" { "Spela stående ändå" } } }
             div id="redpanel" style="display:none" {
                 h3 { "Nivåredigerare" }

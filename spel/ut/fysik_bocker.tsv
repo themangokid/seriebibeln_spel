@@ -12,8 +12,8 @@ RUT	2026-12-15 11:34	a9139f3f	85	0	5		{}
 1KI	2026-12-15 11:53	06cc2afe	817	1	13	Första Kungaboken 2:26 413: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
 2KI	2026-12-14 23:49	415af205	719	1	8	Andra Kungaboken 10:25 421: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
 1CH	2026-12-15 11:53	06cc2afe	942	0	21		{}
-2CH	2026-12-10 09:02	5d2b3d5d	821	0	11		{}
-EZR	2026-12-10 09:02	5d2b3d5d	280	0	4		{}
+2CH	2026-12-15 12:09	0b3a1716	821	0	26		{}
+EZR	2026-12-15 12:09	0b3a1716	280	0	7		{}
 NEH	2026-12-10 09:02	5d2b3d5d	406	0	4		{}
 EST	2026-12-10 09:02	5d2b3d5d	167	0	2		{}
 JOB	2026-12-10 09:10	abca14df	1070	0	1		{}
@@ -40,9 +40,9 @@ ZEC	2026-12-14 22:19	a0ad37ed	211	0	1		{}
 MAL	2026-12-14 22:41	81cb57c5	55	0	0		{}
 MAT	2026-12-15 11:53	06cc2afe	1071	1	7	Matteus Evangelium 9:3 89: Matteus är 2.2 gånger så stor som talaren (vid 5.2,0.6, kamera 8.9,2.6,20.6, talare 9.1,-23.7)	{"Matteus är ": 1}
 MRK	2026-12-15 11:53	06cc2afe	678	1	10	Markus Evangelium 6:50 165: Folket är 2.5 gånger så stor som talaren (vid 3.0,-2.6, kamera 6.5,2.7,14.9, talare 3.9,-28.7)	{"Folket är ": 1}
-LUK	2026-12-10 08:59	fbba61a5	1151	0	8		{}
+LUK	2026-12-15 12:09	0b3a1716	1151	0	19		{}
 JHN	2026-12-14 22:41	81cb57c5	879	0	4		{}
-ACT	2026-12-10 08:59	fbba61a5	1007	0	10		{}
+ACT	2026-12-15 12:09	0b3a1716	1007	0	15		{}
 ROM	2026-12-14 22:41	81cb57c5	433	0	1		{}
 1CO	2026-12-14 22:41	81cb57c5	437	0	1		{}
 2CO	2026-12-14 22:57	81cb57c5	256	0	0		{}
