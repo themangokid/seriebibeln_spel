@@ -2,7 +2,7 @@
 //! Prov: föremålen texten nämner står i scenen (föremålsregistret → src/gen/textsaker.rs → las::plan → Spel::satt_saker).
 //! Antalet ur texten ("tolv korgar", "tio kameler"), en blandad hjord för "boskap", inget på öppet vatten, inget ur repliker.
 //! rx dev/textsaker.rs   (i spel/; verk byggs av kedjan)
-let scen = |bok: &str, st: &str| -> Result<Vec<String>> { Ok(sh!("./target/release/verk scen {} {}", bok, st)?.lines().map(String::from).collect()) };
+let scen = |bok: &str, st: &str| -> Result<Vec<String>> { Ok(sh!("./target/snabb/verk scen {} {}", bok, st)?.lines().map(String::from).collect()) };
 let saker_i = |rad: &str| -> String { rad.split(" || ").nth(1).unwrap_or("").to_string() };
 // Mark 6: berättaren nämner bröden och fiskarna (6:41) och korgarna (6:43); i 6:38 står de bara i repliken.
 // 6:32 de far i båten, 6:34 "när Jesus steg i land" → stranden (regi::i_land), 6:47 "ensam på land" byter inte, båten är på sjön
