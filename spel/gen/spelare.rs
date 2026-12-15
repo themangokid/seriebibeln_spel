@@ -49,6 +49,7 @@ let (w, h) = (1280, 720);
 let karta = |bana: bool| -> String { let mut d = vec![]; for h in kontroller::HANDLINGAR { for t in if bana { h.bara_bana } else { h.tangenter } { d.push(format!("\"{t}\": {}", h.bit)); } } format!("{{ {} }}", d.join(", ")) };
 let (bit_js, bana_js) = (karta(false), karta(true));
 let hjalp = kontroller::hjalp();
+let hjalp_pek = kontroller::hjalp_pek();
 let laddare: js::Tokens = quote! {
     var W = $w; var H = $h;
     var bin = atob(document.getElementById("wasm").textContent);
@@ -128,7 +129,10 @@ let laddare: js::Tokens = quote! {
         window.addEventListener("keyup", function (e) { if (bit_for(e)) { tangenter = tangenter & ~bit_for(e); slapp = 128; } });
         // musen siktar (hårkorset), ett klick är "använd"
         var film = document.getElementById("film");
-        function sikta(e) { var r = film.getBoundingClientRect(); ex.sikte((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); }
+        // en punkt på skärmen → bildens 1280 × 720, med de svarta kanterna när rutan inte är 16:9 (helskärm på en telefon)
+        function bildpos(e) { var r = film.getBoundingClientRect(); var k = Math.min(r.width / W, r.height / H); return [(e.clientX - r.left - (r.width - W * k) / 2) / k, (e.clientY - r.top - (r.height - H * k) / 2) / k]; }
+        function bildskala() { var r = film.getBoundingClientRect(); return 1 / Math.max(0.0001, Math.min(r.width / W, r.height / H)); }
+        function sikta(e) { var p = bildpos(e); ex.sikte(p[0], p[1]); }
         film.addEventListener("mousemove", sikta);
         film.addEventListener("mouseleave", function () { ex.sikte(-1, -1); });
         film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); tangenter = tangenter | 64; e.preventDefault(); } });
@@ -136,7 +140,7 @@ let laddare: js::Tokens = quote! {
         // nivåredigeraren: all logik i spelet (src/redigera.rs); här bara musen, tangenterna och panelen
         var red = false; var red_dra = false; var redpanel = document.getElementById("redpanel"); var red_ut = document.getElementById("red_ut");
         function red_uppdatera() { red = ex.ar_red() == 1; redpanel.style.display = red ? "block" : "none"; }
-        function red_pos(e) { var r = film.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+        function red_pos(e) { return bildpos(e); }
         film.addEventListener("mousedown", function (e) { if (!red || e.button != 0) { return; } var p = red_pos(e); ex.red_klick(p[0], p[1]); red_dra = true; e.preventDefault(); e.stopImmediatePropagation(); }, true);
         window.addEventListener("mousemove", function (e) { if (red && red_dra) { var p = red_pos(e); ex.red_dra(p[0], p[1]); } });
         window.addEventListener("mouseup", function () { if (red) { ex.red_slapp(); red_dra = false; } });
@@ -170,7 +174,7 @@ let laddare: js::Tokens = quote! {
         // höger musknapp: dra i bilden för att flytta kameran
         var hdra = null;
         film.addEventListener("mousedown", function (e) { if (e.button == 2) { hdra = [e.clientX, e.clientY]; e.preventDefault(); } });
-        window.addEventListener("mousemove", function (e) { if (hdra) { var r = film.getBoundingClientRect(); ex.kam_dra((e.clientX - hdra[0]) * W / r.width, (e.clientY - hdra[1]) * H / r.height); hdra = [e.clientX, e.clientY]; } });
+        window.addEventListener("mousemove", function (e) { if (hdra) { var s = bildskala(); ex.kam_dra((e.clientX - hdra[0]) * s, (e.clientY - hdra[1]) * s); hdra = [e.clientX, e.clientY]; } });
         window.addEventListener("mouseup", function (e) { if (e.button == 2) { hdra = null; } });
         document.addEventListener("visibilitychange", slapp_alla);
         // kartan (src/karta.rs ritar; här bara musen och tangenterna). Spelet pausas medan kartan är öppen.
@@ -204,6 +208,95 @@ let laddare: js::Tokens = quote! {
             if (e.code == "Escape") { karta_visa(false); }
             e.preventDefault(); e.stopImmediatePropagation();
         }, true);
+        // ---- pekskärm (2026-12-15): joystick, knapparna ur handlingstabellen, gester, helskärm, liggande ----
+        // Bitarna är desamma som tangenterna ger (design/kontroller.rs); spelet ser ingen skillnad.
+        var FRAM = $(kontroller::FRAM); var VANSTER = $(kontroller::VANSTER); var BAK = $(kontroller::BAK); var HOGER = $(kontroller::HOGER);
+        var SPRINGA = $(kontroller::SPRINGA); var ANVAND = $(kontroller::ANVAND);
+        var spak_bitar = 0; var knapp_bitar = 0;
+        function pek_satt(spak_ny, knapp_ny) { var fore = spak_bitar | knapp_bitar; spak_bitar = spak_ny; knapp_bitar = knapp_ny; if ((fore & ~(spak_bitar | knapp_bitar)) != 0) { slapp = 128; } }
+        // ett tryck i bilden är "använd" i två bildrutor (inte en tid: går spelet långsamt får det ändå se trycket)
+        var anvand_puls = 0; var anvand_antal = 0;
+        function pek_bitar() { return spak_bitar | knapp_bitar | (anvand_puls > 0 ? ANVAND : 0); }
+        function pek_ram() { if (anvand_puls > 0) { anvand_puls = anvand_puls - 1; if (anvand_puls == 0) { slapp = 128; } } }
+        // för provet dev/mobil.rs: vilka handlingar pekstyrningen ger just nu
+        window.pekprov = pek_bitar; window.pekanvand = function () { return anvand_antal; };
+        function pek_lage(pa) { if (pa) { document.body.classList.add("pek"); } else { document.body.classList.remove("pek"); } }
+        pek_lage(window.matchMedia("(pointer: coarse)").matches);
+        window.addEventListener("touchstart", function () { pek_lage(true); }, { passive: true, capture: true });
+        // joysticken: dyker upp där tummen landar; åtta riktningar, ut mot kanten = spring
+        var spakyta = document.getElementById("spakyta"); var spakbas = document.getElementById("spakbas"); var spakknopp = document.getElementById("spakknopp");
+        var spak = null; var SPAK_R = 56;
+        var SEKTOR = [HOGER, HOGER | BAK, BAK, BAK | VANSTER, VANSTER, VANSTER | FRAM, FRAM, FRAM | HOGER];
+        function spak_flytta(e) {
+            var dx = e.clientX - spak.x, dy = e.clientY - spak.y; var l = Math.sqrt(dx * dx + dy * dy); var k = l > SPAK_R ? SPAK_R / l : 1;
+            spakknopp.style.transform = "translate(" + (dx * k) + "px," + (dy * k) + "px)";
+            var b = 0;
+            if (l > SPAK_R * 0.25) { var s = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)); b = SEKTOR[(s + 8) % 8]; if (l > SPAK_R * 0.92) { b = b | SPRINGA; } }
+            pek_satt(b, knapp_bitar);
+        }
+        spakyta.addEventListener("pointerdown", function (e) { if (spak) { return; } spak = { id: e.pointerId, x: e.clientX, y: e.clientY }; spakyta.setPointerCapture(e.pointerId); spakbas.style.left = e.clientX + "px"; spakbas.style.top = e.clientY + "px"; spakbas.style.display = "block"; spak_flytta(e); e.preventDefault(); });
+        spakyta.addEventListener("pointermove", function (e) { if (spak && e.pointerId == spak.id) { spak_flytta(e); e.preventDefault(); } });
+        function spak_slapp(e) { if (spak && e.pointerId == spak.id) { spak = null; spakbas.style.display = "none"; spakknopp.style.transform = ""; pek_satt(0, knapp_bitar); } }
+        spakyta.addEventListener("pointerup", spak_slapp); spakyta.addEventListener("pointercancel", spak_slapp); spakyta.addEventListener("lostpointercapture", spak_slapp);
+        // knapparna till höger: hålls in som en tangent
+        document.querySelectorAll(".pekknapp").forEach(function (k) {
+            var bitk = parseInt(k.getAttribute("data-bit")); var id = null;
+            k.addEventListener("pointerdown", function (e) { id = e.pointerId; k.setPointerCapture(e.pointerId); k.classList.add("nere"); pek_satt(spak_bitar, knapp_bitar | bitk); if (navigator.vibrate) { navigator.vibrate(8); } e.preventDefault(); });
+            function upp(e) { if (id === e.pointerId) { id = null; k.classList.remove("nere"); pek_satt(spak_bitar, knapp_bitar & ~bitk); } }
+            k.addEventListener("pointerup", upp); k.addEventListener("pointercancel", upp); k.addEventListener("lostpointercapture", upp);
+        });
+        // raden överst (helskärm/liggande): trycker sidans egna knappar (design/kontroller.rs: PEKRAD)
+        document.querySelectorAll("#pekrad button").forEach(function (b) { b.addEventListener("click", function (e) { var mal = document.getElementById(b.getAttribute("data-klick")); if (mal) { mal.click(); } b.blur(); e.preventDefault(); }); });
+        // ett kort tryck i bilden: sikta och "använd" (som ett musklick); två fingrar: nyp = zooma, dra = flytta kameran
+        var fingrar = {}; var tryck = null; var nyp = null;
+        function antal_fingrar() { return Object.keys(fingrar).length; }
+        film.addEventListener("pointerdown", function (e) { if (e.pointerType != "touch" || red) { return; } fingrar[e.pointerId] = [e.clientX, e.clientY]; if (antal_fingrar() == 1) { tryck = { x: e.clientX, y: e.clientY, t: e.timeStamp }; sikta(e); } else { tryck = null; nyp = null; } e.preventDefault(); });
+        film.addEventListener("pointermove", function (e) {
+            if (!(e.pointerId in fingrar)) { return; }
+            fingrar[e.pointerId] = [e.clientX, e.clientY];
+            var ids = Object.keys(fingrar);
+            if (ids.length == 2) {
+                var a = fingrar[ids[0]], b = fingrar[ids[1]]; var d = Math.hypot(a[0] - b[0], a[1] - b[1]); var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+                if (nyp) { var s = bildskala(); ex.kam_dra((m[0] - nyp.m[0]) * s, (m[1] - nyp.m[1]) * s); if (nyp.d > 0 && d > 0 && Math.abs(d / nyp.d - 1) > 0.04) { ex.zooma(nyp.d / d); nyp.d = d; } nyp.m = m; } else { nyp = { d: d, m: m }; }
+            } else if (tryck && Math.hypot(e.clientX - tryck.x, e.clientY - tryck.y) > 14) { tryck = null; }
+        });
+        function film_slapp(e) {
+            if (!(e.pointerId in fingrar)) { return; }
+            delete fingrar[e.pointerId]; if (antal_fingrar() < 2) { nyp = null; }
+            // ett finger som släpps där det sattes ner (och inget andra finger kom) är "använd" – ingen tidsgräns: på en
+            // långsam telefon kan händelserna komma sent, och ett långt tryck i bilden betyder inget annat
+            if (tryck) { sikta(e); anvand_puls = 2; anvand_antal = anvand_antal + 1; }
+            tryck = null;
+        }
+        film.addEventListener("pointerup", film_slapp); film.addEventListener("pointercancel", film_slapp);
+        // kartan med fingrarna: dra med ett, nyp med två
+        var kf = {}; var knyp = null;
+        ksvg.addEventListener("pointerdown", function (e) { if (e.pointerType != "touch") { return; } kf[e.pointerId] = [e.clientX, e.clientY]; ksvg.setPointerCapture(e.pointerId); knyp = null; e.preventDefault(); });
+        ksvg.addEventListener("pointermove", function (e) {
+            if (!(e.pointerId in kf)) { return; }
+            var f = kf[e.pointerId]; var ids = Object.keys(kf);
+            if (ids.length == 1) { var dx = e.clientX - f[0], dy = e.clientY - f[1]; karta_senare(function () { ex.karta_dra(dx, dy); }); }
+            kf[e.pointerId] = [e.clientX, e.clientY];
+            if (ids.length == 2) { var a = kf[ids[0]], b = kf[ids[1]]; var d = Math.hypot(a[0] - b[0], a[1] - b[1]); var r = ksvg.getBoundingClientRect(); var mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top; if (knyp) { var z = d / knyp; karta_senare(function () { ex.karta_zooma(z, mx, my); }); } knyp = d; }
+        });
+        function karta_slapp(e) { delete kf[e.pointerId]; knyp = null; }
+        ksvg.addEventListener("pointerup", karta_slapp); ksvg.addEventListener("pointercancel", karta_slapp);
+        // helskärm (och liggande där webbläsaren tillåter att låsa det; på iPhone: lägg sidan på hemskärmen)
+        function i_helskarm() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+        knapp("helskarm", function () {
+            if (i_helskarm()) { var ut = document.exitFullscreen || document.webkitExitFullscreen; if (ut) { ut.call(document); } return; }
+            var d = document.documentElement; var in_ = d.requestFullscreen || d.webkitRequestFullscreen;
+            if (!in_) { status.textContent = "Helskärm går inte i den här webbläsaren – på iPhone: Dela → Lägg till på hemskärmen"; return; }
+            var p = in_.call(d, { navigationUI: "hide" });
+            var las = function () { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock("landscape").catch(function () {}); } };
+            if (p && p.then) { p.then(las).catch(function () {}); } else { las(); }
+        });
+        function helskarm_andrad() { if (i_helskarm()) { document.body.classList.add("hel"); } else { document.body.classList.remove("hel"); } slapp_alla(); pek_satt(0, 0); }
+        document.addEventListener("fullscreenchange", helskarm_andrad); document.addEventListener("webkitfullscreenchange", helskarm_andrad);
+        knapp("matare", function () { var f = document.getElementById("fps"); f.style.display = f.style.display == "none" ? "block" : "none"; });
+        knapp("staende", function () { document.body.classList.add("staende"); });
+        // vrids skärmen: släpp allt (ett finger som var nere när bilden vreds får inte fastna)
+        window.addEventListener("orientationchange", function () { slapp_alla(); pek_satt(0, 0); spak = null; spakbas.style.display = "none"; fingrar = {}; kf = {}; });
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
         var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now(), fonster: [] }; window.matning = matt;
@@ -215,7 +308,7 @@ let laddare: js::Tokens = quote! {
         function bild(t) {
             var dt = Math.min(50, t - forra_t); forra_t = t;
             var t0 = performance.now();
-            ex.tick(dt, tangenter | slapp); slapp = 0;
+            ex.tick(dt, tangenter | pek_bitar() | slapp); slapp = 0; pek_ram();
             var s = text(); var t1 = performance.now();
             var delar = s.split("<!--lager-->");
             for (var li = 0; li < lagren.length; li++) { var ny = delar[li] || ""; if (ny !== forra_lager[li]) { matt.delar = matt.delar + byt_lager(lagren[li], forra_delar[li], ny); forra_lager[li] = ny; matt.lager = matt.lager + 1; matt.per[li] = matt.per[li] + 1; } }
@@ -230,7 +323,7 @@ let laddare: js::Tokens = quote! {
             matt.fonster.push([t, t1 - t0, t2 - t1]); while (matt.fonster.length > 0 && t - matt.fonster[0][0] > 1000) { matt.fonster.shift(); }
             if (matt.n % 15 == 0 && fps.style.display != "none") { var f = matt.fonster; var nf = f.length; var w = 0, d = 0, varst = 0, sena = 0, arbmax = 0; var mellan = []; for (var i = 1; i < nf; i++) { mellan.push(f[i][0] - f[i - 1][0]); } mellan.sort(function (a, b) { return a - b; }); var takt = mellan.length > 0 ? mellan[Math.floor(mellan.length / 2)] : 16.7; for (var i = 0; i < nf; i++) { w = w + f[i][1]; d = d + f[i][2]; arbmax = Math.max(arbmax, f[i][1] + f[i][2]); if (i > 0) { var dt_b = f[i][0] - f[i - 1][0]; varst = Math.max(varst, dt_b); if (dt_b > takt * 1.5) { sena = sena + 1; } } } var sek = nf > 1 ? (f[nf - 1][0] - f[0][0]) / 1000 : 1; fps.textContent = Math.round((nf - 1) / Math.max(sek, 0.001)) + " bilder/s · sena " + sena + " · sämsta " + varst.toFixed(1) + " ms · tyngsta arbete " + arbmax.toFixed(1) + " ms · spelet " + (w / Math.max(nf, 1)).toFixed(1) + " ms · ritning " + (d / Math.max(nf, 1)).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
-            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + $(quoted(hjalp.as_str())) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
+            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + (document.body.classList.contains("pek") ? $(quoted(hjalp_pek.as_str())) : $(quoted(hjalp.as_str()))) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -264,6 +357,41 @@ footer { max-width: 1280px; margin: .4rem auto; padding: 0 .8rem; font-size: .85
   .kartrad { display: flex; gap: .4rem; align-items: center; padding: .4rem .6rem; span { flex: 1; opacity: .75; font-size: .9rem; }
     button { background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 6px; padding: .3rem .8rem; font-size: .95rem; cursor: pointer; &:hover { background: #4a4038; } } }
   #kartsvg { flex: 1; width: 100%; display: block; cursor: grab; user-select: none; } }
+// ---- pekskärm (2026-12-15) ----
+.dold, #pek, #pekrad, #vrid, .pektext { display: none; }
+body.pek .pektext { display: block; }
+// mätaren (WebGL-sidan visar den från start) uppe till vänster, under statusraden – inte under knapparna
+// mätaren (WebGL-sidan visar den från start): liggande uppe till vänster under statusraden, stående nere till vänster –
+// aldrig under knapparna eller över huvudraden; tangenthjälpen i sidfoten betyder inget på en pekskärm
+body.pek #fps { left: calc(.5rem + env(safe-area-inset-left)); right: auto; max-width: 42vw; white-space: normal; font-size: 10px; pointer-events: none; }
+body.pek footer { display: none; }
+@media (orientation: landscape) { body.pek #fps { top: calc(2.4rem + env(safe-area-inset-top)); bottom: auto; } }
+@media (orientation: portrait) { body.pek #fps { top: auto; bottom: calc(.4rem + env(safe-area-inset-bottom)); } }
+body.pek { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body.pek #film, body.pek #kartsvg, #pek, #pekrad { touch-action: none; }
+header { overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+body.pek #pek { display: block; position: fixed; inset: 0; z-index: 7; pointer-events: none; }
+#spakyta { position: absolute; left: 0; bottom: 0; width: 42%; height: 65%; pointer-events: auto; }
+#spakbas { display: none; position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgba(246,239,224,.16); border: 2px solid rgba(246,239,224,.45); pointer-events: none; }
+#spakknopp { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(246,239,224,.7); }
+#pekknappar { position: absolute; right: calc(.8rem + env(safe-area-inset-right)); bottom: calc(.8rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 64px); gap: .5rem; direction: rtl; pointer-events: auto; }
+.pekknapp { direction: ltr; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(246,239,224,.55); background: rgba(29,26,23,.45); color: $ljus; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; touch-action: none;
+  .ikon { font-size: 1.5rem; line-height: 1; } .ord { font-size: .6rem; opacity: .85; }
+  &.nere { background: rgba(255,215,94,.55); border-color: #ffd75e; } }
+#pekrad { position: fixed; top: calc(.4rem + env(safe-area-inset-top)); right: calc(.5rem + env(safe-area-inset-right)); z-index: 8; gap: .35rem;
+  button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(246,239,224,.4); background: rgba(29,26,23,.55); color: $ljus; font-size: 1.2rem; padding: 0; } }
+#vrid { position: fixed; inset: 0; z-index: 15; background: rgba(20,16,12,.94); align-items: center; justify-content: center; text-align: center; padding: 2rem;
+  .stor { font-size: 4rem; margin: 0; } button { margin-top: 1rem; background: #3a332c; color: $ljus; border: 1px solid #6a5a48; border-radius: 8px; padding: .6rem 1.2rem; font-size: 1rem; } }
+// liggande på pekskärm (eller helskärm): bilden fyller skärmen, sidans rader göms, raden överst tar över
+@media (orientation: landscape) {
+  body.pek { header, footer { display: none; } #film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; margin: 0; } #pekrad { display: flex; }
+    #rad { position: fixed; top: calc(.5rem + env(safe-area-inset-top)); left: calc(.6rem + env(safe-area-inset-left)); max-width: 45vw; margin: 0; padding: .1rem .5rem; z-index: 6; font-size: .8rem; background: rgba(0,0,0,.45); border-radius: 6px; pointer-events: none; } }
+}
+@media (orientation: portrait) {
+  body.pek:not(.staende) #vrid { display: flex; }
+  body.pek #spakyta { height: 45%; }
+}
+body.hel { header, footer { display: none; } #film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; margin: 0; } #pekrad { display: flex; } }
 #serievy { display: none; position: fixed; inset: 0; overflow: auto; background: #111; padding: 1rem;
   main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   figure { margin: 0; background: #fff; color: #222; } svg { width: 100%; height: auto; display: block; }
@@ -277,13 +405,13 @@ let (gt_bocker, nt_bocker) = alla.split_at(delning);
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
-        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1"; title { "Bibeln – spelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
+        head { meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"; meta name="mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-capable" content="yes"; meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"; meta name="theme-color" content="#1d1a17"; title { "Bibeln – spelet" (if snabb { " (snabbygge – mät inte bildtakten)" } else { "" }) } style { (PreEscaped(stil)) } }
         body {
             header {
                 button id="menyknapp" { "☰ Meny" }
                 select id="kapitel" {}
                 button id="forra" { "◀ Föregående" } button id="nasta" { "Nästa ▶" } button id="spela" { "▶ Spela" }
-                button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" } button id="kartknapp" { "🗺 Karta (M)" }
+                button id="valj" { "Välj figur (Tab)" } button id="narmare" { "＋ Zooma in" } button id="langre" { "－ Zooma ut" } button id="serie" { "Visa som serie" } button id="kartknapp" { "🗺 Karta (M)" } button id="helskarm" { "⛶ Helskärm" } button id="matare" class="dold" { "📊" }
             }
             div id="meny" { section {
                 button id="tillbaka" style="float:right" { "✕ Tillbaka" }
@@ -295,10 +423,18 @@ let sida = html! {
                 div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } }
                 h2 { "Öva" }
                 div class="bocker" { button id="ovning" { "1. Gå, hoppa, ta upp" } button id="ovning_klattra" { "2. Klättra upp på taket" } @for (i, (namn, _)) in banor::BANOR.iter().enumerate() { button data-bana=(i) { (namn) } } }
+                p class="styr pektext" { "Pekskärm: " (hjalp_pek) " · ⛶: helskärm" }
                 p class="styr" { "F2 i en övning eller en nivå: nivåredigeraren (flytta, sätt ut, skicka nivån som text)." }
                 p class="styr" { "Tab: välj figur (Jesus kan inte väljas) · " (hjalp) " · hjulet eller +/−: zooma · mellanslag: nästa · P: paus · PgUp/PgDn: kapitel" }
             } }
             div id="fps" style="display:none" {}
+            div id="pek" {
+                div id="spakyta" {}
+                div id="spakbas" { div id="spakknopp" {} }
+                div id="pekknappar" { @for h in kontroller::HANDLINGAR.iter().filter(|h| !h.pek.is_empty()) { button class="pekknapp" data-bit=(h.bit) title=(h.namn) { span class="ikon" { (h.pek) } span class="ord" { (h.namn.split(' ').next().unwrap_or("")) } } } }
+            }
+            div id="pekrad" { @for (id, ikon, text) in kontroller::PEKRAD { button data-klick=(id) title=(text) aria-label=(text) { (ikon) } } }
+            div id="vrid" { div { p class="stor" { "⟳" } p { "Vrid telefonen till liggande – då fyller spelet skärmen." } button id="staende" { "Spela stående ändå" } } }
             div id="redpanel" style="display:none" {
                 h3 { "Nivåredigerare" }
                 input id="sok" type="search" placeholder="Sök (sten, låda, hus, kruka, flagga …)";
