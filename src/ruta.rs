@@ -24,7 +24,7 @@ pub struct Kontext<'a> {
     pub krona: &'static [&'static str], pub kala: bool,
 }
 
-pub fn font() -> String { format!("'{TYPSNITT}','Comic Sans MS','Chalkboard SE',sans-serif") }
+pub fn font() -> String { format!("'{TYPSNITT}','Garamond','Georgia',serif") }
 
 enum Grafik { Form(Form), Ikon(Ikon, Option<&'static str>) }
 struct Obj<'a> {

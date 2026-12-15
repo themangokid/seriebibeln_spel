@@ -7,7 +7,7 @@ const RITA: &str = "rita";
 const FRIGOR: &str = "frigor";
 
 let wasm = read_bytes("target/wasm32-unknown-unknown/wasm/serieverk.wasm")?;
-let woff2 = read_bytes("lib/comic-neue-700.woff2")?;
+let woff2 = read_bytes("lib/typsnitt.woff2")?;
 let demo = read("exempel/platser.txt")?;
 fn b64(d: &[u8]) -> String {
     const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -21,9 +21,9 @@ fn b64(d: &[u8]) -> String {
 
 let stil = css(r#"
 $bg: #3b332e; $papper: #fbf7f0; $text: #26201c; $accent: #d93a3a;
-@font-face { font-family: 'Comic Neue'; font-weight: 700; src: url(data:font/woff2;base64,WOFF2) format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 500; src: url(data:font/woff2;base64,WOFF2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; background: $bg; color: $papper; font-family: 'Comic Neue', system-ui, sans-serif; height: 100vh; display: grid; grid-template-columns: minmax(320px, 34%) 1fr; }
+body { margin: 0; background: $bg; color: $papper; font-family: 'EB Garamond', system-ui, sans-serif; height: 100vh; display: grid; grid-template-columns: minmax(320px, 34%) 1fr; }
 aside { display: flex; flex-direction: column; padding: 14px; gap: 10px; border-right: 2px solid #000; min-height: 0;
   h1 { margin: 0; font-size: 26px; }
   p { margin: 0; font-size: 14px; opacity: .8; }
