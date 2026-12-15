@@ -98,6 +98,12 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
   - startar spelet inte, syns felet i stället för "Laddar …".
 - Proven: `rx dev/mobil.rs` (Chrome som en iPhone, riktiga pekhändelser, 28 kontroller, även dator utan pekskärm och spel som inte startar) i kedjan.
 
+## En figur per person (2026-12-15)
+- "Johannes" och "Johannes döparen" var två figurer i Mark 1. `gen/personer.rs` kopplar varje namn i planen och talardatan till en person (Theographic i bibeldatan: den med namnet som nämns närmast, högst 15 verser bort). Varje person får ett rollnamn per bok, och `las::plan` och `las::rader` byter namnet, så figur, talare och utseende blir samma roll.
+- Bara samma namn med eller utan tillnamn slås ihop (Johannes/Johannes döparen, Herodes/Herodes den store). Rollnamnet är det med tillnamn. Ett namn som boken använder för flera personer blir aldrig rollnamn.
+- Riktiga namnbyten (Abram/Abraham, Saul/Paulus, Simon/Petrus, Jakob/Israel) slås INTE ihop automatiskt. Skylten ska följa texten, och Theographic märker folket Israel som patriarken. De står som förslag i `ut/personer/RAPPORT.md` och väntar på hans beslut.
+- Prov: `dev/personer.rs` (fäller utan tabellen).
+
 ## Ta aldrig bort något för prestandans skull (2026-12-10)
 - "Du tog bort massor och det får du inte göra" / "do not REMOVE houses permanently": prestanda löses aldrig genom att ta bort, förenkla bort eller byta ut något i en bana (hus, tempel, folk, detaljer). Det som inte syns får låta bli att ritas – men bara det som med säkerhet ligger utanför bilden (`bild::sak_i_bild`: verklig bredd × 1,5 + en femtedel av bildens bredd).
 - Varje ändring i kullning eller rendering bevisas med `rsk dev/kullning.rs N`: banan gås igenom, och bilden med kullning, utan kullning och den WebGL ritar ska vara densamma. Fäller provet: fixa, lämna inte ut.

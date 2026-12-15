@@ -188,3 +188,13 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
   - raden överst (nio knappar) täckte versrutans slut – nu sex som alltid syns plus "⋯" som fäller ut karta, mätare och pekläge (`PEKRAD` fick kolumnen alltid synlig);
   - mätaren låg under WebGL-duken (samma lager) och klipptes – nu ovanpå, nere till vänster ovanför statusraden.
   Provet `dev/mobil.rs` kontrollerar alla tre (31 kontroller). Inte rättat än, väntar på hans ja: "Johannes" och "Johannes döparen" är två figurer i seriens plan för Markus (`41-MRK.txt`) fast det är samma person – kan inte slås ihop på namnet (1:19 är Sebedaios son), måste kopplas vers för vers till rätt person.
+- (funktion/personer) "Ja, gör det" (en figur per person) → `gen/personer.rs`:
+  - varje rollnamn som en bok använder kopplas vers för vers till personen med det namnet som nämns närmast (Theographic i bibeldatan, högst 15 verser bort);
+  - varje person får ett rollnamn per bok, och `las::plan`/`las::rader` byter namnet → figur, talare och utseende en roll.
+  Regler efter granskning av första körningarna:
+  - tillnamn binder till en person;
+  - släkt- och gruppord gör namnet till en annan person ("Herodias dotter", "Davids fiender");
+  - exakt namn går före ord i texten (Jonadab ≠ Jonatan);
+  - ett namn som används för flera personer blir aldrig rollnamn (Filippus);
+  - namnbyten (Abram/Abraham, Saul/Paulus, Jakob/Israel – Theographic märker folket Israel som patriarken) slås inte ihop – förslag i rapporten.
+  Resultat: Johannes döparen i MAT/MRK/LUK/JHN, Herodes den store (bara Matt 2), Filippus evangelisten och Ananias i Damaskus (Apg). Sebedaios son och Antipas oförändrade. Prov `dev/personer.rs` (19 kontroller, fäller utan tabellen) i kedjan.
