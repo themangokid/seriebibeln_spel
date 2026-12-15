@@ -79,6 +79,8 @@ pub const TEXTSAKER: &[(&str, &[&str], u32)] = &[
     ("fönster", &["fönster"], 1),
     ("get", &["get"], 2),
     ("geter", &["get"], 2),
+    ("gräs", &["tuva"], 10),
+    ("gräset", &["tuva"], 10),
     ("guld", &["pengar"], 1),
     ("guldet", &["pengar"], 1),
     ("hjord", &["tacka", "get"], 6),

@@ -64,6 +64,26 @@ pub const MANGD: &[Mangd] = &[
     m("synagoga", "fonster", Rad(7.0), "bedömning"),
     m("havet", "skepp", Antal(1, 1, 1), "Apg 27: ett skepp"),
     m("syn i himlen", "tron", Antal(1, 1, 1), "Upp 4:2: en tron"),
+    // landskapen (2026-12-15): öppet land med gräs, åker, dal, bergsbygd, offerhöjd – bedömningar i samma storlek som berg
+    // och örtagård, så att bilden håller triangelbudgeten
+    m("äng", "tuva", Tathet(150.0, 400.0, 1200.0), "bedömning: betesmark i kuperat land – gräs mellan stenar och buskar (1 Mos 29:2, Mark 6:39 \"det gröna gräset\")"),
+    m("äng", "buske", Tathet(10.0, 40.0, 200.0), "bedömning: enstaka buskar (batha-vegetation glesare än på berget)"),
+    m("äng", "sten", Tathet(20.0, 60.0, 200.0), "bedömning"),
+    m("äng", "träd", Tathet(1.0, 6.0, 30.0), "bedömning: ensamma träd (ek, terebint) i betesland"),
+    m("åker", "tuva", Tathet(300.0, 700.0, 1500.0), "bedömning: säd eller stubb tätt över hela åkern"),
+    m("åker", "sten", Tathet(10.0, 30.0, 100.0), "bedömning: stenar plockade ur åkern, i högar och rösen"),
+    m("åker", "träd", Tathet(0.0, 3.0, 15.0), "bedömning: enstaka träd i åkerkanten"),
+    m("dal", "tuva", Tathet(100.0, 300.0, 800.0), "bedömning: grönare i dalbottnen"),
+    m("dal", "buske", Tathet(30.0, 100.0, 600.0), "bedömning"),
+    m("dal", "sten", Tathet(40.0, 100.0, 400.0), "bedömning: sten nedrasad från sluttningarna"),
+    m("dal", "träd", Tathet(3.0, 12.0, 60.0), "bedömning: träd där vattnet går"),
+    m("bergsbygd", "olivträd", Tathet(10.0, 30.0, 100.0), "bedömning: olivodlingar på terrasser i Juda och Efraims bergsbygd"),
+    m("bergsbygd", "sten", Tathet(80.0, 150.0, 600.0), "bedömning: steniga kalkstensbackar som på berget"),
+    m("bergsbygd", "buske", Tathet(40.0, 120.0, 800.0), "bedömning"),
+    m("bergsbygd", "tuva", Tathet(80.0, 150.0, 600.0), "bedömning"),
+    m("offerhöjd", "altare", Antal(1, 1, 2), "offerhöjden har ett altare (1 Kung 3:4, 2 Kung 23:15)"),
+    m("offerhöjd", "sten", Tathet(60.0, 120.0, 400.0), "bedömning: kal kulle"),
+    m("offerhöjd", "träd", Tathet(2.0, 8.0, 30.0), "\"under varje grönskande träd\" (1 Kung 14:23) – bedömning av tätheten"),
 ];
 
 /// budget för en bild (en kamera i normalläge): saker och ungefärliga SVG-element

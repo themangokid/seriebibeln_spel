@@ -203,6 +203,7 @@ pub const RITA: &[Rita] = &[
     Rita { grund: "fisk", sorter: &["fisk"], antal: 2, varfor: "", status: Status::Granskad },
     Rita { grund: "groda", sorter: &["groda"], antal: 6, varfor: "grodorna i Egypten (2 Mos 8)", status: Status::Granskad },
     // material och förråd: det som görs av dem, i det kärl man bar dem i
+    Rita { grund: "gräs", sorter: &["tuva"], antal: 10, varfor: "\"satte sig i det gröna gräset\" (Mark 6:39): grästuvor där folket sitter", status: Status::Granskad },
     Rita { grund: "vin", sorter: &["amfora"], antal: 1, varfor: "vin förvarades i amforor och lerkrukor", status: Status::Granskad },
     Rita { grund: "olja", sorter: &["amfora"], antal: 1, varfor: "olivolja i krukor och amforor", status: Status::Granskad },
     Rita { grund: "mat", sorter: &["tunnbröd", "kruka"], antal: 2, varfor: "mat: bröd och en kruka", status: Status::Forslag },
