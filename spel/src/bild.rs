@@ -10,7 +10,9 @@ macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
 /// En bubbla som visas: talarens huvud (skärm), text (hela), visade tecken, stil
 /// `huvud = None`: röst utan kropp (ingen svans). `himmel`: Guds röst – ljus ruta med strålar uppåt, aldrig en gestalt.
-pub struct Bubbla { pub huvud: Option<(f32, f32, f32)>, pub text: String, pub visat: usize, pub mork: bool, pub himmel: bool, pub lage: (f32, f32), pub id: u32 }
+pub struct Bubbla { pub huvud: Option<(f32, f32, f32)>, pub text: String, pub visat: usize, pub mork: bool, pub himmel: bool, pub lage: (f32, f32), pub id: u32,
+    /// ett rop eller skrik (texten säger "ropade", "skrek" …): seriens taggiga ropbubbla (prompt 7, 2026-12-16)
+    pub rop: bool }
 pub struct Textruta { pub text: String, pub visat: usize }
 
 fn klipp_nara(poly: &[V3], zmax: f32) -> Vec<V3> {
@@ -513,7 +515,12 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
     // strålar från rutans överkant: rösten kommer ovanifrån, ingen kropp
     if b.himmel { for i in 0..5 { let sx = x + bw * (0.1 + 0.2 * i as f32); w!(s, r##"<path d="M{} {}L{} {}" stroke="#e8c860" stroke-width="{}" stroke-linecap="round" opacity=".8"/>"##, N(sx), N(y - 3.0), N(sx + (i as f32 - 2.0) * fs * 0.4), N((y - fs * 1.6).max(0.0)), N(fs * 0.18)); } }
     let svans = if b.huvud.is_none() { String::new() } else { format!("M{} {}L{} {}L{} {}Z", N(sx - nx), N(sy - ny), N(tx), N(ty), N(sx + nx), N(sy + ny)) };
-    let kropp = if b.mork {
+    let kropp = if b.rop && !b.mork {
+        // ropbubblan: vit, med korta taggar runt om (seriernas skrik) – lugna repliker har den runda bubblan
+        let mut d = String::new(); let n = 28;
+        for i in 0..n { let a = i as f32 / n as f32 * std::f32::consts::TAU; let r = if i % 2 == 0 { 1.0 } else { 0.9 }; w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(cx + a.cos() * bw * 0.6 * r), N(cy + a.sin() * bh * 0.66 * r)); }
+        d + "Z"
+    } else if b.mork {
         // taggig bubbla för de onda andarnas röst
         let mut d = String::new(); let n = 18;
         for i in 0..n { let a = i as f32 / n as f32 * std::f32::consts::TAU; let r = if i % 2 == 0 { 1.0 } else { 0.86 }; w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(cx + a.cos() * bw * 0.56 * r), N(cy + a.sin() * bh * 0.62 * r)); }

@@ -42,7 +42,7 @@ use v3::*;
 use varld::*;
 
 /// `vem = None`: en röst utan kropp (Gud, rösten från himlen, Skriften) – ingen mun talar, bubblan har ingen svans
-pub struct BubblaTillstand { pub vem: Option<usize>, pub text: String, pub visat: f32, pub lage: (f32, f32), pub mork: bool, pub himmel: bool, pub ny: bool }
+pub struct BubblaTillstand { pub vem: Option<usize>, pub text: String, pub visat: f32, pub lage: (f32, f32), pub mork: bool, pub himmel: bool, pub ny: bool, pub rop: bool }
 
 pub struct Spel {
     /// läsfart: 1 i spelet; proven kör texten fortare (personerna går ändå i fysikens tid)
@@ -417,7 +417,7 @@ impl Spel {
                     let mut vem = self.rost_aktor(&d.vem);
                     if vem.is_none() { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
                     let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
-                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && d.vem == "Gud", ny: true });
+                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && d.vem == "Gud", ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
                     if let Some(v) = vem { self.iscensatt(v); }
                     if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
                 } else {
@@ -606,7 +606,7 @@ impl Spel {
             if b.ny { b.lage = bast.1; b.ny = false; } else { b.lage.0 = mot(b.lage.0, bast.1 .0, 0.25, dt); b.lage.1 = mot(b.lage.1, bast.1 .1, 0.25, dt); }
             tagna.push((b.lage.0, b.lage.1, bw, bh));
             let _ = bi;
-            ut.push(Bubbla { huvud: hd, text: b.text.clone(), visat: b.visat as usize, mork: b.mork, himmel: b.himmel, lage: b.lage, id: b.vem.map(|v| v as u32).unwrap_or(u32::MAX) });
+            ut.push(Bubbla { huvud: hd, text: b.text.clone(), visat: b.visat as usize, mork: b.mork, himmel: b.himmel, lage: b.lage, id: b.vem.map(|v| v as u32).unwrap_or(u32::MAX), rop: b.rop });
         }
         ut
     }
