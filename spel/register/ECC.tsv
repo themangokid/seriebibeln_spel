@@ -20,7 +20,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	1	2												Vand(Folket,Israel) GaTill(Folket,Israel,2.5,false)	T0 P0 D0 G2		
 2	2	2												Vand(Folket,Israel) GaTill(Folket,Israel,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
 2	3	2												Vand(Visheten,Folket)	T0 P0 D0 G1		
-2	4	2															
+2	4	2												Over(Folket,Some(Bara))	T0 P0 D0 G1		
 2	5	2															
 2	6	2															
 2	7	2															
@@ -45,7 +45,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	26	2												Over(Gud,Some(Rora))	T0 P0 D0 G2		
 3	1	2															
 3	2	2															
-3	3	2												Over(Mannen,Some(Ge))	T0 P0 D0 G1		
+3	3	2												Over(Mannen,Some(Ge)) Over(Mannen,Some(Bara))	T0 P0 D0 G2		
 3	4	2												Min(Mannen,-1)	T0 P0 D0 G1		
 3	5	2												GaTill(Mannen,Folket,0.9,false) Over(Mannen,Some(Befalla)) Kom(Mannen) Over(Mannen,Some(Ta))	T0 P0 D0 G3		
 3	6	2												GaTill(Mannen,Folket,2.5,false) GaTill(Mannen,Folket,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
@@ -86,7 +86,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	2	2												GaTill(Folket,Mannen,1.8,false)	T0 P0 D0 G1		
 5	3	2												Over(Gud,Some(Ge))	T0 P0 D0 G1		
 5	4	2															
-5	5	2															
+5	5	2												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 5	6	2												Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G1		
 5	7	2												Vand(Gud,Folket)	T0 P0 D0 G1		
 5	8	2															
@@ -172,7 +172,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	11	2															
 9	12	2															
 9	13	2												Vand(Folket,Mannen)	T0 P0 D0 G1		
-9	14	2															
+9	14	2												GaTill(Folket,Mannen,0.9,false) Over(Folket,Some(Befalla)) Over(Folket,Some(Bara))	T0 P0 D0 G2		
 9	15	2															
 9	16	2												Vand(Mannen,Folket)	T0 P0 D0 G1		
 9	17	2															
@@ -196,7 +196,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	17	2															
 10	18	2															
 10	19	2												GaTill(Mannen,Folket,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta)) GaTill(Mannen,Folket,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G3		
-10	20	2												Sova(Kungen,true)			
+10	20	2												Sova(Kungen,true) GaTill(Kungen,Folket,2.5,false)	T0 P0 D0 G1		
 11	1	2															
 11	2	2												GaTill(Kungen,Folket,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G1		
 11	3	2												GaTill(Folket,Mannen,1.2,false) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		

@@ -130,6 +130,19 @@ pub const VERB: &[Verb] = &[
     v!(Bedja, "besought / prayed (asked)", ["bad", "ber", "be", "bett", "bönföll", "vädjade"]),
     v!(Be, "prayed / fasted", ["fastade", "fasta", "fastar"]),
     v!(Tillbe, "worshipped", ["tillbad", "tillber", "tillbe"]),
+    // ---- de vanligaste handlingarna som saknades (2026-12-16, examples/verbluckor.rs: "vad folk sa och vad de gjorde
+    //      … när de strider, då skulle det bli ett krig") – till rörelser som redan finns; strid utan blod ----
+    v!(Sla, "fought / besieged / took / destroyed", ["stred", "strida", "strider", "stridit", "belägrade", "belägra", "intog", "inta", "intagit", "besegrade", "besegra", "förstörde", "förstöra", "förintade", "förinta", "krigade", "kriga", "anföll", "anfalla", "anfallit"]),
+    v!(Springa, "pursued / chased", ["förföljde", "förfölja", "förföljer", "jagade", "jaga", "jagar"]),
+    v!(Falla, "fell in battle", ["stupade", "stupa", "stupat"]),
+    v!(Ga, "led / brought / fetched", ["förde", "föra", "fört", "ledde", "leda", "lett", "hämtade", "hämta", "hämtat"]),
+    v!(Komma, "met / reached", ["mötte", "möta", "mött", "träffade", "nådde", "nå"]),
+    v!(Bara, "built / worked / buried / dug", ["byggde", "bygga", "byggt", "arbetade", "arbeta", "begravde", "begrava", "begravt", "grävde", "gräva"]),
+    v!(Ge, "set / placed / covered", ["ställde", "ställa", "placerade", "täckte", "täcka"]),
+    v!(Peka, "numbered", ["mönstrade", "mönstra", "räknade", "räkna"]),
+    v!(Ta, "weighed / hid / slaughtered", ["vägde", "gömde", "gömma", "slaktade", "slakta"]),
+    v!(Sitta, "rested", ["vilade", "vila"]),
+    v!(Befalla, "drove out", ["drev", "driva", "fördrev", "fördriva"]),
     v!(Valsigna, "blessed / praised / gave thanks", ["välsignade", "välsigna", "välsignar", "prisade", "prisar", "prisa", "lovprisade", "tackade", "tackar", "tacka", "ärade", "äras"]),
 ];
 

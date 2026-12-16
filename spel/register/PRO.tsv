@@ -59,7 +59,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	3	1															ort_saknas
 3	4	1															ort_saknas
 3	5	1															ort_saknas
-3	6	1												GaTill(Folket,Männen,2.5,false)	T0 P0 D0 G1		ort_saknas
+3	6	1												GaTill(Folket,Männen,2.5,false)	T0 P0 D0 G2		ort_saknas
 3	7	1															ort_saknas
 3	8	1												Over(Gud,Some(Ge)) Vand(Gud,Männen) Over(Gud,Some(LiggaTillBords))	T0 P0 D0 G4		ort_saknas
 3	9	1															ort_saknas
@@ -160,7 +160,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	19	2															ort_saknas
 6	20	2															ort_saknas
 6	21	2															ort_saknas
-6	22	2												GaTill(Folket,Sonen,2.5,false) Sova(Folket,true) Vand(Folket,Sonen)	T0 P0 D0 G2		ort_saknas
+6	22	2												GaTill(Folket,Sonen,2.5,false) Sova(Folket,true) Vand(Folket,Sonen)	T0 P0 D0 G3		ort_saknas
 6	23	2															ort_saknas
 6	24	2															ort_saknas
 6	25	2															ort_saknas
@@ -183,7 +183,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	7	3												Vand(Folket,Sonen) GaTill(Folket,Sonen,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G2		ort_saknas
 7	8	4	stad	T texten: någon går dit		-	kväll/natt	P	Sonen,Mannen,Kvinnan,Dåren,Visheten,Folket,Dårskapen,Rådgivarna,Kungen,Föräldrarna,Köparen,Bröderna	P							ort_saknas
 7	9	4												Over(Sonen,Some(Ge))	T0 P0 D0 G1		ort_saknas
-7	10	4					dag	P						Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
+7	10	4					dag	P						GaTill(Sonen,Kvinnan,1.8,false) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
 7	11	4															ort_saknas
 7	12	4												Over(Kvinnan,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 7	13	4												GaTill(Kvinnan,Mannen,0.7,true) GaTill(Kvinnan,Mannen,0.5,false) Over(Kvinnan,Some(Ge)) Vand(Kvinnan,Mannen)	T0 P0 D0 G3		ort_saknas
@@ -266,7 +266,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	9	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 P0 D0 G3		ort_saknas
 10	10	4															ort_saknas
 10	11	4															ort_saknas
-10	12	4															ort_saknas
+10	12	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 10	13	4															ort_saknas
 10	14	4												GaTill(Folket,Kvinnan,1.8,false)	T0 P0 D0 G1		ort_saknas
 10	15	4													T0 P0 D0 G1		ort_saknas
@@ -366,7 +366,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	18	4												Over(Dåren,Some(Ta))	T0 P0 D0 G1		ort_saknas
 13	19	4															ort_saknas
 13	20	4												GaTill(Dåren,Kvinnan,2.5,false)	T0 P0 D0 G2		ort_saknas
-13	21	4															ort_saknas
+13	21	4												GaTill(Dåren,Kvinnan,1.3,true)	T0 P0 D0 G1		ort_saknas
 13	22	4												GaBort(Rådgivarna) Over(Rådgivarna,Some(AtaSta))	T0 P0 D0 G2		ort_saknas
 13	23	4															ort_saknas
 13	24	4												Vand(Rådgivarna,Kvinnan)	T0 P0 D0 G1		ort_saknas
@@ -483,7 +483,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	9	4												Over(Kungen,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
 17	10	4												Over(Kungen,Some(Ta))	T0 P0 D0 G1		ort_saknas
 17	11	4												GaTill(Kungen,Kvinnan,2.5,false)	T0 P0 D0 G1		ort_saknas
-17	12	4															ort_saknas
+17	12	4												GaTill(Kungen,Kvinnan,1.8,false)	T0 P0 D0 G1		ort_saknas
 17	13	4															ort_saknas
 17	14	4															ort_saknas
 17	15	4												Vand(Kungen,Kvinnan)	T0 P0 D0 G1		ort_saknas
@@ -530,7 +530,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	4	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		ort_saknas
 19	5	4															ort_saknas
 19	6	4												GaTill(Folket,Kvinnan,2.5,false) GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		ort_saknas
-19	7	4															ort_saknas
+19	7	4												GaTill(Mannen,Kvinnan,1.3,true)	T0 P0 D0 G1		ort_saknas
 19	8	4												Over(Folket,Some(Ta)) GaTill(Folket,Kvinnan,1.8,false)	T0 P0 D0 G2		ort_saknas
 19	9	4															ort_saknas
 19	10	4															ort_saknas
@@ -546,7 +546,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	20	4												Vand(Mannen,Kvinnan) Over(Mannen,Some(Ta))	T0 P0 D0 G2		ort_saknas
 19	21	4															ort_saknas
 19	22	4															ort_saknas
-19	23	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 P0 D0 G1		ort_saknas
+19	23	4												GaTill(Mannen,Kvinnan,2.5,false) Over(Mannen,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
 19	24	4															ort_saknas
 19	25	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Kvinnan) Over(Mannen,Some(Ta))	T0 P0 D0 G3		ort_saknas
 19	26	4												Over(Mannen,Some(Ta))	T0 P0 D0 G1		ort_saknas
@@ -555,7 +555,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	29	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 20	1	4															ort_saknas
 20	2	4												Sova(Folket,false)	T0 P0 D0 G1		ort_saknas
-20	3	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 P0 D0 G1		ort_saknas
+20	3	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Mannen,Kvinnan,2.5,false)	T0 P0 D0 G2		ort_saknas
 20	4	4															ort_saknas
 20	5	4															ort_saknas
 20	6	4												Over(Folket,Some(Skrika))	T0 P0 D0 G1		ort_saknas
@@ -570,7 +570,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	15	4															ort_saknas
 20	16	4												Over(Någon,Some(Ta))	T0 P0 D0 G2		ort_saknas
 20	17	4															ort_saknas
-20	18	4															ort_saknas
+20	18	4													T0 P0 D0 G1		ort_saknas
 20	19	4					kväll/natt	P									ort_saknas
 20	20	4															ort_saknas
 20	21	4					dag	P									ort_saknas
@@ -604,10 +604,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	19	4															ort_saknas
 21	20	4															ort_saknas
 21	21	4													T0 P0 D0 G1		ort_saknas
-21	22	4															ort_saknas
+21	22	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 21	23	4															ort_saknas
 21	24	4															ort_saknas
-21	25	4															ort_saknas
+21	25	4												Over(Folket,Some(Bara))	T0 P0 D0 G1		ort_saknas
 21	26	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		ort_saknas
 21	27	4															ort_saknas
 21	28	4												Vand(Folket,Kvinnan)	T0 P0 D0 G2		ort_saknas
@@ -653,7 +653,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	8	5															ort_saknas
 23	9	5												Vand(Mannen,Kvinnan)	T0 P0 D0 G1		ort_saknas
 23	10	5															ort_saknas
-23	11	5															ort_saknas
+23	11	5												Over(Mannen,Some(Befalla)) Min(Mannen,1)	T0 P0 D0 G1		ort_saknas
 23	12	5												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta))	T0 P0 D0 G3		ort_saknas
 23	13	5															ort_saknas
 23	14	5															ort_saknas
@@ -676,14 +676,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	31	5															ort_saknas
 23	32	5															ort_saknas
 23	33	5												Vand(Folket,Kvinnan)	T0 P0 D0 G1		ort_saknas
-23	34	6	havet	T texten: någon går dit		-	dag	P	Drinkaren,Folket,Dåren,Mannen,Kungen,Domaren,Juda,Salomo,Agur,Tjänaren,Döttrarna,Kvinnan	P				Over(Drinkaren,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+23	34	6	havet	T texten: någon går dit		-	dag	P	Drinkaren,Mannen,Folket,Dåren,Kungen,Domaren,Juda,Salomo,Agur,Tjänaren,Döttrarna,Kvinnan	P				Over(Drinkaren,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 23	35	6									Drinkaren						ort_saknas
 24	1	6															ort_saknas
 24	2	6												Vand(Drinkaren,Mannen)	T0 P0 D0 G1		ort_saknas
-24	3	6															ort_saknas
+24	3	6												Over(Drinkaren,Some(Bara))	T0 P0 D0 G1		ort_saknas
 24	4	6															ort_saknas
 24	5	6															ort_saknas
-24	6	6												GaTill(Folket,Drinkaren,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		ort_saknas
+24	6	6												GaTill(Mannen,Drinkaren,2.5,false) GaTill(Folket,Drinkaren,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		ort_saknas
 24	7	6															ort_saknas
 24	8	6												Vand(Dåren,Drinkaren)	T0 P0 D0 G1		ort_saknas
 24	9	6															ort_saknas
@@ -813,10 +813,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	16	6															ort_saknas
 28	17	6															ort_saknas
 28	18	6												Over(Gud,Some(Knaboja))	T0 P0 D0 G3		ort_saknas
-28	19	6															ort_saknas
+28	19	6													T0 P0 D0 G1		ort_saknas
 28	20	6															ort_saknas
 28	21	6															ort_saknas
-28	22	6															ort_saknas
+28	22	6												GaTill(Mannen,Drinkaren,1.3,true)	T0 P0 D0 G1		ort_saknas
 28	23	6															ort_saknas
 28	24	6									Någon			Vand(Någon,Drinkaren)	T0 P0 D1 G0		ort_saknas
 28	25	6												Sova(Någon,false)	T0 P0 D0 G1		ort_saknas
@@ -845,7 +845,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	20	6												Vand(Mannen,Drinkaren) Over(Mannen,Some(Ta))	T0 P0 D0 G2		ort_saknas
 29	21	6															ort_saknas
 29	22	6												Sova(Mannen,false)	T0 P0 D0 G1		ort_saknas
-29	23	6															ort_saknas
+29	23	6												GaTill(Mannen,Drinkaren,2.5,false)	T0 P0 D0 G1		ort_saknas
 29	24	6												Vand(Mannen,Drinkaren)	T0 P0 D0 G2		ort_saknas
 29	25	6															ort_saknas
 29	26	6												GaTill(Folket,Drinkaren,2.5,false)	T0 P0 D0 G1		ort_saknas

@@ -137,3 +137,17 @@ pub const NASTA_NU: &[&str] = &[
     "Spelet: figurerna (titta åt håll, skor, kläder för kungar), fler föremål från arbetslistan, fler riktiga banor.",
     "Sedan: motorn – level editor och granskning utan AI.",
 ];
+
+/// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
+pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
+    ("Satser i berättelsen med ett verb som spelet visar", 51.9, 54.7, "%", "upp", "examples/verbluckor.rs"),
+    ("Tid då kameran rör sig i filmen", 45.0, 19.0, "%", "ner", "examples/kamera_prov.rs"),
+    ("Kamerahopp per minut film", 8.0, 2.6, "st", "ner", "examples/kamera_prov.rs"),
+    ("Säkra subjekt (vem gör vad)", 37.4, 36.0, "%", "upp", "examples/register.rs"),
+];
+/// omgångens ändringar i en mening var
+pub const OMGANGEN_GJORT: &[&str] = &[
+    "33 nya verbformer för strid, förföljelse, möten, bygge och att leda någon – till rörelser som redan finns (strid utan blod).",
+    "Kameran står still i filmen så länge alla den följer syns väl; den panorerar högst 6 m/s och klipper hellre än den sveper.",
+    "Kärnbibeln: licensen (CC BY-NC-ND) tillåter inte att datan byggs om utan lov – ett mejl till dem är första steget.",
+];

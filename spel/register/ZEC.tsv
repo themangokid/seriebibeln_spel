@@ -22,7 +22,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	21	1									Gud,Ängeln			Vand(Ängeln,Sakarja)	T0 P0 D2 G0		ort_saknas
 2	1	2	äng	P planens platssort byts		-	dag	P	Mannen,Ängeln,Josua,Satan,Ryttarna,Sakarja,Serubbabel	P				Over(Mannen,Some(Bara))	T0 P0 D0 G1		ort_saknas
 2	2	2									Mannen						ort_saknas
-2	3	2												Vand(Ängeln,Sakarja) GaTill(Ängeln,Sakarja,2.5,false)	T0 P0 D0 G3		ort_saknas
+2	3	2												Vand(Ängeln,Sakarja) GaTill(Ängeln,Sakarja,2.5,false) GaTill(Ängeln,Sakarja,1.8,false)	T0 P0 D0 G4		ort_saknas
 2	4	2									Ängeln			Vand(Ängeln,Sakarja)	T0 P0 D1 G1		ort_saknas
 2	5	2									Gud						ort_saknas
 2	6	2									Ängeln						ort_saknas
@@ -160,7 +160,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	9	7												Vand(Folket,Sakarja) Over(Folket,Some(Ligga)) Over(Folket,Some(AtaSta))	T0 P0 D0 G3		
 11	10	7												Over(Folket,Some(Ta)) Over(Folket,Some(Ge))	T0 P0 D0 G2		
 11	11	7												Vand(Folket,Sakarja)	T0 P0 D0 G1		
-11	12	7												Vand(Folket,Sakarja) GaTill(Folket,Sakarja,1.8,false) GaTill(Folket,Sakarja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G3		
+11	12	7												Vand(Folket,Sakarja) GaTill(Folket,Sakarja,1.8,false) GaTill(Folket,Sakarja,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(Ta))	T0 P0 D0 G4		
 11	13	7									Gud						
 11	14	7												Over(Folket,Some(Ge)) Over(Juda,Some(Ge))	T0 P0 D0 G2		
 11	15	7									Gud						
@@ -191,9 +191,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	9	9									Gud						
 14	1	10	stad	P planens platssort byts	Jerusalem	P	dag	P	Mannen	P				GaTill(Mannen,Sakarja,1.8,false)	T0 P0 D0 G1		
 14	2	10									Gud						
-14	3	10															
+14	3	10												GaTill(Mannen,Sakarja,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Mannen,Sakarja,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
 14	4	11	berg	P planens platssort byts	Olivberget	P	dag	P	Mannen	P				Over(Mannen,None)	T0 P0 D0 G1		
-14	5	11												Fly(Mannen)	T0 P0 D0 G4		
+14	5	11												Fly(Mannen) GaTill(Mannen,Sakarja,1.8,false) Fly(Mannen)	T0 P0 D0 G5		
 14	6	11					kväll/natt	P									
 14	7	11															
 14	8	12	havet	P planens platssort byts	Olivberget	P	dag	P		P							
@@ -202,7 +202,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	11	12															
 14	12	13	stad	P planens platssort byts	Jerusalem	P	dag	P	Folket,Juda,Egyptens	P				GaTill(Folket,Sakarja,0.9,false) Over(Folket,Some(Befalla)) Over(Folket,None)	T0 P0 D0 G2		
 14	13	13												Vand(Folket,Sakarja) Over(Folket,Some(Bara))	T0 P0 D0 G2		
-14	14	13												Kom(Juda)	T0 P0 D0 G1		
+14	14	13												GaTill(Juda,Sakarja,0.9,false) Over(Juda,Some(Befalla)) Kom(Juda)	T0 P0 D0 G2		
 14	15	13															
 14	16	13												GaTill(Åsnan,Sakarja,1.8,false) GaTill(Åsnan,Sakarja,2.5,false) GaTill(Åsnan,Sakarja,1.2,false) Over(Åsnan,Some(Knaboja))	T0 P0 D0 G3		
 14	17	13															
