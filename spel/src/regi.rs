@@ -34,6 +34,27 @@ pub enum H {
     Upptas(Roll),
 }
 
+/// ett alias som är en annan rolls eget namn hör till den rollen ("abraham" står bland Abrams alias, men "Gud sa till
+/// Abraham" är Abraham – förut kom Abram också in i bild, 2026-12-16)
+pub fn eget_alias(r: &RollInfo, a: &str) -> bool {
+    static NAMN: std::sync::OnceLock<std::collections::HashSet<String>> = std::sync::OnceLock::new();
+    let namn = NAMN.get_or_init(|| ROLLER.iter().map(|o| o.namn.to_lowercase()).collect());
+    !namn.contains(a) || r.namn.to_lowercase() == a
+}
+/// en roll genom versens namnlista (manus::Plan::namn): "Johannes" → Johannes döparen där texten handlar om honom
+pub fn genom_namn(r: Roll, namn: &[(String, String)]) -> Roll {
+    namn.iter().find(|(t, _)| t == r.info().namn).and_then(|(_, n)| Roll::ur_namn(n)).unwrap_or(r)
+}
+impl H {
+    /// varje roll i handlingen genom `f`
+    pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
+        match self {
+            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) => *a = f(*a),
+            H::GaTill(a, b, _, _) | H::Vand(a, b) => { *a = f(*a); *b = f(*b); }
+            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande => {}
+        }
+    }
+}
 #[derive(Clone, Debug)]
 pub struct Del { pub tal: bool, pub vem: String, pub text: String }
 #[derive(Clone, Debug)]
@@ -42,6 +63,8 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
     pub skyltar: Vec<(String, String)>,
     /// föremålen berättaren nämner i versen (manus::Plan::saker): (sort, antal)
     pub saker: Vec<(String, u32)>,
+    /// namnen i versen och vilken roll de är (manus::Plan::namn)
+    pub namn: Vec<(String, String)>,
     /// de som seriens plan har i bild i versen (bibel/manus/bocker); None = ingen plan, rollerna räknas fram ur texten
     pub med: Option<Vec<Roll>>,
     /// seriens tid på dygnet som kvällsljus (dag 0, morgon 0,3, kväll/natt 1); None = ingen plan
@@ -228,7 +251,7 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
     // namn och rollord ur rollistan ("Petrus", "Pilatus", "hövitsmannen", "fariséerna"). "herren" är tvetydigt i NT
     // (Gud eller Jesus) och "jesu" är genitiv ("Jesu lärjungar"): de räknas inte.
     for (ri, r) in ROLLER.iter().enumerate().skip(6) {
-        for a in r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu" | "gud herren" | "herren gud")) {
+        for a in r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu" | "gud herren" | "herren gud") && eget_alias(r, a)) {
             let aw: Vec<&str> = a.split_whitespace().collect();
             if let Some(i) = ord.windows(aw.len()).position(|w| w == aw.as_slice()) { if !kand.iter().any(|k| k.0 == i) { kand.push((i, Roll(ri as u16))); } }
         }
@@ -401,6 +424,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
     let alla_berattat: Vec<(u32, u32, String)> = rader.iter().map(|(k, v, d)| (*k, *v, d.iter().filter(|x| x.0 == "ber").map(|x| x.2.to_lowercase()).collect::<Vec<_>>().join(" "))).collect();
     let alla_talare: Vec<(u32, u32, Roll)> = rader.iter().flat_map(|(k, v, d)| d.iter().filter(|x| x.0 == "tal").map(move |x| (*k, *v, rost(&x.1)))).collect();
     for (kap, vers, delar) in rader.into_iter() {
+        let namn_nu: Vec<(String, String)> = plan.get(&(kap, vers)).map(|p| p.namn.clone()).unwrap_or_default();
         let ny_scen = plats_byte(&berattat(&delar)).is_some();
         if ny_scen && !borta.contains(&huvud) {
             let narmast: Vec<(u32, u32, Roll)> = alla_talare.iter().filter(|(k, v, _)| (*k, *v) >= (kap, vers) && (*k, *v) < (kap, vers + 10)).copied().collect();
@@ -434,6 +458,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                     if sats.contains(" en man ") { f.satt(Roll::Mannen); }
                     // en att-sats ("att han skulle få följa med honom") handlar om föregående sats subjekt
                     let sub = if let Some(t) = facit { t } else if sats.trim_start().starts_with("att ") { f.forra } else { subjekt(&sats, &ml, &f).unwrap_or(f.forra) };
+                    let sub = genom_namn(sub, &namn_nu);
                     // den som sist talade ensam är "han" i nästa mening (5:9 Legion svarar → 5:10 "han bad honom")
                     if facit.is_some() && sub.enskild() { f.satt(sub); }
                     f.forra = sub;
@@ -517,7 +542,8 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
             if Some(p) != nu || ny_ort { h.insert(0, H::Plats(p)); nu = Some(p); scen_idx = ut.len(); scen_fran_text = byte.is_some(); }
         }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }) });
+        for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }) });
     }
     ut
 }
@@ -549,7 +575,7 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
             let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
             for (ri, r) in ROLLER.iter().enumerate().skip(6) {
                 if !matches!(r.slag, RollSlag::Person | RollSlag::Grupp) { continue; }
-                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu")).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); ord.windows(aw.len()).any(|w| w == aw.as_slice()) }) { ut.push(Roll(ri as u16)); }
+                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu") && eget_alias(r, a)).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); ord.windows(aw.len()).any(|w| w == aw.as_slice()) }) { ut.push(genom_namn(Roll(ri as u16), &t.namn)); }
             }
         }
         for h in &t.handlingar { match h {
