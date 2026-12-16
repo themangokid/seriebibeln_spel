@@ -115,7 +115,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	5	2															ort_saknas
 10	6	2									Mannen			Vand(Mannen,Kungarna)	T0 P0 D1 G0		ort_saknas
 10	7	2															ort_saknas
-10	8	2												Over(Mannen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+10	8	2												Over(Mannen,Some(Ligga))	T0 P1 D0 G0		ort_saknas
 10	9	2												Over(Mannen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 10	10	2															ort_saknas
 10	11	2									Mannen			Vand(Mannen,Kungarna)	T0 P0 D1 G0		ort_saknas

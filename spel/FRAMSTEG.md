@@ -89,7 +89,7 @@ ordalydelsen oförändrad (NT, alla verser)    ███████████
 repliker som talardatan har och som visas    ████████████████████  99 %   (35 av 3508 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
 regissörens talare = datans (exakt roll)     ████████████████████  99 %
-subjektsupplösningen ensam                   ████████████░░░░░░░░  59 %   (utan talardata: "han", namn, rollord)
+subjektsupplösningen ensam                   ████████████░░░░░░░░  62 %   (utan talardata: "han", namn, rollord)
 Markus spelat: repliker som visas helt       ████████████████████ 100 %   (416/416, 678 takter, 0 fel)
 ```
 

@@ -26,7 +26,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	25	1									Natan						ort_saknas
 1	26	1									Natan						ort_saknas
 1	27	1									Natan						ort_saknas
-1	28	1									David			Vand(David,Tjänarna) GaTill(Batseba,Tjänarna,1.8,false)	T0 P0 D2 G1		ort_saknas
+1	28	1									David			Vand(David,Tjänarna) GaTill(Batseba,Tjänarna,1.8,false)	T0 P1 D2 G0		ort_saknas
 1	29	1									David			Vand(David,Tjänarna)	T0 P0 D1 G0		ort_saknas
 1	30	1									David						ort_saknas
 1	31	1									Batseba			GaTill(Batseba,Tjänarna,1.2,false) Over(Batseba,Some(Knaboja)) GaTill(Batseba,Tjänarna,1.2,false) Over(Batseba,Some(Knaboja)) Vand(Batseba,Tjänarna)	T0 P0 D3 G0		ort_saknas
@@ -613,7 +613,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	12	35									Änkan			Vand(Änkan,Asa)	T0 P0 D1 G0		
 17	13	35									Elia			Vand(Elia,Asa)	T0 P0 D1 G0		
 17	14	35									Elia						
-17	15	35												GaTill(Änkan,Asa,2.5,false)	T0 P0 D0 G1		
+17	15	35												GaTill(Änkan,Asa,2.5,false)	T0 P1 D0 G0		
 17	16	35										kruka*1,amfora*1					
 17	17	35															
 17	18	35									Änkan			Vand(Änkan,Elia)	T0 P0 D1 G0		

@@ -357,7 +357,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	36	26									Jeftas dotter			Vand(Jeftasdotter,Jefta)	T0 P0 D1 G0		
 11	37	26									Jeftas dotter			Vand(Jeftasdotter,Jefta)	T0 P0 D1 G0		
 11	38	26									Jefta			Vand(Jefta,Israelsbarn)	T0 P0 D1 G0		
-11	39	26												GaTill(Jeftasdotter,Jefta,1.8,false)	T0 P0 D0 G1		
+11	39	26												GaTill(Jeftasdotter,Jefta,1.8,false)	T0 P1 D0 G0		
 11	40	26															
 12	1	27	flod	P planens platssort byts	Mispa	P	dag	P	Männen,Jefta,Efraim,Gilead,Israel,Folket	P	Männen			Kom(Männen) GaTill(Männen,Jefta,2.5,false) Vand(Männen,Jefta)	T0 P0 D3 G0		
 12	2	27									Jefta			Vand(Jefta,Budbärarna)	T0 P0 D1 G0		
@@ -367,12 +367,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	6	27									Männen,Gilead			Vand(Männen,Jefta) Vand(Gilead,Jefta)	T0 P0 D2 G0		
 12	7	27													T1 P0 D0 G0		
 12	8	27												Vand(Israel,Jefta)	T0 P0 D0 G1		
-12	9	27												Vand(Israel,Jefta) Over(Israel,Some(AtaSta)) Vand(Israel,Jefta)	T0 P0 D0 G3		
+12	9	27												Vand(Israel,Jefta) Over(Israel,Some(AtaSta)) Vand(Jefta,Israel)	T0 P1 D0 G2 Israel→Jefta		subjekt_rattat
 12	10	27			Betlehem	P								Over(Israel,Some(Ligga))	T0 P0 D0 G1		
 12	11	27												Vand(Israel,Jefta)	T0 P0 D0 G1		
 12	12	27															
 12	13	27															
-12	14	27										åsna*12		Vand(Israel,Jefta)	T0 P0 D0 G1		
+12	14	27										åsna*12		Vand(Jefta,Israel)	T0 P1 D0 G0 Israel→Jefta		subjekt_rattat
 12	15	27															
 13	1	28	äng	P planens platssort byts	Betlehem	P	dag	P	Israels barn,Manoa,Ängeln,Manoahs hustru,Gilead,Simson	P							
 13	2	28			Sorga	D											
@@ -415,7 +415,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	14	29									Simson			Vand(Simson,Jefta)	T0 P0 D1 G0	Simson:ort	forslag
 14	15	29									Simson			Vand(Simson,Jefta)	T0 P0 D1 G0	Simson:ort	forslag
 14	16	29									Simson,Hustrun			Min(Simson,-1) Vand(Simson,Jefta) Vand(Hustrun,Jefta)	T0 P0 D3 G0	Simson:ort	forslag
-14	17	29												Over(Hustrun,Some(Ligga)) Vand(Simson,Jefta) Vand(Hustrun,Jefta)	T0 P0 D0 G3	Simson:ort	forslag
+14	17	29												Over(Hustrun,Some(Ligga)) Vand(Simson,Jefta) Vand(Hustrun,Jefta)	T0 P2 D0 G1	Simson:ort	forslag
 14	18	29									Simson			Vand(Simson,Jefta)	T0 P0 D2 G0	Simson:ort	forslag
 14	19	30	hus	T texten: någon går dit	Askelon	P	dag	P	Simson,Männen	P				GaTill(Simson,Jefta,1.8,false) GaTill(Simson,Jefta,2.5,false) GaTill(Simson,Jefta,0.9,false) Over(Simson,Some(Befalla)) Over(Simson,Some(Ta)) GaTill(Simson,Jefta,0.9,false) Over(Simson,Some(Ge))	T0 P0 D0 G5		
 14	20	30															
@@ -457,7 +457,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	16	34															
 16	17	34									Simson			Vand(Simson,Delila)	T0 P0 D1 G0		
 16	18	34									Delila	pengar*1		Vand(Delila,Någon) GaTill(Folket,Delila,1.8,false)	T0 P0 D4 G1		
-16	19	34										skära*1		Vand(Delila,Simson)	T0 P0 D0 G1		
+16	19	34										skära*1		Vand(Delila,Simson)	T0 P1 D0 G0		
 16	20	34									Delila,Simson			Over(Delila,Some(Skrika)) Sova(Simson,false) Vand(Simson,Delila)	T0 P0 D3 G0		
 16	21	34															
 16	22	34															
@@ -473,7 +473,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	1	35	äng	P planens platssort byts	Gaza	P	dag	P	Mika,Mikas mor,Israel	P							
 17	2	35									Mika,Mikas mor			Vand(Mika,Filistéerna) Vand(Mikasmor,Filistéerna)	T0 P0 D2 G0		
 17	3	35									Mikas mor	pengar*1		Vand(Mikasmor,Filistéerna)	T0 P0 D1 G0		
-17	4	35										pengar*1,gudabild*1		GaBort(Mika) Over(Mika,Some(Ta)) GaTill(Mika,Filistéerna,0.9,false) Over(Mika,Some(Ge))	T0 P0 D0 G3		
+17	4	35										pengar*1,gudabild*1		GaBort(Mika) Over(Mika,Some(Ta)) GaTill(Mika,Filistéerna,0.9,false) Over(Mika,Some(Ge))	T0 P1 D0 G2		
 17	5	35															
 17	6	35															
 17	7	36	stad	T texten: någon går dit	Betlehem	P	dag	P	Juda	P							

@@ -436,7 +436,7 @@ pub fn strikt_subjekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Op
 /// ("han sa", "sa han"; objektet heter "honom"). Bara när det är säkert: exakt en person av rätt kön (en grupp för "de")
 /// nämns i meningen före eller tidigare i samma mening, och ingen okänd person (ett namn med stor bokstav som varken är en
 /// roll eller en plats) står där. Annars gissar regissören som förut.
-pub fn pronomen_subjekt(o: &[&str], vi: usize, fore_meningen: &str, fore_satsen: &str, okand: bool, namn_nu: &[(String, String)], fortsatt: (Option<Roll>, Option<Roll>)) -> Option<Roll> {
+pub fn pronomen_subjekt(o: &[&str], vi: usize, fore_meningen: &str, fore_satsen: &str, okand: bool, namn_nu: &[(String, String)], fortsatt: (Option<Roll>, Option<Roll>), scenens: (Option<Roll>, Option<Roll>)) -> Option<Roll> {
     if okand || vi >= o.len() { return None; }
     let nom = |w: &str| matches!(w, "han" | "hon" | "de");
     let (pi, p) = if vi >= 1 && nom(o[vi - 1]) { (vi - 1, o[vi - 1]) } else if vi + 1 < o.len() && nom(o[vi + 1]) { (vi + 1, o[vi + 1]) } else { return None };
@@ -446,7 +446,9 @@ pub fn pronomen_subjekt(o: &[&str], vi: usize, fore_meningen: &str, fore_satsen:
     // någon som nämndes tidigare, och namnen däremellan är objekt: inte säkert
     // – utom när den som pronomenet säkert var i meningen före är den ende av sitt kön som nämns ("Jesus gick … Han sa")
     let upprepat = format!(" {text} ").split(|c: char| !c.is_alphanumeric()).any(|w| w == p);
-    let fortsatt = match p { "han" => fortsatt.0, "hon" => fortsatt.1, _ => None };
+    // den ende mannen (kvinnan) som nämnts i hela scenen hittills ("Jesus började undervisa vid sjön … Och han lärde dem")
+    let ensam = match p { "han" => scenens.0, "hon" => scenens.1, _ => None };
+    let fortsatt = match p { "han" => fortsatt.0, "hon" => fortsatt.1, _ => None }.or(ensam);
     if upprepat && fortsatt.is_none() { return None; }
     let ow: Vec<&str> = text.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
     let mut personer: Vec<Roll> = namn_i_sats(&ow, namn_nu).into_iter().map(|x| genom_namn(x.2, namn_nu)).collect();
@@ -478,7 +480,7 @@ pub fn pronomen_subjekt(o: &[&str], vi: usize, fore_meningen: &str, fore_satsen:
     let agent = !kvinna && ow.iter().any(|w| w.ends_with("aren") && w.chars().count() > 5);
     let annan = okant_namn || rollord || agent || if kvinna { HON.iter().any(|w| ow.contains(w)) } else { HAN.iter().any(|w| ow.contains(w)) };
     if upprepat { let r = fortsatt?; return if k.iter().all(|x| *x == r) && !annan { Some(r) } else { None }; }
-    if k.len() == 1 && !annan { Some(k[0]) } else { None }
+    if k.len() == 1 && !annan { Some(k[0]) } else if k.is_empty() && !annan { ensam } else { None }
 }
 /// ett namn med stor bokstav i berättarens mening (inte först) som varken är en roll, en plats eller Gud: en okänd person
 pub fn okand_person(m: &str) -> bool {
@@ -590,6 +592,10 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
     let (mut forra_m, mut forra_ml) = (String::new(), String::new());
     // den som "han"/"hon" säkert var (namn eller säkert pronomen) i meningen före, och i meningen nu
     let (mut fort_han, mut fort_hon): (Option<Roll>, Option<Roll>) = (None, None);
+    // alla personer (namn ur texten och de som talar) i scenen hittills; nollställs vid ny scen och nytt kapitel
+    let mut i_scenen: Vec<Roll> = vec![];
+    let mut scen_kap = 0u32;
+    let mut gud_i_scenen = false;
     let (mut nu_han, mut nu_hon): (Option<Option<Roll>>, Option<Option<Roll>>) = (None, None);
     for (kap, vers, delar) in rader.into_iter() {
         let namn_nu: Vec<(String, String)> = plan.get(&(kap, vers)).map(|p| p.namn.clone()).unwrap_or_default();
@@ -610,6 +616,9 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         let mut h = vec![];
         // de som texten låter resa till en plats i den här takten ("X drog till Y"): kommer gående in om scenen byts
         let mut resenarer: Vec<Roll> = vec![];
+        if ny_scen || *kap != scen_kap { i_scenen.clear(); scen_kap = *kap; gud_i_scenen = false; }
+        // de som talar i versen är där ("Petrus svarade" gör Petrus till en man i scenen)
+        for d in delar.iter().filter(|d| d.0 == "tal") { if let Some(r) = Roll::ur_namn(&d.1) { if r.info().slag == RollSlag::Person && !i_scenen.contains(&r) { i_scenen.push(r); } } }
         // vem som gör vad: hur många verb fick sitt subjekt ur texten (namn vid verbet), hur många gissades, och hur många
         // gånger texten sa någon annan än regissörens gissning (Versregistrets kvitto)
         let (mut subjekt_t, mut subjekt_g, mut subjekt_rattat, mut subjekt_p, mut subjekt_d) = (0u16, 0u16, 0u16, 0u16, 0u16);
@@ -627,6 +636,14 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                 // meningen före och om någon okänd person (stort namn som inte är en roll eller plats) står i den eller i denna
                 let (fore_ml, okand) = (std::mem::replace(&mut forra_ml, ml.clone()), okand_person(m) || okand_person(&std::mem::replace(&mut forra_m, m.to_string())));
                 let mut tidigare = String::new();
+                // namnen i meningen läggs till scenens personer (efter att meningens pronomen räknats ut, se nedan)
+                let meningens: Vec<Roll> = { let ow: Vec<&str> = ml.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect(); namn_i_sats(&ow, &namn_nu).into_iter().map(|x| genom_namn(x.2, &namn_nu)).collect() };
+                let ensam = |kvinna: bool, lista: &Vec<Roll>| -> Option<Roll> { let k: Vec<&Roll> = lista.iter().filter(|r| r.info().besk.starts_with("kvinna") == kvinna).collect(); if k.len() == 1 { Some(*k[0]) } else { None } };
+                // scenens personer före den här meningen (namn längre fram i meningen är ofta objekt: "… som Salomo hade gjort");
+                // nämns Gud i scenen kan "han" vara Gud – då gäller inte regeln för män
+                if [" herren ", " herrens ", " gud ", " guds ", " herre "].iter().any(|w| ml.contains(w)) { gud_i_scenen = true; }
+                let scenens = (if gud_i_scenen { None } else { ensam(false, &i_scenen) }, ensam(true, &i_scenen));
+                for r in &meningens { if !i_scenen.contains(r) { i_scenen.push(*r); } }
                 // meningen före lämnar vem "han"/"hon" var; en mening utan säkert subjekt lämnar inget
                 fort_han = nu_han.take().flatten(); fort_hon = nu_hon.take().flatten();
                 // satser: vid komma och vid " där " ("firade ner bädden där den lame låg": den lame är subjekt i bisatsen)
@@ -680,7 +697,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                                 let mut o2 = so.unwrap_or(obj);
                                 if o2 == s2 { o2 = if sub != s2 { sub } else { obj }; }
                                 // "han"/"hon"/"de" vid verbet: den enda som kan avses (meningen före och det som stått före i meningen)
-                                let sp = if st.is_none() && facit.is_none() { pronomen_subjekt(&ord, i, &fore_ml, &fore_satsen, okand, &namn_nu, (fort_han, fort_hon)).map(|r| genom_namn(r, &namn_nu)) } else { None };
+                                let sp = if st.is_none() && facit.is_none() { pronomen_subjekt(&ord, i, &fore_ml, &fore_satsen, okand, &namn_nu, (fort_han, fort_hon), scenens).map(|r| genom_namn(r, &namn_nu)) } else { None };
                                 // samma person under ett kortare namn ("Johannes" i versen före, "Johannes döparen" nu): regissörens roll gäller
                                 let sp = sp.map(|r| { let (a, b) = (r.info().namn, sub.info().namn); if b.starts_with(&format!("{a} ")) || a.starts_with(&format!("{b} ")) { sub } else { r } });
                                 let s2 = sp.unwrap_or(s2);
