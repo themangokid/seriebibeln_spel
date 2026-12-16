@@ -128,3 +128,12 @@ pub const KALLOR_FRAGOR: &[(&str, &str, &str, &str)] = &[
      "Ska BibleData in nu?",
      "Ja – det är den källa som saknas för \"på plats eller nämnd\"."),
 ];
+
+/// nästa steg just nu, kort (översikten, gen/oversikt.rs) – det som gör de gula korten gröna
+pub const NASTA_NU: &[&str] = &[
+    "Regissören: låta bibeldatans personer per vers avgöra \"de\" och \"han\" där reglerna inte räcker (11 256 verb gissas).",
+    "Tid och rörelse: resor med \"de\" och att gå därifrån utan att scenen byts.",
+    "Versregistret steg 6–8: vad varje scen ska ladda, en granskningssida där du skriver facit, ritkön ur registret.",
+    "Spelet: figurerna (titta åt håll, skor, kläder för kungar), fler föremål från arbetslistan, fler riktiga banor.",
+    "Sedan: motorn – level editor och granskning utan AI.",
+];
