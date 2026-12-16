@@ -23,8 +23,8 @@ pub const RADER: &[(&str, &[Del])] = &[
     ("2. Besluten per vers (vem, var, när, vad)", &[
         Del { namn: "Manus", lage: Lage::Klart, nu: "texten delad i berättare/repliker + planen per vers, 66 böcker", fil: "src/las.rs, ut/manus/BOK.js" },
         Del { namn: "Regissören", lage: Lage::Delvis, nu: "vem som är i bild, platsbyten, handlingar – räknas fram ur texten med regler; många fel", fil: "src/regi.rs" },
-        Del { namn: "Tid och rörelse", lage: Lage::Saknas, nu: "en scen = en plats; resor och vandringar spelas inte; kameran följer inte handlingen", fil: "(finns inte som del)" },
-        Del { namn: "Versregistret", lage: Lage::Saknas, nu: "planerat 9 dec: ETT beslut per vers med kvitto – aldrig byggt", fil: "prompter/PLAN-VERSREGISTER.md" },
+        Del { namn: "Tid och rörelse", lage: Lage::Saknas, nu: "resorna finns som data (95 resor, vem gick vart – bara förslag); de spelas inte än och kameran följer inte handlingen", fil: "spel/ut/lage/resor.tsv" },
+        Del { namn: "Versregistret", lage: Lage::Delvis, nu: "steg 1–3 av 8 (16 dec): en rad per vers med kvitto, bevisat lika med spelet; regler, spärrhake, facit; spelet läser det inte än", fil: "spel/examples/register.rs, spel/register/BOK.tsv" },
     ]),
     ("3. Spelet (världen som ritas)", &[
         Del { namn: "Världen och fysiken", lage: Lage::Klart, nu: "Rapier; alla böcker provas i rotation; känt fel: klättring", fil: "spel/src/varld.rs (Rapier)" },

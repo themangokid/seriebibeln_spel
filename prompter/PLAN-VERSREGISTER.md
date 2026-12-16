@@ -1,6 +1,8 @@
 # Plan: Versregistret – ett beslut per vers, med kvitto (2026-12-09)
 
-**Bara en plan. Inget är byggt.** Du väljer om och när stegen körs.
+**Läge 2026-12-16: steg 1–3 gjorda** ("fortsätt med vad du vill men se över projektet"): kolumnerna och reglerna i `spel/design/register.rs`, registret `spel/examples/register.rs` → `spel/register/BOK.tsv` (incheckad ögonblicksbild, ~1 MB för hela Bibeln) och `spel/ut/register/REGISTER.md`. Regissören sparar nu varför platsen byttes (`Takt::plats_kvitto`); inget beteende ändrat, och registret bevisar varje körning att spelets väg (manus-texten genom regissören) ger samma plats och samma personer i alla 31 170 verser. Spärrhake och facit (`lib/register_facit.tsv`, tom tills du granskar) i kedjan. Tid: ~12 s för hela Bibeln med beviset (planens budget 2 s gällde registret utan bevis; regissören själv tar ~6 s). Steg 4–8 väntar.
+
+**Ursprungligen bara en plan.** Du väljer om och när stegen körs.
 
 ## Problemet
 

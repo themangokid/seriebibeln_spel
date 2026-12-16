@@ -68,7 +68,10 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
     /// de som seriens plan har i bild i versen (bibel/manus/bocker); None = ingen plan, rollerna räknas fram ur texten
     pub med: Option<Vec<Roll>>,
     /// seriens tid på dygnet som kvällsljus (dag 0, morgon 0,3, kväll/natt 1); None = ingen plan
-    pub kvall: Option<f32> }
+    pub kvall: Option<f32>,
+    /// varför platsen byttes i den här takten (Versregistret, prompter/PLAN-VERSREGISTER.md): källan (T text, P seriens plan,
+    /// R reserv) och regeln. None = ingen ny plats här (den ärvs). Ändrar inget beteende, bara kvittot.
+    pub plats_kvitto: Option<(char, &'static str)> }
 
 /// En känd person får en pil med namnet över huvudet (användarens beslut 2026-12-05): en enskild person med ett
 /// egennamn ("Petrus", "Maria", "Paulus"), inte ett rollord i bestämd form ("Mannen", "Hövitsmannen", "Ängeln").
@@ -378,9 +381,9 @@ pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, Str
 pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> { takter_ur_reserv(rader, facit_pa, Plats::Strand) }
 /// regionen avgör hur platsen ser ut (design/region.rs): "floden" i 2 Mos 2 är Nilen
 pub fn regional(bok: &str, mut takter: Vec<Takt>) -> Vec<Takt> {
-    for t in takter.iter_mut() { let kap = t.kap; for h in t.handlingar.iter_mut() { if let H::Plats(p) = h { if let Plats::Typ(i) = *p {
+    for t in takter.iter_mut() { let kap = t.kap; let kv = &mut t.plats_kvitto; for h in t.handlingar.iter_mut() { if let H::Plats(p) = h { if let Plats::Typ(i) = *p {
         let namn = crate::plats::PLATSER[i as usize].namn;
-        if let Some(r) = crate::region::REGION.iter().find(|r| r.0 == bok && kap >= r.1 && kap <= r.2 && r.3 == namn) { *p = crate::plats::ur_namn(r.4); }
+        if let Some(r) = crate::region::REGION.iter().find(|r| r.0 == bok && kap >= r.1 && kap <= r.2 && r.3 == namn) { *p = crate::plats::ur_namn(r.4); if let Some(k) = kv.as_mut() { k.1 = match k.0 { 'T' => "texten, regional variant", 'P' => "planen, regional variant", _ => "reserv, regional variant" }; } }
     } } } }
     takter
 }
@@ -515,13 +518,14 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         }
         // platsen: första takten får en plats; sedan byts den bara när berättelsen säger att någon går dit
         // ("gick in i synagogan", "kom till Betania") – inte när en plats bara nämns ("berättade det i staden")
+        let mut plats_kv: Option<(char, &'static str)> = None;
         let mut byte = plats_byte(&berattat(&delar));
         // på sjön och texten säger att de går i land: stranden (planen kan stå kvar på sjön, Mark 6:34–44)
         if byte.is_none() && nu == Some(Plats::Sjo) && i_land(&berattat(&delar)) { byte = Some(crate::plats::ur_namn("sjöstrand")); }
         // "lyste i rummet" i ett fängelse är samma rum: ett allmänt rumsord byter inte från en plats inomhus till ett hus
         if let (Some(b), Some(n)) = (byte, nu) { let l = berattat(&delar).to_lowercase(); let inne = |p: Plats| matches!(p, Plats::Typ(i) if crate::plats::PLATSER.get(i as usize).map_or(false, |x| x.inne)); if b != n && inne(n) && inne(b) && !l.contains("huset") && !l.contains("hus ") && !l.contains("salen") { byte = None; } }
         if let (Some(fp), false) = (plats_fran(&berattat(&delar)), scen_fran_text) {
-            if Some(fp) != nu && byte.is_some() { if let Some(t) = ut.get_mut(scen_idx) { let t: &mut Takt = t; if let Some(H::Plats(p)) = t.handlingar.iter_mut().find(|x| matches!(x, H::Plats(_))) { *p = fp; nu = Some(fp); } } }
+            if Some(fp) != nu && byte.is_some() { if let Some(t) = ut.get_mut(scen_idx) { let t: &mut Takt = t; if let Some(H::Plats(p)) = t.handlingar.iter_mut().find(|x| matches!(x, H::Plats(_))) { *p = fp; nu = Some(fp); t.plats_kvitto = Some(('T', "texten: varifrån de kom")); } } }
         }
         // seriens plan: platsens sort när den byts (en ny sort = en ny bild), och vilka som är i bild
         let p_plan = plan.get(&(*kap, *vers));
@@ -532,18 +536,20 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         if forsta {
             forsta = false;
             let hela: String = delar.iter().map(|d| d.2.as_str()).collect();
-            let p = byte.or(serie_p).or_else(|| plats_ur(&hela)).or(forsta_plats).unwrap_or(reserv);
+            let ur = plats_ur(&hela);
+            plats_kv = Some(if byte.is_some() { ('T', "texten: någon går dit") } else if serie_p.is_some() { ('P', "planens platssort") } else if ur.is_some() { ('T', "ett platsord i versen") } else if forsta_plats.is_some() { ('R', "avsnittets första plats") } else { ('R', "bokens plats") });
+            let p = byte.or(serie_p).or(ur).or(forsta_plats).unwrap_or(reserv);
             h.insert(0, H::Plats(p)); nu = Some(p); scen_idx = ut.len(); scen_fran_text = byte.is_some();
             ort_nu = ort_byte(&berattat(&delar)).or_else(|| Some(String::new()));
         } else if let Some(p) = byte.or(serie_byte) {
             let ort = ort_byte(&berattat(&delar));
             let ny_ort = ort.is_some() && ort != ort_nu && ort_nu.is_some();
             if let Some(o) = ort { ort_nu = Some(o); }
-            if Some(p) != nu || ny_ort { h.insert(0, H::Plats(p)); nu = Some(p); scen_idx = ut.len(); scen_fran_text = byte.is_some(); }
+            if Some(p) != nu || ny_ort { plats_kv = Some(if byte.is_some() { ('T', if Some(p) != nu { "texten: någon går dit" } else { "texten: ny ort, samma sort" }) } else { ('P', if Some(p) != nu { "planens platssort byts" } else { "planen: ny ort, samma sort" }) }); h.insert(0, H::Plats(p)); nu = Some(p); scen_idx = ut.len(); scen_fran_text = byte.is_some(); }
         }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
         for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }) });
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv });
     }
     ut
 }

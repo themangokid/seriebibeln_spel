@@ -1,0 +1,86 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	Juda,Noomi,Mannen,Orpa och Rut,Rut,Folket	P				ort_saknas
+1	2	1												ort_saknas
+1	3	1												ort_saknas
+1	4	1												ort_saknas
+1	5	1												ort_saknas
+1	6	1										bröd*1		ort_saknas
+1	7	2	väg	T texten: någon går dit		-	dag	P	Juda,Noomi,Orpa och Rut,Rut,Kvinnorna	P				ort_saknas
+1	8	2									Noomi			ort_saknas
+1	9	2									Noomi			ort_saknas
+1	10	2									Orpa och Rut			ort_saknas
+1	11	2									Noomi			ort_saknas
+1	12	2									Noomi			ort_saknas
+1	13	2									Noomi			ort_saknas
+1	14	2												ort_saknas
+1	15	2									Noomi			ort_saknas
+1	16	2									Rut			ort_saknas
+1	17	2									Rut			ort_saknas
+1	18	2												ort_saknas
+1	19	3	stad	T texten: någon går dit	Betlehem	P	dag	P	Kvinnorna,Noomi,Rut	P	Kvinnorna			
+1	20	3									Noomi			
+1	21	3									Noomi			
+1	22	3												
+2	1	4	åker	P planens platssort byts	Betlehem	P	dag	P	Boas,Noomi,Rut,Förmannen,Tjänaren	P				
+2	2	4									Noomi,Rut			
+2	3	4												
+2	4	4									Boas			
+2	5	4									Boas			
+2	6	4									Förmannen			
+2	7	4									Förmannen			
+2	8	4									Boas			
+2	9	4									Boas			
+2	10	4									Rut			
+2	11	4									Boas			
+2	12	4									Boas			
+2	13	4									Rut			
+2	14	4									Boas	säd*2		
+2	15	4									Boas			
+2	16	4									Boas			
+2	17	4										säd*2		
+2	18	5	stad	T texten: någon går dit	Betlehem	P	dag	P	Rut,Noomi,Boas,Mannen	P				
+2	19	5									Noomi,Rut			
+2	20	5									Noomi			
+2	21	5									Rut			
+2	22	5									Noomi			
+2	23	5										säd*2		
+3	1	5									Noomi			
+3	2	5									Noomi			
+3	3	5									Noomi			
+3	4	5									Noomi			
+3	5	5									Rut			
+3	6	5												
+3	7	5												
+3	8	5												
+3	9	5									Boas,Rut			
+3	10	5									Boas			
+3	11	5									Boas			
+3	12	5									Boas			
+3	13	5					natt	P			Boas			
+3	14	5					dag	P			Boas			
+3	15	5									Boas			
+3	16	5									Noomi			
+3	17	5									Rut			
+3	18	5									Noomi			
+4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			
+4	2	6									Boas			
+4	3	6									Boas			
+4	4	6									Boas,Lösaren			
+4	5	6									Boas			
+4	6	6									Lösaren			
+4	7	6										sandal*1		
+4	8	6									Lösaren	sandal*1		
+4	9	6									Boas			
+4	10	6									Boas			
+4	11	7	stad	T texten: någon går dit	Betlehem	P	dag	P	De äldste,Boas,Rut,Kvinnorna,Noomi,David,Isai,Folket	P	De äldste			
+4	12	7									De äldste			
+4	13	7												
+4	14	7									Kvinnorna			
+4	15	7									Kvinnorna			
+4	16	7												
+4	17	7									Kvinnorna			
+4	18	7												
+4	19	7												
+4	20	7												
+4	21	7												
+4	22	7												

@@ -1,0 +1,55 @@
+// Versregistret (prompter/PLAN-VERSREGISTER.md, planerat 2026-12-09, påbörjat 2026-12-16): ett beslut per vers, med
+// kvitto. Steg 1–3 i planen: kolumnerna (vad spelet bestämmer per vers och var det räknas i dag), registret utan ändrat
+// beteende (byggt ur samma `las::takter` som spelets manus), reglerna med spärrhake och facit. Spelet läser inte
+// registret än (steg 5) – det visar vad spelet redan gör och varför.
+
+/// Källorna, i den ordning de ska gälla (planen steg 4; i dag avgör regissörens egen ordning, kvittot visar vilken som vann)
+pub const KALLOR: &[(char, &str)] = &[
+    ('F', "facit: granskat av dig, låst (lib/register_facit.tsv)"),
+    ('T', "texten: ord i versen (\"gick till\", \"i båten\") eller berättarens föremål"),
+    ('D', "öppna data: bibeldatan (ort, personer) och talardatan"),
+    ('P', "seriens plan (../bibel/manus/bocker)"),
+    ('A', "ärvt: samma scen, samma värde som versen före (tomt fält i registret)"),
+    ('R', "reserv: avsnittets eller bokens plats, dag när planen saknas"),
+];
+
+/// Kolumnerna: (namn, vad, var det räknas i dag, möjliga kvitton)
+pub const KOLUMNER: &[(&str, &str, &str, &str)] = &[
+    ("scen", "scenens nummer i boken; ny scen = ny plats", "src/regi.rs takter_ur_plan (H::Plats först i takten)", "T P R"),
+    ("plats", "platssorten som ritas (stad, öken, sjöstrand …)", "src/regi.rs plats_byte/plats_ur/serieplats, src/regi.rs regional", "T P R A"),
+    ("ort", "orten (Jerusalem, Babel); \"?\" = osäker", "src/las.rs plan (Plan::ort), lib/bibeldata_rattelser.tsv", "D P ?"),
+    ("tid", "tid på dygnet", "src/regi.rs (Takt::kvall ur planens tid)", "P R"),
+    ("i_bild", "personerna i bild i scenen", "src/regi.rs scenens_roller (planens figurer eller texten)", "P T"),
+    ("talare", "vem som talar i versen", "src/delning.rs las_talare + lib/talare_rattelser.tsv", "D"),
+    ("saker", "föremålen berättaren nämner (sort*antal)", "spel/gen/foremal.rs → src/gen/textsaker.rs → Plan::saker", "T"),
+    ("forslag", "förslag från läget över tiden (inget beslut)", "examples/lage.rs → ut/lage/forslag.tsv", "–"),
+];
+
+/// Reglerna som kollar varje vers: (namn, vad, krav). Ett krav måste vara 0; de andra har ett tak (TAK) som bara får gå ner.
+pub const REGLER: &[(&str, &str, bool)] = &[
+    ("spelet_annat", "spelet (manus-texten genom regissören) ger en annan plats eller andra personer än registret", true),
+    ("gud_i_bild", "Gud i bild (får aldrig ske: röst och ljus)", true),
+    ("jesus_i_gt", "Jesus i bild i Gamla testamentet", true),
+    ("talare_tom", "en replik utan talare", true),
+    ("plats_reserv", "en ny scen vars plats bara är en reserv (ingen text, ingen plan)", false),
+    ("ort_saknas", "ingen ort för versen", false),
+    ("ort_osaker", "orten är osäker (planen säger en, bibeldatan hittar den inte)", false),
+    ("ort_hopp", "orten hoppar mer än HOPP_KM från versen före utan att texten säger att någon går (berättande böcker)", false),
+    ("forslag", "versen ligger i en scen med ett förslag från läget över tiden", false),
+];
+
+/// Hopp på kartan: två städer längre isär än så här, eller ett landområde (dess mitt) längre än HOPP_KM_OMRADE
+pub const HOPP_KM: f64 = 30.0;
+pub const HOPP_KM_OMRADE: f64 = 150.0;
+/// ord som säger att någon går eller förs någonstans (då är ett hopp i orten väntat)
+pub const RORELSE: &[&str] = &["gick", "kom", "drog", "for", "reste", "vände", "återvände", "flydde", "begav", "seglade", "vandrade", "förde", "fördes", "ledde", "sände", "tågade", "red", "steg", "kommit", "gått", "dragit", "rest", "flytt", "drev", "jagade", "tog", "hämtade", "följde", "ut", "upp", "ner"];
+
+/// Spärrhaken: taket per regel, satt efter första körningen 2026-12-16. Får bara sänkas (när något rättas).
+pub const TAK: &[(&str, usize)] = &[
+    ("plats_reserv", 0),
+    ("ort_saknas", 6825),
+    ("ort_osaker", 468),
+    ("ort_hopp", 287),
+    // förslagen är inga fel: verktyget får hitta fler när det blir bättre – inget tak
+    ("forslag", usize::MAX),
+];
