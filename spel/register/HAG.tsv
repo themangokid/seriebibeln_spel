@@ -1,0 +1,39 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	Haggai,Josua,Juda,Profeten,Serubbabel,Prästerna,Folket	P				ort_saknas
+1	2	1									Gud			ort_saknas
+1	3	1												ort_saknas
+1	4	1									Gud			ort_saknas
+1	5	1									Gud			ort_saknas
+1	6	1									Gud			ort_saknas
+1	7	1									Gud			ort_saknas
+1	8	1									Gud			ort_saknas
+1	9	1									Gud			ort_saknas
+1	10	1									Gud			ort_saknas
+1	11	1									Gud			ort_saknas
+1	12	1												ort_saknas
+1	13	1									Haggai			ort_saknas
+1	14	1												ort_saknas
+2	1	2	havet	P planens platssort byts		-	dag	P	Haggai,Profeten,Josua,Serubbabel,Prästerna	P				ort_saknas
+2	2	2												ort_saknas
+2	3	2												ort_saknas
+2	4	2									Gud			ort_saknas
+2	5	2									Gud			ort_saknas
+2	6	2									Gud			ort_saknas
+2	7	2									Gud			ort_saknas
+2	8	2									Gud			ort_saknas
+2	9	2									Gud			ort_saknas
+2	10	2												ort_saknas
+2	11	2												ort_saknas
+2	12	2												ort_saknas
+2	13	2									Haggai,Prästerna			ort_saknas
+2	14	2									Gud,Haggai			ort_saknas
+2	15	2									Gud			ort_saknas
+2	16	2									Gud			ort_saknas
+2	17	2									Gud			ort_saknas
+2	18	2									Gud			ort_saknas
+2	19	2									Gud			ort_saknas
+2	20	2												ort_saknas
+2	21	2												ort_saknas
+2	22	2									Gud			ort_saknas
+2	23	2									Gud			ort_saknas
+2	24	2												ort_saknas

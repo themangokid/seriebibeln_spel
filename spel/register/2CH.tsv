@@ -1,0 +1,822 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
+1	1	1	öken	P planens platssort		-	dag	P	Salomo,Furstarna,Israel,Mose	P				ort_saknas
+1	2	1												ort_saknas
+1	3	1												ort_saknas
+1	4	2	stad	P planens platssort byts	Jerusalem	P	dag	P	David,Salomo	P				
+1	5	2												
+1	6	3	templet	P planens platssort byts	Jerusalem	P	dag	P	Salomo,Israel	P				
+1	7	3					natt	P			Gud			
+1	8	3					dag	P			Salomo			
+1	9	3									Salomo			
+1	10	3									Salomo			
+1	11	3									Gud			
+1	12	3									Gud			
+1	13	3												
+1	14	4	stad	P planens platssort byts	Jerusalem	P	dag	P	Kungen,Salomo,Egypten	P		vagn*1		
+1	15	4										pengar*1		
+1	16	4										häst*1		
+1	17	4										vagn*1,pengar*1,häst*1		
+2	1	5	havet	P planens platssort byts	Jerusalem	P	dag	P	Salomo,Hiram,Kungen,David,Furstarna,Folket	P				
+2	2	5									Salomo			
+2	3	5			Tyrus	P					Salomo			
+2	4	5					kvall	P			Salomo			
+2	5	5					dag	P			Salomo			
+2	6	5									Salomo			
+2	7	5									Salomo			
+2	8	5									Salomo			
+2	9	5									Salomo			
+2	10	5									Hiram			
+2	11	5									Hiram			
+2	12	5									Hiram			
+2	13	5									Hiram			
+2	14	5									Hiram			
+2	15	5									Hiram			
+2	16	5			Jerusalem	P								
+2	17	5												
+3	1	6	stad	P planens platssort byts	Jerusalem	P	dag	P	David,Salomo	P				
+3	2	6												
+3	3	6												
+3	4	7	hus	T texten: någon går dit	Jerusalem	P	dag	P	Mannen,David,Furstarna,Folket	P		pengar*1		
+3	5	7										pengar*1,kedja*1		
+3	6	7										pengar*1		
+3	7	7										pengar*1		
+3	8	7										pengar*1		
+3	9	7										pengar*1		
+3	10	7										pengar*1		
+3	11	7												
+3	12	7												
+3	13	7												
+3	14	7												
+3	15	7												
+3	16	7										kedja*1,granatäpple*1		
+3	17	8	templet	T texten: någon går dit	Jerusalem	P	dag	P	Boas,David	P				
+4	1	9	havet	P planens platssort byts	Jerusalem	P	dag	P	David,Prästerna,Furstarna,Folket	P		altare*1		
+4	2	9												
+4	3	9										oxe*2		
+4	4	9										oxe*12		
+4	5	9										bägare*1,lilja*1		
+4	6	9												
+4	7	10	templet	T texten: någon går dit	Jerusalem	P	dag	P	Hiram,Salomo,Prästerna,Kungen	P		pengar*1		
+4	8	10										bord*10,skål*1,pengar*1		
+4	9	10												
+4	10	10												
+4	11	10										skål*1		
+4	12	10												
+4	13	10										granatäpple*1		
+4	14	10										fat*1		
+4	15	10										oxe*12		
+4	16	10												
+4	17	10			Suckot	D								ort_hopp
+4	18	10			Jerusalem	P								ort_hopp
+4	19	10										altare*1,bord*1		
+4	20	10										pengar*1,lampa*1		
+4	21	10										blomma*1,lampa*1,pengar*1		
+4	22	10										skål*1,fyrfat*1,pengar*1		
+5	1	11	stad	P planens platssort byts	Jerusalem	P	dag	P	David,Salomo,De äldste,Israel,Kungen,Leviterna,Prästerna,Egypten,Israels barn,Mose,Mannen,Sångarna,Folket	P		pengar*1		
+5	2	11												
+5	3	11												
+5	4	11												
+5	5	11												
+5	6	11										oxe*2		
+5	7	11										oxe*3		
+5	8	11												
+5	9	11												
+5	10	11			Horeb	P						tavla*2		
+5	11	11												
+5	12	11										cymbal*1,harpa*1,lyra*1,altare*1,trumpet*1		
+5	13	11									Sångarna			
+5	14	11												
+6	1	11									Salomo			
+6	2	11			Jerusalem	D					Salomo			ort_hopp
+6	3	11			Horeb	P								
+6	4	11									Salomo			
+6	5	11									Salomo			
+6	6	11			Jerusalem	D					Salomo			ort_hopp
+6	7	11			Horeb	P					Salomo			ort_hopp
+6	8	11									Salomo			
+6	9	11									Salomo			
+6	10	11									Salomo			
+6	11	11									Salomo			
+6	12	11										altare*1		
+6	13	11												
+6	14	11									Salomo			
+6	15	11									Salomo			
+6	16	11									Salomo			
+6	17	11									Salomo			
+6	18	11									Salomo			
+6	19	11									Salomo			
+6	20	11									Salomo			
+6	21	11									Salomo			
+6	22	11									Salomo			
+6	23	11									Salomo			
+6	24	11									Salomo			
+6	25	11									Salomo			
+6	26	11									Salomo			
+6	27	11									Salomo			
+6	28	11									Salomo			
+6	29	11									Salomo			
+6	30	11									Salomo			
+6	31	11									Salomo			
+6	32	11									Salomo			
+6	33	11									Salomo			
+6	34	11									Salomo			
+6	35	11									Salomo			
+6	36	11									Salomo			
+6	37	11									Salomo			
+6	38	11									Salomo			
+6	39	11									Salomo			
+6	40	11									Salomo			
+6	41	11									Salomo			
+6	42	11									Salomo			
+7	1	11										eld*1		
+7	2	11												
+7	3	11									Israel			
+7	4	11												
+7	5	11										oxe*2		
+7	6	11									Prästerna och Leviterna			
+7	7	12	hus	T texten: någon går dit	Horeb	P	dag	P	Salomo,Kungen,Egyptens,Israel,David,Folket	P				
+7	8	12			?Horeb	?								ort_osaker
+7	9	12			Horeb	P						altare*1		
+7	10	12												
+7	11	12												
+7	12	12					natt	P			Gud			
+7	13	12					dag	P			Gud			
+7	14	12									Gud			
+7	15	12									Gud			
+7	16	12									Gud			
+7	17	12									Gud			
+7	18	12									Gud			
+7	19	12									Gud			
+7	20	12									Gud			
+7	21	12									Gud			
+7	22	12			?Horeb	?					Gud			ort_osaker
+8	1	13	öken	P planens platssort byts	Horeb	P	dag	P	Salomo,Hiram,Israels barn	P				
+8	2	13												
+8	3	13			Hamat	D								
+8	4	13												
+8	5	13			Horon	D								
+8	6	14	stad	P planens platssort byts	Jerusalem	P	dag	P	Ryttarna,Salomo,Folket	P		vagn*1		
+8	7	14												
+8	8	14												
+8	9	14										vagn*1		
+8	10	14												
+8	11	15	hus	T texten: någon går dit	Jerusalem	P	dag	P	Salomo,Faraos dotter,Mose,David,Gudsmannen,Leviterna,Prästerna,Hiram,Folket	P	Salomo			
+8	12	15										altare*1		
+8	13	15										bröd*1		
+8	14	15												
+8	15	15												
+8	16	15												
+8	17	15												
+8	18	15										pengar*1		
+9	1	16	stad	T texten: någon går dit	Jerusalem	P	dag	P	Drottningen,Saba,Salomo	P		kamel*1,skål*1,pengar*1		
+9	2	16												
+9	3	16												
+9	4	17	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiram,Drottningen,Kungen,Saba,Salomo,Mannen,Juda,Sångarna,Egyptens,Egypten,Jerobeam,Profeten,Israel,Rehabeam,Folket	P		bord*1		
+9	5	17									Drottningen			
+9	6	17									Drottningen			
+9	7	17									Drottningen			
+9	8	17									Drottningen			
+9	9	17										pengar*1,skål*1		
+9	10	17										pengar*1		
+9	11	17										harpa*1,lyra*1		
+9	12	17												
+9	13	17										pengar*1		
+9	14	17										pengar*1		
+9	15	17										sköld*1,pengar*1		
+9	16	17										sköld*1,pengar*1		
+9	17	17										pengar*1		
+9	18	17										fotpall*1,pengar*1,lejon*2		
+9	19	17										lejon*12		
+9	20	17										pengar*1,kruka*1,amfora*1		
+9	21	17										pengar*1		
+9	22	17												
+9	23	17												
+9	24	17										pengar*1,skål*1,häst*1		
+9	25	17										häst*1,vagn*1		
+9	26	17												
+9	27	17										pengar*1		
+9	28	17										häst*1		
+9	29	17												
+9	30	17												
+9	31	17												
+10	1	18	stad	P planens platssort byts	Sikem	P	dag	P	Israel,Rehabeam,Sikem,Egypten,Jerobeam,Salomo,Sångarna,De äldste,Männen,Kungen,Ahia,Juda,Gudsmannen,Semaja,Leviterna,Prästerna,Eliab,Sönerna,Drottningen,Abia,Profeten,Jerobeam och Israel,Folket,Israel och Rehabeam	P				
+10	2	18			Egypten	P							Rehabeam:ort	forslag
+10	3	18											Rehabeam:ort	forslag
+10	4	18									Jerobeam och Israel		Rehabeam:ort	forslag
+10	5	18									Rehabeam		Rehabeam:ort	forslag
+10	6	18									Rehabeam		Rehabeam:ort	forslag
+10	7	18									De äldste		Rehabeam:ort	forslag
+10	8	18											Rehabeam:ort	forslag
+10	9	18									Rehabeam		Rehabeam:ort	forslag
+10	10	18									Männen		Rehabeam:ort	forslag
+10	11	18									Männen		Rehabeam:ort	forslag
+10	12	18											Rehabeam:ort	forslag
+10	13	18											Rehabeam:ort	forslag
+10	14	18									Rehabeam		Rehabeam:ort	forslag
+10	15	18											Rehabeam:ort	forslag
+10	16	18									Israel		Rehabeam:ort	forslag
+10	17	18											Rehabeam:ort	forslag
+10	18	18			Jerusalem	P						vagn*1	Rehabeam:ort	forslag
+10	19	18											Rehabeam:ort	forslag
+11	1	18											Rehabeam:ort	forslag
+11	2	18											Rehabeam:ort	forslag
+11	3	18											Rehabeam:ort	forslag
+11	4	18									Gud		Rehabeam:ort	forslag
+11	5	18											Rehabeam:ort	forslag
+11	6	18											Rehabeam:ort	forslag
+11	7	18											Rehabeam:ort	forslag
+11	8	18											Rehabeam:ort	forslag
+11	9	18											Rehabeam:ort	forslag
+11	10	18											Rehabeam:ort	forslag
+11	11	18										amfora*1	Rehabeam:ort	forslag
+11	12	18										sköld*1,spjut*1	Rehabeam:ort	forslag
+11	13	18											Rehabeam:ort	forslag
+11	14	18											Rehabeam:ort	forslag
+11	15	18										oxe*1	Rehabeam:ort	forslag
+11	16	18											Rehabeam:ort	forslag
+11	17	18											Rehabeam:ort	forslag
+11	18	18											Rehabeam:ort	forslag
+11	19	18											Rehabeam:ort	forslag
+11	20	18											Rehabeam:ort	forslag
+11	21	18											Rehabeam:ort	forslag
+11	22	18											Rehabeam:ort	forslag
+11	23	18											Rehabeam:ort	forslag
+12	1	18											Rehabeam:ort	forslag
+12	2	18											Rehabeam:ort	forslag
+12	3	18										stridsvagnar*1	Rehabeam:ort	forslag
+12	4	18											Rehabeam:ort	forslag
+12	5	18									Semaja		Rehabeam:ort	forslag
+12	6	18									Israel och Rehabeam		Rehabeam:ort	forslag
+12	7	18									Gud		Rehabeam:ort	forslag
+12	8	18									Gud		Rehabeam:ort	forslag
+12	9	19	hus	T texten: någon går dit	Jerusalem	P	dag	P	Egypten,Kungen,Salomo,Rehabeam,Juda,Jerobeam,Profeten,Abia	P		sköld*1,pengar*1		
+12	10	19										sköld*1		
+12	11	19												
+12	12	19												
+12	13	19												
+12	14	19												
+12	15	19												
+12	16	19												
+13	1	20	stad	P planens platssort byts	Jerusalem	P	dag	P	Abia,Juda,Jerobeam	P				
+13	2	20												
+13	3	20												
+13	4	21	berg	T texten: någon går dit	Jerusalem	P	dag	P	Abia,Jerobeam,Juda,Prästerna,Leviterna,Israel,Israels barn,Betel,Efron,Profeten	P	Abia			
+13	5	21									Abia			
+13	6	21									Abia			
+13	7	21									Abia			
+13	8	21									Abia			
+13	9	21									Abia			
+13	10	21									Abia			
+13	11	21					kvall	P			Abia			
+13	12	21					dag	P			Abia			
+13	13	21												
+13	14	21										trumpet*1		
+13	15	21												
+13	16	21												
+13	17	21												
+13	18	21												
+13	19	21												
+13	20	21												
+13	21	21												
+13	22	21												
+14	1	22	stad	P planens platssort byts	Jerusalem	P	dag	P	Abia,Asa,Juda,Etiopiern,Folket,Asarja,Profeten,Efraim,Israel,Simeon	P				
+14	2	22												
+14	3	22										altare*1		
+14	4	22												
+14	5	22												
+14	6	22												
+14	7	22									Asa			
+14	8	22										sköld*1,spjut*1,båge*1		
+14	9	22										vagn*1		
+14	10	22												
+14	11	22									Asa			
+14	12	22												
+14	13	22												
+14	14	22												
+14	15	22										kamel*1		
+15	1	22												
+15	2	22									Asarja			
+15	3	22									Asarja			
+15	4	22									Asarja			
+15	5	22									Asarja			
+15	6	22									Asarja			
+15	7	22									Asarja			
+15	8	22										avgud*1,altare*1		
+15	9	22												
+15	10	22												
+15	11	22										oxe*2		
+15	12	22												
+15	13	22												
+15	14	22										trumpet*1,basun*1		
+15	15	22												
+15	16	22										avgudabild*1		
+15	17	22												
+15	18	23	hus	T texten: någon går dit	Jerusalem	P	dag	P		P		pengar*1,kruka*1,amfora*1		
+15	19	23												
+16	1	24	grav	P planens platssort byts	Jerusalem	P	dag	P	Asa,Juda	P				
+16	2	25	stad	T texten: någon går dit	Damaskus	P	dag	P	Asa,Hadad,Folket,Juda,Hanani	P		pengar*1		
+16	3	25									Asa			
+16	4	25												
+16	5	25												
+16	6	25												
+16	7	25									Hanani			
+16	8	25									Hanani			
+16	9	25									Hanani			
+16	10	26	fängelse	T texten: någon går dit	Damaskus	P	dag	P	Asa,Juda,Folket	P				
+16	11	26										rulle*1		
+16	12	26												
+16	13	26												
+16	14	26										bädd*1,skål*1		
+17	1	27	stad	P planens platssort byts	Damaskus	P	dag	P	Israel,Josafat,Asa,Efraim,Juda,Obadja,Sakarja,Adonia,Asael,Jonatan,Joram,Leviterna,Prästerna,Semaja,Tobia,Folket,Filisteerna,Befälhavaren,Johanan,Amasja,Kungen,Ahab,Filistéerna	P				
+17	2	27												
+17	3	27												
+17	4	27												
+17	5	27												
+17	6	27												
+17	7	27												
+17	8	27												
+17	9	27												
+17	10	27												
+17	11	27										pengar*1,tacka*1,get*1		
+17	12	27			Jerusalem	P								ort_hopp
+17	13	27												
+17	14	27												
+17	15	27												
+17	16	27												
+17	17	27										båge*1,sköld*1		
+17	18	27												
+17	19	27												
+18	1	27												
+18	2	28	stad	T texten: ny ort, samma sort	Gilead	P	dag	P	Ahab,Gilead,Josafat,Juda,Profeterna,Mannen,Sidkia,Budbäraren,Mika,Kungen,Ben-Hadad,Befälhavarna,Folket	P		oxe*2		
+18	3	28									Ahab,Josafat			
+18	4	28									Josafat			
+18	5	28									Ahab,Profeterna			
+18	6	28									Josafat			
+18	7	28									Ahab,Josafat			
+18	8	28									Ahab			
+18	9	28												
+18	10	28									Sidkia			
+18	11	28									Profeterna			
+18	12	28									Budbäraren			
+18	13	28									Mika			
+18	14	28									Ahab,Mika			
+18	15	28									Ahab			
+18	16	28									Mika			
+18	17	28									Ahab			
+18	18	28									Mika			
+18	19	28									Mika			
+18	20	28									Mika			
+18	21	28									Mika			
+18	22	28									Mika			
+18	23	28									Sidkia			
+18	24	28									Mika			
+18	25	28									Ahab			
+18	26	28									Ahab			
+18	27	28									Mika			
+18	28	28												
+18	29	28									Ahab			
+18	30	28									Ben-Hadad	vagn*1		
+18	31	28									Befälhavarna	vagn*1		
+18	32	28										vagn*1		
+18	33	28									Ahab	båge*1,vagn*1		
+18	34	28										vagn*1		
+19	1	29	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Josafat,Juda,Kungen,Jehu,Seba,Leviterna,Prästerna,Folket	P				
+19	2	29									Jehu			
+19	3	29									Jehu			
+19	4	29												
+19	5	29												
+19	6	29									Josafat			
+19	7	29									Josafat			
+19	8	29												
+19	9	29									Josafat			
+19	10	29									Josafat			
+19	11	29									Josafat			
+20	1	30	havet	P planens platssort byts	Jerusalem	P	dag	P	Josafat,Männen,Juda,Benaja,Jahasiel,Sakarja,Folket	P				
+20	2	30									Männen			
+20	3	30												
+20	4	30												
+20	5	30												
+20	6	30									Josafat			
+20	7	30									Josafat			
+20	8	30									Josafat			
+20	9	30									Josafat			
+20	10	30									Josafat			
+20	11	30									Josafat			
+20	12	30									Josafat			
+20	13	30												
+20	14	30												
+20	15	30									Jahasiel			
+20	16	30									Jahasiel			
+20	17	30									Jahasiel			
+20	18	31	äng	P planens platssort byts	Jerusalem	P	dag	P	Josafat,Juda,Leviterna	P				
+20	19	31												
+20	20	32	öken	P planens platssort byts	Jerusalem	P	dag	P	Josafat,Leviterna,Männen,Hären,Juda,Seirs,Folket,Soldaterna	P	Josafat			
+20	21	32									Männen			
+20	22	32												
+20	23	32												
+20	24	32												
+20	25	32												
+20	26	32												
+20	27	33	stad	T texten: någon går dit	Jerusalem	P	dag	P	Josafat,Juda,Folket,Jehu,Ahasja,Profeten,Joram,Asarja,Sakarja,Furstarna,Israel,David,Edom,Elia,Atalja,Gilead,Hasael,Kungen,Männen	P				
+20	28	33										lyra*1,harpa*1,trumpet*1		
+20	29	33												
+20	30	33												
+20	31	33												
+20	32	33												
+20	33	33												
+20	34	33										rulle*1		
+20	35	33												
+20	36	33												
+20	37	33									Profeten			
+21	1	33												
+21	2	33												
+21	3	33										pengar*1		
+21	4	33										svärd*1		
+21	5	33												
+21	6	33												
+21	7	33										lampa*1		
+21	8	33												
+21	9	33					natt	P				vagn*1		
+21	10	33					dag	P						
+21	11	33												
+21	12	33									Elia			
+21	13	33									Elia			
+21	14	33									Elia			
+21	15	33									Elia			
+21	16	33												
+21	17	33												
+21	18	33												
+21	19	33												
+21	20	33												
+22	1	33												
+22	2	33												
+22	3	33												
+22	4	33												
+22	5	33			Gilead	P								
+22	6	33			Jisreel	P								
+22	7	33												
+22	8	33												
+22	9	33			Samaria	P					Männen			
+22	10	34	hus	T texten: någon går dit	Samaria	P	dag	P	Atalja,Juda,Joas,Prästen	P				
+22	11	34												
+22	12	34												
+23	1	35	stad	P planens platssort byts	Samaria	P	dag	P	Asarja,Ismael,Juda,Leviterna,Gilead,Prästen,Kungen,David,Folket,Atalja,Furstarna,Sångarna,Hären,Mose,Prästerna,Joas,Seba,Prästen och Jehoiadas söner,Soldaterna	P			Mose:nämnd	forslag
+23	2	35			Jerusalem	P							Mose:nämnd	forslag
+23	3	35									Prästen		Mose:nämnd	forslag
+23	4	35									Prästen		Mose:nämnd	forslag
+23	5	35									Prästen		Mose:nämnd	forslag
+23	6	35									Prästen		Mose:nämnd	forslag
+23	7	35									Prästen		Mose:nämnd	forslag
+23	8	35											Mose:nämnd	forslag
+23	9	35										spjut*12,sköld*1	Mose:nämnd	forslag
+23	10	35										altare*1	Mose:nämnd	forslag
+23	11	35									Prästen och Jehoiadas söner	krona*1	Mose:nämnd	forslag
+23	12	35											Mose:nämnd	forslag
+23	13	35									Atalja	trumpet*1	Mose:nämnd	forslag
+23	14	35									Prästen		Mose:nämnd	forslag
+23	15	35											Mose:nämnd	forslag
+23	16	35											Mose:nämnd	forslag
+23	17	35										altare*1	Mose:nämnd	forslag
+23	18	35											Mose:nämnd	forslag
+23	19	35											Mose:nämnd	forslag
+23	20	35											Mose:nämnd	forslag
+23	21	35										svärd*1	Mose:nämnd	forslag
+24	1	35											Mose:nämnd	forslag
+24	2	35											Mose:nämnd	forslag
+24	3	35											Mose:nämnd	forslag
+24	4	35											Mose:nämnd	forslag
+24	5	35									Joas		Mose:nämnd	forslag
+24	6	35									Joas		Mose:nämnd	forslag
+24	7	36	hus	T texten: någon går dit	Jerusalem	P	dag	P	Atalja,Sönerna,Israel,Juda,Mose,Furstarna,Kungen,Folket,Kungarna	P				
+24	8	36										kista*1		
+24	9	36												
+24	10	36										kista*1		
+24	11	36										kista*1,pengar*1		
+24	12	36												
+24	13	36												
+24	14	36										pengar*1		
+24	15	36												
+24	16	36												
+24	17	36												
+24	18	37	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Folket,Sakarja,Prästen,Joas,Soldaterna	P		avgud*1		
+24	19	37												
+24	20	37									Sakarja			
+24	21	37												
+24	22	37									Sakarja			
+24	23	38	stad	T texten: ny ort, samma sort	Damaskus	P	dag	P	Hären,Juda,Kungen,Joas,Folket,Prästen,Amasja,Mose,Israel,Gudsmannen,Efraim,Seirs,Profeten,Jehu,Soldaterna	P				
+24	24	38												
+24	25	38										bädd*1		
+24	26	38												
+24	27	38												
+25	1	38			Jerusalem	P								ort_hopp
+25	2	38												
+25	3	38												
+25	4	38										rulle*1		
+25	5	38										spjut*1,sköld*1		
+25	6	38										pengar*1		
+25	7	38									Gudsmannen			
+25	8	38									Gudsmannen			
+25	9	38									Amasja,Gudsmannen			
+25	10	38												
+25	11	38												
+25	12	38												
+25	13	38												
+25	14	38										rökelsekar*1		
+25	15	38									Profeten			
+25	16	38									Amasja,Profeten			
+25	17	38									Amasja			
+25	18	38									Jehoash (eng)			
+25	19	38									Jehoash (eng)			
+25	20	38												
+25	21	38												
+25	22	38												
+25	23	38												
+25	24	39	stad	T texten: ny ort, samma sort	Samaria	P	dag	P	Edom,Joas,Amasja,Juda,Prästen,Folket,Kungen,Sakarja,Filisteerna,Egyptens,Filistéerna	P		pengar*1		
+25	25	39												
+25	26	39										rulle*1		
+25	27	39			Jerusalem	P								
+25	28	39										häst*1		
+26	1	39												
+26	2	39												
+26	3	39												
+26	4	39												
+26	5	39												
+26	6	39												
+26	7	39												
+26	8	39												
+26	9	39										torn*1		
+26	10	40	öken	P planens platssort byts	Karmel	P	dag	P	Hananja,Fienden,Kungen,Hären,Soldaterna	P		torn*1,brunn*1,oxe*2,tacka*2,get*2		ort_hopp
+26	11	40												
+26	12	40												
+26	13	40												
+26	14	40										sköld*1,spjut*1		
+26	15	41	stad	P planens platssort byts	Jerusalem	P	dag	P	Asarja,Prästen,Prästerna,Soldaterna,Prästen och Prästerna	P		torn*1,pil*1		
+26	16	41										rökelsekar*1		
+26	17	41												
+26	18	41									Prästen och Prästerna			
+26	19	42	hus	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Asarja,Jotam,Amos,Jesaja,Profeten,Folket,Kungarna	P		rökelsekar*1		
+26	20	42												
+26	21	42												
+26	22	42												
+26	23	42									Folket			
+27	1	43	stad	P planens platssort byts	Jerusalem	P	dag	P	Jotam,Juda,Ahas,David,Israels barn,Oded,Efraim,Elkana,Kungen,Hären,Asarja,Hiskia,Asarja m.fl.,Furstarna,Mannen,Kungarna,Filisteerna,Folket,Soldaterna,Männen,Filistéerna	P				
+27	2	43												
+27	3	43												
+27	4	43										torn*1		
+27	5	43										pengar*1,säd*2		
+27	6	43												
+27	7	43										rulle*1		
+27	8	43												
+27	9	43												
+28	1	43												
+28	2	43										avgudabild*1		
+28	3	43										eld*1		
+28	4	43												
+28	5	43			Damaskus	P								
+28	6	43												
+28	7	43												
+28	8	43			Samaria	P								
+28	9	43									Oded			
+28	10	43									Oded			
+28	11	43									Oded			
+28	12	43												
+28	13	43									Asarja m.fl.			
+28	14	43												
+28	15	43										åsna*1		
+28	16	43												
+28	17	43												
+28	18	43												
+28	19	43												
+28	20	43												
+28	21	43												
+28	22	43												
+28	23	43									Ahas			
+28	24	44	hus	T texten: någon går dit	Samaria	P	dag	P	Ahas,Juda,Hiskia	P		altare*1		
+28	25	44												
+28	26	44										rulle*1		
+28	27	44			Jerusalem	P								
+29	1	45	stad	P planens platssort byts	Jerusalem	P	dag	P	Abia,Hiskia,David,Leviterna,Prästerna,Asarja,Joas,Joel,Kis,Sakarja,Semaja,Simei,Kungen,Prästerna och Leviterna,Männen	P				
+29	2	45												
+29	3	45												
+29	4	45												
+29	5	45									Hiskia			
+29	6	45									Hiskia			
+29	7	45									Hiskia			
+29	8	45									Hiskia			
+29	9	45									Hiskia			
+29	10	45									Hiskia			
+29	11	45									Hiskia			
+29	12	45												
+29	13	45												
+29	14	45												
+29	15	45												
+29	16	45												
+29	17	45												
+29	18	45									Prästerna och Leviterna			
+29	19	45									Prästerna och Leviterna			
+29	20	46	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Juda,Prästerna,Kungen,Israel,David,Leviterna,Natan,Profeten,Sångarna,Furstarna,Männen,Folket	P				
+29	21	46										oxe*7,tacka*7,get*7,altare*1		
+29	22	46										oxe*1,altare*1,tacka*1		
+29	23	46												
+29	24	46										altare*1		
+29	25	46										cymbal*1,lyra*1,harpa*1		
+29	26	46										trumpet*1		
+29	27	46										altare*1,trumpet*1		
+29	28	46										trumpet*1		
+29	29	46												
+29	30	46												
+29	31	46									Hiskia			
+29	32	46										oxe*1,tacka*1		
+29	33	46										oxe*2		
+29	34	46												
+29	35	46												
+29	36	46												
+30	1	47	stad	P planens platssort byts	Jerusalem	P	dag	P	Efraim,Hiskia,Israel,Juda	P		brev*1		
+30	2	48	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Kungen,Prästerna,Israel,Seba,Folket,Hiskia,Juda,Furstarna,Leviterna	P				
+30	3	48												
+30	4	48												
+30	5	48												
+30	6	48									Hiskia	brev*1		
+30	7	48									Hiskia			
+30	8	48									Hiskia			
+30	9	48									Hiskia			
+30	10	48												
+30	11	48												
+30	12	48												
+30	13	48										bröd*1		
+30	14	48										altare*1		
+30	15	49	hus	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästerna,Gudsmannen,Hiskia,Efraim,Israels barn,Folket,Furstarna,Juda,Israel	P		tacka*1		
+30	16	49												
+30	17	49										tacka*1		
+30	18	49									Hiskia	tacka*1		
+30	19	49									Hiskia			
+30	20	49												
+30	21	49										bröd*1		
+30	22	49												
+30	23	49												
+30	24	49										oxe*1		
+30	25	49												
+30	26	50	stad	T texten: någon går dit	Jerusalem	P	dag	P	Salomo,Prästerna,Efraim,Juda,Hiskia,Leviterna,Folket,Furstarna,Israel,Prästen,Asarja,Leviten,Simei,Asael,Benaja	P				
+30	27	50												
+31	1	50										avgudabild*1,altare*1		
+31	2	50												
+31	3	50					kvall	P						
+31	4	50					dag	P						
+31	5	50										amfora*1		
+31	6	50										oxe*2		
+31	7	50												
+31	8	50												
+31	9	50												
+31	10	50									Prästen			
+31	11	50												
+31	12	50										skål*1,säd*1		
+31	13	50												
+31	14	50										skål*1,säd*1		
+31	15	51	örtagård	T texten: någon går dit	Jerusalem	P	dag	P	Sekanja,Semaja,Folket	P				
+31	16	52	hus	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästerna,Hiskia,Juda	P				
+31	17	52												
+31	18	52												
+31	19	52												
+31	20	52												
+31	21	52												
+32	1	53	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda,Kungen,Sanherib,Hiskia,Männen,Rabsake,Folket,Amos,Jesaja,Profeten	P				
+32	2	53												
+32	3	53												
+32	4	53									Männen			
+32	5	53										torn*1,pil*1,sköld*1		
+32	6	53												
+32	7	53									Hiskia			
+32	8	53									Hiskia			
+32	9	53												
+32	10	53									Rabsake			
+32	11	53									Rabsake			
+32	12	53									Rabsake	altare*1		
+32	13	53									Rabsake			
+32	14	53									Rabsake			
+32	15	53									Rabsake			
+32	16	53												
+32	17	53									Rabsake	brev*1		
+32	18	53												
+32	19	53												
+32	20	53												
+32	21	54	hus	T texten: någon går dit	Jerusalem	P	dag	P	Befälhavarna,Ledarna,Hiskia,Amos	P		svärd*1		
+32	22	54												
+32	23	55	stad	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Juda,Amos,Ledarna,Profeten,Israels barn,David,Salomo,Mose,Folket,Josia,Safan,Hilkia,Efraim,Israel,Leviterna,Hantverkarna,Obadja,Sakarja,Prästen,Kungen,Hulda,De äldste,Männen,Prästerna	P				
+32	24	55												
+32	25	55												
+32	26	55												
+32	27	55										pengar*1,skål*1,sköld*1		
+32	28	55										amfora*1,oxe*2,tacka*3,get*3		
+32	29	55										tacka*3,get*3		
+32	30	55												
+32	31	55												
+32	32	55										rulle*1		
+32	33	55												
+33	1	55												
+33	2	55												
+33	3	55										altare*1		
+33	4	55										altare*1		
+33	5	55										altare*1		
+33	6	55										eld*1		
+33	7	55										avgudabild*1,avgud*1		
+33	8	55												
+33	9	55												
+33	10	55												
+33	11	55			Babylon	P								
+33	12	55												
+33	13	55			Jerusalem	P								ort_hopp
+33	14	55												
+33	15	55										avgud*1,altare*1		
+33	16	55										altare*1		
+33	17	55												
+33	18	55										rulle*1		
+33	19	55										avgudabild*1		
+33	20	55												
+33	21	55												
+33	22	55										avgudabild*1		
+33	23	55												
+33	24	55												
+33	25	55												
+34	1	55												
+34	2	55												
+34	3	55										avgudabild*1		
+34	4	55										avgudabild*1		
+34	5	55										altare*1		
+34	6	55												
+34	7	55										altare*1,avgudabild*1,avgud*1		
+34	8	55												
+34	9	55										pengar*1		
+34	10	55												
+34	11	55										pengar*1		
+34	12	55												
+34	13	55												
+34	14	55										pengar*1,rulle*1		
+34	15	55									Hilkia			
+34	16	55									Safan	rulle*1		
+34	17	55									Safan			
+34	18	55									Safan			
+34	19	55												
+34	20	55												
+34	21	55									Josia			
+34	22	55												
+34	23	55									Hulda			
+34	24	55									Hulda			
+34	25	55									Hulda			
+34	26	55									Hulda			
+34	27	55									Hulda			
+34	28	55									Hulda			
+34	29	55												
+34	30	56	hus	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Kungen,Leviterna,Prästerna,Folket	P				
+34	31	56										rulle*1		
+34	32	57	stad	T texten: någon går dit	Jerusalem	P	dag	P	Israel,Josia,Prästerna,Leviterna,Furstarna,Hilkia,Sakarja,Semaja,Mose,Folket,David,Sångarna,Juda,Profeten,Egypten,Kungen,Neko,Mannen,Jeremia,Nebukadnessar,Sidkia,Hulda,Kores	P				
+34	33	57										avgud*1		
+35	1	57										tacka*1		
+35	2	57												
+35	3	57									Josia			
+35	4	57									Josia			
+35	5	57									Josia			
+35	6	57									Josia			
+35	7	57										tacka*3,get*3,oxe*1		
+35	8	57										tacka*1,get*1,oxe*2		
+35	9	57										tacka*1,get*1,oxe*2		
+35	10	57												
+35	11	57										tacka*1		
+35	12	57										rulle*1,oxe*2		
+35	13	57										tacka*1,eld*1		
+35	14	57					natt	P						
+35	15	57					dag	P						
+35	16	57										altare*1		
+35	17	57										bröd*1		
+35	18	57												
+35	19	57												
+35	20	57			Egypten	P								
+35	21	57									Neko			
+35	22	57												
+35	23	57									Josia			
+35	24	57			Jerusalem	P						vagn*1		
+35	25	57												
+35	26	57												
+35	27	57										rulle*1		
+36	1	57												
+36	2	57												
+36	3	57										pengar*1		
+36	4	57			Egypten	P								
+36	5	57			Jerusalem	P								ort_hopp
+36	6	57			Babylon	P								
+36	7	57												
+36	8	57										rulle*1		
+36	9	57			Jerusalem	P								ort_hopp
+36	10	57			Babylon	P								
+36	11	57			Jerusalem	P								ort_hopp
+36	12	57												
+36	13	57												
+36	14	57												
+36	15	57												
+36	16	57												
+36	17	57										svärd*1		
+36	18	57			Babylon	P								
+36	19	57										eld*1		
+36	20	57										svärd*1		
+36	21	57												
+36	22	57												
+36	23	57									Kores			

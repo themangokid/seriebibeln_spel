@@ -1,0 +1,1152 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
+1	1	1	templet	P planens platssort		-	dag	P	Folket,Elisabet,Herodes,Sakarias,Gabriel,Ängeln,Josef,Maria	P				ort_saknas
+1	2	1												ort_saknas
+1	3	1												ort_saknas
+1	4	1												ort_saknas
+1	5	1												ort_saknas
+1	6	1												ort_saknas
+1	7	1												ort_saknas
+1	8	1												ort_saknas
+1	9	1										lott*1,rökelsekar*1		ort_saknas
+1	10	1												ort_saknas
+1	11	1												ort_saknas
+1	12	1												ort_saknas
+1	13	1									Gabriel			ort_saknas
+1	14	1									Gabriel			ort_saknas
+1	15	1									Gabriel			ort_saknas
+1	16	1									Gabriel			ort_saknas
+1	17	1									Gabriel			ort_saknas
+1	18	1									Sakarias			ort_saknas
+1	19	1									Gabriel			ort_saknas
+1	20	1									Gabriel			ort_saknas
+1	21	1												ort_saknas
+1	22	1												ort_saknas
+1	23	1												ort_saknas
+1	24	1												ort_saknas
+1	25	1									Elisabet			ort_saknas
+1	26	1												ort_saknas
+1	27	1												ort_saknas
+1	28	1									Gabriel			ort_saknas
+1	29	1												ort_saknas
+1	30	1									Gabriel			ort_saknas
+1	31	1									Gabriel			ort_saknas
+1	32	1									Gabriel			ort_saknas
+1	33	1									Gabriel			ort_saknas
+1	34	1									Maria			ort_saknas
+1	35	1									Gabriel			ort_saknas
+1	36	1									Gabriel			ort_saknas
+1	37	1									Gabriel			ort_saknas
+1	38	1									Maria			ort_saknas
+1	39	2	bergsbygd	T texten: någon går dit		-	dag	P	Maria	P				ort_saknas
+1	40	3	hus	T texten: någon går dit		-	dag	P	Elisabet,Sakarias,Maria,Folket,Släktingarna,Johannes döparen,Gabriel,Mannen	P				ort_saknas
+1	41	3												ort_saknas
+1	42	3									Elisabet			ort_saknas
+1	43	3									Elisabet			ort_saknas
+1	44	3									Elisabet			ort_saknas
+1	45	3									Elisabet			ort_saknas
+1	46	3									Maria			ort_saknas
+1	47	3									Maria			ort_saknas
+1	48	3									Maria			ort_saknas
+1	49	3									Maria			ort_saknas
+1	50	3									Maria			ort_saknas
+1	51	3									Maria			ort_saknas
+1	52	3									Maria			ort_saknas
+1	53	3									Maria			ort_saknas
+1	54	3									Maria			ort_saknas
+1	55	3									Maria			ort_saknas
+1	56	3												ort_saknas
+1	57	3												ort_saknas
+1	58	3												ort_saknas
+1	59	3												ort_saknas
+1	60	3									Elisabet			ort_saknas
+1	61	3									Släktingarna			ort_saknas
+1	62	3												ort_saknas
+1	63	3										tavla*1		ort_saknas
+1	64	3												ort_saknas
+1	65	3												ort_saknas
+1	66	3									Alla			ort_saknas
+1	67	3												ort_saknas
+1	68	3									Sakarias			ort_saknas
+1	69	3									Sakarias			ort_saknas
+1	70	3									Sakarias			ort_saknas
+1	71	3									Sakarias			ort_saknas
+1	72	3									Sakarias			ort_saknas
+1	73	3									Sakarias			ort_saknas
+1	74	3									Sakarias			ort_saknas
+1	75	3									Sakarias			ort_saknas
+1	76	3									Sakarias			ort_saknas
+1	77	3									Sakarias			ort_saknas
+1	78	3									Sakarias			ort_saknas
+1	79	3					natt	P			Sakarias			ort_saknas
+1	80	3					dag	P						ort_saknas
+2	1	4	äng	P planens platssort byts		-	dag	P	Mannen,Josef,Maria,Folket,Ängeln,Den himmelska härskaran,Herdarna,Änglarna	P				ort_saknas
+2	2	4												ort_saknas
+2	3	4												ort_saknas
+2	4	4			Betlehem	P								
+2	5	4												
+2	6	4												
+2	7	4												
+2	8	4					natt	P				tacka*3,get*3		
+2	9	4					dag	P						
+2	10	4									Ängeln			
+2	11	4									Ängeln			
+2	12	4									Ängeln			
+2	13	4												
+2	14	4									Den himmelska härskaran			
+2	15	4									Herdarna			
+2	16	4												
+2	17	4												
+2	18	4												
+2	19	4												
+2	20	4												
+2	21	4												
+2	22	5	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mose,Herdarna,Simeon,Folket	P				
+2	23	5												
+2	24	5										duva*1		
+2	25	5												
+2	26	5												
+2	27	6	templet	T texten: någon går dit	Jerusalem	P	dag	P	Föräldrarna,Simeon,Josef,Folket,Maria,Hanna	P				
+2	28	6												
+2	29	6									Simeon			
+2	30	6									Simeon			
+2	31	6									Simeon			
+2	32	6									Simeon			
+2	33	6												
+2	34	6									Simeon			
+2	35	6									Simeon			
+2	36	6												
+2	37	6					natt	P						
+2	38	7	stad	T texten: någon går dit	Jerusalem	P	dag	P	Föräldrarna,Josef,Jesus,Maria,Folket	P				
+2	39	7												
+2	40	7												
+2	41	7												
+2	42	7												
+2	43	7												
+2	44	7												
+2	45	7												
+2	46	7												
+2	47	7												
+2	48	7									Maria			
+2	49	7									Jesus			
+2	50	7												
+2	51	8	stad	T texten: ny ort, samma sort	Nasaret	P	dag	P		P				
+2	52	8												
+3	1	9	öken	P planens platssort byts	?Nasaret	?	dag	P	Filippus,Herodes,Pilatus,Johannes döparen,Kaifas,Sakarias,Profeten,Folket,Publikanerna,Soldaterna,Herodias,Jesus,Eli,Josef,Matteus,Amos,Nahum,Juda,Johanan,Serubbabel,Jona,Simeon,David,Natan,Boas,Isai,Abraham,Isak,Jakob,Lemek,Noa,Adam	P				ort_osaker
+3	2	9												ort_osaker
+3	3	9												ort_osaker
+3	4	9										rulle*1		ort_osaker
+3	5	9												ort_osaker
+3	6	9												ort_osaker
+3	7	9									Johannes döparen			ort_osaker
+3	8	9									Johannes döparen			ort_osaker
+3	9	9									Johannes döparen			ort_osaker
+3	10	9									Folket			ort_osaker
+3	11	9									Johannes döparen			ort_osaker
+3	12	9									Publikanerna			ort_osaker
+3	13	9									Johannes döparen			ort_osaker
+3	14	9									Johannes döparen,Soldaterna			ort_osaker
+3	15	9												ort_osaker
+3	16	9									Johannes döparen			ort_osaker
+3	17	9									Johannes döparen			ort_osaker
+3	18	9												ort_osaker
+3	19	9			Nasaret	P								
+3	20	9												
+3	21	9			?Nasaret	?								ort_osaker
+3	22	9									Gud	duva*1		ort_osaker
+3	23	9			Nasaret	P								
+3	24	9												
+3	25	9												
+3	26	9												
+3	27	9												
+3	28	9												
+3	29	9												
+3	30	9												
+3	31	9												
+3	32	9												
+3	33	9												
+3	34	9												
+3	35	9												
+3	36	9												
+3	37	9												
+3	38	9			?Nasaret	?								ort_osaker
+4	1	10	flod	P planens platssort byts	Nasaret	P	dag	P	Jesus,Satan	P				
+4	2	10												
+4	3	10									Satan			
+4	4	10									Jesus			
+4	5	10												
+4	6	10									Satan			
+4	7	10									Satan			
+4	8	10									Jesus			
+4	9	11	templet	T texten: någon går dit	Jerusalem	P	dag	P	Satan,Jesus	P	Satan			
+4	10	11									Satan			
+4	11	11									Satan			
+4	12	11									Jesus			
+4	13	11												
+4	14	11												
+4	15	11												
+4	16	12	synagoga	T texten: någon går dit	Nasaret	P	dag	P	Folket,Profeten,Mannen,Jesus,Tjänaren	P				
+4	17	12										rulle*1		
+4	18	12									Jesus			
+4	19	12									Jesus			
+4	20	12										rulle*1		
+4	21	12									Jesus			
+4	22	12									Folket			
+4	23	12									Jesus			
+4	24	12									Jesus			
+4	25	12									Jesus			
+4	26	12			Sidon	P					Jesus			ort_hopp
+4	27	12									Jesus			
+4	28	12												
+4	29	12												
+4	30	12			Kapernaum	P								
+4	31	13	stad	T texten: någon går dit	Kapernaum	P	dag	P	Jesus,Folket	P				
+4	32	13												
+4	33	14	synagoga	T texten: någon går dit	Kapernaum	P	dag	P	Mannen,Jesus,Männen,Herodias,Folket	P				
+4	34	14									Den onda anden			
+4	35	14									Jesus			
+4	36	14									Männen			
+4	37	14												
+4	38	14												
+4	39	14												
+4	40	14												
+4	41	14									De onda andarna			
+4	42	14												
+4	43	14									Jesus			
+4	44	14												
+5	1	15	sjöstrand	T texten: någon går dit	Kapernaum	P	dag	P	Jesus,Petrus,Folket,Jakob,Johannes	P				
+5	2	15										fisk*2		
+5	3	15												
+5	4	15									Jesus			
+5	5	15									Petrus			
+5	6	15										fisk*2		
+5	7	15												
+5	8	15									Petrus			
+5	9	15										fisk*2		
+5	10	15									Jesus			
+5	11	15												
+5	12	16	stad	T texten: någon går dit	Kapernaum	P	dag	P	Den spetälske,Jesus	P	Den spetälske			
+5	13	16									Jesus			
+5	14	16									Jesus			
+5	15	16												
+5	16	17	öken	T texten: någon går dit	Kapernaum	P	dag	P	De skriftlärda,Folket	P				
+5	17	17												
+5	18	17										bår*1		
+5	19	18	hus	T texten: någon går dit	Kapernaum	P	dag	P	Jesus,De skriftlärda,Fariséerna,Matteus,De skriftlärda och Fariséerna,Fariséerna och De skriftlärda,Lärjungarna	P		bår*1		
+5	20	18									Jesus			
+5	21	18									De skriftlärda och Fariséerna			
+5	22	18									Jesus			
+5	23	18									Jesus			
+5	24	18									Jesus			
+5	25	18												
+5	26	18									Alla			
+5	27	18									Jesus			
+5	28	18												
+5	29	18										bord*1		
+5	30	18									Fariséerna och De skriftlärda			
+5	31	18									Jesus			
+5	32	18									Jesus			
+5	33	18									Fariséerna och De skriftlärda			
+5	34	18									Jesus			
+5	35	18									Jesus			
+5	36	18									Jesus			
+5	37	18									Jesus			
+5	38	18									Jesus			
+5	39	18									Jesus	amfora*1		
+6	1	19	synagoga	P planens platssort byts	Kapernaum	P	dag	P	Jesus,Lärjungarna,Fariséerna,De skriftlärda,Mannen,De äldste	P		säd*2		
+6	2	19									Fariséerna			
+6	3	19									Jesus			
+6	4	19									Jesus			
+6	5	19									Jesus			
+6	6	19												
+6	7	19												
+6	8	19									Jesus			
+6	9	19									Jesus			
+6	10	19									Jesus			
+6	11	19												
+6	12	20	berg	T texten: någon går dit	Kapernaum	P	natt	P	Andreas,Filippus,Jakob,Johannes,Petrus,Bartolomeus,Tomas,Matteus,Judas Iskariot,Jesus,Folket	P				
+6	13	20					dag	P						
+6	14	20												
+6	15	20												
+6	16	20												
+6	17	20			Tyrus	P								
+6	18	20												
+6	19	20												
+6	20	20									Jesus			
+6	21	20									Jesus			
+6	22	20									Jesus			
+6	23	20									Jesus			
+6	24	20									Jesus			
+6	25	20									Jesus			
+6	26	20									Jesus			
+6	27	20									Jesus			
+6	28	20									Jesus			
+6	29	20									Jesus			
+6	30	20									Jesus			
+6	31	20									Jesus			
+6	32	20									Jesus			
+6	33	20									Jesus			
+6	34	20									Jesus			
+6	35	20									Jesus			
+6	36	20									Jesus			
+6	37	20									Jesus			
+6	38	20									Jesus			
+6	39	20									Jesus			
+6	40	20									Jesus			
+6	41	20									Jesus			
+6	42	20									Jesus			
+6	43	20									Jesus			
+6	44	20									Jesus			
+6	45	20									Jesus			
+6	46	20									Jesus			
+6	47	20									Jesus			
+6	48	20									Jesus			
+6	49	20									Jesus			
+7	1	21	stad	T texten: någon går dit	Kapernaum	P	dag	P	Jesus,De äldste,Judarna,Hövitsmannen,Folket,Soldaterna	P				
+7	2	21												
+7	3	21												
+7	4	21									De äldste			
+7	5	21									De äldste			
+7	6	21									Hövitsmannen			
+7	7	21									Hövitsmannen			
+7	8	21									Hövitsmannen			
+7	9	21									Jesus			
+7	10	22	hus	T texten: någon går dit	Kapernaum	P	dag	P	Tjänaren,Lärjungarna	P				
+7	11	23	stad	T texten: någon går dit	Nain	P	dag	P	Folket,Johannes döparen,Jesus,Lärjungarna,De laglärda,Männen	P				
+7	12	23												
+7	13	23									Jesus			
+7	14	23									Jesus	bår*1		
+7	15	23												
+7	16	23									Folket			
+7	17	23												
+7	18	23												
+7	19	23									Johannes döparen			
+7	20	23									Lärjungarna			
+7	21	23												
+7	22	23									Jesus			
+7	23	23									Jesus			
+7	24	23									Jesus			
+7	25	23									Jesus			
+7	26	23									Jesus			
+7	27	23									Jesus			
+7	28	23									Jesus			
+7	29	23												
+7	30	23												
+7	31	23									Jesus			
+7	32	23									Jesus			
+7	33	23									Jesus			
+7	34	23									Jesus			
+7	35	23									Jesus			
+7	36	24	hus	T texten: någon går dit	Nain	P	dag	P	Farisén,Herodias,Jesus,Gästerna	P		bord*1		
+7	37	24										bord*1,alabasterflaska*1,amfora*1		
+7	38	24										amfora*1		
+7	39	24									Farisén			
+7	40	24									Jesus,Farisén			
+7	41	24									Jesus			
+7	42	24									Jesus			
+7	43	24									Jesus,Farisén			
+7	44	24									Jesus			
+7	45	24									Jesus			
+7	46	24									Jesus			
+7	47	24									Jesus			
+7	48	24									Jesus			
+7	49	24									Gästerna	bord*1		
+7	50	24									Jesus			
+8	1	25	sjöstrand	P planens platssort byts	Nain	P	dag	P	Jesus,Maria,Maria Magdalena,Herodes,Folket	P				
+8	2	25												
+8	3	25												
+8	4	25			Kapernaum	D								
+8	5	26	åker	P planens platssort byts	Kapernaum	D	dag	P	Jesus	P	Jesus			
+8	6	26									Jesus			
+8	7	26									Jesus			
+8	8	27	sjöstrand	P planens platssort byts	Kapernaum	D	dag	P	Jesus,Herodes,Lärjungarna	P	Jesus			
+8	9	27												
+8	10	27									Jesus			
+8	11	28	åker	P planens platssort byts	Kapernaum	D	dag	P	Jesus	P	Jesus			
+8	12	29	sjöstrand	P planens platssort byts	Kapernaum	D	dag	P	Jesus	P	Jesus			
+8	13	29									Jesus			
+8	14	29									Jesus			
+8	15	29									Jesus			
+8	16	29									Jesus			
+8	17	30	stad	P planens platssort byts	Kapernaum	D	dag	P	Jesus	P	Jesus			
+8	18	30									Jesus			
+8	19	31	åker	P planens platssort byts	Kapernaum	D	dag	P	Jesus,Folket	P				
+8	20	32	sjöstrand	P planens platssort byts	Kapernaum	D	dag	P	Folket,Jesus,Lärjungarna	P	Folket			
+8	21	32									Jesus			
+8	22	32									Jesus			
+8	23	32												
+8	24	32									Lärjungarna			
+8	25	32									Lärjungarna,Jesus			
+8	26	33	gravar vid sjön	T texten: någon går dit	Gerasa	P	dag	P	Lärjungarna	P				
+8	27	34	hus	T texten: någon går dit	Gerasa	P	dag	P	Mannen,Jesus,Lärjungarna	P				
+8	28	34									De onda andarna och Mannen			
+8	29	34										kedja*1,fotbojor*1,bojor*1		
+8	30	34									Jesus,De onda andarna och Mannen			
+8	31	34												
+8	32	35	berg	T texten: någon går dit	Gerasa	P	dag	P	Herdarna,Männen,Folket,Mannen	P		svin*8		
+8	33	35										svin*1,tacka*3,get*3		
+8	34	35												
+8	35	35												
+8	36	35												
+8	37	36	sjöstrand	T texten: någon går dit	Gerasa	P	dag	P	Mannen,Lärjungarna,Jesus,Folket	P				
+8	38	36												
+8	39	37	stad	T texten: någon går dit	Gerasa	P	dag	P	Jesus,Jairus,Mannen,Folket	P	Jesus			
+8	40	37												
+8	41	37												
+8	42	38	väg	T texten: någon går dit	Gerasa	P	dag	P	Maria Magdalena,Jesus,Petrus,Kvinnan,Männen,Folket	P				
+8	43	38												
+8	44	38												
+8	45	38									Jesus,Petrus			
+8	46	38									Jesus			
+8	47	38												
+8	48	38									Jesus			
+8	49	38									Männen			
+8	50	38									Jesus			
+8	51	39	hus	T texten: någon går dit	Gerasa	P	dag	P	Jakob,Johannes,Petrus,Jesus,Männen,Kvinnan,Folket	P				
+8	52	39									Jesus			
+8	53	39												
+8	54	39									Jesus			
+8	55	39												
+8	56	39												
+9	1	40	berg	P planens platssort byts	Gerasa	P	dag	P	Jesus,Lärjungarna	P				
+9	2	40												
+9	3	40									Jesus			
+9	4	40									Jesus			
+9	5	40									Jesus			
+9	6	41	stad	T texten: någon går dit	Gerasa	P	dag	P	Männen,Herodes,Johannes döparen,Elia,Profeterna,Apostlarna,Lärjungarna,Andreas,Jesus,Mannen,Petrus,Folket	P				
+9	7	41												
+9	8	41												
+9	9	41									Herodes			
+9	10	41			Betsaida	P								
+9	11	41												
+9	12	41									Lärjungarna			
+9	13	41									Andreas,Jesus			
+9	14	41									Jesus			
+9	15	41												
+9	16	41										bröd*5,fisk*2		
+9	17	41										korg*12		
+9	18	41									Jesus			
+9	19	41									Lärjungarna			
+9	20	41									Jesus,Petrus			
+9	21	41												
+9	22	41									Jesus			
+9	23	41									Jesus			
+9	24	41									Jesus			
+9	25	41									Jesus			
+9	26	41									Jesus			
+9	27	41									Jesus			
+9	28	42	berg	T texten: någon går dit	Betsaida	P	dag	P	Jakob,Johannes,Petrus,Fadern,Elia,Mose,Männen,Jesus	P				
+9	29	42												
+9	30	42												
+9	31	42			Jerusalem	P								ort_hopp
+9	32	42												
+9	33	42									Petrus			
+9	34	42												
+9	35	42									Gud			
+9	36	42												
+9	37	42												
+9	38	42									Fadern			
+9	39	42									Fadern			
+9	40	42									Fadern			
+9	41	42									Jesus			
+9	42	43	väg	T texten: någon går dit	Jerusalem	P	dag	P	Mannen,Jesus,Folket,Lärjungarna,Johannes,Jakob,Predikaren,Lärjungen	P				
+9	43	43												
+9	44	43									Jesus			
+9	45	43												
+9	46	43												
+9	47	43												
+9	48	43									Jesus			
+9	49	43									Johannes			
+9	50	43									Jesus			
+9	51	43												
+9	52	43												
+9	53	43												
+9	54	43									Jakob och Johannes			
+9	55	43												
+9	56	43												
+9	57	43									Predikaren			
+9	58	43									Jesus			
+9	59	43									Lärjungen,Jesus			
+9	60	43									Jesus			
+9	61	43									Mannen			
+9	62	43									Jesus			
+10	1	44	hus	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Folket	P				
+10	2	44									Jesus			
+10	3	44									Jesus			
+10	4	45	åker	P planens platssort byts	Jerusalem	P	dag	P	Jesus	P	Jesus			
+10	5	45									Jesus			
+10	6	45									Jesus			
+10	7	46	hus	P planens platssort byts	Jerusalem	P	dag	P	Jesus	P	Jesus			
+10	8	46									Jesus			
+10	9	46									Jesus			
+10	10	46									Jesus			
+10	11	47	stad	P planens platssort byts	Jerusalem	P	dag	P	Jesus	P	Jesus			
+10	12	47									Jesus			
+10	13	48	åker	P planens platssort byts	Tyrus	P	dag	P	Jesus,De sjuttiotvå	P	Jesus			ort_hopp
+10	14	48									Jesus			
+10	15	48									Jesus			
+10	16	48									Jesus			
+10	17	49	hus	P planens platssort byts	Tyrus	P	dag	P	De sjuttiotvå,Jesus,Den laglärde,Marta,Lärjungarna,Maria	P	De sjuttiotvå			
+10	18	49									Jesus			
+10	19	49									Jesus			
+10	20	49									Jesus			
+10	21	49									Jesus			
+10	22	49									Jesus			
+10	23	49									Jesus			
+10	24	49									Jesus			
+10	25	49									Den laglärde			
+10	26	49									Jesus			
+10	27	49									Den laglärde			
+10	28	49									Jesus			
+10	29	49									Den laglärde			
+10	30	49									Jesus			
+10	31	49									Jesus			
+10	32	49									Jesus			
+10	33	49									Jesus			
+10	34	49									Jesus			
+10	35	49									Jesus	pengar*2		
+10	36	49									Jesus			
+10	37	49									Jesus,Den laglärde			
+10	38	49												
+10	39	49												
+10	40	49									Marta			
+10	41	49									Jesus			
+10	42	49									Jesus			
+11	1	50	äng	P planens platssort byts	Tyrus	P	dag	P	Lärjungarna,Jesus	P	Lärjungarna			
+11	2	50									Jesus			
+11	3	51	stad	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+11	4	51									Jesus			
+11	5	52	äng	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+11	6	52									Jesus			
+11	7	52									Jesus			
+11	8	52									Jesus			
+11	9	53	stad	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+11	10	54	äng	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+11	11	55	sjöstrand	P planens platssort byts	Tyrus	P	dag	P	Jesus,Folket	P	Jesus			
+11	12	55									Jesus			
+11	13	55									Jesus			
+11	14	56	äng	P planens platssort byts	Kapernaum	D	dag	P	Mannen,Folket,Jesus,Kvinnan,Männen	P				
+11	15	56									Folket			
+11	16	56												
+11	17	56									Jesus			
+11	18	56									Jesus			
+11	19	56									Jesus			
+11	20	56									Jesus			
+11	21	56									Jesus			
+11	22	56									Jesus			
+11	23	56									Jesus			
+11	24	56									Jesus			
+11	25	56									Jesus			
+11	26	56									Jesus			
+11	27	56									Kvinnan			
+11	28	56									Jesus			
+11	29	56									Jesus			
+11	30	56									Jesus			
+11	31	56									Jesus			
+11	32	56									Jesus			
+11	33	56									Jesus			
+11	34	56					natt	P			Jesus			
+11	35	56									Jesus			
+11	36	56					dag	P			Jesus			
+11	37	57	hus	T texten: någon går dit	Tyrus	P	dag	P	De laglärda,Farisén,Jesus,De skriftlärda,Lärjungarna,Folket	P		bord*1		
+11	38	57												
+11	39	57									Jesus			
+11	40	57									Jesus			
+11	41	57									Jesus			
+11	42	57									Jesus			
+11	43	57									Jesus			
+11	44	57									Jesus			
+11	45	57									De laglärda			
+11	46	57									Jesus			
+11	47	57									Jesus			
+11	48	57									Jesus			
+11	49	57									Jesus			
+11	50	57									Jesus			
+11	51	57									Jesus			
+11	52	57									Jesus			
+11	53	57												
+11	54	57												
+12	1	57									Jesus			
+12	2	57									Jesus			
+12	3	57					natt	P			Jesus			
+12	4	57					dag	P			Jesus			
+12	5	57									Jesus			
+12	6	57									Jesus			
+12	7	57									Jesus			
+12	8	57									Jesus			
+12	9	57									Jesus			
+12	10	57									Jesus			
+12	11	57									Jesus			
+12	12	57									Jesus			
+12	13	57									Någon			
+12	14	57									Jesus			
+12	15	57									Jesus			
+12	16	57									Jesus			
+12	17	57									Jesus			
+12	18	57									Jesus			
+12	19	58	stad	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+12	20	59	äng	P planens platssort byts	Tyrus	P	dag	P	Jesus,Lärjungarna	P	Jesus			
+12	21	59									Jesus			
+12	22	59									Jesus			
+12	23	60	stad	P planens platssort byts	Tyrus	P	dag	P	Jesus,Lärjungarna	P	Jesus			
+12	24	61	äng	P planens platssort byts	Tyrus	P	dag	P	Jesus,Lärjungarna	P	Jesus			
+12	25	62	stad	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+12	26	62									Jesus			
+12	27	63	äng	P planens platssort byts	Tyrus	P	dag	P	Jesus,Petrus,Tjänaren,Folket,Tjänarna	P	Jesus			
+12	28	63					morgon	P			Jesus			
+12	29	63					dag	P			Jesus			
+12	30	63									Jesus			
+12	31	63									Jesus			
+12	32	63									Jesus			
+12	33	63									Jesus			
+12	34	63									Jesus			
+12	35	63									Jesus			
+12	36	63									Jesus			
+12	37	63									Jesus			
+12	38	63									Jesus			
+12	39	63									Jesus			
+12	40	63									Jesus			
+12	41	63									Petrus			
+12	42	63									Jesus			
+12	43	63									Jesus			
+12	44	63									Jesus			
+12	45	63									Jesus			
+12	46	63									Jesus			
+12	47	63									Jesus			
+12	48	63									Jesus			
+12	49	63									Jesus			
+12	50	63									Jesus			
+12	51	63									Jesus			
+12	52	63									Jesus			
+12	53	63									Jesus			
+12	54	63									Jesus			
+12	55	63									Jesus			
+12	56	63									Jesus			
+12	57	63									Jesus			
+12	58	63									Jesus			
+12	59	63									Jesus			
+13	1	64	stad	P planens platssort byts	Tyrus	P	dag	P	Pilatus,Folket,Jesus	P				
+13	2	64									Jesus			
+13	3	64									Jesus			
+13	4	64			Jerusalem	D					Jesus			ort_hopp
+13	5	64			Tyrus	P					Jesus			ort_hopp
+13	6	65	örtagård	P planens platssort byts	Tyrus	P	dag	P	Jesus,Kvinnan,Synagogföreståndaren,Folket	P	Jesus			
+13	7	65									Jesus			
+13	8	65									Jesus			
+13	9	65									Jesus			
+13	10	65												
+13	11	65												
+13	12	65									Jesus			
+13	13	65												
+13	14	65									Synagogföreståndaren			
+13	15	65									Jesus			
+13	16	65									Jesus			
+13	17	65												
+13	18	65									Jesus			
+13	19	66	åker	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+13	20	67	äng	P planens platssort byts	Tyrus	P	dag	P	Jesus	P	Jesus			
+13	21	68	stad	P planens platssort byts	Tyrus	P	dag	P	Jesus,Farisén	P	Jesus			
+13	22	68			Jerusalem	P								
+13	23	68									Någon			
+13	24	68									Jesus			
+13	25	68									Jesus			
+13	26	68									Jesus			
+13	27	68									Jesus			
+13	28	68									Jesus			
+13	29	68									Jesus			
+13	30	68									Jesus			
+13	31	68									Farisén			
+13	32	68									Jesus			
+13	33	68									Jesus			
+13	34	68									Jesus			
+13	35	68									Jesus			
+14	1	69	hus	T texten: någon går dit	?Jerusalem	?	dag	P	Jesus,De laglärda,Tjänaren,Folket	P				ort_osaker
+14	2	69												ort_osaker
+14	3	69									Jesus			ort_osaker
+14	4	69												ort_osaker
+14	5	69									Jesus			ort_osaker
+14	6	69												ort_osaker
+14	7	69												ort_osaker
+14	8	69									Jesus			ort_osaker
+14	9	69									Jesus			ort_osaker
+14	10	69									Jesus			ort_osaker
+14	11	69									Jesus			ort_osaker
+14	12	69									Jesus			ort_osaker
+14	13	69									Jesus			ort_osaker
+14	14	69									Jesus			ort_osaker
+14	15	69									Någon	bord*1		ort_osaker
+14	16	69									Jesus			ort_osaker
+14	17	69									Jesus			ort_osaker
+14	18	69									Jesus			ort_osaker
+14	19	69									Jesus			ort_osaker
+14	20	69									Jesus			ort_osaker
+14	21	69									Jesus			ort_osaker
+14	22	69									Jesus			ort_osaker
+14	23	69									Jesus			ort_osaker
+14	24	69									Jesus			ort_osaker
+14	25	69												ort_osaker
+14	26	69									Jesus			ort_osaker
+14	27	69									Jesus			ort_osaker
+14	28	69									Jesus			ort_osaker
+14	29	69									Jesus			ort_osaker
+14	30	69									Jesus			ort_osaker
+14	31	69									Jesus			ort_osaker
+14	32	69									Jesus			ort_osaker
+14	33	69									Jesus			ort_osaker
+14	34	69									Jesus			ort_osaker
+14	35	69									Jesus			ort_osaker
+15	1	70	öken	P planens platssort byts	?Jerusalem	?	dag	P	Jesus,Fariséerna,De skriftlärda,Folket,Fariséerna och De skriftlärda	P				ort_osaker
+15	2	70									Fariséerna och De skriftlärda			ort_osaker
+15	3	70												ort_osaker
+15	4	71	äng	P planens platssort byts	?Jerusalem	?	dag	P	Jesus	P	Jesus			ort_osaker
+15	5	71									Jesus			ort_osaker
+15	6	72	öken	P planens platssort byts	?Jerusalem	?	dag	P	Jesus	P	Jesus			ort_osaker
+15	7	72									Jesus			ort_osaker
+15	8	72									Jesus			ort_osaker
+15	9	72									Jesus			ort_osaker
+15	10	72									Jesus			ort_osaker
+15	11	72									Jesus			ort_osaker
+15	12	72									Jesus			ort_osaker
+15	13	72									Jesus			ort_osaker
+15	14	72									Jesus			ort_osaker
+15	15	72									Jesus			ort_osaker
+15	16	72									Jesus			ort_osaker
+15	17	72									Jesus			ort_osaker
+15	18	72									Jesus			ort_osaker
+15	19	73	stad	P planens platssort byts	?Jerusalem	?	dag	P	Jesus	P	Jesus			ort_osaker
+15	20	74	åker	P planens platssort byts	?Jerusalem	?	dag	P	Jesus	P	Jesus			ort_osaker
+15	21	75	öken	P planens platssort byts	?Jerusalem	?	dag	P	Jesus	P	Jesus			ort_osaker
+15	22	75									Jesus			ort_osaker
+15	23	76	stad	P planens platssort byts	?Jerusalem	?	dag	P	Jesus,Tjänarna	P	Jesus			ort_osaker
+15	24	76									Jesus			ort_osaker
+15	25	76									Jesus			ort_osaker
+15	26	77	äng	P planens platssort byts	?Jerusalem	?	dag	P	Jesus,Förvaltaren,Tjänarna,Lärjungarna	P	Jesus			ort_osaker
+15	27	77									Jesus			ort_osaker
+15	28	77									Jesus			ort_osaker
+15	29	77									Jesus			ort_osaker
+15	30	77									Jesus			ort_osaker
+15	31	77									Jesus			ort_osaker
+15	32	77									Jesus			ort_osaker
+16	1	77									Jesus			ort_osaker
+16	2	77									Jesus			ort_osaker
+16	3	77									Jesus			ort_osaker
+16	4	77									Jesus			ort_osaker
+16	5	77									Jesus			ort_osaker
+16	6	77									Jesus			ort_osaker
+16	7	77									Jesus			ort_osaker
+16	8	77									Jesus			ort_osaker
+16	9	77									Jesus			ort_osaker
+16	10	78	stad	P planens platssort byts	?Jerusalem	?	dag	P	Jesus	P	Jesus			ort_osaker
+16	11	78									Jesus			ort_osaker
+16	12	78									Jesus			ort_osaker
+16	13	79	äng	P planens platssort byts	?Jerusalem	?	dag	P	Jesus,Abraham,Folket	P	Jesus			ort_osaker
+16	14	79										pengar*1		ort_osaker
+16	15	79									Jesus			ort_osaker
+16	16	79									Jesus			ort_osaker
+16	17	79									Jesus			ort_osaker
+16	18	79									Jesus			ort_osaker
+16	19	79									Jesus			ort_osaker
+16	20	79									Jesus			ort_osaker
+16	21	79									Jesus			ort_osaker
+16	22	79									Jesus			ort_osaker
+16	23	79									Jesus			ort_osaker
+16	24	79									Jesus			ort_osaker
+16	25	79									Jesus			ort_osaker
+16	26	79									Jesus			ort_osaker
+16	27	79									Jesus			ort_osaker
+16	28	79									Jesus			ort_osaker
+16	29	79									Jesus			ort_osaker
+16	30	79									Jesus			ort_osaker
+16	31	79									Jesus			ort_osaker
+17	1	80	havet	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Lärjungarna,Apostlarna	P	Jesus			
+17	2	80									Jesus			
+17	3	80									Jesus			
+17	4	80									Jesus			
+17	5	80									Lärjungarna			
+17	6	80									Jesus			
+17	7	81	äng	P planens platssort byts	Jerusalem	P	dag	P	Jesus	P	Jesus			
+17	8	81									Jesus			
+17	9	81									Jesus			
+17	10	81									Jesus			
+17	11	82	stad	T texten: någon går dit	Jerusalem	P	dag	P	Bartimeus,De spetälska	P				
+17	12	82												
+17	13	82									De spetälska			
+17	14	83	väg	T texten: någon går dit	Jerusalem	P	dag	P	Jesus,Lärjungarna	P	Jesus			
+17	15	83												
+17	16	83												
+17	17	83									Jesus			
+17	18	83									Jesus			
+17	19	83									Jesus			
+17	20	83									Jesus			
+17	21	83									Jesus			
+17	22	83									Jesus			
+17	23	83									Jesus			
+17	24	83									Jesus			
+17	25	83									Jesus			
+17	26	83									Jesus			
+17	27	83									Jesus			
+17	28	83									Jesus			
+17	29	83									Jesus			
+17	30	83									Jesus			
+17	31	83									Jesus			
+17	32	83									Jesus			
+17	33	83									Jesus			
+17	34	83					natt	P			Jesus			
+17	35	83					dag	P			Jesus			
+17	36	83									Jesus			
+17	37	83									Lärjungarna,Jesus			
+18	1	84	templet	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Folket	P				
+18	2	84									Jesus			
+18	3	84									Jesus			
+18	4	84									Jesus			
+18	5	84									Jesus			
+18	6	84									Jesus			
+18	7	84					natt	P			Jesus			
+18	8	84					dag	P			Jesus			
+18	9	84												
+18	10	85	stad	P planens platssort byts	Jerusalem	P	dag	P	Jesus	P	Jesus			
+18	11	86	templet	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Farisén,Lärjungarna,Den rike unge mannen	P	Jesus			
+18	12	86									Jesus			
+18	13	86									Jesus			
+18	14	86									Jesus			
+18	15	86												
+18	16	86									Jesus			
+18	17	86									Jesus			
+18	18	86									Den rike unge mannen			
+18	19	86									Jesus			
+18	20	86									Jesus			
+18	21	86									Den rike unge mannen			
+18	22	86									Jesus			
+18	23	86												
+18	24	86									Jesus			
+18	25	87	stad	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Lärjungarna	P	Jesus			
+18	26	88	templet	P planens platssort byts	Jerusalem	P	dag	P	Lärjungarna,Jesus,Petrus	P	Lärjungarna			
+18	27	88									Jesus			
+18	28	88									Petrus			
+18	29	88									Jesus			
+18	30	88									Jesus			
+18	31	88									Jesus			
+18	32	88									Jesus			
+18	33	88									Jesus			
+18	34	88												
+18	35	89	väg	T texten: någon går dit	Jeriko	P	dag	P	Ägarna,Mannen,Bartimeus,Folket,Jesus	P				
+18	36	89												
+18	37	89												
+18	38	89									Bartimeus			
+18	39	89									Folket,Bartimeus			
+18	40	89												
+18	41	89									Jesus,Bartimeus			
+18	42	89									Jesus			
+18	43	89												
+19	1	90	stad	T texten: någon går dit	Jeriko	P	dag	P	Sackeus,Mannen,Jesus,Folket,Översteprästerna	P				
+19	2	90												
+19	3	90												
+19	4	90												
+19	5	90									Jesus			
+19	6	90												
+19	7	90									Folket			
+19	8	90									Sackeus			
+19	9	90									Jesus			
+19	10	90									Jesus			
+19	11	90			Jerusalem	P								
+19	12	90									Jesus			
+19	13	90									Jesus			
+19	14	90									Jesus			
+19	15	90									Jesus			
+19	16	90									Jesus			
+19	17	90									Jesus			
+19	18	90									Jesus			
+19	19	90									Jesus			
+19	20	90									Jesus			
+19	21	90									Jesus			
+19	22	90									Jesus			
+19	23	90									Jesus			
+19	24	90									Jesus			
+19	25	90									Jesus			
+19	26	90									Jesus			
+19	27	90									Jesus			
+19	28	91	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Lärjungarna	P				
+19	29	92	berg	T texten: någon går dit	Olivberget	P	dag	P	Sadducéerna,Jesus,Lärjungarna,Ägarna,Folket,Fariséerna	P				
+19	30	92									Jesus			
+19	31	92									Jesus			
+19	32	92												
+19	33	92									Ägarna	åsna*1		
+19	34	92									Lärjungarna			
+19	35	92										åsna*1		
+19	36	92												
+19	37	92												
+19	38	92									Folket			
+19	39	92									Fariséerna			
+19	40	92									Jesus			
+19	41	92												
+19	42	92									Jesus			
+19	43	92									Jesus			
+19	44	92									Jesus			
+19	45	93	templet	T texten: någon går dit	Olivberget	P	dag	P	Jesus,De skriftlärda,Översteprästerna,Petrus m.fl.,De äldste,Folket,Översteprästerna och De skriftlärda och De äldste	P				
+19	46	93									Jesus			
+19	47	93												
+19	48	93												
+20	1	93												
+20	2	93									Översteprästerna och De skriftlärda och De äldste			
+20	3	93									Jesus			
+20	4	93									Jesus			
+20	5	93									Översteprästerna och De skriftlärda och De äldste			
+20	6	93									Översteprästerna och De skriftlärda och De äldste			
+20	7	93									Översteprästerna och De skriftlärda och De äldste			
+20	8	93									Jesus			
+20	9	94	örtagård	P planens platssort byts	Olivberget	P	dag	P	Jesus,Folket,De skriftlärda,Översteprästerna	P	Jesus			
+20	10	94									Jesus			
+20	11	94									Jesus			
+20	12	94									Jesus			
+20	13	94									Jesus			
+20	14	94									Jesus			
+20	15	94									Jesus			
+20	16	94									Jesus,Folket			
+20	17	94									Jesus			
+20	18	94									Jesus			
+20	19	94												
+20	20	95	åker	P planens platssort byts	Olivberget	P	dag	P	Folket,Jesus,Petrus m.fl.,Spejarna	P				
+20	21	96	örtagård	P planens platssort byts	Olivberget	P	dag	P	Spejarna,Jesus,Folket,Sadducéerna,De skriftlärda,David,Lärjungarna	P	Spejarna			
+20	22	96									Spejarna			
+20	23	96												
+20	24	96									Jesus	pengar*1		
+20	25	96									Jesus			
+20	26	96												
+20	27	96									Sadducéerna			
+20	28	96									Sadducéerna			
+20	29	96									Sadducéerna			
+20	30	96									Sadducéerna			
+20	31	96									Sadducéerna			
+20	32	96									Sadducéerna			
+20	33	96									Sadducéerna			
+20	34	96									Jesus			
+20	35	96									Jesus			
+20	36	96									Jesus			
+20	37	96									Jesus			
+20	38	96									Jesus			
+20	39	96									De skriftlärda			
+20	40	96												
+20	41	96									Jesus			
+20	42	96									Jesus			
+20	43	96									Jesus			
+20	44	96									Jesus			
+20	45	96												
+20	46	96									Jesus			
+20	47	96									Jesus			
+21	1	97	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus,Folket,Petrus m.fl.	P		offerkistan*1		
+21	2	97												
+21	3	97									Jesus			
+21	4	97									Jesus			
+21	5	97												
+21	6	97									Jesus			
+21	7	97									Petrus m.fl.			
+21	8	97									Jesus			
+21	9	98	åker	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	10	99	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	11	100	åker	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	12	101	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	13	101									Jesus			
+21	14	102	åker	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	15	102									Jesus			
+21	16	102									Jesus			
+21	17	102									Jesus			
+21	18	102									Jesus			
+21	19	102									Jesus			
+21	20	102									Jesus			
+21	21	103	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	22	103									Jesus			
+21	23	103									Jesus			
+21	24	103									Jesus			
+21	25	104	åker	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	26	104									Jesus			
+21	27	105	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	28	105									Jesus			
+21	29	105									Jesus			
+21	30	105									Jesus			
+21	31	105									Jesus			
+21	32	106	åker	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	33	106									Jesus			
+21	34	106									Jesus			
+21	35	106									Jesus			
+21	36	107	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus	P	Jesus			
+21	37	108	berg	T texten: någon går dit	Olivberget	P	dag	P	Folket	P				
+21	38	109	templet	T texten: någon går dit	Olivberget	P	dag	P	Folket	P				
+22	1	110	stad	P planens platssort byts	Olivberget	P	dag	P	Jesus,De skriftlärda,Översteprästerna,Petrus m.fl.,Judas Iskariot,Satan,Ledarna,Folket,Johannes,Petrus,Apostlarna,Lärjungarna,Petrus och Johannes	P		bröd*1		
+22	2	110												
+22	3	110												
+22	4	110												
+22	5	110										pengar*1		
+22	6	110												
+22	7	110										bröd*1,tacka*1		
+22	8	110									Jesus			
+22	9	110									Petrus och Johannes			
+22	10	110									Jesus			
+22	11	110									Jesus			
+22	12	110									Jesus			
+22	13	110										tacka*1		
+22	14	110										bord*1		
+22	15	110									Jesus			
+22	16	110									Jesus			
+22	17	110									Jesus	bägare*1		
+22	18	110									Jesus			
+22	19	110									Jesus	bröd*1		
+22	20	110									Jesus	bägare*1		
+22	21	110									Jesus			
+22	22	110									Jesus			
+22	23	110												
+22	24	110												
+22	25	110									Jesus			
+22	26	110									Jesus			
+22	27	110									Jesus			
+22	28	110									Jesus			
+22	29	110									Jesus			
+22	30	110									Jesus			
+22	31	110									Jesus			
+22	32	110									Jesus			
+22	33	110									Petrus			
+22	34	110									Jesus			
+22	35	110									Lärjungarna,Jesus			
+22	36	110									Jesus			
+22	37	110									Jesus			
+22	38	110									Lärjungarna,Jesus			
+22	39	111	berg	T texten: någon går dit	Olivberget	P	dag	P	Lärjungarna,Jesus,Folket,Efterföljarna,Översteprästens tjänare,De äldste,Ledarna,Översteprästerna	P				
+22	40	111									Jesus			
+22	41	111												
+22	42	111									Jesus			
+22	43	111												
+22	44	111												
+22	45	111												
+22	46	111									Jesus			
+22	47	111												
+22	48	111									Jesus			
+22	49	111									Efterföljarna			
+22	50	111												
+22	51	111									Jesus			
+22	52	111									Jesus			
+22	53	111					natt	P			Jesus			
+22	54	112	hus	T texten: någon går dit	Olivberget	P	dag	P	Petrus	P				
+22	55	113	palats	T texten: någon går dit	Olivberget	P	dag	P	Petrus,Tjänsteflickan,Översteprästens tjänare,De som stod där,Männen,Vakterna,Jesus,Rådet och Översteprästerna och De skriftlärda,Översteprästerna,De skriftlärda,Översteprästens tjänare och De som stod där	P		eld*1		
+22	56	113									Tjänsteflickan	eld*1		
+22	57	113									Petrus			
+22	58	113									Någon,Petrus			
+22	59	113									Översteprästens tjänare och De som stod där			
+22	60	113									Petrus			
+22	61	113										tupp*1		
+22	62	113												
+22	63	113												
+22	64	113									Vakterna			
+22	65	113												
+22	66	113												
+22	67	113									Jesus,Rådet och Översteprästerna och De skriftlärda			
+22	68	113									Jesus			
+22	69	113									Jesus			
+22	70	113									Jesus,Rådet och Översteprästerna och De skriftlärda			
+22	71	113									Rådet och Översteprästerna och De skriftlärda			
+23	1	114	stad	P planens platssort byts	Olivberget	P	dag	P	Pilatus,Rådet och Översteprästerna och De skriftlärda,Översteprästerna,De skriftlärda,Jesus,Folket,Herodes,Mannen,De äldste,Soldaterna,Soldaten,Förbrytaren,Hövitsmannen,Josef,Översteprästerna och Folket,Översteprästerna och De skriftlärda och De äldste	P				
+23	2	114									Rådet och Översteprästerna och De skriftlärda			
+23	3	114									Jesus,Pilatus			
+23	4	114									Pilatus			
+23	5	114									Översteprästerna och Folket			
+23	6	114												
+23	7	114			Jerusalem	P								
+23	8	114												
+23	9	114												
+23	10	114												
+23	11	114												
+23	12	114												
+23	13	114												
+23	14	114									Pilatus			
+23	15	114									Pilatus			
+23	16	114									Pilatus			
+23	17	114												
+23	18	114									Folket			
+23	19	114												
+23	20	114												
+23	21	114									Folket			
+23	22	114									Pilatus			
+23	23	114												
+23	24	114												
+23	25	114												
+23	26	114										kors*1		
+23	27	114												
+23	28	114									Jesus			
+23	29	114									Jesus			
+23	30	114									Jesus			
+23	31	114									Jesus			
+23	32	114												
+23	33	114												
+23	34	114									Jesus	lott*1		
+23	35	114									Översteprästerna och De skriftlärda och De äldste			
+23	36	114										kruka*1		
+23	37	114									Soldaten			
+23	38	114												
+23	39	114									Förbrytaren			
+23	40	114									Förbrytaren			
+23	41	114									Förbrytaren			
+23	42	114									Förbrytaren			
+23	43	114									Jesus			
+23	44	114												
+23	45	114												
+23	46	114									Jesus			
+23	47	114									Hövitsmannen			
+23	48	114												
+23	49	114												
+23	50	114												
+23	51	114												
+23	52	114												
+23	53	114										linnetyg*1		
+23	54	114												
+23	55	114												
+23	56	114										skål*1,amfora*1		
+24	1	115	grav	T texten: någon går dit	Jerusalem	P	dag	P	Soldaterna,Änglarna,Apostlarna,Maria,Maria Magdalena,Petrus,Jesus,Kleopas,Mose,Profeterna,Folket,Kleopas och Kleopas följeslagare,Översteprästerna,Kvinnorna	P		skål*1		
+24	2	115												
+24	3	115												
+24	4	115												
+24	5	115									Änglarna			
+24	6	115									Änglarna			
+24	7	115									Änglarna			
+24	8	115												
+24	9	115												
+24	10	115												
+24	11	115												
+24	12	115										tyg*1		
+24	13	115												
+24	14	115												
+24	15	115												
+24	16	115												
+24	17	115									Jesus			
+24	18	115									Kleopas			
+24	19	115									Jesus,Kleopas och Kleopas följeslagare			
+24	20	115									Kleopas och Kleopas följeslagare			
+24	21	115									Kleopas och Kleopas följeslagare			
+24	22	115									Kleopas och Kleopas följeslagare			
+24	23	115									Kleopas och Kleopas följeslagare			
+24	24	115									Kleopas och Kleopas följeslagare			
+24	25	115									Jesus			
+24	26	115									Jesus			
+24	27	115												
+24	28	116	väg	T texten: någon går dit	Jerusalem	P	dag	P	Soldaterna,Jesus,Kleopas,Kleopas och Kleopas följeslagare	P				
+24	29	116									Kleopas och Kleopas följeslagare			
+24	30	117	hus	T texten: någon går dit	Jerusalem	P	dag	P	Kleopas,Soldaterna,Kleopas och Kleopas följeslagare	P		bord*1,bröd*1		
+24	31	117												
+24	32	117									Kleopas och Kleopas följeslagare			
+24	33	118	stad	T texten: någon går dit	Jerusalem	P	dag	P	De elva och De som stod där,De som stod där,Jesus,Kleopas,Kleopas och Kleopas följeslagare	P				
+24	34	118									De elva och De som stod där			
+24	35	118										bröd*1		
+24	36	118									Jesus			
+24	37	118												
+24	38	118									Jesus			
+24	39	118									Jesus			
+24	40	118												
+24	41	118									Jesus			
+24	42	118										fisk*2		
+24	43	118												
+24	44	118									Jesus			
+24	45	118												
+24	46	118									Jesus			
+24	47	118									Jesus			
+24	48	118									Jesus			
+24	49	118									Jesus			
+24	50	118			Betania	P								
+24	51	118			Jerusalem	P								
+24	52	118												
+24	53	119	templet	T texten: någon går dit	Jerusalem	P	dag	P		P				

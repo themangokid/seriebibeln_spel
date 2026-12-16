@@ -1,0 +1,49 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
+1	1	1	havet	P planens platssort		-	dag	P	Jona,Sjömännen,Befälhavaren,Männen	P				ort_saknas
+1	2	1									Gud			ort_saknas
+1	3	1			Jafo	P								
+1	4	1												
+1	5	1												
+1	6	1									Befälhavaren			
+1	7	1									Sjömännen			
+1	8	1									Sjömännen			
+1	9	1									Jona			
+1	10	1									Sjömännen			
+1	11	1									Sjömännen			
+1	12	1									Jona			
+1	13	1												
+1	14	1									Sjömännen			
+1	15	1												
+1	16	1												
+2	1	1										fisk*2		
+2	2	1										fisk*2		
+2	3	1									Jona			
+2	4	1									Jona			
+2	5	1									Jona			
+2	6	1									Jona			
+2	7	1									Jona			
+2	8	1									Jona			
+2	9	1									Jona			
+2	10	1									Jona			
+2	11	1										fisk*2		
+3	1	2	äng	P planens platssort byts	Jafo	P	dag	P	Jona	P				
+3	2	2			Nineve	D					Gud			
+3	3	2												
+3	4	3	stad	T texten: någon går dit	Nineve	D	dag	P	Jona,Mannen,Kungen,Folket	P	Jona			
+3	5	3												
+3	6	3												
+3	7	3									Kungen			
+3	8	3			Jafo	P					Kungen			
+3	9	3									Kungen			
+3	10	3												
+4	1	3												
+4	2	3			?Jafo	?					Jona			ort_osaker
+4	3	3			Jafo	P					Jona			
+4	4	3									Gud			
+4	5	3										hydda*1		
+4	6	3												
+4	7	3												
+4	8	3									Jona			
+4	9	3									Gud,Jona			
+4	10	3									Gud			
+4	11	3									Gud			
