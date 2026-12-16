@@ -521,10 +521,23 @@ impl Spel {
         } }
         // höger musknapp: kameran dras åt sidan och uppåt/nedåt (stannar där tills man går)
         mal = mal + self.kam_skjut;
+        // filmen står still (2026-12-16: "kameran hoppar … håll den still när det är film"): syns alla den följer redan väl
+        // i bilden (fötter och huvud innanför kanterna) och kameran inte redan är på väg, flyttas den inte – den ramar om först
+        // när någon är på väg ut. Styr man en figur följer den som förut.
+        if !foljer && !self.forsta_bild && !self.kam_glider[0] && !self.kam_glider[1] {
+            let (w_, h_) = (self.kam.w, self.kam.h);
+            let syns = |p: V3| self.kam.proj(p).map(|(x, y, _)| x > w_ * 0.1 && x < w_ * 0.9 && y > h_ * 0.06 && y < h_ * 0.97).unwrap_or(false);
+            if !pts.is_empty() && pts.iter().all(|p| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z))) { mal = self.kam.pos; }
+        }
         self.kam_mal = mal; self.i_fokus = intressanta.clone();
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter
         let utanfor = self.bubblor.last().and_then(|b| b.vem).map(|v| match huvud_av(&self.v, &self.kam, v) { Some((x, y, _)) => x < 0.0 || x > self.kam.w || y < 0.0 || y > self.kam.h, None => true }).unwrap_or(false);
-        if self.forsta_bild || utanfor { self.kam.pos = mal; self.forsta_bild = false; }
+        // klipp bara när talaren står långt bort; nära glider kameran dit i stället (färre hopp i filmen)
+        let langt = ((mal.x - self.kam.pos.x).powi(2) + (mal.z - self.kam.pos.z).powi(2)).sqrt() > 12.0;
+        // i filmen klipper kameran hellre än den sveper: ett mål långt bort (någon har gått iväg) är ett klipp, inte en
+        // svepning i 70 m/s (1 Mos 12:9)
+        let svep = !foljer && langt;
+        if self.forsta_bild || (utanfor && langt) || svep { self.kam.pos = mal; self.forsta_bild = false; } else if utanfor { self.kam_glider = [true, true]; }
         // filmen glider långsamt; när man spelar följer kameran snabbt
         let tau = if foljer { 0.16 } else { 1.1 };
         // stilla kamera: den rör sig inte för små förflyttningar av målet (förut drev den några cm i varje bild och hela bilden
@@ -535,7 +548,8 @@ impl Spel {
             if dd > band * if i == 1 { 1.5 } else { 1.0 } { self.kam_glider[i] = true; } else if dd < 0.04 { self.kam_glider[i] = false; }
         }
         // glidningen i x är snabbare än förr (utan lång svans: framme på ungefär en sekund)
-        if self.kam_glider[0] { self.kam.pos.x = mot(self.kam.pos.x, mal.x, if foljer { tau } else { 0.45 }, dt); if (mal.x - self.kam.pos.x).abs() < 0.04 { self.kam.pos.x = mal.x; } }
+        // i filmen högst 6 m/s i sidled: en lugn panorering
+        if self.kam_glider[0] { let fore = self.kam.pos.x; self.kam.pos.x = mot(self.kam.pos.x, mal.x, if foljer { tau } else { 0.45 }, dt); if !foljer { let max = 6.0 * dt; self.kam.pos.x = fore + (self.kam.pos.x - fore).clamp(-max, max); } if (mal.x - self.kam.pos.x).abs() < 0.04 { self.kam.pos.x = mal.x; } }
         // höjden glider också bara när skillnaden syns: förut närmade den sig målet utan slut och hela bilden byggdes om varje bild
         let mal = if let Some((y, hor)) = self.v.kamera { self.kam.hor = self.kam.h * hor; v3(mal.x, y, mal.z) } else { mal };
         if (mal.y - self.kam.pos.y).abs() > 0.05 { self.kam.pos.y = mot(self.kam.pos.y, mal.y, tau, dt); }

@@ -76,6 +76,8 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: källorna mätta (talare mot vittne, täckning)", "cd spel && rx gen/kallor.rs | tail -1".into(), s(&["spel/gen/kallor.rs", "spel/gen/delning.rs", "spel/lib/talare_rattelser.tsv", "spel/lib/bibeldata.sqlite"]), false),
     ("spel: läget över tiden – bara förslag (examples/lage.rs)", "cd spel && rx gen/vers_personer.rs | tail -1 && ./target/snabb/examples/lage | tail -1".into(), s(&[]), true),
     ("spel: Versregistret (ett beslut per vers med kvitto; spelet = registret)", "cd spel && ./target/snabb/examples/register | tail -1".into(), s(&[]), true),
+    ("spel: verben i berättelsen (vad folk gör)", "cd spel && ./target/snabb/examples/verbluckor | tail -1".into(), s(&[]), true),
+    ("spel: kameran i filmen (still, få hopp)", "cd spel && ./target/snabb/examples/kamera_prov | tail -1".into(), s(&[]), true),
     ("översikten (hela projektet på en sida)", "rx gen/oversikt.rs | tail -1".into(), s(&[]), true),
     ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),

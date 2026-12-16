@@ -137,8 +137,24 @@ let onskemal = html! {
 };
 
 let idag = sh!("date +%Y-%m-%d")?;
+// den här omgången: före och efter, som staplar sida vid sida
+let omgang = html! {
+    ul style="margin:0 0 10px;padding-left:18px" { @for g in OMGANGEN_GJORT { li style="margin:3px 0" { (g) } } }
+    @for (vad, fore, efter, enhet, battre, _) in OMGANGEN {
+        @let max = fore.max(*efter).max(1.0);
+        @let bra = if *battre == "upp" { efter > fore } else { efter < fore };
+        div style="margin:8px 0" {
+            div style="font-size:14px;font-weight:600" { (vad) }
+            div style="display:grid;grid-template-columns:4em 1fr 5em;gap:6px;align-items:center;font-size:13px" {
+                span { "före" } div style={ "height:12px;border-radius:3px;background:#9aa5ab;width:" (fore / max * 100.0) "%" } {} span { (fore) " " (enhet) }
+                span { "nu" } div style={ "height:12px;border-radius:3px;background:" (if bra { "#2f9e5b" } else { "#d9485f" }) ";width:" (efter / max * 100.0) "%" } {} strong { (efter) " " (enhet) }
+            }
+        }
+    }
+};
 let body = html! {
     (nyckel)
+    h2 { "Den här omgången" } (omgang)
     h2 { "Var vi är: projektet i fyra rader" } (rader)
     h2 { "Besluten per vers – hur säkra är de?" } (beslut)
     h2 { "Kontrollerna" } (kontroller)

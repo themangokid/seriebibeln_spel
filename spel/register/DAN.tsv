@@ -1,7 +1,7 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	stad	P planens platssort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Israels barn,Daniel,Mannen,Asarja,Hananja,Hovmannen,Ämbetsmannen,Kores,Männen	P				GaTill(Nebukadnessar,Ämbetsmannen,1.8,false)	T0 P0 D0 G1		
-1	2	1										kruka*1,amfora*1					
-1	3	1												Over(Kungen,Some(Befalla)) Min(Kungen,1)			
+1	1	1	stad	P planens platssort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Israels barn,Daniel,Mannen,Asarja,Hananja,Hovmannen,Ämbetsmannen,Kores,Männen	P				GaTill(Nebukadnessar,Ämbetsmannen,1.8,false) GaTill(Kungen,Ämbetsmannen,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
+1	2	1										kruka*1,amfora*1		GaTill(Kungen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
+1	3	1												Over(Kungen,Some(Befalla)) Min(Kungen,1) GaTill(Kungen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
 1	4	1												Vand(Daniel,Ämbetsmannen) GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge))	T0 P0 D0 G2		
 1	5	1										amfora*1		Over(Kungen,Some(AtaSta)) Over(Mannen,Some(Befalla)) Min(Mannen,1)	T0 P0 D0 G1		
 1	6	1															
@@ -16,7 +16,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	15	1												Vand(Daniel,Ämbetsmannen)	T0 P0 D0 G1		
 1	16	1										tunnbröd*1,kruka*1,amfora*1		Over(Daniel,Some(AtaSta)) GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge))	T0 P0 D0 G2		
 1	17	1												Over(Gud,Some(Ge))	T0 P0 D0 G1		
-1	18	1															
+1	18	1												GaTill(Hovmannen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
 1	19	1															
 1	20	1												GaTill(Kungen,Ämbetsmannen,1.8,false)	T0 P0 D0 G1		
 1	21	1															
@@ -44,7 +44,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	22	3									Daniel						
 2	23	3									Daniel						
 2	24	3									Daniel						
-2	25	3									Arjok			GaTill(Arjok,Daniel,1.3,true) Vand(Arjok,Daniel)	T0 P0 D2 G0		
+2	25	3									Arjok			GaTill(Arjok,Daniel,1.3,true) GaTill(Arjok,Daniel,2.5,false) Vand(Arjok,Daniel)	T0 P0 D3 G0		
 2	26	3									Nebukadnessar			Vand(Nebukadnessar,Daniel)	T0 P0 D1 G0		
 2	27	3									Daniel			Vand(Daniel,Nebukadnessar)	T0 P0 D2 G0		
 2	28	3									Daniel						
@@ -69,9 +69,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	47	3									Nebukadnessar			Vand(Nebukadnessar,Daniel)	T0 P0 D1 G0		
 2	48	3									Nebukadnessar						
 2	49	3												Over(Daniel,Some(BeLyft)) Over(Daniel,None)	T2 P0 D0 G0		
-3	1	4	äng	P planens platssort byts	Babylon	P	dag	P	Nebukadnessar,Rådgivarna,Härolden,Folket,Judarna,Stjärntydarna,Kungen,Sadrak och Mesak och Abed-Nego,Mannen,Daniel,Männen	P		pengar*1					
+3	1	4	äng	P planens platssort byts	Babylon	P	dag	P	Nebukadnessar,Rådgivarna,Härolden,Folket,Judarna,Stjärntydarna,Kungen,Sadrak och Mesak och Abed-Nego,Mannen,Daniel,Männen	P		pengar*1		GaTill(Nebukadnessar,Daniel,0.9,false) Over(Nebukadnessar,Some(Ge))	T0 P0 D0 G1		
 3	2	4												Vand(Nebukadnessar,Daniel) Kom(Nebukadnessar) GaTill(Rådgivarna,Daniel,1.8,false)	T0 P0 D0 G3		
-3	3	4															
+3	3	4												GaTill(Rådgivarna,Daniel,0.9,false) Over(Rådgivarna,Some(Ge))	T0 P1 D0 G0		
 3	4	4									Härolden			Over(Härolden,Some(Skrika))	T0 P0 D1 G0		
 3	5	4									Härolden						
 3	6	4									Härolden						
@@ -81,7 +81,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	10	4									Stjärntydarna						
 3	11	4									Stjärntydarna						
 3	12	4									Stjärntydarna						
-3	13	4												Over(Nebukadnessar,Some(Befalla)) Min(Nebukadnessar,1)			
+3	13	4												Over(Nebukadnessar,Some(Befalla)) Min(Nebukadnessar,1) GaTill(Nebukadnessar,Daniel,2.5,false)	T0 P0 D0 G1		
 3	14	4									Nebukadnessar			Vand(Nebukadnessar,Daniel)	T0 P0 D2 G0		
 3	15	4									Nebukadnessar						
 3	16	4									Sadrak och Mesak och Abed-Nego			Vand(SadrakochMesakochAbed-Nego,Daniel)	T0 P0 D2 G0		
@@ -90,7 +90,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	19	4										ugn*1		Over(Nebukadnessar,Some(Befalla)) Min(Nebukadnessar,1)			
 3	20	4										ugn*1		Over(Nebukadnessar,Some(Befalla)) Min(Nebukadnessar,1) GaTill(Nebukadnessar,Daniel,0.9,false) Over(Nebukadnessar,Some(Befalla))	T0 P0 D0 G1		
 3	21	4										ugn*1		Kla(Mannen) Over(Mannen,Some(SittaMark))			
-3	22	4										ugn*1					
+3	22	4										ugn*1		GaTill(SadrakochMesakochAbed-Nego,Daniel,2.5,false)	T0 P0 D0 G1		
 3	23	4										ugn*1					
 3	24	4									Rådgivarna,Nebukadnessar			GaTill(Rådgivarna,Daniel,2.5,false) Vand(Rådgivarna,Daniel) Vand(Nebukadnessar,Daniel)	T0 P0 D4 G0		
 3	25	4									Nebukadnessar			Vand(Nebukadnessar,Daniel)	T0 P0 D2 G0		
@@ -142,7 +142,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	4	5										amfora*1,pengar*1		Over(Rådgivarna,Some(AtaSta)) Over(Rådgivarna,Some(Befalla))	T0 P0 D0 G2		
 5	5	5												Over(Rådgivarna,Some(Ta)) Over(Kungen,Some(Ta))	T0 P0 D0 G2		
 5	6	5												GaTill(Kungen,Belsassar,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
-5	7	5			Babylon	P					Belsassar						
+5	7	5			Babylon	P					Belsassar			GaTill(Kungen,Belsassar,2.5,false)	T0 P0 D0 G1		
 5	8	5												GaTill(Belsassar,Kungen,1.8,false)	T0 P0 D0 G1		
 5	9	5												Storm(1.0)			
 5	10	5									Drottningen			GaTill(Drottningen,Belsassar,1.8,false) Storm(1.0) Vand(Drottningen,Belsassar)	T0 P0 D3 G0		
@@ -176,7 +176,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	7	5									Männen						
 6	8	5									Männen						
 6	9	5															
-6	10	6	hus	T texten: någon går dit	Jerusalem	P	dag	P	Daniel,Männen,Kungen,Kores	P		fönster*1		Vand(Daniel,Männen) Over(Daniel,Some(Be))	T0 P0 D0 G1		
+6	10	6	hus	T texten: någon går dit	Jerusalem	P	dag	P	Daniel,Männen,Kungen,Mannen,Kores	P		fönster*1		Vand(Daniel,Männen) Over(Daniel,Some(Be))	T0 P0 D0 G1		
 6	11	6												Over(Daniel,Some(Be))			
 6	12	6									Männen				T0 P0 D3 G0		
 6	13	6									Männen				T0 P0 D2 G0		
@@ -190,7 +190,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	21	6									Daniel			Vand(Daniel,Männen)	T0 P0 D1 G0		
 6	22	6									Daniel						
 6	23	6												Over(Kungen,Some(Befalla)) Min(Kungen,1)			
-6	24	6										lejon*1		Over(Männen,Some(Befalla))	T0 P0 D0 G1		
+6	24	6										lejon*1		GaTill(Mannen,Männen,2.5,false) Over(Männen,Some(Befalla))	T0 P0 D0 G2		
 6	25	6									Männen			Over(Männen,Some(Ta))	T0 P0 D1 G0		
 6	26	6									Männen						
 6	27	6									Männen						
@@ -264,7 +264,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	12	9			Jerusalem	D								Vand(Israel,Männen) GaTill(Israel,Männen,1.8,false)	T0 P0 D0 G3		
 9	13	9			Babylon	P								GaTill(Israel,Männen,1.8,false) Over(Israel,Some(Be)) Over(Gud,Some(Ge))	T0 P0 D0 G2		
 9	14	9															
-9	15	9			?Babylon	?											ort_osaker
+9	15	9			?Babylon	?								GaTill(Egyptens,Männen,2.5,false)	T0 P0 D0 G1		ort_osaker
 9	16	9			Jerusalem	D								Over(Egyptens,Some(BeLyft))	T0 P0 D0 G1		
 9	17	9			Jerusalem	A								Vand(Gud,Männen)	T0 P0 D0 G1		
 9	18	9												Vand(Gud,Männen)	T0 P0 D0 G1		
@@ -283,7 +283,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	4	10	sjöstrand	T texten: någon går dit	?Babylon	?	dag	P	Mannen,Daniel,Egyptens	P							ort_osaker
 10	5	10										pengar*1		Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_osaker
 10	6	10			Babylon	P								Vand(Mannen,Daniel)	T0 P0 D0 G1		
-10	7	10												Vand(Daniel,Mannen) GaTill(Egyptens,Mannen,1.2,false) Over(Egyptens,Some(Knaboja)) Fly(Egyptens)	T0 P0 D0 G3		
+10	7	10												Vand(Daniel,Mannen) GaTill(Egyptens,Mannen,1.2,false) Over(Egyptens,Some(Knaboja)) Fly(Egyptens) Over(Egyptens,Some(Ta))	T0 P0 D0 G4		
 10	8	10												Vand(Egyptens,Mannen)	T0 P0 D0 G1		
 10	9	10												Vand(Egyptens,Mannen) Over(Egyptens,Some(Ligga))	T0 P0 D0 G3		
 10	10	10												GaTill(Egyptens,Mannen,0.8,false) Over(Egyptens,Some(Rora))	T0 P0 D0 G1		

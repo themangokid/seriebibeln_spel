@@ -47,7 +47,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	1	2												Vand(Salomo,Mannen)	T0 P0 D0 G1		ort_saknas
 4	2	2												GaTill(Salomo,Mannen,1.8,false)	T0 P0 D0 G1		ort_saknas
 4	3	2												GaTill(Salomo,Mannen,0.7,true)	T0 P0 D0 G1		ort_saknas
-4	4	2															ort_saknas
+4	4	2												Over(Salomo,Some(Bara))	T0 P0 D0 G1		ort_saknas
 4	5	2															ort_saknas
 4	6	2												GaTill(Salomo,Mannen,2.5,false)	T0 P0 D0 G1		ort_saknas
 4	7	2												Vand(Salomo,Mannen)	T0 P0 D0 G1		ort_saknas
@@ -103,14 +103,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	12	4					dag	P						GaTill(Gilead,Salomo,2.5,false) GaTill(Gilead,Salomo,0.9,false) Over(Gilead,Some(Ge))	T0 P0 D0 G2		
 7	13	4												Vand(Gilead,Salomo)	T0 P0 D0 G1		
 8	1	4												GaTill(Gilead,Salomo,0.5,false) Over(Gilead,Some(Ge))	T0 P0 D0 G1		
-8	2	4												GaTill(Gilead,Salomo,0.9,false) Over(Gilead,Some(Ge)) Over(Gilead,Some(AtaSta))	T0 P0 D0 G2		
+8	2	4												GaTill(Gilead,Salomo,2.5,false) GaTill(Gilead,Salomo,0.9,false) Over(Gilead,Some(Ge)) Over(Gilead,Some(AtaSta))	T0 P0 D0 G4		
 8	3	4															
 8	4	4			Jerusalem	D											
 8	5	4			Damaskus	P								GaTill(Gilead,Salomo,1.8,false) Vand(Gilead,Salomo) Over(Gilead,Some(Vacka)) Min(Gilead,-1) Over(Gilead,Some(Bara)) Over(Döttrarna,Some(Bara))	T0 P0 D0 G4		
 8	6	4															
 8	7	4												GaTill(Döttrarna,Salomo,0.9,false) Over(Döttrarna,Some(Ge))	T0 P0 D0 G1		
 8	8	4															
-8	9	4															
+8	9	4												Over(Döttrarna,Some(Bara))	T0 P0 D0 G1		
 8	10	4												GaTill(Döttrarna,Salomo,1.8,false)	T0 P0 D0 G1		
 8	11	4			Hamon	D								Over(Kungen,Some(AtaSta)) GaTill(Kungen,Salomo,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G2		
 8	12	4			Damaskus	P											

@@ -21,7 +21,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	20	4									Petrus						
 1	21	4									Petrus						
 1	22	4									Petrus						
-1	23	4															
+1	23	4												GaTill(Lärjungarna,Petrus,0.9,false) Over(Lärjungarna,Some(Ge))	T0 P0 D0 G1		
 1	24	4									De troende			Over(Detroende,Some(Be))			
 1	25	4									De troende						
 1	26	4										lott*1		GaTill(Lärjungarna,Petrus,0.9,false) Over(Lärjungarna,Some(Befalla))	T0 P0 D0 G1		
@@ -37,7 +37,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	10	5									Judarna						
 2	11	5									Judarna						
 2	12	5									Judarna			Vand(Judarna,Petrus)	T0 P0 D1 G0		
-2	13	5									Judarna			Vand(Judarna,Petrus)	T0 P0 D1 G0		
+2	13	5									Judarna			Over(Judarna,Some(Befalla)) Min(Judarna,1) Vand(Judarna,Petrus)	T0 P0 D2 G0		
 2	14	5									Petrus			Vand(Petrus,Judarna)	T0 P0 D1 G0		
 2	15	5									Petrus						
 2	16	5												Vand(Joel,Petrus)	T0 P0 D0 G1		
@@ -104,7 +104,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	4	7					dag	P									
 4	5	7															
 4	6	7															
-4	7	7									Ananias m.fl.			Vand(Ananiasm.fl.,Petrus)	T0 P0 D1 G0		
+4	7	7									Ananias m.fl.			GaTill(Ananiasm.fl.,Petrus,2.5,false) Vand(Ananiasm.fl.,Petrus)	T0 P0 D2 G0		
 4	8	7									Petrus			Vand(Petrus,Kaifas)	T0 P0 D1 G0		
 4	9	7									Petrus						
 4	10	7									Petrus						
@@ -140,28 +140,28 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	3	7									Petrus			Vand(Petrus,Mannen)	T0 P0 D1 G0		
 5	4	7									Petrus						
 5	5	7												Vand(Ananias,Petrus) GaTill(Ananias,Petrus,1.2,false) Over(Ananias,Some(Knaboja)) GaTill(Ananias,Petrus,0.9,false) Over(Ananias,Some(Ge)) GaTill(Ananias,Petrus,1.8,false) Vand(Ananias,Petrus)	T1 P0 D0 G4		
-5	6	7												Sova(Lärjungarna,false) Over(Lärjungarna,None) Over(Lärjungarna,Some(Bara))	T0 P0 D0 G1		
+5	6	7												Sova(Lärjungarna,false) Over(Lärjungarna,None) Over(Lärjungarna,Some(Bara))	T0 P0 D0 G2		
 5	7	7												GaTill(Lärjungarna,Petrus,1.8,false) Vand(Lärjungarna,Petrus)	T0 P0 D0 G2		
 5	8	7									Petrus,Safira			Vand(Petrus,Ananias) Vand(Safira,Petrus)	T0 P0 D3 G0		
 5	9	7									Petrus			Vand(Petrus,Ananias)	T0 P0 D1 G0		
-5	10	7												GaTill(Safira,Petrus,1.2,false) Over(Safira,Some(Knaboja)) GaTill(Safira,Petrus,0.9,false) Over(Safira,Some(Ge)) GaTill(Lärjungarna,Petrus,1.8,false)	T0 P1 D0 G3		
+5	10	7												GaTill(Safira,Petrus,1.2,false) Over(Safira,Some(Knaboja)) GaTill(Safira,Petrus,0.9,false) Over(Safira,Some(Ge)) GaTill(Lärjungarna,Petrus,1.8,false) Over(Lärjungarna,Some(Bara))	T0 P1 D0 G4		
 5	11	7												GaTill(Lärjungarna,Petrus,1.8,false) Vand(Lärjungarna,Petrus)	T0 P0 D0 G2		
 5	12	7															
 5	13	7															
 5	14	7												GaTill(Folket,Petrus,1.8,false)	T0 P0 D0 G1		
 5	15	7										bädd*1,bår*1		Over(Folket,Some(BaraAxel)) GaTill(Folket,Petrus,0.8,false) Over(Folket,Some(Rora)) GaTill(Petrus,Folket,1.2,false) Over(Petrus,Some(Knaboja)) GaTill(Petrus,Ananias,2.5,false)	T0 P0 D0 G4		
-5	16	7												GaTill(Folket,Ängeln,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		
+5	16	7												GaTill(Folket,Ängeln,2.5,false) GaTill(Folket,Ängeln,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G2		
 5	17	7															
 5	18	8	fängelse	T texten: någon går dit	Jerusalem	P	dag	P	Apostlarna,Folket,Ängeln,De äldste	P							
-5	19	8					kväll/natt	T						GaTill(Folket,Ängeln,0.8,false) Over(Folket,Some(Rora)) Vand(Folket,Ängeln)	T0 P0 D0 G2		
+5	19	8					kväll/natt	T						GaTill(Folket,Ängeln,0.8,false) Over(Folket,Some(Rora)) GaTill(Folket,Ängeln,2.5,false) Vand(Folket,Ängeln)	T0 P0 D0 G3		
 5	20	8									Ängeln						
-5	21	9	templet	T texten: någon går dit	Jerusalem	P	morgon	T	De äldste,Israels barn,Folket,Tjänarna,Befälhavarna,Översteprästerna,Befälhavaren,Ananias,Petrus,Apostlarna,Gamaliel,Mannen,Petrus och Lärjungarna	P				Vand(Folket,Befälhavarna)	T0 P0 D0 G2		
+5	21	9	templet	T texten: någon går dit	Jerusalem	P	morgon	T	De äldste,Israels barn,Folket,Tjänarna,Befälhavarna,Översteprästerna,Befälhavaren,Ananias,Petrus,Apostlarna,Gamaliel,Mannen,Petrus och Lärjungarna	P				Vand(Folket,Befälhavarna) GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D0 G3		
 5	22	9												Vand(Tjänarna,Befälhavarna)	T0 P0 D0 G1		
 5	23	9									Befälhavarna			Vand(Befälhavarna,Petrus)	T0 P0 D1 G0		
 5	24	9												Vand(Översteprästerna,Befälhavarna) Min(Översteprästerna,-1)	T0 P0 D0 G2		
 5	25	9									Någon			Vand(Någon,Befälhavarna)	T0 P0 D3 G0		
-5	26	9												Over(Översteprästerna,Some(Rad)) Min(Översteprästerna,-1) Over(Befälhavarna,Some(Ligga))	T0 P0 D0 G2		
-5	27	9															
+5	26	9												GaTill(Befälhavaren,Befälhavarna,2.5,false) Over(Översteprästerna,Some(Rad)) Min(Översteprästerna,-1) Over(Befälhavarna,Some(Ligga))	T0 P0 D0 G3		
+5	27	9												GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D0 G1		
 5	28	9									Ananias			Vand(Ananias,Befälhavarna)	T0 P0 D1 G0		
 5	29	9									Petrus och Lärjungarna			Vand(Petrus,Befälhavarna)	T0 P0 D2 G0		
 5	30	9									Petrus och Lärjungarna						
@@ -188,8 +188,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	9	10												Over(Folket,None) GaTill(Folket,Befälhavarna,1.8,false) Vand(Stefanus,Befälhavarna)	T0 P0 D0 G3		
 6	10	10															
 6	11	10									Judarna			Vand(Judarna,Befälhavarna)	T0 P0 D1 G0		
-6	12	10												GaTill(Folket,Befälhavarna,1.8,false) GaTill(Folket,Befälhavarna,0.7,true)	T0 P0 D0 G2		
-6	13	10									De falska vittnena			Vand(Defalskavittnena,Befälhavarna)	T0 P0 D1 G0		
+6	12	10												GaTill(Folket,Befälhavarna,1.8,false) GaTill(Folket,Befälhavarna,0.7,true) GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D0 G3		
+6	13	10									De falska vittnena			GaTill(Defalskavittnena,Befälhavarna,2.5,false) Vand(Defalskavittnena,Befälhavarna)	T0 P0 D2 G0		
 6	14	10									De falska vittnena						
 6	15	10												Over(Defalskavittnena,Some(SittaMark)) Vand(Defalskavittnena,Befälhavarna)	T0 P0 D0 G2		
 7	1	11	grav	P planens platssort byts	Jerusalem	P	dag	P	Ananias,Stefanus,Folket	P	Ananias						
@@ -253,7 +253,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	59	14									Stefanus			Over(Befälhavarna,Some(Ligga)) Vand(Stefanus,Befälhavarna)	T0 P0 D2 G0		
 7	60	14									Stefanus			GaTill(Stefanus,Befälhavarna,1.2,false) Over(Stefanus,Some(Knaboja)) Over(Stefanus,Some(Skrika))	T0 P0 D2 G0		
 8	1	15	stad	P planens platssort byts	Jerusalem	P	dag	P	Apostlarna,Stefanus,Folket	P				Over(Stefanus,Some(Ge))	T0 P0 D0 G1	Stefanus:död	forslag
-8	2	15												Over(Folket,Some(Bara))	T0 P0 D0 G1	Stefanus:död	forslag
+8	2	15												Over(Folket,Some(Bara))	T0 P0 D0 G2	Stefanus:död	forslag
 8	3	16	fängelse	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Filippus evangelisten,Mannen	P							
 8	4	16												GaTill(Folket,Jesus,2.5,false) Vand(Folket,Jesus) Over(Folket,Some(Tala))	T0 P0 D0 G2		
 8	5	16												GaTill(Filippusevangelisten,Folket,1.8,false) Vand(Filippusevangelisten,Folket) Over(Filippusevangelisten,Some(Tala))	T1 P0 D0 G1		
@@ -332,7 +332,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	38	27									Lärjungarna						
 9	39	28	hus	T texten: någon går dit	Lydda	P	dag	P	Petrus,Judarna,Rode,Folket	P				Over(Petrus,None) GaTill(Petrus,Synagogföreståndarna,2.5,false) Vand(Judarna,Synagogföreståndarna) Over(Judarna,Some(Peka))	T1 P0 D0 G2		
 9	40	28									Petrus			Vand(Petrus,Synagogföreståndarna) GaTill(Petrus,Synagogföreståndarna,1.2,false) Over(Petrus,Some(Knaboja)) Vand(Petrus,Synagogföreståndarna) GaTill(Rode,Synagogföreståndarna,0.8,false) Over(Rode,Some(Rora)) Over(Rode,Some(SittaMark))	T1 P0 D2 G4		
-9	41	28												GaTill(Petrus,Synagogföreståndarna,0.8,false) Over(Petrus,Some(Rora)) GaTill(Petrus,Synagogföreståndarna,2.5,false) Vand(Petrus,Synagogföreståndarna)	T0 P1 D0 G2		
+9	41	28												GaTill(Petrus,Synagogföreståndarna,0.8,false) Over(Petrus,Some(Rora)) GaTill(Petrus,Synagogföreståndarna,2.5,false) Vand(Petrus,Synagogföreståndarna) GaTill(Petrus,Synagogföreståndarna,2.5,false)	T0 P1 D0 G3		
 9	42	28												GaTill(Folket,Synagogföreståndarna,1.8,false)	T0 P0 D0 G1		
 9	43	29	stad	T texten: någon går dit	Lydda	P	dag	P		P							
 10	1	30	havet	P planens platssort byts	Cesarea	P	dag	P	Kornelius,Mannen,Folket,Ängeln	P							
@@ -443,7 +443,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	3	42												Over(denheligeAnde,Some(BeLyft)) Over(denheligeAnde,Some(Rora)) Vand(Folket,Mannen)	T0 P0 D0 G3		
 13	4	43	på sjön	T texten: någon går dit	Antiokia	P	dag	P	Johannes,Soldaterna,Paulus,Sergius,Barnabas	P							
 13	5	43												Vand(Soldaterna,Demetrius) Over(Soldaterna,Some(Tala))	T0 P0 D0 G1		
-13	6	43															
+13	6	43												GaTill(Soldaterna,Demetrius,1.8,false)	T0 P0 D0 G1		
 13	7	43												Over(Barnabas,Some(Be))			
 13	8	43												Over(Barnabas,None) Vand(Barnabas,Demetrius)	T0 P0 D0 G2		
 13	9	43															
@@ -501,8 +501,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	9	47												Vand(Mannen,Paulusreskamrater)	T0 P0 D0 G3		
 14	10	47									Paulus			Vand(Paulus,Paulusreskamrater) GaTill(Paulus,Paulusreskamrater,1.3,true) GaTill(Paulus,Paulusreskamrater,2.5,false)	T0 P1 D1 G1		
 14	11	47									Folket			Vand(Folket,Paulusreskamrater) Over(Folket,Some(Skrika)) Vand(Folket,Paulusreskamrater)	T0 P0 D3 G0		
-14	12	47												Vand(Folket,Paulusreskamrater)	T0 P0 D0 G1		
-14	13	47										oxe*2					
+14	12	47												Vand(Folket,Paulusreskamrater) GaTill(Paulus,Paulusreskamrater,2.5,false)	T0 P0 D0 G2		
+14	13	47										oxe*2		GaTill(Prästen,Paulusreskamrater,2.5,false)	T0 P0 D0 G1		
 14	14	47												Vand(Apostlarna,Paulusreskamrater) GaTill(Lärjungarna,Paulusreskamrater,1.3,true) Over(Lärjungarna,Some(Skrika))	T0 P0 D0 G3		
 14	15	47									Barnabas och Paulus			Vand(Barnabas,Paulusreskamrater)	T0 P0 D1 G0		
 14	16	47									Barnabas och Paulus						
@@ -574,11 +574,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	13	53												Over(Mannen,Some(BeLyft)) Over(Folket,Some(SittaMark)) Vand(Folket,KungAgrippa) Kom(Folket)	T0 P0 D0 G4		
 16	14	53												Over(Gud,Some(Rad)) Min(Gud,-1) Vand(Gud,KungAgrippa) GaTill(Lydia,KungAgrippa,0.9,false) Over(Lydia,Some(Ge)) Vand(Paulus,KungAgrippa)	T1 P0 D0 G3 Lydia→Paulus		subjekt_rattat
 16	15	53									Lydia			Over(Lydia,Some(Be))			
-16	16	53												GaTill(Lydia,KungAgrippa,2.5,false)	T0 P0 D0 G1		
+16	16	53												GaTill(Lydia,KungAgrippa,2.5,false) GaTill(Lydia,KungAgrippa,1.8,false)	T0 P0 D0 G2		
 16	17	53									Flickan						
 16	18	53									Paulus						
 16	19	53												Vand(Lydia,KungAgrippa) GaTill(Folket,KungAgrippa,0.7,true)	T0 P0 D0 G2		
-16	20	53									Ägarna			Vand(Ägarna,KungAgrippa)	T0 P0 D1 G0		
+16	20	53									Ägarna			GaTill(Ägarna,KungAgrippa,2.5,false) Vand(Ägarna,KungAgrippa)	T0 P0 D2 G0		
 16	21	53									Ägarna						
 16	22	53												GaTill(Ägarna,KungAgrippa,2.5,false) Over(Folket,Some(Befalla)) Min(Folket,1)	T0 P0 D0 G1		
 16	23	54	fängelse	T texten: någon går dit	Filippi	P	dag	P	Fångvaktaren,Apostlarna,Folket	P				Over(Apostlarna,Some(Befalla)) Min(Apostlarna,1)			
@@ -588,11 +588,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	27	55										svärd*1		GaTill(Fångvaktaren,Öborna,2.5,false) Vand(Fångvaktaren,Öborna)	T0 P0 D0 G3		
 16	28	55									Paulus			Over(Paulus,Some(Skrika)) Vand(Paulus,Öborna)	T0 P0 D2 G0		
 16	29	55												Over(Paulus,Some(Be))			
-16	30	55									Fångvaktaren			Vand(Fångvaktaren,Öborna)	T0 P0 D1 G0		
+16	30	55									Fångvaktaren			GaTill(Fångvaktaren,Öborna,2.5,false) Vand(Fångvaktaren,Öborna)	T0 P0 D2 G0		
 16	31	55									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 16	32	56	hus	T texten: någon går dit	Filippi	P	dag	P	Paulus,Befälhavarna,Fångvaktaren,Lydia,Männen,Bröderna	P							
 16	33	56					kväll/natt	T						GaTill(Paulus,Öborna,0.8,false) Over(Paulus,Some(Rora)) GaTill(Paulus,Öborna,0.8,false) Over(Paulus,Some(Rora))	T0 P0 D0 G2		
-16	34	56												Over(Paulus,Some(SittaMark)) Min(Paulus,2)	T0 P0 D0 G2		
+16	34	56												GaTill(Paulus,Öborna,2.5,false) Over(Paulus,Some(SittaMark)) Min(Paulus,2)	T0 P0 D0 G3		
 16	35	56									Befälhavarna			Vand(Befälhavarna,Öborna)	T0 P0 D1 G0		
 16	36	56									Fångvaktaren						
 16	37	56									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
@@ -617,7 +617,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	16	59												Vand(Paulus,Öborna)	T1 P0 D0 G1		
 17	17	59												Vand(Paulus,Öborna) Over(Paulus,Some(Rad)) Min(Paulus,-1)	T0 P0 D0 G2		
 17	18	59									Filosoferna			Vand(Filosoferna,Öborna)	T0 P0 D2 G0		
-17	19	59									Filosoferna			Over(Filosoferna,Some(Ta)) Vand(Filosoferna,Öborna)	T0 P0 D2 G0		
+17	19	59									Filosoferna			Over(Filosoferna,Some(Ta)) GaTill(Filosoferna,Öborna,2.5,false) Vand(Filosoferna,Öborna)	T0 P0 D3 G0		
 17	20	59									Filosoferna						
 17	21	59															
 17	22	59									Paulus						
@@ -635,7 +635,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	34	59												GaTill(Folket,Öborna,1.8,false)	T0 P0 D0 G1		
 18	1	60	stad	T texten: ny ort, samma sort	Korint	P	dag	P	Paulus,Judarna	P							
 18	2	60												GaTill(Paulus,Öborna,1.8,false) GaBort(Paulus) GaTill(Paulus,Öborna,1.8,false)	T0 P0 D0 G3		
-18	3	60												Over(Paulus,None)	T0 P1 D0 G0		
+18	3	60												Over(Paulus,None) Over(Paulus,Some(Bara))	T0 P1 D0 G1		
 18	4	60												Over(Paulus,Some(Bara))	T0 P1 D0 G0		
 18	5	60												GaTill(Paulus,Öborna,1.8,false) Vand(Paulus,Öborna)	T0 P0 D0 G2		
 18	6	60									Paulus			Vand(Paulus,Öborna)	T0 P0 D2 G0		
@@ -648,7 +648,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	13	61									Judarna			Vand(Judarna,Öborna)	T0 P0 D1 G0		
 18	14	61									Gallio			Vand(Gallio,Öborna)	T0 P0 D1 G0		
 18	15	61									Gallio						
-18	16	61															
+18	16	61												Over(Gallio,Some(Befalla)) Min(Gallio,1)	T0 P0 D0 G1		
 18	17	61												GaTill(Grekerna,Öborna,0.7,true) GaTill(Grekerna,Öborna,0.9,false) Over(Grekerna,Some(Befalla))	T0 P0 D0 G2		
 18	18	61												Over(Paulus,Some(Ta))	T0 P0 D0 G1		
 18	19	61			Efesus	P								GaBort(Paulus)	T0 P0 D0 G1		
@@ -676,7 +676,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	13	64									Sönerna			Over(Sönerna,Some(Ta)) Vand(Sönerna,Öborna)	T0 P0 D2 G0		
 19	14	64															
 19	15	64									Den onda anden			Vand(Mannen,Öborna)	T0 P0 D2 G0		
-19	16	64												GaTill(Sönerna,Öborna,1.3,true) Fly(Sönerna)	T0 P0 D0 G2		
+19	16	64												GaTill(Sönerna,Öborna,1.3,true) GaTill(Sönerna,Öborna,0.9,false) Over(Sönerna,Some(Befalla)) Fly(Sönerna)	T0 P0 D0 G3		
 19	17	65	stad	T texten: någon går dit	Efesus	P	dag	P	Sönerna,Folket,Mannen,Paulus,Demetrius,Hantverkarna,Judarna,Stadsskrivaren,Lärjungarna	P				GaTill(Sönerna,Öborna,1.8,false)	T0 P0 D0 G1		
 19	18	65												GaTill(Folket,Öborna,1.8,false) Vand(Folket,Öborna)	T0 P0 D0 G4		
 19	19	65										silvermynt*12		Over(Folket,Some(Bara)) GaTill(Mannen,Öborna,1.8,false)	T0 P0 D0 G2		
@@ -707,15 +707,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	3	65												Over(Paulus,None) Vand(Paulus,Öborna)	T0 P1 D0 G2		
 20	4	65												GaTill(Paulus,Öborna,1.8,false)	T0 P0 D0 G1		
 20	5	66	stad	T texten: ny ort, samma sort	Troas	P	dag	P	Paulus,Lärjungarna,Folket	P							
-20	6	66										bröd*1		Fard(40.0) Over(Paulus,None)	T0 P0 D0 G2		
+20	6	66										bröd*1		Fard(40.0) GaTill(Paulus,Öborna,1.8,false) Over(Paulus,None)	T0 P0 D0 G3		
 20	7	66										bröd*1		Over(Lärjungarna,Some(Ge)) Vand(Paulus,Öborna) Over(Paulus,Some(Tala)) Vand(Paulus,Öborna)	T0 P0 D0 G3		
 20	8	67	hus	T texten: någon går dit	Troas	P	dag	P	Folket,Paulus,Lärjungarna	P		lampa*1		Kom(Folket)	T0 P0 D0 G1		
 20	9	67												Over(Folket,Some(SittaMark)) Vand(Paulus,Öborna) GaTill(Paulus,Öborna,1.2,false) Over(Paulus,Some(Knaboja))	T1 P0 D0 G2		
 20	10	67									Paulus			GaTill(Paulus,Öborna,2.5,false) GaTill(Paulus,Öborna,0.8,false) Over(Paulus,Some(Rora)) GaTill(Paulus,Öborna,0.5,false) Over(Paulus,Some(Ge)) Vand(Paulus,Öborna)	T0 P0 D4 G0		
 20	11	67										bröd*1		GaTill(Paulus,Öborna,2.5,false) Over(Paulus,Some(Ge)) Over(Paulus,Some(AtaSta)) Vand(Paulus,Öborna) GaTill(Paulus,Öborna,2.5,false)	T0 P2 D0 G3		
-20	12	67															
+20	12	67												GaTill(Folket,Öborna,2.5,false)	T0 P0 D0 G1		
 20	13	68	havet	T texten: någon går dit	Troas	P	dag	P	Paulus,Herdarna,Lärjungarna,Folket	P				Over(Paulus,Some(Ta)) Vand(Paulus,Öborna) Over(Paulus,Some(Ta))	T0 P0 D0 G3		
-20	14	68												Over(Paulus,Some(Ta)) GaTill(Paulus,Öborna,1.8,false)	T0 P0 D0 G2		
+20	14	68												GaTill(Paulus,Öborna,1.8,false) Over(Paulus,Some(Ta)) GaTill(Paulus,Öborna,1.8,false)	T0 P0 D0 G3		
 20	15	68												Fard(40.0) GaTill(Paulus,Öborna,1.8,false) GaTill(Paulus,Öborna,0.8,false) Over(Paulus,Some(Rora)) GaTill(Paulus,Öborna,1.8,false)	T0 P0 D0 G4		
 20	16	68			Jerusalem	P								Fard(40.0) GaTill(Paulus,Öborna,1.3,true)	T0 P0 D0 G2		
 20	17	68			Efesus	P								Vand(Paulus,Öborna)	T0 P0 D0 G2		
@@ -809,7 +809,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	27	76									Befälhavaren,Paulus			Vand(Befälhavaren,Öborna) Vand(Paulus,Öborna)	T0 P0 D2 G0		
 22	28	76									Befälhavaren,Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 22	29	76												GaTill(Folket,Öborna,2.5,false) Vand(Befälhavaren,Öborna)	T0 P0 D0 G2		
-22	30	76										bojor*1		Over(Befälhavaren,Some(Befalla)) Min(Befälhavaren,1)			
+22	30	76										bojor*1		Over(Befälhavaren,Some(Befalla)) Min(Befälhavaren,1) GaTill(Paulus,Öborna,2.5,false) GaTill(Paulus,Öborna,0.9,false) Over(Paulus,Some(Ge))	T0 P0 D0 G2		
 23	1	77	stad	P planens platssort byts	Jerusalem	D	dag	P	Paulus,Ananias,De som stod där,Folket,Sadducéerna,Fariséerna,De skriftlärda,Befälhavaren,Soldaterna,Jesus,Judarna,De äldste,Översteprästerna,Hövitsmannen,Sonen,Felix,Öborna,Mannen,Ryttarna	P	Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		ort_hopp
 23	2	77												Over(Ananias,Some(Befalla)) Min(Ananias,1) GaTill(Ananias,Öborna,0.9,false) Over(Ananias,Some(Befalla))	T0 P0 D0 G1		
 23	3	77									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
@@ -827,7 +827,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	15	77					morgon	P			Judarna						
 23	16	77					dag	P						Vand(Paulus,Öborna) GaTill(Paulus,Öborna,1.8,false) GaTill(Jesus,Öborna,2.5,false) Vand(Jesus,Öborna)	T0 P1 D0 G3 Jesus→Paulus		subjekt_rattat
 23	17	77									Paulus			Vand(Paulus,Öborna)	T0 P0 D2 G0		
-23	18	77									Hövitsmannen			Over(Hövitsmannen,Some(Ta)) Vand(Hövitsmannen,Öborna)	T0 P0 D2 G0		
+23	18	77									Hövitsmannen			Over(Hövitsmannen,Some(Ta)) GaTill(Hövitsmannen,Öborna,2.5,false) Vand(Hövitsmannen,Öborna)	T0 P0 D3 G0		
 23	19	77									Befälhavaren			GaTill(Befälhavaren,Öborna,2.5,false) Vand(Befälhavaren,Öborna)	T0 P0 D2 G0		
 23	20	77									Sonen			Vand(Sonen,Öborna)	T0 P0 D1 G0		
 23	21	77			Damaskus	P					Sonen						ort_hopp
@@ -837,12 +837,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	25	77			Cesarea	D						brev*1		Over(Befälhavaren,Some(Ta))	T0 P0 D0 G1		ort_hopp
 23	26	77												Vand(Felix,Öborna) Over(Felix,Some(Befalla))	T0 P0 D0 G2		
 23	27	77												GaTill(Mannen,Öborna,0.7,true) GaTill(Mannen,Öborna,1.8,false) Vand(Mannen,Öborna)	T0 P0 D0 G3		
-23	28	77												Vand(Öborna,Felix) Vand(Judarna,Felix)	T0 P1 D0 G1 Öborna→Judarna		subjekt_rattat
+23	28	77												Vand(Öborna,Felix) Vand(Judarna,Felix) GaTill(Öborna,Felix,2.5,false)	T0 P1 D0 G2 Öborna→Judarna		subjekt_rattat
 23	29	77			Antipatris	D								GaTill(Öborna,Felix,1.8,false)	T0 P0 D0 G1		ort_hopp
 23	30	77												Vand(Judarna,Öborna) GaTill(Öborna,Felix,0.8,false) Over(Öborna,Some(Rora))	T0 P0 D0 G2		
-23	31	77					kväll/natt	T						Over(Soldaterna,Some(Ta))	T0 P0 D0 G1		
+23	31	77					kväll/natt	T						Over(Soldaterna,Some(Ta)) GaTill(Soldaterna,Öborna,2.5,false)	T0 P0 D0 G2		
 23	32	77			Cesarea	D								Vand(Öborna,Felix)	T0 P0 D0 G1		
-23	33	78	stad	T texten: ny ort, samma sort	Cesarea	P	dag	P	Paulus,Mannen,Felix,Herodes,Ananias,De äldste,Tertullus,Judarna,Festus,Apostlarna,Öborna,Kung Agrippa,Kungen,Befälhavarna,Männen,Folket	P		brev*1					
+23	33	78	stad	T texten: ny ort, samma sort	Cesarea	P	dag	P	Paulus,Apostlarna,Mannen,Felix,Herodes,Ananias,De äldste,Tertullus,Judarna,Festus,Öborna,Kung Agrippa,Kungen,Befälhavarna,Männen,Folket	P		brev*1		GaTill(Apostlarna,Öborna,2.5,false)	T0 P0 D0 G1		
 23	34	78										brev*1		Vand(Mannen,Öborna)	T0 P0 D0 G3		
 23	35	78									Felix			Over(Mannen,Some(Befalla)) Min(Mannen,1)			
 24	1	78												GaTill(Ananias,Öborna,2.5,false)	T0 P0 D0 G1		
@@ -868,7 +868,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	21	78									Paulus						
 24	22	78									Felix						
 24	23	78												Over(Paulus,Some(Befalla)) Min(Paulus,1)			
-24	24	78												GaTill(Felix,Öborna,1.8,false) Vand(Felix,Öborna)	T0 P0 D0 G2		
+24	24	78												GaTill(Felix,Öborna,1.8,false) GaTill(Felix,Öborna,2.5,false) Vand(Felix,Öborna)	T0 P0 D0 G3		
 24	25	78									Felix			Vand(Felix,Öborna)	T0 P0 D2 G0		
 24	26	78										pengar*1		Vand(Felix,Öborna) GaTill(Felix,Öborna,0.9,false) Over(Felix,Some(Ge)) Vand(Felix,Öborna)	T0 P0 D0 G4		
 24	27	78												Over(Felix,Some(Bara)) GaBort(Felix)	T0 P0 D0 G2		
@@ -878,9 +878,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 25	4	78			Jerusalem	A					Festus						
 25	5	78									Festus			Vand(Festus,Öborna)	T0 P0 D1 G0		
 25	6	78			Cesarea	P						stol*1		Over(Festus,Some(Befalla)) Min(Festus,1)			
-25	7	78												GaTill(Paulus,Öborna,1.8,false)	T0 P1 D0 G0 Festus→Paulus		subjekt_rattat
+25	7	78												GaTill(Paulus,Öborna,1.8,false) GaTill(Apostlarna,Öborna,0.9,false) Over(Apostlarna,Some(Ge))	T0 P1 D0 G1 Festus→Paulus		subjekt_rattat
 25	8	78									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
-25	9	78									Festus			Vand(Festus,Öborna)	T0 P0 D2 G0		
+25	9	78									Festus			GaTill(Festus,Öborna,0.9,false) Over(Festus,Some(Ge)) Vand(Festus,Öborna)	T0 P0 D3 G0		
 25	10	78									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 25	11	78									Paulus						
 25	12	78									Festus			Vand(Festus,Öborna)	T0 P0 D2 G0		
@@ -936,18 +936,18 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	3	80			Sidon	P								GaTill(Apostlarna,Öborna,0.8,false) Over(Apostlarna,Some(Rora))	T0 P0 D0 G1		
 27	4	80												Fard(40.0)	T0 P0 D0 G1		
 27	5	80												GaTill(Paulus,Öborna,0.8,false) Over(Paulus,Some(Rora))	T0 P0 D0 G1		
-27	6	80												Fard(40.0)	T0 P0 D0 G1		
+27	6	80												Fard(40.0) GaTill(Paulus,Öborna,2.5,false)	T0 P0 D0 G2		
 27	7	80												GaTill(Paulus,Öborna,2.5,false) GaTill(Paulus,Öborna,1.8,false) Fard(40.0)	T0 P0 D0 G3		
-27	8	81	stad	P planens platssort byts	Sidon	P	dag	P	Paulus,Apostlarna,Folket	P				Fard(40.0)	T0 P0 D0 G1		
+27	8	81	stad	P planens platssort byts	Sidon	P	dag	P	Paulus,Apostlarna,Folket	P				Fard(40.0) GaTill(Paulus,Öborna,1.8,false)	T0 P0 D0 G2		
 27	9	81												Fard(40.0) Vand(Paulus,Öborna)	T0 P0 D0 G2		
 27	10	81									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 27	11	81												Vand(Paulus,Öborna)	T0 P0 D0 G1		
-27	12	81												GaTill(Apostlarna,Öborna,0.8,false) Over(Apostlarna,Some(Rora)) Over(Apostlarna,None)	T0 P0 D0 G2		
+27	12	81												GaTill(Apostlarna,Öborna,0.8,false) Over(Apostlarna,Some(Rora)) GaTill(Apostlarna,Öborna,1.8,false) Over(Apostlarna,None)	T0 P0 D0 G3		
 27	13	81												Vand(Apostlarna,Öborna) Fard(40.0)	T0 P0 D0 G2		
 27	14	81												Storm(1.0)			
 27	15	81												GaTill(Apostlarna,Öborna,0.9,false) Over(Apostlarna,Some(Ge))	T0 P0 D0 G1		
 27	16	81												GaTill(Apostlarna,Öborna,1.8,false)	T0 P0 D0 G1		
-27	17	81												Over(Apostlarna,Some(Ta)) GaTill(Apostlarna,Öborna,0.9,false) Over(Apostlarna,Some(Befalla)) Over(Apostlarna,Some(Rad)) Min(Apostlarna,-1)	T0 P0 D0 G3		
+27	17	81												Over(Apostlarna,Some(Ta)) GaTill(Apostlarna,Öborna,0.9,false) Over(Apostlarna,Some(Befalla)) Over(Apostlarna,Some(Rad)) Min(Apostlarna,-1) Over(Apostlarna,Some(Befalla)) Min(Apostlarna,1)	T0 P0 D0 G4		
 27	18	81												Storm(1.0) GaTill(Apostlarna,Öborna,0.9,false) Over(Apostlarna,Some(Befalla))	T0 P0 D0 G1		
 27	19	81										bord*1					
 27	20	81												Storm(1.0)			
@@ -989,7 +989,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	12	82			Syrakusa	D								GaTill(Öborna,Mannen,0.8,false) Over(Öborna,Some(Rora)) Over(Öborna,None)	T0 P0 D0 G2		
 28	13	82			Puteoli	D								GaTill(Öborna,Mannen,1.8,false)	T0 P0 D0 G2		
 28	14	82			Rom	P								Over(Öborna,None)	T0 P0 D0 G2		
-28	15	82												Vand(Öborna,Mannen) GaTill(Öborna,Mannen,1.8,false) Vand(Paulus,Öborna) Over(Paulus,Some(Befalla))	T1 P1 D0 G2		
+28	15	82												Vand(Öborna,Mannen) GaTill(Öborna,Mannen,1.8,false) Vand(Paulus,Öborna) Over(Paulus,Some(Befalla))	T1 P1 D0 G3		
 28	16	83	stad	T texten: någon går dit	Rom	P	dag	P	Befälhavaren,Paulus,Judarna,Mose,Profeterna,Folket,Jesus	P							
 28	17	83									Paulus			Vand(Paulus,Öborna) Kom(Paulus) Vand(Paulus,Öborna)	T1 P0 D2 G0		
 28	18	83									Paulus						
