@@ -1,41 +1,41 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	öken	P planens platssort		-	dag	P	Job,Mannen,Satan,Budbäraren,Tjänarna	P				Over(Mannen,Some(Rad)) Min(Mannen,-1)	T0 G1		ort_saknas
+1	1	1	öken	P planens platssort		-	dag	P	Job,Mannen,Satan,Budbäraren,Tjänarna	P				Over(Mannen,Some(Rad)) Min(Mannen,-1)	T0 P0 D0 G1		ort_saknas
 1	2	1															ort_saknas
 1	3	1															ort_saknas
-1	4	1												Over(Mannen,Some(Bara)) Vand(Satan,Job) Over(Satan,Some(Befalla)) Min(Satan,1) Over(Satan,Some(AtaSta))	T0 G5		ort_saknas
-1	5	1					morgon	T			Job			Vand(Job,Satan) Over(Job,None) GaTill(Job,Satan,0.9,false) Over(Job,Some(Ge)) Vand(Job,Satan)	T1 G3		ort_saknas
-1	6	1												GaTill(Job,Satan,1.8,false) GaTill(Satan,Job,1.8,false)	T0 G2		ort_saknas
-1	7	1									Gud,Satan			Vand(Satan,Job)	T0 G1		ort_saknas
+1	4	1												Over(Mannen,Some(Bara)) Vand(Satan,Job) Over(Satan,Some(Befalla)) Min(Satan,1) Over(Satan,Some(AtaSta))	T0 P0 D0 G5		ort_saknas
+1	5	1					morgon	T			Job			Vand(Job,Satan) Over(Job,None) GaTill(Job,Satan,0.9,false) Over(Job,Some(Ge)) Vand(Job,Satan)	T0 P0 D4 G0		ort_saknas
+1	6	1												GaTill(Job,Satan,1.8,false) GaTill(Satan,Job,1.8,false)	T1 P0 D0 G1		ort_saknas
+1	7	1									Gud,Satan			Vand(Satan,Job)	T0 P0 D1 G0		ort_saknas
 1	8	1									Gud						ort_saknas
-1	9	1									Satan			Vand(Satan,Job)	T0 G1		ort_saknas
+1	9	1									Satan			Vand(Satan,Job)	T0 P0 D1 G0		ort_saknas
 1	10	1									Satan						ort_saknas
 1	11	1									Satan						ort_saknas
-1	12	1									Gud			GaTill(Satan,Job,2.5,false)	T0 G1		ort_saknas
-1	13	1												Over(Satan,Some(AtaSta))	T0 G2		ort_saknas
-1	14	1									Budbäraren			GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 G2		ort_saknas
+1	12	1									Gud			GaTill(Satan,Job,2.5,false)	T1 P0 D0 G0		ort_saknas
+1	13	1												Over(Satan,Some(AtaSta))	T0 P0 D0 G2		ort_saknas
+1	14	1									Budbäraren			GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 P0 D2 G0		ort_saknas
 1	15	1									Budbäraren						ort_saknas
-1	16	1									Budbäraren			Vand(Budbäraren,Job) GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 G3		ort_saknas
-1	17	1									Budbäraren			Vand(Budbäraren,Job) GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 G3		ort_saknas
-1	18	1									Budbäraren			Vand(Budbäraren,Job) GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 G3		ort_saknas
+1	16	1									Budbäraren			Vand(Budbäraren,Job) GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 P0 D3 G0		ort_saknas
+1	17	1									Budbäraren			Vand(Budbäraren,Job) GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 P0 D3 G0		ort_saknas
+1	18	1									Budbäraren			Vand(Budbäraren,Job) GaTill(Budbäraren,Job,1.8,false) Vand(Budbäraren,Job)	T0 P0 D3 G0		ort_saknas
 1	19	1									Budbäraren						ort_saknas
 1	20	1												Over(Job,Some(Prostrera))			ort_saknas
-1	21	1									Job			Vand(Job,Budbäraren)	T0 G1		ort_saknas
+1	21	1									Job			Vand(Job,Budbäraren)	T0 P0 D1 G0		ort_saknas
 1	22	1															ort_saknas
-2	1	2	äng	P planens platssort byts		-	dag	P	Satan,Job,Jobs hustru,Bildad,Elifas,Sofar	P				GaTill(Job,Budbäraren,1.8,false) GaTill(Satan,Job,1.8,false)	T0 G2		ort_saknas
-2	2	2									Gud,Satan			Vand(Satan,Job)	T0 G1		ort_saknas
+2	1	2	äng	P planens platssort byts		-	dag	P	Satan,Job,Jobs hustru,Bildad,Elifas,Sofar	P				GaTill(Job,Budbäraren,1.8,false) GaTill(Satan,Job,1.8,false)	T1 P0 D0 G1		ort_saknas
+2	2	2									Gud,Satan			Vand(Satan,Job)	T0 P0 D1 G0		ort_saknas
 2	3	2									Gud						ort_saknas
-2	4	2									Satan			Vand(Satan,Job)	T0 G1		ort_saknas
+2	4	2									Satan			Vand(Satan,Job)	T0 P0 D1 G0		ort_saknas
 2	5	2									Satan						ort_saknas
 2	6	2									Gud						ort_saknas
-2	7	2												GaTill(Satan,Job,2.5,false) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Befalla))	T0 G2		ort_saknas
-2	8	2												Over(Satan,Some(Ta)) Over(Satan,Some(SittaMark))	T0 G2		ort_saknas
-2	9	2									Jobs hustru			Vand(Jobshustru,Job)	T0 G1		ort_saknas
-2	10	2									Job			Vand(Job,Satan)	T0 G1		ort_saknas
-2	11	2												Vand(Job,Satan) GaTill(Satan,Job,1.8,false) Vand(Satan,Job)	T0 G4		ort_saknas
-2	12	2												Over(Satan,Some(Bara)) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Befalla))	T0 G2		ort_saknas
-2	13	2												Over(Satan,Some(SittaMark)) Vand(Satan,Job)	T0 G2		ort_saknas
-3	1	3	grav	P planens platssort byts		-	dag	P	Job	P				GaTill(Job,Bildad,0.8,false) Over(Job,Some(Rora)) Vand(Job,Bildad)	T1 G1		ort_saknas
-3	2	3												Vand(Job,Bildad)	T0 G1		ort_saknas
+2	7	2												GaTill(Satan,Job,2.5,false) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Befalla))	T1 P0 D0 G1		ort_saknas
+2	8	2												Over(Satan,Some(Ta)) Over(Satan,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
+2	9	2									Jobs hustru			Vand(Jobshustru,Job)	T0 P0 D1 G0		ort_saknas
+2	10	2									Job			Vand(Job,Satan)	T0 P0 D1 G0		ort_saknas
+2	11	2												Vand(Job,Satan) GaTill(Satan,Job,1.8,false) Vand(Satan,Job)	T0 P0 D0 G4		ort_saknas
+2	12	2												Over(Satan,Some(Bara)) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+2	13	2												Over(Satan,Some(SittaMark)) Vand(Satan,Job)	T0 P0 D0 G2		ort_saknas
+3	1	3	grav	P planens platssort byts		-	dag	P	Job	P				GaTill(Job,Bildad,0.8,false) Over(Job,Some(Rora)) Vand(Job,Bildad)	T1 P0 D0 G1		ort_saknas
+3	2	3												Vand(Job,Bildad)	T0 P0 D0 G1		ort_saknas
 3	3	3									Job						ort_saknas
 3	4	3									Job						ort_saknas
 3	5	3									Job						ort_saknas
@@ -60,7 +60,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	24	3									Job						ort_saknas
 3	25	3									Job						ort_saknas
 3	26	3									Job						ort_saknas
-4	1	4	äng	P planens platssort byts		-	dag	P	Elifas,Job,Bildad	P				Vand(Elifas,Job)	T1 G1		ort_saknas
+4	1	4	äng	P planens platssort byts		-	dag	P	Elifas,Job,Bildad	P				Vand(Elifas,Job)	T1 P0 D0 G1		ort_saknas
 4	2	4									Elifas						ort_saknas
 4	3	4									Elifas						ort_saknas
 4	4	4									Elifas						ort_saknas
@@ -108,7 +108,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	25	4									Elifas						ort_saknas
 5	26	4									Elifas						ort_saknas
 5	27	4									Elifas						ort_saknas
-6	1	4												Over(Job,Some(Ta)) Vand(Job,Satan)	T1 G1		ort_saknas
+6	1	4												Over(Job,Some(Ta)) Vand(Job,Satan)	T1 P0 D0 G1		ort_saknas
 6	2	4									Job						ort_saknas
 6	3	4									Job						ort_saknas
 6	4	4									Job						ort_saknas
@@ -159,7 +159,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	19	4									Job						ort_saknas
 7	20	4									Job						ort_saknas
 7	21	4									Job						ort_saknas
-8	1	4												Vand(Bildad,Job)	T1 G1		ort_saknas
+8	1	4												Vand(Bildad,Job)	T1 P0 D0 G1		ort_saknas
 8	2	4									Bildad						ort_saknas
 8	3	4									Bildad						ort_saknas
 8	4	4									Bildad						ort_saknas
@@ -176,12 +176,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	15	4									Bildad						ort_saknas
 8	16	4									Bildad						ort_saknas
 8	17	4									Bildad						ort_saknas
-8	18	4									Bildad			Vand(Bildad,Job)	T0 G1		ort_saknas
+8	18	4									Bildad			Vand(Bildad,Job)	T0 P0 D1 G0		ort_saknas
 8	19	4									Bildad						ort_saknas
 8	20	4									Bildad						ort_saknas
 8	21	4									Bildad						ort_saknas
 8	22	4									Bildad						ort_saknas
-9	1	4												Over(Job,Some(Ta))	T1 G1		ort_saknas
+9	1	4												Over(Job,Some(Ta))	T1 P0 D0 G1		ort_saknas
 9	2	4									Job						ort_saknas
 9	3	4									Job						ort_saknas
 9	4	4									Job						ort_saknas
@@ -238,7 +238,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	20	5									Job						ort_saknas
 10	21	5									Job						ort_saknas
 10	22	5									Job						ort_saknas
-11	1	6	havet	P planens platssort byts		-	dag	P	Sofar,Job	P				Over(Sofar,Some(Ta)) Vand(Sofar,Job)	T1 G1		ort_saknas
+11	1	6	havet	P planens platssort byts		-	dag	P	Sofar,Job	P				Over(Sofar,Some(Ta)) Vand(Sofar,Job)	T1 P0 D0 G1		ort_saknas
 11	2	6									Sofar						ort_saknas
 11	3	6									Sofar						ort_saknas
 11	4	6									Sofar						ort_saknas
@@ -258,7 +258,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	18	6									Sofar						ort_saknas
 11	19	6									Sofar						ort_saknas
 11	20	6									Sofar						ort_saknas
-12	1	6												Over(Job,Some(Ta)) Vand(Job,Bildad)	T1 G1		ort_saknas
+12	1	6												Over(Job,Some(Ta)) Vand(Job,Bildad)	T1 P0 D0 G1		ort_saknas
 12	2	6									Job						ort_saknas
 12	3	6									Job						ort_saknas
 12	4	6									Job						ort_saknas
@@ -333,7 +333,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	20	8									Job						ort_saknas
 14	21	8									Job						ort_saknas
 14	22	8									Job						ort_saknas
-15	1	9	hus	P planens platssort byts		-	dag	P	Elifas	P				Over(Elifas,Some(Ta)) Vand(Elifas,Job)	T1 G1		ort_saknas
+15	1	9	hus	P planens platssort byts		-	dag	P	Elifas	P				Over(Elifas,Some(Ta)) Vand(Elifas,Job)	T1 P0 D0 G1		ort_saknas
 15	2	9									Elifas						ort_saknas
 15	3	9									Elifas						ort_saknas
 15	4	9									Elifas						ort_saknas
@@ -355,7 +355,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	20	9									Elifas						ort_saknas
 15	21	9									Elifas						ort_saknas
 15	22	9									Elifas						ort_saknas
-15	23	9									Elifas			Vand(Elifas,Job)	T0 G1		ort_saknas
+15	23	9									Elifas			Vand(Elifas,Job)	T0 P0 D1 G0		ort_saknas
 15	24	9									Elifas						ort_saknas
 15	25	9									Elifas						ort_saknas
 15	26	9									Elifas						ort_saknas
@@ -368,7 +368,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	33	9									Elifas						ort_saknas
 15	34	9									Elifas						ort_saknas
 15	35	9									Elifas						ort_saknas
-16	1	10	äng	P planens platssort byts		-	dag	P	Job	P				Over(Job,Some(Ta)) Vand(Job,Sofar)	T1 G1		ort_saknas
+16	1	10	äng	P planens platssort byts		-	dag	P	Job	P				Over(Job,Some(Ta)) Vand(Job,Sofar)	T1 P0 D0 G1		ort_saknas
 16	2	10									Job						ort_saknas
 16	3	10									Job						ort_saknas
 16	4	10									Job						ort_saknas
@@ -406,7 +406,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	14	11									Job						ort_saknas
 17	15	11									Job						ort_saknas
 17	16	11									Job						ort_saknas
-18	1	12	äng	P planens platssort byts		-	dag	P	Bildad,Job,Sofar	P				Over(Bildad,Some(Ta)) Vand(Bildad,Job)	T1 G1		ort_saknas
+18	1	12	äng	P planens platssort byts		-	dag	P	Bildad,Job,Sofar	P				Over(Bildad,Some(Ta)) Vand(Bildad,Job)	T1 P0 D0 G1		ort_saknas
 18	2	12									Bildad						ort_saknas
 18	3	12									Bildad						ort_saknas
 18	4	12									Bildad						ort_saknas
@@ -427,7 +427,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	19	12									Bildad						ort_saknas
 18	20	12									Bildad						ort_saknas
 18	21	12									Bildad						ort_saknas
-19	1	12												Over(Job,Some(Ta)) Vand(Job,Elifas)	T1 G1		ort_saknas
+19	1	12												Over(Job,Some(Ta)) Vand(Job,Elifas)	T1 P0 D0 G1		ort_saknas
 19	2	12									Job						ort_saknas
 19	3	12									Job						ort_saknas
 19	4	12									Job						ort_saknas
@@ -456,7 +456,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	27	12									Job						ort_saknas
 19	28	12									Job						ort_saknas
 19	29	12									Job						ort_saknas
-20	1	12												Over(Sofar,Some(Ta)) Vand(Sofar,Job)	T1 G1		ort_saknas
+20	1	12												Over(Sofar,Some(Ta)) Vand(Sofar,Job)	T1 P0 D0 G1		ort_saknas
 20	2	12									Sofar						ort_saknas
 20	3	12									Sofar						ort_saknas
 20	4	12									Sofar						ort_saknas
@@ -485,7 +485,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	27	12									Sofar						ort_saknas
 20	28	12									Sofar						ort_saknas
 20	29	12									Sofar						ort_saknas
-21	1	13	grav	P planens platssort byts		-	dag	P	Job	P				Over(Job,Some(Ta)) Vand(Job,Bildad)	T1 G1		ort_saknas
+21	1	13	grav	P planens platssort byts		-	dag	P	Job	P				Over(Job,Some(Ta)) Vand(Job,Bildad)	T1 P0 D0 G1		ort_saknas
 21	2	13									Job						ort_saknas
 21	3	13									Job						ort_saknas
 21	4	13									Job						ort_saknas
@@ -498,7 +498,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	11	13									Job						ort_saknas
 21	12	13									Job						ort_saknas
 21	13	13									Job						ort_saknas
-21	14	13									Job			Vand(Job,Sofar)	T0 G1		ort_saknas
+21	14	13									Job			Vand(Job,Sofar)	T0 P0 D1 G0		ort_saknas
 21	15	13									Job						ort_saknas
 21	16	13									Job						ort_saknas
 21	17	13									Job						ort_saknas
@@ -519,7 +519,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	32	13									Job						ort_saknas
 21	33	13									Job						ort_saknas
 21	34	13									Job						ort_saknas
-22	1	14	äng	P planens platssort byts		-	dag	P	Elifas,Job	P				Over(Elifas,Some(Ta)) Vand(Elifas,Job)	T1 G1		ort_saknas
+22	1	14	äng	P planens platssort byts		-	dag	P	Elifas,Job	P				Over(Elifas,Some(Ta)) Vand(Elifas,Job)	T1 P0 D0 G1		ort_saknas
 22	2	14									Elifas						ort_saknas
 22	3	14									Elifas						ort_saknas
 22	4	14									Elifas						ort_saknas
@@ -535,7 +535,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	14	14									Elifas						ort_saknas
 22	15	14									Elifas						ort_saknas
 22	16	14									Elifas						ort_saknas
-22	17	14									Elifas			Vand(Elifas,Job)	T0 G1		ort_saknas
+22	17	14									Elifas			Vand(Elifas,Job)	T0 P0 D1 G0		ort_saknas
 22	18	14									Elifas						ort_saknas
 22	19	14									Elifas						ort_saknas
 22	20	14									Elifas						ort_saknas
@@ -549,7 +549,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	28	14									Elifas						ort_saknas
 22	29	14									Elifas						ort_saknas
 22	30	14									Elifas						ort_saknas
-23	1	14												Over(Job,Some(Ta))	T1 G1		ort_saknas
+23	1	14												Over(Job,Some(Ta))	T1 P0 D0 G1		ort_saknas
 23	2	14									Job						ort_saknas
 23	3	14									Job						ort_saknas
 23	4	14									Job						ort_saknas
@@ -580,7 +580,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	12	15									Job						ort_saknas
 24	13	15									Job						ort_saknas
 24	14	15									Job						ort_saknas
-24	15	15									Job			Vand(Job,Elifas)	T0 G2		ort_saknas
+24	15	15									Job			Vand(Job,Elifas)	T0 P0 D2 G0		ort_saknas
 24	16	15									Job						ort_saknas
 24	17	15									Job						ort_saknas
 24	18	15									Job						ort_saknas
@@ -591,13 +591,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	23	15									Job						ort_saknas
 24	24	15									Job						ort_saknas
 24	25	15									Job						ort_saknas
-25	1	16	äng	P planens platssort byts		-	dag	P	Bildad	P				Over(Bildad,Some(Ta)) Vand(Bildad,Job)	T1 G1		ort_saknas
+25	1	16	äng	P planens platssort byts		-	dag	P	Bildad	P				Over(Bildad,Some(Ta)) Vand(Bildad,Job)	T1 P0 D0 G1		ort_saknas
 25	2	16									Bildad						ort_saknas
 25	3	16									Bildad						ort_saknas
 25	4	16									Bildad						ort_saknas
 25	5	16									Bildad						ort_saknas
 25	6	16									Bildad						ort_saknas
-26	1	17	havet	P planens platssort byts		-	dag	P	Job	P					T1 G1		ort_saknas
+26	1	17	havet	P planens platssort byts		-	dag	P	Job	P					T1 P0 D0 G1		ort_saknas
 26	2	17									Job						ort_saknas
 26	3	17									Job						ort_saknas
 26	4	17									Job						ort_saknas
@@ -611,7 +611,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 26	12	17									Job						ort_saknas
 26	13	17									Job						ort_saknas
 26	14	17									Job						ort_saknas
-27	1	18	äng	P planens platssort byts		-	dag	P	Job	P					T0 G1		ort_saknas
+27	1	18	äng	P planens platssort byts		-	dag	P	Job	P					T0 P0 D0 G1		ort_saknas
 27	2	18									Job						ort_saknas
 27	3	18									Job						ort_saknas
 27	4	18									Job						ort_saknas
@@ -661,8 +661,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	25	19									Job						ort_saknas
 28	26	19									Job						ort_saknas
 28	27	19									Job						ort_saknas
-28	28	19									Job			Vand(Job,Bildad)	T0 G1		ort_saknas
-29	1	20	stad	P planens platssort byts		-	dag	P	Job	P				Vand(Job,Bildad)	T0 G1		ort_saknas
+28	28	19									Job			Vand(Job,Bildad)	T0 P0 D1 G0		ort_saknas
+29	1	20	stad	P planens platssort byts		-	dag	P	Job	P				Vand(Job,Bildad)	T0 P0 D0 G1		ort_saknas
 29	2	20									Job						ort_saknas
 29	3	20									Job						ort_saknas
 29	4	20									Job						ort_saknas
@@ -758,12 +758,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 31	38	21									Job						ort_saknas
 31	39	21									Job						ort_saknas
 31	40	21									Job						ort_saknas
-32	1	21												Vand(Satan,Job)	T0 G1		ort_saknas
+32	1	21												Vand(Satan,Job)	T0 P0 D0 G1		ort_saknas
 32	2	21															ort_saknas
-32	3	21												Vand(Job,Elihu)	T0 G1		ort_saknas
-32	4	21												Vand(Elihu,Job)	T0 G1		ort_saknas
+32	3	21												Vand(Job,Elihu)	T0 P0 D0 G1		ort_saknas
+32	4	21												Vand(Elihu,Job)	T0 P0 D0 G1		ort_saknas
 32	5	21															ort_saknas
-32	6	21									Elihu			Over(Elihu,Some(Ta)) Vand(Elihu,Job)	T0 G2		ort_saknas
+32	6	21									Elihu			Over(Elihu,Some(Ta)) Vand(Elihu,Job)	T0 P0 D2 G0		ort_saknas
 32	7	21									Elihu						ort_saknas
 32	8	21									Elihu						ort_saknas
 32	9	21									Elihu						ort_saknas
@@ -803,17 +803,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	21	22									Elihu						ort_saknas
 33	22	22									Elihu						ort_saknas
 33	23	22									Elihu						ort_saknas
-33	24	22									Elihu			Vand(Elihu,Job)	T0 G1		ort_saknas
+33	24	22									Elihu			Vand(Elihu,Job)	T0 P0 D1 G0		ort_saknas
 33	25	22									Elihu						ort_saknas
 33	26	22									Elihu						ort_saknas
-33	27	22									Elihu			Vand(Elihu,Job)	T0 G2		ort_saknas
+33	27	22									Elihu			Vand(Elihu,Job)	T0 P0 D2 G0		ort_saknas
 33	28	22									Elihu						ort_saknas
 33	29	22									Elihu						ort_saknas
 33	30	22									Elihu						ort_saknas
 33	31	22									Elihu						ort_saknas
 33	32	22									Elihu						ort_saknas
 33	33	22									Elihu						ort_saknas
-34	1	23	äng	P planens platssort byts		-	dag	P	Elihu,Job	P				Vand(Elihu,Job)	T0 G1		ort_saknas
+34	1	23	äng	P planens platssort byts		-	dag	P	Elihu,Job	P				Vand(Elihu,Job)	T0 P0 D0 G1		ort_saknas
 34	2	23									Elihu						ort_saknas
 34	3	23									Elihu						ort_saknas
 34	4	23									Elihu						ort_saknas
@@ -830,7 +830,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 34	15	23									Elihu						ort_saknas
 34	16	23									Elihu						ort_saknas
 34	17	23									Elihu						ort_saknas
-34	18	23									Elihu			Vand(Elihu,Job)	T0 G1		ort_saknas
+34	18	23									Elihu			Vand(Elihu,Job)	T0 P0 D1 G0		ort_saknas
 34	19	23									Elihu						ort_saknas
 34	20	23									Elihu						ort_saknas
 34	21	23									Elihu						ort_saknas
@@ -843,14 +843,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 34	28	23									Elihu						ort_saknas
 34	29	23									Elihu						ort_saknas
 34	30	23									Elihu						ort_saknas
-34	31	23									Elihu			Vand(Elihu,Job)	T0 G1		ort_saknas
+34	31	23									Elihu			Vand(Elihu,Job)	T0 P0 D1 G0		ort_saknas
 34	32	23									Elihu						ort_saknas
 34	33	23									Elihu						ort_saknas
 34	34	23									Elihu						ort_saknas
 34	35	23									Elihu						ort_saknas
 34	36	23									Elihu						ort_saknas
 34	37	23									Elihu						ort_saknas
-35	1	23												Vand(Elihu,Job)	T0 G1		ort_saknas
+35	1	23												Vand(Elihu,Job)	T0 P0 D0 G1		ort_saknas
 35	2	23									Elihu						ort_saknas
 35	3	23									Elihu						ort_saknas
 35	4	23									Elihu						ort_saknas
@@ -866,7 +866,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 35	14	23									Elihu						ort_saknas
 35	15	23									Elihu						ort_saknas
 35	16	23									Elihu						ort_saknas
-36	1	23												Vand(Elihu,Job)	T0 G1		ort_saknas
+36	1	23												Vand(Elihu,Job)	T0 P0 D0 G1		ort_saknas
 36	2	23									Elihu						ort_saknas
 36	3	23									Elihu						ort_saknas
 36	4	23									Elihu						ort_saknas
@@ -888,7 +888,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	20	23									Elihu						ort_saknas
 36	21	23									Elihu						ort_saknas
 36	22	23									Elihu						ort_saknas
-36	23	23									Elihu			Vand(Elihu,Job)	T0 G1		ort_saknas
+36	23	23									Elihu			Vand(Elihu,Job)	T0 P0 D1 G0		ort_saknas
 36	24	23									Elihu						ort_saknas
 36	25	23									Elihu						ort_saknas
 36	26	23									Elihu						ort_saknas
@@ -904,7 +904,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 37	3	23									Elihu						ort_saknas
 37	4	23									Elihu						ort_saknas
 37	5	23									Elihu						ort_saknas
-37	6	23									Elihu			Vand(Elihu,Job)	T0 G1		ort_saknas
+37	6	23									Elihu			Vand(Elihu,Job)	T0 P0 D1 G0		ort_saknas
 37	7	23									Elihu						ort_saknas
 37	8	23									Elihu						ort_saknas
 37	9	23									Elihu						ort_saknas
@@ -991,17 +991,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 39	28	25									Gud						ort_saknas
 39	29	25									Gud						ort_saknas
 39	30	25									Gud						ort_saknas
-39	31	25												Over(Elihu,Some(Bara))	T0 G1		ort_saknas
+39	31	25												Over(Elihu,Some(Bara))	T0 P0 D0 G1		ort_saknas
 39	32	25															ort_saknas
-39	33	25												Over(Elihu,Some(AtaSta)) Over(Satan,Some(Ligga))	T0 G2		ort_saknas
-39	34	25												Vand(Job,Elihu)	T0 G2		ort_saknas
-39	35	25												Vand(Gud,Job)	T0 G3		ort_saknas
-39	36	25												Vand(Job,Satan)	T1 G1		ort_saknas
-39	37	25												Vand(Job,Satan) GaTill(Job,Satan,0.8,false) Over(Job,Some(Rora))	T0 G2		ort_saknas
-39	38	25												Vand(Job,Satan)	T0 G1		ort_saknas
+39	33	25												Over(Elihu,Some(AtaSta)) Over(Satan,Some(Ligga))	T0 P0 D0 G2		ort_saknas
+39	34	25												Vand(Job,Elihu)	T0 P0 D0 G2		ort_saknas
+39	35	25												Vand(Gud,Job)	T0 P0 D0 G3		ort_saknas
+39	36	25												Vand(Job,Satan)	T1 P0 D0 G1		ort_saknas
+39	37	25												Vand(Job,Satan) GaTill(Job,Satan,0.8,false) Over(Job,Some(Rora))	T0 P0 D0 G2		ort_saknas
+39	38	25												Vand(Job,Satan)	T0 P0 D0 G1		ort_saknas
 40	1	26	äng	P planens platssort byts		-	dag	P	Job	P				Storm(1.0)			ort_saknas
 40	2	26									Gud						ort_saknas
-40	3	26												Vand(Job,Satan)	T0 G1		ort_saknas
+40	3	26												Vand(Job,Satan)	T0 P0 D0 G1		ort_saknas
 40	4	26									Job						ort_saknas
 40	5	26									Job						ort_saknas
 40	6	26															ort_saknas
@@ -1052,7 +1052,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 41	23	27									Gud						ort_saknas
 41	24	27									Gud						ort_saknas
 41	25	27									Gud						ort_saknas
-42	1	28	äng	P planens platssort byts		-	dag	P	Job,Elifas,Bildad,Sofar,Satan	P				Vand(Job,Satan)	T1 G1		ort_saknas
+42	1	28	äng	P planens platssort byts		-	dag	P	Job,Elifas,Bildad,Sofar,Satan	P				Vand(Job,Satan)	T1 P0 D0 G1		ort_saknas
 42	2	28									Job						ort_saknas
 42	3	28									Job						ort_saknas
 42	4	28									Job						ort_saknas
@@ -1060,12 +1060,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 42	6	28									Job						ort_saknas
 42	7	28									Gud						ort_saknas
 42	8	28									Gud						ort_saknas
-42	9	28												GaTill(Elifas,Job,2.5,false)	T0 G1		ort_saknas
-42	10	28												Over(Job,Some(AtaSta)) Over(Elifas,Some(Be))	T0 G1		ort_saknas
-42	11	28												GaTill(Elifas,Job,1.8,false) Over(Satan,Some(AtaSta)) Vand(Satan,Job) Over(Satan,Some(Peka)) Vand(Satan,Job) GaTill(Satan,Job,1.8,false) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Ge))	T0 G6		ort_saknas
+42	9	28												GaTill(Elifas,Job,2.5,false)	T0 P0 D0 G1		ort_saknas
+42	10	28												Over(Job,Some(AtaSta)) Over(Elifas,Some(Be))	T0 P0 D0 G1		ort_saknas
+42	11	28												GaTill(Elifas,Job,1.8,false) Over(Satan,Some(AtaSta)) Vand(Satan,Job) Over(Satan,Some(Peka)) Vand(Satan,Job) GaTill(Satan,Job,1.8,false) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Ge))	T0 P0 D0 G6		ort_saknas
 42	12	28															ort_saknas
 42	13	28															ort_saknas
-42	14	28												GaTill(Satan,Job,0.9,false) Over(Satan,Some(Ge))	T0 G1		ort_saknas
-42	15	28												GaTill(Satan,Job,0.9,false) Over(Satan,Some(Ge))	T0 G1		ort_saknas
+42	14	28												GaTill(Satan,Job,0.9,false) Over(Satan,Some(Ge))	T0 P0 D0 G1		ort_saknas
+42	15	28												GaTill(Satan,Job,0.9,false) Over(Satan,Some(Ge))	T0 P0 D0 G1		ort_saknas
 42	16	28															ort_saknas
-42	17	28												Over(Job,Some(Ligga))	T1 G0		ort_saknas
+42	17	28												Over(Job,Some(Ligga))	T1 P0 D0 G0		ort_saknas

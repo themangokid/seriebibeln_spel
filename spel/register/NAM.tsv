@@ -1,48 +1,48 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
 1	1	1	havet	P planens platssort		-	dag	P	Männen,Härolden	P							ort_saknas
-1	2	1												Over(Gud,Some(AtaSta))	T0 G1		ort_saknas
+1	2	1												Over(Gud,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
 1	3	1												Storm(1.0)			ort_saknas
 1	4	1															ort_saknas
-1	5	1												Over(Männen,None)	T0 G1		ort_saknas
+1	5	1												Over(Männen,None)	T0 P0 D0 G1		ort_saknas
 1	6	1															ort_saknas
-1	7	1												Vand(Gud,Härolden)	T0 G1		ort_saknas
-1	8	1					kväll/natt	P							T0 G1		ort_saknas
+1	7	1												Vand(Gud,Härolden)	T0 P0 D0 G1		ort_saknas
+1	8	1					kväll/natt	P							T0 P0 D0 G1		ort_saknas
 1	9	1					dag	P									ort_saknas
 1	10	1															ort_saknas
-1	11	1												GaTill(Männen,Härolden,1.8,false) Vand(Männen,Härolden)	T0 G2		ort_saknas
+1	11	1												GaTill(Männen,Härolden,1.8,false) Vand(Männen,Härolden)	T0 P0 D0 G2		ort_saknas
 1	12	1									Gud						ort_saknas
 1	13	1									Gud						ort_saknas
 1	14	1									Gud						ort_saknas
 1	15	1									Härolden						ort_saknas
-2	1	2	äng	P planens platssort byts		-	dag	P	Mannen,Männen,Soldaterna	P					T0 G1		ort_saknas
+2	1	2	äng	P planens platssort byts		-	dag	P	Mannen,Männen,Soldaterna	P					T0 P0 D0 G1		ort_saknas
 2	2	2															ort_saknas
 2	3	2												Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
 2	4	2															ort_saknas
-2	5	2												GaTill(Männen,Härolden,1.3,true)	T0 G2		ort_saknas
+2	5	2												GaTill(Männen,Härolden,1.3,true)	T0 P0 D0 G2		ort_saknas
 2	6	2															ort_saknas
-2	7	2												GaTill(Männen,Härolden,0.9,false) Over(Männen,Some(Befalla))	T0 G1		ort_saknas
+2	7	2												GaTill(Männen,Härolden,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 2	8	2									Männen						ort_saknas
 2	9	2									Soldaterna						ort_saknas
 2	10	2															ort_saknas
 2	11	2															ort_saknas
-2	12	2												Over(Männen,Some(AtaSta))	T0 G1		ort_saknas
+2	12	2												Over(Männen,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
 2	13	2									Gud						ort_saknas
 3	1	3	havet	P planens platssort byts		-	dag	P	Ryttaren,Mannen,Egypten,Fienden,Männen,Herdarna	P							ort_saknas
 3	2	3															ort_saknas
-3	3	3												Over(Ryttaren,Some(Ligga))	T0 G1		ort_saknas
-3	4	3												GaTill(Mannen,Härolden,0.9,false) Over(Mannen,Some(Ge))	T0 G1		ort_saknas
+3	3	3												Over(Ryttaren,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+3	4	3												GaTill(Mannen,Härolden,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G1		ort_saknas
 3	5	3									Gud						ort_saknas
 3	6	3									Gud						ort_saknas
 3	7	3									Gud						ort_saknas
 3	8	3															ort_saknas
 3	9	3															ort_saknas
-3	10	3												GaTill(Mannen,Härolden,0.9,false) Over(Mannen,Some(Befalla)) Storm(1.0)	T0 G1		ort_saknas
-3	11	3												GaTill(Fienden,Härolden,2.5,false)	T0 G1		ort_saknas
-3	12	3												GaTill(Männen,Härolden,1.2,false) Over(Männen,Some(Knaboja)) Over(Männen,Some(AtaSta))	T0 G2		ort_saknas
+3	10	3												GaTill(Mannen,Härolden,0.9,false) Over(Mannen,Some(Befalla)) Storm(1.0)	T0 P0 D0 G1		ort_saknas
+3	11	3												GaTill(Fienden,Härolden,2.5,false)	T0 P0 D0 G1		ort_saknas
+3	12	3												GaTill(Männen,Härolden,1.2,false) Over(Männen,Some(Knaboja)) Over(Männen,Some(AtaSta))	T0 P0 D0 G2		ort_saknas
 3	13	3															ort_saknas
 3	14	3															ort_saknas
-3	15	3												Over(Männen,Some(AtaSta))	T0 G1		ort_saknas
+3	15	3												Over(Männen,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
 3	16	3															ort_saknas
-3	17	3												GaTill(Männen,Härolden,0.9,false) Over(Männen,Some(Befalla))	T0 G1		ort_saknas
-3	18	3												Sova(Mannen,true) Over(Mannen,Some(Ligga))	T0 G1		ort_saknas
+3	17	3												GaTill(Männen,Härolden,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+3	18	3												Sova(Mannen,true) Over(Mannen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 3	19	3															ort_saknas
