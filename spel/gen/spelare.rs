@@ -43,7 +43,7 @@ for p in if manus_aktuellt { vec![] } else { glob("/tmp/spel_manus/*.txt")? } {
 }
 // gzip (läses upp i webbläsaren med DecompressionStream): mindre fil, samma spel
 let wasm = gz(&rå)?;
-// 2026-12-15 ("mer biblisk, Garamond, mer bibel-lik"): EB Garamond (SIL OFL) inbäddat – samma typsnitt som texten i bilden
+// 2026-12-15 ("mer biblisk, Garamond, mer bibel-lik"): EB Garamond (SIL OFL) inbäddat för sidan runt spelet; texten i bilden (versrutan, bubblorna, skyltarna) är Comic Neue som förut (2026-12-16: "återgå till samma layout på versrutan")
 let fonter: String = [("500", "normal"), ("500", "italic"), ("600", "normal")].iter().map(|(v, st)| { let f = std::fs::read(format!("../kalla/@fontsource__eb-garamond/files/eb-garamond-latin-{v}-{st}.woff2")).expect("EB Garamond (rx dev/hamta.rs)"); format!("@font-face{{font-family:'EB Garamond';font-weight:{v};font-style:{st};src:url(data:font/woff2;base64,{}) format('woff2')}}", b64(&f)) }).collect();
 let b64 = b64(&wasm);
 let (w, h) = (1280, 720);

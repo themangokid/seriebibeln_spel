@@ -469,25 +469,11 @@ fn rita_textruta(s: &mut String, r: &Textruta, w: f32, h: f32) -> Option<(f32, f
     let (rader, fs) = rader_som_ryms(&r.text, (w * 0.62 * ts.sqrt()).min(w * 0.9), (h * 0.3 * ts).min(h * 0.5), fs0);
     let tw = rader.iter().map(|x| serieverk::text::bredd(x, fs)).fold(0.0, f32::max);
     let (bw, bh) = (tw + fs * 1.4, rader.len() as f32 * fs * 1.2 + fs * 0.8);
-    // 2026-12-15 ("mer biblisk, Garamond"): pergament, tunn brun dubbelram, rak Garamond; versnumret rött som i en tryckt
-    // bibel (rubricering)
-    w!(s, r##"<rect x="10" y="10" width="{}" height="{}" fill="#f4ead2" stroke="#6b4a2a" stroke-width="1.6"/><rect x="13" y="13" width="{}" height="{}" fill="none" stroke="#b8956a" stroke-width="0.8"/>"##, N(bw), N(bh), N(bw - 6.0), N(bh - 6.0));
-    let (x0, y0) = (10.0 + fs * 0.7, 10.0 + fs * 0.4 + fs * 0.95);
-    let nummer = rader.first().and_then(|r| r.strip_prefix('[').and_then(|x| x.split_once(']')).map(|(n, _)| format!("[{n}]")));
-    match nummer {
-        Some(num) if r.visat == usize::MAX => {
-            let forsta = rader[0][num.len()..].to_string();
-            textrader(s, &[num.clone()], usize::MAX, x0, y0, fs, false, false, "#a8262a");
-            let dx = serieverk::text::bredd(&num, fs);
-            textrader(s, &[forsta], usize::MAX, x0 + dx, y0, fs, false, false, TEXTFARG);
-            textrader(s, &rader[1..], usize::MAX, x0, y0 + fs * 1.2, fs, false, false, TEXTFARG);
-        }
-        _ => textrader(s, &rader, r.visat, x0, y0, fs, false, false, TEXTFARG),
-    }
+    // 2026-12-16 ("återgå till samma layout på versrutan"): den gamla rutan – ljus, en mörk kontur, Comic Neue kursiv
+    w!(s, r##"<rect x="10" y="10" width="{}" height="{}" fill="#fbf1c7" stroke="{KONTUR}" stroke-width="2.4"/>"##, N(bw), N(bh));
+    textrader(s, &rader, r.visat, 10.0 + fs * 0.7, 10.0 + fs * 0.4 + fs * 0.95, fs, false, true, KONTUR);
     Some((10.0, 10.0, bw, bh))
 }
-/// bibeltextens färg: mörkt sepia, inte svart (som tryck på pergament)
-const TEXTFARG: &str = "#2b1d12";
 /// Släktledens band längst ner (2026-12-15): hela kedjan i textens ordning, "Abraham – Isak – …"; blir den för lång
 /// syns slutet, med "..." först (bara tecken som finns i glyferna: › och … saknas, då ritas raden inte alls)
 fn rita_ledband(s: &mut String, namn: &[String], w: f32, h: f32) {

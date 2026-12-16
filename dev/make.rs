@@ -20,7 +20,7 @@ let s = |extra: &[&'static str]| -> Vec<&'static str> { KARNA.iter().chain(SPEL)
 let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("hämta källor", "rx dev/hamta.rs".into(), vec!["dev/hamta.rs"], true),
     ("gen typsnitt", "rx gen/typsnitt.rs".into(), vec!["gen/typsnitt.rs"], false),
-    ("gen glyfer", "rx gen/glyfer.rs".into(), vec!["gen/glyfer.rs", "lib/typsnitt.ttf"], false),
+    ("gen glyfer", "rx gen/glyfer.rs".into(), vec!["gen/glyfer.rs", "lib/comic-neue-700.ttf"], false),
     ("gen bibliotek", "rx gen/bibliotek.rs".into(), k(&[]), false),
     ("gen uppslag", "rx gen/uppslag.rs".into(), k(&[]), false),
     ("enhetstester", "cargo test --release -q".into(), k(&[]), false),

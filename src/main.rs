@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 static PAKET: &[u8] = include_bytes!("../lib/bibliotek.bin");
-static TTF: &[u8] = include_bytes!("../lib/typsnitt.ttf");
-static WOFF2: &[u8] = include_bytes!("../lib/typsnitt.woff2");
+static TTF: &[u8] = include_bytes!("../lib/comic-neue-700.ttf");
+static WOFF2: &[u8] = include_bytes!("../lib/comic-neue-700.woff2");
 const EGNA: &str = "lib/egna.bin";
 
 #[derive(Parser)]
@@ -48,8 +48,8 @@ fn b64(d: &[u8]) -> String {
 
 fn html(titel: &str, sidor: &[String], licenser: &[String]) -> String {
     use maud::{html, PreEscaped, DOCTYPE};
-    let css = format!("@font-face{{font-family:'EB Garamond';font-weight:500;src:url(data:font/woff2;base64,{}) format('woff2')}}\
-body{{margin:0;background:#3b332e;font-family:'EB Garamond',sans-serif}}main{{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 12px}}\
+    let css = format!("@font-face{{font-family:'Comic Neue';font-weight:700;src:url(data:font/woff2;base64,{}) format('woff2')}}\
+body{{margin:0;background:#3b332e;font-family:'Comic Neue',sans-serif}}main{{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 12px}}\
 main svg{{width:min(100%,820px);height:auto;box-shadow:0 6px 24px rgba(0,0,0,.4);border-radius:3px}}footer{{color:#cfc8c0;font-size:13px;text-align:center;padding:0 16px 30px}}", b64(WOFF2));
     html! {
         (DOCTYPE)
@@ -128,7 +128,7 @@ fn main() {
             for (i, ik) in lista.iter().enumerate() {
                 let (x, y) = ((i % kol) as f32 * c, (i / kol) as f32 * c);
                 defs += &format!(r#"<symbol id="{}" viewBox="0 0 {} {}">{}</symbol>"#, bib.sym_id(ik), ik.w, ik.h, ik.kropp);
-                g += &format!(r##"<g transform="translate({x} {y})"><rect x="4" y="4" width="152" height="152" rx="10" fill="#f3e6c4"/><use href="#{}" x="30" y="16" width="100" height="100" color="#8a5a3a" filter="url(#kontur)"/><text x="80" y="142" font-size="12" text-anchor="middle" font-family="EB Garamond">#{}</text></g>"##, bib.sym_id(ik), serieverk::svg::esc(&bib.nyckel(ik)));
+                g += &format!(r##"<g transform="translate({x} {y})"><rect x="4" y="4" width="152" height="152" rx="10" fill="#f3e6c4"/><use href="#{}" x="30" y="16" width="100" height="100" color="#8a5a3a" filter="url(#kontur)"/><text x="80" y="142" font-size="12" text-anchor="middle" font-family="Comic Neue">#{}</text></g>"##, bib.sym_id(ik), serieverk::svg::esc(&bib.nyckel(ik)));
             }
             let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect width="100%" height="100%" fill="#fff"/><defs><filter id="kontur" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#26201c"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>{defs}</defs>{g}</svg>"##, w = c * kol as f32, h = c * rader as f32);
             std::fs::create_dir_all("ut").ok();
