@@ -1,916 +1,916 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
-1	1	1	hus	P planens platssort		-	dag	P	Männen,Visheten,Folket,Sönerna	P					ort_saknas
-1	2	1													ort_saknas
-1	3	1													ort_saknas
-1	4	1													ort_saknas
-1	5	1													ort_saknas
-1	6	1													ort_saknas
-1	7	1													ort_saknas
-1	8	1													ort_saknas
-1	9	1													ort_saknas
-1	10	1													ort_saknas
-1	11	1									Männen				ort_saknas
-1	12	1									Männen				ort_saknas
-1	13	1									Männen				ort_saknas
-1	14	1									Männen				ort_saknas
-1	15	1													ort_saknas
-1	16	1													ort_saknas
-1	17	1													ort_saknas
-1	18	1													ort_saknas
-1	19	1													ort_saknas
-1	20	1													ort_saknas
-1	21	1													ort_saknas
-1	22	1									Visheten				ort_saknas
-1	23	1									Visheten				ort_saknas
-1	24	1									Visheten				ort_saknas
-1	25	1									Visheten				ort_saknas
-1	26	1									Visheten				ort_saknas
-1	27	1									Visheten				ort_saknas
-1	28	1									Visheten				ort_saknas
-1	29	1									Visheten				ort_saknas
-1	30	1									Visheten				ort_saknas
-1	31	1									Visheten				ort_saknas
-1	32	1									Visheten				ort_saknas
-1	33	1									Visheten				ort_saknas
-2	1	1													ort_saknas
-2	2	1													ort_saknas
-2	3	1													ort_saknas
-2	4	1													ort_saknas
-2	5	1													ort_saknas
-2	6	1													ort_saknas
-2	7	1													ort_saknas
-2	8	1													ort_saknas
-2	9	1													ort_saknas
-2	10	1													ort_saknas
-2	11	1													ort_saknas
-2	12	1													ort_saknas
-2	13	1													ort_saknas
-2	14	1													ort_saknas
-2	15	1													ort_saknas
-2	16	1													ort_saknas
-2	17	1													ort_saknas
-2	18	1													ort_saknas
-2	19	1													ort_saknas
-2	20	1													ort_saknas
-2	21	1													ort_saknas
-2	22	1													ort_saknas
-3	1	1													ort_saknas
-3	2	1													ort_saknas
-3	3	1													ort_saknas
-3	4	1													ort_saknas
-3	5	1													ort_saknas
-3	6	1													ort_saknas
-3	7	1													ort_saknas
-3	8	1													ort_saknas
-3	9	1													ort_saknas
-3	10	1													ort_saknas
-3	11	1													ort_saknas
-3	12	1													ort_saknas
-3	13	1													ort_saknas
-3	14	1													ort_saknas
-3	15	1													ort_saknas
-3	16	1													ort_saknas
-3	17	1													ort_saknas
-3	18	1													ort_saknas
-3	19	1													ort_saknas
-3	20	1													ort_saknas
-3	21	1													ort_saknas
-3	22	1													ort_saknas
-3	23	1													ort_saknas
-3	24	1													ort_saknas
-3	25	1													ort_saknas
-3	26	1													ort_saknas
-3	27	1													ort_saknas
-3	28	1					morgon	P			Någon				ort_saknas
-3	29	1					dag	P							ort_saknas
-3	30	1													ort_saknas
-3	31	1													ort_saknas
-3	32	1													ort_saknas
-3	33	1													ort_saknas
-3	34	1													ort_saknas
-3	35	1													ort_saknas
-4	1	1													ort_saknas
-4	2	1													ort_saknas
-4	3	1													ort_saknas
-4	4	1													ort_saknas
-4	5	1													ort_saknas
-4	6	1													ort_saknas
-4	7	1													ort_saknas
-4	8	1													ort_saknas
-4	9	1													ort_saknas
-4	10	1													ort_saknas
-4	11	1													ort_saknas
-4	12	1													ort_saknas
-4	13	1													ort_saknas
-4	14	1													ort_saknas
-4	15	1													ort_saknas
-4	16	1													ort_saknas
-4	17	1													ort_saknas
-4	18	1													ort_saknas
-4	19	1					natt	P							ort_saknas
-4	20	1													ort_saknas
-4	21	1					dag	P							ort_saknas
-4	22	1													ort_saknas
-4	23	1													ort_saknas
-4	24	1													ort_saknas
-4	25	1													ort_saknas
-4	26	1													ort_saknas
-4	27	1													ort_saknas
-5	1	1													ort_saknas
-5	2	1													ort_saknas
-5	3	1													ort_saknas
-5	4	1													ort_saknas
-5	5	1													ort_saknas
-5	6	1													ort_saknas
-5	7	1													ort_saknas
-5	8	1													ort_saknas
-5	9	1													ort_saknas
-5	10	1													ort_saknas
-5	11	1													ort_saknas
-5	12	1									Sönerna				ort_saknas
-5	13	1									Sönerna				ort_saknas
-5	14	1									Sönerna				ort_saknas
-5	15	1													ort_saknas
-5	16	1													ort_saknas
-5	17	1													ort_saknas
-5	18	1													ort_saknas
-5	19	1													ort_saknas
-5	20	1													ort_saknas
-5	21	1													ort_saknas
-5	22	1													ort_saknas
-5	23	1													ort_saknas
-6	1	2	palats	T texten: någon går dit		-	dag	P	Sonen,Visheten,Mannen,Folket	P					ort_saknas
-6	2	2													ort_saknas
-6	3	2													ort_saknas
-6	4	2													ort_saknas
-6	5	2													ort_saknas
-6	6	2													ort_saknas
-6	7	2													ort_saknas
-6	8	2													ort_saknas
-6	9	2													ort_saknas
-6	10	2									sluggard (eng)				ort_saknas
-6	11	2													ort_saknas
-6	12	2													ort_saknas
-6	13	2													ort_saknas
-6	14	2													ort_saknas
-6	15	2													ort_saknas
-6	16	2													ort_saknas
-6	17	2													ort_saknas
-6	18	2													ort_saknas
-6	19	2													ort_saknas
-6	20	2													ort_saknas
-6	21	2													ort_saknas
-6	22	2													ort_saknas
-6	23	2													ort_saknas
-6	24	2													ort_saknas
-6	25	2													ort_saknas
-6	26	2													ort_saknas
-6	27	2													ort_saknas
-6	28	2													ort_saknas
-6	29	2													ort_saknas
-6	30	2													ort_saknas
-6	31	3	hus	T texten: någon går dit		-	dag	P	Mannen,Sonen,Visheten,Folket	P					ort_saknas
-6	32	3													ort_saknas
-6	33	3													ort_saknas
-6	34	3													ort_saknas
-6	35	3													ort_saknas
-7	1	3													ort_saknas
-7	2	3													ort_saknas
-7	3	3													ort_saknas
-7	4	3									Sonen				ort_saknas
-7	5	3													ort_saknas
-7	6	3													ort_saknas
-7	7	3													ort_saknas
-7	8	4	stad	T texten: någon går dit		-	natt	P	Sonen,Mannen,Kvinnan,Dåren,Visheten,Folket,Dårskapen,Rådgivarna,Kungen,Föräldrarna,Köparen,Bröderna	P					ort_saknas
-7	9	4													ort_saknas
-7	10	4					dag	P							ort_saknas
-7	11	4													ort_saknas
-7	12	4													ort_saknas
-7	13	4													ort_saknas
-7	14	4									Kvinnan				ort_saknas
-7	15	4									Kvinnan				ort_saknas
-7	16	4									Kvinnan				ort_saknas
-7	17	4									Kvinnan				ort_saknas
-7	18	4									Kvinnan				ort_saknas
-7	19	4									Kvinnan				ort_saknas
-7	20	4									Kvinnan				ort_saknas
-7	21	4													ort_saknas
-7	22	4													ort_saknas
-7	23	4													ort_saknas
-7	24	4													ort_saknas
-7	25	4													ort_saknas
-7	26	4													ort_saknas
-7	27	4													ort_saknas
-8	1	4													ort_saknas
-8	2	4													ort_saknas
-8	3	4													ort_saknas
-8	4	4									Visheten				ort_saknas
-8	5	4									Visheten				ort_saknas
-8	6	4									Visheten				ort_saknas
-8	7	4									Visheten				ort_saknas
-8	8	4									Visheten				ort_saknas
-8	9	4									Visheten				ort_saknas
-8	10	4									Visheten				ort_saknas
-8	11	4									Visheten				ort_saknas
-8	12	4									Visheten				ort_saknas
-8	13	4									Visheten				ort_saknas
-8	14	4									Visheten				ort_saknas
-8	15	4									Visheten				ort_saknas
-8	16	4									Visheten				ort_saknas
-8	17	4									Visheten				ort_saknas
-8	18	4									Visheten				ort_saknas
-8	19	4									Visheten				ort_saknas
-8	20	4									Visheten				ort_saknas
-8	21	4									Visheten				ort_saknas
-8	22	4									Visheten				ort_saknas
-8	23	4									Visheten				ort_saknas
-8	24	4									Visheten				ort_saknas
-8	25	4									Visheten				ort_saknas
-8	26	4									Visheten				ort_saknas
-8	27	4									Visheten				ort_saknas
-8	28	4									Visheten				ort_saknas
-8	29	4									Visheten				ort_saknas
-8	30	4									Visheten				ort_saknas
-8	31	4									Visheten				ort_saknas
-8	32	4									Visheten				ort_saknas
-8	33	4									Visheten				ort_saknas
-8	34	4									Visheten				ort_saknas
-8	35	4									Visheten				ort_saknas
-8	36	4									Visheten				ort_saknas
-9	1	4													ort_saknas
-9	2	4													ort_saknas
-9	3	4													ort_saknas
-9	4	4													ort_saknas
-9	5	4									Visheten				ort_saknas
-9	6	4									Visheten				ort_saknas
-9	7	4									Visheten				ort_saknas
-9	8	4									Visheten				ort_saknas
-9	9	4									Visheten				ort_saknas
-9	10	4									Visheten				ort_saknas
-9	11	4									Visheten				ort_saknas
-9	12	4									Visheten				ort_saknas
-9	13	4													ort_saknas
-9	14	4													ort_saknas
-9	15	4													ort_saknas
-9	16	4													ort_saknas
-9	17	4									Dårskapen				ort_saknas
-9	18	4													ort_saknas
-10	1	4													ort_saknas
-10	2	4													ort_saknas
-10	3	4													ort_saknas
-10	4	4													ort_saknas
-10	5	4													ort_saknas
-10	6	4													ort_saknas
-10	7	4													ort_saknas
-10	8	4													ort_saknas
-10	9	4													ort_saknas
-10	10	4													ort_saknas
-10	11	4													ort_saknas
-10	12	4													ort_saknas
-10	13	4													ort_saknas
-10	14	4													ort_saknas
-10	15	4													ort_saknas
-10	16	4													ort_saknas
-10	17	4													ort_saknas
-10	18	4													ort_saknas
-10	19	4													ort_saknas
-10	20	4													ort_saknas
-10	21	4													ort_saknas
-10	22	4													ort_saknas
-10	23	4													ort_saknas
-10	24	4													ort_saknas
-10	25	4													ort_saknas
-10	26	4													ort_saknas
-10	27	4													ort_saknas
-10	28	4													ort_saknas
-10	29	4													ort_saknas
-10	30	4													ort_saknas
-10	31	4													ort_saknas
-10	32	4													ort_saknas
-11	1	4													ort_saknas
-11	2	4													ort_saknas
-11	3	4													ort_saknas
-11	4	4													ort_saknas
-11	5	4													ort_saknas
-11	6	4													ort_saknas
-11	7	4													ort_saknas
-11	8	4													ort_saknas
-11	9	4													ort_saknas
-11	10	4													ort_saknas
-11	11	4													ort_saknas
-11	12	4													ort_saknas
-11	13	4													ort_saknas
-11	14	4													ort_saknas
-11	15	4													ort_saknas
-11	16	4													ort_saknas
-11	17	4													ort_saknas
-11	18	4													ort_saknas
-11	19	4													ort_saknas
-11	20	4													ort_saknas
-11	21	4													ort_saknas
-11	22	4													ort_saknas
-11	23	4													ort_saknas
-11	24	4													ort_saknas
-11	25	4													ort_saknas
-11	26	4													ort_saknas
-11	27	4													ort_saknas
-11	28	4													ort_saknas
-11	29	4													ort_saknas
-11	30	4													ort_saknas
-11	31	4													ort_saknas
-12	1	4													ort_saknas
-12	2	4													ort_saknas
-12	3	4													ort_saknas
-12	4	4													ort_saknas
-12	5	4													ort_saknas
-12	6	4													ort_saknas
-12	7	4													ort_saknas
-12	8	4													ort_saknas
-12	9	4													ort_saknas
-12	10	4													ort_saknas
-12	11	4													ort_saknas
-12	12	4													ort_saknas
-12	13	4													ort_saknas
-12	14	4													ort_saknas
-12	15	4													ort_saknas
-12	16	4													ort_saknas
-12	17	4													ort_saknas
-12	18	4													ort_saknas
-12	19	4													ort_saknas
-12	20	4													ort_saknas
-12	21	4													ort_saknas
-12	22	4													ort_saknas
-12	23	4													ort_saknas
-12	24	4													ort_saknas
-12	25	4													ort_saknas
-12	26	4													ort_saknas
-12	27	4													ort_saknas
-12	28	4													ort_saknas
-13	1	4													ort_saknas
-13	2	4													ort_saknas
-13	3	4													ort_saknas
-13	4	4													ort_saknas
-13	5	4													ort_saknas
-13	6	4													ort_saknas
-13	7	4													ort_saknas
-13	8	4													ort_saknas
-13	9	4													ort_saknas
-13	10	4													ort_saknas
-13	11	4													ort_saknas
-13	12	4													ort_saknas
-13	13	4													ort_saknas
-13	14	4													ort_saknas
-13	15	4													ort_saknas
-13	16	4													ort_saknas
-13	17	4													ort_saknas
-13	18	4													ort_saknas
-13	19	4													ort_saknas
-13	20	4													ort_saknas
-13	21	4													ort_saknas
-13	22	4													ort_saknas
-13	23	4													ort_saknas
-13	24	4													ort_saknas
-13	25	4													ort_saknas
-14	1	4													ort_saknas
-14	2	4													ort_saknas
-14	3	4													ort_saknas
-14	4	4													ort_saknas
-14	5	4													ort_saknas
-14	6	4													ort_saknas
-14	7	4													ort_saknas
-14	8	4													ort_saknas
-14	9	4													ort_saknas
-14	10	4													ort_saknas
-14	11	4													ort_saknas
-14	12	4													ort_saknas
-14	13	4													ort_saknas
-14	14	4													ort_saknas
-14	15	4													ort_saknas
-14	16	4													ort_saknas
-14	17	4													ort_saknas
-14	18	4													ort_saknas
-14	19	4													ort_saknas
-14	20	4													ort_saknas
-14	21	4													ort_saknas
-14	22	4													ort_saknas
-14	23	4													ort_saknas
-14	24	4													ort_saknas
-14	25	4													ort_saknas
-14	26	4													ort_saknas
-14	27	4													ort_saknas
-14	28	4													ort_saknas
-14	29	4													ort_saknas
-14	30	4													ort_saknas
-14	31	4													ort_saknas
-14	32	4													ort_saknas
-14	33	4													ort_saknas
-14	34	4													ort_saknas
-14	35	4													ort_saknas
-15	1	4													ort_saknas
-15	2	4													ort_saknas
-15	3	4													ort_saknas
-15	4	4													ort_saknas
-15	5	4													ort_saknas
-15	6	4													ort_saknas
-15	7	4													ort_saknas
-15	8	4													ort_saknas
-15	9	4													ort_saknas
-15	10	4													ort_saknas
-15	11	4													ort_saknas
-15	12	4													ort_saknas
-15	13	4													ort_saknas
-15	14	4													ort_saknas
-15	15	4													ort_saknas
-15	16	4													ort_saknas
-15	17	4													ort_saknas
-15	18	4													ort_saknas
-15	19	4													ort_saknas
-15	20	4													ort_saknas
-15	21	4													ort_saknas
-15	22	4													ort_saknas
-15	23	4													ort_saknas
-15	24	4													ort_saknas
-15	25	4													ort_saknas
-15	26	4													ort_saknas
-15	27	4													ort_saknas
-15	28	4													ort_saknas
-15	29	4													ort_saknas
-15	30	4													ort_saknas
-15	31	4													ort_saknas
-15	32	4													ort_saknas
-15	33	4													ort_saknas
-16	1	4													ort_saknas
-16	2	4													ort_saknas
-16	3	4													ort_saknas
-16	4	4													ort_saknas
-16	5	4													ort_saknas
-16	6	4													ort_saknas
-16	7	4													ort_saknas
-16	8	4													ort_saknas
-16	9	4													ort_saknas
-16	10	4													ort_saknas
-16	11	4													ort_saknas
-16	12	4													ort_saknas
-16	13	4													ort_saknas
-16	14	4													ort_saknas
-16	15	4													ort_saknas
-16	16	4													ort_saknas
-16	17	4													ort_saknas
-16	18	4													ort_saknas
-16	19	4													ort_saknas
-16	20	4													ort_saknas
-16	21	4													ort_saknas
-16	22	4													ort_saknas
-16	23	4													ort_saknas
-16	24	4													ort_saknas
-16	25	4													ort_saknas
-16	26	4													ort_saknas
-16	27	4													ort_saknas
-16	28	4													ort_saknas
-16	29	4													ort_saknas
-16	30	4													ort_saknas
-16	31	4													ort_saknas
-16	32	4													ort_saknas
-16	33	4													ort_saknas
-17	1	4													ort_saknas
-17	2	4													ort_saknas
-17	3	4													ort_saknas
-17	4	4													ort_saknas
-17	5	4													ort_saknas
-17	6	4													ort_saknas
-17	7	4													ort_saknas
-17	8	4													ort_saknas
-17	9	4													ort_saknas
-17	10	4													ort_saknas
-17	11	4													ort_saknas
-17	12	4													ort_saknas
-17	13	4													ort_saknas
-17	14	4													ort_saknas
-17	15	4													ort_saknas
-17	16	4													ort_saknas
-17	17	4													ort_saknas
-17	18	4													ort_saknas
-17	19	4													ort_saknas
-17	20	4													ort_saknas
-17	21	4													ort_saknas
-17	22	4													ort_saknas
-17	23	4													ort_saknas
-17	24	4													ort_saknas
-17	25	4													ort_saknas
-17	26	4													ort_saknas
-17	27	4													ort_saknas
-17	28	4													ort_saknas
-18	1	4													ort_saknas
-18	2	4													ort_saknas
-18	3	4													ort_saknas
-18	4	4													ort_saknas
-18	5	4													ort_saknas
-18	6	4													ort_saknas
-18	7	4													ort_saknas
-18	8	4													ort_saknas
-18	9	4													ort_saknas
-18	10	4													ort_saknas
-18	11	4													ort_saknas
-18	12	4													ort_saknas
-18	13	4													ort_saknas
-18	14	4													ort_saknas
-18	15	4													ort_saknas
-18	16	4													ort_saknas
-18	17	4													ort_saknas
-18	18	4													ort_saknas
-18	19	4													ort_saknas
-18	20	4													ort_saknas
-18	21	4													ort_saknas
-18	22	4													ort_saknas
-18	23	4													ort_saknas
-18	24	4													ort_saknas
-19	1	4													ort_saknas
-19	2	4													ort_saknas
-19	3	4													ort_saknas
-19	4	4													ort_saknas
-19	5	4													ort_saknas
-19	6	4													ort_saknas
-19	7	4													ort_saknas
-19	8	4													ort_saknas
-19	9	4													ort_saknas
-19	10	4													ort_saknas
-19	11	4													ort_saknas
-19	12	4													ort_saknas
-19	13	4													ort_saknas
-19	14	4													ort_saknas
-19	15	4													ort_saknas
-19	16	4													ort_saknas
-19	17	4													ort_saknas
-19	18	4													ort_saknas
-19	19	4													ort_saknas
-19	20	4													ort_saknas
-19	21	4													ort_saknas
-19	22	4													ort_saknas
-19	23	4													ort_saknas
-19	24	4													ort_saknas
-19	25	4													ort_saknas
-19	26	4													ort_saknas
-19	27	4													ort_saknas
-19	28	4													ort_saknas
-19	29	4													ort_saknas
-20	1	4													ort_saknas
-20	2	4													ort_saknas
-20	3	4													ort_saknas
-20	4	4													ort_saknas
-20	5	4													ort_saknas
-20	6	4													ort_saknas
-20	7	4													ort_saknas
-20	8	4													ort_saknas
-20	9	4									Någon				ort_saknas
-20	10	4													ort_saknas
-20	11	4													ort_saknas
-20	12	4													ort_saknas
-20	13	4													ort_saknas
-20	14	4									Köparen				ort_saknas
-20	15	4													ort_saknas
-20	16	4													ort_saknas
-20	17	4													ort_saknas
-20	18	4													ort_saknas
-20	19	4					natt	P							ort_saknas
-20	20	4													ort_saknas
-20	21	4					dag	P							ort_saknas
-20	22	4									Någon				ort_saknas
-20	23	4													ort_saknas
-20	24	4													ort_saknas
-20	25	4													ort_saknas
-20	26	4													ort_saknas
-20	27	4													ort_saknas
-20	28	4													ort_saknas
-20	29	4													ort_saknas
-20	30	4													ort_saknas
-21	1	4													ort_saknas
-21	2	4													ort_saknas
-21	3	4													ort_saknas
-21	4	4													ort_saknas
-21	5	4													ort_saknas
-21	6	4													ort_saknas
-21	7	4													ort_saknas
-21	8	4													ort_saknas
-21	9	4													ort_saknas
-21	10	4													ort_saknas
-21	11	4													ort_saknas
-21	12	4													ort_saknas
-21	13	4													ort_saknas
-21	14	4													ort_saknas
-21	15	4													ort_saknas
-21	16	4													ort_saknas
-21	17	4													ort_saknas
-21	18	4													ort_saknas
-21	19	4													ort_saknas
-21	20	4													ort_saknas
-21	21	4													ort_saknas
-21	22	4													ort_saknas
-21	23	4													ort_saknas
-21	24	4													ort_saknas
-21	25	4													ort_saknas
-21	26	4													ort_saknas
-21	27	4													ort_saknas
-21	28	4													ort_saknas
-21	29	4													ort_saknas
-21	30	4													ort_saknas
-21	31	4													ort_saknas
-22	1	4													ort_saknas
-22	2	4													ort_saknas
-22	3	4													ort_saknas
-22	4	4													ort_saknas
-22	5	4													ort_saknas
-22	6	4													ort_saknas
-22	7	4													ort_saknas
-22	8	4													ort_saknas
-22	9	4													ort_saknas
-22	10	4													ort_saknas
-22	11	4													ort_saknas
-22	12	4													ort_saknas
-22	13	4									sluggard (eng)				ort_saknas
-22	14	4													ort_saknas
-22	15	4													ort_saknas
-22	16	4													ort_saknas
-22	17	4													ort_saknas
-22	18	4													ort_saknas
-22	19	4													ort_saknas
-22	20	4													ort_saknas
-22	21	4													ort_saknas
-22	22	4													ort_saknas
-22	23	4													ort_saknas
-22	24	4													ort_saknas
-22	25	4													ort_saknas
-22	26	5	palats	T texten: någon går dit		-	dag	P	Folket,Mannen,Kvinnan	P					ort_saknas
-22	27	5													ort_saknas
-22	28	5													ort_saknas
-22	29	5													ort_saknas
-23	1	5													ort_saknas
-23	2	5													ort_saknas
-23	3	5													ort_saknas
-23	4	5													ort_saknas
-23	5	5													ort_saknas
-23	6	5													ort_saknas
-23	7	5									Mannen				ort_saknas
-23	8	5													ort_saknas
-23	9	5													ort_saknas
-23	10	5													ort_saknas
-23	11	5													ort_saknas
-23	12	5													ort_saknas
-23	13	5													ort_saknas
-23	14	5													ort_saknas
-23	15	5													ort_saknas
-23	16	5													ort_saknas
-23	17	5													ort_saknas
-23	18	5													ort_saknas
-23	19	5													ort_saknas
-23	20	5													ort_saknas
-23	21	5													ort_saknas
-23	22	5													ort_saknas
-23	23	5													ort_saknas
-23	24	5													ort_saknas
-23	25	5													ort_saknas
-23	26	5													ort_saknas
-23	27	5													ort_saknas
-23	28	5													ort_saknas
-23	29	5													ort_saknas
-23	30	5													ort_saknas
-23	31	5													ort_saknas
-23	32	5													ort_saknas
-23	33	5													ort_saknas
-23	34	6	havet	T texten: någon går dit		-	dag	P	Drinkaren,Folket,Dåren,Mannen,Kungen,Domaren,Juda,Salomo,Agur,Tjänaren,Döttrarna,Kvinnan	P					ort_saknas
-23	35	6									Drinkaren				ort_saknas
-24	1	6													ort_saknas
-24	2	6													ort_saknas
-24	3	6													ort_saknas
-24	4	6													ort_saknas
-24	5	6													ort_saknas
-24	6	6													ort_saknas
-24	7	6													ort_saknas
-24	8	6													ort_saknas
-24	9	6													ort_saknas
-24	10	6													ort_saknas
-24	11	6													ort_saknas
-24	12	6									Någon				ort_saknas
-24	13	6													ort_saknas
-24	14	6													ort_saknas
-24	15	6													ort_saknas
-24	16	6													ort_saknas
-24	17	6													ort_saknas
-24	18	6													ort_saknas
-24	19	6													ort_saknas
-24	20	6													ort_saknas
-24	21	6													ort_saknas
-24	22	6													ort_saknas
-24	23	6													ort_saknas
-24	24	6									Domaren				ort_saknas
-24	25	6													ort_saknas
-24	26	6													ort_saknas
-24	27	6													ort_saknas
-24	28	6													ort_saknas
-24	29	6									Någon				ort_saknas
-24	30	6													ort_saknas
-24	31	6													ort_saknas
-24	32	6													ort_saknas
-24	33	6									sluggard (eng)				ort_saknas
-24	34	6													ort_saknas
-25	1	6													ort_saknas
-25	2	6													ort_saknas
-25	3	6													ort_saknas
-25	4	6													ort_saknas
-25	5	6													ort_saknas
-25	6	6													ort_saknas
-25	7	6									Kungen				ort_saknas
-25	8	6													ort_saknas
-25	9	6													ort_saknas
-25	10	6													ort_saknas
-25	11	6													ort_saknas
-25	12	6													ort_saknas
-25	13	6													ort_saknas
-25	14	6													ort_saknas
-25	15	6													ort_saknas
-25	16	6													ort_saknas
-25	17	6													ort_saknas
-25	18	6													ort_saknas
-25	19	6													ort_saknas
-25	20	6													ort_saknas
-25	21	6													ort_saknas
-25	22	6													ort_saknas
-25	23	6													ort_saknas
-25	24	6													ort_saknas
-25	25	6													ort_saknas
-25	26	6													ort_saknas
-25	27	6													ort_saknas
-25	28	6													ort_saknas
-26	1	6													ort_saknas
-26	2	6													ort_saknas
-26	3	6													ort_saknas
-26	4	6													ort_saknas
-26	5	6													ort_saknas
-26	6	6													ort_saknas
-26	7	6													ort_saknas
-26	8	6													ort_saknas
-26	9	6													ort_saknas
-26	10	6													ort_saknas
-26	11	6													ort_saknas
-26	12	6													ort_saknas
-26	13	6									sluggard (eng)				ort_saknas
-26	14	6													ort_saknas
-26	15	6													ort_saknas
-26	16	6													ort_saknas
-26	17	6													ort_saknas
-26	18	6													ort_saknas
-26	19	6									Mannen				ort_saknas
-26	20	6													ort_saknas
-26	21	6													ort_saknas
-26	22	6													ort_saknas
-26	23	6													ort_saknas
-26	24	6													ort_saknas
-26	25	6													ort_saknas
-26	26	6													ort_saknas
-26	27	6													ort_saknas
-26	28	6													ort_saknas
-27	1	6													ort_saknas
-27	2	6													ort_saknas
-27	3	6													ort_saknas
-27	4	6													ort_saknas
-27	5	6													ort_saknas
-27	6	6													ort_saknas
-27	7	6													ort_saknas
-27	8	6													ort_saknas
-27	9	6													ort_saknas
-27	10	6													ort_saknas
-27	11	6													ort_saknas
-27	12	6													ort_saknas
-27	13	6													ort_saknas
-27	14	6													ort_saknas
-27	15	6													ort_saknas
-27	16	6													ort_saknas
-27	17	6													ort_saknas
-27	18	6													ort_saknas
-27	19	6													ort_saknas
-27	20	6													ort_saknas
-27	21	6													ort_saknas
-27	22	6													ort_saknas
-27	23	6													ort_saknas
-27	24	6													ort_saknas
-27	25	6													ort_saknas
-27	26	6													ort_saknas
-27	27	6													ort_saknas
-28	1	6													ort_saknas
-28	2	6													ort_saknas
-28	3	6													ort_saknas
-28	4	6													ort_saknas
-28	5	6													ort_saknas
-28	6	6													ort_saknas
-28	7	6													ort_saknas
-28	8	6													ort_saknas
-28	9	6													ort_saknas
-28	10	6													ort_saknas
-28	11	6													ort_saknas
-28	12	6													ort_saknas
-28	13	6									Någon				ort_saknas
-28	14	6													ort_saknas
-28	15	6													ort_saknas
-28	16	6													ort_saknas
-28	17	6													ort_saknas
-28	18	6													ort_saknas
-28	19	6													ort_saknas
-28	20	6													ort_saknas
-28	21	6													ort_saknas
-28	22	6													ort_saknas
-28	23	6													ort_saknas
-28	24	6									Någon				ort_saknas
-28	25	6													ort_saknas
-28	26	6													ort_saknas
-28	27	6													ort_saknas
-28	28	6													ort_saknas
-29	1	6													ort_saknas
-29	2	6													ort_saknas
-29	3	6													ort_saknas
-29	4	6													ort_saknas
-29	5	6													ort_saknas
-29	6	6													ort_saknas
-29	7	6													ort_saknas
-29	8	6													ort_saknas
-29	9	6													ort_saknas
-29	10	6													ort_saknas
-29	11	6													ort_saknas
-29	12	6													ort_saknas
-29	13	6													ort_saknas
-29	14	6													ort_saknas
-29	15	6													ort_saknas
-29	16	6													ort_saknas
-29	17	6													ort_saknas
-29	18	6													ort_saknas
-29	19	6													ort_saknas
-29	20	6													ort_saknas
-29	21	6													ort_saknas
-29	22	6													ort_saknas
-29	23	6													ort_saknas
-29	24	6													ort_saknas
-29	25	6													ort_saknas
-29	26	6													ort_saknas
-29	27	6													ort_saknas
-30	1	6													ort_saknas
-30	2	6													ort_saknas
-30	3	6													ort_saknas
-30	4	6													ort_saknas
-30	5	6													ort_saknas
-30	6	6													ort_saknas
-30	7	6													ort_saknas
-30	8	6													ort_saknas
-30	9	6													ort_saknas
-30	10	6													ort_saknas
-30	11	6													ort_saknas
-30	12	6													ort_saknas
-30	13	6													ort_saknas
-30	14	6													ort_saknas
-30	15	6									Döttrarna				ort_saknas
-30	16	6													ort_saknas
-30	17	6													ort_saknas
-30	18	6													ort_saknas
-30	19	6													ort_saknas
-30	20	6									Kvinnan				ort_saknas
-30	21	6													ort_saknas
-30	22	6													ort_saknas
-30	23	6													ort_saknas
-30	24	6													ort_saknas
-30	25	6													ort_saknas
-30	26	6													ort_saknas
-30	27	6													ort_saknas
-30	28	6													ort_saknas
-30	29	6													ort_saknas
-30	30	6													ort_saknas
-30	31	6													ort_saknas
-30	32	6													ort_saknas
-30	33	6													ort_saknas
-31	1	6													ort_saknas
-31	2	6									Kungen				ort_saknas
-31	3	6									Kungen				ort_saknas
-31	4	6									Kungen				ort_saknas
-31	5	6									Kungen				ort_saknas
-31	6	6									Kungen				ort_saknas
-31	7	6									Kungen				ort_saknas
-31	8	6									Kungen				ort_saknas
-31	9	6									Kungen				ort_saknas
-31	10	6													ort_saknas
-31	11	6													ort_saknas
-31	12	6													ort_saknas
-31	13	6													ort_saknas
-31	14	6													ort_saknas
-31	15	6													ort_saknas
-31	16	6													ort_saknas
-31	17	6					natt	P							ort_saknas
-31	18	6													ort_saknas
-31	19	6					dag	P							ort_saknas
-31	20	6													ort_saknas
-31	21	6													ort_saknas
-31	22	6													ort_saknas
-31	23	6													ort_saknas
-31	24	6													ort_saknas
-31	25	6													ort_saknas
-31	26	6													ort_saknas
-31	27	6													ort_saknas
-31	28	6													ort_saknas
-31	29	6									Mannen				ort_saknas
-31	30	6													ort_saknas
-31	31	6													ort_saknas
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
+1	1	1	hus	P planens platssort		-	dag	P	Männen,Visheten,Folket,Sönerna	P							ort_saknas
+1	2	1												Vand(Männen,Visheten)	T0 G2		ort_saknas
+1	3	1												Over(Männen,Some(Ta)) GaTill(Männen,Visheten,0.9,false) Over(Männen,Some(Ge))	T0 G2		ort_saknas
+1	4	1															ort_saknas
+1	5	1												Over(Männen,Some(Ta))	T0 G2		ort_saknas
+1	6	1												Vand(Männen,Visheten)	T0 G1		ort_saknas
+1	7	1															ort_saknas
+1	8	1															ort_saknas
+1	9	1															ort_saknas
+1	10	1															ort_saknas
+1	11	1									Männen			Vand(Männen,Visheten)	T0 G1		ort_saknas
+1	12	1									Männen						ort_saknas
+1	13	1									Männen						ort_saknas
+1	14	1									Männen						ort_saknas
+1	15	1															ort_saknas
+1	16	1												GaTill(Männen,Visheten,1.3,true)	T0 G1		ort_saknas
+1	17	1												GaTill(Männen,Visheten,0.8,false) Over(Männen,Some(Rora))	T0 G1		ort_saknas
+1	18	1															ort_saknas
+1	19	1													T0 G1		ort_saknas
+1	20	1															ort_saknas
+1	21	1												Over(Visheten,Some(Ta))	T0 G1		ort_saknas
+1	22	1									Visheten						ort_saknas
+1	23	1									Visheten						ort_saknas
+1	24	1									Visheten						ort_saknas
+1	25	1									Visheten						ort_saknas
+1	26	1									Visheten						ort_saknas
+1	27	1									Visheten						ort_saknas
+1	28	1									Visheten						ort_saknas
+1	29	1									Visheten						ort_saknas
+1	30	1									Visheten						ort_saknas
+1	31	1									Visheten						ort_saknas
+1	32	1									Visheten						ort_saknas
+1	33	1									Visheten						ort_saknas
+2	1	1												Over(Visheten,Some(Ta))	T0 G1		ort_saknas
+2	2	1												Vand(Visheten,Männen)	T0 G1		ort_saknas
+2	3	1												Over(Visheten,Some(Skrika))	T0 G1		ort_saknas
+2	4	1												GaTill(Visheten,Männen,2.5,false)	T0 G1		ort_saknas
+2	5	1												Vand(Gud,Männen) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 G2		ort_saknas
+2	6	1													T0 G1		ort_saknas
+2	7	1															ort_saknas
+2	8	1															ort_saknas
+2	9	1												Vand(Gud,Männen)	T0 G1		ort_saknas
+2	10	1															ort_saknas
+2	11	1															ort_saknas
+2	12	1															ort_saknas
+2	13	1												GaTill(Visheten,Männen,2.5,false)	T0 G1		ort_saknas
+2	14	1												GaTill(Visheten,Männen,1.8,false)	T0 G1		ort_saknas
+2	15	1												GaTill(Visheten,Männen,2.5,false)	T0 G1		ort_saknas
+2	16	1															ort_saknas
+2	17	1															ort_saknas
+2	18	1															ort_saknas
+2	19	1															ort_saknas
+2	20	1												Over(Männen,Some(Bara))	T0 G2		ort_saknas
+2	21	1															ort_saknas
+2	22	1															ort_saknas
+3	1	1															ort_saknas
+3	2	1												Over(Männen,Some(Ge))	T0 G1		ort_saknas
+3	3	1															ort_saknas
+3	4	1															ort_saknas
+3	5	1															ort_saknas
+3	6	1												GaTill(Folket,Männen,2.5,false)	T0 G1		ort_saknas
+3	7	1															ort_saknas
+3	8	1												Over(Gud,Some(Ge)) Vand(Gud,Männen) Over(Gud,Some(LiggaTillBords))	T0 G4		ort_saknas
+3	9	1															ort_saknas
+3	10	1															ort_saknas
+3	11	1															ort_saknas
+3	12	1															ort_saknas
+3	13	1												GaTill(Visheten,Männen,1.8,false)	T0 G1		ort_saknas
+3	14	1															ort_saknas
+3	15	1															ort_saknas
+3	16	1															ort_saknas
+3	17	1															ort_saknas
+3	18	1												Over(Männen,Some(Bara))	T0 G1		ort_saknas
+3	19	1															ort_saknas
+3	20	1												Over(Gud,Some(Ge))	T0 G1		ort_saknas
+3	21	1															ort_saknas
+3	22	1												Over(Männen,Some(LiggaTillBords))	T0 G1		ort_saknas
+3	23	1															ort_saknas
+3	24	1												Over(Männen,Some(Rora)) Sova(Männen,true)	T0 G2		ort_saknas
+3	25	1															ort_saknas
+3	26	1															ort_saknas
+3	27	1															ort_saknas
+3	28	1					morgon	P			Någon						ort_saknas
+3	29	1					dag	P									ort_saknas
+3	30	1															ort_saknas
+3	31	1															ort_saknas
+3	32	1															ort_saknas
+3	33	1												Over(Gud,Some(Befalla))	T0 G1		ort_saknas
+3	34	1												Over(Gud,Some(Befalla)) Over(Männen,Some(Ge))	T0 G2		ort_saknas
+3	35	1												Over(Männen,Some(Bara))	T0 G1		ort_saknas
+4	1	1												Over(Männen,Some(Ta))	T0 G2		ort_saknas
+4	2	1												Over(Männen,Some(Ge))	T0 G1		ort_saknas
+4	3	1															ort_saknas
+4	4	1												Vand(Gud,Männen) Over(Gud,Some(Tala)) Vand(Gud,Männen) Over(Gud,Some(Bara))	T0 G3		ort_saknas
+4	5	1															ort_saknas
+4	6	1												Vand(Visheten,Männen)	T0 G1		ort_saknas
+4	7	1															ort_saknas
+4	8	1												GaTill(Visheten,Männen,0.9,false) Over(Visheten,Some(Ge))	T0 G1		ort_saknas
+4	9	1												Over(Visheten,Some(SittaMark))	T0 G1		ort_saknas
+4	10	1												Vand(Visheten,Männen) Over(Visheten,Some(Ta))	T0 G2		ort_saknas
+4	11	1															ort_saknas
+4	12	1															ort_saknas
+4	13	1												Over(Visheten,Some(Ta))	T0 G1		ort_saknas
+4	14	1															ort_saknas
+4	15	1												GaTill(Folket,Männen,2.5,false)	T0 G1		ort_saknas
+4	16	1												Sova(Folket,true)			ort_saknas
+4	17	1												Over(Folket,Some(LiggaTillBords))	T0 G2		ort_saknas
+4	18	1															ort_saknas
+4	19	1					kväll/natt	P									ort_saknas
+4	20	1												Vand(Folket,Männen)	T0 G2		ort_saknas
+4	21	1					dag	P									ort_saknas
+4	22	1												GaTill(Folket,Männen,1.8,false)	T0 G1		ort_saknas
+4	23	1															ort_saknas
+4	24	1															ort_saknas
+4	25	1															ort_saknas
+4	26	1												GaTill(Folket,Männen,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+4	27	1															ort_saknas
+5	1	1												Over(Folket,Some(Ta)) Vand(Folket,Männen)	T0 G2		ort_saknas
+5	2	1												Over(Folket,Some(Ta))	T0 G1		ort_saknas
+5	3	1															ort_saknas
+5	4	1															ort_saknas
+5	5	1												Sova(Visheten,false) Over(Visheten,None)	T0 G1		ort_saknas
+5	6	1															ort_saknas
+5	7	1												Vand(Visheten,Männen)	T0 G1		ort_saknas
+5	8	1															ort_saknas
+5	9	1												GaTill(Sönerna,Männen,0.9,false) Over(Sönerna,Some(Ge)) Over(Sönerna,Some(LiggaTillBords))	T0 G2		ort_saknas
+5	10	1												Over(Sönerna,Some(LiggaTillBords))	T0 G1		ort_saknas
+5	11	1												GaTill(Sönerna,Männen,1.8,false)	T0 G1		ort_saknas
+5	12	1									Sönerna			Vand(Sönerna,Männen)	T0 G1		ort_saknas
+5	13	1									Sönerna						ort_saknas
+5	14	1									Sönerna						ort_saknas
+5	15	1															ort_saknas
+5	16	1															ort_saknas
+5	17	1															ort_saknas
+5	18	1															ort_saknas
+5	19	1															ort_saknas
+5	20	1															ort_saknas
+5	21	1												GaTill(Sönerna,Männen,0.9,false) Over(Sönerna,Some(Ge)) Sova(Sönerna,false) Over(Sönerna,None)	T0 G2		ort_saknas
+5	22	1															ort_saknas
+5	23	1												GaTill(Sönerna,Männen,2.5,false)	T0 G1		ort_saknas
+6	1	2	palats	T texten: någon går dit		-	dag	P	Sonen,Visheten,Mannen,Folket	P				GaTill(Sonen,Sönerna,0.9,false) Over(Sonen,Some(Ge)) Over(Sonen,Some(AtaSta))	T0 G2		ort_saknas
+6	2	2															ort_saknas
+6	3	2															ort_saknas
+6	4	2															ort_saknas
+6	5	2															ort_saknas
+6	6	2												GaTill(Sonen,Sönerna,2.5,false)	T0 G1		ort_saknas
+6	7	2															ort_saknas
+6	8	2															ort_saknas
+6	9	2												Over(Visheten,Some(Ligga)) Over(Visheten,None)	T0 G2		ort_saknas
+6	10	2									sluggard (eng)						ort_saknas
+6	11	2															ort_saknas
+6	12	2												GaTill(Mannen,Sonen,2.5,false)	T0 G1		ort_saknas
+6	13	2												Vand(Mannen,Sonen)	T0 G1		ort_saknas
+6	14	2															ort_saknas
+6	15	2															ort_saknas
+6	16	2															ort_saknas
+6	17	2															ort_saknas
+6	18	2												GaTill(Mannen,Sonen,1.3,true)	T0 G1		ort_saknas
+6	19	2															ort_saknas
+6	20	2															ort_saknas
+6	21	2															ort_saknas
+6	22	2												GaTill(Folket,Sonen,2.5,false) Sova(Folket,true) Vand(Folket,Sonen)	T0 G2		ort_saknas
+6	23	2															ort_saknas
+6	24	2															ort_saknas
+6	25	2															ort_saknas
+6	26	2															ort_saknas
+6	27	2												Over(Mannen,Some(Bara))	T0 G1		ort_saknas
+6	28	2												GaTill(Mannen,Sonen,2.5,false)	T0 G1		ort_saknas
+6	29	2												GaTill(Mannen,Sonen,2.5,false)	T0 G2		ort_saknas
+6	30	2															ort_saknas
+6	31	3	hus	T texten: någon går dit		-	dag	P	Mannen,Sonen,Visheten,Folket	P							ort_saknas
+6	32	3															ort_saknas
+6	33	3															ort_saknas
+6	34	3												GaTill(Mannen,Sonen,1.8,false)	T0 G1		ort_saknas
+6	35	3															ort_saknas
+7	1	3															ort_saknas
+7	2	3															ort_saknas
+7	3	3															ort_saknas
+7	4	3									Sonen						ort_saknas
+7	5	3															ort_saknas
+7	6	3															ort_saknas
+7	7	3												Vand(Folket,Sonen) GaTill(Folket,Sonen,0.8,false) Over(Folket,Some(Rora))	T0 G2		ort_saknas
+7	8	4	stad	T texten: någon går dit		-	kväll/natt	P	Sonen,Mannen,Kvinnan,Dåren,Visheten,Folket,Dårskapen,Rådgivarna,Kungen,Föräldrarna,Köparen,Bröderna	P							ort_saknas
+7	9	4												Over(Sonen,Some(Ge))	T0 G1		ort_saknas
+7	10	4					dag	P						Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
+7	11	4															ort_saknas
+7	12	4												Over(Kvinnan,Some(Ligga))	T0 G1		ort_saknas
+7	13	4												GaTill(Kvinnan,Mannen,0.7,true) GaTill(Kvinnan,Mannen,0.5,false) Over(Kvinnan,Some(Ge)) Vand(Kvinnan,Mannen)	T0 G3		ort_saknas
+7	14	4									Kvinnan						ort_saknas
+7	15	4									Kvinnan						ort_saknas
+7	16	4									Kvinnan						ort_saknas
+7	17	4									Kvinnan						ort_saknas
+7	18	4									Kvinnan						ort_saknas
+7	19	4									Kvinnan						ort_saknas
+7	20	4									Kvinnan						ort_saknas
+7	21	4												GaTill(Kvinnan,Mannen,0.9,false) Over(Kvinnan,Some(Ge))	T0 G1		ort_saknas
+7	22	4												GaTill(Sonen,Kvinnan,2.5,false) GaTill(Dåren,Kvinnan,2.5,false)	T0 G2		ort_saknas
+7	23	4												GaTill(Dåren,Kvinnan,1.3,true)	T0 G1		ort_saknas
+7	24	4												Vand(Dåren,Kvinnan) GaTill(Dåren,Kvinnan,0.9,false) Over(Dåren,Some(Ge)) Vand(Dåren,Kvinnan)	T0 G3		ort_saknas
+7	25	4															ort_saknas
+7	26	4															ort_saknas
+7	27	4															ort_saknas
+8	1	4															ort_saknas
+8	2	4												Over(Visheten,None)	T0 G1		ort_saknas
+8	3	4												GaTill(Mannen,Kvinnan,2.5,false) Over(Visheten,Some(Skrika))	T0 G2		ort_saknas
+8	4	4									Visheten						ort_saknas
+8	5	4									Visheten						ort_saknas
+8	6	4									Visheten						ort_saknas
+8	7	4									Visheten						ort_saknas
+8	8	4									Visheten						ort_saknas
+8	9	4									Visheten						ort_saknas
+8	10	4									Visheten						ort_saknas
+8	11	4									Visheten						ort_saknas
+8	12	4									Visheten						ort_saknas
+8	13	4									Visheten						ort_saknas
+8	14	4									Visheten						ort_saknas
+8	15	4									Visheten						ort_saknas
+8	16	4									Visheten						ort_saknas
+8	17	4									Visheten						ort_saknas
+8	18	4									Visheten						ort_saknas
+8	19	4									Visheten						ort_saknas
+8	20	4									Visheten						ort_saknas
+8	21	4									Visheten						ort_saknas
+8	22	4									Visheten						ort_saknas
+8	23	4									Visheten						ort_saknas
+8	24	4									Visheten						ort_saknas
+8	25	4									Visheten						ort_saknas
+8	26	4									Visheten						ort_saknas
+8	27	4									Visheten						ort_saknas
+8	28	4									Visheten						ort_saknas
+8	29	4									Visheten						ort_saknas
+8	30	4									Visheten						ort_saknas
+8	31	4									Visheten						ort_saknas
+8	32	4									Visheten						ort_saknas
+8	33	4									Visheten						ort_saknas
+8	34	4									Visheten						ort_saknas
+8	35	4									Visheten						ort_saknas
+8	36	4									Visheten						ort_saknas
+9	1	4															ort_saknas
+9	2	4															ort_saknas
+9	3	4												Over(Visheten,Some(Skrika))	T0 G1		ort_saknas
+9	4	4												GaTill(Mannen,Kvinnan,1.8,false) Vand(Folket,Kvinnan)	T0 G2		ort_saknas
+9	5	4									Visheten						ort_saknas
+9	6	4									Visheten						ort_saknas
+9	7	4									Visheten						ort_saknas
+9	8	4									Visheten						ort_saknas
+9	9	4									Visheten						ort_saknas
+9	10	4									Visheten						ort_saknas
+9	11	4									Visheten						ort_saknas
+9	12	4									Visheten						ort_saknas
+9	13	4															ort_saknas
+9	14	4												Over(Dårskapen,Some(SittaMark))	T0 G1		ort_saknas
+9	15	4												Over(Dårskapen,Some(Skrika)) GaTill(Dårskapen,Kvinnan,2.5,false)	T0 G2		ort_saknas
+9	16	4												GaTill(Dårskapen,Kvinnan,1.8,false) Vand(Folket,Kvinnan)	T0 G2		ort_saknas
+9	17	4									Dårskapen						ort_saknas
+9	18	4															ort_saknas
+10	1	4															ort_saknas
+10	2	4															ort_saknas
+10	3	4															ort_saknas
+10	4	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge)) GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G2		ort_saknas
+10	5	4												Sova(Mannen,true)			ort_saknas
+10	6	4															ort_saknas
+10	7	4															ort_saknas
+10	8	4												Over(Mannen,Some(Ta)) GaTill(Mannen,Kvinnan,1.8,false)	T0 G2		ort_saknas
+10	9	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 G3		ort_saknas
+10	10	4															ort_saknas
+10	11	4															ort_saknas
+10	12	4															ort_saknas
+10	13	4															ort_saknas
+10	14	4												GaTill(Folket,Kvinnan,1.8,false)	T0 G1		ort_saknas
+10	15	4													T0 G1		ort_saknas
+10	16	4															ort_saknas
+10	17	4												Over(Folket,Some(Ta)) GaTill(Folket,Kvinnan,2.5,false)	T0 G2		ort_saknas
+10	18	4															ort_saknas
+10	19	4															ort_saknas
+10	20	4															ort_saknas
+10	21	4												Over(Folket,Some(Ligga))	T0 G1		ort_saknas
+10	22	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+10	23	4															ort_saknas
+10	24	4												Over(Mannen,Some(Rad)) Min(Mannen,-1) GaTill(Folket,Kvinnan,1.8,false)	T0 G2		ort_saknas
+10	25	4												Storm(1.0)			ort_saknas
+10	26	4												Vand(Folket,Kvinnan)	T0 G1		ort_saknas
+10	27	4															ort_saknas
+10	28	4															ort_saknas
+10	29	4												GaTill(Folket,Kvinnan,1.8,false)	T0 G1		ort_saknas
+10	30	4															ort_saknas
+10	31	4															ort_saknas
+10	32	4												Vand(Folket,Kvinnan)	T0 G2		ort_saknas
+11	1	4															ort_saknas
+11	2	4												GaTill(Folket,Kvinnan,1.8,false)	T0 G1		ort_saknas
+11	3	4															ort_saknas
+11	4	4															ort_saknas
+11	5	4												GaTill(Folket,Kvinnan,1.2,false) Over(Folket,Some(Knaboja))	T0 G1		ort_saknas
+11	6	4															ort_saknas
+11	7	4												Over(Folket,Some(Ligga)) Vand(Folket,Kvinnan) GaTill(Folket,Kvinnan,2.5,false)	T0 G3		ort_saknas
+11	8	4															ort_saknas
+11	9	4															ort_saknas
+11	10	4												Min(Folket,2) Over(Mannen,Some(Skrika))	T0 G2		ort_saknas
+11	11	4															ort_saknas
+11	12	4															ort_saknas
+11	13	4															ort_saknas
+11	14	4												GaTill(Mannen,Kvinnan,1.2,false) Over(Mannen,Some(Knaboja)) GaTill(Rådgivarna,Kvinnan,2.5,false)	T0 G2		ort_saknas
+11	15	4												GaTill(Rådgivarna,Kvinnan,2.5,false)	T0 G1		ort_saknas
+11	16	4															ort_saknas
+11	17	4															ort_saknas
+11	18	4															ort_saknas
+11	19	4															ort_saknas
+11	20	4															ort_saknas
+11	21	4															ort_saknas
+11	22	4															ort_saknas
+11	23	4															ort_saknas
+11	24	4															ort_saknas
+11	25	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge)) Over(Rådgivarna,Some(AtaSta))	T0 G3		ort_saknas
+11	26	4															ort_saknas
+11	27	4												GaTill(Rådgivarna,Kvinnan,2.5,false)	T0 G2		ort_saknas
+11	28	4												GaTill(Rådgivarna,Kvinnan,1.8,false)	T0 G1		ort_saknas
+11	29	4															ort_saknas
+11	30	4															ort_saknas
+11	31	4															ort_saknas
+12	1	4												Vand(Dåren,Kvinnan)	T0 G2		ort_saknas
+12	2	4															ort_saknas
+12	3	4															ort_saknas
+12	4	4															ort_saknas
+12	5	4															ort_saknas
+12	6	4															ort_saknas
+12	7	4															ort_saknas
+12	8	4															ort_saknas
+12	9	4															ort_saknas
+12	10	4															ort_saknas
+12	11	4															ort_saknas
+12	12	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G1		ort_saknas
+12	13	4															ort_saknas
+12	14	4															ort_saknas
+12	15	4												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+12	16	4												Vand(Mannen,Kvinnan) Over(Mannen,Some(Peka))	T0 G1		ort_saknas
+12	17	4												Vand(Mannen,Kvinnan)	T0 G2		ort_saknas
+12	18	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G1		ort_saknas
+12	19	4															ort_saknas
+12	20	4															ort_saknas
+12	21	4												GaTill(Rådgivarna,Kvinnan,1.8,false)	T0 G1		ort_saknas
+12	22	4															ort_saknas
+12	23	4												Over(Mannen,Some(Skrika))	T0 G1		ort_saknas
+12	24	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge))	T0 G1		ort_saknas
+12	25	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge))	T0 G1		ort_saknas
+12	26	4															ort_saknas
+12	27	4															ort_saknas
+12	28	4															ort_saknas
+13	1	4															ort_saknas
+13	2	4												Over(Mannen,Some(AtaSta))	T0 G1		ort_saknas
+13	3	4															ort_saknas
+13	4	4															ort_saknas
+13	5	4															ort_saknas
+13	6	4															ort_saknas
+13	7	4															ort_saknas
+13	8	4															ort_saknas
+13	9	4															ort_saknas
+13	10	4												Over(Rådgivarna,Some(Ta))	T0 G1		ort_saknas
+13	11	4															ort_saknas
+13	12	4															ort_saknas
+13	13	4												Over(Rådgivarna,Some(Rad)) Min(Rådgivarna,-1)	T0 G1		ort_saknas
+13	14	4															ort_saknas
+13	15	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G1		ort_saknas
+13	16	4															ort_saknas
+13	17	4												GaTill(Dåren,Kvinnan,1.2,false) Over(Dåren,Some(Knaboja)) GaTill(Dåren,Kvinnan,0.9,false) Over(Dåren,Some(Ge))	T0 G2		ort_saknas
+13	18	4												Over(Dåren,Some(Ta))	T0 G1		ort_saknas
+13	19	4															ort_saknas
+13	20	4												GaTill(Dåren,Kvinnan,2.5,false)	T0 G2		ort_saknas
+13	21	4															ort_saknas
+13	22	4												GaBort(Rådgivarna) Over(Rådgivarna,Some(AtaSta))	T0 G2		ort_saknas
+13	23	4															ort_saknas
+13	24	4												Vand(Rådgivarna,Kvinnan)	T0 G1		ort_saknas
+13	25	4												Over(Rådgivarna,Some(AtaSta))	T0 G1		ort_saknas
+14	1	4															ort_saknas
+14	2	4												GaTill(Rådgivarna,Kvinnan,2.5,false) Over(Rådgivarna,Some(Rad)) Min(Rådgivarna,-1) GaTill(Rådgivarna,Kvinnan,2.5,false)	T0 G3		ort_saknas
+14	3	4															ort_saknas
+14	4	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G1		ort_saknas
+14	5	4												Vand(Rådgivarna,Kvinnan)	T0 G1		ort_saknas
+14	6	4															ort_saknas
+14	7	4															ort_saknas
+14	8	4												Vand(Dåren,Kvinnan)	T0 G1		ort_saknas
+14	9	4															ort_saknas
+14	10	4												Vand(Rådgivarna,Kvinnan)	T0 G1		ort_saknas
+14	11	4															ort_saknas
+14	12	4															ort_saknas
+14	13	4															ort_saknas
+14	14	4															ort_saknas
+14	15	4												Vand(Rådgivarna,Kvinnan) GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G2		ort_saknas
+14	16	4												Over(Rådgivarna,Some(Rad)) Min(Rådgivarna,-1)	T0 G1		ort_saknas
+14	17	4															ort_saknas
+14	18	4															ort_saknas
+14	19	4															ort_saknas
+14	20	4															ort_saknas
+14	21	4															ort_saknas
+14	22	4												Vand(Folket,Kvinnan)	T0 G1		ort_saknas
+14	23	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+14	24	4															ort_saknas
+14	25	4												Vand(Folket,Kvinnan)	T0 G1		ort_saknas
+14	26	4															ort_saknas
+14	27	4															ort_saknas
+14	28	4															ort_saknas
+14	29	4												Vand(Mannen,Kvinnan) Over(Mannen,Some(Peka))	T0 G1		ort_saknas
+14	30	4															ort_saknas
+14	31	4															ort_saknas
+14	32	4															ort_saknas
+14	33	4															ort_saknas
+14	34	4															ort_saknas
+14	35	4															ort_saknas
+15	1	4												Sova(Kungen,false)	T0 G1		ort_saknas
+15	2	4															ort_saknas
+15	3	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+15	4	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+15	5	4												Over(Folket,Some(Ta))	T0 G1		ort_saknas
+15	6	4															ort_saknas
+15	7	4															ort_saknas
+15	8	4															ort_saknas
+15	9	4												Vand(Kungen,Kvinnan)	T0 G1		ort_saknas
+15	10	4															ort_saknas
+15	11	4															ort_saknas
+15	12	4															ort_saknas
+15	13	4															ort_saknas
+15	14	4												GaTill(Folket,Kvinnan,2.5,false)	T0 G1		ort_saknas
+15	15	4															ort_saknas
+15	16	4												Over(Folket,Some(Rad)) Min(Folket,-1)	T0 G1		ort_saknas
+15	17	4															ort_saknas
+15	18	4															ort_saknas
+15	19	4															ort_saknas
+15	20	4												Min(Folket,2)	T0 G1		ort_saknas
+15	21	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(Bara))	T0 G2		ort_saknas
+15	22	4															ort_saknas
+15	23	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge))	T0 G1		ort_saknas
+15	24	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 G1		ort_saknas
+15	25	4															ort_saknas
+15	26	4															ort_saknas
+15	27	4															ort_saknas
+15	28	4															ort_saknas
+15	29	4												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+15	30	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta))	T0 G2		ort_saknas
+15	31	4												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+15	32	4												Vand(Rådgivarna,Kvinnan)	T0 G1		ort_saknas
+15	33	4															ort_saknas
+16	1	4												GaTill(Rådgivarna,Kvinnan,1.8,false)	T0 G1		ort_saknas
+16	2	4															ort_saknas
+16	3	4												Over(Mannen,Some(AtaSta))	T0 G1		ort_saknas
+16	4	4															ort_saknas
+16	5	4															ort_saknas
+16	6	4															ort_saknas
+16	7	4															ort_saknas
+16	8	4															ort_saknas
+16	9	4												Vand(Mannen,Kvinnan) Sova(Mannen,false) Over(Mannen,None)	T0 G2		ort_saknas
+16	10	4															ort_saknas
+16	11	4															ort_saknas
+16	12	4															ort_saknas
+16	13	4												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+16	14	4															ort_saknas
+16	15	4															ort_saknas
+16	16	4															ort_saknas
+16	17	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G1		ort_saknas
+16	18	4												GaTill(Rådgivarna,Kvinnan,2.5,false)	T0 G1		ort_saknas
+16	19	4															ort_saknas
+16	20	4												GaTill(Rådgivarna,Kvinnan,0.9,false) Over(Rådgivarna,Some(Ge))	T0 G1		ort_saknas
+16	21	4															ort_saknas
+16	22	4															ort_saknas
+16	23	4												Vand(Rådgivarna,Kvinnan) Over(Rådgivarna,Some(Tala))	T0 G1		ort_saknas
+16	24	4															ort_saknas
+16	25	4															ort_saknas
+16	26	4															ort_saknas
+16	27	4															ort_saknas
+16	28	4															ort_saknas
+16	29	4															ort_saknas
+16	30	4															ort_saknas
+16	31	4															ort_saknas
+16	32	4															ort_saknas
+16	33	4															ort_saknas
+17	1	4															ort_saknas
+17	2	4															ort_saknas
+17	3	4															ort_saknas
+17	4	4												Vand(Kungen,Kvinnan) GaTill(Kungen,Kvinnan,0.9,false) Over(Kungen,Some(Ge)) Over(Kungen,Some(AtaSta))	T0 G3		ort_saknas
+17	5	4												GaTill(Kungen,Kvinnan,0.9,false) Over(Kungen,Some(Befalla)) GaTill(Kungen,Kvinnan,0.9,false) Over(Kungen,Some(Befalla))	T0 G2		ort_saknas
+17	6	4															ort_saknas
+17	7	4															ort_saknas
+17	8	4												Vand(Kungen,Kvinnan)	T0 G1		ort_saknas
+17	9	4												Over(Kungen,Some(AtaSta))	T0 G1		ort_saknas
+17	10	4												Over(Kungen,Some(Ta))	T0 G1		ort_saknas
+17	11	4												GaTill(Kungen,Kvinnan,2.5,false)	T0 G1		ort_saknas
+17	12	4															ort_saknas
+17	13	4															ort_saknas
+17	14	4															ort_saknas
+17	15	4												Vand(Kungen,Kvinnan)	T0 G1		ort_saknas
+17	16	4															ort_saknas
+17	17	4															ort_saknas
+17	18	4												GaTill(Kungen,Kvinnan,0.9,false) Over(Kungen,Some(Ge)) GaTill(Kungen,Kvinnan,2.5,false)	T0 G2		ort_saknas
+17	19	4												Vand(Kungen,Kvinnan) GaTill(Kungen,Kvinnan,2.5,false)	T0 G3		ort_saknas
+17	20	4												GaTill(Kungen,Kvinnan,1.2,false) Over(Kungen,Some(Knaboja))	T0 G1		ort_saknas
+17	21	4															ort_saknas
+17	22	4												GaTill(Kungen,Kvinnan,0.9,false) Over(Kungen,Some(Ge))	T0 G1		ort_saknas
+17	23	4												Over(Kungen,Some(Ta))	T0 G1		ort_saknas
+17	24	4															ort_saknas
+17	25	4															ort_saknas
+17	26	4												GaTill(Visheten,Kvinnan,0.9,false) Over(Visheten,Some(Befalla))	T0 G1		ort_saknas
+17	27	4												Over(Mannen,Some(Bara))	T0 G1		ort_saknas
+17	28	4															ort_saknas
+18	1	4												GaTill(Mannen,Kvinnan,1.8,false) GaTill(Mannen,Kvinnan,2.5,false)	T0 G2		ort_saknas
+18	2	4															ort_saknas
+18	3	4												GaTill(Mannen,Kvinnan,1.8,false)	T0 G2		ort_saknas
+18	4	4															ort_saknas
+18	5	4															ort_saknas
+18	6	4												GaTill(Mannen,Kvinnan,1.8,false)	T0 G1		ort_saknas
+18	7	4															ort_saknas
+18	8	4															ort_saknas
+18	9	4															ort_saknas
+18	10	4												GaTill(Mannen,Kvinnan,1.3,true)	T0 G1		ort_saknas
+18	11	4													T0 G1		ort_saknas
+18	12	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 G1		ort_saknas
+18	13	4												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+18	14	4												Over(Mannen,Some(Bara))	T0 G2		ort_saknas
+18	15	4												GaTill(Rådgivarna,Kvinnan,2.5,false)	T0 G1		ort_saknas
+18	16	4												GaTill(Rådgivarna,Kvinnan,0.8,false) Over(Rådgivarna,Some(Rora))	T0 G1		ort_saknas
+18	17	4															ort_saknas
+18	18	4												Over(Rådgivarna,Some(AtaSta))	T0 G1		ort_saknas
+18	19	4															ort_saknas
+18	20	4															ort_saknas
+18	21	4												Vand(Rådgivarna,Kvinnan) Over(Rådgivarna,Some(AtaSta))	T0 G2		ort_saknas
+18	22	4												GaTill(Rådgivarna,Kvinnan,1.8,false)	T0 G1		ort_saknas
+18	23	4												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+18	24	4															ort_saknas
+19	1	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 G1		ort_saknas
+19	2	4															ort_saknas
+19	3	4															ort_saknas
+19	4	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+19	5	4															ort_saknas
+19	6	4												GaTill(Folket,Kvinnan,2.5,false) GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G2		ort_saknas
+19	7	4															ort_saknas
+19	8	4												Over(Folket,Some(Ta)) GaTill(Folket,Kvinnan,1.8,false)	T0 G2		ort_saknas
+19	9	4															ort_saknas
+19	10	4															ort_saknas
+19	11	4															ort_saknas
+19	12	4															ort_saknas
+19	13	4															ort_saknas
+19	14	4												GaTill(Föräldrarna,Kvinnan,1.8,false)	T0 G1		ort_saknas
+19	15	4															ort_saknas
+19	16	4															ort_saknas
+19	17	4												Over(Föräldrarna,Some(AtaSta))	T0 G1		ort_saknas
+19	18	4															ort_saknas
+19	19	4															ort_saknas
+19	20	4												Vand(Mannen,Kvinnan) Over(Mannen,Some(Ta))	T0 G2		ort_saknas
+19	21	4															ort_saknas
+19	22	4															ort_saknas
+19	23	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 G1		ort_saknas
+19	24	4															ort_saknas
+19	25	4												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Kvinnan) Over(Mannen,Some(Ta))	T0 G3		ort_saknas
+19	26	4												Over(Mannen,Some(Ta))	T0 G1		ort_saknas
+19	27	4												Vand(Mannen,Kvinnan) GaTill(Mannen,Kvinnan,1.8,false)	T0 G2		ort_saknas
+19	28	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla))	T0 G1		ort_saknas
+19	29	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla))	T0 G1		ort_saknas
+20	1	4															ort_saknas
+20	2	4												Sova(Folket,false)	T0 G1		ort_saknas
+20	3	4												GaTill(Mannen,Kvinnan,2.5,false)	T0 G1		ort_saknas
+20	4	4															ort_saknas
+20	5	4															ort_saknas
+20	6	4												Over(Folket,Some(Skrika))	T0 G1		ort_saknas
+20	7	4												GaTill(Folket,Kvinnan,2.5,false) Over(Folket,Some(Befalla))	T0 G2		ort_saknas
+20	8	4												Over(Folket,Some(SittaMark))	T0 G1		ort_saknas
+20	9	4									Någon			Vand(Någon,Kvinnan)	T0 G1		ort_saknas
+20	10	4															ort_saknas
+20	11	4															ort_saknas
+20	12	4												Vand(Någon,Kvinnan)	T0 G2		ort_saknas
+20	13	4															ort_saknas
+20	14	4									Köparen						ort_saknas
+20	15	4															ort_saknas
+20	16	4												Over(Någon,Some(Ta))	T0 G2		ort_saknas
+20	17	4															ort_saknas
+20	18	4															ort_saknas
+20	19	4					kväll/natt	P									ort_saknas
+20	20	4															ort_saknas
+20	21	4					dag	P									ort_saknas
+20	22	4									Någon						ort_saknas
+20	23	4															ort_saknas
+20	24	4												Sova(Någon,false) Over(Någon,None)	T0 G1		ort_saknas
+20	25	4												Vand(Visheten,Kvinnan)	T0 G1		ort_saknas
+20	26	4															ort_saknas
+20	27	4															ort_saknas
+20	28	4															ort_saknas
+20	29	4															ort_saknas
+20	30	4															ort_saknas
+21	1	4															ort_saknas
+21	2	4															ort_saknas
+21	3	4															ort_saknas
+21	4	4															ort_saknas
+21	5	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+21	6	4												GaTill(Folket,Kvinnan,2.5,false)	T0 G1		ort_saknas
+21	7	4															ort_saknas
+21	8	4															ort_saknas
+21	9	4															ort_saknas
+21	10	4															ort_saknas
+21	11	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla))	T0 G1		ort_saknas
+21	12	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+21	13	4												Over(Gud,Some(Bara)) Over(Gud,Some(Skrika))	T0 G2		ort_saknas
+21	14	4															ort_saknas
+21	15	4															ort_saknas
+21	16	4															ort_saknas
+21	17	4															ort_saknas
+21	18	4															ort_saknas
+21	19	4															ort_saknas
+21	20	4															ort_saknas
+21	21	4													T0 G1		ort_saknas
+21	22	4															ort_saknas
+21	23	4															ort_saknas
+21	24	4															ort_saknas
+21	25	4															ort_saknas
+21	26	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+21	27	4															ort_saknas
+21	28	4												Vand(Folket,Kvinnan)	T0 G2		ort_saknas
+21	29	4												Vand(Folket,Kvinnan) Over(Folket,Some(Peka)) Vand(Gud,Kvinnan)	T0 G3		ort_saknas
+21	30	4															ort_saknas
+21	31	4													T0 G1		ort_saknas
+22	1	4															ort_saknas
+22	2	4															ort_saknas
+22	3	4												GaTill(Folket,Kvinnan,2.5,false)	T0 G1		ort_saknas
+22	4	4												GaTill(Folket,Kvinnan,1.8,false)	T0 G1		ort_saknas
+22	5	4												Over(Folket,Some(Bara))	T0 G1		ort_saknas
+22	6	4													T0 G1		ort_saknas
+22	7	4															ort_saknas
+22	8	4															ort_saknas
+22	9	4												Over(Gud,Some(Ge))	T0 G1		ort_saknas
+22	10	4															ort_saknas
+22	11	4												Vand(Gud,Kvinnan)	T0 G2		ort_saknas
+22	12	4															ort_saknas
+22	13	4									sluggard (eng)			Vand(sluggard(eng),Kvinnan)	T0 G1		ort_saknas
+22	14	4												Over(sluggard(eng),Some(Knaboja))	T0 G1		ort_saknas
+22	15	4															ort_saknas
+22	16	4												GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+22	17	4												Vand(Folket,Kvinnan)	T0 G1		ort_saknas
+22	18	4															ort_saknas
+22	19	4												Vand(Folket,Kvinnan) Over(Folket,Some(Tala))	T0 G1		ort_saknas
+22	20	4															ort_saknas
+22	21	4												Vand(Folket,Kvinnan)	T0 G2		ort_saknas
+22	22	4															ort_saknas
+22	23	4												Over(sluggard(eng),Some(Ta))	T0 G1		ort_saknas
+22	24	4															ort_saknas
+22	25	4															ort_saknas
+22	26	5	palats	T texten: någon går dit		-	dag	P	Folket,Mannen,Kvinnan	P							ort_saknas
+22	27	5												Over(Folket,Some(Ta)) Over(Folket,Some(Ligga))	T0 G2		ort_saknas
+22	28	5															ort_saknas
+22	29	5												Vand(Mannen,Kvinnan) Over(Mannen,None)	T0 G2		ort_saknas
+23	1	5												Over(Mannen,Some(SittaMark))	T0 G1		ort_saknas
+23	2	5															ort_saknas
+23	3	5															ort_saknas
+23	4	5															ort_saknas
+23	5	5															ort_saknas
+23	6	5															ort_saknas
+23	7	5									Mannen						ort_saknas
+23	8	5															ort_saknas
+23	9	5												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+23	10	5															ort_saknas
+23	11	5															ort_saknas
+23	12	5												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta))	T0 G3		ort_saknas
+23	13	5															ort_saknas
+23	14	5															ort_saknas
+23	15	5												Min(Mannen,2)	T0 G1		ort_saknas
+23	16	5												Over(Mannen,Some(Skrika)) Vand(Mannen,Kvinnan)	T0 G2		ort_saknas
+23	17	5															ort_saknas
+23	18	5															ort_saknas
+23	19	5												Vand(Mannen,Kvinnan)	T0 G1		ort_saknas
+23	20	5															ort_saknas
+23	21	5															ort_saknas
+23	22	5															ort_saknas
+23	23	5															ort_saknas
+23	24	5															ort_saknas
+23	25	5															ort_saknas
+23	26	5												Over(Kvinnan,Some(Ge))	T0 G2		ort_saknas
+23	27	5															ort_saknas
+23	28	5												Over(Kvinnan,Some(Ligga))	T0 G1		ort_saknas
+23	29	5															ort_saknas
+23	30	5												GaTill(Folket,Kvinnan,2.5,false)	T0 G1		ort_saknas
+23	31	5															ort_saknas
+23	32	5															ort_saknas
+23	33	5												Vand(Folket,Kvinnan)	T0 G1		ort_saknas
+23	34	6	havet	T texten: någon går dit		-	dag	P	Drinkaren,Folket,Dåren,Mannen,Kungen,Domaren,Juda,Salomo,Agur,Tjänaren,Döttrarna,Kvinnan	P				Over(Drinkaren,Some(Ligga))	T0 G1		ort_saknas
+23	35	6									Drinkaren						ort_saknas
+24	1	6															ort_saknas
+24	2	6												Vand(Drinkaren,Mannen)	T0 G1		ort_saknas
+24	3	6															ort_saknas
+24	4	6															ort_saknas
+24	5	6															ort_saknas
+24	6	6												GaTill(Folket,Drinkaren,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+24	7	6															ort_saknas
+24	8	6												Vand(Dåren,Drinkaren)	T0 G1		ort_saknas
+24	9	6															ort_saknas
+24	10	6															ort_saknas
+24	11	6															ort_saknas
+24	12	6									Någon						ort_saknas
+24	13	6															ort_saknas
+24	14	6															ort_saknas
+24	15	6															ort_saknas
+24	16	6												GaTill(Mannen,Drinkaren,1.2,false) Over(Mannen,Some(Knaboja))	T0 G1		ort_saknas
+24	17	6															ort_saknas
+24	18	6															ort_saknas
+24	19	6															ort_saknas
+24	20	6															ort_saknas
+24	21	6															ort_saknas
+24	22	6												GaTill(Kungen,Drinkaren,1.8,false) Vand(Kungen,Drinkaren) GaTill(Kungen,Drinkaren,1.8,false)	T0 G3		ort_saknas
+24	23	6															ort_saknas
+24	24	6									Domaren			Vand(Domaren,Drinkaren)	T0 G1		ort_saknas
+24	25	6												GaTill(Folket,Drinkaren,1.8,false)	T0 G1		ort_saknas
+24	26	6															ort_saknas
+24	27	6															ort_saknas
+24	28	6															ort_saknas
+24	29	6									Någon						ort_saknas
+24	30	6												GaTill(Mannen,Drinkaren,2.5,false)	T0 G1		ort_saknas
+24	31	6															ort_saknas
+24	32	6												Vand(Mannen,Drinkaren) Over(Mannen,Some(Ta))	T0 G3		ort_saknas
+24	33	6									sluggard (eng)						ort_saknas
+24	34	6															ort_saknas
+25	1	6												Over(Juda,Some(Ta))	T0 G1		ort_saknas
+25	2	6															ort_saknas
+25	3	6															ort_saknas
+25	4	6												Over(Juda,Some(Ta))	T0 G1		ort_saknas
+25	5	6												Over(Juda,Some(Ta))	T0 G1		ort_saknas
+25	6	6															ort_saknas
+25	7	6									Kungen						ort_saknas
+25	8	6															ort_saknas
+25	9	6															ort_saknas
+25	10	6															ort_saknas
+25	11	6															ort_saknas
+25	12	6															ort_saknas
+25	13	6												Vand(Folket,Drinkaren)	T0 G1		ort_saknas
+25	14	6															ort_saknas
+25	15	6															ort_saknas
+25	16	6															ort_saknas
+25	17	6															ort_saknas
+25	18	6												Vand(Drinkaren,Juda)	T0 G1		ort_saknas
+25	19	6															ort_saknas
+25	20	6												Over(Mannen,Some(Ta))	T0 G1		ort_saknas
+25	21	6												GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta)) GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta))	T0 G4		ort_saknas
+25	22	6															ort_saknas
+25	23	6															ort_saknas
+25	24	6															ort_saknas
+25	25	6															ort_saknas
+25	26	6												GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge))	T0 G1		ort_saknas
+25	27	6															ort_saknas
+25	28	6															ort_saknas
+26	1	6															ort_saknas
+26	2	6															ort_saknas
+26	3	6															ort_saknas
+26	4	6															ort_saknas
+26	5	6															ort_saknas
+26	6	6												Vand(Dåren,Drinkaren) Over(Dåren,Some(AtaSta))	T0 G2		ort_saknas
+26	7	6															ort_saknas
+26	8	6												GaTill(Dåren,Drinkaren,0.7,true) GaTill(Dåren,Drinkaren,0.9,false) Over(Dåren,Some(Ge)) Over(Dåren,Some(AtaSta))	T0 G3		ort_saknas
+26	9	6												GaTill(Dåren,Drinkaren,2.5,false)	T0 G1		ort_saknas
+26	10	6															ort_saknas
+26	11	6															ort_saknas
+26	12	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+26	13	6									sluggard (eng)			Vand(sluggard(eng),Drinkaren)	T0 G1		ort_saknas
+26	14	6												Vand(sluggard(eng),Drinkaren)	T0 G2		ort_saknas
+26	15	6															ort_saknas
+26	16	6												Over(sluggard(eng),Some(Ge))	T0 G1		ort_saknas
+26	17	6													T0 G1		ort_saknas
+26	18	6															ort_saknas
+26	19	6									Mannen			Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+26	20	6															ort_saknas
+26	21	6															ort_saknas
+26	22	6															ort_saknas
+26	23	6															ort_saknas
+26	24	6												Over(Mannen,Some(Bara))	T0 G1		ort_saknas
+26	25	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+26	26	6															ort_saknas
+26	27	6												GaTill(Mannen,Drinkaren,1.2,false) Over(Mannen,Some(Knaboja))	T0 G1		ort_saknas
+26	28	6															ort_saknas
+27	1	6															ort_saknas
+27	2	6															ort_saknas
+27	3	6															ort_saknas
+27	4	6															ort_saknas
+27	5	6															ort_saknas
+27	6	6															ort_saknas
+27	7	6															ort_saknas
+27	8	6												Fly(Mannen)	T0 G2		ort_saknas
+27	9	6												Min(Mannen,2)	T0 G1		ort_saknas
+27	10	6															ort_saknas
+27	11	6												Min(Mannen,2) Vand(Mannen,Drinkaren) GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Befalla))	T0 G3		ort_saknas
+27	12	6												Over(Mannen,Some(Ta)) GaTill(Folket,Drinkaren,2.5,false)	T0 G2		ort_saknas
+27	13	6												GaTill(Folket,Drinkaren,2.5,false)	T0 G1		ort_saknas
+27	14	6					morgon	T						GaTill(Folket,Drinkaren,1.8,false)	T0 G1		ort_saknas
+27	15	6															ort_saknas
+27	16	6												GaTill(Folket,Drinkaren,0.7,true)	T0 G1		ort_saknas
+27	17	6															ort_saknas
+27	18	6												Over(Folket,Some(AtaSta))	T0 G1		ort_saknas
+27	19	6															ort_saknas
+27	20	6															ort_saknas
+27	21	6															ort_saknas
+27	22	6															ort_saknas
+27	23	6												Over(Dåren,Some(Ta))	T0 G1		ort_saknas
+27	24	6															ort_saknas
+27	25	6															ort_saknas
+27	26	6															ort_saknas
+27	27	6															ort_saknas
+28	1	6															ort_saknas
+28	2	6															ort_saknas
+28	3	6															ort_saknas
+28	4	6															ort_saknas
+28	5	6															ort_saknas
+28	6	6												GaTill(Folket,Drinkaren,2.5,false)	T0 G2		ort_saknas
+28	7	6															ort_saknas
+28	8	6															ort_saknas
+28	9	6															ort_saknas
+28	10	6												GaTill(Folket,Drinkaren,1.2,false) Over(Folket,Some(Knaboja))	T0 G1		ort_saknas
+28	11	6															ort_saknas
+28	12	6												Over(Folket,Some(Ta))	T0 G1		ort_saknas
+28	13	6									Någon						ort_saknas
+28	14	6												Over(Gud,Some(Rad)) Min(Gud,-1) Over(Gud,Some(Knaboja))	T0 G2		ort_saknas
+28	15	6															ort_saknas
+28	16	6															ort_saknas
+28	17	6															ort_saknas
+28	18	6												Over(Gud,Some(Knaboja))	T0 G3		ort_saknas
+28	19	6															ort_saknas
+28	20	6															ort_saknas
+28	21	6															ort_saknas
+28	22	6															ort_saknas
+28	23	6															ort_saknas
+28	24	6									Någon			Vand(Någon,Drinkaren)	T0 G1		ort_saknas
+28	25	6												Sova(Någon,false)	T0 G1		ort_saknas
+28	26	6													T0 G1		ort_saknas
+28	27	6												GaTill(Folket,Drinkaren,1.8,false)	T0 G1		ort_saknas
+28	28	6												Over(Folket,Some(Ta))	T0 G1		ort_saknas
+29	1	6															ort_saknas
+29	2	6												Min(Folket,-1)	T0 G1		ort_saknas
+29	3	6															ort_saknas
+29	4	6												Over(Kungen,Some(Ta))	T0 G1		ort_saknas
+29	5	6															ort_saknas
+29	6	6															ort_saknas
+29	7	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+29	8	6															ort_saknas
+29	9	6												GaTill(Folket,Drinkaren,2.5,false)	T0 G1		ort_saknas
+29	10	6															ort_saknas
+29	11	6												GaTill(Folket,Drinkaren,1.8,false) Over(Mannen,Some(Bara))	T0 G2		ort_saknas
+29	12	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+29	13	6															ort_saknas
+29	14	6												Vand(Folket,Drinkaren)	T0 G1		ort_saknas
+29	15	6												GaTill(Folket,Drinkaren,0.9,false) Over(Folket,Some(Ge))	T0 G1		ort_saknas
+29	16	6															ort_saknas
+29	17	6												GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge)) GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(AtaSta))	T0 G3		ort_saknas
+29	18	6												Over(Mannen,Some(Bara))	T0 G1		ort_saknas
+29	19	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+29	20	6												Vand(Mannen,Drinkaren) Over(Mannen,Some(Ta))	T0 G2		ort_saknas
+29	21	6															ort_saknas
+29	22	6												Sova(Mannen,false)	T0 G1		ort_saknas
+29	23	6															ort_saknas
+29	24	6												Vand(Mannen,Drinkaren)	T0 G2		ort_saknas
+29	25	6															ort_saknas
+29	26	6												GaTill(Folket,Drinkaren,2.5,false)	T0 G1		ort_saknas
+29	27	6															ort_saknas
+30	1	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+30	2	6															ort_saknas
+30	3	6															ort_saknas
+30	4	6												GaTill(Mannen,Drinkaren,1.8,false) Vand(Mannen,Drinkaren)	T0 G2		ort_saknas
+30	5	6															ort_saknas
+30	6	6															ort_saknas
+30	7	6												Over(Mannen,Some(BeLyft))	T0 G1		ort_saknas
+30	8	6												GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge))	T0 G1		ort_saknas
+30	9	6												Vand(Mannen,Drinkaren)	T0 G1		ort_saknas
+30	10	6															ort_saknas
+30	11	6															ort_saknas
+30	12	6															ort_saknas
+30	13	6															ort_saknas
+30	14	6															ort_saknas
+30	15	6									Döttrarna			Over(Döttrarna,Some(Skrika))	T0 G1		ort_saknas
+30	16	6															ort_saknas
+30	17	6												GaTill(Döttrarna,Drinkaren,0.9,false) Over(Döttrarna,Some(Befalla))	T0 G1		ort_saknas
+30	18	6															ort_saknas
+30	19	6															ort_saknas
+30	20	6									Kvinnan						ort_saknas
+30	21	6															ort_saknas
+30	22	6															ort_saknas
+30	23	6															ort_saknas
+30	24	6															ort_saknas
+30	25	6															ort_saknas
+30	26	6															ort_saknas
+30	27	6															ort_saknas
+30	28	6															ort_saknas
+30	29	6															ort_saknas
+30	30	6															ort_saknas
+30	31	6															ort_saknas
+30	32	6															ort_saknas
+30	33	6															ort_saknas
+31	1	6												Vand(Folket,Drinkaren)	T0 G1		ort_saknas
+31	2	6									Kungen						ort_saknas
+31	3	6									Kungen						ort_saknas
+31	4	6									Kungen						ort_saknas
+31	5	6									Kungen						ort_saknas
+31	6	6									Kungen						ort_saknas
+31	7	6									Kungen						ort_saknas
+31	8	6									Kungen						ort_saknas
+31	9	6									Kungen						ort_saknas
+31	10	6															ort_saknas
+31	11	6															ort_saknas
+31	12	6															ort_saknas
+31	13	6															ort_saknas
+31	14	6															ort_saknas
+31	15	6												GaTill(Kvinnan,Drinkaren,2.5,false) GaTill(Kvinnan,Drinkaren,0.9,false) Over(Kvinnan,Some(Ge))	T0 G2		ort_saknas
+31	16	6												Vand(Kvinnan,Drinkaren)	T0 G1		ort_saknas
+31	17	6												GaTill(Kvinnan,Drinkaren,2.5,false)	T0 G1		ort_saknas
+31	18	6					kväll/natt	T						GaTill(Kvinnan,Drinkaren,2.5,false)	T0 G1		ort_saknas
+31	19	6												GaTill(Kvinnan,Drinkaren,0.7,true)	T0 G1		ort_saknas
+31	20	6												GaTill(Kvinnan,Drinkaren,0.8,false) Over(Kvinnan,Some(Rora))	T0 G1		ort_saknas
+31	21	6															ort_saknas
+31	22	6															ort_saknas
+31	23	6												Over(Mannen,Some(SittaMark))	T0 G1		ort_saknas
+31	24	6															ort_saknas
+31	25	6															ort_saknas
+31	26	6												Vand(Kvinnan,Drinkaren)	T0 G1		ort_saknas
+31	27	6															ort_saknas
+31	28	6												Over(Kvinnan,None) Over(Kvinnan,Some(Befalla))	T0 G2		ort_saknas
+31	29	6									Mannen						ort_saknas
+31	30	6												Over(Mannen,Some(Rad)) Min(Mannen,-1)	T0 G1		ort_saknas
+31	31	6												GaTill(Mannen,Drinkaren,0.9,false) Over(Mannen,Some(Ge)) Over(Mannen,Some(Befalla))	T0 G2		ort_saknas

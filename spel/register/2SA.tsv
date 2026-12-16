@@ -1,696 +1,696 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	David,Mannen,Amalekiten,Jonatan,Saul,Juda,Nabal,Änkan,Männen,Folket	P					ort_saknas
-1	2	1													ort_saknas
-1	3	1									David,Amalekiten				ort_saknas
-1	4	1									David,Amalekiten				ort_saknas
-1	5	1									David				ort_saknas
-1	6	1									Amalekiten				ort_saknas
-1	7	1									Amalekiten				ort_saknas
-1	8	1									Amalekiten				ort_saknas
-1	9	1									Amalekiten				ort_saknas
-1	10	1									Amalekiten				ort_saknas
-1	11	1													ort_saknas
-1	12	1										svärd*1			ort_saknas
-1	13	1									David,Amalekiten				ort_saknas
-1	14	1									David				ort_saknas
-1	15	1									David				ort_saknas
-1	16	1									David				ort_saknas
-1	17	1													ort_saknas
-1	18	1										rulle*1			ort_saknas
-1	19	1									David				ort_saknas
-1	20	1			Gat	P					David				
-1	21	1									David				
-1	22	1									David				
-1	23	1									David				
-1	24	1									David				
-1	25	1									David				
-1	26	1									David				
-1	27	1									David				
-2	1	1			Hebron	D					David,Gud				
-2	2	1													
-2	3	1													
-2	4	2	hus	T texten: någon går dit	Hebron	D	dag	P	Juda,David,Gilead,Jabes,Abner,Efraim,Israel,Joab,Amalekiten,Abisai,Asael,Folket,Männen	P	Juda				
-2	5	2			Gilead	P					David				
-2	6	2									David				
-2	7	2									David				
-2	8	2													
-2	9	2													
-2	10	2													
-2	11	2			Hebron	P									
-2	12	2													
-2	13	2												Abner:ort	forslag
-2	14	2									Abner,Joab			Abner:ort	forslag
-2	15	2												Abner:ort	forslag
-2	16	2										svärd*1		Abner:ort	forslag
-2	17	2												Abner:ort	forslag
-2	18	2												Abner:ort	forslag
-2	19	2												Abner:ort	forslag
-2	20	2									Abner,Asael			Abner:ort	forslag
-2	21	2									Abner			Abner:ort	forslag
-2	22	2									Abner			Abner:ort	forslag
-2	23	2										spjut*1		Abner:ort	forslag
-2	24	2												Abner:ort	forslag
-2	25	2												Abner:ort	forslag
-2	26	2									Abner			Abner:ort	forslag
-2	27	2									Joab			Abner:ort	forslag
-2	28	2										basun*1		Abner:ort	forslag
-2	29	3	flod	T texten: någon går dit	Hebron	P	natt	P	Abner,Asael,Joab,Folket	P					
-2	30	3					dag	P							
-2	31	3													
-2	32	4	stad	T texten: någon går dit	Hebron	P	natt	P	Asael,Joab,Folket,David,Amnon,Absalom,Kungen,Nabal,Änkan,Adonia,Abner,Is-Boset,Saul,Israel,Mannen,De äldste,Budbärarna,Abisai,Soldaterna	P					
-3	1	4					dag	P							
-3	2	4													
-3	3	4													
-3	4	4													
-3	5	4													
-3	6	4													
-3	7	4									Is-Boset				
-3	8	4									Abner				
-3	9	4									Abner				
-3	10	4									Abner				
-3	11	4													
-3	12	4									Abner				
-3	13	4									David				
-3	14	4									David				
-3	15	4													
-3	16	4									Abner				
-3	17	4									Abner				
-3	18	4									Abner				
-3	19	4													
-3	20	4													
-3	21	4									Abner				
-3	22	4													
-3	23	4									Budbärarna				
-3	24	4									Joab				
-3	25	4									Joab				
-3	26	4													
-3	27	4													
-3	28	4									David				
-3	29	4									David				
-3	30	4													
-3	31	4									David				
-3	32	4													
-3	33	4									David				
-3	34	4									David				
-3	35	4									David				
-3	36	4													
-3	37	4													
-3	38	4									David				
-3	39	4									David				
-4	1	5	hus	P planens platssort byts	Hebron	P	dag	P	Abner,Israel,Folket,Jonatan,Mefiboset,Saul,Änkan,David,Rekab och Baana,Kungen	P					
-4	2	5													
-4	3	5													
-4	4	5													
-4	5	5													
-4	6	5										säd*2			
-4	7	5					natt	P				bädd*1			
-4	8	5					dag	P			Rekab och Baana				
-4	9	5									David				
-4	10	5									David				
-4	11	5									David				
-4	12	5													
-5	1	6	stad	P planens platssort byts	Hebron	P	dag	P	Israel,David,De äldste,Kungen,Folket,Juda,Männen	P	Israel				
-5	2	6									Israel				
-5	3	6													
-5	4	6													
-5	5	6			Jerusalem	P									
-5	6	7	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Männen,David,Kungen,Hiram,Folket,Israel,Natan,Salomo,Filistéerna	P	Männen				
-5	7	7													
-5	8	7									David				
-5	9	7													
-5	10	7													
-5	11	7			Tyrus	P									
-5	12	7													
-5	13	7													
-5	14	7			Jerusalem	P									
-5	15	7													
-5	16	7													
-5	17	8	palats	T texten: någon går dit	Jerusalem	P	dag	P	David,Filisteerna,Israel,Folket,Filistéerna	P					
-5	18	8													
-5	19	8									David,Gud				
-5	20	8									David				
-5	21	8										avgudabild*1			
-5	22	8													
-5	23	8									Gud				
-5	24	8									Gud				
-5	25	8													
-6	1	9	äng	P planens platssort byts	Jerusalem	P	dag	P	David,Juda,Folket,Edom,Mikal	P					
-6	2	9													
-6	3	9										vagn*1			
-6	4	9													
-6	5	9										lyra*1,harpa*1,tamburin*1,cymbal*1			
-6	6	9										oxe*2			
-6	7	9													
-6	8	9													
-6	9	9									David				
-6	10	9													
-6	11	9													
-6	12	9									Någon				
-6	13	9										oxe*1			
-6	14	9													
-6	15	9													
-6	16	9										fönster*1			
-6	17	9													
-6	18	9													
-6	19	10	hus	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Mikal,David,Kungen,Natan,Profeten,Filisteerna,Filistéerna	P					
-6	20	10									Mikal				
-6	21	10									David				
-6	22	10									David				
-6	23	10													
-7	1	10													
-7	2	10									David				
-7	3	10									Natan				
-7	4	10					natt	P							
-7	5	10					dag	P			Gud				
-7	6	10									Gud				
-7	7	10									Gud				
-7	8	10									Gud				
-7	9	10									Gud				
-7	10	10									Gud				
-7	11	10									Gud				
-7	12	10									Gud				
-7	13	10									Gud				
-7	14	10									Gud				
-7	15	10									Gud				
-7	16	10									Gud				
-7	17	10													
-7	18	10									David				
-7	19	10									David				
-7	20	10									David				
-7	21	10									David				
-7	22	10									David				
-7	23	10									David				
-7	24	10									David				
-7	25	10									David				
-7	26	10									David				
-7	27	10									David				
-7	28	10									David				
-7	29	10									David				
-8	1	10													
-8	2	10													
-8	3	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Toi,Joram,Filisteerna,Edom,Mannen,Israel,Joab,Josafat,Seraja,Benaja,Siba,Mefiboset,Sauls tjänare,Filistéerna,Prästerna	P					
-8	4	11										vagn*1			
-8	5	11													
-8	6	11			Damaskus	P									
-8	7	11			Jerusalem	P									
-8	8	11													
-8	9	11													
-8	10	11										kruka*1,amfora*1,pengar*1			
-8	11	11										pengar*1			
-8	12	11													
-8	13	11													
-8	14	11			Edom	P									
-8	15	11													
-8	16	11													
-8	17	11													
-8	18	11													
-9	1	11									David				
-9	2	11									David,Siba				
-9	3	11									David,Siba				
-9	4	11									David,Siba				
-9	5	11													
-9	6	11									David,Mefiboset				
-9	7	11									David				
-9	8	11									Mefiboset				
-9	9	11									David				
-9	10	11									David				
-9	11	11									Siba				
-9	12	12	hus	T texten: någon går dit	Edom	P	dag	P	Mefiboset,Mika	P					
-9	13	13	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mefiboset	P		bord*1			
-10	1	14	åker	P planens platssort byts	Jerusalem	P	dag	P	Mefiboset,David,Männen,Kungen,Mannen,Hären,Joab,Folket,Soldaterna	P					
-10	2	14									David				
-10	3	14									Männen				
-10	4	14													
-10	5	14			Jeriko	P					David				
-10	6	14													
-10	7	14													
-10	8	14													
-10	9	14													
-10	10	14													
-10	11	14									Joab				
-10	12	14									Joab				
-10	13	14													
-10	14	15	stad	T texten: någon går dit	Jerusalem	P	dag	P	Abisai,Joab,Israel,Folket	P			Joab		
-10	15	15													
-10	16	16	flod	T texten: någon går dit	Jerusalem	P	dag	P	Befälhavaren,Folket	P					
-10	17	17	flod	T texten: ny ort, samma sort	Jerusalem	P	dag	P	David,Israel,Befälhavaren,Folket	P					
-10	18	17										vagn*1			
-10	19	17													
-11	1	18	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Israel,Joab,Folket	P					
-11	2	19	palats	T texten: någon går dit	Jerusalem	P	kvall	P	David,Kvinnan,Mannen	P		bädd*1			
-11	3	19					dag	P			Mannen				
-11	4	20	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Mannen,Batseba,Joab,Uria,Angivaren,Folket,Budbäraren,Männen	P					
-11	5	20									Batseba				
-11	6	20									David				
-11	7	20													
-11	8	20									David				
-11	9	20													
-11	10	20									Angivaren				
-11	11	20									Uria				
-11	12	20									David				
-11	13	20										bädd*1			
-11	14	20										brev*1			
-11	15	20									David	brev*1			
-11	16	20													
-11	17	20													
-11	18	20													
-11	19	20									Joab				
-11	20	20									Joab				
-11	21	20									Joab				
-11	22	20													
-11	23	20									Budbäraren				
-11	24	20									Budbäraren				
-11	25	20									David				
-11	26	20													
-11	27	20													
-12	1	21	äng	P planens platssort byts	Jerusalem	P	dag	P	Natan,David,De äldste	P	Natan				
-12	2	21									Natan				
-12	3	21									Natan				
-12	4	21									Natan				
-12	5	21									David				
-12	6	21									David				
-12	7	21									Natan				
-12	8	21									Natan				
-12	9	21									Natan				
-12	10	21									Natan				
-12	11	21									Natan				
-12	12	21									Natan				
-12	13	21									David,Natan				
-12	14	21									Natan				
-12	15	21													
-12	16	21					natt	P							
-12	17	22	hus	T texten: någon går dit	Jerusalem	P	dag	P	De äldste,Tjänarna,David,Salomo,Seba,Batseba,Natan,Profeten,Joab,Hären,Mannen,Soldaterna,Folket	P					
-12	18	22									Tjänarna				
-12	19	22									David,Tjänarna				
-12	20	22													
-12	21	22									Tjänarna				
-12	22	22									David				
-12	23	22									David				
-12	24	22													
-12	25	22													
-12	26	22													
-12	27	22									Joab				
-12	28	22									Joab				
-12	29	22													
-12	30	22										krona*1,pengar*1			
-12	31	23	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Mannen,Folket	P		yxor*1	David		
-13	1	24	äng	P planens platssort byts	Jerusalem	P	dag	P	Absalom,Amnon,Tamar,Jonadab,Kungen,David,Efraim,Mannen,Joab,Kvinnan	P					
-13	2	24													
-13	3	24													
-13	4	24									Amnon,Jonadab				
-13	5	24									Jonadab				
-13	6	24									Amnon	säng*1			
-13	7	24									David				
-13	8	24										säng*1,tunnbröd*2			
-13	9	24									Amnon				
-13	10	24									Amnon	tunnbröd*2			
-13	11	24									Amnon				
-13	12	24									Tamar				
-13	13	24									Tamar				
-13	14	24													
-13	15	24									Amnon				
-13	16	24									Tamar				
-13	17	24									Amnon				
-13	18	24													
-13	19	24													
-13	20	24									Absalom				
-13	21	24													
-13	22	24													
-13	23	24													
-13	24	24									Absalom				
-13	25	24									David				
-13	26	24									Absalom,David				
-13	27	24													
-13	28	24									Absalom				
-13	29	24													
-13	30	24									Mannen				
-13	31	24													
-13	32	24									Jonadab				
-13	33	24									Jonadab				
-13	34	24													
-13	35	24									Jonadab				
-13	36	24													
-13	37	24													
-13	38	24													
-13	39	24													
-14	1	24													
-14	2	24									Joab				
-14	3	24									Joab				
-14	4	24									Kvinnan				
-14	5	24									David,Kvinnan				
-14	6	24									Kvinnan				
-14	7	24									Kvinnan				
-14	8	24									David				
-14	9	24									Kvinnan				
-14	10	24									David				
-14	11	24									David,Kvinnan				
-14	12	24									David,Kvinnan				
-14	13	24									Kvinnan				
-14	14	24									Kvinnan				
-14	15	24									Kvinnan				
-14	16	24									Kvinnan				
-14	17	24									Kvinnan				
-14	18	24									David,Kvinnan				
-14	19	24									David,Kvinnan				
-14	20	24									Kvinnan				
-14	21	24									David				
-14	22	24									Joab				
-14	23	25	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Joab	P					
-14	24	26	hus	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Kungen,Israel,Tamar	P			Absalom		
-14	25	26													
-14	26	26										pengar*1			
-14	27	26													
-14	28	27	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Joab,Kungen,Israel	P					
-14	29	27													
-14	30	27									Absalom				
-14	31	27									Joab				
-14	32	27									Absalom				
-14	33	27													
-15	1	27										vagn*1,häst*1			
-15	2	28	väg	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Kungen,David,Folket,Ahitofel,Budbäraren	P	Absalom,Någon				
-15	3	28									Absalom				
-15	4	28									Absalom				
-15	5	28													
-15	6	28													
-15	7	28									Absalom				
-15	8	28									Absalom				
-15	9	28									David				
-15	10	28									Absalom				
-15	11	28													
-15	12	28													
-15	13	28									Budbäraren				
-15	14	29	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Ämbetsmännen,Kungen,Folket,Ittai,Leviterna,Prästen,Angivaren	P	David				
-15	15	29									Ämbetsmännen				
-15	16	29													
-15	17	29													
-15	18	29													
-15	19	29									David				
-15	20	29									David				
-15	21	29									Ittai				
-15	22	29									David				
-15	23	29													
-15	24	29													
-15	25	29									David				
-15	26	29									David				
-15	27	29									David				
-15	28	29									David				
-15	29	29													
-15	30	29										oliv*1			
-15	31	29									David,Angivaren				
-15	32	30	berg	T texten: någon går dit	Jerusalem	P	dag	P	David,Husai,Siba	P					
-15	33	30									David				
-15	34	30									David				
-15	35	30									David				
-15	36	30									David				
-15	37	31	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Husai	P			Husai,Absalom		
-16	1	32	berg	P planens platssort byts	Jerusalem	P	dag	P	David,Siba,Kungen,Simei,Mannen,Abisai,Folket	P		bröd*1,amfora*1			
-16	2	32									David,Siba				
-16	3	32									David,Siba				
-16	4	32									David,Siba				
-16	5	32													
-16	6	32													
-16	7	32									Simei				
-16	8	32									Simei				
-16	9	32									Abisai				
-16	10	32									David				
-16	11	32									David				
-16	12	32									David				
-16	13	33	väg	T texten: någon går dit	Jerusalem	P	dag	P	David,Simei,Kungen,Folket	P					
-16	14	33													
-16	15	34	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Ahitofel,Husai,Folket	P					
-16	16	34									Husai				
-16	17	34									Absalom				
-16	18	34									Husai				
-16	19	34									Husai				
-16	20	34									Absalom				
-16	21	34									Ahitofel				
-16	22	35	hus	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Israel,Ahitofel,David,Folket	P					
-16	23	35													
-17	1	36	äng	P planens platssort byts	Jerusalem	P	dag	P	Ahitofel,Absalom,De äldste,Israel,Husai,Folket	P	Ahitofel				
-17	2	36									Ahitofel				
-17	3	36									Ahitofel				
-17	4	36													
-17	5	36									Absalom				
-17	6	36									Absalom				
-17	7	36									Husai				
-17	8	36									Husai				
-17	9	36									Husai				
-17	10	36									Husai				
-17	11	37	havet	P planens platssort byts	Jerusalem	A	dag	P	Husai	P	Husai				
-17	12	38	äng	P planens platssort byts	Jerusalem	A	dag	P	Husai,Absalom,Israel,Prästerna,David	P	Husai				
-17	13	38									Husai				
-17	14	38									Absalom och Israel				
-17	15	38									Husai				
-17	16	38									Husai				
-17	17	39	stad	P planens platssort byts	Beer-Seba	P	dag	P	Ahimaas,David,Jonatan,Folket,Absalom,Kvinnan	P					
-17	18	39										brunn*1			
-17	19	39													
-17	20	40	hus	T texten: någon går dit	Beer-Seba	P	dag	P	Absaloms män,Kvinnan,Jonatan,Ahimaas,Ahitofel,David,Folket,Jonatan och Ahimaas,Männen	P	Absaloms män,Kvinnan			Jonatan:nämnd,Ahimaas:nämnd	forslag
-17	21	40									Jonatan och Ahimaas			Jonatan:nämnd,Ahimaas:nämnd	forslag
-17	22	41	flod	T texten: någon går dit	Beer-Seba	P	dag	P	David,Ahitofel,Absalom,Hären,Nahas,Israel,Barsillai,Sobi och Makir och Barsillai,Folket,Soldaterna	P					
-17	23	41										åsna*1			
-17	24	41													
-17	25	41													
-17	26	41													
-17	27	41													
-17	28	41										bädd*1,skål*1,säd*2			
-17	29	41									Sobi och Makir och Barsillai				
-18	1	42	åker	P planens platssort byts	Hebron	D	dag	P	David,Kungen,Männen,Abisai,Ittai,Joab,Israel,Absalom,Folket,Ahimaas	P					
-18	2	42									David				
-18	3	42									Männen				
-18	4	42			Jerusalem	D					David				ort_hopp
-18	5	42			Hebron	D					David				ort_hopp
-18	6	42			Jerusalem	D									
-18	7	42													
-18	8	42										svärd*1			
-18	9	42			Hebron	D						gren*1			
-18	10	42									Männen				
-18	11	42									Joab				
-18	12	42									Männen				
-18	13	42			Jerusalem	D					Männen				ort_hopp
-18	14	42			Hebron	D					Joab				ort_hopp
-18	15	42													
-18	16	42										basun*1			
-18	17	42			Jerusalem	D									
-18	18	42			Hebron	D					Absalom				ort_hopp
-18	19	42									Ahimaas				
-18	20	42			Jerusalem	D					Joab				ort_hopp
-18	21	42									Joab				
-18	22	42			Hebron	D					Joab,Ahimaas				ort_hopp
-18	23	42			Jerusalem	D					Joab,Ahimaas				ort_hopp
-18	24	43	stad	T texten: någon går dit	Hebron	D	dag	P	David,Väktaren,Kungen,Ahimaas,Folket,Budbäraren,Etiopiern,Absalom,Joab	P					
-18	25	43			Jerusalem	D					David				
-18	26	43			Hebron	D					David,Väktaren				ort_hopp
-18	27	43									David,Väktaren				
-18	28	43			Jerusalem	D					Ahimaas				
-18	29	43			Hebron	D					David,Ahimaas				ort_hopp
-18	30	43			Jerusalem	D					David				
-18	31	43									Budbäraren				
-18	32	43									David,Budbäraren				
-18	33	43			Hebron	D					David				
-19	1	43													
-19	2	43													
-19	3	43													
-19	4	43			Jerusalem	D					David				ort_hopp
-19	5	44	hus	T texten: någon går dit	Jerusalem	D	dag	P	Joab,Kungen,Folket	P	Joab		Joab		
-19	6	44			Beer-Seba	P					Joab				
-19	7	44									Joab				
-19	8	45	stad	T texten: någon går dit	Jerusalem	D	dag	P	Israel,Kungen,Folket,David,Prästerna,Juda,De äldste	P					
-19	9	45			Hebron	D					Folket				ort_hopp
-19	10	45			Jerusalem	D					Folket				ort_hopp
-19	11	45									David				
-19	12	45			Hebron	D					David				ort_hopp
-19	13	45									David				
-19	14	45									Juda				
-19	15	46	flod	T texten: någon går dit	Gilgal	P	dag	P	Juda,Kungen,David,Simei,Siba,Tjänaren,Tjänarna,Abisai,Mefiboset	P					
-19	16	46													
-19	17	46													
-19	18	46													
-19	19	46									Simei				
-19	20	46									Simei				
-19	21	46									Abisai				
-19	22	46									David				
-19	23	46									David				
-19	24	46													
-19	25	47	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Mefiboset,Barsillai,Folket	P	David				
-19	26	47									Mefiboset				
-19	27	47									Mefiboset				
-19	28	47									Mefiboset				
-19	29	47									David				
-19	30	47									Mefiboset				
-19	31	47													
-19	32	47													
-19	33	47									David				
-19	34	47									Barsillai				
-19	35	47									Barsillai				
-19	36	47									Barsillai				
-19	37	47									Barsillai				
-19	38	47									David				
-19	39	48	flod	T texten: någon går dit	Jerusalem	P	dag	P	Barsillai,Kungen,Juda,Israel,Seba,David,Folket,Kvinnorna	P					
-19	40	48			Gilgal	P									
-19	41	48									Israel				
-19	42	48									Juda				
-19	43	48									Israel				
-20	1	48			Jerusalem	D					Seba	basun*1			
-20	2	48			Jerusalem	P									
-20	3	49	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Kvinnorna,Juda,Abisai,Joabs män,Seba,Tjänarna,Joab,Mannen,Folket	P			David		
-20	4	49									David				
-20	5	49													
-20	6	49									David				
-20	7	49													
-20	8	49										svärd*1			
-20	9	49									Joab				
-20	10	49										svärd*1			
-20	11	49									Joabs män				
-20	12	50	väg	T texten: någon går dit	Jerusalem	P	dag	P	Mannen,Joab,Seba,Folket,Kvinnan	P					
-20	13	50													
-20	14	50													
-20	15	50													
-20	16	50									Kvinnan				
-20	17	50									Joab,Kvinnan				
-20	18	50									Kvinnan				
-20	19	50									Kvinnan				
-20	20	50									Joab				
-20	21	50									Joab,Kvinnan				
-20	22	51	stad	T texten: någon går dit	Jerusalem	P	dag	P	Joab,Kungen,Kvinnan,Seba,Folket,Benaja,Josafat,David,Prästerna	P		basun*1	Joab		
-20	23	51													
-20	24	51													
-20	25	51													
-20	26	51													
-21	1	52	berg	P planens platssort byts	Jerusalem	P	dag	P	David,Israels barn,Juda,Kungen,Saul,Männen,Jonatan,Mefiboset,Mikal,Sönerna,Filisteerna,Gilead,Invånarna,Jabes,Filistéerna	P	Gud				
-21	2	52													
-21	3	52									David				
-21	4	52									Männen,David				
-21	5	52									Männen				
-21	6	52									Männen				
-21	7	52													
-21	8	52													
-21	9	52													
-21	10	52					natt	P				duva*3,örn*3,oxe*1,tacka*1,get*1,åsna*1			
-21	11	52					dag	P							
-21	12	52			Gilead	P									
-21	13	52													
-21	14	53	grav	P planens platssort byts	Gilead	P	dag	P	Kis,Kungen,Filisteerna,David,Israel,Davids män,Abisai,Kvinnan,Jonatan,Mannen,Filistéerna	P					
-21	15	53													
-21	16	53										lans*1,pengar*1,svärd*1			
-21	17	53									Davids män				
-21	18	53													
-21	19	53													
-21	20	53			Gat	P									
-21	21	53													
-21	22	53													
-22	1	54	äng	P planens platssort byts	Hebron	D	dag	P	David,Folket	P					ort_hopp
-22	2	54									David				
-22	3	54			Jerusalem	D					David				ort_hopp
-22	4	54			Hebron	D					David				ort_hopp
-22	5	54									David				
-22	6	54			Jerusalem	D					David				ort_hopp
-22	7	54									David				
-22	8	54									David				
-22	9	54			Hebron	D					David				ort_hopp
-22	10	54			Jerusalem	D	natt	P			David				ort_hopp
-22	11	54			Hebron	D					David				ort_hopp
-22	12	54			Jerusalem	D					David				ort_hopp
-22	13	54			Hebron	D					David				ort_hopp
-22	14	54					dag	P			David				
-22	15	54									David				
-22	16	54									David				
-22	17	54			Jerusalem	D					David				ort_hopp
-22	18	54									David				
-22	19	54									David				
-22	20	54									David				
-22	21	54									David				
-22	22	54									David				
-22	23	54									David				
-22	24	54									David				
-22	25	54									David				
-22	26	54									David				
-22	27	54									David				
-22	28	54			Hebron	D					David				ort_hopp
-22	29	54			Jerusalem	D	natt	P			David				ort_hopp
-22	30	54			Hebron	D	dag	P			David				ort_hopp
-22	31	54			Jerusalem	D					David				ort_hopp
-22	32	54									David				
-22	33	54									David				
-22	34	54			Hebron	D					David				ort_hopp
-22	35	54									David				
-22	36	54									David				
-22	37	54			Jerusalem	D					David				ort_hopp
-22	38	54			Hebron	D					David				ort_hopp
-22	39	54									David				
-22	40	54									David				
-22	41	54			Jerusalem	D					David				ort_hopp
-22	42	54			Hebron	D					David				ort_hopp
-22	43	54			Jerusalem	D					David				ort_hopp
-22	44	54			Hebron	D					David				ort_hopp
-22	45	54									David				
-22	46	54									David				
-22	47	54									David				
-22	48	54									David				
-22	49	54			Jerusalem	D					David				ort_hopp
-22	50	54									David				
-22	51	54									David				
-23	1	55	åker	P planens platssort byts	Hebron	D	dag	P	David,Mannen,Kvinnan,Filisteerna,Folket,Filistéerna,Männen	P					ort_hopp
-23	2	55			Jerusalem	D					David				ort_hopp
-23	3	55			Hebron	D					David				ort_hopp
-23	4	55			Gat	P					David				ort_hopp
-23	5	55									David				
-23	6	55									David				
-23	7	55									David				
-23	8	55			Hebron	D						spjut*1			ort_hopp
-23	9	55			Jerusalem	D									
-23	10	55										svärd*1			
-23	11	55													
-23	12	55													
-23	13	55			Hebron	D									
-23	14	56	stad	T texten: någon går dit	Betlehem	P	dag	P	David,Abisai,Joab,Arauna,Benaja,Mannen,Asael,Filisteerna,Ittai,Jonatan,Uria	P				Uria:död	forslag
-23	15	56									David			Uria:död	forslag
-23	16	56										brunn*1		Uria:död	forslag
-23	17	56									David			Uria:död	forslag
-23	18	56										spjut*1		Uria:död	forslag
-23	19	56												Uria:död	forslag
-23	20	56			Moab	P						lejon*1,brunn*1		Uria:död	forslag
-23	21	56										spjut*1,stav*1		Uria:död	forslag
-23	22	56												Uria:död	forslag
-23	23	56												Uria:död	forslag
-23	24	56												Uria:död	forslag
-23	25	56												Uria:död	forslag
-23	26	56												Uria:död	forslag
-23	27	56												Uria:död	forslag
-23	28	56												Uria:död	forslag
-23	29	56												Uria:död	forslag
-23	30	56												Uria:död	forslag
-23	31	56												Uria:död	forslag
-23	32	56												Uria:död	forslag
-23	33	56												Uria:död	forslag
-23	34	56												Uria:död	forslag
-23	35	56												Uria:död	forslag
-23	36	56												Uria:död	forslag
-23	37	56												Uria:död	forslag
-23	38	56												Uria:död	forslag
-23	39	56												Uria:död	forslag
-24	1	57	flod	P planens platssort byts	Moab	P	dag	P	David,Israel,Befälhavaren,Hären,Joab,Kungen,Soldaterna,Folket	P	Gud				
-24	2	57									David				
-24	3	57									Joab				
-24	4	57													
-24	5	58	flod	T texten: ny ort, samma sort	Moab	P	dag	P	Aroer,Filisteerna,Gilead,Folket	P					
-24	6	58			Sidon	P									
-24	7	59	stad	T texten: någon går dit	Beer-Seba	P	dag	P	Juda,Seba,Filisteerna	P					
-24	8	60	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Israel,Joab,Juda,Kungen,David,Profeten,Seba,Ängeln,Arauna,Folket	P					
-24	9	60										svärd*1			
-24	10	60									David				
-24	11	60													
-24	12	60									Gud				
-24	13	60									Profeten				
-24	14	60													
-24	15	60			Beer-Seba	P									
-24	16	60									Gud				
-24	17	60									David				
-24	18	60									Profeten				
-24	19	60													
-24	20	60													
-24	21	60									Arauna,David				
-24	22	60									Arauna				
-24	23	60									Arauna				
-24	24	60									David				
-24	25	60										altare*1			
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	David,Mannen,Amalekiten,Jonatan,Saul,Juda,Nabal,Änkan,Männen,Folket	P				GaTill(David,Amalekiten,1.8,false) Over(David,None)	T2 G0		ort_saknas
+1	2	1												GaTill(Mannen,David,1.8,false) GaTill(Mannen,David,1.2,false) Over(Mannen,Some(Knaboja)) GaTill(Mannen,David,1.2,false) Over(Mannen,Some(Knaboja))	T0 G4		ort_saknas
+1	3	1									David,Amalekiten			Vand(David,Mannen) Vand(Amalekiten,David)	T1 G1		ort_saknas
+1	4	1									David,Amalekiten			Vand(David,Amalekiten) Vand(Amalekiten,David)	T1 G1		ort_saknas
+1	5	1									David			Vand(David,Amalekiten)	T1 G0		ort_saknas
+1	6	1									Amalekiten			Vand(Amalekiten,David)	T0 G1		ort_saknas
+1	7	1									Amalekiten						ort_saknas
+1	8	1									Amalekiten						ort_saknas
+1	9	1									Amalekiten						ort_saknas
+1	10	1									Amalekiten						ort_saknas
+1	11	1												Over(David,Some(Ta))	T1 G0		ort_saknas
+1	12	1										svärd*1		Min(Amalekiten,-1)	T0 G3		ort_saknas
+1	13	1									David,Amalekiten			Vand(David,Amalekiten) Vand(Amalekiten,David)	T1 G1		ort_saknas
+1	14	1									David			Vand(David,Amalekiten)	T1 G0		ort_saknas
+1	15	1									David			Vand(David,Amalekiten)	T1 G1		ort_saknas
+1	16	1									David			Vand(David,Amalekiten)	T1 G0		ort_saknas
+1	17	1															ort_saknas
+1	18	1										rulle*1					ort_saknas
+1	19	1									David						ort_saknas
+1	20	1			Gat	P					David						
+1	21	1									David						
+1	22	1									David						
+1	23	1									David						
+1	24	1									David						
+1	25	1									David						
+1	26	1									David						
+1	27	1									David						
+2	1	1			Hebron	D					David,Gud			Vand(David,Amalekiten) Vand(Gud,David)	T1 G2		
+2	2	1													T1 G0		
+2	3	1												Over(David,Some(Ta))	T1 G0		
+2	4	2	hus	T texten: någon går dit	Hebron	D	dag	P	Juda,David,Gilead,Jabes,Abner,Efraim,Israel,Joab,Amalekiten,Abisai,Asael,Folket,Männen	P	Juda			Vand(Juda,David)	T0 G2		
+2	5	2			Gilead	P					David			Vand(David,Amalekiten)	T1 G1		
+2	6	2									David						
+2	7	2									David						
+2	8	2												Over(Abner,Some(Ta))	T0 G1		
+2	9	2															
+2	10	2												Over(Juda,Some(Bara))	T0 G1		
+2	11	2			Hebron	P											
+2	12	2												GaTill(Abner,David,2.5,false)	T0 G1		
+2	13	2												GaTill(Amalekiten,David,2.5,false) Over(Amalekiten,None)	T0 G2	Abner:ort	forslag
+2	14	2									Abner,Joab			Vand(Abner,Joab) Vand(Joab,David)	T2 G0	Abner:ort	forslag
+2	15	2												GaTill(Amalekiten,David,2.5,false) Vand(Amalekiten,David)	T0 G3	Abner:ort	forslag
+2	16	2										svärd*1		GaTill(Amalekiten,David,0.7,true)	T0 G1	Abner:ort	forslag
+2	17	2														Abner:ort	forslag
+2	18	2														Abner:ort	forslag
+2	19	2														Abner:ort	forslag
+2	20	2									Abner,Asael			Vand(Abner,David) Vand(Asael,David)	T1 G2	Abner:ort	forslag
+2	21	2									Abner			Vand(Abner,David)	T1 G0	Abner:ort	forslag
+2	22	2									Abner			Vand(Abner,Asael)	T1 G0	Abner:ort	forslag
+2	23	2										spjut*1		GaTill(Abner,David,0.9,false) Over(Abner,Some(Ge)) Over(Abner,Some(Knaboja)) GaTill(Folket,David,1.8,false) Over(Asael,Some(Ligga)) Over(Asael,None)	T0 G4	Abner:ort	forslag
+2	24	2														Abner:ort	forslag
+2	25	2												Kom(Abner) GaTill(Abner,David,2.5,false)	T0 G2	Abner:ort	forslag
+2	26	2									Abner			Vand(Abner,David)	T1 G1	Abner:ort	forslag
+2	27	2									Joab			Vand(Joab,David)	T1 G0	Abner:ort	forslag
+2	28	2										basun*1				Abner:ort	forslag
+2	29	3	flod	T texten: någon går dit	Hebron	P	kväll/natt	T	Abner,Asael,Joab,Folket	P							
+2	30	3												GaTill(Joab,David,1.8,false)	T1 G0		
+2	31	3															
+2	32	4	stad	T texten: någon går dit	Hebron	P	kväll/natt	T	Asael,Joab,Folket,David,Amnon,Absalom,Kungen,Nabal,Änkan,Adonia,Abner,Is-Boset,Saul,Israel,Mannen,De äldste,Budbärarna,Abisai,Soldaterna	P				Over(Folket,Some(Ta)) GaTill(Joab,David,2.5,false) GaTill(Folket,David,1.8,false)	T0 G3		
+3	1	4															
+3	2	4												Over(David,Some(AtaSta))	T0 G1		
+3	3	4															
+3	4	4															
+3	5	4												Over(David,Some(AtaSta))	T0 G1		
+3	6	4															
+3	7	4									Is-Boset						
+3	8	4									Abner			Vand(Abner,David)	T0 G1		
+3	9	4									Abner						
+3	10	4									Abner						
+3	11	4															
+3	12	4									Abner			Vand(Abner,David)	T1 G2		
+3	13	4									David			Vand(David,Israel)	T1 G0		
+3	14	4									David			Vand(David,Israel)	T1 G1		
+3	15	4												Vand(Mannen,David)	T0 G1		
+3	16	4									Abner			GaTill(Mannen,David,2.5,false) GaTill(Mannen,David,1.8,false) Vand(Abner,David)	T1 G3		
+3	17	4									Abner			Vand(Abner,David)	T0 G1		
+3	18	4									Abner			Vand(Abner,David)	T0 G1		
+3	19	4												Vand(Abner,David)	T1 G2		
+3	20	4												GaTill(Abner,David,1.8,false)	T1 G0		
+3	21	4									Abner			Vand(Abner,David)	T1 G0		
+3	22	4												GaTill(Joab,David,1.8,false) GaTill(Abner,David,2.5,false)	T1 G1		
+3	23	4									Budbärarna						
+3	24	4									Joab			GaTill(Joab,David,2.5,false) Vand(Joab,David)	T1 G1		
+3	25	4									Joab						
+3	26	4												Vand(Joab,David) Vand(David,Abner)	T1 G1		
+3	27	4												GaTill(Abner,David,1.8,false) GaTill(Joab,David,0.9,false) Over(Joab,Some(Ge)) Over(Joab,Some(Ligga))	T1 G2		
+3	28	4									David			Vand(David,Joab)	T0 G2		
+3	29	4									David						
+3	30	4												Over(David,Some(Ligga))	T1 G0		
+3	31	4									David			Vand(David,Joab)	T1 G0		
+3	32	4												Min(Folket,-1)	T0 G1		
+3	33	4									David			Vand(David,Joab)	T0 G1		
+3	34	4									David						
+3	35	4									David			GaTill(David,Joab,1.8,false) Over(David,Some(AtaSta)) Vand(David,Joab)	T0 G4		
+3	36	4												GaTill(David,Joab,0.8,false) Over(David,Some(Rora))	T0 G1		
+3	37	4															
+3	38	4									David						
+3	39	4									David						
+4	1	5	hus	P planens platssort byts	Hebron	P	dag	P	Abner,Israel,Folket,Jonatan,Mefiboset,Saul,Änkan,David,Rekab och Baana,Kungen	P				Vand(Abner,David)	T0 G1		
+4	2	5															
+4	3	5												Over(Folket,None)	T0 G1		
+4	4	5												GaTill(Jonatan,David,1.8,false) Over(Jonatan,Some(Ta)) Fly(Jonatan) GaTill(Änkan,David,1.3,true) Fly(Änkan) GaTill(Änkan,David,1.2,false) Over(Änkan,Some(Knaboja))	T0 G6		
+4	5	5															
+4	6	5										säd*2		GaTill(Folket,David,2.5,false) GaTill(Folket,David,1.8,false)	T0 G2		
+4	7	5					kväll/natt	T				bädd*1		Sova(Folket,true) GaTill(Folket,David,0.9,false) Over(Folket,Some(Befalla)) Over(David,Some(Ligga)) Over(Folket,Some(Ta)) GaTill(Folket,David,2.5,false)	T0 G4		
+4	8	5									Rekab och Baana			GaTill(RekabochBaana,David,1.8,false) Vand(RekabochBaana,David)	T0 G2		
+4	9	5									David			Vand(David,Mefiboset) Vand(David,Folket)	T1 G1		
+4	10	5									David						
+4	11	5									David						
+4	12	5												Over(David,Some(Befalla)) Min(David,1) Over(David,Some(Ligga)) Over(Folket,Some(Ta))	T0 G2		
+5	1	6	stad	P planens platssort byts	Hebron	P	dag	P	Israel,David,De äldste,Kungen,Folket,Juda,Männen	P	Israel			GaTill(Israel,David,1.8,false) Vand(Israel,David)	T0 G3		
+5	2	6									Israel						
+5	3	6												GaTill(Deäldste,David,1.8,false) GaTill(Folket,David,0.8,false) Over(Folket,Some(Rora))	T0 G2		
+5	4	6															
+5	5	6			Jerusalem	P											
+5	6	7	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Männen,David,Kungen,Hiram,Folket,Israel,Natan,Salomo,Filistéerna	P	Männen			Over(Kungen,None) Vand(Männen,David)	T0 G3		
+5	7	7												Vand(David,Israel)	T0 G1		
+5	8	7									David			Vand(David,Kungen)	T1 G0		
+5	9	7												GaTill(David,Kungen,0.9,false) Over(David,Some(Befalla)) Vand(David,Kungen)	T1 G1		
+5	10	7															
+5	11	7			Tyrus	P								Vand(David,Hiram) Over(Folket,Some(AtaSta))	T0 G2		
+5	12	7												Vand(David,Hiram)	T1 G0		
+5	13	7												Over(David,Some(Ta)) Over(David,Some(AtaSta))	T1 G1		
+5	14	7			Jerusalem	P											
+5	15	7															
+5	16	7															
+5	17	8	palats	T texten: någon går dit	Jerusalem	P	dag	P	David,Filisteerna,Israel,Folket,Filistéerna	P				GaTill(Folket,David,2.5,false)	T0 G2		
+5	18	8															
+5	19	8									David,Gud			Vand(David,Salomo)	T1 G1		
+5	20	8									David			Vand(David,Filisteerna)	T1 G1		
+5	21	8										avgudabild*1		GaBort(Filisteerna)	T0 G1		
+5	22	8															
+5	23	8									Gud			Vand(Gud,David)	T0 G2		
+5	24	8									Gud						
+5	25	8												Over(David,Some(Befalla))	T0 G1		
+6	1	9	äng	P planens platssort byts	Jerusalem	P	dag	P	David,Juda,Folket,Edom,Mikal	P				Kom(David)	T0 G1		
+6	2	9												Over(David,Some(Ge))	T1 G1		
+6	3	9										vagn*1		Over(Folket,Some(SittaMark))	T0 G1		
+6	4	9												GaTill(Folket,David,2.5,false)	T0 G1		
+6	5	9										lyra*1,harpa*1,tamburin*1,cymbal*1					
+6	6	9										oxe*2		GaTill(Folket,David,1.8,false) GaTill(Folket,David,0.8,false) Over(Folket,Some(Rora)) GaTill(Folket,David,0.7,true)	T0 G3		
+6	7	9												Over(Gud,Some(Befalla)) Over(Gud,Some(Ligga))	T0 G2		
+6	8	9												Vand(Gud,David)	T0 G1		
+6	9	9									David			Vand(David,Gud)	T0 G1		
+6	10	9															
+6	11	9															
+6	12	9									Någon			Vand(Någon,David) GaTill(David,Edom,2.5,false)	T1 G1		
+6	13	9										oxe*1		Over(Folket,Some(Bara)) Sova(Folket,false) Over(Folket,None) GaTill(Folket,David,0.9,false) Over(Folket,Some(Ge))	T0 G3		
+6	14	9												Over(David,Some(Bara))	T1 G0		
+6	15	9															
+6	16	9										fönster*1		GaTill(David,Edom,1.8,false) Vand(Mikal,David)	T0 G3		
+6	17	9												GaTill(David,Edom,0.9,false) Over(David,Some(Ge))	T1 G0		
+6	18	9												Over(Någon,Some(Befalla))	T0 G1		
+6	19	10	hus	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Mikal,David,Kungen,Natan,Profeten,Filisteerna,Filistéerna	P				Over(Någon,Some(Ge)) GaTill(Folket,David,0.9,false) Over(Folket,Some(Ge))	T0 G2		
+6	20	10									Mikal			GaTill(David,Edom,1.8,false) Over(David,Some(Befalla)) GaTill(Mikal,David,2.5,false) Vand(Mikal,David)	T1 G3		
+6	21	10									David			Vand(David,Mikal)	T1 G0		
+6	22	10									David						
+6	23	10															
+7	1	10															
+7	2	10									David						
+7	3	10									Natan			Vand(Natan,David)	T0 G1		
+7	4	10					kväll/natt	T						GaTill(Natan,David,1.8,false) Vand(Natan,David)	T0 G2		
+7	5	10									Gud						
+7	6	10									Gud						
+7	7	10									Gud						
+7	8	10									Gud						
+7	9	10									Gud						
+7	10	10									Gud						
+7	11	10									Gud						
+7	12	10									Gud						
+7	13	10									Gud						
+7	14	10									Gud						
+7	15	10									Gud						
+7	16	10									Gud						
+7	17	10												Vand(Natan,David)	T0 G1		
+7	18	10									David			GaTill(David,Natan,2.5,false) Over(David,Some(SittaMark)) Vand(David,Natan)	T0 G3		
+7	19	10									David						
+7	20	10									David						
+7	21	10									David						
+7	22	10									David						
+7	23	10									David						
+7	24	10									David						
+7	25	10									David						
+7	26	10									David						
+7	27	10									David						
+7	28	10									David						
+7	29	10									David						
+8	1	10												GaTill(David,Folket,0.9,false) Over(David,Some(Befalla)) Over(David,Some(Ta))	T1 G1		
+8	2	10												GaTill(David,Folket,0.9,false) Over(David,Some(Befalla)) GaTill(David,Folket,0.8,false) Over(David,Some(Rora)) GaTill(David,Natan,1.8,false)	T0 G3		
+8	3	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Toi,Joram,Filisteerna,Edom,Mannen,Israel,Joab,Josafat,Seraja,Benaja,Siba,Mefiboset,Sauls tjänare,Filistéerna,Prästerna	P				GaTill(David,Natan,0.9,false) Over(David,Some(Befalla))	T1 G0		
+8	4	11										vagn*1		Over(David,Some(Ta))	T1 G0		
+8	5	11												Over(David,Some(Befalla))	T0 G2		
+8	6	11			Damaskus	P								Over(Kungen,Some(AtaSta)) GaTill(Kungen,David,2.5,false)	T0 G3		
+8	7	11			Jerusalem	P								Over(David,Some(Ta))	T1 G0		
+8	8	11												Over(David,Some(Ta))	T0 G1		
+8	9	11												Vand(David,Kungen)	T0 G1		
+8	10	11										kruka*1,amfora*1,pengar*1		Vand(Toi,David)	T1 G1		
+8	11	11										pengar*1		Over(David,Some(AtaSta))	T0 G1		
+8	12	11															
+8	13	11												GaTill(David,Joram,1.8,false)	T0 G1		
+8	14	11			Edom	P								Over(Mannen,Some(AtaSta)) GaTill(Mannen,David,2.5,false)	T0 G2		
+8	15	11												Over(David,Some(AtaSta))	T0 G1		
+8	16	11															
+8	17	11															
+8	18	11															
+9	1	11									David			Vand(David,Benaja)	T1 G0		
+9	2	11									David,Siba						
+9	3	11									David,Siba			Vand(Siba,David)	T1 G0		
+9	4	11									David,Siba			Vand(Siba,David)	T1 G0		
+9	5	11													T0 G1		
+9	6	11									David,Mefiboset			GaTill(David,Siba,1.8,false) GaTill(Mefiboset,David,1.2,false) Over(Mefiboset,Some(Knaboja)) GaTill(Mefiboset,David,1.2,false) Over(Mefiboset,Some(Knaboja)) Vand(David,Mefiboset) Vand(Mefiboset,David)	T1 G4		
+9	7	11									David			Vand(David,Mefiboset)	T1 G0		
+9	8	11									Mefiboset			GaTill(Mefiboset,David,1.2,false) Over(Mefiboset,Some(Knaboja)) Vand(Mefiboset,David)	T0 G2		
+9	9	11									David			Vand(David,Mefiboset)	T0 G1		
+9	10	11									David						
+9	11	11									Siba			Vand(Siba,David)	T1 G0		
+9	12	12	hus	T texten: någon går dit	Edom	P	dag	P	Mefiboset,Mika	P							
+9	13	13	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mefiboset	P		bord*1		Over(Mefiboset,Some(AtaSta))	T0 G1		
+10	1	14	åker	P planens platssort byts	Jerusalem	P	dag	P	Mefiboset,David,Männen,Kungen,Mannen,Hären,Joab,Folket,Soldaterna	P				Over(Mefiboset,Some(Ligga))	T0 G1		
+10	2	14									David			Vand(David,Mefiboset)	T1 G0		
+10	3	14									Männen			Vand(Männen,David)	T0 G1		
+10	4	14												GaTill(Männen,David,0.7,true) Vand(Männen,David)	T0 G2		
+10	5	14			Jeriko	P					David			Vand(Mannen,David) Vand(David,Mannen)	T0 G3		
+10	6	14												Vand(Männen,David)	T0 G1		
+10	7	14												Vand(Mannen,David)	T1 G1		
+10	8	14															
+10	9	14												Vand(Joab,David)	T1 G0		
+10	10	14															
+10	11	14									Joab			Vand(Joab,David)	T0 G1		
+10	12	14									Joab						
+10	13	14												Fly(Folket)	T0 G1		
+10	14	15	stad	T texten: någon går dit	Jerusalem	P	dag	P	Abisai,Joab,Israel,Folket	P			Joab	Anlander(Joab)			
+10	15	15												Kom(Folket)	T0 G1		
+10	16	16	flod	T texten: någon går dit	Jerusalem	P	dag	P	Befälhavaren,Folket	P				GaTill(Folket,David,1.8,false) GaTill(Befälhavaren,David,2.5,false)	T0 G2		
+10	17	17	flod	T texten: ny ort, samma sort	Jerusalem	P	dag	P	David,Israel,Befälhavaren,Folket	P				GaTill(David,Joab,0.9,false) Over(David,Some(Ge))	T0 G1		
+10	18	17										vagn*1		Over(Befälhavaren,Some(Ligga)) GaTill(Israel,David,0.9,false) Over(Israel,Some(Befalla)) Over(Befälhavaren,Some(Ligga))	T1 G2		
+10	19	17												Vand(Folket,David) GaTill(Folket,David,0.9,false) Over(Folket,Some(Ge))	T0 G2		
+11	1	18	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Israel,Joab	P				Vand(David,Folket)	T1 G0 Folket→David		subjekt_rattat
+11	2	19	palats	T texten: någon går dit	Jerusalem	P	kväll/natt	P	David,Kvinnan,Mannen	P		bädd*1					
+11	3	19					dag	P			Mannen			Vand(David,Befälhavaren) Vand(Mannen,David)	T1 G2		
+11	4	20	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Mannen,Batseba,Joab,Uria,Angivaren,Folket,Budbäraren,Männen	P				Over(Mannen,Some(Ligga))	T1 G2		
+11	5	20									Batseba			Vand(Batseba,David)	T0 G3		
+11	6	20									David			Vand(David,Joab) Vand(David,Mannen)	T1 G1		
+11	7	20												GaTill(Uria,David,1.8,false)	T1 G1		
+11	8	20									David			Vand(David,Uria)	T1 G0		
+11	9	20												Sova(Uria,true)			
+11	10	20									Angivaren			Vand(Folket,David) Vand(David,Uria)	T1 G1 Angivaren→David		subjekt_rattat
+11	11	20									Uria			Vand(Uria,David)	T1 G0		
+11	12	20									David			Vand(David,Uria)	T1 G0		
+11	13	20					kväll/natt	T				bädd*1		Over(David,Some(Befalla)) Min(David,1) Over(David,Some(AtaSta)) GaTill(Uria,David,0.8,false) Over(Uria,Some(Rora))	T1 G3		
+11	14	20					morgon	T				brev*1		Over(David,Some(Ta))	T1 G1		
+11	15	20									David	brev*1		Vand(David,Uria)	T0 G1		
+11	16	20												Vand(Joab,David)	T0 G1		
+11	17	20												GaTill(Joab,David,0.9,false) Over(Joab,Some(Ge)) GaTill(Joab,David,1.2,false) Over(Joab,Some(Knaboja)) Over(Uria,Some(Ligga))	T0 G3		
+11	18	20												Vand(Joab,David)	T1 G1		
+11	19	20									Joab			Over(Joab,Some(Befalla)) Min(Joab,1)			
+11	20	20									Joab						
+11	21	20									Joab						
+11	22	20												GaTill(Budbäraren,David,1.8,false) Vand(Budbäraren,David)	T0 G3		
+11	23	20									Budbäraren						
+11	24	20									Budbäraren						
+11	25	20									David			Vand(David,Budbäraren)	T1 G0		
+11	26	20												Vand(Mannen,David) Min(Batseba,-1)	T0 G2		
+11	27	20												Over(Batseba,Some(Bara))	T0 G2		
+12	1	21	äng	P planens platssort byts	Jerusalem	P	dag	P	Natan,David,De äldste	P	Natan			GaTill(Natan,David,1.8,false) Vand(Natan,David)	T0 G2		
+12	2	21									Natan						
+12	3	21									Natan						
+12	4	21									Natan						
+12	5	21									David			Vand(David,Natan)	T0 G1		
+12	6	21									David						
+12	7	21									Natan			Vand(Natan,David)	T0 G1		
+12	8	21									Natan						
+12	9	21									Natan						
+12	10	21									Natan						
+12	11	21									Natan						
+12	12	21									Natan						
+12	13	21									David,Natan			Vand(David,Natan) Vand(Natan,David)	T1 G1		
+12	14	21									Natan						
+12	15	21												GaTill(Natan,David,0.9,false) Over(Natan,Some(Ge)) Over(David,Some(AtaSta))	T0 G2		
+12	16	21					kväll/natt	T						Over(David,Some(BeLyft)) Over(David,Some(Ligga))	T2 G2		
+12	17	22	hus	T texten: någon går dit	Jerusalem	P	dag	P	De äldste,Tjänarna,David,Salomo,Seba,Batseba,Natan,Profeten,Joab,Hären,Mannen,Soldaterna,Folket	P							
+12	18	22									Tjänarna			Over(David,Some(Ligga)) Over(Tjänarna,Some(Rad)) Min(Tjänarna,-1) Vand(Tjänarna,David)	T0 G4		
+12	19	22									David,Tjänarna			Vand(David,Tjänarna)	T1 G0 Tjänarna→David		subjekt_rattat
+12	20	22												Sova(David,false) Over(David,None) GaTill(David,Natan,0.8,false) Over(David,Some(Rora)) GaTill(David,Natan,0.8,false) Over(David,Some(Rora)) GaTill(David,Natan,2.5,false) Over(David,Some(BeLyft)) Over(Tjänarna,Some(SittaMark)) Over(David,Some(AtaSta))	T1 G6		
+12	21	22									Tjänarna			Vand(Tjänarna,David)	T0 G1		
+12	22	22									David			Vand(David,Natan)	T0 G1		
+12	23	22									David						
+12	24	22												Vand(David,Natan) GaTill(David,Natan,2.5,false) Over(David,Some(Ligga)) Over(Batseba,Some(Bara)) GaTill(Batseba,David,0.9,false) Over(Batseba,Some(Ge))	T1 G4		
+12	25	22												Vand(David,Natan)	T0 G2		
+12	26	22															
+12	27	22									Joab			Vand(Joab,David)	T0 G2		
+12	28	22									Joab						
+12	29	22												Kom(David)	T1 G1		
+12	30	22										krona*1,pengar*1		Over(Joab,Some(Ta)) Over(Mannen,Some(SittaMark))	T0 G2		
+12	31	23	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Mannen,Folket	P		yxor*1	David	Over(Mannen,Some(SittaMark)) Anlander(David)	T0 G1		
+13	1	24	äng	P planens platssort byts	Jerusalem	P	dag	P	Absalom,Amnon,Tamar,Jonadab,Kungen,David,Efraim,Mannen,Joab,Kvinnan	P							
+13	2	24															
+13	3	24															
+13	4	24									Amnon,Jonadab			Vand(Amnon,David)	T1 G1 Jonadab→Amnon		subjekt_rattat
+13	5	24									Jonadab			Vand(Jonadab,David)	T1 G0		
+13	6	24									Amnon	säng*1		GaTill(Amnon,David,0.8,false) Over(Amnon,Some(Rora)) Vand(Amnon,David)	T1 G1		
+13	7	24									David			Vand(David,Tamar) Vand(David,Amnon)	T1 G1		
+13	8	24										säng*1,tunnbröd*2		GaTill(Tamar,David,2.5,false) Over(David,Some(Ligga)) Over(Tamar,Some(Ta))	T1 G2		
+13	9	24									Amnon			Over(Tamar,Some(Ta)) GaTill(Tamar,David,0.8,false) Over(Tamar,Some(Rora)) Over(David,Some(AtaSta)) Vand(Amnon,David) GaTill(Amnon,David,2.5,false)	T1 G4		
+13	10	24									Amnon	tunnbröd*2		Vand(Amnon,Tamar) Over(Tamar,Some(Ta)) Over(Tamar,Some(Bara))	T2 G1		
+13	11	24									Amnon			GaTill(Amnon,David,1.8,false) Over(Amnon,Some(AtaSta)) Over(Amnon,Some(Ta)) Vand(Amnon,David)	T0 G4		
+13	12	24									Tamar			Vand(Tamar,David)	T0 G1		
+13	13	24									Tamar						
+13	14	24												Over(Amnon,Some(Ligga))	T0 G1		
+13	15	24									Amnon			Vand(Amnon,David)	T1 G0		
+13	16	24									Tamar			Vand(Tamar,David)	T0 G1		
+13	17	24									Amnon			Vand(Amnon,David) GaTill(Amnon,David,0.9,false) Over(Amnon,Some(Ge)) Vand(Amnon,David)	T0 G3		
+13	18	24															
+13	19	24												Min(Tamar,-1) GaTill(Tamar,David,2.5,false)	T0 G2		
+13	20	24									Absalom			Vand(Absalom,David)	T0 G1		
+13	21	24												Vand(David,Amnon)	T0 G1		
+13	22	24															
+13	23	24												Over(Absalom,Some(Befalla)) Min(Absalom,1)	T1 G0		
+13	24	24									Absalom			GaTill(Absalom,David,2.5,false) Vand(Absalom,David)	T1 G1		
+13	25	24									David						
+13	26	24									Absalom,David			Vand(Absalom,David)	T1 G0		
+13	27	24												Over(Absalom,Some(Be)) GaTill(Absalom,David,1.4,false)			
+13	28	24									Absalom			Over(Absalom,Some(Befalla)) Min(Absalom,1)			
+13	29	24												Over(Absalom,Some(Ge)) Over(Absalom,Some(SittaMark)) Fly(Absalom)	T0 G3		
+13	30	24									Mannen						
+13	31	24												GaTill(Kungen,David,0.8,false) Over(Kungen,Some(Rora)) Over(Kungen,None)	T0 G2		
+13	32	24									Jonadab			Over(Jonadab,Some(Ta)) Vand(Jonadab,David)	T0 G2		
+13	33	24									Jonadab						
+13	34	24												Fly(Absalom) Over(Mannen,Some(Bara))	T1 G2		
+13	35	24									Jonadab			Vand(Jonadab,David)	T1 G0		
+13	36	24												Vand(Jonadab,David) Min(Kungen,-1)	T0 G2		
+13	37	24												Fly(Absalom) GaTill(Absalom,David,2.5,false) Min(David,-1)	T2 G1		
+13	38	24												Fly(Absalom) GaTill(Absalom,David,2.5,false) Over(Absalom,None)	T1 G2		
+13	39	24															
+14	1	24												Vand(Absalom,David)	T0 G1		
+14	2	24									Joab			Vand(Joab,David)	T1 G1		
+14	3	24									Joab						
+14	4	24									Kvinnan			Vand(Kvinnan,David) GaTill(Kvinnan,David,1.2,false) Over(Kvinnan,Some(Knaboja)) GaTill(Kvinnan,David,1.2,false) Over(Kvinnan,Some(Knaboja)) Vand(Kvinnan,David)	T0 G4		
+14	5	24									David,Kvinnan			Vand(Kvinnan,David)	T0 G1		
+14	6	24									Kvinnan						
+14	7	24									Kvinnan						
+14	8	24									David						
+14	9	24									Kvinnan			Vand(Kvinnan,David)	T0 G1		
+14	10	24									David						
+14	11	24									David,Kvinnan			Vand(David,Joab) Vand(Kvinnan,David)	T0 G2		
+14	12	24									David,Kvinnan			Vand(David,Joab) Vand(Kvinnan,David)	T0 G2		
+14	13	24									Kvinnan			Vand(Kvinnan,David)	T0 G1		
+14	14	24									Kvinnan						
+14	15	24									Kvinnan						
+14	16	24									Kvinnan						
+14	17	24									Kvinnan						
+14	18	24									David,Kvinnan			Vand(David,Joab) Vand(Kvinnan,David)	T0 G2		
+14	19	24									David,Kvinnan			Vand(Kvinnan,David)	T0 G2		
+14	20	24									Kvinnan						
+14	21	24									David						
+14	22	24									Joab			GaTill(Joab,David,1.2,false) Over(Joab,Some(Knaboja)) GaTill(Joab,David,1.2,false) Over(Joab,Some(Knaboja)) Over(Joab,Some(Befalla)) Vand(Joab,David)	T2 G2		
+14	23	25	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Joab	P							
+14	24	26	hus	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Kungen,Israel,Tamar	P			Absalom	Anlander(Absalom)			
+14	25	26															
+14	26	26										pengar*1					
+14	27	26												Over(Tamar,Some(LiggaTillBords))	T0 G1		
+14	28	27	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Joab,Kungen,Israel	P							
+14	29	27												Vand(Absalom,Kungen) Vand(Israel,Absalom)	T1 G2		
+14	30	27									Absalom			Vand(Absalom,Israel)	T0 G1		
+14	31	27									Joab			Sova(Joab,false) Over(Joab,None) GaTill(Joab,Absalom,2.5,false) Vand(Joab,Absalom)	T1 G2		
+14	32	27									Absalom			Vand(Absalom,Joab)	T1 G0		
+14	33	27												GaTill(Joab,Absalom,2.5,false) Vand(Joab,Absalom) Over(Joab,Some(Knaboja))	T1 G1		
+15	1	27										vagn*1,häst*1		GaTill(Absalom,Joab,1.3,true)	T0 G1		
+15	2	28	väg	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Kungen,David,Folket,Ahitofel,Budbäraren	P	Absalom,Någon			Vand(Absalom,Kungen) Vand(Någon,Absalom)	T0 G3		
+15	3	28									Absalom			Vand(Absalom,Någon)	T1 G0		
+15	4	28									Absalom			Vand(Absalom,Någon)	T0 G1		
+15	5	28												Over(Absalom,Some(Rora)) Over(Absalom,Some(Ta)) Over(Absalom,Some(Ge))	T0 G4		
+15	6	28													T0 G1		
+15	7	28									Absalom			Vand(Absalom,Någon)	T1 G0		
+15	8	28									Absalom						
+15	9	28									David						
+15	10	28									Absalom			Vand(Absalom,David)	T1 G1		
+15	11	28												Vand(Folket,Absalom)	T0 G1		
+15	12	28												GaTill(Absalom,David,0.9,false) Over(Absalom,Some(Ge)) Vand(Absalom,David) GaTill(Absalom,David,2.5,false)	T1 G2		
+15	13	28									Budbäraren			GaTill(Budbäraren,David,1.8,false) Vand(Budbäraren,Absalom)	T0 G2		
+15	14	29	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Ämbetsmännen,Kungen,Folket,Ittai,Leviterna,Prästen,Angivaren	P	David						
+15	15	29									Ämbetsmännen			Vand(Ämbetsmännen,David)	T0 G1		
+15	16	29												GaTill(Kungen,Ämbetsmännen,1.8,false)	T0 G1		
+15	17	29												GaTill(Kungen,Ämbetsmännen,1.8,false) Over(Kungen,None)	T0 G2		
+15	18	29												GaTill(Folket,Ämbetsmännen,2.5,false)	T0 G1		
+15	19	29									David						
+15	20	29									David						
+15	21	29									Ittai			Vand(Ittai,Ämbetsmännen)	T0 G1		
+15	22	29									David			Vand(David,Ittai)	T1 G0		
+15	23	29												GaTill(David,Ämbetsmännen,2.5,false) GaTill(Kungen,Ämbetsmännen,2.5,false) Over(Kungen,Some(Ta))	T0 G3		
+15	24	29												Over(Leviterna,Some(Bara)) Over(Leviterna,Some(SittaMark)) GaTill(Leviterna,Ämbetsmännen,2.5,false)	T0 G3		
+15	25	29									David						
+15	26	29									David			Vand(David,Ämbetsmännen)	T0 G1		
+15	27	29									David						
+15	28	29									David						
+15	29	29															
+15	30	29										oliv*1		GaTill(David,Angivaren,2.5,false) Min(Folket,-1) GaTill(Folket,Angivaren,2.5,false)	T1 G3		
+15	31	29									David,Angivaren			Vand(David,Angivaren)	T1 G2 Angivaren→David		subjekt_rattat
+15	32	30	berg	T texten: någon går dit	Jerusalem	P	dag	P	David,Husai,Siba	P				GaTill(Siba,Angivaren,1.2,false) Over(Siba,Some(Knaboja))	T0 G1		
+15	33	30									David			Vand(David,Siba)	T1 G0		
+15	34	30									David						
+15	35	30									David						
+15	36	30									David						
+15	37	31	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Husai	P			Husai,Absalom	Anlander(Husai) Anlander(Absalom)			
+16	1	32	berg	P planens platssort byts	Jerusalem	P	dag	P	David,Siba,Kungen,Simei,Mannen,Abisai,Folket	P		bröd*1,amfora*1		GaTill(Siba,Absalom,1.8,false)	T1 G0		
+16	2	32									David,Siba			Vand(Siba,David)	T1 G0		
+16	3	32									David,Siba			Vand(Siba,David)	T1 G0		
+16	4	32									David,Siba			Vand(Siba,David)	T1 G0		
+16	5	32												GaTill(Mannen,Siba,1.8,false) GaTill(Simei,Siba,1.8,false) GaTill(Simei,Siba,2.5,false)	T0 G3		
+16	6	32												GaTill(Simei,Siba,0.9,false) Over(Simei,Some(Befalla))	T0 G1		
+16	7	32									Simei			Vand(Simei,Siba)	T1 G1		
+16	8	32									Simei						
+16	9	32									Abisai			Vand(Abisai,Siba)	T1 G0		
+16	10	32									David						
+16	11	32									David			Vand(David,Abisai)	T1 G0		
+16	12	32									David						
+16	13	33	väg	T texten: någon går dit	Jerusalem	P	dag	P	David,Simei,Kungen,Folket	P				GaTill(Simei,Husai,2.5,false) Vand(Simei,Husai) GaTill(Simei,Husai,2.5,false) GaTill(Simei,Husai,0.9,false) Over(Simei,Some(Befalla))	T0 G4		
+16	14	33												GaTill(Kungen,Husai,1.8,false)	T0 G1		
+16	15	34	stad	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Ahitofel,Husai,Folket	P							
+16	16	34									Husai			GaTill(Husai,Absalom,1.8,false) Vand(Husai,Absalom)	T1 G1		
+16	17	34									Absalom			Vand(Absalom,Husai)	T1 G0		
+16	18	34									Husai			Vand(Husai,Absalom)	T1 G0		
+16	19	34									Husai						
+16	20	34									Absalom			Vand(Absalom,Ahitofel)	T1 G0		
+16	21	34									Ahitofel			Vand(Ahitofel,Absalom)	T1 G0		
+16	22	35	hus	T texten: någon går dit	Jerusalem	P	dag	P	Absalom,Israel,Ahitofel,David,Folket	P				GaTill(Absalom,Husai,2.5,false)	T1 G0		
+16	23	35												GaTill(Absalom,Husai,0.9,false) Over(Absalom,Some(Ge)) GaTill(Ahitofel,Husai,0.9,false) Over(Ahitofel,Some(Ge)) Over(Folket,Some(LiggaTillBords))	T1 G3 Folket→Ahitofel		subjekt_rattat
+17	1	36	äng	P planens platssort byts	Jerusalem	P	dag	P	Ahitofel,Absalom,De äldste,Israel,Husai,Folket	P	Ahitofel			Vand(Ahitofel,Absalom)	T1 G0		
+17	2	36									Ahitofel						
+17	3	36									Ahitofel						
+17	4	36															
+17	5	36									Absalom			Vand(Absalom,Husai)	T1 G0		
+17	6	36									Absalom			GaTill(Husai,Absalom,1.8,false) Vand(Absalom,Husai)	T1 G1 Absalom→Husai		subjekt_rattat
+17	7	36									Husai			Vand(Husai,Absalom)	T1 G0		
+17	8	36									Husai			Vand(Husai,Absalom)	T1 G0		
+17	9	36									Husai			Vand(Husai,Absalom)	T0 G1		
+17	10	36									Husai						
+17	11	37	havet	P planens platssort byts	Jerusalem	A	dag	P	Husai	P	Husai						
+17	12	38	äng	P planens platssort byts	Jerusalem	A	dag	P	Husai,Absalom,Israel,Prästerna,David	P	Husai						
+17	13	38									Husai						
+17	14	38									Absalom och Israel			Vand(Absalom,Husai)	T1 G0		
+17	15	38									Husai			Vand(Husai,Absalom)	T1 G0		
+17	16	38									Husai			Vand(Husai,Absalom)	T0 G1		
+17	17	39	stad	P planens platssort byts	Beer-Seba	P	dag	P	Ahimaas,David,Jonatan,Folket,Absalom,Kvinnan	P				Over(Ahimaas,Some(Bara)) Vand(Folket,Husai) GaTill(Folket,Husai,2.5,false) Vand(Folket,Husai)	T1 G3 Jonatan→Ahimaas		subjekt_rattat
+17	18	39										brunn*1		Vand(Absalom,Husai) GaTill(Folket,Husai,0.9,false) Over(Folket,Some(Ge)) GaTill(Folket,Husai,1.8,false)	T0 G3		
+17	19	39												Over(Kvinnan,Some(Ta))	T0 G1		
+17	20	40	hus	T texten: någon går dit	Beer-Seba	P	dag	P	Absaloms män,Kvinnan,Jonatan,Ahimaas,Ahitofel,David,Folket,Jonatan och Ahimaas,Männen	P	Absaloms män,Kvinnan			Vand(Kvinnan,Absalomsmän)	T0 G1	Jonatan:nämnd,Ahimaas:nämnd	forslag
+17	21	40									Jonatan och Ahimaas			Vand(Folket,David) GaTill(Folket,Absalomsmän,1.3,true)	T0 G2	Jonatan:nämnd,Ahimaas:nämnd	forslag
+17	22	41	flod	T texten: någon går dit	Beer-Seba	P	dag	P	David,Ahitofel,Absalom,Hären,Nahas,Israel,Barsillai,Sobi och Makir och Barsillai,Folket,Soldaterna	P							
+17	23	41										åsna*1		Over(Ahitofel,Some(Ge)) GaTill(Ahitofel,SobiochMakirochBarsillai,2.5,false) Over(Ahitofel,Some(Ligga))	T0 G3		
+17	24	41												GaTill(David,SobiochMakirochBarsillai,1.8,false)	T1 G0		
+17	25	41															
+17	26	41												GaTill(Absalom,SobiochMakirochBarsillai,0.9,false) Over(Absalom,Some(Befalla))	T1 G0 Israel→Absalom		subjekt_rattat
+17	27	41												GaTill(David,SobiochMakirochBarsillai,1.8,false)	T1 G0		
+17	28	41										bädd*1,skål*1,säd*2		GaTill(Barsillai,SobiochMakirochBarsillai,1.8,false)	T0 G1		
+17	29	41									Sobi och Makir och Barsillai			Over(David,Some(AtaSta)) Vand(SobiochMakirochBarsillai,Barsillai)	T0 G2		
+18	1	42	åker	P planens platssort byts	Hebron	D	dag	P	David,Kungen,Männen,Abisai,Ittai,Joab,Israel,Absalom,Folket,Ahimaas	P				Over(David,Some(SittaMark))	T0 G1		
+18	2	42									David			Vand(David,SobiochMakirochBarsillai)	T1 G0		
+18	3	42									Männen			Vand(Männen,SobiochMakirochBarsillai)	T0 G1		
+18	4	42			Jerusalem	D					David						ort_hopp
+18	5	42			Hebron	D					David			Over(David,Some(Befalla)) Min(David,1) Vand(David,SobiochMakirochBarsillai)	T0 G1		ort_hopp
+18	6	42			Jerusalem	D											
+18	7	42															
+18	8	42										svärd*1					
+18	9	42			Hebron	D						gren*1		GaTill(Absalom,Männen,1.8,false) Over(Absalom,Some(SittaMark)) GaTill(Absalom,Männen,2.5,false)	T0 G3		
+18	10	42									Männen			Vand(Männen,Absalom)	T0 G3		
+18	11	42									Joab			Vand(Joab,Männen)	T1 G1		
+18	12	42									Männen			Vand(Männen,Joab)	T0 G1		
+18	13	42			Jerusalem	D					Männen						ort_hopp
+18	14	42			Hebron	D					Joab			Vand(Joab,Männen)	T1 G0		ort_hopp
+18	15	42												Kom(Absalom)	T0 G1		
+18	16	42										basun*1		Over(Joab,Some(Bara))	T0 G1		
+18	17	42			Jerusalem	D								Over(Folket,Some(Ta)) GaTill(Folket,Männen,0.9,false) Over(Folket,Some(Befalla)) Fly(Israel)	T0 G3		
+18	18	42			Hebron	D					Absalom			Over(Absalom,None) Vand(Absalom,Männen)	T0 G2		ort_hopp
+18	19	42									Ahimaas			Vand(Ahimaas,Männen)	T1 G0		
+18	20	42			Jerusalem	D					Joab			Vand(Joab,Männen)	T1 G0		ort_hopp
+18	21	42									Joab			Vand(Joab,Männen)	T1 G0		
+18	22	42			Hebron	D					Joab,Ahimaas			Vand(Joab,Männen)	T1 G1 Ahimaas→Joab		ort_hopp,subjekt_rattat
+18	23	42			Jerusalem	D					Joab,Ahimaas			Vand(Ahimaas,Männen)	T0 G1		ort_hopp
+18	24	43	stad	T texten: någon går dit	Hebron	D	dag	P	David,Väktaren,Kungen,Ahimaas,Folket,Budbäraren,Etiopiern,Absalom,Joab	P				Over(David,Some(SittaMark)) Over(David,Some(Bara)) GaTill(David,Väktaren,1.8,false)	T1 G2		
+18	25	43			Jerusalem	D					David			GaTill(David,Väktaren,1.8,false)	T0 G1		
+18	26	43			Hebron	D					David,Väktaren			GaTill(David,Väktaren,1.8,false)	T0 G1		ort_hopp
+18	27	43									David,Väktaren						
+18	28	43			Jerusalem	D					Ahimaas			Over(Ahimaas,Some(Skrika)) Vand(Ahimaas,Väktaren) GaTill(Ahimaas,Väktaren,1.2,false) Over(Ahimaas,Some(Knaboja)) Vand(Ahimaas,Väktaren) Over(Folket,Some(Bara))	T1 G4		
+18	29	43			Hebron	D					David,Ahimaas			Vand(Ahimaas,Väktaren)	T1 G0		ort_hopp
+18	30	43			Jerusalem	D					David			GaTill(David,Väktaren,2.5,false) Over(David,None)	T0 G2		
+18	31	43									Budbäraren			GaTill(Etiopiern,Väktaren,1.8,false) Vand(Budbäraren,Väktaren)	T0 G2		
+18	32	43									David,Budbäraren			Vand(Budbäraren,Väktaren)	T0 G1		
+18	33	43			Hebron	D					David			GaTill(David,Joab,2.5,false) Over(David,Some(Skrika))	T0 G2		
+19	1	43												Min(Kungen,-1)	T0 G1		
+19	2	43												Vand(Kungen,Joab)	T0 G1		
+19	3	43															
+19	4	43			Jerusalem	D					David			Over(David,Some(Skrika))	T0 G1		ort_hopp
+19	5	44	hus	T texten: någon går dit	Jerusalem	D	dag	P	Joab,Kungen,Folket	P	Joab		Joab	Anlander(Joab)			
+19	6	44			Beer-Seba	P					Joab						
+19	7	44									Joab						
+19	8	45	stad	T texten: någon går dit	Jerusalem	D	dag	P	Israel,Kungen,Folket,David,Prästerna,Juda,De äldste	P				GaTill(Kungen,Folket,1.8,false)	T0 G3		
+19	9	45			Hebron	D					Folket			Vand(Folket,Kungen)	T0 G2		ort_hopp
+19	10	45			Jerusalem	D					Folket						ort_hopp
+19	11	45									David			Vand(David,Folket)	T0 G2		
+19	12	45			Hebron	D					David						ort_hopp
+19	13	45									David						
+19	14	45									Juda			Vand(Juda,Folket)	T0 G2		
+19	15	46	flod	T texten: någon går dit	Gilgal	P	dag	P	Juda,Kungen,David,Simei,Siba,Tjänaren,Tjänarna,Abisai,Mefiboset	P							
+19	16	46												GaTill(David,Simei,1.3,true) GaTill(David,Simei,1.8,false)	T0 G2		
+19	17	46															
+19	18	46												GaTill(Tjänarna,Simei,2.5,false) Over(Kungen,Some(Knaboja))	T0 G1		
+19	19	46									Simei			Vand(Simei,Kungen)	T0 G1		
+19	20	46									Simei						
+19	21	46									Abisai			Vand(Abisai,Simei)	T0 G2		
+19	22	46									David			Vand(David,Simei)	T1 G0		
+19	23	46									David						
+19	24	46												GaTill(Kungen,Simei,1.8,false)	T0 G2		
+19	25	47	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Mefiboset,Barsillai,Folket	P	David						
+19	26	47									Mefiboset			Vand(Mefiboset,David)	T0 G1		
+19	27	47									Mefiboset						
+19	28	47									Mefiboset						
+19	29	47									David						
+19	30	47									Mefiboset						
+19	31	47												GaTill(Barsillai,Mefiboset,1.8,false) GaTill(Barsillai,Mefiboset,2.5,false)	T0 G2		
+19	32	47															
+19	33	47									David						
+19	34	47									Barsillai			Vand(Barsillai,Mefiboset)	T1 G0		
+19	35	47									Barsillai						
+19	36	47									Barsillai						
+19	37	47									Barsillai						
+19	38	47									David						
+19	39	48	flod	T texten: någon går dit	Jerusalem	P	dag	P	Barsillai,Kungen,Juda,Israel,Seba,David,Folket,Kvinnorna	P				Over(Kungen,Some(Befalla)) GaTill(Kungen,Israel,1.8,false)	T0 G2		
+19	40	48			Gilgal	P								GaTill(Kungen,Israel,1.8,false)	T0 G2		
+19	41	48									Israel			GaTill(Israel,Kungen,1.8,false) Vand(Israel,Kungen)	T0 G2		
+19	42	48									Juda			Vand(Juda,Israel)	T0 G1		
+19	43	48									Israel			Vand(Israel,Juda)	T0 G2		
+20	1	48			Jerusalem	D					Seba	basun*1		Vand(Israel,Juda)	T0 G1		
+20	2	48			Jerusalem	P								GaBort(David) GaTill(David,Israel,1.8,false) Over(Juda,Some(Bara))	T0 G3		
+20	3	49	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Kvinnorna,Juda,Abisai,Joabs män,Seba,Tjänarna,Joab,Mannen,Folket	P			David	Anlander(David)			
+20	4	49									David						
+20	5	49												GaTill(Juda,Joabsmän,0.9,false) Over(Juda,Some(Ge)) Vand(Juda,Joabsmän)	T0 G2		
+20	6	49									David			Vand(David,Abisai)	T1 G0		
+20	7	49												GaTill(Joabsmän,Juda,2.5,false) GaTill(Tjänarna,Joabsmän,2.5,false) Over(Tjänarna,Some(SittaMark))	T1 G2		
+20	8	49										svärd*1		GaTill(Tjänarna,Joabsmän,1.8,false) Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Joab,Joabsmän,2.5,false) GaTill(Joab,Joabsmän,1.2,false) Over(Joab,Some(Knaboja))	T0 G3		
+20	9	49									Joab			Vand(Joab,Joabsmän)	T1 G0		
+20	10	49										svärd*1		Over(Joab,Some(Ligga)) GaTill(Joab,Joabsmän,0.9,false) Over(Joab,Some(Ge)) GaTill(Joab,Joabsmän,0.9,false) Over(Joab,Some(Ge))	T0 G3		
+20	11	49									Joabs män			Over(Joabsmän,None) Vand(Joabsmän,Joab)	T0 G2		
+20	12	50	väg	T texten: någon går dit	Jerusalem	P	dag	P	Mannen,Joab,Seba,Folket,Kvinnan	P				Vand(Mannen,Kvinnan) Over(Mannen,None) GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Kvinnan) GaTill(Mannen,Kvinnan,1.8,false) Over(Mannen,None)	T0 G6		
+20	13	50												GaTill(Seba,Kvinnan,1.8,false)	T0 G1		
+20	14	50												GaTill(Seba,Kvinnan,2.5,false) Kom(Folket) GaTill(Folket,Kvinnan,1.8,false)	T0 G3		
+20	15	50												GaTill(Folket,Kvinnan,1.8,false) GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla)) GaTill(Joab,Kvinnan,1.2,false) Over(Joab,Some(Knaboja))	T0 G3		
+20	16	50									Kvinnan			Over(Kvinnan,Some(Skrika))	T0 G1		
+20	17	50									Joab,Kvinnan			Vand(Joab,Kvinnan) Vand(Kvinnan,Seba) Vand(Joab,Kvinnan)	T0 G6		
+20	18	50									Kvinnan			Vand(Kvinnan,Seba)	T0 G2		
+20	19	50									Kvinnan						
+20	20	50									Joab			Vand(Joab,Kvinnan)	T1 G1		
+20	21	50									Joab,Kvinnan			Vand(Kvinnan,Joab)	T0 G1		
+20	22	51	stad	T texten: någon går dit	Jerusalem	P	dag	P	Joab,Kungen,Kvinnan,Seba,Folket,Benaja,Josafat,David,Prästerna	P		basun*1	Joab	Vand(Kvinnan,Seba) GaTill(Joab,Kvinnan,0.9,false) Over(Joab,Some(Befalla)) GaTill(Folket,Kvinnan,2.5,false) Anlander(Joab)	T0 G3		
+20	23	51															
+20	24	51															
+20	25	51															
+20	26	51															
+21	1	52	berg	P planens platssort byts	Jerusalem	P	dag	P	David,Israels barn,Juda,Kungen,Saul,Männen,Jonatan,Mefiboset,Mikal,Sönerna,Filisteerna,Gilead,Invånarna,Jabes,Filistéerna	P	Gud			Sova(David,false) Over(David,None) GaTill(David,Kvinnan,2.5,false)	T1 G1		
+21	2	52												Vand(Kungen,Kvinnan)	T0 G1		
+21	3	52									David			Vand(David,Kvinnan)	T1 G0		
+21	4	52									Männen,David			Vand(David,Kvinnan)	T0 G1		
+21	5	52									Männen			Vand(Männen,Kvinnan)	T0 G1		
+21	6	52									Männen						
+21	7	52															
+21	8	52												Over(Saul,Some(AtaSta))	T0 G1		
+21	9	52												GaTill(Saul,Kvinnan,0.9,false) Over(Saul,Some(Ge)) GaTill(Männen,Kvinnan,1.2,false) Over(Männen,Some(Knaboja))	T0 G2		
+21	10	52					kväll/natt	T				duva*3,örn*3,oxe*1,tacka*1,get*1,åsna*1		Over(Männen,Some(Ta))	T0 G1		
+21	11	52															
+21	12	52			Gilead	P								GaTill(David,Kvinnan,0.9,false) Over(David,Some(Ge))	T1 G0		
+21	13	52												Kom(Filisteerna)	T0 G1		
+21	14	53	grav	P planens platssort byts	Gilead	P	dag	P	Kis,Kungen,Filisteerna,David,Israel,Davids män,Abisai,Kvinnan,Jonatan,Mannen,Filistéerna	P				Over(Filisteerna,Some(Befalla)) Min(Filisteerna,1) Vand(Gud,Kvinnan)	T0 G1		
+21	15	53												GaTill(David,Kvinnan,2.5,false)	T1 G0		
+21	16	53										lans*1,pengar*1,svärd*1		Vand(David,Kvinnan)	T0 G1		
+21	17	53									Davids män			GaTill(Abisai,Kvinnan,1.8,false) GaTill(Abisai,Kvinnan,0.9,false) Over(Abisai,Some(Befalla)) Over(Kvinnan,Some(Ligga)) Vand(Davidsmän,Kvinnan)	T1 G4		
+21	18	53												Over(Kvinnan,Some(Ligga))	T0 G1		
+21	19	53															
+21	20	53			Gat	P											
+21	21	53												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla))	T0 G1		
+21	22	53												GaTill(Filisteerna,Kvinnan,1.2,false) Over(Filisteerna,Some(Knaboja))	T0 G1		
+22	1	54	äng	P planens platssort byts	Hebron	D	dag	P	David,Folket	P							ort_hopp
+22	2	54									David			Vand(David,Kvinnan)	T0 G1		
+22	3	54			Jerusalem	D					David						ort_hopp
+22	4	54			Hebron	D					David						ort_hopp
+22	5	54									David						
+22	6	54			Jerusalem	D					David						ort_hopp
+22	7	54									David						
+22	8	54									David						
+22	9	54			Hebron	D					David						ort_hopp
+22	10	54			Jerusalem	D	kväll/natt	P			David						ort_hopp
+22	11	54			Hebron	D					David						ort_hopp
+22	12	54			Jerusalem	D					David						ort_hopp
+22	13	54			Hebron	D					David						ort_hopp
+22	14	54					dag	P			David						
+22	15	54									David						
+22	16	54									David						
+22	17	54			Jerusalem	D					David						ort_hopp
+22	18	54									David						
+22	19	54									David						
+22	20	54									David						
+22	21	54									David						
+22	22	54									David						
+22	23	54									David						
+22	24	54									David						
+22	25	54									David						
+22	26	54									David						
+22	27	54									David						
+22	28	54			Hebron	D					David						ort_hopp
+22	29	54			Jerusalem	D	kväll/natt	P			David						ort_hopp
+22	30	54			Hebron	D	dag	P			David						ort_hopp
+22	31	54			Jerusalem	D					David						ort_hopp
+22	32	54									David						
+22	33	54									David						
+22	34	54			Hebron	D					David						ort_hopp
+22	35	54									David						
+22	36	54									David						
+22	37	54			Jerusalem	D					David						ort_hopp
+22	38	54			Hebron	D					David						ort_hopp
+22	39	54									David						
+22	40	54									David						
+22	41	54			Jerusalem	D					David						ort_hopp
+22	42	54			Hebron	D					David						ort_hopp
+22	43	54			Jerusalem	D					David						ort_hopp
+22	44	54			Hebron	D					David						ort_hopp
+22	45	54									David						
+22	46	54									David						
+22	47	54									David						
+22	48	54									David						
+22	49	54			Jerusalem	D					David						ort_hopp
+22	50	54									David						
+22	51	54									David						
+23	1	55	åker	P planens platssort byts	Hebron	D	dag	P	David,Mannen,Kvinnan,Filisteerna,Folket,Filistéerna,Männen	P				Vand(David,Kvinnan) Vand(Mannen,Kvinnan) GaTill(Mannen,Kvinnan,0.8,false) Over(Mannen,Some(Rora))	T1 G2		ort_hopp
+23	2	55			Jerusalem	D					David						ort_hopp
+23	3	55			Hebron	D					David						ort_hopp
+23	4	55			Gat	P					David						ort_hopp
+23	5	55									David						
+23	6	55									David						
+23	7	55									David						
+23	8	55			Hebron	D						spjut*1		Over(Mannen,Some(Bara)) Over(Kvinnan,Some(Ligga))	T0 G2		ort_hopp
+23	9	55			Jerusalem	D								GaTill(Mannen,Kvinnan,1.8,false) Kom(Filisteerna)	T0 G2		
+23	10	55										svärd*1		Over(Mannen,Some(Bara)) GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Kvinnan)	T0 G3		
+23	11	55												GaTill(Mannen,Kvinnan,1.8,false) Fly(Filisteerna)	T0 G2		
+23	12	55												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla))	T0 G1		
+23	13	55			Hebron	D								GaTill(Folket,David,1.8,false)	T0 G1		
+23	14	56	stad	T texten: någon går dit	Betlehem	P	dag	P	David,Abisai,Joab,Arauna,Benaja,Mannen,Asael,Filisteerna,Ittai,Jonatan,Uria	P						Uria:död	forslag
+23	15	56									David			Vand(David,Profeten)	T0 G1	Uria:död	forslag
+23	16	56										brunn*1				Uria:död	forslag
+23	17	56									David			Vand(David,Arauna)	T0 G1	Uria:död	forslag
+23	18	56										spjut*1		Over(Arauna,Some(Ligga))	T0 G1	Uria:död	forslag
+23	19	56														Uria:död	forslag
+23	20	56			Moab	P						lejon*1,brunn*1		Sova(Mannen,false) Over(Mannen,None) Over(Arauna,Some(Ligga))	T0 G2	Uria:död	forslag
+23	21	56										spjut*1,stav*1		Over(Arauna,Some(Ligga)) GaTill(Mannen,Arauna,2.5,false) Over(Arauna,Some(Ligga))	T0 G3	Uria:död	forslag
+23	22	56														Uria:död	forslag
+23	23	56												Over(David,Some(SittaMark))	T1 G0	Uria:död	forslag
+23	24	56												Vand(Filisteerna,Arauna)	T0 G1	Uria:död	forslag
+23	25	56														Uria:död	forslag
+23	26	56														Uria:död	forslag
+23	27	56														Uria:död	forslag
+23	28	56														Uria:död	forslag
+23	29	56														Uria:död	forslag
+23	30	56														Uria:död	forslag
+23	31	56														Uria:död	forslag
+23	32	56														Uria:död	forslag
+23	33	56														Uria:död	forslag
+23	34	56														Uria:död	forslag
+23	35	56														Uria:död	forslag
+23	36	56														Uria:död	forslag
+23	37	56												Over(Joab,Some(AtaSta))	T0 G1	Uria:död	forslag
+23	38	56														Uria:död	forslag
+23	39	56														Uria:död	forslag
+24	1	57	flod	P planens platssort byts	Moab	P	dag	P	David,Israel,Befälhavaren,Hären,Joab,Kungen,Soldaterna,Folket	P	Gud			Vand(Gud,Arauna)	T0 G1		
+24	2	57									David						
+24	3	57									Joab			Vand(Joab,Arauna)	T1 G0		
+24	4	57												Over(Joab,None)	T0 G1		
+24	5	58	flod	T texten: ny ort, samma sort	Moab	P	dag	P	Aroer,Filisteerna,Gilead,Folket	P				Over(Filisteerna,Some(AtaSta))	T0 G1		
+24	6	58			Sidon	P								GaTill(Filisteerna,Arauna,1.8,false)	T0 G2		
+24	7	59	stad	T texten: någon går dit	Beer-Seba	P	dag	P	Juda,Seba,Filisteerna	P				GaTill(Filisteerna,Arauna,2.5,false)	T0 G1		
+24	8	60	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Israel,Joab,Juda,Kungen,David,Profeten,Seba,Ängeln,Arauna,Folket	P							
+24	9	60										svärd*1		GaTill(Joab,Arauna,0.9,false) Over(Joab,Some(Ge)) GaTill(Israel,Arauna,2.5,false)	T1 G1		
+24	10	60									David			GaTill(Juda,Arauna,0.9,false) Over(Juda,Some(Befalla)) Vand(David,Arauna)	T1 G1		
+24	11	60					morgon	T						Sova(David,false) Over(David,None) GaTill(Profeten,Arauna,1.8,false) Vand(Profeten,Arauna)	T1 G2		
+24	12	60									Gud				T0 G1		
+24	13	60									Profeten			GaTill(Profeten,David,1.8,false) Vand(Profeten,Arauna)	T0 G2		
+24	14	60												Vand(David,Arauna) GaTill(David,Arauna,1.2,false) Over(David,Some(Knaboja))	T1 G1		
+24	15	60			Beer-Seba	P								Over(Seba,Some(Ligga))	T0 G1		
+24	16	60									Gud			Over(Gud,Some(Rora)) Vand(Gud,Arauna)	T0 G2		
+24	17	60									David			GaTill(David,Arauna,0.9,false) Over(David,Some(Befalla)) Vand(David,Arauna)	T0 G3		
+24	18	60									Profeten			GaTill(Profeten,David,1.8,false) Vand(Profeten,Arauna)	T0 G2		
+24	19	60												GaTill(David,Arauna,2.5,false)	T1 G0		
+24	20	60												GaTill(Arauna,Profeten,1.8,false) GaTill(Arauna,Profeten,1.2,false) Over(Arauna,Some(Knaboja))	T0 G2		
+24	21	60									Arauna,David			Vand(David,Arauna)	T1 G0		
+24	22	60									Arauna						
+24	23	60									Arauna						
+24	24	60									David						
+24	25	60										altare*1		Over(David,Some(AtaSta)) GaTill(David,Arauna,0.9,false) Over(David,Some(Ge))	T0 G2		

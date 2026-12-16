@@ -59,7 +59,7 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         let py = y.handlingar.iter().find_map(|h| if let H::Plats(p) = h { Some(*p) } else { None });
         if (x.kap, x.vers) != (y.kap, y.vers) || px != py || (py.is_some() && spel::regi::scenens_roller(&spelets, k) != spel::regi::scenens_roller(&takter, k)) { annat.push(format!("{}:{}", y.kap, y.vers)); }
     }
-    let mut ut = Bok { rader: String::from("kap\tvers\tscen\tplats\tk\tort\tk\ttid\tk\ti_bild\tk\ttalare\tsaker\tkommer\tforslag\tflaggor\n"), flaggor: BTreeMap::new(), kallor: BTreeMap::new(), verser: takter.len(), scener: 0, varden: HashMap::new() };
+    let mut ut = Bok { rader: String::from("kap\tvers\tscen\tplats\tk\tort\tk\ttid\tk\ti_bild\tk\ttalare\tsaker\tkommer\tgor\tsubjekt\tforslag\tflaggor\n"), flaggor: BTreeMap::new(), kallor: BTreeMap::new(), verser: takter.len(), scener: 0, varden: HashMap::new() };
     let mut scen = 0;
     let mut i_bild: Vec<Roll> = vec![];
     let (mut ort_forra, mut tid_forra) = (None::<String>, None::<String>);
@@ -115,8 +115,9 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         ort_forra = Some(ort_nu.clone());
         ok_forra = ok;
         // tid
-        let tid_nu = p.map(|p| p.tid.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "dag".into());
-        let tk = if p.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' };
+        // tiden som spelet visar (Takt::kvall) och varifrån den kommer (texten, ärvd i scenen, planen, reserv)
+        let tk = t.tid_kvitto;
+        let tid_nu = match t.kvall { Some(k) if k >= 0.9 => "kväll/natt".to_string(), Some(k) if k > 0.1 => "morgon".to_string(), _ => "dag".to_string() };
         *ut.kallor.entry(("tid", tk)).or_default() += 1;
         let (tid, tidk) = if Some(&tid_nu) != tid_forra.as_ref() || ny_scen { (tid_nu.clone(), tk.to_string()) } else { (String::new(), String::new()) };
         tid_forra = Some(tid_nu);
@@ -129,6 +130,14 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         // resan: de som kommer gående in i den nya scenen (texten: "X drog till Y")
         let kommer = t.handlingar.iter().filter_map(|h| if let H::Anlander(r) = h { Some(r.info().namn) } else { None }).collect::<Vec<_>>().join(",");
         if !kommer.is_empty() { *ut.kallor.entry(("kommer", 'T')).or_default() += 1; }
+        // vad: regissörens handlingar i versen, med rollernas namn (platsen står i egen kolumn)
+        let gor = t.handlingar.iter().filter(|h| !matches!(h, H::Plats(_))).map(|h| format!("{h:?}").replace(' ', "")).collect::<Vec<_>>().join(" ");
+        let (st, sg, sr) = t.subjekt;
+        *ut.kallor.entry(("gor", 'T')).or_default() += st as usize;
+        *ut.kallor.entry(("gor", 'G')).or_default() += sg as usize;
+        *ut.kallor.entry(("gor", 'R')).or_default() += sr as usize;
+        let subjekt = if st + sg == 0 { String::new() } else { format!("T{st} G{sg}{}", t.subjekt_byten.iter().map(|(a, b)| format!(" {}→{}", a.info().namn, b.info().namn)).collect::<String>()) };
+        if sr > 0 { f("subjekt_rattat", &mut flagg); }
         if !saker.is_empty() { *ut.kallor.entry(("saker", 'T')).or_default() += 1; }
         // förslag från läget över tiden (inget beslut)
         let fs: Vec<&str> = forslag.iter().filter(|x| x.0 == b && (t.kap, t.vers) >= x.1 && (t.kap, t.vers) <= x.2).map(|x| x.3.as_str()).collect();
@@ -136,7 +145,7 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         ut.varden.insert((t.kap, t.vers, "ort"), ort_nu.clone());
         ut.varden.insert((t.kap, t.vers, "talare"), talare.join(","));
         for n in &flagg { let e = ut.flaggor.entry(n).or_default(); e.push(format!("{}:{}", t.kap, t.vers)); }
-        ut.rader.push_str(&format!("{}\t{}\t{}\t{plats}\t{pk}\t{ort}\t{ortk}\t{tid}\t{tidk}\t{ib}\t{ik}\t{}\t{saker}\t{kommer}\t{}\t{}\n", t.kap, t.vers, scen, talare.join(","), fs.join(","), flagg.join(",")));
+        ut.rader.push_str(&format!("{}\t{}\t{}\t{plats}\t{pk}\t{ort}\t{ortk}\t{tid}\t{tidk}\t{ib}\t{ik}\t{}\t{saker}\t{kommer}\t{gor}\t{subjekt}\t{}\t{}\n", t.kap, t.vers, scen, talare.join(","), fs.join(","), flagg.join(",")));
     }
     ut.scener = scen;
     if !annat.is_empty() { ut.flaggor.insert("spelet_annat", annat); }

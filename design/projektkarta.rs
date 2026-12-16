@@ -22,9 +22,9 @@ pub const RADER: &[(&str, &[Del])] = &[
     ]),
     ("2. Besluten per vers (vem, var, när, vad)", &[
         Del { namn: "Manus", lage: Lage::Klart, nu: "texten delad i berättare/repliker + planen per vers, 66 böcker", fil: "src/las.rs, ut/manus/BOK.js" },
-        Del { namn: "Regissören", lage: Lage::Delvis, nu: "vem som är i bild, platsbyten, handlingar – räknas fram ur texten med regler; många fel", fil: "src/regi.rs" },
-        Del { namn: "Tid och rörelse", lage: Lage::Delvis, nu: "resor spelas: den som texten låter resa (namnet entydigt) kommer gående in från vänster i nya scenen, kameran följer (42 verser); tid på dygnet ur planen", fil: "spel/src/regi.rs resenarer_i, H::Anlander" },
-        Del { namn: "Versregistret", lage: Lage::Delvis, nu: "steg 1–3 av 8: en rad per vers med kvitto, bevisat lika med spelet; varje bokstav i varje vers = bibeltexten; orten ärvs där planen tog den ur en replik (hopp 287 → 137)", fil: "spel/examples/register.rs, spel/register/BOK.tsv" },
+        Del { namn: "Regissören", lage: Lage::Delvis, nu: "vem gör vad: där texten säger det med ett namn vid verbet gäller texten (2 021 verb, 140 rättade gissningar, stickprov rätt); resten gissas (pronomen) – syns i registret", fil: "src/regi.rs" },
+        Del { namn: "Tid och rörelse", lage: Lage::Delvis, nu: "resor spelas: den som texten låter resa (namnet entydigt) kommer gående in från vänster i nya scenen, kameran följer (39 verser); tiden på dygnet ur texten där den sägs (196 verser, ärvs i scenen), annars planen", fil: "spel/src/regi.rs resenarer_i, H::Anlander" },
+        Del { namn: "Versregistret", lage: Lage::Delvis, nu: "steg 1–4 av 8: kvitto per värde, bevisat lika med spelet, bokstav för bokstav; ordningen texten → data → plan → arv för plats, ort, tid och vem som gör vad; vad (handlingarna) per vers", fil: "spel/examples/register.rs, spel/register/BOK.tsv" },
     ]),
     ("3. Spelet (världen som ritas)", &[
         Del { namn: "Världen och fysiken", lage: Lage::Klart, nu: "Rapier; alla böcker provas i rotation; klätterövningen klaras igen (felet satt i provet, inte fysiken)", fil: "spel/src/varld.rs (Rapier)" },
