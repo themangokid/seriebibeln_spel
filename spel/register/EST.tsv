@@ -1,168 +1,168 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	Ahasveros	P				ort_saknas
-1	2	2	syn i himlen	T texten: någon går dit		-	dag	P	Ahasveros,Furstarna,Memukan,Kungen,Kvinnorna,Mannen,Folken,Tjänarna,Kis,Mordokaj,Simei,Nebukadnessar,Ester,Folket	P				ort_saknas
-1	3	2												ort_saknas
-1	4	2												ort_saknas
-1	5	2												ort_saknas
-1	6	2										pengar*1,säng*1		ort_saknas
-1	7	2										bägare*1,amfora*1		ort_saknas
-1	8	2												ort_saknas
-1	9	2												ort_saknas
-1	10	2										amfora*1		ort_saknas
-1	11	2												ort_saknas
-1	12	2												ort_saknas
-1	13	2												ort_saknas
-1	14	2												ort_saknas
-1	15	2									Ahasveros			ort_saknas
-1	16	2									Memukan			ort_saknas
-1	17	2									Memukan			ort_saknas
-1	18	2									Memukan			ort_saknas
-1	19	2									Memukan			ort_saknas
-1	20	2									Memukan			ort_saknas
-1	21	2												ort_saknas
-1	22	2										brev*1		ort_saknas
-2	1	2												ort_saknas
-2	2	2									Tjänarna			ort_saknas
-2	3	2									Tjänarna			ort_saknas
-2	4	2									Tjänarna			ort_saknas
-2	5	2												ort_saknas
-2	6	2												ort_saknas
-2	7	2												ort_saknas
-2	8	2												ort_saknas
-2	9	2												ort_saknas
-2	10	2												ort_saknas
-2	11	3	palats	T texten: någon går dit		-	dag	P	Ester,Mordokaj,Ahasveros,Kvinnorna,Kungen,Jungfrurna	P				ort_saknas
-2	12	3										skål*1		ort_saknas
-2	13	3												ort_saknas
-2	14	3												ort_saknas
-2	15	3												ort_saknas
-2	16	3												ort_saknas
-2	17	3												ort_saknas
-2	18	3												ort_saknas
-2	19	3												ort_saknas
-2	20	3												ort_saknas
-2	21	3												ort_saknas
-2	22	3												ort_saknas
-2	23	3												ort_saknas
-3	1	4	stad	P planens platssort byts		-	dag	P	Ahasveros,Haman,Kungen,Mordokaj,King Xerxes tjänare,Tjänarna,Mannen,Ledarna,Budbärarna,Judarna,Folket,Drottningen,Ester	P				ort_saknas
-3	2	4												ort_saknas
-3	3	4									King Xerxes tjänare			ort_saknas
-3	4	4												ort_saknas
-3	5	4												ort_saknas
-3	6	4												ort_saknas
-3	7	4										lott*1		ort_saknas
-3	8	4									Haman			ort_saknas
-3	9	4									Haman			ort_saknas
-3	10	4												ort_saknas
-3	11	4									Ahasveros			ort_saknas
-3	12	4												ort_saknas
-3	13	4										brev*1		ort_saknas
-3	14	4												ort_saknas
-3	15	4												ort_saknas
-4	1	4										säck*1		ort_saknas
-4	2	4												ort_saknas
-4	3	4										säck*1		ort_saknas
-4	4	4												ort_saknas
-4	5	4												ort_saknas
-4	6	4												ort_saknas
-4	7	4										pengar*1		ort_saknas
-4	8	4												ort_saknas
-4	9	4												ort_saknas
-4	10	4												ort_saknas
-4	11	4									Ester			ort_saknas
-4	12	4												ort_saknas
-4	13	4									Mordokaj			ort_saknas
-4	14	4									Mordokaj			ort_saknas
-4	15	4												ort_saknas
-4	16	4									Ester			ort_saknas
-4	17	4												ort_saknas
-5	1	5	palats	T texten: någon går dit		-	dag	P	Ester,Kungen,Mannen,Ahasveros,Haman,Mordokaj,Seres och Vännerna,Tjänarna	P				ort_saknas
-5	2	5										stav*1		ort_saknas
-5	3	5									Ahasveros			ort_saknas
-5	4	5									Ester			ort_saknas
-5	5	5									Ahasveros			ort_saknas
-5	6	5									Ahasveros	amfora*1		ort_saknas
-5	7	5									Ester			ort_saknas
-5	8	5									Ester			ort_saknas
-5	9	5												ort_saknas
-5	10	5												ort_saknas
-5	11	5												ort_saknas
-5	12	5									Haman			ort_saknas
-5	13	5									Haman			ort_saknas
-5	14	5									Seres och Vännerna			ort_saknas
-6	1	5					natt	P						ort_saknas
-6	2	5					dag	P						ort_saknas
-6	3	5									Tjänarna,Ahasveros			ort_saknas
-6	4	5									Ahasveros			ort_saknas
-6	5	5									Tjänarna,Ahasveros			ort_saknas
-6	6	5									Haman,Ahasveros			ort_saknas
-6	7	5									Haman			ort_saknas
-6	8	5									Haman			ort_saknas
-6	9	5									Haman			ort_saknas
-6	10	5									Ahasveros			ort_saknas
-6	11	6	stad	T texten: någon går dit		-	dag	P	Haman,Mordokaj,Seres och Vännerna,Ester,Kungen,Ahasveros,Drottningen,Harbona	P	Haman	häst*1		ort_saknas
-6	12	6												ort_saknas
-6	13	6									Seres och Vännerna			ort_saknas
-6	14	6												ort_saknas
-7	1	6												ort_saknas
-7	2	6									Ahasveros	amfora*1		ort_saknas
-7	3	6									Ester			ort_saknas
-7	4	6									Ester			ort_saknas
-7	5	6									Ahasveros			ort_saknas
-7	6	6									Ester			ort_saknas
-7	7	6										amfora*1		ort_saknas
-7	8	6									Ahasveros	amfora*1,säng*1		ort_saknas
-7	9	6									Harbona,Ahasveros			ort_saknas
-7	10	6												ort_saknas
-8	1	6												ort_saknas
-8	2	7	hus	T texten: någon går dit		-	dag	P	Ester,Haman,Kungen,Mordokaj,Judarna,Ahasveros,Furstarna,Mannen,Folken	P				ort_saknas
-8	3	7												ort_saknas
-8	4	7												ort_saknas
-8	5	7									Ester			ort_saknas
-8	6	7									Ester			ort_saknas
-8	7	7									Ahasveros			ort_saknas
-8	8	7									Ahasveros			ort_saknas
-8	9	7												ort_saknas
-8	10	7										brev*1,häst*1		ort_saknas
-8	11	7										brev*1		ort_saknas
-8	12	7												ort_saknas
-8	13	7												ort_saknas
-8	14	7										häst*1		ort_saknas
-8	15	7										linnetyg*1		ort_saknas
-8	16	7												ort_saknas
-8	17	7												ort_saknas
-9	1	7												ort_saknas
-9	2	7												ort_saknas
-9	3	7												ort_saknas
-9	4	8	palats	T texten: någon går dit		-	dag	P	Mordokaj,Judarna,Haman,Sönerna,Kungen,Ahasveros,Ester	P				ort_saknas
-9	5	8										svärd*1		ort_saknas
-9	6	8												ort_saknas
-9	7	8												ort_saknas
-9	8	8												ort_saknas
-9	9	8												ort_saknas
-9	10	8												ort_saknas
-9	11	8												ort_saknas
-9	12	8									Ahasveros			ort_saknas
-9	13	8									Ester			ort_saknas
-9	14	8												ort_saknas
-9	15	8												ort_saknas
-9	16	8												ort_saknas
-9	17	8												ort_saknas
-9	18	8												ort_saknas
-9	19	9	stad	T texten: någon går dit		-	dag	P	Judarna,Mannen,Ahasveros,Mordokaj,Haman,Ester,Kungen	P				ort_saknas
-9	20	9										brev*1		ort_saknas
-9	21	9												ort_saknas
-9	22	9												ort_saknas
-9	23	9												ort_saknas
-9	24	9										lott*1		ort_saknas
-9	25	9												ort_saknas
-9	26	9										brev*1		ort_saknas
-9	27	9												ort_saknas
-9	28	9												ort_saknas
-9	29	9										brev*1		ort_saknas
-9	30	9										brev*1		ort_saknas
-9	31	9												ort_saknas
-9	32	9										rulle*1		ort_saknas
-10	1	10	havet	P planens platssort byts		-	dag	P	Ahasveros,Kungen,Mordokaj,Judarna	P				ort_saknas
-10	2	10												ort_saknas
-10	3	10												ort_saknas
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	Ahasveros	P					ort_saknas
+1	2	2	syn i himlen	T texten: någon går dit		-	dag	P	Ahasveros,Furstarna,Memukan,Kungen,Kvinnorna,Mannen,Folken,Tjänarna,Kis,Mordokaj,Simei,Nebukadnessar,Ester,Folket	P					ort_saknas
+1	3	2													ort_saknas
+1	4	2													ort_saknas
+1	5	2													ort_saknas
+1	6	2										pengar*1,säng*1			ort_saknas
+1	7	2										bägare*1,amfora*1			ort_saknas
+1	8	2													ort_saknas
+1	9	2													ort_saknas
+1	10	2										amfora*1			ort_saknas
+1	11	2													ort_saknas
+1	12	2													ort_saknas
+1	13	2													ort_saknas
+1	14	2													ort_saknas
+1	15	2									Ahasveros				ort_saknas
+1	16	2									Memukan				ort_saknas
+1	17	2									Memukan				ort_saknas
+1	18	2									Memukan				ort_saknas
+1	19	2									Memukan				ort_saknas
+1	20	2									Memukan				ort_saknas
+1	21	2													ort_saknas
+1	22	2										brev*1			ort_saknas
+2	1	2													ort_saknas
+2	2	2									Tjänarna				ort_saknas
+2	3	2									Tjänarna				ort_saknas
+2	4	2									Tjänarna				ort_saknas
+2	5	2													ort_saknas
+2	6	2													ort_saknas
+2	7	2													ort_saknas
+2	8	2													ort_saknas
+2	9	2													ort_saknas
+2	10	2													ort_saknas
+2	11	3	palats	T texten: någon går dit		-	dag	P	Ester,Mordokaj,Ahasveros,Kvinnorna,Kungen,Jungfrurna	P			Mordokaj		ort_saknas
+2	12	3										skål*1			ort_saknas
+2	13	3													ort_saknas
+2	14	3													ort_saknas
+2	15	3													ort_saknas
+2	16	3													ort_saknas
+2	17	3													ort_saknas
+2	18	3													ort_saknas
+2	19	3													ort_saknas
+2	20	3													ort_saknas
+2	21	3													ort_saknas
+2	22	3													ort_saknas
+2	23	3													ort_saknas
+3	1	4	stad	P planens platssort byts		-	dag	P	Ahasveros,Haman,Kungen,Mordokaj,King Xerxes tjänare,Tjänarna,Mannen,Ledarna,Budbärarna,Judarna,Folket,Drottningen,Ester	P					ort_saknas
+3	2	4													ort_saknas
+3	3	4									King Xerxes tjänare				ort_saknas
+3	4	4													ort_saknas
+3	5	4													ort_saknas
+3	6	4													ort_saknas
+3	7	4										lott*1			ort_saknas
+3	8	4									Haman				ort_saknas
+3	9	4									Haman				ort_saknas
+3	10	4													ort_saknas
+3	11	4									Ahasveros				ort_saknas
+3	12	4													ort_saknas
+3	13	4										brev*1			ort_saknas
+3	14	4													ort_saknas
+3	15	4													ort_saknas
+4	1	4										säck*1			ort_saknas
+4	2	4													ort_saknas
+4	3	4										säck*1			ort_saknas
+4	4	4													ort_saknas
+4	5	4													ort_saknas
+4	6	4													ort_saknas
+4	7	4										pengar*1			ort_saknas
+4	8	4													ort_saknas
+4	9	4													ort_saknas
+4	10	4													ort_saknas
+4	11	4									Ester				ort_saknas
+4	12	4													ort_saknas
+4	13	4									Mordokaj				ort_saknas
+4	14	4									Mordokaj				ort_saknas
+4	15	4													ort_saknas
+4	16	4									Ester				ort_saknas
+4	17	4													ort_saknas
+5	1	5	palats	T texten: någon går dit		-	dag	P	Ester,Kungen,Mannen,Ahasveros,Haman,Mordokaj,Seres och Vännerna,Tjänarna	P					ort_saknas
+5	2	5										stav*1			ort_saknas
+5	3	5									Ahasveros				ort_saknas
+5	4	5									Ester				ort_saknas
+5	5	5									Ahasveros				ort_saknas
+5	6	5									Ahasveros	amfora*1			ort_saknas
+5	7	5									Ester				ort_saknas
+5	8	5									Ester				ort_saknas
+5	9	5													ort_saknas
+5	10	5													ort_saknas
+5	11	5													ort_saknas
+5	12	5									Haman				ort_saknas
+5	13	5									Haman				ort_saknas
+5	14	5									Seres och Vännerna				ort_saknas
+6	1	5					natt	P							ort_saknas
+6	2	5					dag	P							ort_saknas
+6	3	5									Tjänarna,Ahasveros				ort_saknas
+6	4	5									Ahasveros				ort_saknas
+6	5	5									Tjänarna,Ahasveros				ort_saknas
+6	6	5									Haman,Ahasveros				ort_saknas
+6	7	5									Haman				ort_saknas
+6	8	5									Haman				ort_saknas
+6	9	5									Haman				ort_saknas
+6	10	5									Ahasveros				ort_saknas
+6	11	6	stad	T texten: någon går dit		-	dag	P	Haman,Mordokaj,Seres och Vännerna,Ester,Kungen,Ahasveros,Drottningen,Harbona	P	Haman	häst*1			ort_saknas
+6	12	6													ort_saknas
+6	13	6									Seres och Vännerna				ort_saknas
+6	14	6													ort_saknas
+7	1	6													ort_saknas
+7	2	6									Ahasveros	amfora*1			ort_saknas
+7	3	6									Ester				ort_saknas
+7	4	6									Ester				ort_saknas
+7	5	6									Ahasveros				ort_saknas
+7	6	6									Ester				ort_saknas
+7	7	6										amfora*1			ort_saknas
+7	8	6									Ahasveros	amfora*1,säng*1			ort_saknas
+7	9	6									Harbona,Ahasveros				ort_saknas
+7	10	6													ort_saknas
+8	1	6													ort_saknas
+8	2	7	hus	T texten: någon går dit		-	dag	P	Ester,Haman,Kungen,Mordokaj,Judarna,Ahasveros,Furstarna,Mannen,Folken	P					ort_saknas
+8	3	7													ort_saknas
+8	4	7													ort_saknas
+8	5	7									Ester				ort_saknas
+8	6	7									Ester				ort_saknas
+8	7	7									Ahasveros				ort_saknas
+8	8	7									Ahasveros				ort_saknas
+8	9	7													ort_saknas
+8	10	7										brev*1,häst*1			ort_saknas
+8	11	7										brev*1			ort_saknas
+8	12	7													ort_saknas
+8	13	7													ort_saknas
+8	14	7										häst*1			ort_saknas
+8	15	7										linnetyg*1			ort_saknas
+8	16	7													ort_saknas
+8	17	7													ort_saknas
+9	1	7													ort_saknas
+9	2	7													ort_saknas
+9	3	7													ort_saknas
+9	4	8	palats	T texten: någon går dit		-	dag	P	Mordokaj,Judarna,Haman,Sönerna,Kungen,Ahasveros,Ester	P					ort_saknas
+9	5	8										svärd*1			ort_saknas
+9	6	8													ort_saknas
+9	7	8													ort_saknas
+9	8	8													ort_saknas
+9	9	8													ort_saknas
+9	10	8													ort_saknas
+9	11	8													ort_saknas
+9	12	8									Ahasveros				ort_saknas
+9	13	8									Ester				ort_saknas
+9	14	8													ort_saknas
+9	15	8													ort_saknas
+9	16	8													ort_saknas
+9	17	8													ort_saknas
+9	18	8													ort_saknas
+9	19	9	stad	T texten: någon går dit		-	dag	P	Judarna,Mannen,Ahasveros,Mordokaj,Haman,Ester,Kungen	P					ort_saknas
+9	20	9										brev*1			ort_saknas
+9	21	9													ort_saknas
+9	22	9													ort_saknas
+9	23	9													ort_saknas
+9	24	9										lott*1			ort_saknas
+9	25	9													ort_saknas
+9	26	9										brev*1			ort_saknas
+9	27	9													ort_saknas
+9	28	9													ort_saknas
+9	29	9										brev*1			ort_saknas
+9	30	9										brev*1			ort_saknas
+9	31	9													ort_saknas
+9	32	9										rulle*1			ort_saknas
+10	1	10	havet	P planens platssort byts		-	dag	P	Ahasveros,Kungen,Mordokaj,Judarna	P					ort_saknas
+10	2	10													ort_saknas
+10	3	10													ort_saknas

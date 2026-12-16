@@ -77,6 +77,43 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
             p.saker = saker_i(&ber);
         }
     }
+    // orten byter bara med stöd i texten (2026-12-16, rad 2 på projektkartan). Seriens plan bytte ofta ort utan att
+    // texten gör det, och då behålls orten från versen före (kvitto A, Plan::ort_regel):
+    //   - replik: planens nya ort står bara i en replik ("Egypten" i Stefanus tal, Apg 7; "Nasaret" hos ängeln, Mark 16:6);
+    //   - för tidigt: berättaren nämner orten, eller att någon går, först några verser senare (rutan i serien täckte flera verser);
+    // (En "studs" – till en annan ort och tillbaka – ärvs inte: stickprov visade att orten före ofta var lika fel.)
+    // Ett byte har stöd när berättaren nämner den nya orten eller säger att någon går. Bibeldatans säkra ort går alltid före.
+    if crate::gen::textsaker::BERATTANDE.contains(&bok) {
+        struct V { k: u32, v: u32, ort: String, stod: bool, i_tal: bool, sakert: bool }
+        let mut vs: Vec<V> = vec![];
+        for (k, v, delar) in rader(bok, (0, 0), (u32::MAX, u32::MAX)).unwrap_or_default() {
+            let Some(p) = plan.get(&(k, v)) else { continue };
+            let ber: String = delar.iter().filter(|d| d.0 == "ber").map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
+            let tal: String = delar.iter().filter(|d| d.0 == "tal").map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
+            let o = p.ort.trim_start_matches('?').to_string();
+            let gar = ber.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|w| RORELSE.contains(&w));
+            vs.push(V { k, v, stod: gar || nämner(&ber, &o), i_tal: nämner(&tal, &o), sakert: p.ort_regel == "bibeldatan" || platshallare(&o), ort: o });
+        }
+        let mut eff: Vec<String> = vs.iter().map(|x| x.ort.clone()).collect();
+        let mut regel: Vec<&'static str> = vec![""; vs.len()];
+        let mut i = 1;
+        while i < vs.len() {
+            let forra = eff[i - 1].clone();
+            let x = &vs[i];
+            if x.sakert || x.ort.is_empty() || forra.is_empty() || platshallare(&forra) || x.ort == forra || x.stod { i += 1; continue; }
+            // hur länge planen står kvar på den nya orten utan stöd
+            let mut j = i;
+            while j < vs.len() && vs[j].ort == x.ort && !vs[j].stod && !vs[j].sakert { j += 1; }
+            let r = if x.i_tal { Some("ärvd: planens ort kom ur en replik") }
+                else if j < vs.len() && j - i <= 5 && vs[j].ort == x.ort && vs[j].stod { Some("ärvd: planens ort kom för tidigt") }
+                else { None };
+            if let Some(r) = r { for n in i..j { eff[n] = forra.clone(); regel[n] = r; } i = j; } else { i += 1; }
+        }
+        for (n, x) in vs.iter().enumerate() {
+            if regel[n].is_empty() { continue; }
+            if let Some(p) = plan.get_mut(&(x.k, x.v)) { p.ort = eff[n].clone(); p.ort_regel = regel[n]; }
+        }
+    }
     // namnen i texten → personens roll (en figur per person, också för namn som regissören läser ur texten)
     let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
     for l in verser.lines() {
@@ -87,6 +124,13 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
     }
     plan
 }
+
+/// ord hos berättaren som säger att någon går eller förs någonstans (då får orten byta)
+const RORELSE: &[&str] = &["gick", "kom", "drog", "for", "reste", "vände", "återvände", "flydde", "begav", "seglade", "vandrade", "förde", "fördes", "ledde", "sände", "tågade", "red", "steg", "kommit", "gått", "dragit", "rest", "flytt", "drev", "hämtade", "följde", "bröt", "nådde", "anlände"];
+/// planens platshållare för "ingen ort": bokens kod och kapitlet ("GEN1", "ACT7")
+pub fn platshallare(o: &str) -> bool { o.len() >= 4 && o[..3].chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) && o[3..].chars().all(|c| c.is_ascii_digit()) }
+/// nämner texten orten ("Egypten", "Egyptens")? Ett ord som börjar med ortens namn
+fn nämner(text: &str, ort: &str) -> bool { !ort.is_empty() && text.split(|c: char| !(c.is_alphanumeric() || c == '-')).any(|w| w.starts_with(ort)) }
 
 /// föremålen i berättarens text: (sort, antal), varje sort en gång med det största antalet
 pub fn saker_i(text: &str) -> Vec<(String, u32)> {
@@ -162,7 +206,7 @@ pub fn ratta(bok: &str, plan: &mut std::collections::HashMap<(u32, u32), crate::
             "figur-" => p.figurer.retain(|f| f != c[4]),
             "plats" => p.plats = c[4].to_string(),
             // beslut C (2026-12-16): bibeldatans säkra ort; "ort?" märker planens ort som osäker
-            "ort" => p.ort = c[4].to_string(),
+            "ort" => { p.ort = c[4].to_string(); p.ort_regel = "bibeldatan"; }
             "ort?" => { if !p.ort.starts_with('?') && !p.ort.is_empty() { p.ort = format!("?{}", p.ort); } }
             _ => {}
         }

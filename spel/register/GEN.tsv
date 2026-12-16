@@ -1,1534 +1,1534 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
-1	1	1	rymd	P planens platssort		-	natt	P		P				ort_saknas
-1	2	1												ort_saknas
-1	3	1					dag	P			Gud			ort_saknas
-1	4	1					natt	P						ort_saknas
-1	5	1					kvall	P						ort_saknas
-1	6	2	äng	P planens platssort byts		-	dag	P		P	Gud			ort_saknas
-1	7	2												ort_saknas
-1	8	2					kvall	P						ort_saknas
-1	9	2					dag	P			Gud			ort_saknas
-1	10	3	havet	P planens platssort byts		-	dag	P		P				ort_saknas
-1	11	4	äng	P planens platssort byts		-	dag	P	Folket	P	Gud			ort_saknas
-1	12	4										tuva*10,frukt*1		ort_saknas
-1	13	4					kvall	P						ort_saknas
-1	14	4					dag	P			Gud			ort_saknas
-1	15	4									Gud			ort_saknas
-1	16	5	rymd	P planens platssort byts		-	natt	P	Folket	P				ort_saknas
-1	17	6	äng	P planens platssort byts		-	dag	P	Folket	P				ort_saknas
-1	18	7	rymd	P planens platssort byts		-	natt	P		P				ort_saknas
-1	19	8	äng	P planens platssort byts		-	kvall	P	Folket	P				ort_saknas
-1	20	8					dag	P			Gud			ort_saknas
-1	21	9	havet	P planens platssort byts		-	dag	P	Folket	P		duva*3,örn*3		ort_saknas
-1	22	10	äng	P planens platssort byts		-	dag	P	Folket	P	Gud			ort_saknas
-1	23	10					kvall	P						ort_saknas
-1	24	10					dag	P			Gud			ort_saknas
-1	25	10										oxe*2,tacka*2,get*1,åsna*1,orm*2		ort_saknas
-1	26	10									Gud			ort_saknas
-1	27	10												ort_saknas
-1	28	10									Gud			ort_saknas
-1	29	10									Gud			ort_saknas
-1	30	10									Gud			ort_saknas
-1	31	10					kvall	P						ort_saknas
-2	1	10					dag	P						ort_saknas
-2	2	10												ort_saknas
-2	3	10												ort_saknas
-2	4	10												ort_saknas
-2	5	10										tuva*4		ort_saknas
-2	6	10												ort_saknas
-2	7	10												ort_saknas
-2	8	10												ort_saknas
-2	9	11	örtagård	T texten: någon går dit		-	dag	P	Mannen,Adam,Eva,Kain,Lemek,Noa,Ham,Folket	P				ort_saknas
-2	10	11												ort_saknas
-2	11	11										pengar*1		ort_saknas
-2	12	11										pengar*1		ort_saknas
-2	13	11												ort_saknas
-2	14	11												ort_saknas
-2	15	11												ort_saknas
-2	16	11									Gud			ort_saknas
-2	17	11									Gud			ort_saknas
-2	18	11									Gud			ort_saknas
-2	19	11										oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3		ort_saknas
-2	20	11										oxe*2,tacka*2,duva*3,örn*3,get*1,åsna*1		ort_saknas
-2	21	11												ort_saknas
-2	22	11												ort_saknas
-2	23	11									Adam			ort_saknas
-2	24	11												ort_saknas
-2	25	11												ort_saknas
-3	1	11									ormen	orm*1,oxe*1,tacka*1,get*1,åsna*1		ort_saknas
-3	2	11									Eva	orm*1		ort_saknas
-3	3	11									Eva			ort_saknas
-3	4	11									ormen	orm*1		ort_saknas
-3	5	11									ormen			ort_saknas
-3	6	11										frukt*1		ort_saknas
-3	7	11												ort_saknas
-3	8	11					kvall	P						ort_saknas
-3	9	11					dag	P			Gud			ort_saknas
-3	10	11									Adam			ort_saknas
-3	11	11									Gud			ort_saknas
-3	12	11									Adam			ort_saknas
-3	13	11									Eva,Gud			ort_saknas
-3	14	11									Gud	orm*1		ort_saknas
-3	15	11									Gud			ort_saknas
-3	16	11									Gud			ort_saknas
-3	17	11									Gud			ort_saknas
-3	18	11									Gud			ort_saknas
-3	19	11									Gud			ort_saknas
-3	20	11												ort_saknas
-3	21	11												ort_saknas
-3	22	11									Gud			ort_saknas
-3	23	11												ort_saknas
-3	24	11										svärd*1		ort_saknas
-4	1	11									Eva			ort_saknas
-4	2	11												ort_saknas
-4	3	11										skål*1,säd*1		ort_saknas
-4	4	11										tacka*3,get*3		ort_saknas
-4	5	11												ort_saknas
-4	6	11									Gud			ort_saknas
-4	7	11									Gud			ort_saknas
-4	8	11									Kain			ort_saknas
-4	9	11									Gud,Kain			ort_saknas
-4	10	11									Gud			ort_saknas
-4	11	11									Gud			ort_saknas
-4	12	11									Gud			ort_saknas
-4	13	11									Kain			ort_saknas
-4	14	11									Kain			ort_saknas
-4	15	11									Gud			ort_saknas
-4	16	11												ort_saknas
-4	17	11												ort_saknas
-4	18	11												ort_saknas
-4	19	11												ort_saknas
-4	20	11										oxe*2,tacka*2,get*2		ort_saknas
-4	21	11										harpa*1		ort_saknas
-4	22	11												ort_saknas
-4	23	11									Lemek			ort_saknas
-4	24	11									Lemek			ort_saknas
-4	25	11									Eva			ort_saknas
-4	26	11												ort_saknas
-5	1	11										rulle*1		ort_saknas
-5	2	11												ort_saknas
-5	3	11												ort_saknas
-5	4	11												ort_saknas
-5	5	11												ort_saknas
-5	6	11												ort_saknas
-5	7	11												ort_saknas
-5	8	11												ort_saknas
-5	9	11												ort_saknas
-5	10	11												ort_saknas
-5	11	11												ort_saknas
-5	12	11												ort_saknas
-5	13	11												ort_saknas
-5	14	11												ort_saknas
-5	15	11												ort_saknas
-5	16	11												ort_saknas
-5	17	11												ort_saknas
-5	18	11												ort_saknas
-5	19	11												ort_saknas
-5	20	11												ort_saknas
-5	21	11												ort_saknas
-5	22	11												ort_saknas
-5	23	11												ort_saknas
-5	24	11												ort_saknas
-5	25	11												ort_saknas
-5	26	11												ort_saknas
-5	27	11												ort_saknas
-5	28	11												ort_saknas
-5	29	11									Lemek			ort_saknas
-5	30	11												ort_saknas
-5	31	11												ort_saknas
-5	32	11												ort_saknas
-6	1	11												ort_saknas
-6	2	11												ort_saknas
-6	3	11									Gud			ort_saknas
-6	4	11												ort_saknas
-6	5	11												ort_saknas
-6	6	11												ort_saknas
-6	7	11									Gud			ort_saknas
-6	8	11												ort_saknas
-6	9	11												ort_saknas
-6	10	11												ort_saknas
-6	11	11												ort_saknas
-6	12	11												ort_saknas
-6	13	11									Gud			ort_saknas
-6	14	11									Gud			ort_saknas
-6	15	11									Gud			ort_saknas
-6	16	11									Gud			ort_saknas
-6	17	11									Gud			ort_saknas
-6	18	11									Gud			ort_saknas
-6	19	11									Gud			ort_saknas
-6	20	11									Gud			ort_saknas
-6	21	11									Gud			ort_saknas
-6	22	11												ort_saknas
-7	1	11									Gud			ort_saknas
-7	2	11									Gud			ort_saknas
-7	3	11									Gud			ort_saknas
-7	4	11									Gud			ort_saknas
-7	5	12	sjöstrand	P planens platssort byts		-	dag	P	Noa	P				ort_saknas
-7	6	12												ort_saknas
-7	7	13	havet	P planens platssort byts		-	dag	P	Noa,Folket	P				ort_saknas
-7	8	13										oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3		ort_saknas
-7	9	13												ort_saknas
-7	10	13												ort_saknas
-7	11	14	sjöstrand	P planens platssort byts		-	dag	P	Folket	P		fönster*1		ort_saknas
-7	12	15	havet	P planens platssort byts		-	dag	P	Ham,Noa	P				ort_saknas
-7	13	15												ort_saknas
-7	14	16	sjöstrand	P planens platssort byts		-	dag	P		P		oxe*2,tacka*2,get*2,åsna*1,duva*3,örn*3		ort_saknas
-7	15	17	havet	P planens platssort byts		-	dag	P	Noa	P				ort_saknas
-7	16	18	sjöstrand	P planens platssort byts		-	dag	P		P				ort_saknas
-7	17	19	havet	P planens platssort byts		-	dag	P	Folket	P				ort_saknas
-7	18	19												ort_saknas
-7	19	20	sjöstrand	P planens platssort byts		-	dag	P	Folket	P				ort_saknas
-7	20	20												ort_saknas
-7	21	20										duva*3,örn*3,oxe*2,tacka*2,get*2,åsna*1		ort_saknas
-7	22	21	havet	P planens platssort byts		-	dag	P	Noa	P				ort_saknas
-7	23	21										orm*2,duva*3,örn*3		ort_saknas
-7	24	21												ort_saknas
-8	1	21										oxe*2,tacka*2,get*1,åsna*1		ort_saknas
-8	2	21										fönster*1		ort_saknas
-8	3	21												ort_saknas
-8	4	21												ort_saknas
-8	5	21												ort_saknas
-8	6	21												ort_saknas
-8	7	21												ort_saknas
-8	8	21										duva*1		ort_saknas
-8	9	21										duva*1		ort_saknas
-8	10	21										duva*1		ort_saknas
-8	11	22	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		duva*1		ort_saknas
-8	12	22										duva*1		ort_saknas
-8	13	23	havet	P planens platssort byts		-	dag	P	Noa	P				ort_saknas
-8	14	23												ort_saknas
-8	15	24	sjöstrand	P planens platssort byts		-	dag	P	Noa	P				ort_saknas
-8	16	25	havet	P planens platssort byts		-	dag	P		P	Gud			ort_saknas
-8	17	26	sjöstrand	P planens platssort byts		-	dag	P	Noa	P	Gud			ort_saknas
-8	18	26												ort_saknas
-8	19	27	havet	P planens platssort byts		-	dag	P	Noa	P		oxe*1,tacka*1,get*1,åsna*1,orm*2,duva*3,örn*3		ort_saknas
-8	20	28	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		altare*1,oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3		ort_saknas
-8	21	29	havet	P planens platssort byts		-	dag	P		P	Gud			ort_saknas
-8	22	29					natt	P			Gud			ort_saknas
-9	1	30	sjöstrand	P planens platssort byts		-	dag	P	Noa,Folket	P	Gud			ort_saknas
-9	2	30									Gud			ort_saknas
-9	3	30									Gud			ort_saknas
-9	4	31	havet	P planens platssort byts		-	dag	P	Folket	P	Gud			ort_saknas
-9	5	32	sjöstrand	P planens platssort byts		-	dag	P	Folket	P	Gud			ort_saknas
-9	6	32									Gud			ort_saknas
-9	7	33	havet	P planens platssort byts		-	dag	P		P	Gud			ort_saknas
-9	8	34	sjöstrand	P planens platssort byts		-	dag	P	Noa	P				ort_saknas
-9	9	34									Gud			ort_saknas
-9	10	35	havet	P planens platssort byts		-	dag	P		P	Gud			ort_saknas
-9	11	36	sjöstrand	P planens platssort byts		-	dag	P	Folket	P	Gud			ort_saknas
-9	12	36									Gud			ort_saknas
-9	13	37	havet	P planens platssort byts		-	dag	P	Folket	P	Gud			ort_saknas
-9	14	38	sjöstrand	P planens platssort byts		-	dag	P	Noa,Folket	P	Gud			ort_saknas
-9	15	38									Gud			ort_saknas
-9	16	38									Gud			ort_saknas
-9	17	38									Gud			ort_saknas
-9	18	39	stad	T texten: någon går dit		-	dag	P	Ham,Noa	P				ort_saknas
-9	19	39												ort_saknas
-9	20	39												ort_saknas
-9	21	39										amfora*1		ort_saknas
-9	22	39												ort_saknas
-9	23	39												ort_saknas
-9	24	39												ort_saknas
-9	25	39									Noa			ort_saknas
-9	26	39									Noa			ort_saknas
-9	27	39									Noa			ort_saknas
-9	28	39												ort_saknas
-9	29	39												ort_saknas
-10	1	40	äng	P planens platssort byts		-	dag	P	Elisa,Saba,Seba,Mannen,Filisteerna,Gaza,Folken,Männen,Abraham,Lot,Sara,Sikem,Betel,Egypten,Farao,Egyptens,Folket,Filistéerna	P				ort_saknas
-10	2	40												ort_saknas
-10	3	40												ort_saknas
-10	4	40												ort_saknas
-10	5	40												ort_saknas
-10	6	40												ort_saknas
-10	7	40												ort_saknas
-10	8	40												ort_saknas
-10	9	40												ort_saknas
-10	10	40												ort_saknas
-10	11	40												ort_saknas
-10	12	40												ort_saknas
-10	13	40												ort_saknas
-10	14	40			Sidon	P								
-10	15	40												
-10	16	40												
-10	17	40												
-10	18	40												
-10	19	40			Gaza	P								
-10	20	40												
-10	21	40												
-10	22	40												
-10	23	40										get*2		
-10	24	40												
-10	25	40												
-10	26	40												
-10	27	40												
-10	28	40												
-10	29	40												
-10	30	40												
-10	31	40												
-10	32	40												
-11	1	40			Babel	D								ort_hopp
-11	2	40												
-11	3	40									Männen			
-11	4	40									Männen			
-11	5	40										torn*1		
-11	6	40									Gud			
-11	7	40			Gaza	P					Gud			ort_hopp
-11	8	40			Babel	D								
-11	9	40												
-11	10	40			Gaza	P								ort_hopp
-11	11	40												
-11	12	40												
-11	13	40												
-11	14	40												
-11	15	40												
-11	16	40												
-11	17	40												
-11	18	40												
-11	19	40												
-11	20	40												
-11	21	40												
-11	22	40												
-11	23	40												
-11	24	40												
-11	25	40												
-11	26	40												
-11	27	40												
-11	28	40			Ur	P								ort_hopp
-11	29	40			Haran	P								
-11	30	40												
-11	31	40												
-11	32	40												
-12	1	40									Gud			
-12	2	40									Gud			
-12	3	40									Gud			
-12	4	40												
-12	5	40												
-12	6	40												
-12	7	40									Gud	altare*1		
-12	8	40										altare*1		
-12	9	40												
-12	10	40			Egypten	P								
-12	11	40									Abraham			
-12	12	40									Abraham			
-12	13	40									Abraham			
-12	14	40												
-12	15	40												
-12	16	40										åsna*1,kamel*1		
-12	17	40												
-12	18	40									Farao			
-12	19	40									Farao			
-12	20	40												
-13	1	40												
-13	2	40										oxe*2,tacka*2,get*2,pengar*1		
-13	3	40			Betel	P								ort_hopp
-13	4	40										altare*1		
-13	5	40										oxe*2,tacka*2,get*2		
-13	6	40												
-13	7	40												
-13	8	40									Abraham			
-13	9	40									Abraham			
-13	10	40												
-13	11	40												
-13	12	41	stad	T texten: någon går dit	Sodom	P	dag	P	Abraham,Lot,Folket	P				
-13	13	41												
-13	14	41									Gud			
-13	15	41									Gud			
-13	16	41									Gud			
-13	17	41									Gud			
-13	18	41			Hebron	P						altare*1		
-14	1	42	öken	P planens platssort byts	Hebron	P	dag	P	Arjok,Bera,Kungen,Ham,Tamar,Folket,Kungarna,Lot,Abraham	P				
-14	2	42			Gomorra	P								
-14	3	42												
-14	4	42												
-14	5	42												
-14	6	42												
-14	7	42												
-14	8	42												
-14	9	42												
-14	10	42			Sodom	P								
-14	11	42												
-14	12	42												
-14	13	42												
-14	14	43	hus	T texten: någon går dit	Dan	P	dag	P	Abraham,Kvinnorna,Lot,Kungen,Melkisedek,Bera,Folket	P				ort_hopp
-14	15	43					natt	P						
-14	16	43					dag	P						
-14	17	43			Sodom	P								
-14	18	43										bröd*1,amfora*1		
-14	19	43									Melkisedek			
-14	20	43									Melkisedek			
-14	21	43									Bera			
-14	22	43									Abraham			
-14	23	43									Abraham			
-14	24	43									Abraham			
-15	1	44	äng	P planens platssort byts	Sodom	P	dag	P	Abraham,Folket	P	Gud			
-15	2	44			Damaskus	D					Abraham			ort_hopp
-15	3	44			Sodom	P					Abraham			ort_hopp
-15	4	44									Gud			
-15	5	44									Gud			
-15	6	44												
-15	7	44			Ur	D					Gud			ort_hopp
-15	8	44			Sodom	P					Abraham			ort_hopp
-15	9	44									Gud			
-15	10	44										duva*3,örn*3		
-15	11	44												
-15	12	44					natt	P						
-15	13	44					dag	P			Gud			
-15	14	44									Gud			
-15	15	44									Gud			
-15	16	44									Gud			
-15	17	44										ugn*1		
-15	18	44			?Sodom	?					Gud			ort_osaker
-15	19	44			Sodom	P					Gud			
-15	20	44									Gud			
-15	21	44									Gud			
-16	1	45	öken	P planens platssort byts	Sodom	P	dag	P	Hagar,Sara,Abraham,Ängeln,Ismael	P				
-16	2	45									Sara			
-16	3	45												
-16	4	45												
-16	5	45									Sara			
-16	6	45									Abraham			
-16	7	45			?Sodom	?								ort_osaker
-16	8	45			Sodom	P					Hagar,Ängeln			
-16	9	45									Ängeln			
-16	10	45									Ängeln			
-16	11	45									Ängeln			
-16	12	45									Ängeln			
-16	13	45									Hagar			
-16	14	45			Bered	D						brunn*1		ort_hopp
-16	15	45			Sodom	P								ort_hopp
-16	16	45												
-17	1	46	hus	P planens platssort byts	Sodom	P	dag	P	Abraham,Ismael,Folket	P	Gud			
-17	2	46									Gud			
-17	3	46												
-17	4	46									Gud			
-17	5	46									Gud			
-17	6	46									Gud			
-17	7	46									Gud			
-17	8	46									Gud			
-17	9	46									Gud			
-17	10	46									Gud			
-17	11	46									Gud			
-17	12	46									Gud			
-17	13	46									Gud			
-17	14	46									Gud			
-17	15	46									Gud			
-17	16	46									Gud			
-17	17	46									Abraham			
-17	18	46									Abraham			
-17	19	46									Gud			
-17	20	46									Gud			
-17	21	46									Gud			
-17	22	46												
-17	23	46												
-17	24	46												
-17	25	46												
-17	26	46												
-17	27	46										pengar*1		
-18	1	47	äng	P planens platssort byts	Sodom	P	dag	P	Melkisedek,Abraham,Sara,Folket,Männen	P				
-18	2	47												
-18	3	47									Abraham			
-18	4	47									Abraham			
-18	5	47									Abraham,Gud			
-18	6	47									Abraham			
-18	7	47										oxe*2,tacka*2,get*2		
-18	8	47										kruka*1,oxe*1		
-18	9	47									Abraham,Gud			
-18	10	47									Gud			
-18	11	47												
-18	12	47									Sara			
-18	13	47									Gud			
-18	14	47									Gud			
-18	15	47									Gud,Sara			
-18	16	48	väg	T texten: någon går dit	Sodom	P	dag	P	Abraham,Männen,Folket	P				
-18	17	48									Gud			
-18	18	48									Gud			
-18	19	48									Gud			
-18	20	48									Gud			
-18	21	48									Gud			
-18	22	48												
-18	23	48									Abraham			
-18	24	48									Abraham			
-18	25	48									Abraham			
-18	26	48									Gud			
-18	27	48									Abraham			
-18	28	48									Abraham,Gud			
-18	29	48									Abraham,Gud			
-18	30	48									Abraham,Gud			
-18	31	48									Abraham,Gud			
-18	32	48									Abraham,Gud			
-18	33	48												
-19	1	49	stad	P planens platssort byts	Sodom	P	dag	P	Lot,Änglarna	P				
-19	2	49									Änglarna,Lot			
-19	3	50	hus	T texten: någon går dit	Sodom	P	dag	P	Männen,Lot,Änglarna,Folket	P		bröd*1		
-19	4	50												
-19	5	50									Männen			
-19	6	51	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Männen	P				
-19	7	51									Lot			
-19	8	51									Lot			
-19	9	51									Männen			
-19	10	52	hus	T texten: någon går dit	Sodom	P	dag	P	Lot,Männen,Änglarna	P				
-19	11	52												
-19	12	52									Änglarna			
-19	13	52									Änglarna			
-19	14	52									Lot			
-19	15	52									Änglarna			
-19	16	53	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Änglarna,Abraham,Dottern,Sara,Abimelek,Männen,Folket	P				
-19	17	53									Änglarna			
-19	18	53									Lot			
-19	19	53									Lot			
-19	20	53									Lot			
-19	21	53									Änglarna			
-19	22	53									Änglarna			
-19	23	53												
-19	24	53										eld*1		
-19	25	53												
-19	26	53												
-19	27	53												
-19	28	53										ugn*1		
-19	29	53												
-19	30	53												
-19	31	53									Dottern			
-19	32	53									Dottern			
-19	33	53					natt	P				amfora*1		
-19	34	53					dag	P			Dottern			
-19	35	53					natt	P				amfora*1		
-19	36	53					dag	P						
-19	37	53												
-19	38	53												
-20	1	53												
-20	2	53			Gerar	D					Abraham			ort_hopp
-20	3	53			Sodom	P	natt	P			Gud			
-20	4	53					dag	P			Abimelek			
-20	5	53									Abimelek			
-20	6	53									Gud			
-20	7	53									Gud			
-20	8	53												
-20	9	53									Abimelek			
-20	10	53									Abimelek			
-20	11	53									Abraham			
-20	12	53									Abraham			
-20	13	53									Abraham			
-20	14	53												
-20	15	53									Abimelek			
-20	16	53									Abimelek			
-20	17	53												
-20	18	53												
-21	1	54	öken	P planens platssort byts	Sodom	P	dag	P	Sara,Abraham,Isak,Hagar,Ängeln,Egyptens,Abimelek,Seba,Abimelek och Pikol	P				
-21	2	54												
-21	3	54												
-21	4	54												
-21	5	54												
-21	6	54									Sara			
-21	7	54									Sara			
-21	8	54												
-21	9	54												
-21	10	54									Sara			
-21	11	54												
-21	12	54									Gud			
-21	13	54									Gud			
-21	14	54			Beer	D						bröd*1,säck*1		
-21	15	54			Sodom	P						säck*1		ort_hopp
-21	16	54									Hagar			
-21	17	54									Ängeln			
-21	18	54									Ängeln			
-21	19	54										säck*1		
-21	20	54												
-21	21	54			?Sodom	?								ort_osaker
-21	22	54			Sodom	P					Abimelek och Pikol			
-21	23	54									Abimelek och Pikol			
-21	24	54									Abraham			
-21	25	54												
-21	26	54									Abimelek			
-21	27	54												
-21	28	54										tacka*7,get*3		
-21	29	54									Abimelek			
-21	30	54									Abraham			
-21	31	54			Beer	D								ort_hopp
-21	32	54			Beer-Seba	P								
-21	33	54												
-21	34	54												
-22	1	55	berg	P planens platssort byts	Beer-Seba	P	dag	P	Abraham,Isak,Egyptens,Ängeln,Mannen,Seba,Budbäraren,Rebecka	P	Abraham,Gud			
-22	2	55									Gud			
-22	3	55										åsna*1		
-22	4	55												
-22	5	55									Abraham			
-22	6	55										eld*1		
-22	7	55									Abraham,Isak			
-22	8	55									Abraham			
-22	9	55										altare*1		
-22	10	55												
-22	11	55									Abraham,Ängeln			
-22	12	55									Ängeln			
-22	13	55										tacka*1		
-22	14	55												
-22	15	55												
-22	16	55									Ängeln			
-22	17	55									Ängeln			
-22	18	55									Ängeln			
-22	19	55												
-22	20	55									Budbäraren			
-22	21	55									Budbäraren			
-22	22	55									Budbäraren			
-22	23	55												
-22	24	55												
-23	1	56	grav	P planens platssort byts	Beer-Seba	P	dag	P	Sara,Abraham,Männen,Folket	P				
-23	2	56												
-23	3	56												
-23	4	56									Abraham			
-23	5	56												
-23	6	56									Männen			
-23	7	56												
-23	8	56									Abraham			
-23	9	56			Hebron	D					Abraham			
-23	10	57	stad	T texten: någon går dit	Beer-Seba	P	dag	P	Abraham,Efron,Sara,Tjänaren,Abrahams främste tjänare,Kvinnorna,Rebecka,Flickan,Mannen,Laban,Folket	P				
-23	11	57									Efron			
-23	12	57												
-23	13	57									Abraham			
-23	14	57												
-23	15	57									Efron			
-23	16	57										pengar*1		
-23	17	57			Hebron	D								
-23	18	57			Beer-Seba	P								
-23	19	57												
-23	20	57												
-24	1	57												
-24	2	57									Abraham			
-24	3	57									Abraham			
-24	4	57									Abraham			
-24	5	57									Abrahams främste tjänare			
-24	6	57									Abraham			
-24	7	57									Abraham			
-24	8	57									Abraham			
-24	9	57												
-24	10	57			?Beer-Seba	?						kamel*10		ort_osaker
-24	11	57			Beer-Seba	P						kamel*1		
-24	12	57									Abrahams främste tjänare			
-24	13	57									Abrahams främste tjänare			
-24	14	57									Abrahams främste tjänare			
-24	15	57										kruka*1		
-24	16	57										kruka*1		
-24	17	57									Abrahams främste tjänare			
-24	18	57									Rebecka	kruka*1		
-24	19	57									Rebecka			
-24	20	57										kruka*1,brunn*1,kamel*1		
-24	21	57												
-24	22	57										kamel*1,pengar*10		
-24	23	57									Abrahams främste tjänare			
-24	24	57									Rebecka			
-24	25	57									Rebecka			
-24	26	57												
-24	27	57									Abrahams främste tjänare			
-24	28	57												
-24	29	57												
-24	30	57										kamel*1		
-24	31	57									Laban			
-24	32	58	hus	T texten: någon går dit	Beer-Seba	P	dag	P	Abrahams främste tjänare,Laban,Rebecka,Tjänaren,Folket,Laban och Betuel,Männen,Laban och Rebeckas mor	P		kamel*1		
-24	33	58									Abrahams främste tjänare,Laban			
-24	34	58									Abrahams främste tjänare			
-24	35	58									Abrahams främste tjänare			
-24	36	58									Abrahams främste tjänare			
-24	37	58									Abrahams främste tjänare			
-24	38	58									Abrahams främste tjänare			
-24	39	58									Abrahams främste tjänare			
-24	40	58									Abrahams främste tjänare			
-24	41	58									Abrahams främste tjänare			
-24	42	58									Abrahams främste tjänare			
-24	43	58									Abrahams främste tjänare			
-24	44	58									Abrahams främste tjänare			
-24	45	58									Abrahams främste tjänare			
-24	46	58									Abrahams främste tjänare	kruka*1		
-24	47	58									Abrahams främste tjänare			
-24	48	58									Abrahams främste tjänare			
-24	49	58									Abrahams främste tjänare			
-24	50	58									Laban och Betuel			
-24	51	58									Laban och Betuel			
-24	52	58												
-24	53	58												
-24	54	58					natt	P			Abrahams främste tjänare			
-24	55	58					dag	P			Laban och Rebeckas mor			
-24	56	58									Abrahams främste tjänare			
-24	57	58									Laban och Rebeckas mor			
-24	58	58									Laban och Rebeckas mor,Rebecka			
-24	59	58												
-24	60	58									Laban och Rebeckas mor			
-24	61	58										kamel*1		
-24	62	59	väg	T texten: någon går dit	Beer-Seba	P	dag	P	Isak,Rebecka,Abrahams främste tjänare,Tjänaren,Abraham,Saba,Ismael,Sara,Hagar,Hadad,Egypten,Folket,Barnen,Esau,Jakob,Abimelek,Filisteerna,Herden,Seba,Tjänarna,Filistéerna,Herdarna	P		brunn*1		
-24	63	59										kamel*1		
-24	64	59										kamel*1		
-24	65	59									Rebecka,Abrahams främste tjänare			
-24	66	59												
-24	67	59												
-25	1	59												
-25	2	59												
-25	3	59												
-25	4	59												
-25	5	59												
-25	6	59												
-25	7	59												
-25	8	59												
-25	9	59			?Beer-Seba	?								ort_osaker
-25	10	59			Beer-Seba	P								
-25	11	59			?Beer-Seba	?						brunn*1		ort_osaker
-25	12	59			Beer-Seba	P								
-25	13	59												
-25	14	59												
-25	15	59												
-25	16	59												
-25	17	59												
-25	18	59												
-25	19	59												
-25	20	59			?Beer-Seba	?								ort_osaker
-25	21	59			Beer-Seba	P								
-25	22	59									Rebecka			
-25	23	59									Gud			
-25	24	59												
-25	25	59												
-25	26	59												
-25	27	59												
-25	28	59												
-25	29	59												
-25	30	59									Esau			
-25	31	59									Jakob			
-25	32	59									Esau			
-25	33	59									Jakob			
-25	34	59										bröd*1		
-26	1	59												
-26	2	59									Gud			
-26	3	59									Gud			
-26	4	59									Gud			
-26	5	59									Gud			
-26	6	59												
-26	7	59									Isak			
-26	8	59												
-26	9	59									Abimelek,Isak			
-26	10	59									Abimelek			
-26	11	59									Abimelek			
-26	12	59												
-26	13	59												
-26	14	59												
-26	15	59										brunn*1		
-26	16	59									Abimelek			
-26	17	59												
-26	18	59												
-26	19	59										brunn*1		
-26	20	59									Herden	brunn*1		
-26	21	59										brunn*1		
-26	22	59									Isak	brunn*1		
-26	23	59												
-26	24	59					natt	P			Gud			
-26	25	59					dag	P				altare*1,brunn*1		
-26	26	59												
-26	27	59									Isak			
-26	28	59									Abimelek			
-26	29	59									Abimelek			
-26	30	59												
-26	31	59												
-26	32	59									Tjänarna	brunn*1		
-26	33	59												
-26	34	59												
-26	35	59												
-27	1	59									Esau,Isak			
-27	2	59									Isak			
-27	3	59									Isak			
-27	4	59									Isak			
-27	5	59												
-27	6	59									Rebecka			
-27	7	59									Rebecka			
-27	8	59									Rebecka			
-27	9	59									Rebecka			
-27	10	59									Rebecka			
-27	11	59									Jakob			
-27	12	59									Jakob			
-27	13	59									Rebecka			
-27	14	59												
-27	15	60	hus	P planens platssort byts	Beer-Seba	P	dag	P	Jakob,Rebecka,Isak,Esau	P				
-27	16	60										get*1		
-27	17	60										bröd*1		
-27	18	60									Isak,Jakob			
-27	19	60									Jakob			
-27	20	60									Isak,Jakob			
-27	21	60									Isak			
-27	22	60									Isak			
-27	23	60												
-27	24	60									Isak,Jakob			
-27	25	60									Isak			
-27	26	60									Isak			
-27	27	60									Isak			
-27	28	60									Isak			
-27	29	60									Isak			
-27	30	60												
-27	31	60									Esau			
-27	32	60									Isak,Esau			
-27	33	60									Isak			
-27	34	60									Esau			
-27	35	60									Isak			
-27	36	60									Esau			
-27	37	60									Isak			
-27	38	60									Esau			
-27	39	60									Isak			
-27	40	60									Isak			
-27	41	60									Esau			
-27	42	60									Rebecka			
-27	43	60			Haran	P					Rebecka			
-27	44	60									Rebecka			
-27	45	60									Rebecka			
-27	46	60									Rebecka			
-28	1	61	äng	P planens platssort byts	Haran	P	dag	P	Isak,Jakob,Laban,Rebecka,Esau,Ismael,Seba,Betel,Folket	P	Isak			
-28	2	61									Isak			
-28	3	61									Isak			
-28	4	61									Isak			
-28	5	61												
-28	6	61												
-28	7	61												
-28	8	61												
-28	9	61												
-28	10	61												
-28	11	61					natt	P						
-28	12	61					dag	P						
-28	13	61									Gud			
-28	14	61									Gud			
-28	15	61									Gud			
-28	16	61									Jakob			
-28	17	61									Jakob			
-28	18	61										amfora*1		
-28	19	61												
-28	20	61									Jakob			
-28	21	61									Jakob			
-28	22	61									Jakob			
-29	1	62	åker	P planens platssort byts	Haran	P	dag	P	Jakob,Filisteerna,Herdarna,Rakel	P				
-29	2	62										brunn*1,tacka*3,get*3		
-29	3	62										tacka*4,get*3,rulle*1		
-29	4	62									Jakob,Herdarna			
-29	5	62									Jakob,Herdarna			
-29	6	62									Jakob,Herdarna			
-29	7	62									Jakob			
-29	8	62									Herdarna			
-29	9	62												
-29	10	62												
-29	11	62												
-29	12	62												
-29	13	63	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Laban,Lea,Rakel,Ruben,Folket	P				
-29	14	63									Laban			
-29	15	63									Laban			
-29	16	63												
-29	17	63												
-29	18	63									Jakob			
-29	19	63									Laban			
-29	20	63												
-29	21	63									Jakob			
-29	22	63												
-29	23	63												
-29	24	63												
-29	25	63									Jakob			
-29	26	63									Laban			
-29	27	63									Laban			
-29	28	63												
-29	29	63												
-29	30	63												
-29	31	63												
-29	32	63									Lea			
-29	33	63									Lea			
-29	34	63									Lea			
-29	35	63									Lea			
-30	1	64	äng	P planens platssort byts	Haran	P	dag	P	Rakel,Jakob,Lea,Folket,Josef,Laban,Labans söner,Isak,Rakel och Lea	P	Rakel			
-30	2	64									Jakob			
-30	3	64									Rakel			
-30	4	64												
-30	5	64												
-30	6	64									Rakel			
-30	7	64												
-30	8	64									Rakel			
-30	9	64												
-30	10	64												
-30	11	64									Lea			
-30	12	64												
-30	13	64									Lea			
-30	14	64									Rakel			
-30	15	64									Lea,Rakel			
-30	16	64									Lea			
-30	17	64												
-30	18	64									Lea			
-30	19	64												
-30	20	64									Lea			
-30	21	64												
-30	22	64												
-30	23	64									Rakel			
-30	24	64									Rakel			
-30	25	64									Jakob			
-30	26	64									Jakob			
-30	27	64									Laban			
-30	28	64									Laban			
-30	29	64									Jakob			
-30	30	64									Jakob			
-30	31	64									Laban,Jakob			
-30	32	64									Jakob			
-30	33	64									Jakob			
-30	34	64									Laban			
-30	35	64										get*3,tacka*1		
-30	36	64										tacka*3,get*3		
-30	37	64										gren*1		
-30	38	64										gren*1,tacka*3,get*3		
-30	39	64										oxe*1,tacka*1,get*1,åsna*1,gren*1		
-30	40	64										tacka*3,oxe*1,get*3,åsna*1		
-30	41	64										oxe*1,tacka*1,get*1,åsna*1,gren*1,stav*1		
-30	42	64										oxe*1,tacka*1,get*1,åsna*1		
-30	43	64										oxe*2,tacka*2,get*2,kamel*1,åsna*1		
-31	1	64									Labans söner			
-31	2	64												
-31	3	64									Gud			
-31	4	64										tacka*3,get*3		
-31	5	64									Jakob			
-31	6	64									Jakob			
-31	7	64									Jakob			
-31	8	64									Jakob			
-31	9	64									Jakob			
-31	10	64									Jakob			
-31	11	64									Jakob			
-31	12	64									Jakob			
-31	13	64			?Haran	?					Jakob			ort_osaker
-31	14	64			Haran	P					Rakel och Lea			
-31	15	64									Rakel och Lea			
-31	16	64									Rakel och Lea			
-31	17	64										kamel*1		
-31	18	64										oxe*2,tacka*2,get*2		
-31	19	64												
-31	20	64												
-31	21	65	flod	T texten: någon går dit	?Haran	?	dag	P	Isak,Jakob,Laban	P				ort_osaker
-31	22	65			Haran	P								
-31	23	66	berg	T texten: någon går dit	?Haran	?	dag	P	Laban,Jakob,Rakel,Folket	P				ort_osaker
-31	24	66			Haran	P	natt	P			Gud			
-31	25	66			?Haran	?	dag	P						ort_osaker
-31	26	66			Haran	P					Laban			
-31	27	66									Laban			
-31	28	66									Laban			
-31	29	66									Laban			
-31	30	66									Laban			
-31	31	66									Jakob			
-31	32	66									Jakob			
-31	33	66												
-31	34	66												
-31	35	66									Rakel			
-31	36	66									Jakob			
-31	37	66									Jakob			
-31	38	66									Jakob			
-31	39	66									Jakob			
-31	40	66									Jakob			
-31	41	66									Jakob			
-31	42	66									Jakob			
-31	43	66									Laban			
-31	44	66									Laban			
-31	45	66												
-31	46	66									Jakob			
-31	47	66			?Haran	?								ort_osaker
-31	48	66									Laban			ort_osaker
-31	49	66									Laban			ort_osaker
-31	50	66			Haran	P					Laban			
-31	51	66									Laban			
-31	52	66									Laban			
-31	53	66									Laban			
-31	54	66					natt	P				bröd*1		
-31	55	66					dag	P						
-32	1	67	flod	P planens platssort byts	Haran	P	dag	P	Jakob,Esau,Seirs,Budbärarna,Mannen,Ängeln,Israels barn,Folket	P				
-32	2	67			Mahanaim	D					Jakob			ort_hopp
-32	3	67			?Haran	?								ort_osaker,ort_hopp
-32	4	67			Haran	P					Jakob			
-32	5	67									Jakob			
-32	6	67									Budbärarna			
-32	7	67										tacka*4,kamel*1		
-32	8	67									Jakob			
-32	9	67									Jakob			
-32	10	67			?Haran	?					Jakob			ort_osaker
-32	11	67			Haran	P					Jakob			
-32	12	67									Jakob			
-32	13	67					natt	P						
-32	14	67					dag	P				get*3,tacka*1		
-32	15	67										åsna*1,oxe*3		
-32	16	67									Jakob	tacka*3,get*3		
-32	17	67									Jakob			
-32	18	67									Jakob			
-32	19	67									Jakob	tacka*3,get*3		
-32	20	67									Jakob			
-32	21	67					natt	P						
-32	22	67			?Haran	?								ort_osaker
-32	23	67			Haran	P	dag	P						
-32	24	67												
-32	25	67												
-32	26	67									Ängeln,Jakob			
-32	27	67									Ängeln,Jakob			
-32	28	67									Ängeln			
-32	29	67									Jakob,Ängeln			
-32	30	67			Mahanaim	D					Jakob			ort_hopp
-32	31	67			Penuel	D								
-32	32	67			Haran	P								ort_hopp
-33	1	68	stad	P planens platssort byts	Haran	P	dag	P	Esau,Jakob,Lea,Rakel,Josef,Folket,Barnen,Kvinnorna	P				
-33	2	68												
-33	3	68												
-33	4	68												
-33	5	68									Esau,Jakob			
-33	6	68												
-33	7	68												
-33	8	68									Jakob,Esau			
-33	9	68									Esau			
-33	10	68									Jakob			
-33	11	68									Jakob			
-33	12	68									Esau			
-33	13	68									Jakob			
-33	14	68			?Haran	?					Jakob			ort_osaker
-33	15	68			Haran	P					Jakob,Esau			
-33	16	68			?Haran	?								ort_osaker
-33	17	68			Suckot	D						oxe*2,tacka*2,get*2,hydda*1		
-33	18	69	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Sikem,Barnen,Hamor	P				
-33	19	69											Jakob:plats	forslag
-33	20	69			Sikem	D						altare*1	Jakob:plats	forslag
-34	1	70	berg	P planens platssort byts	?Haran	?	dag	P	Döttrarna,Jakob,Lea	P				ort_osaker
-34	2	71	äng	P planens platssort byts	Sikem	D	dag	P	Fursten,Hamor,Sikem,Flickan,Jakob,Simeon,Folket,Männen,Simeon och Levi	P				
-34	3	71			Haran	P								ort_hopp
-34	4	71									Sikem			
-34	5	71										oxe*2,tacka*2,get*2		
-34	6	71												
-34	7	71												
-34	8	71									Hamor			
-34	9	71									Hamor			
-34	10	71									Hamor			
-34	11	71									Sikem			
-34	12	71									Sikem			
-34	13	71												
-34	14	71									Simeon och Levi			
-34	15	71									Simeon och Levi			
-34	16	71									Simeon och Levi			
-34	17	71									Simeon och Levi			
-34	18	71												
-34	19	72	hus	T texten: någon går dit	Haran	P	dag	P	Männen	P				
-34	20	73	stad	T texten: någon går dit	Haran	P	dag	P	Hamor,Sikem,Folket,Simeon,Matteus,Jakob,Männen,Hamor och Sikem,Simeon och Levi	P				
-34	21	73									Hamor och Sikem			
-34	22	73									Hamor och Sikem			
-34	23	73									Hamor och Sikem			
-34	24	73												
-34	25	73										svärd*1		
-34	26	73												
-34	27	73												
-34	28	73										åsna*1		
-34	29	73												
-34	30	73									Jakob			
-34	31	73									Simeon och Levi			
-35	1	74	grav	P planens platssort byts	Lus	D	dag	P	Jakob,Sikem,Folket,Betel,Debora,Mannen,Rakel,Barnmorskan	P	Gud			ort_hopp
-35	2	74			Haran	P					Jakob			ort_hopp
-35	3	74			Lus	D					Jakob			ort_hopp
-35	4	74			Sikem	P								
-35	5	74												
-35	6	74												
-35	7	74										altare*1	Jakob:ort	forslag
-35	8	74											Jakob:ort	forslag
-35	9	74											Jakob:ort	forslag
-35	10	74									Gud		Jakob:ort	forslag
-35	11	74									Gud		Jakob:ort	forslag
-35	12	74									Gud		Jakob:ort	forslag
-35	13	74											Jakob:ort	forslag
-35	14	74										amfora*1	Jakob:ort	forslag
-35	15	74											Jakob:ort	forslag
-35	16	74											Jakob:ort	forslag
-35	17	74									Barnmorskan		Jakob:ort	forslag
-35	18	75	väg	T texten: någon går dit	Sikem	P	dag	P	Barnmorskan,Rakel,Jakob,Ruben,Juda,Simeon,Matteus,Josef,Abraham,Isak,Esau	P			Abraham:död	forslag
-35	19	75											Abraham:död	forslag
-35	20	75											Abraham:död	forslag
-35	21	75										torn*1	Abraham:död	forslag
-35	22	75											Abraham:död	forslag
-35	23	75											Abraham:död	forslag
-35	24	75											Abraham:död	forslag
-35	25	75											Abraham:död	forslag
-35	26	75											Abraham:död	forslag
-35	27	75											Abraham:död	forslag
-35	28	75											Abraham:död	forslag
-35	29	75											Abraham:död	forslag
-36	1	76	öken	P planens platssort byts	Sikem	P	dag	P	Edom,Esau,Ismael,Elifas,Seirs,Rakel,Fursten,Folket,Akan,Aran,Israels barn,Hadad	P				
-36	2	76												
-36	3	76												
-36	4	76												
-36	5	76												
-36	6	76										oxe*2,tacka*2,get*2,åsna*1		
-36	7	76												
-36	8	76			Bosra	D								ort_hopp
-36	9	76												
-36	10	76			Sikem	P								ort_hopp
-36	11	76												
-36	12	76												
-36	13	76												
-36	14	76												
-36	15	76												
-36	16	76			Bosra	D								ort_hopp
-36	17	76												
-36	18	76			Sikem	P								ort_hopp
-36	19	76												
-36	20	76												
-36	21	76			Bosra	D								ort_hopp
-36	22	76			Sikem	P								ort_hopp
-36	23	76												
-36	24	76										åsna*1		
-36	25	76												
-36	26	76												
-36	27	76												
-36	28	76												
-36	29	76												
-36	30	76			Bosra	D								ort_hopp
-36	31	76			Edom	P								
-36	32	76												
-36	33	76												
-36	34	76												
-36	35	76												
-36	36	77	äng	P planens platssort byts	Edom	P	dag	P	Hadad,Saul,Fursten,Esau	P				
-36	37	77												
-36	38	77												
-36	39	77												
-36	40	77												
-36	41	77												
-36	42	77												
-36	43	77												
-37	1	78	åker	P planens platssort byts	Edom	P	dag	P	Jakob,Josef,Sönerna,Ruben m.fl.,Sikem,Mannen,Simeon m.fl.,Ruben	P				
-37	2	78										tacka*4		
-37	3	78			?Edom	?								ort_osaker
-37	4	78												ort_osaker
-37	5	78												ort_osaker
-37	6	78									Josef			ort_osaker
-37	7	78									Josef			ort_osaker
-37	8	78									Ruben m.fl.			ort_osaker
-37	9	78									Josef			ort_osaker
-37	10	78									Jakob			ort_osaker
-37	11	78			Sikem	P								ort_hopp
-37	12	78												
-37	13	78									Jakob,Josef			
-37	14	78									Jakob			
-37	15	78									Mannen			
-37	16	78									Josef			
-37	17	78									Mannen			
-37	18	78												
-37	19	78									Simeon m.fl.			
-37	20	78									Simeon m.fl.			
-37	21	78									Ruben			
-37	22	78									Ruben			
-37	23	78												
-37	24	78										brunn*1		
-37	25	79	väg	T texten: någon går dit	Egypten	P	dag	P	Egypten,Gilead,Ruben m.fl.,Juda,Josef,Köpmännen,Ruben,Jakob,Farao	P		bröd*1,kamel*1,skål*1		
-37	26	79									Juda			
-37	27	79									Juda			
-37	28	79										brunn*1		
-37	29	79										brunn*1		
-37	30	79									Ruben			
-37	31	79												
-37	32	79									Ruben m.fl.			
-37	33	79									Jakob			
-37	34	79										säck*1		
-37	35	79									Jakob			
-37	36	79												
-38	1	80	äng	P planens platssort byts	Egypten	P	dag	P	Hira,Juda,Rakel,Tamar,Folket	P				
-38	2	80												
-38	3	80												
-38	4	80												
-38	5	80			Kesib	D								ort_hopp
-38	6	80			Egypten	P								
-38	7	80												
-38	8	80									Juda			
-38	9	80												
-38	10	80												
-38	11	80									Juda			
-38	12	80			Timna	D								
-38	13	80									Någon			
-38	14	81	väg	T texten: någon går dit	Enajim	D	dag	P	Tamar,Juda,Hira,Männen,Barnmorskan,Egypten,Farao,Josef,Folket	P				
-38	15	81			Egypten	P								ort_hopp
-38	16	81									Juda,Tamar			
-38	17	81									Juda,Tamar			
-38	18	81									Juda,Tamar			
-38	19	81												
-38	20	81										get*1		
-38	21	81			Enajim	D					Hira,Männen			ort_hopp
-38	22	81			Egypten	P					Hira			
-38	23	81									Juda			
-38	24	81									Någon,Juda			
-38	25	81									Budet	stav*1		
-38	26	81									Juda			
-38	27	81												
-38	28	81									Barnmorskan			
-38	29	81									Barnmorskan			
-38	30	81												
-39	1	81												
-39	2	81												
-39	3	81												
-39	4	82	hus	T texten: någon går dit	Egypten	P	dag	P	Josef,Potifars hustru,Männen	P				
-39	5	82												
-39	6	82										bröd*1		
-39	7	82									Potifars hustru			
-39	8	82									Josef			
-39	9	82									Josef			
-39	10	82												
-39	11	82												
-39	12	82									Potifars hustru			
-39	13	82												
-39	14	82									Potifars hustru			
-39	15	82									Potifars hustru			
-39	16	82												
-39	17	82									Potifars hustru			
-39	18	82									Potifars hustru			
-39	19	82									Potifars hustru			
-39	20	82												
-39	21	82												
-39	22	82												
-39	23	82												
-40	1	83	äng	P planens platssort byts	Egypten	P	dag	P	Egypten,Kungen,Farao,Överste munskänken	P				
-40	2	83												
-40	3	84	fängelse	T texten: någon går dit	Egypten	P	dag	P	Befälhavaren,Josef	P				
-40	4	84												
-40	5	84					natt	P						
-40	6	84					dag	P						
-40	7	85	hus	T texten: någon går dit	Egypten	P	dag	P	Josef,Överste munskänken,Överbagaren,Farao,Folket	P	Josef			
-40	8	85									Josef,Överste munskänken och Överbagaren			
-40	9	85									Överste munskänken			
-40	10	85									Överste munskänken			
-40	11	85									Överste munskänken			
-40	12	85									Josef			
-40	13	85									Josef			
-40	14	85									Josef			
-40	15	85									Josef			
-40	16	85									Överbagaren			
-40	17	85									Överbagaren			
-40	18	85									Josef			
-40	19	85									Josef			
-40	20	85												
-40	21	85										bägare*1		
-40	22	85												
-40	23	85												
-41	1	86	nilstrand	T texten, regional variant	Egypten	P	dag	P	Farao,Egypten,Överste munskänken,Josef,Mannen,Pharaoh (2nd)s män,Egyptens,Prästen,Kungen,Folket	P				
-41	2	86										oxe*7		
-41	3	86										oxe*3		
-41	4	86										oxe*3		
-41	5	86										säd*7		
-41	6	86										säd*7		
-41	7	86										axen*1		
-41	8	86					morgon	P						
-41	9	86					dag	P			Överste munskänken			
-41	10	86									Överste munskänken			
-41	11	86					natt	P			Överste munskänken			
-41	12	86					dag	P			Överste munskänken			
-41	13	86									Överste munskänken			
-41	14	86												
-41	15	86									Farao			
-41	16	86									Josef			
-41	17	86									Farao			
-41	18	86									Farao			
-41	19	86									Farao			
-41	20	86									Farao			
-41	21	86									Farao			
-41	22	86									Farao			
-41	23	86									Farao			
-41	24	86									Farao			
-41	25	86									Josef			
-41	26	86									Josef			
-41	27	86									Josef			
-41	28	86									Josef			
-41	29	86									Josef			
-41	30	86									Josef			
-41	31	86									Josef			
-41	32	86									Josef			
-41	33	86									Josef			
-41	34	86									Josef			
-41	35	86									Josef			
-41	36	86									Josef			
-41	37	86												
-41	38	86									Farao			
-41	39	86									Farao			
-41	40	86									Farao			
-41	41	86									Farao			
-41	42	86												
-41	43	86									Pharaoh (2nd)s män	vagn*1		
-41	44	86									Farao			
-41	45	86												
-41	46	86												
-41	47	86												
-41	48	86												
-41	49	87	havet	T texten: någon går dit	Egypten	P	dag	P	Josef,Prästen,Efraim,Egyptens,Folket,Farao,Egypten,Mannen	P				
-41	50	87												
-41	51	87									Josef			
-41	52	87									Josef			
-41	53	87												
-41	54	87										bröd*1		
-41	55	87									Farao	bröd*1		
-41	56	87												
-41	57	87												
-42	1	88	hus	P planens platssort byts	Egypten	P	dag	P	Jakob,Egypten,Josef,Folket,Ruben m.fl.,Ruben,Simeon,Han m.fl.,Lever m.fl.,Juda,Förvaltaren,Männen	P	Jakob			
-42	2	88									Jakob			
-42	3	88												
-42	4	88												
-42	5	88												
-42	6	88												
-42	7	88									Josef,Ruben m.fl.			
-42	8	88												
-42	9	88									Josef			
-42	10	88									Ruben m.fl.			
-42	11	88									Ruben m.fl.			
-42	12	88									Josef			
-42	13	88									Ruben m.fl.			
-42	14	88									Josef			
-42	15	88									Josef			
-42	16	88									Josef			
-42	17	88												
-42	18	88									Josef			
-42	19	88									Josef			
-42	20	88									Josef			
-42	21	88									Ruben m.fl.			
-42	22	88									Ruben			
-42	23	88												
-42	24	88												
-42	25	88										säck*1,pengar*1		
-42	26	88										åsna*1		
-42	27	88										säck*1,åsna*1,pengar*1		
-42	28	88									Han m.fl.,Lever m.fl.			
-42	29	88												
-42	30	88									Ruben m.fl.			
-42	31	88									Ruben m.fl.			
-42	32	88									Ruben m.fl.			
-42	33	88									Ruben m.fl.			
-42	34	88									Ruben m.fl.			
-42	35	88										säck*1		
-42	36	88									Jakob			
-42	37	88									Ruben			
-42	38	88									Jakob			
-43	1	88												
-43	2	88									Jakob			
-43	3	88									Juda			
-43	4	88									Juda			
-43	5	88									Juda			
-43	6	88									Jakob			
-43	7	88									Ruben m.fl.			
-43	8	88									Juda			
-43	9	88									Juda			
-43	10	88									Juda			
-43	11	88									Jakob			
-43	12	88									Jakob			
-43	13	88									Jakob			
-43	14	88									Jakob			
-43	15	88										pengar*1		
-43	16	88									Josef			
-43	17	88												
-43	18	88									Ruben m.fl.			
-43	19	88									Ruben m.fl.			
-43	20	88									Ruben m.fl.			
-43	21	88									Ruben m.fl.			
-43	22	88									Ruben m.fl.			
-43	23	88									Förvaltaren			
-43	24	88										åsna*1		
-43	25	88												
-43	26	88												
-43	27	88									Josef			
-43	28	88									Ruben m.fl.			
-43	29	88									Josef			
-43	30	88												
-43	31	88									Josef			
-43	32	88												
-43	33	88												
-43	34	88												
-44	1	89	äng	P planens platssort byts	Egypten	P	dag	P	Josef,Ruben m.fl.,Förvaltaren,Männen	P	Josef			
-44	2	89									Josef			
-44	3	89					morgon	P				åsna*1		
-44	4	89					dag	P			Josef			
-44	5	89									Josef			
-44	6	89												
-44	7	89									Ruben m.fl.			
-44	8	89									Ruben m.fl.			
-44	9	89									Ruben m.fl.			
-44	10	89									Förvaltaren			
-44	11	89										säck*1		
-44	12	89										bägare*1,säck*1		
-44	13	90	stad	T texten: någon går dit	Egypten	P	dag	P		P		åsna*1		
-44	14	91	hus	T texten: någon går dit	Egypten	P	dag	P	Juda,Han m.fl.,Josef,Farao,Israels barn,Egypten,Jakob,Ruben m.fl.,Seba,Ruben,Saul,Job,Potifars hustru,Barnen,Laban,Lea,Efraim,Prästen,Naaman,Rakel,Männen,Herdarna	P				
-44	15	91									Josef			
-44	16	91									Juda			
-44	17	91									Josef			
-44	18	91									Juda			
-44	19	91									Juda			
-44	20	91									Juda			
-44	21	91									Juda			
-44	22	91									Juda			
-44	23	91									Juda			
-44	24	91									Juda			
-44	25	91									Juda			
-44	26	91									Juda			
-44	27	91									Juda			
-44	28	91									Juda			
-44	29	91									Juda			
-44	30	91									Juda			
-44	31	91									Juda			
-44	32	91									Juda			
-44	33	91									Juda			
-44	34	91									Juda			
-45	1	91									Josef			
-45	2	91												
-45	3	91									Josef			
-45	4	91									Josef			
-45	5	91									Josef			
-45	6	91									Josef			
-45	7	91									Josef			
-45	8	91									Josef			
-45	9	91									Josef			
-45	10	91									Josef			
-45	11	91									Josef			
-45	12	91									Josef			
-45	13	91									Josef			
-45	14	91												
-45	15	91												
-45	16	91												
-45	17	91									Farao			
-45	18	91									Farao			
-45	19	91									Farao			
-45	20	91									Farao			
-45	21	91										vagn*1		
-45	22	91												
-45	23	91										åsna*10,bröd*1		
-45	24	91									Josef			
-45	25	91												
-45	26	91									Ruben m.fl.			
-45	27	91										vagn*1		
-45	28	91									Jakob			
-46	1	91			Beer-Seba	P								
-46	2	91					natt	P			Gud,Jakob			
-46	3	91					dag	P			Gud			
-46	4	91									Gud			
-46	5	91										vagn*1		
-46	6	91			Egypten	P						oxe*2,tacka*2,get*2		
-46	7	91												
-46	8	91												
-46	9	91												
-46	10	91												
-46	11	91												
-46	12	91												
-46	13	91												
-46	14	91												
-46	15	91												
-46	16	91												
-46	17	91												
-46	18	91												
-46	19	91												
-46	20	91												
-46	21	91												
-46	22	91												
-46	23	91												
-46	24	91												
-46	25	91												
-46	26	91												
-46	27	91												
-46	28	91			Gosen	P								
-46	29	91										vagn*1		
-46	30	91									Jakob			
-46	31	91									Josef			
-46	32	91									Josef			
-46	33	91									Josef			
-46	34	91									Josef			
-47	1	92	grav	P planens platssort byts	Gosen	P	dag	P	Josef,Farao,Ruben m.fl.,Jakob,Egyptens,Egypten	P	Josef			
-47	2	92												
-47	3	92									Farao,Ruben m.fl.			
-47	4	92									Ruben m.fl.			
-47	5	92									Farao			
-47	6	92									Farao			
-47	7	92												
-47	8	92									Farao			
-47	9	92									Jakob			
-47	10	92												
-47	11	92												
-47	12	92										bröd*1		
-47	13	92										bröd*1		
-47	14	93	hus	T texten: någon går dit	Gosen	P	dag	P	Egyptens,Josef,Han m.fl.,Egypten,Farao,Prästerna,Jakob,Folket	P		pengar*1		
-47	15	93									Egyptens	pengar*1		
-47	16	93									Josef			
-47	17	93										oxe*2,tacka*4,get*2,bröd*1,häst*1,åsna*1		
-47	18	93									Egyptens			
-47	19	93									Egyptens			
-47	20	93			Egypten	P								
-47	21	93												
-47	22	93												
-47	23	93									Josef			
-47	24	93									Josef			
-47	25	93									Egyptens			
-47	26	93												
-47	27	93												
-47	28	93												
-47	29	93									Jakob			
-47	30	93									Jakob,Josef			
-47	31	93									Jakob	säng*1		
-48	1	94	äng	P planens platssort byts	Egypten	P	dag	P	Budbäraren,Josef,Efraim,Jakob	P	Budbäraren			
-48	2	94									Budbäraren			
-48	3	94									Jakob			
-48	4	94									Jakob			
-48	5	94									Jakob			
-48	6	94									Jakob			
-48	7	94			Betlehem	P					Jakob			ort_hopp
-48	8	94									Jakob			
-48	9	94									Josef,Jakob			
-48	10	94												
-48	11	94									Jakob			
-48	12	94												
-48	13	94												
-48	14	94										kors*1		
-48	15	94									Jakob			
-48	16	94									Jakob			
-48	17	94												
-48	18	94									Josef			
-48	19	94									Jakob			
-48	20	94									Jakob			
-48	21	94									Jakob			
-48	22	94									Jakob			
-49	1	95	åker	P planens platssort byts	Betlehem	P	dag	P	Jakob,Folket	P	Jakob			
-49	2	95									Jakob			
-49	3	95									Jakob			
-49	4	95									Jakob			
-49	5	95									Jakob			
-49	6	95									Jakob			
-49	7	95									Jakob			
-49	8	95									Jakob			
-49	9	95									Jakob			
-49	10	95									Jakob			
-49	11	95									Jakob			
-49	12	95									Jakob			
-49	13	95			Sidon	P					Jakob			ort_hopp
-49	14	95									Jakob			
-49	15	95									Jakob			
-49	16	95									Jakob			
-49	17	95									Jakob			
-49	18	95									Jakob			
-49	19	95									Jakob			
-49	20	95									Jakob			
-49	21	95									Jakob			
-49	22	95									Jakob			
-49	23	95									Jakob			
-49	24	95									Jakob			
-49	25	95									Jakob			
-49	26	95									Jakob			
-49	27	95									Jakob			
-49	28	95												
-49	29	95									Jakob			
-49	30	95									Jakob			
-49	31	95									Jakob			
-49	32	95									Jakob			
-49	33	95										säng*1		
-50	1	96	grav	P planens platssort byts	Sidon	P	dag	P	Josef,Jakob,Folket,Farao,De äldste,Egyptens	P				
-50	2	96												
-50	3	96												
-50	4	96									Josef			
-50	5	96									Josef			
-50	6	96									Farao			
-50	7	96			?Sidon	?								ort_osaker
-50	8	96												ort_osaker
-50	9	96			Sidon	P						vagn*1		
-50	10	97	nilstrand	P planen, regional variant	?Sidon	?	dag	P	De äldste,Budbäraren,Männen	P				ort_osaker
-50	11	97			Sidon	P					Männen			
-50	12	97												
-50	13	98	åker	T texten: någon går dit	?Sidon	?	dag	P	Abraham,Efron,Egypten,Josef,Ruben m.fl.,Barnen,Israels barn	P			Abraham:död	ort_osaker,forslag
-50	14	98			Egypten	P							Abraham:död	forslag
-50	15	98									Ruben m.fl.		Abraham:död	forslag
-50	16	98									Ruben m.fl.		Abraham:död	forslag
-50	17	98									Ruben m.fl.		Abraham:död	forslag
-50	18	98									Ruben m.fl.		Abraham:död	forslag
-50	19	98									Josef		Abraham:död	forslag
-50	20	98									Josef		Abraham:död	forslag
-50	21	98									Josef		Abraham:död	forslag
-50	22	98											Abraham:död	forslag
-50	23	98											Abraham:död	forslag
-50	24	98									Josef		Abraham:död	forslag
-50	25	98									Josef		Abraham:död	forslag
-50	26	98										kista*1	Abraham:död	forslag
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
+1	1	1	rymd	P planens platssort		-	natt	P		P					ort_saknas
+1	2	1													ort_saknas
+1	3	1					dag	P			Gud				ort_saknas
+1	4	1					natt	P							ort_saknas
+1	5	1					kvall	P							ort_saknas
+1	6	2	äng	P planens platssort byts		-	dag	P		P	Gud				ort_saknas
+1	7	2													ort_saknas
+1	8	2					kvall	P							ort_saknas
+1	9	2					dag	P			Gud				ort_saknas
+1	10	3	havet	P planens platssort byts		-	dag	P		P					ort_saknas
+1	11	4	äng	P planens platssort byts		-	dag	P	Folket	P	Gud				ort_saknas
+1	12	4										tuva*10,frukt*1			ort_saknas
+1	13	4					kvall	P							ort_saknas
+1	14	4					dag	P			Gud				ort_saknas
+1	15	4									Gud				ort_saknas
+1	16	5	rymd	P planens platssort byts		-	natt	P	Folket	P					ort_saknas
+1	17	6	äng	P planens platssort byts		-	dag	P	Folket	P					ort_saknas
+1	18	7	rymd	P planens platssort byts		-	natt	P		P					ort_saknas
+1	19	8	äng	P planens platssort byts		-	kvall	P	Folket	P					ort_saknas
+1	20	8					dag	P			Gud				ort_saknas
+1	21	9	havet	P planens platssort byts		-	dag	P	Folket	P		duva*3,örn*3			ort_saknas
+1	22	10	äng	P planens platssort byts		-	dag	P	Folket	P	Gud				ort_saknas
+1	23	10					kvall	P							ort_saknas
+1	24	10					dag	P			Gud				ort_saknas
+1	25	10										oxe*2,tacka*2,get*1,åsna*1,orm*2			ort_saknas
+1	26	10									Gud				ort_saknas
+1	27	10													ort_saknas
+1	28	10									Gud				ort_saknas
+1	29	10									Gud				ort_saknas
+1	30	10									Gud				ort_saknas
+1	31	10					kvall	P							ort_saknas
+2	1	10					dag	P							ort_saknas
+2	2	10													ort_saknas
+2	3	10													ort_saknas
+2	4	10													ort_saknas
+2	5	10										tuva*4			ort_saknas
+2	6	10													ort_saknas
+2	7	10													ort_saknas
+2	8	10													ort_saknas
+2	9	11	örtagård	T texten: någon går dit		-	dag	P	Mannen,Adam,Eva,Kain,Lemek,Noa,Ham,Folket	P					ort_saknas
+2	10	11													ort_saknas
+2	11	11										pengar*1			ort_saknas
+2	12	11										pengar*1			ort_saknas
+2	13	11													ort_saknas
+2	14	11													ort_saknas
+2	15	11													ort_saknas
+2	16	11									Gud				ort_saknas
+2	17	11									Gud				ort_saknas
+2	18	11									Gud				ort_saknas
+2	19	11										oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3			ort_saknas
+2	20	11										oxe*2,tacka*2,duva*3,örn*3,get*1,åsna*1			ort_saknas
+2	21	11													ort_saknas
+2	22	11													ort_saknas
+2	23	11									Adam				ort_saknas
+2	24	11													ort_saknas
+2	25	11													ort_saknas
+3	1	11									ormen	orm*1,oxe*1,tacka*1,get*1,åsna*1			ort_saknas
+3	2	11									Eva	orm*1			ort_saknas
+3	3	11									Eva				ort_saknas
+3	4	11									ormen	orm*1			ort_saknas
+3	5	11									ormen				ort_saknas
+3	6	11										frukt*1			ort_saknas
+3	7	11													ort_saknas
+3	8	11					kvall	P							ort_saknas
+3	9	11					dag	P			Gud				ort_saknas
+3	10	11									Adam				ort_saknas
+3	11	11									Gud				ort_saknas
+3	12	11									Adam				ort_saknas
+3	13	11									Eva,Gud				ort_saknas
+3	14	11									Gud	orm*1			ort_saknas
+3	15	11									Gud				ort_saknas
+3	16	11									Gud				ort_saknas
+3	17	11									Gud				ort_saknas
+3	18	11									Gud				ort_saknas
+3	19	11									Gud				ort_saknas
+3	20	11													ort_saknas
+3	21	11													ort_saknas
+3	22	11									Gud				ort_saknas
+3	23	11													ort_saknas
+3	24	11										svärd*1			ort_saknas
+4	1	11									Eva				ort_saknas
+4	2	11													ort_saknas
+4	3	11										skål*1,säd*1			ort_saknas
+4	4	11										tacka*3,get*3			ort_saknas
+4	5	11													ort_saknas
+4	6	11									Gud				ort_saknas
+4	7	11									Gud				ort_saknas
+4	8	11									Kain				ort_saknas
+4	9	11									Gud,Kain				ort_saknas
+4	10	11									Gud				ort_saknas
+4	11	11									Gud				ort_saknas
+4	12	11									Gud				ort_saknas
+4	13	11									Kain				ort_saknas
+4	14	11									Kain				ort_saknas
+4	15	11									Gud				ort_saknas
+4	16	11													ort_saknas
+4	17	11													ort_saknas
+4	18	11													ort_saknas
+4	19	11													ort_saknas
+4	20	11										oxe*2,tacka*2,get*2			ort_saknas
+4	21	11										harpa*1			ort_saknas
+4	22	11													ort_saknas
+4	23	11									Lemek				ort_saknas
+4	24	11									Lemek				ort_saknas
+4	25	11									Eva				ort_saknas
+4	26	11													ort_saknas
+5	1	11										rulle*1			ort_saknas
+5	2	11													ort_saknas
+5	3	11													ort_saknas
+5	4	11													ort_saknas
+5	5	11													ort_saknas
+5	6	11													ort_saknas
+5	7	11													ort_saknas
+5	8	11													ort_saknas
+5	9	11													ort_saknas
+5	10	11													ort_saknas
+5	11	11													ort_saknas
+5	12	11													ort_saknas
+5	13	11													ort_saknas
+5	14	11													ort_saknas
+5	15	11													ort_saknas
+5	16	11													ort_saknas
+5	17	11													ort_saknas
+5	18	11													ort_saknas
+5	19	11													ort_saknas
+5	20	11													ort_saknas
+5	21	11													ort_saknas
+5	22	11													ort_saknas
+5	23	11													ort_saknas
+5	24	11													ort_saknas
+5	25	11													ort_saknas
+5	26	11													ort_saknas
+5	27	11													ort_saknas
+5	28	11													ort_saknas
+5	29	11									Lemek				ort_saknas
+5	30	11													ort_saknas
+5	31	11													ort_saknas
+5	32	11													ort_saknas
+6	1	11													ort_saknas
+6	2	11													ort_saknas
+6	3	11									Gud				ort_saknas
+6	4	11													ort_saknas
+6	5	11													ort_saknas
+6	6	11													ort_saknas
+6	7	11									Gud				ort_saknas
+6	8	11													ort_saknas
+6	9	11													ort_saknas
+6	10	11													ort_saknas
+6	11	11													ort_saknas
+6	12	11													ort_saknas
+6	13	11									Gud				ort_saknas
+6	14	11									Gud				ort_saknas
+6	15	11									Gud				ort_saknas
+6	16	11									Gud				ort_saknas
+6	17	11									Gud				ort_saknas
+6	18	11									Gud				ort_saknas
+6	19	11									Gud				ort_saknas
+6	20	11									Gud				ort_saknas
+6	21	11									Gud				ort_saknas
+6	22	11													ort_saknas
+7	1	11									Gud				ort_saknas
+7	2	11									Gud				ort_saknas
+7	3	11									Gud				ort_saknas
+7	4	11									Gud				ort_saknas
+7	5	12	sjöstrand	P planens platssort byts		-	dag	P	Noa	P					ort_saknas
+7	6	12													ort_saknas
+7	7	13	havet	P planens platssort byts		-	dag	P	Noa,Folket	P					ort_saknas
+7	8	13										oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3			ort_saknas
+7	9	13													ort_saknas
+7	10	13													ort_saknas
+7	11	14	sjöstrand	P planens platssort byts		-	dag	P	Folket	P		fönster*1			ort_saknas
+7	12	15	havet	P planens platssort byts		-	dag	P	Ham,Noa	P					ort_saknas
+7	13	15													ort_saknas
+7	14	16	sjöstrand	P planens platssort byts		-	dag	P		P		oxe*2,tacka*2,get*2,åsna*1,duva*3,örn*3			ort_saknas
+7	15	17	havet	P planens platssort byts		-	dag	P	Noa	P					ort_saknas
+7	16	18	sjöstrand	P planens platssort byts		-	dag	P		P					ort_saknas
+7	17	19	havet	P planens platssort byts		-	dag	P	Folket	P					ort_saknas
+7	18	19													ort_saknas
+7	19	20	sjöstrand	P planens platssort byts		-	dag	P	Folket	P					ort_saknas
+7	20	20													ort_saknas
+7	21	20										duva*3,örn*3,oxe*2,tacka*2,get*2,åsna*1			ort_saknas
+7	22	21	havet	P planens platssort byts		-	dag	P	Noa	P					ort_saknas
+7	23	21										orm*2,duva*3,örn*3			ort_saknas
+7	24	21													ort_saknas
+8	1	21										oxe*2,tacka*2,get*1,åsna*1			ort_saknas
+8	2	21										fönster*1			ort_saknas
+8	3	21													ort_saknas
+8	4	21													ort_saknas
+8	5	21													ort_saknas
+8	6	21													ort_saknas
+8	7	21													ort_saknas
+8	8	21										duva*1			ort_saknas
+8	9	21										duva*1			ort_saknas
+8	10	21										duva*1			ort_saknas
+8	11	22	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		duva*1			ort_saknas
+8	12	22										duva*1			ort_saknas
+8	13	23	havet	P planens platssort byts		-	dag	P	Noa	P					ort_saknas
+8	14	23													ort_saknas
+8	15	24	sjöstrand	P planens platssort byts		-	dag	P	Noa	P					ort_saknas
+8	16	25	havet	P planens platssort byts		-	dag	P		P	Gud				ort_saknas
+8	17	26	sjöstrand	P planens platssort byts		-	dag	P	Noa	P	Gud				ort_saknas
+8	18	26													ort_saknas
+8	19	27	havet	P planens platssort byts		-	dag	P	Noa	P		oxe*1,tacka*1,get*1,åsna*1,orm*2,duva*3,örn*3			ort_saknas
+8	20	28	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		altare*1,oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3			ort_saknas
+8	21	29	havet	P planens platssort byts		-	dag	P		P	Gud				ort_saknas
+8	22	29					natt	P			Gud				ort_saknas
+9	1	30	sjöstrand	P planens platssort byts		-	dag	P	Noa,Folket	P	Gud				ort_saknas
+9	2	30									Gud				ort_saknas
+9	3	30									Gud				ort_saknas
+9	4	31	havet	P planens platssort byts		-	dag	P	Folket	P	Gud				ort_saknas
+9	5	32	sjöstrand	P planens platssort byts		-	dag	P	Folket	P	Gud				ort_saknas
+9	6	32									Gud				ort_saknas
+9	7	33	havet	P planens platssort byts		-	dag	P		P	Gud				ort_saknas
+9	8	34	sjöstrand	P planens platssort byts		-	dag	P	Noa	P					ort_saknas
+9	9	34									Gud				ort_saknas
+9	10	35	havet	P planens platssort byts		-	dag	P		P	Gud				ort_saknas
+9	11	36	sjöstrand	P planens platssort byts		-	dag	P	Folket	P	Gud				ort_saknas
+9	12	36									Gud				ort_saknas
+9	13	37	havet	P planens platssort byts		-	dag	P	Folket	P	Gud				ort_saknas
+9	14	38	sjöstrand	P planens platssort byts		-	dag	P	Noa,Folket	P	Gud				ort_saknas
+9	15	38									Gud				ort_saknas
+9	16	38									Gud				ort_saknas
+9	17	38									Gud				ort_saknas
+9	18	39	stad	T texten: någon går dit		-	dag	P	Ham,Noa	P					ort_saknas
+9	19	39													ort_saknas
+9	20	39													ort_saknas
+9	21	39										amfora*1			ort_saknas
+9	22	39													ort_saknas
+9	23	39													ort_saknas
+9	24	39													ort_saknas
+9	25	39									Noa				ort_saknas
+9	26	39									Noa				ort_saknas
+9	27	39									Noa				ort_saknas
+9	28	39													ort_saknas
+9	29	39													ort_saknas
+10	1	40	äng	P planens platssort byts		-	dag	P	Elisa,Saba,Seba,Mannen,Filisteerna,Gaza,Folken,Männen,Abraham,Lot,Sara,Sikem,Betel,Egypten,Farao,Egyptens,Folket,Filistéerna	P					ort_saknas
+10	2	40													ort_saknas
+10	3	40													ort_saknas
+10	4	40													ort_saknas
+10	5	40													ort_saknas
+10	6	40													ort_saknas
+10	7	40													ort_saknas
+10	8	40													ort_saknas
+10	9	40													ort_saknas
+10	10	40													ort_saknas
+10	11	40													ort_saknas
+10	12	40													ort_saknas
+10	13	40													ort_saknas
+10	14	40			Sidon	P									
+10	15	40													
+10	16	40													
+10	17	40													
+10	18	40													
+10	19	40			Gaza	P									
+10	20	40													
+10	21	40													
+10	22	40													
+10	23	40										get*2			
+10	24	40													
+10	25	40													
+10	26	40													
+10	27	40													
+10	28	40													
+10	29	40													
+10	30	40													
+10	31	40													
+10	32	40													
+11	1	40			Babel	D									ort_hopp
+11	2	40													
+11	3	40									Männen				
+11	4	40									Männen				
+11	5	40										torn*1			
+11	6	40									Gud				
+11	7	40			Gaza	P					Gud				ort_hopp
+11	8	40			Babel	D									
+11	9	40													
+11	10	40			Gaza	P									ort_hopp
+11	11	40													
+11	12	40													
+11	13	40													
+11	14	40													
+11	15	40													
+11	16	40													
+11	17	40													
+11	18	40													
+11	19	40													
+11	20	40													
+11	21	40													
+11	22	40													
+11	23	40													
+11	24	40													
+11	25	40													
+11	26	40													
+11	27	40													
+11	28	40			Ur	P									
+11	29	40			Haran	P									
+11	30	40													
+11	31	40													
+11	32	40													
+12	1	40									Gud				
+12	2	40									Gud				
+12	3	40									Gud				
+12	4	40													
+12	5	40													
+12	6	40													
+12	7	40									Gud	altare*1			
+12	8	40										altare*1			
+12	9	40													
+12	10	40			Egypten	P									
+12	11	40									Abraham				
+12	12	40									Abraham				
+12	13	40									Abraham				
+12	14	40													
+12	15	40													
+12	16	40										åsna*1,kamel*1			
+12	17	40													
+12	18	40									Farao				
+12	19	40									Farao				
+12	20	40													
+13	1	40													
+13	2	40										oxe*2,tacka*2,get*2,pengar*1			
+13	3	40			Betel	P									
+13	4	40										altare*1			
+13	5	40										oxe*2,tacka*2,get*2			
+13	6	40													
+13	7	40													
+13	8	40									Abraham				
+13	9	40									Abraham				
+13	10	40													
+13	11	40													
+13	12	41	stad	T texten: någon går dit	Sodom	P	dag	P	Abraham,Lot,Folket	P					
+13	13	41													
+13	14	41									Gud				
+13	15	41									Gud				
+13	16	41									Gud				
+13	17	41									Gud				
+13	18	41			Hebron	P						altare*1			
+14	1	42	öken	P planens platssort byts	Hebron	P	dag	P	Arjok,Bera,Kungen,Ham,Tamar,Folket,Kungarna,Lot,Abraham	P					
+14	2	42			Gomorra	P									
+14	3	42													
+14	4	42													
+14	5	42													
+14	6	42													
+14	7	42													
+14	8	42													
+14	9	42													
+14	10	42			Sodom	P									
+14	11	42													
+14	12	42													
+14	13	42													
+14	14	43	hus	T texten: någon går dit	Dan	P	dag	P	Abraham,Kvinnorna,Lot,Kungen,Melkisedek,Bera,Folket	P					
+14	15	43					natt	P							
+14	16	43					dag	P							
+14	17	43			Sodom	P									
+14	18	43										bröd*1,amfora*1			
+14	19	43									Melkisedek				
+14	20	43									Melkisedek				
+14	21	43									Bera				
+14	22	43									Abraham				
+14	23	43									Abraham				
+14	24	43									Abraham				
+15	1	44	äng	P planens platssort byts	Sodom	P	dag	P	Abraham,Folket	P	Gud				
+15	2	44			Damaskus	D					Abraham				ort_hopp
+15	3	44			Damaskus	A					Abraham				
+15	4	44			Sodom	P					Gud				
+15	5	44									Gud				
+15	6	44													
+15	7	44			Ur	D					Gud				ort_hopp
+15	8	44			Ur	A					Abraham				
+15	9	44									Gud				
+15	10	44			Sodom	P						duva*3,örn*3			
+15	11	44													
+15	12	44					natt	P							
+15	13	44					dag	P			Gud				
+15	14	44									Gud				
+15	15	44									Gud				
+15	16	44									Gud				
+15	17	44										ugn*1			
+15	18	44			?Sodom	?					Gud				ort_osaker
+15	19	44			Sodom	P					Gud				
+15	20	44									Gud				
+15	21	44									Gud				
+16	1	45	öken	P planens platssort byts	Sodom	P	dag	P	Hagar,Sara,Abraham,Ängeln,Ismael	P					
+16	2	45									Sara				
+16	3	45													
+16	4	45													
+16	5	45									Sara				
+16	6	45									Abraham				
+16	7	45			?Sodom	?									ort_osaker
+16	8	45			Sodom	P					Hagar,Ängeln				
+16	9	45									Ängeln				
+16	10	45									Ängeln				
+16	11	45									Ängeln				
+16	12	45									Ängeln				
+16	13	45									Hagar				
+16	14	45			Bered	D						brunn*1			
+16	15	45			Sodom	P									ort_hopp
+16	16	45													
+17	1	46	hus	P planens platssort byts	Sodom	P	dag	P	Abraham,Ismael,Folket	P	Gud				
+17	2	46									Gud				
+17	3	46													
+17	4	46									Gud				
+17	5	46									Gud				
+17	6	46									Gud				
+17	7	46									Gud				
+17	8	46									Gud				
+17	9	46									Gud				
+17	10	46									Gud				
+17	11	46									Gud				
+17	12	46									Gud				
+17	13	46									Gud				
+17	14	46									Gud				
+17	15	46									Gud				
+17	16	46									Gud				
+17	17	46									Abraham				
+17	18	46									Abraham				
+17	19	46									Gud				
+17	20	46									Gud				
+17	21	46									Gud				
+17	22	46													
+17	23	46													
+17	24	46													
+17	25	46													
+17	26	46													
+17	27	46										pengar*1			
+18	1	47	äng	P planens platssort byts	Sodom	P	dag	P	Melkisedek,Abraham,Sara,Folket,Männen	P					
+18	2	47													
+18	3	47									Abraham				
+18	4	47									Abraham				
+18	5	47									Abraham,Gud				
+18	6	47									Abraham				
+18	7	47										oxe*2,tacka*2,get*2			
+18	8	47										kruka*1,oxe*1			
+18	9	47									Abraham,Gud				
+18	10	47									Gud				
+18	11	47													
+18	12	47									Sara				
+18	13	47									Gud				
+18	14	47									Gud				
+18	15	47									Gud,Sara				
+18	16	48	väg	T texten: någon går dit	Sodom	P	dag	P	Abraham,Männen,Folket	P					
+18	17	48									Gud				
+18	18	48									Gud				
+18	19	48									Gud				
+18	20	48									Gud				
+18	21	48									Gud				
+18	22	48													
+18	23	48									Abraham				
+18	24	48									Abraham				
+18	25	48									Abraham				
+18	26	48									Gud				
+18	27	48									Abraham				
+18	28	48									Abraham,Gud				
+18	29	48									Abraham,Gud				
+18	30	48									Abraham,Gud				
+18	31	48									Abraham,Gud				
+18	32	48									Abraham,Gud				
+18	33	48													
+19	1	49	stad	P planens platssort byts	Sodom	P	dag	P	Lot,Änglarna	P					
+19	2	49									Änglarna,Lot				
+19	3	50	hus	T texten: någon går dit	Sodom	P	dag	P	Männen,Lot,Änglarna,Folket	P		bröd*1			
+19	4	50													
+19	5	50									Männen				
+19	6	51	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Männen	P			Lot		
+19	7	51									Lot				
+19	8	51									Lot				
+19	9	51									Männen				
+19	10	52	hus	T texten: någon går dit	Sodom	P	dag	P	Lot,Männen,Änglarna	P			Lot		
+19	11	52													
+19	12	52									Änglarna				
+19	13	52									Änglarna				
+19	14	52									Lot				
+19	15	52									Änglarna				
+19	16	53	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Änglarna,Abraham,Dottern,Sara,Abimelek,Männen,Folket	P					
+19	17	53									Änglarna				
+19	18	53									Lot				
+19	19	53									Lot				
+19	20	53									Lot				
+19	21	53									Änglarna				
+19	22	53									Änglarna				
+19	23	53													
+19	24	53										eld*1			
+19	25	53													
+19	26	53													
+19	27	53													
+19	28	53										ugn*1			
+19	29	53													
+19	30	53													
+19	31	53									Dottern				
+19	32	53									Dottern				
+19	33	53					natt	P				amfora*1			
+19	34	53					dag	P			Dottern				
+19	35	53					natt	P				amfora*1			
+19	36	53					dag	P							
+19	37	53													
+19	38	53													
+20	1	53													
+20	2	53			Gerar	D					Abraham				ort_hopp
+20	3	53			Sodom	P	natt	P			Gud				
+20	4	53					dag	P			Abimelek				
+20	5	53									Abimelek				
+20	6	53									Gud				
+20	7	53									Gud				
+20	8	53													
+20	9	53									Abimelek				
+20	10	53									Abimelek				
+20	11	53									Abraham				
+20	12	53									Abraham				
+20	13	53									Abraham				
+20	14	53													
+20	15	53									Abimelek				
+20	16	53									Abimelek				
+20	17	53													
+20	18	53													
+21	1	54	öken	P planens platssort byts	Sodom	P	dag	P	Sara,Abraham,Isak,Hagar,Ängeln,Egyptens,Abimelek,Seba,Abimelek och Pikol	P					
+21	2	54													
+21	3	54													
+21	4	54													
+21	5	54													
+21	6	54									Sara				
+21	7	54									Sara				
+21	8	54													
+21	9	54													
+21	10	54									Sara				
+21	11	54													
+21	12	54									Gud				
+21	13	54									Gud				
+21	14	54			Beer	D						bröd*1,säck*1			
+21	15	54			Beer	A						säck*1			
+21	16	54									Hagar				
+21	17	54									Ängeln				
+21	18	54									Ängeln				
+21	19	54			Sodom	P						säck*1			
+21	20	54													
+21	21	54			?Sodom	?									ort_osaker
+21	22	54			Sodom	P					Abimelek och Pikol				
+21	23	54									Abimelek och Pikol				
+21	24	54									Abraham				
+21	25	54													
+21	26	54									Abimelek				
+21	27	54													
+21	28	54										tacka*7,get*3			
+21	29	54									Abimelek				
+21	30	54									Abraham				
+21	31	54			Beer	D									
+21	32	54			Beer-Seba	P									
+21	33	54													
+21	34	54													
+22	1	55	berg	P planens platssort byts	Beer-Seba	P	dag	P	Abraham,Isak,Egyptens,Ängeln,Mannen,Seba,Budbäraren,Rebecka	P	Abraham,Gud				
+22	2	55									Gud				
+22	3	55										åsna*1			
+22	4	55													
+22	5	55									Abraham				
+22	6	55										eld*1			
+22	7	55									Abraham,Isak				
+22	8	55									Abraham				
+22	9	55										altare*1			
+22	10	55													
+22	11	55									Abraham,Ängeln				
+22	12	55									Ängeln				
+22	13	55										tacka*1			
+22	14	55													
+22	15	55													
+22	16	55									Ängeln				
+22	17	55									Ängeln				
+22	18	55									Ängeln				
+22	19	55													
+22	20	55									Budbäraren				
+22	21	55									Budbäraren				
+22	22	55									Budbäraren				
+22	23	55													
+22	24	55													
+23	1	56	grav	P planens platssort byts	Beer-Seba	P	dag	P	Sara,Abraham,Männen,Folket	P					
+23	2	56													
+23	3	56													
+23	4	56									Abraham				
+23	5	56													
+23	6	56									Männen				
+23	7	56													
+23	8	56									Abraham				
+23	9	56			Hebron	D					Abraham				
+23	10	57	stad	T texten: någon går dit	Beer-Seba	P	dag	P	Abraham,Efron,Sara,Tjänaren,Abrahams främste tjänare,Kvinnorna,Rebecka,Flickan,Mannen,Laban,Folket	P					
+23	11	57									Efron				
+23	12	57													
+23	13	57									Abraham				
+23	14	57													
+23	15	57									Efron				
+23	16	57										pengar*1			
+23	17	57			Hebron	D									
+23	18	57			Beer-Seba	P									
+23	19	57													
+23	20	57													
+24	1	57													
+24	2	57									Abraham				
+24	3	57									Abraham				
+24	4	57									Abraham				
+24	5	57									Abrahams främste tjänare				
+24	6	57									Abraham				
+24	7	57									Abraham				
+24	8	57									Abraham				
+24	9	57													
+24	10	57			?Beer-Seba	?						kamel*10			ort_osaker
+24	11	57			Beer-Seba	P						kamel*1			
+24	12	57									Abrahams främste tjänare				
+24	13	57									Abrahams främste tjänare				
+24	14	57									Abrahams främste tjänare				
+24	15	57										kruka*1			
+24	16	57										kruka*1			
+24	17	57									Abrahams främste tjänare				
+24	18	57									Rebecka	kruka*1			
+24	19	57									Rebecka				
+24	20	57										kruka*1,brunn*1,kamel*1			
+24	21	57													
+24	22	57										kamel*1,pengar*10			
+24	23	57									Abrahams främste tjänare				
+24	24	57									Rebecka				
+24	25	57									Rebecka				
+24	26	57													
+24	27	57									Abrahams främste tjänare				
+24	28	57													
+24	29	57													
+24	30	57										kamel*1			
+24	31	57									Laban				
+24	32	58	hus	T texten: någon går dit	Beer-Seba	P	dag	P	Abrahams främste tjänare,Laban,Rebecka,Tjänaren,Folket,Laban och Betuel,Männen,Laban och Rebeckas mor	P		kamel*1			
+24	33	58									Abrahams främste tjänare,Laban				
+24	34	58									Abrahams främste tjänare				
+24	35	58									Abrahams främste tjänare				
+24	36	58									Abrahams främste tjänare				
+24	37	58									Abrahams främste tjänare				
+24	38	58									Abrahams främste tjänare				
+24	39	58									Abrahams främste tjänare				
+24	40	58									Abrahams främste tjänare				
+24	41	58									Abrahams främste tjänare				
+24	42	58									Abrahams främste tjänare				
+24	43	58									Abrahams främste tjänare				
+24	44	58									Abrahams främste tjänare				
+24	45	58									Abrahams främste tjänare				
+24	46	58									Abrahams främste tjänare	kruka*1			
+24	47	58									Abrahams främste tjänare				
+24	48	58									Abrahams främste tjänare				
+24	49	58									Abrahams främste tjänare				
+24	50	58									Laban och Betuel				
+24	51	58									Laban och Betuel				
+24	52	58													
+24	53	58													
+24	54	58					natt	P			Abrahams främste tjänare				
+24	55	58					dag	P			Laban och Rebeckas mor				
+24	56	58									Abrahams främste tjänare				
+24	57	58									Laban och Rebeckas mor				
+24	58	58									Laban och Rebeckas mor,Rebecka				
+24	59	58													
+24	60	58									Laban och Rebeckas mor				
+24	61	58										kamel*1			
+24	62	59	väg	T texten: någon går dit	Beer-Seba	P	dag	P	Isak,Rebecka,Abrahams främste tjänare,Tjänaren,Abraham,Saba,Ismael,Sara,Hagar,Hadad,Egypten,Folket,Barnen,Esau,Jakob,Abimelek,Filisteerna,Herden,Seba,Tjänarna,Filistéerna,Herdarna	P		brunn*1			
+24	63	59										kamel*1			
+24	64	59										kamel*1			
+24	65	59									Rebecka,Abrahams främste tjänare				
+24	66	59													
+24	67	59													
+25	1	59													
+25	2	59													
+25	3	59													
+25	4	59													
+25	5	59													
+25	6	59													
+25	7	59													
+25	8	59													
+25	9	59			?Beer-Seba	?									ort_osaker
+25	10	59			Beer-Seba	P									
+25	11	59			?Beer-Seba	?						brunn*1			ort_osaker
+25	12	59			Beer-Seba	P									
+25	13	59													
+25	14	59													
+25	15	59													
+25	16	59													
+25	17	59													
+25	18	59													
+25	19	59													
+25	20	59			?Beer-Seba	?									ort_osaker
+25	21	59			Beer-Seba	P									
+25	22	59									Rebecka				
+25	23	59									Gud				
+25	24	59													
+25	25	59													
+25	26	59													
+25	27	59													
+25	28	59													
+25	29	59													
+25	30	59									Esau				
+25	31	59									Jakob				
+25	32	59									Esau				
+25	33	59									Jakob				
+25	34	59										bröd*1			
+26	1	59													
+26	2	59									Gud				
+26	3	59									Gud				
+26	4	59									Gud				
+26	5	59									Gud				
+26	6	59													
+26	7	59									Isak				
+26	8	59													
+26	9	59									Abimelek,Isak				
+26	10	59									Abimelek				
+26	11	59									Abimelek				
+26	12	59													
+26	13	59													
+26	14	59													
+26	15	59										brunn*1			
+26	16	59									Abimelek				
+26	17	59													
+26	18	59													
+26	19	59										brunn*1			
+26	20	59									Herden	brunn*1			
+26	21	59										brunn*1			
+26	22	59									Isak	brunn*1			
+26	23	59													
+26	24	59					natt	P			Gud				
+26	25	59					dag	P				altare*1,brunn*1			
+26	26	59													
+26	27	59									Isak				
+26	28	59									Abimelek				
+26	29	59									Abimelek				
+26	30	59													
+26	31	59													
+26	32	59									Tjänarna	brunn*1			
+26	33	59													
+26	34	59													
+26	35	59													
+27	1	59									Esau,Isak				
+27	2	59									Isak				
+27	3	59									Isak				
+27	4	59									Isak				
+27	5	59													
+27	6	59									Rebecka				
+27	7	59									Rebecka				
+27	8	59									Rebecka				
+27	9	59									Rebecka				
+27	10	59									Rebecka				
+27	11	59									Jakob				
+27	12	59									Jakob				
+27	13	59									Rebecka				
+27	14	59													
+27	15	60	hus	P planens platssort byts	Beer-Seba	P	dag	P	Jakob,Rebecka,Isak,Esau	P					
+27	16	60										get*1			
+27	17	60										bröd*1			
+27	18	60									Isak,Jakob				
+27	19	60									Jakob				
+27	20	60									Isak,Jakob				
+27	21	60									Isak				
+27	22	60									Isak				
+27	23	60													
+27	24	60									Isak,Jakob				
+27	25	60									Isak				
+27	26	60									Isak				
+27	27	60									Isak				
+27	28	60									Isak				
+27	29	60									Isak				
+27	30	60													
+27	31	60									Esau				
+27	32	60									Isak,Esau				
+27	33	60									Isak				
+27	34	60									Esau				
+27	35	60									Isak				
+27	36	60									Esau				
+27	37	60									Isak				
+27	38	60									Esau				
+27	39	60									Isak				
+27	40	60									Isak				
+27	41	60									Esau				
+27	42	60									Rebecka				
+27	43	60			Beer-Seba	A					Rebecka				
+27	44	60									Rebecka				
+27	45	60									Rebecka				
+27	46	60									Rebecka				
+28	1	61	äng	P planens platssort byts	Beer-Seba	A	dag	P	Isak,Jakob,Laban,Rebecka,Esau,Ismael,Seba,Betel,Folket	P	Isak				
+28	2	61									Isak				
+28	3	61									Isak				
+28	4	61									Isak				
+28	5	61			Haran	P									
+28	6	61													
+28	7	61													
+28	8	61													
+28	9	61													
+28	10	61													
+28	11	61					natt	P							
+28	12	61					dag	P							
+28	13	61									Gud				
+28	14	61									Gud				
+28	15	61									Gud				
+28	16	61									Jakob				
+28	17	61									Jakob				
+28	18	61										amfora*1			
+28	19	61													
+28	20	61									Jakob				
+28	21	61									Jakob				
+28	22	61									Jakob				
+29	1	62	åker	P planens platssort byts	Haran	P	dag	P	Jakob,Filisteerna,Herdarna,Rakel	P					
+29	2	62										brunn*1,tacka*3,get*3			
+29	3	62										tacka*4,get*3,rulle*1			
+29	4	62									Jakob,Herdarna				
+29	5	62									Jakob,Herdarna				
+29	6	62									Jakob,Herdarna				
+29	7	62									Jakob				
+29	8	62									Herdarna				
+29	9	62													
+29	10	62													
+29	11	62													
+29	12	62													
+29	13	63	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Laban,Lea,Rakel,Ruben,Folket	P					
+29	14	63									Laban				
+29	15	63									Laban				
+29	16	63													
+29	17	63													
+29	18	63									Jakob				
+29	19	63									Laban				
+29	20	63													
+29	21	63									Jakob				
+29	22	63													
+29	23	63													
+29	24	63													
+29	25	63									Jakob				
+29	26	63									Laban				
+29	27	63									Laban				
+29	28	63													
+29	29	63													
+29	30	63													
+29	31	63													
+29	32	63									Lea				
+29	33	63									Lea				
+29	34	63									Lea				
+29	35	63									Lea				
+30	1	64	äng	P planens platssort byts	Haran	P	dag	P	Rakel,Jakob,Lea,Folket,Josef,Laban,Labans söner,Isak,Rakel och Lea	P	Rakel				
+30	2	64									Jakob				
+30	3	64									Rakel				
+30	4	64													
+30	5	64													
+30	6	64									Rakel				
+30	7	64													
+30	8	64									Rakel				
+30	9	64													
+30	10	64													
+30	11	64									Lea				
+30	12	64													
+30	13	64									Lea				
+30	14	64									Rakel				
+30	15	64									Lea,Rakel				
+30	16	64									Lea				
+30	17	64													
+30	18	64									Lea				
+30	19	64													
+30	20	64									Lea				
+30	21	64													
+30	22	64													
+30	23	64									Rakel				
+30	24	64									Rakel				
+30	25	64									Jakob				
+30	26	64									Jakob				
+30	27	64									Laban				
+30	28	64									Laban				
+30	29	64									Jakob				
+30	30	64									Jakob				
+30	31	64									Laban,Jakob				
+30	32	64									Jakob				
+30	33	64									Jakob				
+30	34	64									Laban				
+30	35	64										get*3,tacka*1			
+30	36	64										tacka*3,get*3			
+30	37	64										gren*1			
+30	38	64										gren*1,tacka*3,get*3			
+30	39	64										oxe*1,tacka*1,get*1,åsna*1,gren*1			
+30	40	64										tacka*3,oxe*1,get*3,åsna*1			
+30	41	64										oxe*1,tacka*1,get*1,åsna*1,gren*1,stav*1			
+30	42	64										oxe*1,tacka*1,get*1,åsna*1			
+30	43	64										oxe*2,tacka*2,get*2,kamel*1,åsna*1			
+31	1	64									Labans söner				
+31	2	64													
+31	3	64									Gud				
+31	4	64										tacka*3,get*3			
+31	5	64									Jakob				
+31	6	64									Jakob				
+31	7	64									Jakob				
+31	8	64									Jakob				
+31	9	64									Jakob				
+31	10	64									Jakob				
+31	11	64									Jakob				
+31	12	64									Jakob				
+31	13	64			?Haran	?					Jakob				ort_osaker
+31	14	64			Haran	P					Rakel och Lea				
+31	15	64									Rakel och Lea				
+31	16	64									Rakel och Lea				
+31	17	64										kamel*1			
+31	18	64										oxe*2,tacka*2,get*2			
+31	19	64													
+31	20	64													
+31	21	65	flod	T texten: någon går dit	?Haran	?	dag	P	Isak,Jakob,Laban	P					ort_osaker
+31	22	65			Haran	P									
+31	23	66	berg	T texten: någon går dit	?Haran	?	dag	P	Laban,Jakob,Rakel,Folket	P					ort_osaker
+31	24	66			Haran	P	natt	P			Gud				
+31	25	66			?Haran	?	dag	P							ort_osaker
+31	26	66			Haran	P					Laban				
+31	27	66									Laban				
+31	28	66									Laban				
+31	29	66									Laban				
+31	30	66									Laban				
+31	31	66									Jakob				
+31	32	66									Jakob				
+31	33	66													
+31	34	66													
+31	35	66									Rakel				
+31	36	66									Jakob				
+31	37	66									Jakob				
+31	38	66									Jakob				
+31	39	66									Jakob				
+31	40	66									Jakob				
+31	41	66									Jakob				
+31	42	66									Jakob				
+31	43	66									Laban				
+31	44	66									Laban				
+31	45	66													
+31	46	66									Jakob				
+31	47	66			?Haran	?									ort_osaker
+31	48	66									Laban				ort_osaker
+31	49	66									Laban				ort_osaker
+31	50	66			Haran	P					Laban				
+31	51	66									Laban				
+31	52	66									Laban				
+31	53	66									Laban				
+31	54	66					natt	P				bröd*1			
+31	55	66					dag	P							
+32	1	67	flod	P planens platssort byts	Haran	P	dag	P	Jakob,Esau,Seirs,Budbärarna,Mannen,Ängeln,Israels barn,Folket	P					
+32	2	67			Mahanaim	D					Jakob				
+32	3	67			Mahanaim	A									
+32	4	67									Jakob				
+32	5	67									Jakob				
+32	6	67			Haran	P					Budbärarna				
+32	7	67										tacka*4,kamel*1			
+32	8	67									Jakob				
+32	9	67									Jakob				
+32	10	67			?Haran	?					Jakob				ort_osaker
+32	11	67			Haran	P					Jakob				
+32	12	67									Jakob				
+32	13	67					natt	P							
+32	14	67					dag	P				get*3,tacka*1			
+32	15	67										åsna*1,oxe*3			
+32	16	67									Jakob	tacka*3,get*3			
+32	17	67									Jakob				
+32	18	67									Jakob				
+32	19	67									Jakob	tacka*3,get*3			
+32	20	67									Jakob				
+32	21	67					natt	P							
+32	22	67			?Haran	?									ort_osaker
+32	23	67			Haran	P	dag	P							
+32	24	67													
+32	25	67													
+32	26	67									Ängeln,Jakob				
+32	27	67									Ängeln,Jakob				
+32	28	67									Ängeln				
+32	29	67									Jakob,Ängeln				
+32	30	67			Mahanaim	D					Jakob				ort_hopp
+32	31	67			Penuel	D									
+32	32	67			Penuel	A									
+33	1	68	stad	P planens platssort byts	Penuel	A	dag	P	Esau,Jakob,Lea,Rakel,Josef,Folket,Barnen,Kvinnorna	P					
+33	2	68													
+33	3	68			Haran	P									
+33	4	68													
+33	5	68									Esau,Jakob				
+33	6	68													
+33	7	68													
+33	8	68									Jakob,Esau				
+33	9	68									Esau				
+33	10	68									Jakob				
+33	11	68									Jakob				
+33	12	68									Esau				
+33	13	68									Jakob				
+33	14	68			?Haran	?					Jakob				ort_osaker
+33	15	68			Haran	P					Jakob,Esau				
+33	16	68			?Haran	?									ort_osaker
+33	17	68			Suckot	D						oxe*2,tacka*2,get*2,hydda*1			
+33	18	69	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Sikem,Barnen,Hamor	P			Jakob		
+33	19	69												Jakob:plats	forslag
+33	20	69			Sikem	D						altare*1		Jakob:plats	forslag
+34	1	70	berg	P planens platssort byts	?Haran	?	dag	P	Döttrarna,Jakob,Lea	P					ort_osaker
+34	2	71	äng	P planens platssort byts	Sikem	D	dag	P	Fursten,Hamor,Sikem,Flickan,Jakob,Simeon,Folket,Männen,Simeon och Levi	P					
+34	3	71			Sikem	A									
+34	4	71									Sikem				
+34	5	71			Haran	P						oxe*2,tacka*2,get*2			
+34	6	71													
+34	7	71													
+34	8	71									Hamor				
+34	9	71									Hamor				
+34	10	71									Hamor				
+34	11	71									Sikem				
+34	12	71									Sikem				
+34	13	71													
+34	14	71									Simeon och Levi				
+34	15	71									Simeon och Levi				
+34	16	71									Simeon och Levi				
+34	17	71									Simeon och Levi				
+34	18	71													
+34	19	72	hus	T texten: någon går dit	Haran	P	dag	P	Männen	P					
+34	20	73	stad	T texten: någon går dit	Haran	P	dag	P	Hamor,Sikem,Folket,Simeon,Matteus,Jakob,Männen,Hamor och Sikem,Simeon och Levi	P			Hamor		
+34	21	73									Hamor och Sikem				
+34	22	73									Hamor och Sikem				
+34	23	73									Hamor och Sikem				
+34	24	73													
+34	25	73										svärd*1			
+34	26	73													
+34	27	73													
+34	28	73										åsna*1			
+34	29	73													
+34	30	73									Jakob				
+34	31	73									Simeon och Levi				
+35	1	74	grav	P planens platssort byts	Lus	D	dag	P	Jakob,Sikem,Folket,Betel,Debora,Mannen,Rakel,Barnmorskan	P	Gud				ort_hopp
+35	2	74			Haran	P					Jakob				ort_hopp
+35	3	74			Lus	D					Jakob				ort_hopp
+35	4	74			Sikem	P									
+35	5	74													
+35	6	74													
+35	7	74										altare*1		Jakob:ort	forslag
+35	8	74												Jakob:ort	forslag
+35	9	74												Jakob:ort	forslag
+35	10	74									Gud			Jakob:ort	forslag
+35	11	74									Gud			Jakob:ort	forslag
+35	12	74									Gud			Jakob:ort	forslag
+35	13	74												Jakob:ort	forslag
+35	14	74										amfora*1		Jakob:ort	forslag
+35	15	74												Jakob:ort	forslag
+35	16	74												Jakob:ort	forslag
+35	17	74									Barnmorskan			Jakob:ort	forslag
+35	18	75	väg	T texten: någon går dit	Sikem	P	dag	P	Barnmorskan,Rakel,Jakob,Ruben,Juda,Simeon,Matteus,Josef,Abraham,Isak,Esau	P				Abraham:död	forslag
+35	19	75												Abraham:död	forslag
+35	20	75												Abraham:död	forslag
+35	21	75										torn*1		Abraham:död	forslag
+35	22	75												Abraham:död	forslag
+35	23	75												Abraham:död	forslag
+35	24	75												Abraham:död	forslag
+35	25	75												Abraham:död	forslag
+35	26	75												Abraham:död	forslag
+35	27	75												Abraham:död	forslag
+35	28	75												Abraham:död	forslag
+35	29	75												Abraham:död	forslag
+36	1	76	öken	P planens platssort byts	Sikem	P	dag	P	Edom,Esau,Ismael,Elifas,Seirs,Rakel,Fursten,Folket,Akan,Aran,Israels barn,Hadad	P					
+36	2	76													
+36	3	76													
+36	4	76													
+36	5	76													
+36	6	76										oxe*2,tacka*2,get*2,åsna*1			
+36	7	76													
+36	8	76			Bosra	D									ort_hopp
+36	9	76													
+36	10	76			Sikem	P									ort_hopp
+36	11	76													
+36	12	76													
+36	13	76													
+36	14	76													
+36	15	76													
+36	16	76			Bosra	D									ort_hopp
+36	17	76													
+36	18	76			Sikem	P									ort_hopp
+36	19	76													
+36	20	76													
+36	21	76			Bosra	D									ort_hopp
+36	22	76			Sikem	P									ort_hopp
+36	23	76													
+36	24	76										åsna*1			
+36	25	76													
+36	26	76													
+36	27	76													
+36	28	76													
+36	29	76													
+36	30	76			Bosra	D									ort_hopp
+36	31	76			Edom	P									
+36	32	76													
+36	33	76													
+36	34	76													
+36	35	76													
+36	36	77	äng	P planens platssort byts	Edom	P	dag	P	Hadad,Saul,Fursten,Esau	P					
+36	37	77													
+36	38	77													
+36	39	77													
+36	40	77													
+36	41	77													
+36	42	77													
+36	43	77													
+37	1	78	åker	P planens platssort byts	Edom	P	dag	P	Jakob,Josef,Sönerna,Ruben m.fl.,Sikem,Mannen,Simeon m.fl.,Ruben	P					
+37	2	78										tacka*4			
+37	3	78			?Edom	?									ort_osaker
+37	4	78													ort_osaker
+37	5	78													ort_osaker
+37	6	78									Josef				ort_osaker
+37	7	78									Josef				ort_osaker
+37	8	78									Ruben m.fl.				ort_osaker
+37	9	78									Josef				ort_osaker
+37	10	78									Jakob				ort_osaker
+37	11	78			Edom	A									
+37	12	78			Sikem	P									
+37	13	78									Jakob,Josef				
+37	14	78									Jakob				
+37	15	78									Mannen				
+37	16	78									Josef				
+37	17	78									Mannen				
+37	18	78													
+37	19	78									Simeon m.fl.				
+37	20	78									Simeon m.fl.				
+37	21	78									Ruben				
+37	22	78									Ruben				
+37	23	78													
+37	24	78										brunn*1			
+37	25	79	väg	T texten: någon går dit	Egypten	P	dag	P	Egypten,Gilead,Ruben m.fl.,Juda,Josef,Köpmännen,Ruben,Jakob,Farao	P		bröd*1,kamel*1,skål*1			
+37	26	79									Juda				
+37	27	79									Juda				
+37	28	79										brunn*1			
+37	29	79										brunn*1			
+37	30	79									Ruben				
+37	31	79													
+37	32	79									Ruben m.fl.				
+37	33	79									Jakob				
+37	34	79										säck*1			
+37	35	79									Jakob				
+37	36	79													
+38	1	80	äng	P planens platssort byts	Egypten	P	dag	P	Hira,Juda,Rakel,Tamar,Folket	P					
+38	2	80													
+38	3	80													
+38	4	80													
+38	5	80			Kesib	D									
+38	6	80			Egypten	P									
+38	7	80													
+38	8	80									Juda				
+38	9	80													
+38	10	80													
+38	11	80									Juda				
+38	12	80			Timna	D									
+38	13	80									Någon				
+38	14	81	väg	T texten: någon går dit	Enajim	D	dag	P	Tamar,Juda,Hira,Männen,Barnmorskan,Egypten,Farao,Josef,Folket	P					
+38	15	81			Enajim	A									
+38	16	81									Juda,Tamar				
+38	17	81									Juda,Tamar				
+38	18	81									Juda,Tamar				
+38	19	81			Egypten	P									
+38	20	81										get*1			
+38	21	81			Enajim	D					Hira,Männen				ort_hopp
+38	22	81			Egypten	P					Hira				
+38	23	81									Juda				
+38	24	81									Någon,Juda				
+38	25	81									Budet	stav*1			
+38	26	81									Juda				
+38	27	81													
+38	28	81									Barnmorskan				
+38	29	81									Barnmorskan				
+38	30	81													
+39	1	81													
+39	2	81													
+39	3	81													
+39	4	82	hus	T texten: någon går dit	Egypten	P	dag	P	Josef,Potifars hustru,Männen	P					
+39	5	82													
+39	6	82										bröd*1			
+39	7	82									Potifars hustru				
+39	8	82									Josef				
+39	9	82									Josef				
+39	10	82													
+39	11	82													
+39	12	82									Potifars hustru				
+39	13	82													
+39	14	82									Potifars hustru				
+39	15	82									Potifars hustru				
+39	16	82													
+39	17	82									Potifars hustru				
+39	18	82									Potifars hustru				
+39	19	82									Potifars hustru				
+39	20	82													
+39	21	82													
+39	22	82													
+39	23	82													
+40	1	83	äng	P planens platssort byts	Egypten	P	dag	P	Egypten,Kungen,Farao,Överste munskänken	P					
+40	2	83													
+40	3	84	fängelse	T texten: någon går dit	Egypten	P	dag	P	Befälhavaren,Josef	P					
+40	4	84													
+40	5	84					natt	P							
+40	6	84					dag	P							
+40	7	85	hus	T texten: någon går dit	Egypten	P	dag	P	Josef,Överste munskänken,Överbagaren,Farao,Folket	P	Josef				
+40	8	85									Josef,Överste munskänken och Överbagaren				
+40	9	85									Överste munskänken				
+40	10	85									Överste munskänken				
+40	11	85									Överste munskänken				
+40	12	85									Josef				
+40	13	85									Josef				
+40	14	85									Josef				
+40	15	85									Josef				
+40	16	85									Överbagaren				
+40	17	85									Överbagaren				
+40	18	85									Josef				
+40	19	85									Josef				
+40	20	85													
+40	21	85										bägare*1			
+40	22	85													
+40	23	85													
+41	1	86	nilstrand	T texten, regional variant	Egypten	P	dag	P	Farao,Egypten,Överste munskänken,Josef,Mannen,Pharaoh (2nd)s män,Egyptens,Prästen,Kungen,Folket	P					
+41	2	86										oxe*7			
+41	3	86										oxe*3			
+41	4	86										oxe*3			
+41	5	86										säd*7			
+41	6	86										säd*7			
+41	7	86										axen*1			
+41	8	86					morgon	P							
+41	9	86					dag	P			Överste munskänken				
+41	10	86									Överste munskänken				
+41	11	86					natt	P			Överste munskänken				
+41	12	86					dag	P			Överste munskänken				
+41	13	86									Överste munskänken				
+41	14	86													
+41	15	86									Farao				
+41	16	86									Josef				
+41	17	86									Farao				
+41	18	86									Farao				
+41	19	86									Farao				
+41	20	86									Farao				
+41	21	86									Farao				
+41	22	86									Farao				
+41	23	86									Farao				
+41	24	86									Farao				
+41	25	86									Josef				
+41	26	86									Josef				
+41	27	86									Josef				
+41	28	86									Josef				
+41	29	86									Josef				
+41	30	86									Josef				
+41	31	86									Josef				
+41	32	86									Josef				
+41	33	86									Josef				
+41	34	86									Josef				
+41	35	86									Josef				
+41	36	86									Josef				
+41	37	86													
+41	38	86									Farao				
+41	39	86									Farao				
+41	40	86									Farao				
+41	41	86									Farao				
+41	42	86													
+41	43	86									Pharaoh (2nd)s män	vagn*1			
+41	44	86									Farao				
+41	45	86													
+41	46	86													
+41	47	86													
+41	48	86													
+41	49	87	havet	T texten: någon går dit	Egypten	P	dag	P	Josef,Prästen,Efraim,Egyptens,Folket,Farao,Egypten,Mannen	P					
+41	50	87													
+41	51	87									Josef				
+41	52	87									Josef				
+41	53	87													
+41	54	87										bröd*1			
+41	55	87									Farao	bröd*1			
+41	56	87													
+41	57	87													
+42	1	88	hus	P planens platssort byts	Egypten	P	dag	P	Jakob,Egypten,Josef,Folket,Ruben m.fl.,Ruben,Simeon,Han m.fl.,Lever m.fl.,Juda,Förvaltaren,Männen	P	Jakob				
+42	2	88									Jakob				
+42	3	88													
+42	4	88													
+42	5	88													
+42	6	88													
+42	7	88									Josef,Ruben m.fl.				
+42	8	88													
+42	9	88									Josef				
+42	10	88									Ruben m.fl.				
+42	11	88									Ruben m.fl.				
+42	12	88									Josef				
+42	13	88									Ruben m.fl.				
+42	14	88									Josef				
+42	15	88									Josef				
+42	16	88									Josef				
+42	17	88													
+42	18	88									Josef				
+42	19	88									Josef				
+42	20	88									Josef				
+42	21	88									Ruben m.fl.				
+42	22	88									Ruben				
+42	23	88													
+42	24	88													
+42	25	88										säck*1,pengar*1			
+42	26	88										åsna*1			
+42	27	88										säck*1,åsna*1,pengar*1			
+42	28	88									Han m.fl.,Lever m.fl.				
+42	29	88													
+42	30	88									Ruben m.fl.				
+42	31	88									Ruben m.fl.				
+42	32	88									Ruben m.fl.				
+42	33	88									Ruben m.fl.				
+42	34	88									Ruben m.fl.				
+42	35	88										säck*1			
+42	36	88									Jakob				
+42	37	88									Ruben				
+42	38	88									Jakob				
+43	1	88													
+43	2	88									Jakob				
+43	3	88									Juda				
+43	4	88									Juda				
+43	5	88									Juda				
+43	6	88									Jakob				
+43	7	88									Ruben m.fl.				
+43	8	88									Juda				
+43	9	88									Juda				
+43	10	88									Juda				
+43	11	88									Jakob				
+43	12	88									Jakob				
+43	13	88									Jakob				
+43	14	88									Jakob				
+43	15	88										pengar*1			
+43	16	88									Josef				
+43	17	88													
+43	18	88									Ruben m.fl.				
+43	19	88									Ruben m.fl.				
+43	20	88									Ruben m.fl.				
+43	21	88									Ruben m.fl.				
+43	22	88									Ruben m.fl.				
+43	23	88									Förvaltaren				
+43	24	88										åsna*1			
+43	25	88													
+43	26	88													
+43	27	88									Josef				
+43	28	88									Ruben m.fl.				
+43	29	88									Josef				
+43	30	88													
+43	31	88									Josef				
+43	32	88													
+43	33	88													
+43	34	88													
+44	1	89	äng	P planens platssort byts	Egypten	P	dag	P	Josef,Ruben m.fl.,Förvaltaren,Männen	P	Josef				
+44	2	89									Josef				
+44	3	89					morgon	P				åsna*1			
+44	4	89					dag	P			Josef				
+44	5	89									Josef				
+44	6	89													
+44	7	89									Ruben m.fl.				
+44	8	89									Ruben m.fl.				
+44	9	89									Ruben m.fl.				
+44	10	89									Förvaltaren				
+44	11	89										säck*1			
+44	12	89										bägare*1,säck*1			
+44	13	90	stad	T texten: någon går dit	Egypten	P	dag	P		P		åsna*1			
+44	14	91	hus	T texten: någon går dit	Egypten	P	dag	P	Juda,Han m.fl.,Josef,Farao,Israels barn,Egypten,Jakob,Ruben m.fl.,Seba,Ruben,Saul,Job,Potifars hustru,Barnen,Laban,Lea,Efraim,Prästen,Naaman,Rakel,Männen,Herdarna	P					
+44	15	91									Josef				
+44	16	91									Juda				
+44	17	91									Josef				
+44	18	91									Juda				
+44	19	91									Juda				
+44	20	91									Juda				
+44	21	91									Juda				
+44	22	91									Juda				
+44	23	91									Juda				
+44	24	91									Juda				
+44	25	91									Juda				
+44	26	91									Juda				
+44	27	91									Juda				
+44	28	91									Juda				
+44	29	91									Juda				
+44	30	91									Juda				
+44	31	91									Juda				
+44	32	91									Juda				
+44	33	91									Juda				
+44	34	91									Juda				
+45	1	91									Josef				
+45	2	91													
+45	3	91									Josef				
+45	4	91									Josef				
+45	5	91									Josef				
+45	6	91									Josef				
+45	7	91									Josef				
+45	8	91									Josef				
+45	9	91									Josef				
+45	10	91									Josef				
+45	11	91									Josef				
+45	12	91									Josef				
+45	13	91									Josef				
+45	14	91													
+45	15	91													
+45	16	91													
+45	17	91									Farao				
+45	18	91									Farao				
+45	19	91									Farao				
+45	20	91									Farao				
+45	21	91										vagn*1			
+45	22	91													
+45	23	91										åsna*10,bröd*1			
+45	24	91									Josef				
+45	25	91													
+45	26	91									Ruben m.fl.				
+45	27	91										vagn*1			
+45	28	91									Jakob				
+46	1	91			Beer-Seba	P									
+46	2	91					natt	P			Gud,Jakob				
+46	3	91					dag	P			Gud				
+46	4	91									Gud				
+46	5	91										vagn*1			
+46	6	91			Egypten	P						oxe*2,tacka*2,get*2			
+46	7	91													
+46	8	91													
+46	9	91													
+46	10	91													
+46	11	91													
+46	12	91													
+46	13	91													
+46	14	91													
+46	15	91													
+46	16	91													
+46	17	91													
+46	18	91													
+46	19	91													
+46	20	91													
+46	21	91													
+46	22	91													
+46	23	91													
+46	24	91													
+46	25	91													
+46	26	91													
+46	27	91													
+46	28	91			Gosen	P									
+46	29	91										vagn*1			
+46	30	91									Jakob				
+46	31	91									Josef				
+46	32	91									Josef				
+46	33	91									Josef				
+46	34	91									Josef				
+47	1	92	grav	P planens platssort byts	Gosen	P	dag	P	Josef,Farao,Ruben m.fl.,Jakob,Egyptens,Egypten	P	Josef				
+47	2	92													
+47	3	92									Farao,Ruben m.fl.				
+47	4	92									Ruben m.fl.				
+47	5	92									Farao				
+47	6	92									Farao				
+47	7	92													
+47	8	92									Farao				
+47	9	92									Jakob				
+47	10	92													
+47	11	92													
+47	12	92										bröd*1			
+47	13	92										bröd*1			
+47	14	93	hus	T texten: någon går dit	Gosen	P	dag	P	Egyptens,Josef,Han m.fl.,Egypten,Farao,Prästerna,Jakob,Folket	P		pengar*1			
+47	15	93									Egyptens	pengar*1			
+47	16	93									Josef				
+47	17	93										oxe*2,tacka*4,get*2,bröd*1,häst*1,åsna*1			
+47	18	93									Egyptens				
+47	19	93									Egyptens				
+47	20	93			Egypten	P									
+47	21	93													
+47	22	93													
+47	23	93									Josef				
+47	24	93									Josef				
+47	25	93									Egyptens				
+47	26	93													
+47	27	93													
+47	28	93													
+47	29	93									Jakob				
+47	30	93									Jakob,Josef				
+47	31	93									Jakob	säng*1			
+48	1	94	äng	P planens platssort byts	Egypten	P	dag	P	Budbäraren,Josef,Efraim,Jakob	P	Budbäraren				
+48	2	94									Budbäraren				
+48	3	94									Jakob				
+48	4	94									Jakob				
+48	5	94									Jakob				
+48	6	94									Jakob				
+48	7	94			Egypten	A					Jakob				
+48	8	94									Jakob				
+48	9	94									Josef,Jakob				
+48	10	94			Betlehem	P									
+48	11	94									Jakob				
+48	12	94													
+48	13	94													
+48	14	94										kors*1			
+48	15	94									Jakob				
+48	16	94									Jakob				
+48	17	94													
+48	18	94									Josef				
+48	19	94									Jakob				
+48	20	94									Jakob				
+48	21	94									Jakob				
+48	22	94									Jakob				
+49	1	95	åker	P planens platssort byts	Betlehem	P	dag	P	Jakob,Folket	P	Jakob				
+49	2	95									Jakob				
+49	3	95									Jakob				
+49	4	95									Jakob				
+49	5	95									Jakob				
+49	6	95									Jakob				
+49	7	95									Jakob				
+49	8	95									Jakob				
+49	9	95									Jakob				
+49	10	95									Jakob				
+49	11	95									Jakob				
+49	12	95									Jakob				
+49	13	95			Betlehem	A					Jakob				
+49	14	95									Jakob				
+49	15	95									Jakob				
+49	16	95									Jakob				
+49	17	95									Jakob				
+49	18	95									Jakob				
+49	19	95									Jakob				
+49	20	95									Jakob				
+49	21	95									Jakob				
+49	22	95									Jakob				
+49	23	95									Jakob				
+49	24	95									Jakob				
+49	25	95									Jakob				
+49	26	95									Jakob				
+49	27	95									Jakob				
+49	28	95													
+49	29	95									Jakob				
+49	30	95									Jakob				
+49	31	95									Jakob				
+49	32	95									Jakob				
+49	33	95			Sidon	P						säng*1			
+50	1	96	grav	P planens platssort byts	Sidon	P	dag	P	Josef,Jakob,Folket,Farao,De äldste,Egyptens	P					
+50	2	96													
+50	3	96													
+50	4	96									Josef				
+50	5	96									Josef				
+50	6	96									Farao				
+50	7	96			?Sidon	?									ort_osaker
+50	8	96													ort_osaker
+50	9	96			Sidon	P						vagn*1			
+50	10	97	nilstrand	P planen, regional variant	?Sidon	?	dag	P	De äldste,Budbäraren,Männen	P					ort_osaker
+50	11	97			Sidon	P					Männen				
+50	12	97													
+50	13	98	åker	T texten: någon går dit	?Sidon	?	dag	P	Abraham,Efron,Egypten,Josef,Ruben m.fl.,Barnen,Israels barn	P				Abraham:död	ort_osaker,forslag
+50	14	98			Egypten	P								Abraham:död	forslag
+50	15	98									Ruben m.fl.			Abraham:död	forslag
+50	16	98									Ruben m.fl.			Abraham:död	forslag
+50	17	98									Ruben m.fl.			Abraham:död	forslag
+50	18	98									Ruben m.fl.			Abraham:död	forslag
+50	19	98									Josef			Abraham:död	forslag
+50	20	98									Josef			Abraham:död	forslag
+50	21	98									Josef			Abraham:död	forslag
+50	22	98												Abraham:död	forslag
+50	23	98												Abraham:död	forslag
+50	24	98									Josef			Abraham:död	forslag
+50	25	98									Josef			Abraham:död	forslag
+50	26	98										kista*1		Abraham:död	forslag

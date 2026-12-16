@@ -24,7 +24,7 @@ fn ord(t: &str) -> Vec<String> { t.to_lowercase().split(|c: char| !c.is_alphanum
 /// en bok: raderna i ögonblicksbilden, flaggorna per regel (med de första verserna) och källorna per kolumn
 struct Bok { rader: String, flaggor: BTreeMap<&'static str, Vec<String>>, kallor: BTreeMap<(&'static str, char), usize>, verser: usize, scener: usize, varden: HashMap<(u32, u32, &'static str), String> }
 
-fn bok(b: &str, gt: bool, berattande: bool, platser: &HashMap<String, Plats>, ort_d: &HashSet<(String, u32, u32)>, forslag: &[(String, (u32, u32), (u32, u32), String)]) -> Option<Bok> {
+fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, platser: &HashMap<String, Plats>, ort_d: &HashSet<(String, u32, u32)>, forslag: &[(String, (u32, u32), (u32, u32), String)]) -> Option<Bok> {
     let takter = spel::las::takter(b, (0, 0), (u32::MAX, u32::MAX)).ok()?;
     let plan = spel::las::plan(b);
     // beviset (planen steg 2): spelet läser boken som manus-text (verk manus → ut/manus/BOK.js → Spel::ur_manus) och kör
@@ -36,16 +36,34 @@ fn bok(b: &str, gt: bool, berattande: bool, platser: &HashMap<String, Plats>, or
         spel::regi::regional(b, spel::regi::takter_ur_plan(spel::manus::las(&s).into_iter(), true, reserv, &spel::manus::las_plan(&s)))
     };
     let mut annat = vec![];
+    // grundsanningen, bokstav för bokstav (2026-12-16: "ingenting får bli fel, inte en enda bokstav, inte en enda vers"):
+    // texten som spelet visar (spelets väg, delarna ihop) är bibeltexten i verser.tsv, och varje vers finns en gång, i ordning
+    let mut bokstav = vec![];
+    let mut versfel = vec![];
+    let i_spelet: Vec<(u32, u32)> = spelets.iter().map(|t| (t.kap, t.vers)).collect();
+    if i_spelet != texten.iter().map(|x| x.0).collect::<Vec<_>>() {
+        let har: HashSet<(u32, u32)> = i_spelet.iter().copied().collect();
+        let ska: HashSet<(u32, u32)> = texten.iter().map(|x| x.0).collect();
+        for (k, v) in texten.iter().map(|x| x.0).filter(|x| !har.contains(x)) { versfel.push(format!("{k}:{v} saknas")); }
+        for (k, v) in i_spelet.iter().filter(|x| !ska.contains(x)) { versfel.push(format!("{k}:{v} finns inte i texten")); }
+        if versfel.is_empty() { versfel.push("ordningen eller en dubblett".into()); }
+    }
+    let ska: HashMap<(u32, u32), &String> = texten.iter().map(|(k, t)| (*k, t)).collect();
+    for t in &spelets {
+        let ihop: String = t.delar.iter().map(|d| d.text.as_str()).collect();
+        if ska.get(&(t.kap, t.vers)).map(|s| **s != ihop).unwrap_or(false) { bokstav.push(format!("{}:{}", t.kap, t.vers)); }
+    }
     if spelets.len() != takter.len() { annat.push(format!("{} takter i spelet, {} i registret", spelets.len(), takter.len())); }
     for (k, (x, y)) in spelets.iter().zip(&takter).enumerate() {
         let px = x.handlingar.iter().find_map(|h| if let H::Plats(p) = h { Some(*p) } else { None });
         let py = y.handlingar.iter().find_map(|h| if let H::Plats(p) = h { Some(*p) } else { None });
         if (x.kap, x.vers) != (y.kap, y.vers) || px != py || (py.is_some() && spel::regi::scenens_roller(&spelets, k) != spel::regi::scenens_roller(&takter, k)) { annat.push(format!("{}:{}", y.kap, y.vers)); }
     }
-    let mut ut = Bok { rader: String::from("kap\tvers\tscen\tplats\tk\tort\tk\ttid\tk\ti_bild\tk\ttalare\tsaker\tforslag\tflaggor\n"), flaggor: BTreeMap::new(), kallor: BTreeMap::new(), verser: takter.len(), scener: 0, varden: HashMap::new() };
+    let mut ut = Bok { rader: String::from("kap\tvers\tscen\tplats\tk\tort\tk\ttid\tk\ti_bild\tk\ttalare\tsaker\tkommer\tforslag\tflaggor\n"), flaggor: BTreeMap::new(), kallor: BTreeMap::new(), verser: takter.len(), scener: 0, varden: HashMap::new() };
     let mut scen = 0;
     let mut i_bild: Vec<Roll> = vec![];
     let (mut ort_forra, mut tid_forra) = (None::<String>, None::<String>);
+    let mut ok_forra = ' ';
     for (k, t) in takter.iter().enumerate() {
         let ny_scen = k == 0 || matches!(t.handlingar.first(), Some(H::Plats(_)));
         let mut flagg: Vec<&'static str> = vec![];
@@ -73,12 +91,13 @@ fn bok(b: &str, gt: bool, berattande: bool, platser: &HashMap<String, Plats>, or
         // ort
         let p = plan.get(&(t.kap, t.vers));
         // planens platshållare ("GEN1", "MRK1": bokens kod och kapitlet) är ingen ort
-        let ort_nu = p.map(|p| p.ort.clone()).filter(|o| !(o.len() >= 4 && o[..3].chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) && o[3..].chars().all(|c| c.is_ascii_digit()))).unwrap_or_default();
-        let ok = if ort_nu.is_empty() { '-' } else if ort_nu.starts_with('?') { '?' } else if ort_d.contains(&(b.to_string(), t.kap, t.vers)) { 'D' } else { 'P' };
+        let ort_nu = p.map(|p| p.ort.clone()).filter(|o| !spel::las::platshallare(o)).unwrap_or_default();
+        let ok = if ort_nu.is_empty() { '-' } else if p.map(|p| p.ort_regel.starts_with("ärvd")).unwrap_or(false) { 'A' } else if ort_nu.starts_with('?') { '?' } else if p.map(|p| p.ort_regel == "bibeldatan").unwrap_or(false) || ort_d.contains(&(b.to_string(), t.kap, t.vers)) { 'D' } else { 'P' };
         *ut.kallor.entry(("ort", ok)).or_default() += 1;
         if ok == '-' { f("ort_saknas", &mut flagg); }
         if ok == '?' { f("ort_osaker", &mut flagg); }
-        let (ort, ortk) = if Some(&ort_nu) != ort_forra.as_ref() || ny_scen { (ort_nu.clone(), ok.to_string()) } else { (String::new(), String::new()) };
+        // orten står där den byts, där scenen börjar och där kvittot byts (en ärvd ort syns i diffen)
+        let (ort, ortk) = if Some(&ort_nu) != ort_forra.as_ref() || ny_scen || ok != ok_forra { (ort_nu.clone(), ok.to_string()) } else { (String::new(), String::new()) };
         // hopp på kartan utan att texten säger att någon går
         if let Some(fo) = &ort_forra {
             let a = platser.get(fo.trim_start_matches('?'));
@@ -86,10 +105,15 @@ fn bok(b: &str, gt: bool, berattande: bool, platser: &HashMap<String, Plats>, or
             if let (Some(a), Some(c)) = (a, c) {
                 let grans = if a.typ == "City" && c.typ == "City" { HOPP_KM } else { HOPP_KM_OMRADE };
                 let rorelse = t.delar.iter().filter(|d| !d.tal).flat_map(|d| ord(&d.text)).any(|w| RORELSE.contains(&w.as_str()));
+                // berättaren nämner den nya orten ("I Jerusalem …"): ett platsbyte som texten själv gör, inget hopp
+                let ny = ort_nu.trim_start_matches('?');
+                let namnd = t.delar.iter().filter(|d| !d.tal).any(|d| d.text.split(|c: char| !(c.is_alphanumeric() || c == '-')).any(|w| !ny.is_empty() && w.starts_with(ny)));
+                let rorelse = rorelse || namnd;
                 if berattande && *fo != ort_nu && km(a, c) > grans && !rorelse { f("ort_hopp", &mut flagg); }
             }
         }
         ort_forra = Some(ort_nu.clone());
+        ok_forra = ok;
         // tid
         let tid_nu = p.map(|p| p.tid.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "dag".into());
         let tk = if p.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' };
@@ -102,6 +126,9 @@ fn bok(b: &str, gt: bool, berattande: bool, platser: &HashMap<String, Plats>, or
         if t.delar.iter().any(|d| d.tal && d.vem.trim().is_empty()) { f("talare_tom", &mut flagg); }
         if !talare.is_empty() { *ut.kallor.entry(("talare", 'D')).or_default() += 1; }
         let saker = t.saker.iter().map(|(s, n)| format!("{s}*{n}")).collect::<Vec<_>>().join(",");
+        // resan: de som kommer gående in i den nya scenen (texten: "X drog till Y")
+        let kommer = t.handlingar.iter().filter_map(|h| if let H::Anlander(r) = h { Some(r.info().namn) } else { None }).collect::<Vec<_>>().join(",");
+        if !kommer.is_empty() { *ut.kallor.entry(("kommer", 'T')).or_default() += 1; }
         if !saker.is_empty() { *ut.kallor.entry(("saker", 'T')).or_default() += 1; }
         // förslag från läget över tiden (inget beslut)
         let fs: Vec<&str> = forslag.iter().filter(|x| x.0 == b && (t.kap, t.vers) >= x.1 && (t.kap, t.vers) <= x.2).map(|x| x.3.as_str()).collect();
@@ -109,10 +136,12 @@ fn bok(b: &str, gt: bool, berattande: bool, platser: &HashMap<String, Plats>, or
         ut.varden.insert((t.kap, t.vers, "ort"), ort_nu.clone());
         ut.varden.insert((t.kap, t.vers, "talare"), talare.join(","));
         for n in &flagg { let e = ut.flaggor.entry(n).or_default(); e.push(format!("{}:{}", t.kap, t.vers)); }
-        ut.rader.push_str(&format!("{}\t{}\t{}\t{plats}\t{pk}\t{ort}\t{ortk}\t{tid}\t{tidk}\t{ib}\t{ik}\t{}\t{saker}\t{}\t{}\n", t.kap, t.vers, scen, talare.join(","), fs.join(","), flagg.join(",")));
+        ut.rader.push_str(&format!("{}\t{}\t{}\t{plats}\t{pk}\t{ort}\t{ortk}\t{tid}\t{tidk}\t{ib}\t{ik}\t{}\t{saker}\t{kommer}\t{}\t{}\n", t.kap, t.vers, scen, talare.join(","), fs.join(","), flagg.join(",")));
     }
     ut.scener = scen;
     if !annat.is_empty() { ut.flaggor.insert("spelet_annat", annat); }
+    if !bokstav.is_empty() { ut.flaggor.insert("texten_annan", bokstav); }
+    if !versfel.is_empty() { ut.flaggor.insert("vers_saknas", versfel); }
     Some(ut)
 }
 
@@ -123,6 +152,8 @@ fn main() {
     let mut bocker: Vec<String> = vec![];
     for l in verser.lines() { let b = l.split('\t').next().unwrap_or(""); if !b.is_empty() && !bocker.iter().any(|x| x == b) { bocker.push(b.to_string()); } }
     let gt: HashSet<String> = bocker.iter().take(39).cloned().collect();
+    let mut texten: HashMap<String, Vec<((u32, u32), String)>> = HashMap::new();
+    for l in verser.lines() { let c: Vec<&str> = l.splitn(4, '\t').collect(); if c.len() == 4 { texten.entry(c[0].into()).or_default().push(((c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0)), c[3].to_string())); } }
     let mut platser: HashMap<String, Plats> = HashMap::new();
     for l in std::fs::read_to_string("ut/lage/platser.tsv").unwrap_or_default().lines() {
         let c: Vec<&str> = l.split('\t').collect();
@@ -148,7 +179,7 @@ fn main() {
     let valda: Vec<String> = bocker.iter().filter(|b| a.first().map(|x| x == *b).unwrap_or(true)).cloned().collect();
     // två trådar (två kärnor), böckerna turvis
     let res: Vec<(String, Option<Bok>)> = std::thread::scope(|s| {
-        let h: Vec<_> = (0..2).map(|i| { let (valda, gt, platser, ort_d, forslag, berattande) = (&valda, &gt, &platser, &ort_d, &forslag, &berattande); s.spawn(move || valda.iter().enumerate().filter(|(j, _)| j % 2 == i).map(|(_, b)| (b.clone(), bok(b, gt.contains(b), berattande.contains(b), platser, ort_d, forslag))).collect::<Vec<_>>()) }).collect();
+        let h: Vec<_> = (0..2).map(|i| { let (valda, gt, platser, ort_d, forslag, berattande, texten) = (&valda, &gt, &platser, &ort_d, &forslag, &berattande, &texten); s.spawn(move || valda.iter().enumerate().filter(|(j, _)| j % 2 == i).map(|(_, b)| (b.clone(), bok(b, texten.get(b).map(|v| &v[..]).unwrap_or(&[]), gt.contains(b), berattande.contains(b), platser, ort_d, forslag))).collect::<Vec<_>>()) }).collect();
         let mut v: Vec<(String, Option<Bok>)> = h.into_iter().flat_map(|x| x.join().unwrap()).collect();
         v.sort_by_key(|(b, _)| bocker.iter().position(|x| x == b));
         v

@@ -1,106 +1,106 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	Ahas,Hiskia,Jotam,Juda,Mika	P				ort_saknas
-1	2	1												ort_saknas
-1	3	1												ort_saknas
-1	4	1												ort_saknas
-1	5	1												ort_saknas
-1	6	1									Gud			ort_saknas
-1	7	1									Gud			ort_saknas
-1	8	1									Gud			ort_saknas
-1	9	2	stad	P planens platssort byts	Jerusalem	P	dag	P		P	Gud			
-1	10	2			Gat	P					Gud			
-1	11	2									Betlehem			
-1	12	2									Gud			
-1	13	2									Gud			
-1	14	2									Gud			
-1	15	2									Gud			
-1	16	2									Gud			
-2	1	3	hus	P planens platssort byts	Gat	P	dag	P	Folket,Mika,De falska profeterna	P	Gud			
-2	2	3									Gud			
-2	3	3									Gud			
-2	4	3									Folket			
-2	5	3									Gud			
-2	6	3									Mika			
-2	7	3									De falska profeterna			
-2	8	3									Gud			
-2	9	3									Gud			
-2	10	3									Gud			
-2	11	3									Gud			
-2	12	3									Gud			
-2	13	3									Mika			
-3	1	4	äng	P planens platssort byts	Gat	P	dag	P	Mannen,Mika,De falska profeterna,Profeterna,Israel,Jakob,Ledarna,Prästerna,Ledarna och Prästerna och De falska profeterna	P				
-3	2	4												
-3	3	4												
-3	4	4												
-3	5	4									De falska profeterna			
-3	6	4					natt	P						
-3	7	4					dag	P						
-3	8	4												
-3	9	4												
-3	10	4			Jerusalem	D								
-3	11	4			Gat	P					Ledarna och Prästerna och De falska profeterna			
-3	12	4			Jerusalem	D								
-4	1	5	berg	P planens platssort byts	Gat	P	dag	P	Folken,Ledarna	P				
-4	2	5			Jerusalem	D					Folken			
-4	3	5			Gat	P								
-4	4	5												
-4	5	5												
-4	6	5									Gud			
-4	7	5									Gud			
-4	8	5			Jerusalem	D					Gud			
-4	9	5			Gat	P								
-4	10	6	åker	P planens platssort byts	Babylon	P	dag	P	Sions dotter,Folket,Folken	P				
-4	11	6												
-4	12	6												
-4	13	6												
-5	1	7	äng	P planens platssort byts	Babylon	P	dag	P	Folket,Israel,Juda,Israels barn,Mannen,Jakob,Herdarna	P				
-5	2	7			Betlehem	D								
-5	3	7			Babylon	P								
-5	4	7												
-5	5	7												
-5	6	7			?Babylon	?								ort_osaker
-5	7	7			Babylon	P								
-5	8	7												
-5	9	7												
-5	10	7									Gud			
-5	11	7									Gud			
-5	12	7									Gud			
-5	13	7									Gud			
-5	14	7									Gud			
-5	15	7									Gud			
-6	1	8	stad	P planens platssort byts	Babylon	P	dag	P	Mika	P	Gud			
-6	2	8									Gud			
-6	3	8									Gud			
-6	4	8									Gud			
-6	5	8									Gud			
-6	6	8									Mika			
-6	7	8									Mika			
-6	8	8									Mika			
-6	9	8									Gud			
-6	10	8									Gud			
-6	11	8									Gud			
-6	12	8									Gud			
-6	13	8									Gud			
-6	14	8									Gud			
-6	15	8									Gud			
-6	16	8									Gud			
-7	1	9	äng	P planens platssort byts	Babylon	P	dag	P	Folket,Ledarna,Domaren,Fienden,Mannen,Gilead,Egyptens,Abraham,Jakob	P				
-7	2	9												
-7	3	9									Ledarna och Domaren			
-7	4	9												
-7	5	9												
-7	6	9												
-7	7	9												
-7	8	9					natt	P						
-7	9	9					dag	P			Gud			
-7	10	9									Fienden			
-7	11	9												
-7	12	9			?Babylon	?								ort_osaker
-7	13	9			Babylon	P								
-7	14	9			Karmel	P								
-7	15	9			?Karmel	?								ort_osaker
-7	16	9			Karmel	P								
-7	17	9												
-7	18	9												
-7	19	9												
-7	20	9												
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	Ahas,Hiskia,Jotam,Juda,Mika	P					ort_saknas
+1	2	1													ort_saknas
+1	3	1													ort_saknas
+1	4	1													ort_saknas
+1	5	1													ort_saknas
+1	6	1									Gud				ort_saknas
+1	7	1									Gud				ort_saknas
+1	8	1									Gud				ort_saknas
+1	9	2	stad	P planens platssort byts	Jerusalem	P	dag	P		P	Gud				
+1	10	2			Gat	P					Gud				
+1	11	2									Betlehem				
+1	12	2									Gud				
+1	13	2									Gud				
+1	14	2									Gud				
+1	15	2									Gud				
+1	16	2									Gud				
+2	1	3	hus	P planens platssort byts	Gat	P	dag	P	Folket,Mika,De falska profeterna	P	Gud				
+2	2	3									Gud				
+2	3	3									Gud				
+2	4	3									Folket				
+2	5	3									Gud				
+2	6	3									Mika				
+2	7	3									De falska profeterna				
+2	8	3									Gud				
+2	9	3									Gud				
+2	10	3									Gud				
+2	11	3									Gud				
+2	12	3									Gud				
+2	13	3									Mika				
+3	1	4	äng	P planens platssort byts	Gat	P	dag	P	Mannen,Mika,De falska profeterna,Profeterna,Israel,Jakob,Ledarna,Prästerna,Ledarna och Prästerna och De falska profeterna	P					
+3	2	4													
+3	3	4													
+3	4	4													
+3	5	4									De falska profeterna				
+3	6	4					natt	P							
+3	7	4					dag	P							
+3	8	4													
+3	9	4													
+3	10	4			Jerusalem	D									
+3	11	4			Gat	P					Ledarna och Prästerna och De falska profeterna				
+3	12	4			Jerusalem	D									
+4	1	5	berg	P planens platssort byts	Gat	P	dag	P	Folken,Ledarna	P					
+4	2	5			Jerusalem	D					Folken				
+4	3	5			Gat	P									
+4	4	5													
+4	5	5													
+4	6	5									Gud				
+4	7	5									Gud				
+4	8	5			Jerusalem	D					Gud				
+4	9	5			Gat	P									
+4	10	6	åker	P planens platssort byts	Babylon	P	dag	P	Sions dotter,Folket,Folken	P					
+4	11	6													
+4	12	6													
+4	13	6													
+5	1	7	äng	P planens platssort byts	Babylon	P	dag	P	Folket,Israel,Juda,Israels barn,Mannen,Jakob,Herdarna	P					
+5	2	7			Betlehem	D									
+5	3	7			Babylon	P									
+5	4	7													
+5	5	7													
+5	6	7			?Babylon	?									ort_osaker
+5	7	7			Babylon	P									
+5	8	7													
+5	9	7													
+5	10	7									Gud				
+5	11	7									Gud				
+5	12	7									Gud				
+5	13	7									Gud				
+5	14	7									Gud				
+5	15	7									Gud				
+6	1	8	stad	P planens platssort byts	Babylon	P	dag	P	Mika	P	Gud				
+6	2	8									Gud				
+6	3	8									Gud				
+6	4	8									Gud				
+6	5	8									Gud				
+6	6	8									Mika				
+6	7	8									Mika				
+6	8	8									Mika				
+6	9	8									Gud				
+6	10	8									Gud				
+6	11	8									Gud				
+6	12	8									Gud				
+6	13	8									Gud				
+6	14	8									Gud				
+6	15	8									Gud				
+6	16	8									Gud				
+7	1	9	äng	P planens platssort byts	Babylon	P	dag	P	Folket,Ledarna,Domaren,Fienden,Mannen,Gilead,Egyptens,Abraham,Jakob	P					
+7	2	9													
+7	3	9									Ledarna och Domaren				
+7	4	9													
+7	5	9													
+7	6	9													
+7	7	9													
+7	8	9					natt	P							
+7	9	9					dag	P			Gud				
+7	10	9									Fienden				
+7	11	9													
+7	12	9			?Babylon	?									ort_osaker
+7	13	9			Babylon	P									
+7	14	9			Karmel	P									
+7	15	9			?Karmel	?									ort_osaker
+7	16	9			Karmel	P									
+7	17	9													
+7	18	9													
+7	19	9													
+7	20	9													
