@@ -32,6 +32,7 @@ som inte behöver beslut görs först. **Nu:** = det som gäller om han inte sva
 |---|---|---|---|
 | C1 | Menyn: snyggare knappar, mindre text under "Öva" | Ny meny i samma stil som spelet; kortkommandon under en egen rubrik | ☑ 2026-12-15: innehållsförteckning på pergament (GT och NT i två spalter, uppifrån och ned), kortkommandon och övningar i hopfällda avsnitt |
 | C2 | Menyraden har för mycket | En meny (≡) med det som sällan används; kvar på raden: föregående/nästa, paus, zoom | ☑ 2026-12-15: Meny, kapitel · ◀ Spela ▶ · zoom, Karta, ⛶, ⋯ (välj figur, pekläge) |
+| C1b | Versrutan blev inte snyggare med Garamond (2026-12-16) | Versrutan, bubblorna och skyltarna i Comic Neue som förut; sidan runt behåller den nya stilen | ☑ |
 | C3 | Hela upplägget räknar med fullskärm, mycket större | Bilden fyller nu fönstret i 16:9 (förut högst 1280 punkter); resten av layouten och Tauri senare | ◐ |
 | C4 | Bibeltexten större, ibland | En inställning för textstorlek (normal/stor), större som standard i fullskärm | ◐ 2026-12-16: T eller ⋯ → normal, stor (1,3×), störst (1,6×) för versrutan och pratbubblorna, sparas i webbläsaren. Kvar: "stor när det är viktigt" – vad som är viktigt är ditt beslut |
 | C5 | Kontrollerna i pekläget ska gå att förstå (mus/pek) | Samma utseende på alla knappar, text under ikonerna | ☐ |
