@@ -116,7 +116,6 @@ fn fingeravtryck(cache: &mut std::collections::HashMap<String, u64>, cmd: &str, 
 // KÄNT FEL varje gång och stoppar inte kedjan; går ett av dem igenom fäller kedjan tills raden tas bort härifrån.
 // Allt annat fäller som vanligt (pipefail – förut doldes fel av `| tail -1`).
 const KANDA_FEL: &[(&str, &str)] = &[
-    ("spel: övning 2 (klättra) går att klara", "figuren kommer inte upp på taket sedan fysikens snabbväg (3ec76bb, 2026-12-09; git bisect). Utan snabbvägen klaras övningen men MRK 2:4 fastnar – klätterfysiken behöver en egen gren"),
 ];
 let mut kanda = vec![];
 let (mut korda, mut hoppade) = (0, 0);

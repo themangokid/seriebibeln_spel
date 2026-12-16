@@ -223,7 +223,9 @@ fn main() {
                     // banorna ur text ("taken"): först fram till stenarnas rad, sedan åt höger; står man still mot ett block hoppar man ur huk
                     let hopp = m.namn == "taken";
                     let mal = if hopp { if fas == 0 && ((p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 || (p.z + 3.2).abs() < 0.3) { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
-                    let mal = if m.bygge && bar { if fas < 3 && (p - vag[fas]).plan().len() < 0.35 && (fas < 2 || p.y > 2.3) { fas += 1; } if fas < 3 { vag[fas] } else { mal } } else { mal };
+                    // framme vid en etapp: inom 0,45 m – tangenterna släpps redan inom 0,3 m per axel (upp till 0,42 m snett), så med
+                    // 0,35 m stod figuren still uppe på taket 0,4 m från etappen (2026-12-16: "klätterfelet" var provets, inte fysikens)
+                    let mal = if m.bygge && bar { if fas < 3 && (p - vag[fas]).plan().len() < 0.45 && (fas < 2 || p.y > 2.3) { fas += 1; } if fas < 3 { vag[fas] } else { mal } } else { mal };
                     let d = mal - p;
                     let mut tangent = if m.vakter { HUKA } else { 0 };
                     if (hopp && fas == 1) || (m.bygge && fas == 2) { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; hall = 40; } }
