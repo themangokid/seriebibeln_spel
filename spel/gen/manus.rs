@@ -13,7 +13,7 @@ let (fr, till) = omr.split_once('-').expect("område K:V-K:V");
 let kv = |s: &str| -> (u32, u32) { let (k, v) = s.split_once(':').unwrap(); (k.parse().unwrap(), v.parse().unwrap()) };
 let (f, t) = (kv(fr), kv(till));
 let verser = read("../../bibel/data/verser.tsv")?;
-let talare = read("../../bibel/data/talare_ext.tsv")?;
+let talare = delning::las_talare("../../bibel/data", "lib").map_err(Error::msg)?;
 let per_vers = delning::talare_per_vers(&talare);
 let mut fortsatter: Option<String> = None;
 let mut rader = Vec::new();

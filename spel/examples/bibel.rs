@@ -10,7 +10,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 fn main() {
     std::panic::set_hook(Box::new(|_| {})); // paniken räknas, inte skrivs ut
     let verser = std::fs::read_to_string("../../bibel/data/verser.tsv").expect("verser.tsv");
-    let talare = std::fs::read_to_string("../../bibel/data/talare_ext.tsv").expect("talare_ext.tsv");
+    let talare = delning::las_talare("../../bibel/data", "lib").expect("talare_ext.tsv");
     let tal = delning::talare_per_vers(&talare);
     let mut bocker: Vec<String> = vec![];
     for l in verser.lines() { let b = l.split('\t').next().unwrap_or(""); if !b.is_empty() && bocker.last().map(|x| x != b).unwrap_or(true) && !bocker.iter().any(|x| x == b) { bocker.push(b.to_string()); } }

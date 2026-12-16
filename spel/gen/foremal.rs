@@ -159,14 +159,39 @@ for (g, gv) in &grund_vers_nt {
     if let Some(b) = bast.filter(|b| b.1 >= 0.4) { ln_forslag.insert(g.clone(), b); }
 }
 
-// ---------- klass per grundform: beslut → kända ord → MACULA-förslag → okänd (kön) ----------
+// ---------- kön klassad (design/foremal.rs GRUNDKLASS, 2026-12-16): grundform → klass, status Förslag ----------
+let grundklass_rad = re(r#"\(Klass::(\w+), "([^"]*)"\)"#);
+let gk_text = beslut_text.split("pub const GRUNDKLASS").nth(1).unwrap_or("").to_string();
+let mut grundklass: HashMap<String, String> = HashMap::new();
+for c in grundklass_rad.captures_iter(&gk_text) { for w in c[2].split_whitespace() { check!(grundklass.get(w).map(|k| k == &c[1]).unwrap_or(true), "GRUNDKLASS har {w} i två klasser"); grundklass.insert(w.to_string(), c[1].to_string()); } }
+
+// ---------- källorna (2026-12-16, grundsanningen): bibeldatans namn och folk, och ordets böjning ----------
+// Ett ord som böjs som ett verb (plundra, plundrar, plundrat) är inget föremål; ett folk (ammoniter, fariseer) är
+// människor; ett plats- eller personnamn ur bibeldatan (Theographic, BibleData) är plats eller person, inte en sak.
+let bdb = sqlite("lib/bibeldata.sqlite")?;
+let platsnamn: HashSet<String> = sql_rows(&bdb, "select lower(namn_sv) n from plats where namn_sv != ''", [])?.iter().map(|r| r["n"].as_str().unwrap_or("").to_string()).collect();
+let personnamn: HashSet<String> = sql_rows(&bdb, "select lower(namn_sv) n from person where namn_sv != '' union select lower(namn_sv) from bd_person where namn_sv != ''", [])?.iter().map(|r| r["n"].as_str().unwrap_or("").to_string()).collect();
+let kalla_klass = |g: &str, fs: &BTreeSet<String>| -> Option<(&'static str, &'static str)> {
+    let plural_substantiv = fs.iter().any(|f| f.ends_with("erna") || f.ends_with("arna") || f.ends_with("orna") || f.ends_with("ena") && f.len() > g.len() + 2);
+    let stam = g.trim_end_matches('a');
+    let verbslut = [format!("{stam}ar"), format!("{stam}ade"), format!("{stam}at"), format!("{stam}as"), format!("{stam}er"), format!("{stam}de"), format!("{stam}te"), format!("{g}r"), format!("{g}s"), format!("{g}t")];
+    if !plural_substantiv && fs.iter().filter(|f| verbslut.contains(f)).count() >= 2 { return Some(("Inte", "böjs som ett verb")); }
+    if ["it", "iter", "eer", "éer", "ier"].iter().any(|s| g.ends_with(s)) && fs.iter().any(|f| f.ends_with("erna") || f.ends_with("iter") || f.ends_with("eer")) { return Some(("Person", "ett folk")); }
+    if fs.iter().any(|f| personnamn.contains(f)) { return Some(("Person", "personnamn (bibeldatan)")); }
+    if fs.iter().any(|f| platsnamn.contains(f)) { return Some(("Inte", "platsnamn (bibeldatan)")); }
+    None
+};
+
+// ---------- klass per grundform: beslut → kända ord → MACULA-förslag → källorna → okänd (kön) ----------
 struct Grund { klass: String, kalla: String, status: String }
 let mut klass: BTreeMap<String, Grund> = BTreeMap::new();
 for (g, fs) in &former_av {
     if fs.iter().all(|f| ar_namn(f)) { continue; }
     let k = if let Some((k, s)) = beslut_klass.get(g) { Grund { klass: k.clone(), kalla: "beslut".into(), status: s.clone() } }
+        else if let Some(k) = grundklass.get(g) { Grund { klass: k.clone(), kalla: "kön klassad 2026-12-16".into(), status: "Forslag".into() } }
         else if let Some(k) = fs.iter().find_map(|f| kanda.get(f)) { Grund { klass: k.clone(), kalla: "kända ord".into(), status: "Forslag".into() } }
         else if let Some((kod, _, _)) = ln_forslag.get(g) { match kod.split('.').next().and_then(|d| d.parse::<u32>().ok()).and_then(ln_klass) { Some(k) => Grund { klass: k.into(), kalla: format!("MACULA {kod}"), status: "Forslag".into() }, None => Grund { klass: "Inte".into(), kalla: format!("MACULA {kod}"), status: "Forslag".into() } } }
+        else if let Some((k, varfor)) = kalla_klass(g, fs) { Grund { klass: k.into(), kalla: format!("källorna: {varfor}"), status: "Forslag".into() } }
         else { Grund { klass: "Okand".into(), kalla: String::new(), status: "Forslag".into() } };
     klass.insert(g.clone(), k);
 }
@@ -267,6 +292,7 @@ const SMAORD: &[&str] = &["och", "som", "till", "för", "det", "den", "de", "att
 let substantivlik = |g: &str| former_av.get(g).map(|fs| fs.iter().any(|f| ["en", "et", "arna", "erna", "orna"].iter().any(|a| f.ends_with(a) && f.chars().count() > a.chars().count() + 2))).unwrap_or(false) && !SMAORD.contains(&g) && g.chars().count() >= 3;
 let mut okanda: Vec<(&String, usize)> = klass.iter().filter(|(g, k)| k.klass == "Okand" && substantivlik(g)).map(|(g, _)| (g, antal_grund(g))).filter(|x| x.1 >= 3).collect();
 okanda.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+write("ut/foremal/okanda.txt", &okanda.iter().map(|(g, n)| format!("{g} {n}")).collect::<Vec<_>>().join("\n"))?;
 let mut exempel_m: HashMap<String, Vec<String>> = HashMap::new();
 for (i, v) in verser.iter().enumerate() { for w in &tokens[i] { let e = exempel_m.entry(grund[&w.0].clone()).or_default(); let r = format!("{} {}:{}", v.bok, v.kap, v.vers); if e.len() < 3 && !e.contains(&r) { e.push(r); } } }
 let exempel = |g: &str| -> String { exempel_m.get(g).map(|e| e.join(", ")).unwrap_or_default() };

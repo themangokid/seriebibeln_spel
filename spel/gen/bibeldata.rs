@@ -479,3 +479,6 @@ write("ut/bibeldata/KALLOR.md", kallor)?; write("lib/bibeldata-KALLOR.md", kallo
 println!("bibeldata på {:.1} s: {} verser, {} personer, {} platser, {} verser med talare (MACULA + TAHOT), {} oenigheter ({}), databas {} kB",
     t0.elapsed().as_secs_f64(), vara.len(), personer.len(), platser.len(), talare_nt.len(), konflikter.len(),
     typer.iter().map(|t| format!("{t} {}", konflikter.iter().filter(|c| c.1 == *t).count())).join(", "), std::fs::metadata(dbfil)?.len() / 1024);
+
+// BibleData (tredje vittnet, 2026-12-16) läggs till i samma databas – annars försvinner dess tabeller när den byggs om
+println!("{}", sh!("rsk gen/bibledata.rs")?);

@@ -65,6 +65,20 @@ pub fn dela(text: &str, tal: &[String], fortsatter: Option<&str>, nasta_samma: b
     (delar, i_tal)
 }
 
+/// Rättelser till talardatan (2026-12-16, grundsanningen): `lib/talare_rattelser.tsv` (gen/talare_ratt.rs) –
+/// `bok kap vers ordning talare kvitto`. Raden med samma bok, kapitel, vers och ordning får rättelsens talare; källfilen
+/// rörs aldrig. Allt som läser talarna går genom den här (spelet, manus, proven).
+pub fn med_rattelser(tsv: &str, ratt: &str) -> String {
+    let mut r: std::collections::HashMap<(String, String, String, String), String> = std::collections::HashMap::new();
+    for l in ratt.lines().filter(|l| !l.starts_with('#') && !l.starts_with("bok\t")) { let c: Vec<&str> = l.split('\t').collect(); if c.len() >= 5 { r.insert((c[0].into(), c[1].into(), c[2].into(), c[3].into()), c[4].into()); } }
+    if r.is_empty() { return tsv.to_string(); }
+    tsv.lines().map(|l| { let mut c: Vec<String> = l.split('\t').map(String::from).collect(); if c.len() > 4 { if let Some(t) = r.get(&(c[0].clone(), c[1].clone(), c[2].clone(), c[3].clone())) { c[4] = t.clone(); } } c.join("\t") }).collect::<Vec<_>>().join("\n") + "\n"
+}
+/// talardatan med rättelserna: `data` = ../bibel/data, `lib` = spel/lib
+pub fn las_talare(data: &str, lib: &str) -> Result<String, String> {
+    let t = std::fs::read_to_string(format!("{data}/talare_ext.tsv")).map_err(|e| format!("talare_ext.tsv: {e}"))?;
+    Ok(med_rattelser(&t, &std::fs::read_to_string(format!("{lib}/talare_rattelser.tsv")).unwrap_or_default()))
+}
 /// Talarna per vers ur talare_ext.tsv, i ordning. Glyssens osäkra tolkningar ("Rare", "Potential": t.ex. att
 /// herdarnas berättelse i Mark 5:14 skulle vara en replik) räknas inte – annars blir berättelse en replik.
 /// Samma läsare används av alla generatorer och prober, så regeln finns på ett ställe.
