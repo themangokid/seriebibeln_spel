@@ -14,7 +14,7 @@ pub use crate::manus::Rad;
 /// verserna i [fran, till] ur boken. Läser från bokens början så att repliker som fortsätter över versgränser delas rätt.
 pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, String> {
     let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).map_err(|e| format!("verser.tsv: {e}"))?;
-    let talare = std::fs::read_to_string(format!("{DATA}/talare_ext.tsv")).map_err(|e| format!("talare_ext.tsv: {e}"))?;
+    let talare = delning::las_talare(DATA, "lib")?;
     let tal = delning::talare_per_vers(&talare);
     let (mut ut, mut fort) = (vec![], None::<String>);
     for l in verser.lines() {
@@ -41,6 +41,8 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
     let fil = std::fs::read_dir(&kat).ok().and_then(|d| d.flatten().map(|e| e.path()).find(|p| p.file_name().map(|n| n.to_string_lossy().ends_with(&format!("-{bok}.txt"))).unwrap_or(false)));
     let mut plan = fil.and_then(|f| std::fs::read_to_string(f).ok()).map(|t| crate::manus::las_serie(&t)).unwrap_or_default();
     ratta(bok, &mut plan, &std::fs::read_to_string(RATTELSER).unwrap_or_default());
+    // planens egna rättelser (gen/plan_ratt.rs, 2026-12-16): plats som figur (beslut B), osäker ort
+    ratta(bok, &mut plan, &std::fs::read_to_string(PLAN_RATTELSER).unwrap_or_default());
     // en figur per person: varje namn blir personens rollnamn i boken, och samma person står bara en gång i versen
     for ((k, v), p) in plan.iter_mut() {
         let mut ut: Vec<String> = vec![];
@@ -144,6 +146,8 @@ pub fn namn_i(bok: &str, k: u32, v: u32, text: &str) -> Vec<(String, String)> {
 
 /// rättelser ur bibeldatan (gen/bibeldata.rs): där de öppna källorna är säkra rättas seriens plan
 pub const RATTELSER: &str = "lib/bibeldata_rattelser.tsv";
+/// planens rättelser ur gen/plan_ratt.rs (samma format)
+pub const PLAN_RATTELSER: &str = "lib/plan_rattelser.tsv";
 
 /// `bok kap vers typ värde skäl`: figur+ (en närvarande person som planen saknar), figur- (samma person två gånger),
 /// plats (händelsen sker på ett berg eller vid en flod, inte i en stad). Bara verser som planen redan har rättas.
@@ -157,6 +161,9 @@ pub fn ratta(bok: &str, plan: &mut std::collections::HashMap<(u32, u32), crate::
             "figur+" => { if !p.figurer.iter().any(|f| f == c[4]) { p.figurer.push(c[4].to_string()); } }
             "figur-" => p.figurer.retain(|f| f != c[4]),
             "plats" => p.plats = c[4].to_string(),
+            // beslut C (2026-12-16): bibeldatans säkra ort; "ort?" märker planens ort som osäker
+            "ort" => p.ort = c[4].to_string(),
+            "ort?" => { if !p.ort.starts_with('?') && !p.ort.is_empty() { p.ort = format!("?{}", p.ort); } }
             _ => {}
         }
     }

@@ -44,6 +44,8 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // detaljnivåer för målade motiv (2026-12-15): lätta versioner per oktav av skärmstorleken, bevisade mot originalet;
     // byggs in i wasm (lib/klad_lod.bin), så före bygget
     // en figur per person (2026-12-15): samma person under två namn blir en roll, två med samma namn hålls isär
+    ("spel: planens rättelser (gen/plan_ratt.rs)", "cd spel && rx gen/plan_ratt.rs | tail -1".into(), s(&["spel/gen/plan_ratt.rs", "spel/lib/bibeldata.sqlite", "spel/lib/bibeldata_rattelser.tsv"]), false),
+    ("spel: talarnas rättelser (gen/talare_ratt.rs)", "cd spel && rsk gen/talare_ratt.rs | tail -1".into(), s(&["spel/gen/talare_ratt.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs"]), false),
     ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs", "spel/design/namnbyten.rs"], false),
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
@@ -70,7 +72,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into(), s(&[]), true),
     ("spel: täckning NT (regissören)", "cd spel && ./target/snabb/examples/tackning".into(), s(&[]), true),
     ("spel: platser NT", "cd spel && ./target/snabb/examples/platser".into(), s(&[]), true),
-    ("spel: källorna mätta (talare mot vittne, täckning)", "cd spel && rsk gen/kallor.rs | tail -1".into(), s(&["spel/gen/kallor.rs"]), false),
+    ("spel: källorna mätta (talare mot vittne, täckning)", "cd spel && rx gen/kallor.rs | tail -1".into(), s(&["spel/gen/kallor.rs", "spel/gen/delning.rs", "spel/lib/talare_rattelser.tsv", "spel/lib/bibeldata.sqlite"]), false),
     ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: referenser (granskade avsnitt, alla böcker)", "cd spel && rx dev/referenser.rs".into(), s(&["spel/ut/ref/*.txt"]), true),

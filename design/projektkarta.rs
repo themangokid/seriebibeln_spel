@@ -12,13 +12,13 @@ pub struct Del { pub namn: &'static str, pub lage: Lage, pub nu: &'static str, p
 
 /// raderna i kartan, uppifrån och ner: varje rad läser den ovanför
 pub const RADER: &[(&str, &[Del])] = &[
-    ("1. Källorna (vad som är sant)", &[
+    ("1. Grundsanningen (källorna)", &[
         Del { namn: "Bibeltexten", lage: Lage::Klart, nu: "31 170 verser, ordalydelsen orörd (100 %)", fil: "bibel/data/verser.tsv" },
-        Del { namn: "Talarna", lage: Lage::Delvis, nu: "GT 91 % samma som vittnet TAHOT, NT 88 % som MACULA; resten mest citat i tal", fil: "talare_ext.tsv (MACULA, TAHOT)" },
-        Del { namn: "Seriens plan", lage: Lage::Delvis, nu: "plats, tid och figurer per vers; grov (fel ort 1 221, plats som figur 234)", fil: "bibel/manus/bocker" },
-        Del { namn: "Bibeldatan (vittnen)", lage: Lage::Delvis, nu: "personer, platser, koordinater; 753 rätta orter oanvända; BibleData väntar", fil: "spel/lib/bibeldata.sqlite" },
-        Del { namn: "Personer och namnbyten", lage: Lage::Delvis, nu: "en figur per person; idag: namnen ur texten går också genom tabellen", fil: "lib/personer.tsv, design/namnbyten.rs" },
-        Del { namn: "Föremålsregistret", lage: Lage::Delvis, nu: "alla föremål per vers med antal; ~1 000 typer att rita", fil: "gen/foremal.rs, design/foremal.rs" },
+        Del { namn: "Talarna", lage: Lage::Klart, nu: "92 % samma som vittnet i GT och NT, resten sorterat; 0 repliker utan talare", fil: "talare_ext.tsv (MACULA, TAHOT)" },
+        Del { namn: "Seriens plan", lage: Lage::Klart, nu: "rättad: plats som figur 234 avgjorda, orten 753 säkra och 468 märkta osäkra", fil: "bibel/manus/bocker" },
+        Del { namn: "Bibeldatan (vittnen)", lage: Lage::Klart, nu: "fem vittnen + BibleData: 3 009 personer, 7 923 titlar, släktskap", fil: "spel/lib/bibeldata.sqlite" },
+        Del { namn: "Personer och namnbyten", lage: Lage::Klart, nu: "en figur per person, BibleData fyller luckor; tvetydiga verser 72 → 13", fil: "lib/personer.tsv, design/namnbyten.rs" },
+        Del { namn: "Föremålsregistret", lage: Lage::Klart, nu: "kön tom: alla 1 171 okända ord klassade; 765 typer hittade", fil: "gen/foremal.rs, design/foremal.rs" },
     ]),
     ("2. Besluten per vers (vem, var, när, vad)", &[
         Del { namn: "Manus", lage: Lage::Klart, nu: "texten delad i berättare/repliker + planen per vers, 66 böcker", fil: "src/las.rs, ut/manus/BOK.js" },
@@ -101,29 +101,29 @@ pub const LOGG_LAGE: &[(&str, Lage, &str)] = &[
 /// rad 1 i detalj (2026-12-16, "fortsätt med denna nivån"): (källa, vad som är kontrollerat, siffran, vad som är kvar).
 /// Siffrorna kommer ur spel/ut/kallor/KALLOR.md (spel/gen/kallor.rs) och bibeldatans rapport.
 pub const KALLOR_DETALJ: &[(&str, &str, &str, &str)] = &[
-    ("Bibeltexten", "ordalydelsen mot källan varje körning", "31 170 verser, 0 ändrade", "94 verser delas annorlunda än Theographic (versindelning)"),
-    ("Talarna", "mot ett andra vittne: TAHOT (GT), MACULA (NT)", "GT 91 %, NT 88 % samma", "78 GT-verser olika – mest citat i tal (fråga A)"),
-    ("Seriens plan", "mot bibeldatan per vers", "81 % av verserna har en plan", "plats som figur 234 (fråga B), fel ort 1 221 (fråga C)"),
-    ("Bibeldatan", "personer och platser per vers", "personer 53 %, platser 16 % av verserna", "753 rätta orter används inte; BibleData väntar (fråga D)"),
-    ("Personer och namnbyten", "figurerna i alla 1 517 scener (granskningen)", "samma person två gånger: 2", "Matt 17: döparen nämnd men inte där"),
-    ("Föremålsregistret", "varje ord som är en sak, per vers", "364 typer hittade av ~1 000", "1 171 okända ord i kön (GRANSKA.md)"),
+    ("Bibeltexten", "ordalydelsen mot källan varje körning", "31 170 verser, 0 ändrade", "klar – versindelningen mot vittnena i ut/vittnen/VERSINDELNING.md"),
+    ("Talarna", "mot vittnena, varje oenighet sorterad; tomma talare rättade (gen/talare_ratt.rs)", "92 % samma; 0 repliker utan talare", "klar – 74 osäkra visas som berättelse (lib/talare_rattelser.tsv)"),
+    ("Seriens plan", "mot bibeldatan per vers; rättelser (gen/plan_ratt.rs)", "234 + 1 221 krockar avgjorda", "klar – 224 bort, 7 folket, 3 personer; 753 orter, 468 osäkra"),
+    ("Bibeldatan", "Theographic, TIPNR, OpenBible, MACULA, TAHOT, BibleData", "personer 53 %, platser 16 % av verserna", "klar – BibleData i samma databas (gen/bibledata.rs)"),
+    ("Personer och namnbyten", "figurerna i alla scener (granskningen) + BibleData", "samma person två gånger: 2", "klar – Matt 17 hör till rad 2 (på plats eller nämnd)"),
+    ("Föremålsregistret", "varje ord, med källorna och en klass per ord", "765 typer, 37 549 omnämnanden", "klar – klasserna är Förslag tills du bekräftar (design/foremal.rs)"),
 ];
 
 /// frågorna på rad 1 som bara du kan avgöra: (rubrik, vad jag hittat, frågan, mitt förslag)
 pub const KALLOR_FRAGOR: &[(&str, &str, &str, &str)] = &[
-    ("A. Talaren i ett citat",
+    ("A. Talaren i ett citat – beslutat 16 dec",
      "När Mose säger \"Herren sa till mig: …\" räknar vittnet Gud som talare, vår data Mose (14 verser i 5 Mos; också Jesus som citerar David).",
      "Vem står vid bubblan: den som talar nu, eller den som citeras?",
      "Den som talar nu (Mose), och citatet märks inne i bubblan."),
-    ("B. En plats som figur (234 verser)",
+    ("B. En plats som figur (234 verser) – beslutat 16 dec",
      "Planen har en plats som person: \"Salthavet\", \"Egyptens\". Men \"Edom drog ut mot honom\" och \"Gileads män\" är folk, och Saba i 1 Mos 10:7 är en person (3 sådana, där bibeldatan har personen i versen).",
      "Ska jag ta bort platserna, eller göra dem till folket från platsen där texten låter dem handla?",
      "Folket från platsen där texten låter dem handla, annars bort; de 3 personerna behålls."),
-    ("C. Orten (1 221 krockar, 753 säkra)",
+    ("C. Orten (1 221 krockar, 753 säkra) – beslutat 16 dec",
      "Planens ort finns inte i kapitlet i 1 221 verser; för 753 vet bibeldatan säkert rätt ort. Spelet använder inte orten än.",
      "Ska orten ur bibeldatan gälla där den är säker, och ska spelet börja visa orten?",
      "Ja, via Versregistret, med kvitto per vers."),
-    ("D. BibleData som tredje vittne",
+    ("D. BibleData som tredje vittne – beslutat 16 dec (du: använd all data)",
      "Du sa \"vänta, men fråga när vi kommer dit\". Den behövs för att skilja den som är på plats från den som bara nämns.",
      "Ska BibleData in nu?",
      "Ja – det är den källa som saknas för \"på plats eller nämnd\"."),

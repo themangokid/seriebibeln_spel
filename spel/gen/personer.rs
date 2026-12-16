@@ -47,6 +47,25 @@ for r in sql_rows(&db, "select nyckel, id, sv_ord from vers_person", [])? {
     let ord = r["sv_ord"].as_str().unwrap_or("").to_string();
     if ord.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) && ord.chars().count() >= 3 { *ord_antal.entry((id.clone(), ord.clone())).or_default() += 1; e.1.insert(ord); }
 }
+// BibleData (tredje vittnet, 2026-12-16): varje omnämnande – också titlar som "kungen" och "hans far" – är ett belägg för
+// att personen finns i versen, genom bron till samma person i Theographic (gen/bibledata.rs). Inga ord ur BibleData:
+// namnen i texten kommer bara ur vår svenska text.
+// Säger vittnena emot varandra (BibleData räknar Filippus i Apg 8 som aposteln, Theographic som evangelisten) gäller
+// Theographic: BibleData fyller bara luckor – i en vers där Theographic redan har en person med samma namn läggs inget till.
+let mut theo_en: HashMap<String, String> = HashMap::new();
+for r in sql_rows(&db, "select id, namn_en from person", [])? { theo_en.insert(r["id"].as_str().unwrap_or("").to_string(), r["namn_en"].as_str().unwrap_or("").to_string()); }
+let mut th_namn: HashSet<(String, String)> = HashSet::new();
+for r in sql_rows(&db, "select nyckel, id from vers_person", [])? { let id = r["id"].as_str().unwrap_or(""); th_namn.insert((r["nyckel"].as_str().unwrap_or("").to_string(), theo_en.get(id).cloned().unwrap_or_default())); }
+for r in sql_rows(&db, "select v.nyckel, p.theo from bd_vers_person v join bd_person p on p.id = v.id where p.theo != ''", [])? {
+    let n = r["nyckel"].as_str().unwrap_or("").to_string();
+    if th_namn.contains(&(n.clone(), theo_en.get(r["theo"].as_str().unwrap_or("")).cloned().unwrap_or_default())) { continue; }
+    let Some((b, k, v)) = nyckel(&n) else { continue };
+    let id = r["theo"].as_str().unwrap_or("").to_string();
+    if id.starts_with("god_") || id.starts_with("holy_spirit_") || id.starts_with("jesus_") { continue; }
+    let e = namns.entry(b).or_default().entry(id).or_default();
+    if !e.0.contains(&(k, v)) { e.0.push((k, v)); }
+}
+for m in namns.values_mut() { for e in m.values_mut() { e.0.sort(); } }
 // namnen en person kan ha i texten: det svenska namnet och orden (genitiv-s bort: "Simons" → "Simon")
 let personnamn = |id: &str, ord: &BTreeSet<String>| -> BTreeSet<String> {
     let ord: BTreeSet<String> = ord.iter().filter(|o| ord_antal.get(&(id.to_string(), o.to_string())).copied().unwrap_or(0) >= 2).cloned().collect();

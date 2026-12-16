@@ -108,7 +108,7 @@ let p1_detalj: Vec<Value> = {
     let tabell_h = 44 * (KALLOR_DETALJ.len() as i64 + 1);
     let fraga_h2 = 150i64;
     let h = 24 + tabell_h + 24 + KALLOR_FRAGOR.len() as i64 * (fraga_h2 + 12 + 58 + 24);
-    v.push(json!({"type":"container","page":"p1","x":dx,"y":dy,"w":dw,"h":h,"text":"1. Källorna i detalj – mätt 16 dec (spel/gen/kallor.rs)"}));
+    v.push(json!({"type":"container","page":"p1","x":dx,"y":dy,"w":dw,"h":h,"text":"1. Grundsanningen i detalj – klar 16 dec (spel/gen/kallor.rs)"}));
     let mut rows = serde_json::Map::new();
     rows.insert("r0".into(), json!({"at":0,"a":"Källa","b":"Kontrollerat","c":"Siffran","d":"Kvar"}));
     for (i, (a, b, c, d)) in KALLOR_DETALJ.iter().enumerate() { rows.insert(format!("r{}", i + 1), json!({"at":i + 1,"a":a,"b":b,"c":c,"d":d})); }
@@ -117,7 +117,7 @@ let p1_detalj: Vec<Value> = {
     for (i, (rubrik, hittat, fraga, forslag)) in KALLOR_FRAGOR.iter().enumerate() {
         let g = format!("k{}", i + 1);
         v.push(json!({"type":"shape","kind":"rounded","page":"p1","x":dx + 24,"y":y,"w":dw - 48,"h":fraga_h2,"color":"blue","size":"small","textAlign":"left","groups":[g],
-            "text":format!("**{rubrik}**\n{hittat}\n**Fråga:** {fraga}\n*Mitt förslag:* {forslag}")}));
+            "text":format!("**{rubrik}**\n{hittat}\n**Fråga:** {fraga}\n*Gäller nu:* {forslag} – skriv på raden under om du vill ändra")}));
         v.push(json!({"type":"text","page":"p1","x":dx + 24,"y":y + fraga_h2 + 12,"wrap":dw - 48,"text":"","placeholder":"Ditt svar – ja, nej eller hur du tänker","groups":[g]}));
         y += fraga_h2 + 12 + 58 + 24;
     }

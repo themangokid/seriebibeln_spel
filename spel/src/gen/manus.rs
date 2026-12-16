@@ -406,7 +406,7 @@ pub const TAKTER: &[(u32, u32, &[(&str, &str, &str)])] = &[
     (10, 29, &[("ber", "", "Och Jesus svarade och sa:"), ("tal", "Jesus", "Sannerligen säger jag er: Ingen finns, som för min och evangeliets skull har lämnat hus eller bröder eller systrar eller far eller mor eller hustru eller barn eller åkrar,")]),
     (10, 30, &[("tal", "Jesus", "som inte ska få hundrafalt igen. Redan i denna tiden hus och bröder och systrar och mödrar och barn och åkrar, mitt under förföljelser, och i den kommande världen evigt liv.")]),
     (10, 31, &[("tal", "Jesus", "Men många som är de första ska bli de sista, och de sista de första.")]),
-    (10, 32, &[("ber", "", "De var nu på väg upp till Jerusalem och Jesus gick före dem, och de var förvånade. Och de som följde efter var rädda. Då samlade han till sig de tolv igen och började tala om för dem vad som skulle hända med honom:")]),
+    (10, 32, &[("tal", "Jesus", "De var nu på väg upp till Jerusalem och Jesus gick före dem, och de var förvånade. Och de som följde efter var rädda. Då samlade han till sig de tolv igen och började tala om för dem vad som skulle hända med honom:")]),
     (10, 33, &[("tal", "Jesus", "Se, vi går upp till Jerusalem och Människosonen ska utlämnas åt översteprästerna och de skriftlärda, och de ska döma honom till döden och utlämna honom åt hedningarna.")]),
     (10, 34, &[("tal", "Jesus", "Och de ska håna honom och gissla honom och spotta på honom och döda honom, men på tredje dagen ska han uppstå igen.")]),
     (10, 35, &[("ber", "", "Då gick Jakob och Johannes, Sebedeus söner, fram till honom och sa:"), ("tal", "Jakob och Johannes", "Mästare, vi vill att du ska göra för oss vad än vi ber om.")]),
