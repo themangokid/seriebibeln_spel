@@ -27,8 +27,8 @@ pub const RADER: &[(&str, &[Del])] = &[
         Del { namn: "Versregistret", lage: Lage::Delvis, nu: "steg 1–3 av 8: en rad per vers med kvitto, bevisat lika med spelet; varje bokstav i varje vers = bibeltexten; orten ärvs där planen tog den ur en replik (hopp 287 → 137)", fil: "spel/examples/register.rs, spel/register/BOK.tsv" },
     ]),
     ("3. Spelet (världen som ritas)", &[
-        Del { namn: "Världen och fysiken", lage: Lage::Klart, nu: "Rapier; alla böcker provas i rotation; känt fel: klättring", fil: "spel/src/varld.rs (Rapier)" },
-        Del { namn: "Figurerna och rörelserna", lage: Lage::Delvis, nu: "skelett, 13+ rörelser, kläder per roll; titta åt håll, skor, ropbubblor saknas", fil: "src/rigg.rs, src/utseende.rs" },
+        Del { namn: "Världen och fysiken", lage: Lage::Klart, nu: "Rapier; alla böcker provas i rotation; klätterövningen klaras igen (felet satt i provet, inte fysiken)", fil: "spel/src/varld.rs (Rapier)" },
+        Del { namn: "Figurerna och rörelserna", lage: Lage::Delvis, nu: "skelett, 13+ rörelser, kläder per roll; ropbubblor där texten säger att någon ropar (16 dec); titta åt håll och skor saknas", fil: "src/rigg.rs, src/utseende.rs" },
         Del { namn: "Miljöer och föremål", lage: Lage::Delvis, nu: "26 platstyper, penseln, KLAD, SVG-biblioteket; 364 av ~1 000 typer", fil: "src/pensel.rs, src/saker.rs" },
         Del { namn: "Nivåer och spelbara stunder", lage: Lage::Delvis, nu: "624 stunder ur 7 mallar; få riktiga banor (Mark 2:4)", fil: "design/nivaer.rs, design/banor.rs" },
     ]),

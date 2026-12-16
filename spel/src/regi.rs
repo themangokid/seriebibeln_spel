@@ -399,6 +399,14 @@ pub fn resenarer_i(sats: &str) -> Vec<Roll> {
     if inledd { if let Some((_, _, r)) = namn.iter().filter(|(i, _, _)| *i == efter).max_by_key(|x| x.1 - x.0) { return vec![*r]; } }
     vec![]
 }
+/// berättarens inledning till en replik säger att den ropas eller skriks ("ropade med hög röst:", "skrek:"): bara
+/// de sista orden före repliken räknas, så att ett rop tidigare i versen inte gör nästa replik till ett rop
+pub fn rop(inledning: &str) -> bool {
+    let l = inledning.to_lowercase();
+    let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let slut = &ord[ord.len().saturating_sub(8)..];
+    slut.iter().any(|w| matches!(*w, "ropade" | "ropar" | "skrek" | "skriker" | "utropade" | "skriade" | "vrålade" | "ropa")) || l.contains("med hög röst")
+}
 /// satsen utan "från …"-delen (fram till nästa riktningsord)
 fn utan_fran(sats: &str) -> String {
     let l = sats.to_lowercase();
