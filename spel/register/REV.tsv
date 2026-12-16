@@ -1,406 +1,406 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	Johannes,Lärjungarna,Fursten,Jesus,Mannen,Ängeln,Prästerna	P				ort_saknas
-1	2	1												ort_saknas
-1	3	1												ort_saknas
-1	4	1												ort_saknas
-1	5	1												ort_saknas
-1	6	1												ort_saknas
-1	7	1												ort_saknas
-1	8	1									Jesus			ort_saknas
-1	9	1			Patmos	P								
-1	10	1												
-1	11	1									Jesus			
-1	12	1												
-1	13	1												
-1	14	1												
-1	15	1												
-1	16	1												
-1	17	1									Jesus			
-1	18	1									Jesus			
-1	19	1									Jesus			
-1	20	1									Jesus			
-2	1	1			Efesus	P					Jesus			
-2	2	1									Jesus			
-2	3	1									Jesus			
-2	4	1									Jesus			
-2	5	1									Jesus			
-2	6	1									Jesus			
-2	7	1									Jesus			
-2	8	1									Jesus			
-2	9	1									Jesus			
-2	10	1									Jesus			
-2	11	1									Jesus			
-2	12	1									Jesus			
-2	13	1									Jesus			
-2	14	1									Jesus			
-2	15	1									Jesus			
-2	16	1									Jesus			
-2	17	1									Jesus			
-2	18	1									Jesus			
-2	19	1									Jesus			
-2	20	1									Jesus			
-2	21	1									Jesus			
-2	22	1									Jesus			
-2	23	1									Jesus			
-2	24	1									Jesus			
-2	25	1									Jesus			
-2	26	1									Jesus			
-2	27	1									Jesus			
-2	28	1									Jesus			
-2	29	1									Jesus			
-3	1	1			Sardes	D					Jesus			
-3	2	1			Efesus	P					Jesus			
-3	3	1									Jesus			
-3	4	1			Sardes	D					Jesus			
-3	5	1			Efesus	P					Jesus			
-3	6	1									Jesus			
-3	7	1			Filadelfia	D					Jesus			
-3	8	1			Efesus	P					Jesus			
-3	9	1									Jesus			
-3	10	1									Jesus			
-3	11	1									Jesus			
-3	12	1			Jerusalem	D					Jesus			
-3	13	1			Efesus	P					Jesus			
-3	14	1			Laodicea	D					Jesus			
-3	15	1			Efesus	P					Jesus			
-3	16	1									Jesus			
-3	17	1									Jesus			
-3	18	1									Jesus			
-3	19	1									Jesus			
-3	20	1									Jesus			
-3	21	1									Jesus			
-3	22	1									Jesus			
-4	1	1									Jesus			
-4	2	2	syn i himlen	T texten: någon går dit	Efesus	P	dag	P	De äldste,Mannen,Ängeln,Änglarna	P				
-4	3	2												
-4	4	2												
-4	5	2												
-4	6	2												
-4	7	2												
-4	8	2					natt	P			Det levande väsendet			
-4	9	2					dag	P						
-4	10	2												
-4	11	2									De äldste			
-5	1	2												
-5	2	2									Ängeln			
-5	3	2												
-5	4	2												
-5	5	2									De äldste			
-5	6	2												
-5	7	2												
-5	8	2												
-5	9	2									Det levande väsendet och De äldste			
-5	10	2									Det levande väsendet och De äldste			
-5	11	2												
-5	12	2									Änglarna			
-5	13	2									Allt skapat			
-5	14	2									Det levande väsendet			
-6	1	3	äng	P planens platssort byts	Efesus	P	dag	P	Änglarna,Själarna,Befälhavarna,Kungarna	P	Det levande väsendet			
-6	2	3												
-6	3	3									Det levande väsendet			
-6	4	3												
-6	5	3									Det levande väsendet			
-6	6	3									Rösten			
-6	7	3									Det levande väsendet			
-6	8	3												
-6	9	3												
-6	10	3									Själarna			
-6	11	3												
-6	12	3												
-6	13	3												
-6	14	3												
-6	15	3												
-6	16	3									Kungarna			
-6	17	3									Kungarna			
-7	1	4	havet	P planens platssort byts	Efesus	P	dag	P	Kungarna,Änglarna,Ängeln,Juda,Matteus,Mannen,Den stora skaran,De äldste	P				
-7	2	4												
-7	3	4									Ängeln			
-7	4	4												
-7	5	4												
-7	6	4												
-7	7	4												
-7	8	4												
-7	9	4												
-7	10	4									Den stora skaran			
-7	11	4												
-7	12	4									Änglarna			
-7	13	4									De äldste			
-7	14	4									De äldste			
-7	15	4					natt	P			De äldste			
-7	16	4					dag	P			De äldste			
-7	17	4									De äldste			
-8	1	4												
-8	2	4												
-8	3	5	syn i himlen	T texten: någon går dit	Efesus	P	dag	P	Änglarna,Ängeln,Folket	P				
-8	4	5												
-8	5	5												
-8	6	5												
-8	7	5												
-8	8	5												
-8	9	5												
-8	10	5												
-8	11	5												
-8	12	5					natt	P						
-8	13	5					dag	P			Örnen			
-9	1	6	äng	P planens platssort byts	Efesus	P	dag	P	Ängeln,Folket,Änglarna	P				
-9	2	6												
-9	3	6												
-9	4	6												
-9	5	6												
-9	6	6												
-9	7	6												
-9	8	6												
-9	9	6												
-9	10	6												
-9	11	6												
-9	12	6												
-9	13	6												
-9	14	6			?Efesus	?					Rösten			ort_osaker
-9	15	6			Efesus	P								
-9	16	6												
-9	17	6												
-9	18	6												
-9	19	6												
-9	20	6												
-9	21	6												
-10	1	7	havet	P planens platssort byts	Efesus	P	dag	P	Mannen,Ängeln,Folket,Profeterna	P				
-10	2	7												
-10	3	7												
-10	4	7									Gud			
-10	5	7												
-10	6	7												
-10	7	7												
-10	8	7									Gud			
-10	9	7									Ängeln			
-10	10	7												
-10	11	7									Ängeln			
-11	1	8	äng	P planens platssort byts	Efesus	P	dag	P	Budbäraren,Folket,Egypten,Folken,Ängeln,De äldste	P	Budbäraren			
-11	2	8									Budbäraren			
-11	3	8									Budbäraren			
-11	4	8												
-11	5	8												
-11	6	8												
-11	7	8												
-11	8	8			Sodom	P								
-11	9	8												
-11	10	8												
-11	11	8												
-11	12	8									Gud			
-11	13	8												
-11	14	8												
-11	15	8									Rösterna			
-11	16	8												
-11	17	8									De äldste			
-11	18	8									De äldste			
-11	19	8												
-12	1	9	öken	P planens platssort byts	Sodom	P	dag	P	Mannen,Kvinnan,Satan	P				
-12	2	9												
-12	3	9												
-12	4	9												
-12	5	9												
-12	6	9												
-12	7	9												
-12	8	9												
-12	9	9												
-12	10	9					natt	P			Rösten			
-12	11	9					dag	P			Rösten			
-12	12	9									Rösten			
-12	13	9												
-12	14	9												
-12	15	10	äng	P planens platssort byts	Sodom	P	dag	P	Kvinnan,De äldste	P				
-12	16	10												
-12	17	10												
-12	18	11	havet	T texten: någon går dit	Sodom	P	dag	P	De äldste,Folket,Tillbedjarna,Ängeln	P				
-13	1	11												
-13	2	11												
-13	3	11												
-13	4	11									Tillbedjarna			
-13	5	11												
-13	6	11												
-13	7	11												
-13	8	11												
-13	9	11												
-13	10	11												
-13	11	11												
-13	12	11												
-13	13	11												
-13	14	11												
-13	15	11												
-13	16	11												
-13	17	11												
-13	18	11												
-14	1	12	berg	T texten: någon går dit	?Sodom	?	dag	P	Tillbedjarna,De äldste,Ängeln	P				ort_osaker
-14	2	12			Sodom	P								
-14	3	12												
-14	4	12												
-14	5	12												
-14	6	12												
-14	7	12									Ängeln			
-14	8	12			Babylon	D					Ängeln			
-14	9	12			Sodom	P					Ängeln			
-14	10	12									Ängeln			
-14	11	12					natt	P			Ängeln			
-14	12	12					dag	P			Ängeln			
-14	13	12									den helige Ande,Gud			
-14	14	12												
-14	15	12									Ängeln			
-14	16	12												
-14	17	12												
-14	18	12									Ängeln			
-14	19	12												
-14	20	12												
-15	1	13	templet	P planens platssort byts	Sodom	P	dag	P	Ängeln,Tillbedjarna,Segrarna,Änglarna,Mannen	P				
-15	2	13												
-15	3	13									Segrarna			
-15	4	13									Segrarna			
-15	5	13												
-15	6	13												
-15	7	13												
-15	8	13												
-16	1	14	havet	P planens platssort byts	Sodom	P	dag	P	Segrarna,Ängeln	P	Rösten			
-16	2	14												
-16	3	14												
-16	4	14												
-16	5	14									Ängeln			
-16	6	14									Ängeln			
-16	7	14									Altaret			
-16	8	14												
-16	9	14												
-16	10	14					natt	P						
-16	11	14					dag	P						
-16	12	15	äng	P planens platssort byts	?Sodom	?	dag	P	Kungarna,Ängeln,Jesus	P				ort_osaker
-16	13	15			Sodom	P								
-16	14	15												
-16	15	15									Jesus			
-16	16	15			?Sodom	?								ort_osaker
-16	17	15			Sodom	P					Rösten			
-16	18	15												
-16	19	15			Babylon	D								
-16	20	15			Sodom	P								
-16	21	15												
-17	1	16	öken	P planens platssort byts	Sodom	P	dag	P	Ängeln,Kvinnan,Mannen	P	Ängeln			
-17	2	16									Ängeln			
-17	3	16												
-17	4	16												
-17	5	16			Babylon	D								
-17	6	16			Sodom	P								
-17	7	16									Ängeln			
-17	8	16									Ängeln			
-17	9	16									Ängeln			
-17	10	16									Ängeln			
-17	11	16									Ängeln			
-17	12	16									Ängeln			
-17	13	16									Ängeln			
-17	14	16									Ängeln			
-17	15	16									Ängeln			
-17	16	16									Ängeln			
-17	17	16									Ängeln			
-17	18	16									Ängeln			
-18	1	17	havet	P planens platssort byts	Sodom	P	dag	P	Kvinnan,Ängeln,Kungarna,Köpmännen,Skepparna	P				
-18	2	17			Babylon	D					Ängeln			
-18	3	17			Sodom	P					Ängeln			
-18	4	17									Gud			
-18	5	17									Gud			
-18	6	17									Gud			
-18	7	17									Babylon,Gud			
-18	8	17									Gud			
-18	9	17									Gud			
-18	10	17			Babylon	D					Kungarna			
-18	11	17			Sodom	P					Gud			
-18	12	17									Gud			
-18	13	17									Gud			
-18	14	17									Köpmännen			
-18	15	17									Köpmännen			
-18	16	17									Köpmännen			
-18	17	17									Köpmännen			
-18	18	17									Skepparna			
-18	19	17									Skepparna			
-18	20	17									Gud			
-18	21	17			Babylon	D					Ängeln			
-18	22	17			Sodom	P					Ängeln			
-18	23	17									Ängeln			
-18	24	17									Ängeln			
-19	1	18	sjöstrand	P planens platssort byts	Sodom	P	dag	P	De äldste,Ängeln,Mannen,Folken,Profeten,Folket,Soldaterna	P	Rösten			
-19	2	18									Rösten			
-19	3	18									Rösten			
-19	4	18									De äldste och Det levande väsendet			
-19	5	18									Rösten			
-19	6	18									Rösten			
-19	7	18									Rösten			
-19	8	18									Rösten			
-19	9	18									Ängeln			
-19	10	18									Ängeln			
-19	11	18												
-19	12	18												
-19	13	18												
-19	14	18												
-19	15	18												
-19	16	18												
-19	17	18									Ängeln			
-19	18	18									Ängeln			
-19	19	18												
-19	20	18												
-19	21	18												
-20	1	19	havet	P planens platssort byts	Sodom	P	dag	P	Folket,Satan,Ängeln,Folken,Själarna,Gog,Prästerna	P				
-20	2	19												
-20	3	19												
-20	4	19												
-20	5	19												
-20	6	19												
-20	7	19												
-20	8	19			?Sodom	?								ort_osaker
-20	9	19			Sodom	P								
-20	10	20	sjöstrand	P planens platssort byts	Sodom	P	natt	P	Profeten,Själarna	P				
-20	11	20					dag	P						
-20	12	20												
-20	13	21	havet	P planens platssort byts	Sodom	P	dag	P		P				
-20	14	22	sjöstrand	T texten: någon går dit	Sodom	P	dag	P		P				
-20	15	22												
-21	1	23	havet	P planens platssort byts	Sodom	P	dag	P	Själarna,Johannes	P				
-21	2	23			Jerusalem	D								
-21	3	23			Sodom	P					Rösten			
-21	4	23									Rösten			
-21	5	24	syn i himlen	T texten: någon går dit	Sodom	P	dag	P	Ängeln,Folken,Kungarna	P	Gud			
-21	6	24									Gud			
-21	7	24									Gud			
-21	8	24									Gud			
-21	9	24									Ängeln			
-21	10	24			Jerusalem	D								
-21	11	24			Sodom	P								
-21	12	24												
-21	13	24												
-21	14	24												
-21	15	24												
-21	16	24												
-21	17	24												
-21	18	24												
-21	19	24												
-21	20	24												
-21	21	24												
-21	22	24												
-21	23	24												
-21	24	24												
-21	25	24					natt	P						
-21	26	24												
-21	27	24					dag	P						
-22	1	25	äng	P planens platssort byts	Sodom	P	dag	P	Folken,Ängeln,Jesus,Johannes	P				
-22	2	25												
-22	3	25												
-22	4	25												
-22	5	25					natt	P						
-22	6	25					dag	P			Ängeln			
-22	7	25									Jesus			
-22	8	25												
-22	9	25									Ängeln			
-22	10	25									Ängeln			
-22	11	25									Ängeln			
-22	12	25									Jesus			
-22	13	25									Jesus			
-22	14	26	stad	P planens platssort byts	Sodom	P	dag	P	Jesus,Bruden	P	Jesus			
-22	15	26									Jesus			
-22	16	26									Jesus			
-22	17	26									Den som hör,den helige Ande och Bruden			
-22	18	26												
-22	19	26												
-22	20	26									Jesus			
-22	21	26												
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	Johannes,Lärjungarna,Fursten,Jesus,Mannen,Ängeln,Prästerna	P					ort_saknas
+1	2	1													ort_saknas
+1	3	1													ort_saknas
+1	4	1													ort_saknas
+1	5	1													ort_saknas
+1	6	1													ort_saknas
+1	7	1													ort_saknas
+1	8	1									Jesus				ort_saknas
+1	9	1			Patmos	P									
+1	10	1													
+1	11	1									Jesus				
+1	12	1													
+1	13	1													
+1	14	1													
+1	15	1													
+1	16	1													
+1	17	1									Jesus				
+1	18	1									Jesus				
+1	19	1									Jesus				
+1	20	1									Jesus				
+2	1	1			Efesus	P					Jesus				
+2	2	1									Jesus				
+2	3	1									Jesus				
+2	4	1									Jesus				
+2	5	1									Jesus				
+2	6	1									Jesus				
+2	7	1									Jesus				
+2	8	1									Jesus				
+2	9	1									Jesus				
+2	10	1									Jesus				
+2	11	1									Jesus				
+2	12	1									Jesus				
+2	13	1									Jesus				
+2	14	1									Jesus				
+2	15	1									Jesus				
+2	16	1									Jesus				
+2	17	1									Jesus				
+2	18	1									Jesus				
+2	19	1									Jesus				
+2	20	1									Jesus				
+2	21	1									Jesus				
+2	22	1									Jesus				
+2	23	1									Jesus				
+2	24	1									Jesus				
+2	25	1									Jesus				
+2	26	1									Jesus				
+2	27	1									Jesus				
+2	28	1									Jesus				
+2	29	1									Jesus				
+3	1	1			Sardes	D					Jesus				
+3	2	1			Efesus	P					Jesus				
+3	3	1									Jesus				
+3	4	1			Sardes	D					Jesus				
+3	5	1			Efesus	P					Jesus				
+3	6	1									Jesus				
+3	7	1			Filadelfia	D					Jesus				
+3	8	1			Efesus	P					Jesus				
+3	9	1									Jesus				
+3	10	1									Jesus				
+3	11	1									Jesus				
+3	12	1			Jerusalem	D					Jesus				
+3	13	1			Efesus	P					Jesus				
+3	14	1			Laodicea	D					Jesus				
+3	15	1			Efesus	P					Jesus				
+3	16	1									Jesus				
+3	17	1									Jesus				
+3	18	1									Jesus				
+3	19	1									Jesus				
+3	20	1									Jesus				
+3	21	1									Jesus				
+3	22	1									Jesus				
+4	1	1									Jesus				
+4	2	2	syn i himlen	T texten: någon går dit	Efesus	P	dag	P	De äldste,Mannen,Ängeln,Änglarna	P					
+4	3	2													
+4	4	2													
+4	5	2													
+4	6	2													
+4	7	2													
+4	8	2					natt	P			Det levande väsendet				
+4	9	2					dag	P							
+4	10	2													
+4	11	2									De äldste				
+5	1	2													
+5	2	2									Ängeln				
+5	3	2													
+5	4	2													
+5	5	2									De äldste				
+5	6	2													
+5	7	2													
+5	8	2													
+5	9	2									Det levande väsendet och De äldste				
+5	10	2									Det levande väsendet och De äldste				
+5	11	2													
+5	12	2									Änglarna				
+5	13	2									Allt skapat				
+5	14	2									Det levande väsendet				
+6	1	3	äng	P planens platssort byts	Efesus	P	dag	P	Änglarna,Själarna,Befälhavarna,Kungarna	P	Det levande väsendet				
+6	2	3													
+6	3	3									Det levande väsendet				
+6	4	3													
+6	5	3									Det levande väsendet				
+6	6	3									Rösten				
+6	7	3									Det levande väsendet				
+6	8	3													
+6	9	3													
+6	10	3									Själarna				
+6	11	3													
+6	12	3													
+6	13	3													
+6	14	3													
+6	15	3													
+6	16	3									Kungarna				
+6	17	3									Kungarna				
+7	1	4	havet	P planens platssort byts	Efesus	P	dag	P	Kungarna,Änglarna,Ängeln,Juda,Matteus,Mannen,Den stora skaran,De äldste	P					
+7	2	4													
+7	3	4									Ängeln				
+7	4	4													
+7	5	4													
+7	6	4													
+7	7	4													
+7	8	4													
+7	9	4													
+7	10	4									Den stora skaran				
+7	11	4													
+7	12	4									Änglarna				
+7	13	4									De äldste				
+7	14	4									De äldste				
+7	15	4					natt	P			De äldste				
+7	16	4					dag	P			De äldste				
+7	17	4									De äldste				
+8	1	4													
+8	2	4													
+8	3	5	syn i himlen	T texten: någon går dit	Efesus	P	dag	P	Änglarna,Ängeln,Folket	P					
+8	4	5													
+8	5	5													
+8	6	5													
+8	7	5													
+8	8	5													
+8	9	5													
+8	10	5													
+8	11	5													
+8	12	5					natt	P							
+8	13	5					dag	P			Örnen				
+9	1	6	äng	P planens platssort byts	Efesus	P	dag	P	Ängeln,Folket,Änglarna	P					
+9	2	6													
+9	3	6													
+9	4	6													
+9	5	6													
+9	6	6													
+9	7	6													
+9	8	6													
+9	9	6													
+9	10	6													
+9	11	6													
+9	12	6													
+9	13	6													
+9	14	6			?Efesus	?					Rösten				ort_osaker
+9	15	6			Efesus	P									
+9	16	6													
+9	17	6													
+9	18	6													
+9	19	6													
+9	20	6													
+9	21	6													
+10	1	7	havet	P planens platssort byts	Efesus	P	dag	P	Mannen,Ängeln,Folket,Profeterna	P					
+10	2	7													
+10	3	7													
+10	4	7									Gud				
+10	5	7													
+10	6	7													
+10	7	7													
+10	8	7									Gud				
+10	9	7									Ängeln				
+10	10	7													
+10	11	7									Ängeln				
+11	1	8	äng	P planens platssort byts	Efesus	P	dag	P	Budbäraren,Folket,Egypten,Folken,Ängeln,De äldste	P	Budbäraren				
+11	2	8									Budbäraren				
+11	3	8									Budbäraren				
+11	4	8													
+11	5	8													
+11	6	8													
+11	7	8													
+11	8	8			Sodom	P									
+11	9	8													
+11	10	8													
+11	11	8													
+11	12	8									Gud				
+11	13	8													
+11	14	8													
+11	15	8									Rösterna				
+11	16	8													
+11	17	8									De äldste				
+11	18	8									De äldste				
+11	19	8													
+12	1	9	öken	P planens platssort byts	Sodom	P	dag	P	Mannen,Kvinnan,Satan	P					
+12	2	9													
+12	3	9													
+12	4	9													
+12	5	9													
+12	6	9													
+12	7	9													
+12	8	9													
+12	9	9													
+12	10	9					natt	P			Rösten				
+12	11	9					dag	P			Rösten				
+12	12	9									Rösten				
+12	13	9													
+12	14	9													
+12	15	10	äng	P planens platssort byts	Sodom	P	dag	P	Kvinnan,De äldste	P					
+12	16	10													
+12	17	10													
+12	18	11	havet	T texten: någon går dit	Sodom	P	dag	P	De äldste,Folket,Tillbedjarna,Ängeln	P					
+13	1	11													
+13	2	11													
+13	3	11													
+13	4	11									Tillbedjarna				
+13	5	11													
+13	6	11													
+13	7	11													
+13	8	11													
+13	9	11													
+13	10	11													
+13	11	11													
+13	12	11													
+13	13	11													
+13	14	11													
+13	15	11													
+13	16	11													
+13	17	11													
+13	18	11													
+14	1	12	berg	T texten: någon går dit	?Sodom	?	dag	P	Tillbedjarna,De äldste,Ängeln	P					ort_osaker
+14	2	12			Sodom	P									
+14	3	12													
+14	4	12													
+14	5	12													
+14	6	12													
+14	7	12									Ängeln				
+14	8	12			Babylon	D					Ängeln				
+14	9	12			Sodom	P					Ängeln				
+14	10	12									Ängeln				
+14	11	12					natt	P			Ängeln				
+14	12	12					dag	P			Ängeln				
+14	13	12									den helige Ande,Gud				
+14	14	12													
+14	15	12									Ängeln				
+14	16	12													
+14	17	12													
+14	18	12									Ängeln				
+14	19	12													
+14	20	12													
+15	1	13	templet	P planens platssort byts	Sodom	P	dag	P	Ängeln,Tillbedjarna,Segrarna,Änglarna,Mannen	P					
+15	2	13													
+15	3	13									Segrarna				
+15	4	13									Segrarna				
+15	5	13													
+15	6	13													
+15	7	13													
+15	8	13													
+16	1	14	havet	P planens platssort byts	Sodom	P	dag	P	Segrarna,Ängeln	P	Rösten				
+16	2	14													
+16	3	14													
+16	4	14													
+16	5	14									Ängeln				
+16	6	14									Ängeln				
+16	7	14									Altaret				
+16	8	14													
+16	9	14													
+16	10	14					natt	P							
+16	11	14					dag	P							
+16	12	15	äng	P planens platssort byts	?Sodom	?	dag	P	Kungarna,Ängeln,Jesus	P					ort_osaker
+16	13	15			Sodom	P									
+16	14	15													
+16	15	15									Jesus				
+16	16	15			?Sodom	?									ort_osaker
+16	17	15			Sodom	P					Rösten				
+16	18	15													
+16	19	15			Babylon	D									
+16	20	15			Sodom	P									
+16	21	15													
+17	1	16	öken	P planens platssort byts	Sodom	P	dag	P	Ängeln,Kvinnan,Mannen	P	Ängeln				
+17	2	16									Ängeln				
+17	3	16													
+17	4	16													
+17	5	16			Babylon	D									
+17	6	16			Sodom	P									
+17	7	16									Ängeln				
+17	8	16									Ängeln				
+17	9	16									Ängeln				
+17	10	16									Ängeln				
+17	11	16									Ängeln				
+17	12	16									Ängeln				
+17	13	16									Ängeln				
+17	14	16									Ängeln				
+17	15	16									Ängeln				
+17	16	16									Ängeln				
+17	17	16									Ängeln				
+17	18	16									Ängeln				
+18	1	17	havet	P planens platssort byts	Sodom	P	dag	P	Kvinnan,Ängeln,Kungarna,Köpmännen,Skepparna	P					
+18	2	17			Babylon	D					Ängeln				
+18	3	17			Sodom	P					Ängeln				
+18	4	17									Gud				
+18	5	17									Gud				
+18	6	17									Gud				
+18	7	17									Babylon,Gud				
+18	8	17									Gud				
+18	9	17									Gud				
+18	10	17			Babylon	D					Kungarna				
+18	11	17			Sodom	P					Gud				
+18	12	17									Gud				
+18	13	17									Gud				
+18	14	17									Köpmännen				
+18	15	17									Köpmännen				
+18	16	17									Köpmännen				
+18	17	17									Köpmännen				
+18	18	17									Skepparna				
+18	19	17									Skepparna				
+18	20	17									Gud				
+18	21	17			Babylon	D					Ängeln				
+18	22	17			Sodom	P					Ängeln				
+18	23	17									Ängeln				
+18	24	17									Ängeln				
+19	1	18	sjöstrand	P planens platssort byts	Sodom	P	dag	P	De äldste,Ängeln,Mannen,Folken,Profeten,Folket,Soldaterna	P	Rösten				
+19	2	18									Rösten				
+19	3	18									Rösten				
+19	4	18									De äldste och Det levande väsendet				
+19	5	18									Rösten				
+19	6	18									Rösten				
+19	7	18									Rösten				
+19	8	18									Rösten				
+19	9	18									Ängeln				
+19	10	18									Ängeln				
+19	11	18													
+19	12	18													
+19	13	18													
+19	14	18													
+19	15	18													
+19	16	18													
+19	17	18									Ängeln				
+19	18	18									Ängeln				
+19	19	18													
+19	20	18													
+19	21	18													
+20	1	19	havet	P planens platssort byts	Sodom	P	dag	P	Folket,Satan,Ängeln,Folken,Själarna,Gog,Prästerna	P					
+20	2	19													
+20	3	19													
+20	4	19													
+20	5	19													
+20	6	19													
+20	7	19													
+20	8	19			?Sodom	?									ort_osaker
+20	9	19			Sodom	P									
+20	10	20	sjöstrand	P planens platssort byts	Sodom	P	natt	P	Profeten,Själarna	P					
+20	11	20					dag	P							
+20	12	20													
+20	13	21	havet	P planens platssort byts	Sodom	P	dag	P		P					
+20	14	22	sjöstrand	T texten: någon går dit	Sodom	P	dag	P		P					
+20	15	22													
+21	1	23	havet	P planens platssort byts	Sodom	P	dag	P	Själarna,Johannes	P					
+21	2	23			Jerusalem	D									
+21	3	23			Sodom	P					Rösten				
+21	4	23									Rösten				
+21	5	24	syn i himlen	T texten: någon går dit	Sodom	P	dag	P	Ängeln,Folken,Kungarna	P	Gud				
+21	6	24									Gud				
+21	7	24									Gud				
+21	8	24									Gud				
+21	9	24									Ängeln				
+21	10	24			Jerusalem	D									
+21	11	24			Sodom	P									
+21	12	24													
+21	13	24													
+21	14	24													
+21	15	24													
+21	16	24													
+21	17	24													
+21	18	24													
+21	19	24													
+21	20	24													
+21	21	24													
+21	22	24													
+21	23	24													
+21	24	24													
+21	25	24					natt	P							
+21	26	24													
+21	27	24					dag	P							
+22	1	25	äng	P planens platssort byts	Sodom	P	dag	P	Folken,Ängeln,Jesus,Johannes	P					
+22	2	25													
+22	3	25													
+22	4	25													
+22	5	25					natt	P							
+22	6	25					dag	P			Ängeln				
+22	7	25									Jesus				
+22	8	25													
+22	9	25									Ängeln				
+22	10	25									Ängeln				
+22	11	25									Ängeln				
+22	12	25									Jesus				
+22	13	25									Jesus				
+22	14	26	stad	P planens platssort byts	Sodom	P	dag	P	Jesus,Bruden	P	Jesus				
+22	15	26									Jesus				
+22	16	26									Jesus				
+22	17	26									Den som hör,den helige Ande och Bruden				
+22	18	26													
+22	19	26													
+22	20	26									Jesus				
+22	21	26													

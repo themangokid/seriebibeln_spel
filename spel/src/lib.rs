@@ -341,6 +341,14 @@ impl Spel {
             H::Vand(r, t) => { if let Some(&m) = self.roller(t).first() { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
+            // resan ("Abram drog ner till Egypten"): den som reser kommer gående in från vänster till sin plats i den nya
+            // scenen – nivåernas riktning är vänster till höger – och kameran följer (hen handlar, så hen är i fokus)
+            H::Anlander(r) => for a in self.roller(r) {
+                if self.v.aktorer[a].ombord.is_some() { continue; }
+                let p = self.v.aktorer[a].pos;
+                self.teleport(a, v3(p.x - 7.5, p.y, p.z));
+                let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Punkt(p); ak.framme = false; ak.over = None;
+            },
         }
     }
     pub fn teleport(&mut self, a: usize, p: V3) {
@@ -470,7 +478,7 @@ impl Spel {
         for &a in &talare_i_takten { if !intressanta.contains(&a) { intressanta.push(a); } }
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
         let mut roller: Vec<Roll> = vec![];
-        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
+        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
         // ingen talar och ingen handlar: Jesus och lärjungarna när han är med (evangelierna), annars alla i scenen (Apg 1:13–14)
         let jesus_med = self.v.aktorer.get(self.r.jesus).map(|a| a.namn == "Jesus" && a.synlig).unwrap_or(false);

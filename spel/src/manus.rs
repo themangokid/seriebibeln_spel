@@ -20,7 +20,9 @@ pub struct Plan { pub plats: String, pub tid: String, pub figurer: Vec<String>,
     pub namn: Vec<(String, String)>,
     /// orten ("Jerusalem", "Babel"): seriens "ort:", rättad med bibeldatans säkra ort (beslut C 2026-12-16, lib/bibeldata_rattelser.tsv);
     /// "?" före namnet = planens ort som bibeldatan inte hittar i kapitlet och inte kan ersätta (osäker). Tom = ingen ort.
-    pub ort: String }
+    pub ort: String,
+    /// varför orten ändrades vid läsningen (Versregistrets kvitto; skrivs inte i manus): "" = planen eller en rättelse
+    pub ort_regel: &'static str }
 
 pub fn skriv_med_plan(rader: &[Rad], plan: &std::collections::HashMap<(u32, u32), Plan>) -> String {
     let mut s = String::new();
@@ -47,7 +49,7 @@ pub fn las_plan(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
     for l in text.lines() {
         if let Some(p) = l.strip_prefix('@') {
             let c: Vec<&str> = p.split('\t').collect();
-            ut.insert(nu, Plan { plats: c.first().unwrap_or(&"").to_string(), tid: c.get(1).unwrap_or(&"").to_string(), figurer: c.get(2).map(|f| f.split(',').filter(|x| !x.is_empty()).map(String::from).collect()).unwrap_or_default(), skyltar: c.get(3).map(|f| f.split(',').filter_map(|x| x.split_once('=')).map(|(r, n)| (r.to_string(), n.to_string())).collect()).unwrap_or_default(), saker: c.get(4).map(|f| f.split(',').filter_map(|x| x.split_once('*')).map(|(s, n)| (s.to_string(), n.parse().unwrap_or(1))).collect()).unwrap_or_default(), namn: c.get(5).map(|f| f.split(',').filter_map(|x| x.split_once('>')).map(|(t, r)| (t.to_string(), r.to_string())).collect()).unwrap_or_default(), ort: c.get(6).unwrap_or(&"").to_string() });
+            ut.insert(nu, Plan { plats: c.first().unwrap_or(&"").to_string(), tid: c.get(1).unwrap_or(&"").to_string(), figurer: c.get(2).map(|f| f.split(',').filter(|x| !x.is_empty()).map(String::from).collect()).unwrap_or_default(), skyltar: c.get(3).map(|f| f.split(',').filter_map(|x| x.split_once('=')).map(|(r, n)| (r.to_string(), n.to_string())).collect()).unwrap_or_default(), saker: c.get(4).map(|f| f.split(',').filter_map(|x| x.split_once('*')).map(|(s, n)| (s.to_string(), n.parse().unwrap_or(1))).collect()).unwrap_or_default(), namn: c.get(5).map(|f| f.split(',').filter_map(|x| x.split_once('>')).map(|(t, r)| (t.to_string(), r.to_string())).collect()).unwrap_or_default(), ort: c.get(6).unwrap_or(&"").to_string(), ort_regel: "" });
         } else if !l.starts_with('\t') {
             if let Some((k, v)) = l.split_once(':') { if let (Ok(k), Ok(v)) = (k.trim().parse(), v.trim().parse()) { nu = (k, v); } }
         }
@@ -63,7 +65,7 @@ pub fn las_serie(text: &str) -> std::collections::HashMap<(u32, u32), Plan> {
     let (mut plats, mut tid, mut fig) = (String::new(), String::new(), Vec::<String>::new());
     let mut ort_nu = String::new();
     let lagg = |k: u32, v: u32, plats: &str, tid: &str, ort: &str, fig: &[String], ut: &mut std::collections::HashMap<(u32, u32), Plan>| {
-        let e = ut.entry((k, v)).or_insert_with(|| Plan { plats: plats.into(), tid: tid.into(), figurer: vec![], skyltar: vec![], saker: vec![], namn: vec![], ort: ort.into() });
+        let e = ut.entry((k, v)).or_insert_with(|| Plan { plats: plats.into(), tid: tid.into(), figurer: vec![], skyltar: vec![], saker: vec![], namn: vec![], ort: ort.into(), ort_regel: "" });
         for f in fig { if !e.figurer.contains(f) { e.figurer.push(f.clone()); } }
     };
     for l in text.lines() {

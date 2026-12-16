@@ -17,16 +17,19 @@ pub const KALLOR: &[(char, &str)] = &[
 pub const KOLUMNER: &[(&str, &str, &str, &str)] = &[
     ("scen", "scenens nummer i boken; ny scen = ny plats", "src/regi.rs takter_ur_plan (H::Plats först i takten)", "T P R"),
     ("plats", "platssorten som ritas (stad, öken, sjöstrand …)", "src/regi.rs plats_byte/plats_ur/serieplats, src/regi.rs regional", "T P R A"),
-    ("ort", "orten (Jerusalem, Babel); \"?\" = osäker", "src/las.rs plan (Plan::ort), lib/bibeldata_rattelser.tsv", "D P ?"),
+    ("ort", "orten (Jerusalem, Babel); \"?\" = osäker; A = ärvd där planens ort kom ur en replik", "src/las.rs plan (Plan::ort, Plan::ort_regel), lib/bibeldata_rattelser.tsv", "D P A ?"),
     ("tid", "tid på dygnet", "src/regi.rs (Takt::kvall ur planens tid)", "P R"),
     ("i_bild", "personerna i bild i scenen", "src/regi.rs scenens_roller (planens figurer eller texten)", "P T"),
     ("talare", "vem som talar i versen", "src/delning.rs las_talare + lib/talare_rattelser.tsv", "D"),
     ("saker", "föremålen berättaren nämner (sort*antal)", "spel/gen/foremal.rs → src/gen/textsaker.rs → Plan::saker", "T"),
+    ("kommer", "resan: de som kommer gående in i en ny scen (\"X drog till Y\")", "src/regi.rs reser → H::Anlander, src/lib.rs", "T"),
     ("forslag", "förslag från läget över tiden (inget beslut)", "examples/lage.rs → ut/lage/forslag.tsv", "–"),
 ];
 
 /// Reglerna som kollar varje vers: (namn, vad, krav). Ett krav måste vara 0; de andra har ett tak (TAK) som bara får gå ner.
 pub const REGLER: &[(&str, &str, bool)] = &[
+    ("texten_annan", "texten spelet visar är inte bibeltexten bokstav för bokstav (delarna ihop mot verser.tsv)", true),
+    ("vers_saknas", "en vers saknas, finns två gånger eller står i fel ordning i spelet", true),
     ("spelet_annat", "spelet (manus-texten genom regissören) ger en annan plats eller andra personer än registret", true),
     ("gud_i_bild", "Gud i bild (får aldrig ske: röst och ljus)", true),
     ("jesus_i_gt", "Jesus i bild i Gamla testamentet", true),
@@ -34,7 +37,7 @@ pub const REGLER: &[(&str, &str, bool)] = &[
     ("plats_reserv", "en ny scen vars plats bara är en reserv (ingen text, ingen plan)", false),
     ("ort_saknas", "ingen ort för versen", false),
     ("ort_osaker", "orten är osäker (planen säger en, bibeldatan hittar den inte)", false),
-    ("ort_hopp", "orten hoppar mer än HOPP_KM från versen före utan att texten säger att någon går (berättande böcker)", false),
+    ("ort_hopp", "orten hoppar mer än HOPP_KM från versen före, och berättaren varken nämner den nya orten eller säger att någon går (berättande böcker)", false),
     ("forslag", "versen ligger i en scen med ett förslag från läget över tiden", false),
 ];
 
@@ -48,8 +51,9 @@ pub const RORELSE: &[&str] = &["gick", "kom", "drog", "for", "reste", "vände", 
 pub const TAK: &[(&str, usize)] = &[
     ("plats_reserv", 0),
     ("ort_saknas", 6825),
-    ("ort_osaker", 468),
-    ("ort_hopp", 287),
+    ("ort_osaker", 465),
+    // 287 → 137 (2026-12-16): orten ärvs där planens ort kom ur en replik eller för tidigt (src/las.rs)
+    ("ort_hopp", 137),
     // förslagen är inga fel: verktyget får hitta fler när det blir bättre – inget tak
     ("forslag", usize::MAX),
 ];
