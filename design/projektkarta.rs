@@ -143,7 +143,9 @@ pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
     ("Satser i berättelsen med ett verb som spelet visar", 51.9, 54.7, "%", "upp", "examples/verbluckor.rs"),
     ("Tid då kameran rör sig i filmen", 45.0, 19.0, "%", "ner", "examples/kamera_prov.rs"),
     ("Kamerahopp per minut film", 8.0, 2.6, "st", "ner", "examples/kamera_prov.rs"),
-    ("Säkra subjekt (vem gör vad)", 37.4, 36.0, "%", "upp", "examples/register.rs"),
+    // antal, inte andel: de nya verben ger fler verb att avgöra (andelen säkra 37,8 → 36,0 %, men fler är säkra)
+    ("Verb där vi säkert vet vem som gör det", 6800.0, 6961.0, "st", "upp", "examples/register.rs"),
+    ("Verb som regissören visar som handling", 17969.0, 19363.0, "st", "upp", "examples/register.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
