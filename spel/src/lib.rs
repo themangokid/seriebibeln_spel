@@ -115,7 +115,7 @@ impl Spel {
     /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
     /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
     pub fn ny_bana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "bana");
@@ -132,7 +132,7 @@ impl Spel {
     }
     /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
     pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "klatterbana");

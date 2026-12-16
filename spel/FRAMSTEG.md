@@ -107,7 +107,7 @@ hela böcker fysikprovade utan fel            ███████████�
 kända ord, NT berättelse                     ███████████████░░░░░  73 %
 kända ord, GT                                ██████████████░░░░░░  68 %
 berättande verser med någon handling         █████████████████░░░  87 %
-berättande verser med kroppslig handling     ██████████░░░░░░░░░░  48 %
+berättande verser med kroppslig handling     ██████████░░░░░░░░░░  49 %
 brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
 berättande verser med känd plats             ██████████████░░░░░░  70 %
 ```

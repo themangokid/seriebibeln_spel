@@ -51,7 +51,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	13	5												GaTill(Folket,Habackuk,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		ort_saknas
 3	14	5												Storm(1.0)			ort_saknas
 3	15	5															ort_saknas
-3	16	5												Vand(Folket,Habackuk) Over(Folket,Some(Rad)) Min(Folket,-1) Vand(Folket,Habackuk)	T0 P0 D0 G3		ort_saknas
+3	16	5												Vand(Folket,Habackuk) Kom(Folket) Over(Folket,Some(Rad)) Min(Folket,-1) Vand(Folket,Habackuk)	T0 P0 D0 G4		ort_saknas
 3	17	6	åker	P planens platssort byts		-	dag	P	Folken	P				GaTill(Folken,Habackuk,0.9,false) Over(Folken,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 3	18	6															ort_saknas
 3	19	6													T0 P0 D0 G1		ort_saknas

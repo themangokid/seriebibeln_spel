@@ -227,7 +227,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	20	39															ort_saknas
 9	21	39										amfora*1		Over(Ham,Some(AtaSta)) Over(Ham,Some(Ligga))	T0 P0 D0 G2		ort_saknas
 9	22	39												Vand(Ham,Noa)	T0 P0 D0 G2		ort_saknas
-9	23	39												GaTill(Ham,Noa,0.8,false) Over(Ham,Some(Rora)) GaTill(Ham,Noa,2.5,false) Vand(ormen,Noa)	T0 P0 D0 G3		ort_saknas
+9	23	39												GaTill(Ham,Noa,0.8,false) Over(Ham,Some(Rora)) GaTill(Ham,Noa,2.5,false) GaTill(Ham,Noa,0.9,false) Over(Ham,Some(Ge)) Vand(ormen,Noa)	T0 P0 D0 G4		ort_saknas
 9	24	39												Sova(Noa,false) Vand(Noa,Ham) Vand(ormen,Noa)	T1 P0 D0 G2		ort_saknas
 9	25	39									Noa						ort_saknas
 9	26	39									Noa			Vand(Noa,ormen)	T0 P0 D1 G0		ort_saknas
@@ -337,7 +337,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	17	41									Gud						
 13	18	41			Hebron	P						altare*1		GaTill(Abraham,Melkisedek,1.8,false) GaTill(Abraham,Melkisedek,0.9,false) Over(Abraham,Some(Befalla)) Over(Abraham,Some(Bara)) Over(Abraham,Some(AtaSta))	T0 P0 D0 G4		
 14	1	42	öken	P planens platssort byts	Hebron	P	dag	P	Arjok,Bera,Kungen,Ham,Tamar,Folket,Kungarna,Lot,Abraham	P							
-14	2	42			Gomorra	P								GaTill(Arjok,Melkisedek,2.5,false)	T0 P0 D0 G1		
+14	2	42			Gomorra	P								GaTill(Arjok,Bera,2.5,false)	T0 P0 D0 G1		
 14	3	42												Over(Kungen,Some(Ligga))	T0 P0 D0 G1		
 14	4	42															
 14	5	42															
@@ -465,14 +465,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	6	51	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Männen	P			Lot	Anlander(Lot)			
 19	7	51									Lot			Vand(Lot,Männen)	T0 P0 D1 G0		
 19	8	51									Lot						
-19	9	51									Männen			Over(Männen,Some(Befalla))	T0 P0 D1 G3		
+19	9	51									Männen			Kom(Männen) Over(Männen,Some(Befalla))	T0 P0 D1 G4		
 19	10	52	hus	T texten: någon går dit	Sodom	P	dag	P	Lot,Männen,Änglarna	P							
 19	11	52												Over(Männen,None)	T0 P0 D0 G1		
 19	12	52									Änglarna			Vand(Änglarna,Lot)	T0 P0 D1 G0		
 19	13	52									Änglarna						
 19	14	52									Lot			GaTill(Lot,Männen,2.5,false) Vand(Lot,Männen)	T0 P0 D3 G0		
 19	15	52									Änglarna			GaTill(Änglarna,Männen,1.3,true) Vand(Änglarna,Männen)	T0 P0 D2 G0		
-19	16	53	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Änglarna,Abraham,Dottern,Sara,Abimelek,Männen,Folket	P				Over(Lot,Some(Ta))	T0 P0 D0 G1		
+19	16	53	stad	T texten: någon går dit	Sodom	P	dag	P	Lot,Änglarna,Abraham,Dottern,Sara,Abimelek,Männen,Folket	P				Over(Lot,None) Over(Lot,Some(Ta))	T0 P0 D0 G2		
 19	17	53									Änglarna			Vand(Änglarna,Männen)	T0 P0 D1 G0		
 19	18	53									Lot			Vand(Lot,Männen)	T0 P0 D1 G0		
 19	19	53									Lot						
@@ -803,7 +803,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	6	62									Jakob,Herdarna			Vand(Jakob,Abrahamsfrämstetjänare) Vand(Herdarna,Abrahamsfrämstetjänare)	T0 P0 D2 G0		
 29	7	62									Jakob			Vand(Jakob,Abrahamsfrämstetjänare)	T0 P0 D1 G0		
 29	8	62									Herdarna			Vand(Herdarna,Abrahamsfrämstetjänare)	T0 P0 D1 G0		
-29	9	62												Vand(Jakob,Abrahamsfrämstetjänare) GaTill(Rakel,Abrahamsfrämstetjänare,1.8,false)	T0 P0 D0 G2		
+29	9	62												Vand(Jakob,Abrahamsfrämstetjänare) GaTill(Rakel,Abrahamsfrämstetjänare,1.8,false) Over(Rakel,None)	T0 P1 D0 G2		
 29	10	62												GaTill(Jakob,Abrahamsfrämstetjänare,2.5,false)	T0 P0 D0 G1		
 29	11	62												GaTill(Jakob,Rakel,0.5,false) Over(Jakob,Some(Ge)) Min(Jakob,-1)	T1 P0 D0 G1		
 29	12	62												Vand(Jakob,Abrahamsfrämstetjänare) GaTill(Rakel,Abrahamsfrämstetjänare,1.3,true) Vand(Rakel,Abrahamsfrämstetjänare)	T1 P1 D0 G1		
@@ -865,7 +865,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 30	33	64									Jakob						
 30	34	64									Laban			Vand(Laban,Jakob)	T0 P0 D1 G0		
 30	35	64										get*3,tacka*1		GaTill(Laban,Folket,0.9,false) Over(Laban,Some(Ge))	T0 P0 D0 G1		
-30	36	64										tacka*3,get*3					
+30	36	64										tacka*3,get*3		Over(Jakob,None)	T1 P0 D0 G0		
 30	37	64										gren*1		Over(Jakob,Some(Ta)) Over(Jakob,Some(Ge))	T1 P0 D0 G1		
 30	38	64										gren*1,tacka*3,get*3		GaTill(Jakob,Laban,0.9,false) Over(Jakob,Some(Ge)) Over(Jakob,Some(AtaSta)) GaTill(Folket,Laban,1.8,false) Over(Folket,Some(AtaSta))	T0 P1 D0 G3		
 30	39	64										oxe*1,tacka*1,get*1,åsna*1,gren*1		Over(Folket,Some(Bara))	T0 P0 D0 G1		
@@ -934,7 +934,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	4	67									Jakob			Over(Jakob,Some(Befalla)) Min(Jakob,1)			
 32	5	67									Jakob						
 32	6	67			Haran	P					Budbärarna			Vand(Budbärarna,Laban)	T0 P0 D1 G0		
-32	7	67										tacka*4,kamel*1		GaTill(Jakob,Laban,0.9,false) Over(Jakob,Some(Ge))	T0 P1 D0 G0		
+32	7	67										tacka*4,kamel*1		GaTill(Jakob,Folket,0.9,false) Over(Jakob,Some(Ge))	T0 P1 D0 G0		
 32	8	67									Jakob			Vand(Jakob,Laban)	T0 P0 D1 G0		
 32	9	67									Jakob			Vand(Jakob,Laban)	T0 P0 D1 G0		
 32	10	67			?Haran	?					Jakob						ort_osaker
@@ -1063,7 +1063,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	21	76			Bosra	D											ort_hopp
 36	22	76			Sikem	P											ort_hopp
 36	23	76															
-36	24	76										åsna*1		GaTill(Folket,Hamor,1.8,false)	T0 P0 D0 G1		
+36	24	76										åsna*1		GaTill(Folket,Hamor,1.8,false) Over(Seirs,None)	T0 P0 D0 G2		
 36	25	76															
 36	26	76															
 36	27	76															
@@ -1390,7 +1390,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 46	2	91					kväll/natt	T			Gud,Jakob			Vand(Gud,Budbäraren) Vand(Jakob,Budbäraren)	T0 P0 D3 G0		
 46	3	91									Gud			Vand(Gud,Budbäraren)	T0 P0 D1 G0		
 46	4	91									Gud						
-46	5	91										vagn*1		Over(Jakob,Some(Ge)) GaTill(Farao,Budbäraren,2.5,false)	T1 P0 D0 G1		
+46	5	91										vagn*1		Over(Jakob,Some(Ge)) GaTill(Jakob,Budbäraren,2.5,false) GaTill(Farao,Budbäraren,2.5,false)	T1 P0 D0 G2		
 46	6	91			Egypten	P						oxe*2,tacka*2,get*2		Over(Hanm.fl.,Some(Ta)) GaTill(Hanm.fl.,Budbäraren,1.8,false)	T0 P0 D0 G2		
 46	7	91												GaTill(Jakob,Budbäraren,2.5,false)	T0 P0 D0 G1		
 46	8	91												GaTill(Egypten,Budbäraren,1.8,false)	T0 P0 D0 G1		

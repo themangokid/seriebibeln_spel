@@ -865,7 +865,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 31	28	32									Mose						
 31	29	32									Mose						
 31	30	32													T0 P0 D0 G1		
-32	1	33	öken	P planens platssort byts	Horeb	P	dag	P	Mose,Hosea,Israel,Folket	P	Mose						
+32	1	33	öken	P planens platssort byts	Horeb	P	dag	P	Mose,Hosea,Folket,Israel	P	Mose						
 32	2	33									Mose						
 32	3	33									Mose						
 32	4	33									Mose						
@@ -908,7 +908,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	41	33									Mose						
 32	42	33									Mose						
 32	43	33									Mose						
-32	44	33													T0 P0 D0 G3		
+32	44	33												Vand(Folket,Mose)	T1 P0 D0 G2 Mose→Folket		subjekt_rattat
 32	45	33													T0 P0 D0 G1		
 32	46	33									Mose			Vand(Mose,Folket)	T0 P0 D1 G0		
 32	47	33			?Horeb	?					Mose						ort_osaker
