@@ -140,16 +140,13 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Satser i berättelsen med ett verb som spelet visar", 51.9, 54.7, "%", "upp", "examples/verbluckor.rs"),
-    ("Tid då kameran rör sig i filmen", 45.0, 19.0, "%", "ner", "examples/kamera_prov.rs"),
-    ("Kamerahopp per minut film", 8.0, 2.6, "st", "ner", "examples/kamera_prov.rs"),
-    // antal, inte andel: de nya verben ger fler verb att avgöra (andelen säkra 37,8 → 36,0 %, men fler är säkra)
-    ("Verb där vi säkert vet vem som gör det", 6800.0, 6961.0, "st", "upp", "examples/register.rs"),
-    ("Verb som regissören visar som handling", 17969.0, 19363.0, "st", "upp", "examples/register.rs"),
+    ("Satser i berättelsen med ett verb som spelet visar", 54.7, 55.7, "%", "upp", "examples/verbluckor.rs"),
+    ("Verb där texten säger vem det riktas mot (\"förföljde Jerobeam\")", 597.0, 679.0, "st", "upp", "examples/register.rs"),
+    ("Verb där vi säkert vet vem som gör det", 6961.0, 7042.0, "st", "upp", "examples/register.rs"),
+    ("Verb som regissören visar som handling", 19363.0, 20173.0, "st", "upp", "examples/register.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "33 nya verbformer för strid, förföljelse, möten, bygge och att leda någon – till rörelser som redan finns (strid utan blod).",
-    "Kameran står still i filmen så länge alla den följer syns väl; den panorerar högst 6 m/s och klipper hellre än den sveper.",
-    "Kärnbibeln: licensen (CC BY-NC-ND) tillåter inte att datan byggs om utan lov – ett mejl till dem är första steget.",
+    "Omgång 2 av verben: 74 nya former ur svansen av arbetslistan (högg, rev, sköt, tände, sjöng, räddade, red, skakade …), till rörelser som redan finns.",
+    "Vem handlingen riktas mot: står namnet direkt efter verbet och subjektet före (\"Abia förföljde Jerobeam\", \"Jakob älskade Rakel\") är det målet – stickprov rätt utom ett, som är rättat (\"sa Ahab\" är omvänd ordföljd).",
 ];

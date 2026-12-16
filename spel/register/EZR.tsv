@@ -118,7 +118,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	23	6	stad	T texten: någon går dit	Jerusalem	P	dag	P	Judarna,Haggai,Juda,Profeterna,Sakarja,Serubbabel,Tattenai och Setar-Bosenai och Ämbetsmännen	P		brev*1					
 4	24	6															
 5	1	6												Vand(Judarna,RehumochSimsai)	T0 P0 D0 G1		
-5	2	6												Over(Serubbabel,None) Over(Serubbabel,Some(Bara))	T1 P0 D0 G1		
+5	2	6												Over(Serubbabel,None) Over(Serubbabel,Some(Bara)) GaTill(Serubbabel,RehumochSimsai,0.8,false) Over(Serubbabel,Some(Rora))	T1 P0 D0 G2		
 5	3	7	äng	P planens platssort byts	Jerusalem	P	dag	P	Tattenai och Setar-Bosenai och Ämbetsmännen,Ämbetsmännen	P	Tattenai och Setar-Bosenai och Ämbetsmännen			GaTill(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai,1.8,false) Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai)	T0 P0 D2 G0		
 5	4	7												Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai)	T0 P0 D0 G1		
 5	5	7															
@@ -222,7 +222,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	36	13												GaTill(Leviterna,Männen,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 9	1	13									Ledarna						
 9	2	13									Ledarna						
-9	3	13												Vand(Leviterna,Männen)	T0 P0 D0 G1		
+9	3	13												Vand(Leviterna,Männen) Over(Leviterna,Some(Ge))	T0 P0 D0 G2		
 9	4	13												Kom(Leviterna) Over(Leviterna,Some(Rad)) Min(Leviterna,-1) Over(Leviterna,Some(SittaMark))	T0 P0 D0 G3		
 9	5	13												GaTill(Leviterna,Männen,1.2,false) Over(Leviterna,Some(Knaboja)) GaTill(Leviterna,Männen,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G2		
 9	6	13									Esra			Vand(Esra,Männen)	T0 P0 D1 G0		
