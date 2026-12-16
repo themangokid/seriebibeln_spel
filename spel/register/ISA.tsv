@@ -758,7 +758,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 38	21	53									Jesaja						
 38	22	53									Hiskia			Vand(Hiskia,Jesaja)	T0 P0 D1 G0		
 39	1	53			Babylon	D											
-39	2	53			Jerusalem	P								Min(Hiskia,2) Vand(Hiskia,Deäldste) Over(Hiskia,Some(Peka))	T1 P0 D0 G1		
+39	2	53			Jerusalem	P								Min(Hiskia,2) Vand(Hiskia,Deäldste) Over(Hiskia,Some(Peka))	T1 P1 D0 G0		
 39	3	53			Babylon	D					Jesaja,Hiskia			Vand(Jesaja,Hiskia) Vand(Hiskia,Jesaja)	T0 P0 D2 G0		
 39	4	53			Jerusalem	P					Jesaja,Hiskia			Vand(Jesaja,Hiskia) Vand(Hiskia,Jesaja)	T0 P0 D2 G0		
 39	5	53									Jesaja			Vand(Jesaja,Hiskia)	T0 P0 D1 G0		

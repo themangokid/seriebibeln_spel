@@ -131,7 +131,7 @@ pub const KALLOR_FRAGOR: &[(&str, &str, &str, &str)] = &[
 
 /// nästa steg just nu, kort (översikten, gen/oversikt.rs) – det som gör de gula korten gröna
 pub const NASTA_NU: &[&str] = &[
-    "Regissören: låta bibeldatans personer per vers avgöra \"de\" och \"han\" där reglerna inte räcker (11 256 verb gissas).",
+    "Regissören: \"de\" och \"han\" där varken meningen före eller scenen avgör (11 169 verb gissas) – troligen en granskningssida där du godkänner i stället för fler regler.",
     "Tid och rörelse: resor med \"de\" och att gå därifrån utan att scenen byts.",
     "Versregistret steg 6–8: vad varje scen ska ladda, en granskningssida där du skriver facit, ritkön ur registret.",
     "Spelet: figurerna (titta åt håll, skor, kläder för kungar), fler föremål från arbetslistan, fler riktiga banor.",

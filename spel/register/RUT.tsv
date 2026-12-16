@@ -34,7 +34,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	11	4									Boas			Vand(Boas,Förmannen)	T0 P0 D2 G0		
 2	12	4									Boas						
 2	13	4									Rut			Vand(Rut,Boas)	T0 P0 D1 G0		
-2	14	4									Boas	säd*2		Over(Boas,Some(AtaSta)) Vand(Boas,Förmannen) Over(Rut,Some(SittaMark)) GaTill(Boas,Rut,0.9,false) Over(Boas,Some(Ge)) Over(Rut,Some(AtaSta))	T0 P1 D2 G2 Rut→Boas		subjekt_rattat
+2	14	4									Boas	säd*2		Over(Boas,Some(AtaSta)) Vand(Boas,Förmannen) Over(Rut,Some(SittaMark)) GaTill(Boas,Rut,0.9,false) Over(Boas,Some(Ge)) Over(Rut,Some(AtaSta))	T0 P3 D2 G0 Rut→Boas		subjekt_rattat
 2	15	4									Boas			GaTill(Boas,Förmannen,2.5,false) Over(Boas,Some(Befalla)) Min(Boas,1)	T0 P0 D1 G0		
 2	16	4									Boas						
 2	17	4										säd*2					
@@ -62,7 +62,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	16	5									Noomi			GaTill(Noomi,Boas,1.8,false) Vand(Noomi,Boas)	T0 P0 D2 G1		
 3	17	5									Rut						
 3	18	5									Noomi			Vand(Noomi,Boas)	T0 P0 D1 G0		
-4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			GaTill(Boas,Mannen,1.8,false) Over(Boas,Some(SittaMark))	T0 P0 D0 G2		
+4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			GaTill(Boas,Mannen,1.8,false) Over(Boas,Some(SittaMark))	T0 P1 D0 G1		
 4	2	6									Boas			Over(Boas,Some(Ta)) Vand(Boas,Mannen) Over(OrpaochRut,Some(SittaMark))	T0 P0 D2 G1		
 4	3	6									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		
 4	4	6									Boas,Lösaren			Vand(Lösaren,Boas)	T0 P0 D1 G0		

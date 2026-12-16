@@ -26,7 +26,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	3	3	nilstrand	T texten, regional variant	Egypten	P	dag	P	Faraos dotter,Mirjam,Mose,Mannen,Farao,Prästen,Folket,Jetro,Sippora,Egypten,Israels barn,Kungen,Abraham,Isak,Jakob,Herdarna	P							
 2	4	3												GaTill(Faraosdotter,Farao,2.5,false)	T0 P0 D0 G1		
 2	5	3												Vand(Faraosdotter,Farao)	T0 P0 D0 G1		
-2	6	3									Faraos dotter			GaTill(Faraosdotter,Farao,0.8,false) Over(Faraosdotter,Some(Rora)) Min(Faraosdotter,-1) Vand(Faraosdotter,Farao)	T0 P0 D1 G2		
+2	6	3									Faraos dotter			GaTill(Faraosdotter,Farao,0.8,false) Over(Faraosdotter,Some(Rora)) Min(Faraosdotter,-1) Vand(Faraosdotter,Farao)	T0 P1 D1 G1		
 2	7	3									Mirjam			Vand(Mirjam,Faraosdotter)	T0 P0 D1 G0		
 2	8	3									Faraos dotter			Vand(Faraosdotter,Farao)	T0 P0 D1 G0		
 2	9	3									Faraos dotter			Vand(Faraosdotter,Farao)	T0 P0 D1 G0		
@@ -93,7 +93,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	23	5									Gud						
 4	24	5													T0 P0 D0 G1		
 4	25	5									Sippora			Over(Sippora,Some(Ta)) GaTill(Sippora,Mose,0.9,false) Over(Sippora,Some(Befalla)) Vand(Sippora,Mose)	T0 P0 D3 G0		
-4	26	5												Vand(Sippora,Mose)	T0 P0 D0 G2		
+4	26	5												Vand(Sippora,Mose)	T0 P1 D0 G1		
 4	27	6	berg	T texten: någon går dit	Horeb	P	dag	P	Aron,Mose,De äldste,Israels barn,Folket	P	Gud						
 4	28	6												Vand(Mose,Jetro)	T1 P0 D0 G1		
 4	29	6												GaTill(Mose,Jetro,2.5,false) Kom(Mose)	T1 P0 D0 G1		

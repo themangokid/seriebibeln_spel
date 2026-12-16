@@ -312,7 +312,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	16	24									Tamar			Vand(Tamar,David)	T0 P0 D1 G0		
 13	17	24									Amnon			Vand(Amnon,David) GaTill(Amnon,David,0.9,false) Over(Amnon,Some(Ge)) Vand(Amnon,David)	T0 P0 D3 G0		
 13	18	24															
-13	19	24												Min(Tamar,-1) GaTill(Tamar,David,2.5,false)	T0 P0 D0 G2		
+13	19	24												Min(Tamar,-1) GaTill(Tamar,David,2.5,false)	T0 P1 D0 G1		
 13	20	24									Absalom			Vand(Absalom,David)	T0 P0 D1 G0		
 13	21	24												Vand(David,Amnon)	T0 P0 D0 G1		
 13	22	24															
@@ -547,7 +547,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	14	50												GaTill(Seba,Kvinnan,2.5,false) Kom(Folket) GaTill(Folket,Kvinnan,1.8,false)	T0 P0 D0 G3		
 20	15	50												GaTill(Folket,Kvinnan,1.8,false) GaTill(Folket,Kvinnan,0.9,false) Over(Folket,Some(Befalla)) GaTill(Joab,Kvinnan,1.2,false) Over(Joab,Some(Knaboja))	T0 P0 D0 G3		
 20	16	50									Kvinnan			Over(Kvinnan,Some(Skrika))	T0 P0 D1 G0		
-20	17	50									Joab,Kvinnan			Vand(Joab,Kvinnan) Vand(Kvinnan,Seba) Vand(Joab,Kvinnan)	T0 P0 D2 G4		
+20	17	50									Joab,Kvinnan			Vand(Joab,Kvinnan) Vand(Kvinnan,Seba) Vand(Joab,Kvinnan)	T0 P1 D2 G3		
 20	18	50									Kvinnan			Vand(Kvinnan,Seba)	T0 P0 D2 G0		
 20	19	50									Kvinnan						
 20	20	50									Joab			Vand(Joab,Kvinnan)	T0 P0 D2 G0		

@@ -7,7 +7,7 @@ fn main() {
     for sats in m.split(',') {
         let o: Vec<&str> = sats.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
         for (i, w) in o.iter().enumerate() {
-            if spel::verb::sla_upp(w).is_some() { println!("{w}: {:?}", spel::regi::pronomen_subjekt(&o, i, &fore, &tidigare, false, &[], (None, None)).map(|r| r.info().namn)); }
+            if spel::verb::sla_upp(w).is_some() { println!("{w}: {:?}", spel::regi::pronomen_subjekt(&o, i, &fore, &tidigare, false, &[], (None, None), (None, None)).map(|r| r.info().namn)); }
         }
         tidigare.push_str(sats);
     }

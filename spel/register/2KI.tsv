@@ -73,9 +73,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	2	11									Elisa,Änkan			Vand(Elisa,Männen) Vand(Änkan,Männen)	T0 P0 D2 G0		
 4	3	11									Elisa			Vand(Elisa,Männen)	T0 P0 D1 G0		
 4	4	11									Elisa						
-4	5	11										kruka*1,amfora*1		GaBort(Änkan) GaTill(Männen,Israel,0.8,false) Over(Männen,Some(Rora))	T0 P0 D0 G2		
+4	5	11										kruka*1,amfora*1		GaBort(Änkan) GaTill(Männen,Israel,0.8,false) Over(Männen,Some(Rora))	T0 P1 D0 G1		
 4	6	11									Sonen,Änkan	kruka*1,amfora*1		Vand(Sonen,Männen) Vand(Änkan,Männen)	T0 P0 D2 G0		
-4	7	11									Elisa			GaTill(Änkan,Männen,1.8,false) Vand(Änkan,Männen) Vand(Elisa,Männen)	T0 P0 D1 G2		
+4	7	11									Elisa			GaTill(Änkan,Männen,1.8,false) Vand(Änkan,Männen) Vand(Elisa,Männen)	T0 P1 D1 G1		
 4	8	11												GaTill(Elisa,Männen,2.5,false) Over(Elisa,Some(AtaSta)) Over(Elisa,Some(Ta)) Over(Elisa,Some(AtaSta))	T1 P0 D0 G3		
 4	9	11									Kvinnan			Vand(Kvinnan,Männen)	T0 P0 D1 G0		
 4	10	11									Kvinnan						
@@ -172,7 +172,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	30	16												GaTill(Kungen,Soldaterna,2.5,false) Vand(Kungen,Soldaterna)	T0 P0 D0 G2		
 6	31	16									Jordan			Vand(Jordan,Soldaterna)	T0 P0 D1 G0		
 6	32	16									Elisa						
-6	33	16									Jordan			Vand(Jordan,Soldaterna)	T0 P0 D0 G2		
+6	33	16									Jordan			Vand(Elisa,Soldaterna) Vand(Jordan,Soldaterna)	T0 P1 D0 G1 Jordan→Elisa		subjekt_rattat
 7	1	16									Elisa			Vand(Elisa,Soldaterna)	T0 P0 D1 G0		
 7	2	16									Elisa,Befälhavaren			Vand(Elisa,Soldaterna) Vand(Befälhavaren,Soldaterna)	T0 P0 D3 G0		
 7	3	16									Männen			Vand(Männen,Soldaterna)	T0 P0 D1 G0		
@@ -645,7 +645,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	12	51										altare*1		GaTill(Kungen,Josia,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
 23	13	52	stad	T texten: någon går dit	Jerusalem	P	dag	P	Kungen,Salomo,Prästerna,Betel,Israel,Jerobeam,Gudsmannen,Josia,Männen,Juda,Hilkia,Prästen,Mose,Egypten,Farao,Neko,Folket	P				Over(Salomo,Some(AtaSta))	T0 P0 D0 G3		
 23	14	52												GaTill(Salomo,Josia,0.9,false) Over(Salomo,Some(Befalla)) Over(Prästerna,None)	T0 P0 D0 G2		
-23	15	52			Betel	P						altare*1		Over(Salomo,Some(Ge))	T0 P0 D0 G1		
+23	15	52			Betel	P						altare*1		Over(Salomo,Some(Ge))	T0 P1 D0 G0		
 23	16	52										altare*1		Vand(Josia,Salomo) Vand(Jerobeam,Josia) Vand(Gudsmannen,Josia)	T0 P0 D0 G4		
 23	17	52									Josia,Männen			Vand(Josia,Gudsmannen) Vand(Männen,Josia)	T0 P0 D2 G0		
 23	18	52									Josia			Vand(Josia,Gudsmannen)	T0 P0 D1 G0		
