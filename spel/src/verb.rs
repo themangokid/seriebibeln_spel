@@ -143,6 +143,25 @@ pub const VERB: &[Verb] = &[
     v!(Ta, "weighed / hid / slaughtered", ["vägde", "gömde", "gömma", "slaktade", "slakta"]),
     v!(Sitta, "rested", ["vilade", "vila"]),
     v!(Befalla, "drove out", ["drev", "driva", "fördrev", "fördriva"]),
+    // ---- andra omgången (2026-12-16, "fortsätt med verben"): svansen ur ut/verb/LUCKOR.md, bara det man kan se.
+    // Utelämnade för att de också är andra ord: "rädda" (de blev rädda), "fäste" (borg), "rymde" (kärlet rymde). ----
+    v!(Sla, "hewed / struck / crushed / oppressed", ["högg", "hugga", "huggit", "stötte", "stöta", "stack", "sticka", "krossade", "krossa", "plågade", "plåga"]),
+    v!(Bryta, "tore / cut", ["rev", "riva", "rivit", "skar", "skära", "skurit"]),
+    v!(Ropa, "blew (the trumpet) / sang", ["blåste", "blåsa", "sjöng", "sjunga", "sjungit"]),
+    v!(Kasta, "shot", ["sköt", "skjuta", "skjutit"]),
+    v!(Ge, "kindled / spread / fastened / released", ["tände", "tända", "bredde", "breda", "fästa", "släppte", "släppa", "hängde", "hänga"]),
+    v!(Gripa, "seized / rescued / freed", ["ryckte", "rycka", "räddade", "befriade", "befria"]),
+    v!(Rora, "helped", ["hjälpte", "hjälpa", "hjälpt"]),
+    v!(Ta, "armed / measured", ["beväpnade", "beväpna", "rustade", "rusta", "mätte", "mäta"]),
+    v!(Bara, "lifted up", ["höjde", "höja"]),
+    v!(Lyssna, "looked", ["tittade", "titta"]),
+    v!(Sova, "dreamed", ["drömde", "drömma"]),
+    v!(Radd, "shook / trembled", ["skakade", "skaka", "darrade", "darra", "bävade", "bäva"]),
+    v!(Arg, "hated", ["hatade", "hata"]),
+    v!(Befalla, "oppressed", ["förtryckte", "förtrycka"]),
+    v!(Komma, "stepped forth", ["trädde", "träda"]),
+    v!(Sitta, "settled", ["bosatte", "bosätta"]),
+    v!(Ga, "rode / turned aside", ["red", "rida", "ridit", "vek", "vika"]),
     v!(Valsigna, "blessed / praised / gave thanks", ["välsignade", "välsigna", "välsignar", "prisade", "prisar", "prisa", "lovprisade", "tackade", "tackar", "tacka", "ärade", "äras"]),
 ];
 

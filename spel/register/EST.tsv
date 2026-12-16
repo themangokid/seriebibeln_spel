@@ -113,11 +113,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	7	6										amfora*1		GaTill(Kungen,Haman,2.5,false) Over(Haman,None) Vand(Kungen,Haman)	T1 P0 D0 G2		ort_saknas
 7	8	6									Ahasveros	amfora*1,säng*1		Over(Ester,Some(SittaMark))	T1 P0 D0 G0		ort_saknas
 7	9	6									Harbona,Ahasveros						ort_saknas
-7	10	6												GaTill(SeresochVännerna,Haman,0.8,false) Over(SeresochVännerna,Some(Rora))	T0 P0 D0 G1		ort_saknas
+7	10	6												GaTill(SeresochVännerna,Haman,0.9,false) Over(SeresochVännerna,Some(Ge)) GaTill(SeresochVännerna,Haman,0.8,false) Over(SeresochVännerna,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	1	6												GaTill(Mordokaj,Haman,1.8,false)	T0 P0 D0 G1		ort_saknas
 8	2	7	hus	T texten: någon går dit		-	dag	P	Ester,Haman,Kungen,Mordokaj,Judarna,Ahasveros,Furstarna,Mannen,Folken	P				GaTill(Kungen,Mordokaj,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G1		ort_saknas
 8	3	7												Over(Ester,Some(Knaboja))			ort_saknas
-8	4	7												Sova(Kungen,false) Over(Kungen,None)	T0 P0 D0 G1		ort_saknas
+8	4	7												Sova(Kungen,false) Over(Kungen,None) GaTill(Kungen,Haman,1.8,false)	T0 P0 D0 G2		ort_saknas
 8	5	7									Ester			Vand(Ester,Haman)	T0 P0 D1 G0		ort_saknas
 8	6	7									Ester						ort_saknas
 8	7	7									Ahasveros			Vand(Ahasveros,Haman)	T0 P0 D1 G0		ort_saknas
@@ -131,11 +131,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	15	7										linnetyg*1		Kla(Mannen) Over(Mannen,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark)) Over(Mordokaj,Some(Skrika))	T0 P0 D0 G1		ort_saknas
 8	16	7															ort_saknas
 8	17	7												Over(Judarna,Some(Bara))	T0 P0 D0 G1		ort_saknas
-9	1	7												GaTill(Judarna,Haman,1.8,false)	T0 P0 D0 G1		ort_saknas
+9	1	7												GaTill(Judarna,Haman,1.8,false) Min(Judarna,1)	T0 P0 D0 G2		ort_saknas
 9	2	7												Kom(Ahasveros)	T0 P0 D0 G1		ort_saknas
-9	3	7															ort_saknas
+9	3	7												GaTill(Judarna,Haman,0.8,false) Over(Judarna,Some(Rora))	T0 P0 D0 G1		ort_saknas
 9	4	8	palats	T texten: någon går dit		-	dag	P	Mordokaj,Judarna,Haman,Sönerna,Kungen,Ahasveros,Ester	P							ort_saknas
-9	5	8										svärd*1		GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Befalla)) Over(Haman,Some(Ligga)) GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Befalla))	T0 P0 D0 G3		ort_saknas
+9	5	8										svärd*1		GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Befalla)) Over(Haman,Some(Ligga)) GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Befalla)) Min(Judarna,1)	T0 P0 D0 G4		ort_saknas
 9	6	8												GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Befalla)) Over(Haman,Some(Ligga))	T0 P0 D0 G2		ort_saknas
 9	7	8															ort_saknas
 9	8	8															ort_saknas

@@ -136,6 +136,7 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         let (sp, sd) = t.subjekt_pd;
         *ut.kallor.entry(("gor", 'P')).or_default() += sp as usize;
         *ut.kallor.entry(("gor", 'D')).or_default() += sd as usize;
+        *ut.kallor.entry(("objekt", 'T')).or_default() += t.objekt_t as usize;
         *ut.kallor.entry(("gor", 'T')).or_default() += st as usize;
         *ut.kallor.entry(("gor", 'G')).or_default() += sg as usize;
         *ut.kallor.entry(("gor", 'R')).or_default() += sr as usize;

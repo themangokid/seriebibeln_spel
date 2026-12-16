@@ -6,7 +6,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	5	1									Gud						ort_saknas
 1	6	1									Gud,Sakarja			Vand(Sakarja,Gud)	T0 P0 D2 G0		ort_saknas
 1	7	1												Vand(Sakarja,Gud)	T0 P0 D0 G2		ort_saknas
-1	8	1					kväll/natt	T						Vand(Sakarja,Gud) Over(Mannen,None)	T0 P0 D0 G2		ort_saknas
+1	8	1					kväll/natt	T						Vand(Sakarja,Gud) GaTill(Mannen,Sakarja,2.5,false) Over(Mannen,None)	T0 P0 D0 G3		ort_saknas
 1	9	1									Ängeln						ort_saknas
 1	10	1									Ängeln			Over(Ängeln,None) Vand(Ängeln,Sakarja)	T0 P0 D3 G0		ort_saknas
 1	11	1									Ryttarna			Over(Ryttarna,None) Vand(Ryttarna,Sakarja)	T0 P0 D2 G0		ort_saknas
@@ -20,7 +20,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	19	1									Ängeln						ort_saknas
 1	20	1									Sakarja						ort_saknas
 1	21	1									Gud,Ängeln			Vand(Ängeln,Sakarja)	T0 P0 D2 G0		ort_saknas
-2	1	2	äng	P planens platssort byts		-	dag	P	Mannen,Ängeln,Josua,Satan,Ryttarna,Sakarja,Serubbabel	P				Over(Mannen,Some(Bara))	T0 P0 D0 G1		ort_saknas
+2	1	2	äng	P planens platssort byts		-	dag	P	Mannen,Ängeln,Josua,Satan,Ryttarna,Sakarja,Serubbabel	P				Over(Mannen,Some(Bara)) Vand(Mannen,Sakarja)	T0 P0 D0 G2		ort_saknas
 2	2	2									Mannen						ort_saknas
 2	3	2												Vand(Ängeln,Sakarja) GaTill(Ängeln,Sakarja,2.5,false) GaTill(Ängeln,Sakarja,1.8,false)	T0 P0 D0 G4		ort_saknas
 2	4	2									Ängeln			Vand(Ängeln,Sakarja)	T0 P0 D1 G1		ort_saknas
@@ -65,10 +65,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	6	3									Ängeln						ort_saknas
 5	7	3									Ängeln						ort_saknas
 5	8	3									Ängeln			Vand(Ängeln,Sakarja)	T0 P0 D1 G0		ort_saknas
-5	9	3												Over(Ängeln,Some(Bara)) GaTill(Ängeln,Sakarja,1.8,false) Over(Ryttarna,Some(Bara))	T0 P0 D0 G3		ort_saknas
+5	9	3												Over(Ängeln,Some(Bara)) Vand(Ängeln,Sakarja) GaTill(Ängeln,Sakarja,1.8,false) Over(Ryttarna,Some(Bara))	T0 P0 D0 G4		ort_saknas
 5	10	3												Vand(Ängeln,Sakarja)	T0 P0 D0 G2		ort_saknas
 5	11	3									Ängeln						ort_saknas
-6	1	4	äng	P planens platssort byts		-	dag	P	Ryttarna,Ängeln,Sakarja,Betel,Sareser och Regem-Melek och Männen,Männen,Profeterna,Prästerna,Folket	P				Vand(Ryttarna,Sakarja) Over(Ryttarna,Some(Bara)) GaTill(Ryttarna,Sakarja,1.8,false)	T0 P0 D0 G3		ort_saknas
+6	1	4	äng	P planens platssort byts		-	dag	P	Ryttarna,Ängeln,Sakarja,Betel,Sareser och Regem-Melek och Männen,Männen,Profeterna,Prästerna,Folket	P				Vand(Ryttarna,Sakarja) Over(Ryttarna,Some(Bara)) Vand(Ryttarna,Sakarja) GaTill(Ryttarna,Sakarja,1.8,false)	T0 P0 D0 G4		ort_saknas
 6	2	4															ort_saknas
 6	3	4															ort_saknas
 6	4	4												Vand(Ängeln,Sakarja)	T0 P0 D0 G3		ort_saknas
