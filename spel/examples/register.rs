@@ -133,10 +133,13 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         // vad: regissörens handlingar i versen, med rollernas namn (platsen står i egen kolumn)
         let gor = t.handlingar.iter().filter(|h| !matches!(h, H::Plats(_))).map(|h| format!("{h:?}").replace(' ', "")).collect::<Vec<_>>().join(" ");
         let (st, sg, sr) = t.subjekt;
+        let (sp, sd) = t.subjekt_pd;
+        *ut.kallor.entry(("gor", 'P')).or_default() += sp as usize;
+        *ut.kallor.entry(("gor", 'D')).or_default() += sd as usize;
         *ut.kallor.entry(("gor", 'T')).or_default() += st as usize;
         *ut.kallor.entry(("gor", 'G')).or_default() += sg as usize;
         *ut.kallor.entry(("gor", 'R')).or_default() += sr as usize;
-        let subjekt = if st + sg == 0 { String::new() } else { format!("T{st} G{sg}{}", t.subjekt_byten.iter().map(|(a, b)| format!(" {}→{}", a.info().namn, b.info().namn)).collect::<String>()) };
+        let subjekt = if st + sg + sp + sd == 0 { String::new() } else { format!("T{st} P{sp} D{sd} G{sg}{}", t.subjekt_byten.iter().map(|(a, b)| format!(" {}→{}", a.info().namn, b.info().namn)).collect::<String>()) };
         if sr > 0 { f("subjekt_rattat", &mut flagg); }
         if !saker.is_empty() { *ut.kallor.entry(("saker", 'T')).or_default() += 1; }
         // förslag från läget över tiden (inget beslut)

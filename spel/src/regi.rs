@@ -78,6 +78,8 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
     /// vem som gör vad (2026-12-16): verb vars subjekt texten säger med ett namn, verb där regissören gissar, och hur många
     /// av de förra som skilde sig från gissningen
     pub subjekt: (u16, u16, u16),
+    /// verb vars subjekt är ett pronomen som bara kan vara en person (P), och verb vars subjekt talardatan ger (D: meningen som leder in en replik)
+    pub subjekt_pd: (u16, u16),
     /// där texten sa någon annan än gissningen: (gissningen, texten)
     pub subjekt_byten: Vec<(Roll, Roll)>,
     /// varifrån tiden på dygnet kommer: 'T' texten i versen, 'A' texten tidigare i scenen, 'P' planen, 'R' ingen (dag)
@@ -392,9 +394,10 @@ pub fn namn_i_sats(o: &[&str], namn_nu: &[(String, String)]) -> Vec<(usize, usiz
     let mut namn: Vec<(usize, usize, Roll)> = vec![];
     for (ri, r) in ROLLER.iter().enumerate() {
         if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { continue; }
-        // bara egennamn ("Ängeln" är ett rollord, inte Gabriels namn) – och Jesus; namn_nu byter till personens roll
+        // bara egennamn ur bibeldatan ("Jonatan" är ett namn, "Ängeln" ett rollord) – och Jesus; namn_nu byter till personens roll
         let _ = namn_nu;
-        if !(kand_person(r.namn) || r.namn == "Jesus") { continue; }
+        let forsta = r.namn.split_whitespace().next().unwrap_or("").trim_end_matches(',').to_lowercase();
+        if !(r.namn == "Jesus" || crate::gen::egennamn::ar_namn(&forsta)) { continue; }
         for a in r.alias.iter().filter(|a| eget_alias(r, a) && !matches!(**a, "jesu" | "herren" | "herre") && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)) {
             let aw: Vec<&str> = a.split_whitespace().collect();
             if aw.is_empty() || aw.len() > o.len() { continue; }
@@ -428,6 +431,67 @@ pub fn strikt_subjekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Op
     let efter = (vi + 1..(vi + 3).min(o.len())).find(|&x| !matches!(o[x], "sig" | "också" | "nu" | "åter")).unwrap_or(vi + 1);
     if inledd { if let Some((_, _, r)) = namn.iter().filter(|(i, _, _)| *i == efter).max_by_key(|x| x.1 - x.0) { return Some(*r); } }
     None
+}
+/// Vem "han", "hon" eller "de" vid verbet är (2026-12-16, "fortsätt med han och de"). Nominativ är alltid subjekt
+/// ("han sa", "sa han"; objektet heter "honom"). Bara när det är säkert: exakt en person av rätt kön (en grupp för "de")
+/// nämns i meningen före eller tidigare i samma mening, och ingen okänd person (ett namn med stor bokstav som varken är en
+/// roll eller en plats) står där. Annars gissar regissören som förut.
+pub fn pronomen_subjekt(o: &[&str], vi: usize, fore_meningen: &str, fore_satsen: &str, okand: bool, namn_nu: &[(String, String)], fortsatt: (Option<Roll>, Option<Roll>)) -> Option<Roll> {
+    if okand || vi >= o.len() { return None; }
+    let nom = |w: &str| matches!(w, "han" | "hon" | "de");
+    let (pi, p) = if vi >= 1 && nom(o[vi - 1]) { (vi - 1, o[vi - 1]) } else if vi + 1 < o.len() && nom(o[vi + 1]) { (vi + 1, o[vi + 1]) } else { return None };
+    // det som stått före pronomenet: meningen före, satserna före i meningen och satsen fram till pronomenet
+    let text = format!("{fore_meningen} {fore_satsen} {}", o[..pi.min(vi)].join(" "));
+    // står samma pronomen redan där ("Han ställde … Rakel och Josef sist. Själv gick han") fortsätter berättelsen om
+    // någon som nämndes tidigare, och namnen däremellan är objekt: inte säkert
+    // – utom när den som pronomenet säkert var i meningen före är den ende av sitt kön som nämns ("Jesus gick … Han sa")
+    let upprepat = format!(" {text} ").split(|c: char| !c.is_alphanumeric()).any(|w| w == p);
+    let fortsatt = match p { "han" => fortsatt.0, "hon" => fortsatt.1, _ => None };
+    if upprepat && fortsatt.is_none() { return None; }
+    let ow: Vec<&str> = text.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
+    let mut personer: Vec<Roll> = namn_i_sats(&ow, namn_nu).into_iter().map(|x| genom_namn(x.2, namn_nu)).collect();
+    personer.sort_by_key(|r| r.0); personer.dedup();
+    if p == "de" {
+        let mut grupper: Vec<Roll> = vec![];
+        for (ri, r) in ROLLER.iter().enumerate() {
+            if !matches!(r.slag, RollSlag::Grupp) || !crate::utseende::har_kropp(r.besk) { continue; }
+            // gruppen räknas bara som subjekt, inte efter en preposition ("började han med Mose och alla profeterna")
+            const PREP: &[&str] = &["med", "till", "för", "av", "om", "åt", "hos", "mot", "i", "på", "bland", "ur", "alla", "och"];
+            if r.alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ow.windows(aw.len()).enumerate().any(|(i, w)| w == aw.as_slice() && !(i > 0 && PREP.contains(&ow[i - 1]))) }) { grupper.push(Roll(ri as u16)); }
+        }
+        return if grupper.len() == 1 && personer.len() <= 1 { Some(grupper[0]) } else { None };
+    }
+    let kvinna = p == "hon";
+    // en plats är ingen person ("I Betel fann han honom")
+    personer.retain(|r| { let l = r.info().namn.to_lowercase(); !crate::plats::PLATSER.iter().any(|x| x.ord.contains(&l.as_str())) });
+    let k: Vec<Roll> = personer.into_iter().filter(|r| r.info().besk.starts_with("kvinna") == kvinna).collect();
+    // andra som kan vara "han"/"hon" utan att vara ett namn: Gud ("han bad till HERREN. Och han svarade honom") och rollord
+    // ("bli kvar hos mannen, och han gav") – står ett sådant ord där är det inte säkert vem som avses
+    const HAN: &[&str] = &["herren", "herre", "gud", "mannen", "man", "kungen", "kung", "prästen", "profeten", "sonen", "son", "brodern", "bror", "tjänaren", "tjänare", "ängeln", "ängel", "herden", "fadern", "far", "farao", "hövitsmannen", "officeren", "budbäraren", "gubben", "ynglingen", "pojken", "barnet", "hjälten", "domaren", "fursten", "överstepräst", "översteprästen", "fången", "vakten", "den", "en"];
+    const HON: &[&str] = &["kvinnan", "kvinna", "dotter", "dottern", "hustru", "hustrun", "mor", "modern", "syster", "systern", "tjänarinnan", "tjänstekvinnan", "flickan", "änkan", "drottningen", "jungfrun", "slavinnan", "svärmor", "svärdottern", "barnmorskan"];
+    // ett namn som ingen roll har ("Eleasar" i 2 Sam 23:9–10) kan också vara den som avses
+    let roll_ord: Vec<usize> = namn_i_sats(&ow, namn_nu).iter().flat_map(|x| x.0..x.1).collect();
+    let okant_namn = ow.iter().enumerate().any(|(i, w)| crate::gen::egennamn::ar_namn(w) && !roll_ord.contains(&i));
+    // ett rollord ur rollistan av samma kön ("återlösaren sa till Boas … Och han tog av sig sin sandal")
+    let rollord = ROLLER.iter().any(|r| matches!(r.slag, RollSlag::Person) && r.namn != "Jesus" && !crate::gen::egennamn::ar_namn(&r.namn.split_whitespace().next().unwrap_or("").to_lowercase()) && r.besk.starts_with("kvinna") == kvinna && r.alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ow.windows(aw.len()).any(|w| w == aw.as_slice()) }));
+    // ett ord för en man i bestämd form ("återlösaren", "väktaren", "tjänaren") kan också vara "han"
+    let agent = !kvinna && ow.iter().any(|w| w.ends_with("aren") && w.chars().count() > 5);
+    let annan = okant_namn || rollord || agent || if kvinna { HON.iter().any(|w| ow.contains(w)) } else { HAN.iter().any(|w| ow.contains(w)) };
+    if upprepat { let r = fortsatt?; return if k.iter().all(|x| *x == r) && !annan { Some(r) } else { None }; }
+    if k.len() == 1 && !annan { Some(k[0]) } else { None }
+}
+/// ett namn med stor bokstav i berättarens mening (inte först) som varken är en roll, en plats eller Gud: en okänd person
+pub fn okand_person(m: &str) -> bool {
+    const INTE: &[&str] = &["herren", "herrens", "gud", "guds", "ande", "andens", "anden", "jag", "herre", "fader", "faderns", "son", "sonen", "människosonen"];
+    m.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).skip(1).any(|w| {
+        if !w.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) { return false; }
+        let l = w.to_lowercase();
+        let bas = l.trim_end_matches('s');
+        if INTE.contains(&l.as_str()) || w.chars().all(|c| c.is_uppercase()) { return false; }
+        let roll = ROLLER.iter().any(|r| r.alias.iter().any(|a| a.split_whitespace().any(|x| x == l || x == bas)));
+        let plats = crate::plats::PLATSER.iter().any(|p| p.ord.iter().any(|x| *x == l || *x == bas));
+        !roll && !plats
+    })
 }
 /// Vem handlingen riktas till – bara när texten säger det: "till NAMN" eller "fram till NAMN" (högst ett rollord emellan:
 /// "till prästen Ahimelek") inom fem ord efter verbet.
@@ -522,6 +586,11 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
     let mut grupper: Vec<Roll> = vec![f.grupp];
     let alla_berattat: Vec<(u32, u32, String)> = rader.iter().map(|(k, v, d)| (*k, *v, d.iter().filter(|x| x.0 == "ber").map(|x| x.2.to_lowercase()).collect::<Vec<_>>().join(" "))).collect();
     let alla_talare: Vec<(u32, u32, Roll)> = rader.iter().flat_map(|(k, v, d)| d.iter().filter(|x| x.0 == "tal").map(move |x| (*k, *v, rost(&x.1)))).collect();
+    // "han"/"hon"/"de": vilka som nämndes i meningen före (berättarens ord, original och gemener)
+    let (mut forra_m, mut forra_ml) = (String::new(), String::new());
+    // den som "han"/"hon" säkert var (namn eller säkert pronomen) i meningen före, och i meningen nu
+    let (mut fort_han, mut fort_hon): (Option<Roll>, Option<Roll>) = (None, None);
+    let (mut nu_han, mut nu_hon): (Option<Option<Roll>>, Option<Option<Roll>>) = (None, None);
     for (kap, vers, delar) in rader.into_iter() {
         let namn_nu: Vec<(String, String)> = plan.get(&(kap, vers)).map(|p| p.namn.clone()).unwrap_or_default();
         let ny_scen = plats_byte(&berattat(&delar)).is_some();
@@ -543,7 +612,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         let mut resenarer: Vec<Roll> = vec![];
         // vem som gör vad: hur många verb fick sitt subjekt ur texten (namn vid verbet), hur många gissades, och hur många
         // gånger texten sa någon annan än regissörens gissning (Versregistrets kvitto)
-        let (mut subjekt_t, mut subjekt_g, mut subjekt_rattat) = (0u16, 0u16, 0u16);
+        let (mut subjekt_t, mut subjekt_g, mut subjekt_rattat, mut subjekt_p, mut subjekt_d) = (0u16, 0u16, 0u16, 0u16, 0u16);
         let mut subjekt_byten: Vec<(Roll, Roll)> = vec![];
         // hela taktens text och om platsen är inomhus: tabellen över vad som är normalt läser dem (sed)
         let takt_text: String = delar.iter().map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
@@ -555,10 +624,17 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
             for (mi, m) in d.2.split_inclusive(|c| matches!(c, '.' | ':' | '!' | '?')).enumerate() {
                 let facit = if facit_pa && mi + 1 == antal && m.trim_end().ends_with(':') { leder_in } else { None };
                 let ml = format!(" {} ", m.to_lowercase());
+                // meningen före och om någon okänd person (stort namn som inte är en roll eller plats) står i den eller i denna
+                let (fore_ml, okand) = (std::mem::replace(&mut forra_ml, ml.clone()), okand_person(m) || okand_person(&std::mem::replace(&mut forra_m, m.to_string())));
+                let mut tidigare = String::new();
+                // meningen före lämnar vem "han"/"hon" var; en mening utan säkert subjekt lämnar inget
+                fort_han = nu_han.take().flatten(); fort_hon = nu_hon.take().flatten();
                 // satser: vid komma och vid " där " ("firade ner bädden där den lame låg": den lame är subjekt i bisatsen)
                 let satser: Vec<String> = ml.split(',').flat_map(|s| { let d: Vec<&str> = s.split(" där ").collect(); d.iter().enumerate().map(|(i, x)| if i > 0 { format!(" där {x}") } else { x.to_string() }).collect::<Vec<_>>() }).collect();
                 for sats in satser.iter().map(|s| s.as_str()) {
                     let sats = format!(" {} ", sats.trim());
+                    let fore_satsen = tidigare.clone();
+                    tidigare.push_str(&sats);
                     // en ny person som kommer in i berättelsen blir den i fokus
                     if sats.contains(" en man ") { f.satt(Roll::Mannen); }
                     // en att-sats ("att han skulle få följa med honom") handlar om föregående sats subjekt
@@ -596,12 +672,26 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                             let bakgrund = i > 0 && matches!(ord[i - 1], "hade" | "har");
                             if let Some(vb) = crate::verb::sla_upp(w) { if !bakgrund && !sak_subjekt(&ord, i) {
                                 // texten säger vem (namn vid verbet) går före regissörens gissning; likaså vem det riktas till
-                                let st = strikt_subjekt(&ord, i, &namn_nu).map(|r| genom_namn(r, &namn_nu));
+                                // meningen som leder in en replik har replikens talare som subjekt (talardatan); den går före namnet i texten –
+                                // "David säger ju själv i Psaltaren:" (Luk 20:42) är Jesus som citerar, inte David som talar
+                                let st = if facit.is_some() { None } else { strikt_subjekt(&ord, i, &namn_nu).map(|r| genom_namn(r, &namn_nu)) };
                                 let so = strikt_objekt(&ord, i, &namn_nu).map(|r| genom_namn(r, &namn_nu));
                                 let s2 = st.unwrap_or(sub);
                                 let mut o2 = so.unwrap_or(obj);
                                 if o2 == s2 { o2 = if sub != s2 { sub } else { obj }; }
-                                if st.is_some() { subjekt_t += 1; if st != Some(sub) { subjekt_rattat += 1; subjekt_byten.push((sub, s2)); } } else { subjekt_g += 1; }
+                                // "han"/"hon"/"de" vid verbet: den enda som kan avses (meningen före och det som stått före i meningen)
+                                let sp = if st.is_none() && facit.is_none() { pronomen_subjekt(&ord, i, &fore_ml, &fore_satsen, okand, &namn_nu, (fort_han, fort_hon)).map(|r| genom_namn(r, &namn_nu)) } else { None };
+                                // samma person under ett kortare namn ("Johannes" i versen före, "Johannes döparen" nu): regissörens roll gäller
+                                let sp = sp.map(|r| { let (a, b) = (r.info().namn, sub.info().namn); if b.starts_with(&format!("{a} ")) || a.starts_with(&format!("{b} ")) { sub } else { r } });
+                                let s2 = sp.unwrap_or(s2);
+                                let mut o2 = o2;
+                                if o2 == s2 { o2 = if sub != s2 { sub } else { obj }; }
+                                // vem "han"/"hon" är efter den här satsen: ett säkert subjekt, eller osäkert om ett pronomen stod obestämt
+                                let pron = ord.get(i.wrapping_sub(1)).copied().filter(|w| matches!(*w, "han" | "hon")).or(ord.get(i + 1).copied().filter(|w| matches!(*w, "han" | "hon")));
+                                if let Some(r) = st.or(sp).or(if facit.is_some() { Some(sub) } else { None }) { if r.info().slag == RollSlag::Person { if r.info().besk.starts_with("kvinna") { nu_hon = Some(Some(r)); } else { nu_han = Some(Some(r)); } } }
+                                else if pron == Some("han") { nu_han = Some(None); } else if pron == Some("hon") { nu_hon = Some(None); }
+                                if st.is_some() { subjekt_t += 1; } else if sp.is_some() { subjekt_p += 1; } else if facit.is_some() { subjekt_d += 1; } else { subjekt_g += 1; }
+                                if (st.is_some() || sp.is_some()) && s2 != sub { subjekt_rattat += 1; subjekt_byten.push((sub, s2)); }
                                 fran_verb(vb.gor, s2, o2, &mut h, &sats, &takt_text, inne);
                             } }
                         }
@@ -662,7 +752,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         if matches!(plats_kv, Some(('T', _))) && h.iter().any(|x| matches!(x, H::Plats(_))) { for r in &resenarer { h.push(H::Anlander(*r)); } }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
         for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_pd: (subjekt_p, subjekt_d), subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
     }
     tid_ur_texten(&mut ut);
     ut

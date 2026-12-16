@@ -1,6 +1,6 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	templet	P planens platssort		-	dag	P	Mose,Israels barn,Aron,Mannen,De äldste,Israel,Folket,Den spetälske,Prästen,Prästerna	P				Vand(Mose,Aron)	T0 G2		ort_saknas
-1	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+1	1	1	templet	P planens platssort		-	dag	P	Mose,Israels barn,Aron,Mannen,De äldste,Israel,Folket,Den spetälske,Prästen,Prästerna	P				Vand(Mose,Aron)	T0 P0 D0 G2		ort_saknas
+1	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 1	3	1									Gud						ort_saknas
 1	4	1									Gud						ort_saknas
 1	5	1									Gud						ort_saknas
@@ -49,8 +49,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	15	1									Gud						ort_saknas
 3	16	1									Gud						ort_saknas
 3	17	1									Gud						ort_saknas
-4	1	1													T0 G1		ort_saknas
-4	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+4	1	1													T0 P0 D0 G1		ort_saknas
+4	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 4	3	1									Gud						ort_saknas
 4	4	1									Gud						ort_saknas
 4	5	1									Gud						ort_saknas
@@ -97,20 +97,20 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	11	1									Gud						ort_saknas
 5	12	1									Gud						ort_saknas
 5	13	1									Gud						ort_saknas
-5	14	1													T0 G1		ort_saknas
+5	14	1													T0 P0 D0 G1		ort_saknas
 5	15	1									Gud						ort_saknas
 5	16	1									Gud						ort_saknas
 5	17	1									Gud						ort_saknas
 5	18	1									Gud						ort_saknas
 5	19	1									Gud						ort_saknas
-6	1	1													T0 G1		ort_saknas
+6	1	1													T0 P0 D0 G1		ort_saknas
 6	2	1									Gud						ort_saknas
 6	3	1									Gud						ort_saknas
 6	4	1									Gud						ort_saknas
 6	5	1									Gud						ort_saknas
 6	6	1									Gud						ort_saknas
 6	7	1									Gud						ort_saknas
-6	8	1													T0 G1		ort_saknas
+6	8	1													T0 P0 D0 G1		ort_saknas
 6	9	1									Gud						ort_saknas
 6	10	1									Gud						ort_saknas
 6	11	1									Gud						ort_saknas
@@ -121,13 +121,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	16	1									Gud						ort_saknas
 6	17	1									Gud						ort_saknas
 6	18	1									Gud						ort_saknas
-6	19	1													T0 G1		ort_saknas
-6	20	1									Gud			Over(Gud,Some(Bara)) Over(Gud,Some(AtaSta))	T0 G2		ort_saknas
+6	19	1													T0 P0 D0 G1		ort_saknas
+6	20	1									Gud			Over(Gud,Some(Bara)) Over(Gud,Some(AtaSta))	T0 P0 D2 G0		ort_saknas
 6	21	1									Gud						ort_saknas
 6	22	1									Gud						ort_saknas
 6	23	1									Gud						ort_saknas
-6	24	1													T0 G1		ort_saknas
-6	25	1									Gud			Vand(Gud,Aron)	T0 G1		ort_saknas
+6	24	1													T0 P0 D0 G1		ort_saknas
+6	25	1									Gud			Vand(Gud,Aron)	T0 P0 D1 G0		ort_saknas
 6	26	1									Gud						ort_saknas
 6	27	1									Gud						ort_saknas
 6	28	1									Gud						ort_saknas
@@ -143,7 +143,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	8	1									Gud						ort_saknas
 7	9	1									Gud						ort_saknas
 7	10	1									Gud						ort_saknas
-7	11	1												Over(Mannen,Some(AtaSta))	T0 G1		ort_saknas
+7	11	1												Over(Mannen,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
 7	12	1									Gud						ort_saknas
 7	13	1									Gud						ort_saknas
 7	14	1									Gud						ort_saknas
@@ -154,105 +154,105 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	19	1									Gud						ort_saknas
 7	20	1									Gud						ort_saknas
 7	21	1									Gud						ort_saknas
-7	22	1												Vand(Mose,Mannen)	T0 G1		ort_saknas
-7	23	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+7	22	1												Vand(Mose,Mannen)	T0 P0 D0 G1		ort_saknas
+7	23	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 7	24	1									Gud						ort_saknas
 7	25	1									Gud						ort_saknas
 7	26	1									Gud						ort_saknas
 7	27	1									Gud						ort_saknas
-7	28	1												Vand(Mose,Mannen)	T0 G1		ort_saknas
-7	29	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+7	28	1												Vand(Mose,Mannen)	T0 P0 D0 G1		ort_saknas
+7	29	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 7	30	1									Gud						ort_saknas
 7	31	1									Gud						ort_saknas
 7	32	1									Gud						ort_saknas
 7	33	1									Gud						ort_saknas
 7	34	1									Gud						ort_saknas
-7	35	1												Over(Gud,Some(Ge))	T0 G1		ort_saknas
+7	35	1												Over(Gud,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	36	1												Over(Gud,Some(Befalla)) Min(Gud,1)			ort_saknas
 7	37	1															ort_saknas
 7	38	1												Over(Mose,Some(Befalla)) Min(Mose,1)			ort_saknas
-8	1	1												Vand(Mose,Mannen)	T0 G1		ort_saknas
+8	1	1												Vand(Mose,Mannen)	T0 P0 D0 G1		ort_saknas
 8	2	1									Gud						ort_saknas
 8	3	1									Gud						ort_saknas
 8	4	1															ort_saknas
-8	5	1									Mose			Vand(Mose,Gud)	T1 G0		ort_saknas
-8	6	1												GaTill(Mose,Aron,0.8,false) Over(Mose,Some(Rora))	T0 G1		ort_saknas
-8	7	1												Over(Mose,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark)) Over(Mose,Some(SittaMark)) Over(Mose,Some(AtaSta))	T0 G6		ort_saknas
-8	8	1												Over(Mose,Some(SittaMark)) Over(Mose,Some(Rora))	T0 G2		ort_saknas
-8	9	1												Over(Mose,Some(SittaMark))	T0 G1		ort_saknas
-8	10	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 G1		ort_saknas
+8	5	1									Mose			Vand(Mose,Gud)	T0 P0 D1 G0		ort_saknas
+8	6	1												GaTill(Mose,Aron,0.8,false) Over(Mose,Some(Rora))	T0 P0 D0 G1		ort_saknas
+8	7	1												Over(Mose,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark)) Over(Mose,Some(SittaMark)) Over(Mose,Some(AtaSta))	T0 P0 D0 G6		ort_saknas
+8	8	1												Over(Mose,Some(SittaMark)) Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
+8	9	1												Over(Mose,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
+8	10	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 P0 D0 G1		ort_saknas
 8	11	1															ort_saknas
-8	12	1												Over(Mose,Some(Rora))	T0 G1		ort_saknas
-8	13	1												Over(Mose,Some(SittaMark))	T0 G2		ort_saknas
-8	14	1												Over(Mose,Some(Rora))	T0 G1		ort_saknas
-8	15	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 G1		ort_saknas
-8	16	1												Over(Mose,Some(Ta)) Over(Mose,Some(SittaMark))	T0 G2		ort_saknas
+8	12	1												Over(Mose,Some(Rora))	T0 P0 D0 G1		ort_saknas
+8	13	1												Over(Mose,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
+8	14	1												Over(Mose,Some(Rora))	T0 P0 D0 G1		ort_saknas
+8	15	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 P0 D0 G1		ort_saknas
+8	16	1												Over(Mose,Some(Ta)) Over(Mose,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
 8	17	1															ort_saknas
-8	18	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 G1		ort_saknas
+8	18	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
 8	19	1															ort_saknas
 8	20	1															ort_saknas
-8	21	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 G1		ort_saknas
-8	22	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 G1		ort_saknas
-8	23	1												Over(Mose,Some(Ta))	T1 G0 Aron→Mose		ort_saknas,subjekt_rattat
+8	21	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
+8	22	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
+8	23	1												Over(Mose,Some(Ta))	T1 P0 D0 G0 Aron→Mose		ort_saknas,subjekt_rattat
 8	24	1															ort_saknas
-8	25	1												Over(Aron,Some(Ta)) Over(Aron,Some(SittaMark))	T0 G2		ort_saknas
-8	26	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 G2		ort_saknas
+8	25	1												Over(Mose,Some(Ta)) Over(Aron,Some(SittaMark))	T0 P1 D0 G1 Aron→Mose		ort_saknas,subjekt_rattat
+8	26	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	27	1															ort_saknas
-8	28	1												Over(Mose,Some(Ta)) Over(Mose,Some(AtaSta))	T1 G1		ort_saknas
-8	29	1												Over(Mose,Some(Ta))	T1 G0		ort_saknas
-8	30	1												Over(Mose,Some(Ta))	T1 G0		ort_saknas
-8	31	1									Mose			Vand(Mose,Aron)	T1 G0		ort_saknas
+8	28	1												Over(Mose,Some(Ta)) Over(Mose,Some(AtaSta))	T1 P0 D0 G1		ort_saknas
+8	29	1												Over(Mose,Some(Ta))	T1 P0 D0 G0		ort_saknas
+8	30	1												Over(Mose,Some(Ta))	T1 P0 D0 G0		ort_saknas
+8	31	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
 8	32	1									Mose						ort_saknas
 8	33	1									Mose						ort_saknas
 8	34	1									Mose						ort_saknas
 8	35	1									Mose						ort_saknas
 8	36	1															ort_saknas
-9	1	1												Vand(Mose,Aron)	T1 G0		ort_saknas
-9	2	1									Mose			Vand(Mose,Aron)	T0 G1		ort_saknas
-9	3	1									Mose			Vand(Mose,Israelsbarn)	T0 G1		ort_saknas
+9	1	1												Vand(Mose,Aron)	T1 P0 D0 G0		ort_saknas
+9	2	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
+9	3	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
 9	4	1									Mose						ort_saknas
 9	5	1															ort_saknas
-9	6	1									Mose			Vand(Mose,Aron)	T1 G0		ort_saknas
-9	7	1									Mose			Vand(Mose,Aron)	T1 G0		ort_saknas
-9	8	1												GaTill(Aron,Mose,2.5,false)	T1 G0		ort_saknas
-9	9	1												Over(Aron,Some(Bara))	T0 G1		ort_saknas
+9	6	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
+9	7	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
+9	8	1												GaTill(Aron,Mose,2.5,false)	T1 P0 D0 G0		ort_saknas
+9	9	1												Over(Aron,Some(Bara))	T0 P0 D0 G1		ort_saknas
 9	10	1															ort_saknas
 9	11	1															ort_saknas
-9	12	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 G1		ort_saknas
-9	13	1												Over(Aron,Some(Bara))	T0 G1		ort_saknas
-9	14	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 G1		ort_saknas
-9	15	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))	T0 G2		ort_saknas
-9	16	1												GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))	T0 G1		ort_saknas
-9	17	1												Over(Aron,Some(Bara)) Over(Aron,Some(Ta))	T0 G2		ort_saknas
-9	18	1												Over(Aron,Some(Bara))	T0 G1		ort_saknas
+9	12	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
+9	13	1												Over(Aron,Some(Bara))	T0 P0 D0 G1		ort_saknas
+9	14	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
+9	15	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))	T0 P0 D0 G2		ort_saknas
+9	16	1												GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))	T0 P0 D0 G1		ort_saknas
+9	17	1												Over(Aron,Some(Bara)) Over(Aron,Some(Ta))	T0 P0 D0 G2		ort_saknas
+9	18	1												Over(Aron,Some(Bara))	T0 P0 D0 G1		ort_saknas
 9	19	1															ort_saknas
-9	20	1												GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora))	T0 G1		ort_saknas
+9	20	1												GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		ort_saknas
 9	21	1															ort_saknas
-9	22	1												Over(Aron,Some(Bara)) Over(Aron,Some(Befalla)) Sova(Aron,false) Over(Aron,None)	T1 G2		ort_saknas
-9	23	1												GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Befalla))	T1 G2		ort_saknas
-9	24	1												Vand(Folket,Mose) Over(Folket,Some(Knaboja))	T0 G1		ort_saknas
-10	1	1												Over(Folket,Some(Ta)) GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora)) Over(Folket,Some(Bara))	T0 G3		ort_saknas
-10	2	1												GaTill(Aron,Mose,2.5,false) Over(Folket,Some(Ligga))	T0 G2		ort_saknas
-10	3	1									Mose			Vand(Mose,Aron)	T1 G0		ort_saknas
-10	4	1									Mose			Vand(Mose,Aron) Vand(Mose,Folket)	T1 G1		ort_saknas
-10	5	1												GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Bara))	T0 G2		ort_saknas
-10	6	1									Mose			Vand(Mose,Aron)	T1 G0		ort_saknas
+9	22	1												Over(Aron,Some(Bara)) Over(Aron,Some(Befalla)) Sova(Aron,false) Over(Aron,None)	T1 P1 D0 G1		ort_saknas
+9	23	1												GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Befalla))	T1 P0 D0 G2		ort_saknas
+9	24	1												Vand(Folket,Mose) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
+10	1	1												Over(Folket,Some(Ta)) GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora)) Over(Folket,Some(Bara))	T0 P0 D0 G3		ort_saknas
+10	2	1												GaTill(Aron,Mose,2.5,false) Over(Folket,Some(Ligga))	T0 P0 D0 G2		ort_saknas
+10	3	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
+10	4	1									Mose			Vand(Mose,Aron) Vand(Mose,Folket)	T0 P0 D2 G0		ort_saknas
+10	5	1												GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Bara))	T0 P0 D0 G2		ort_saknas
+10	6	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
 10	7	1									Mose						ort_saknas
-10	8	1												Vand(Aron,Mose)	T0 G1		ort_saknas
+10	8	1												Vand(Aron,Mose)	T0 P0 D0 G1		ort_saknas
 10	9	1									Gud						ort_saknas
 10	10	1									Gud						ort_saknas
 10	11	1									Gud						ort_saknas
-10	12	1									Mose			Vand(Mose,Aron)	T1 G0		ort_saknas
+10	12	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
 10	13	1									Mose						ort_saknas
 10	14	1									Mose						ort_saknas
 10	15	1									Mose						ort_saknas
-10	16	1												GaTill(Mose,Aron,2.5,false) Vand(Mose,Aron)	T1 G1		ort_saknas
+10	16	1												GaTill(Mose,Aron,2.5,false) Vand(Mose,Aron)	T1 P0 D0 G1		ort_saknas
 10	17	1									Mose						ort_saknas
 10	18	1									Mose						ort_saknas
-10	19	1									Aron			Vand(Aron,Mose)	T1 G0		ort_saknas
-10	20	1													T1 G0		ort_saknas
-11	1	1												Vand(Aron,Mose)	T0 G1		ort_saknas
-11	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+10	19	1									Aron			Vand(Aron,Mose)	T0 P0 D1 G0		ort_saknas
+10	20	1													T1 P0 D0 G0		ort_saknas
+11	1	1												Vand(Aron,Mose)	T0 P0 D0 G1		ort_saknas
+11	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 11	3	1									Gud						ort_saknas
 11	4	1									Gud						ort_saknas
 11	5	1									Gud						ort_saknas
@@ -298,15 +298,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	45	1									Gud						ort_saknas
 11	46	1									Gud						ort_saknas
 11	47	1									Gud						ort_saknas
-12	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-12	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+12	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+12	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 12	3	1									Gud						ort_saknas
 12	4	1									Gud						ort_saknas
 12	5	1									Gud						ort_saknas
 12	6	1									Gud						ort_saknas
 12	7	1									Gud						ort_saknas
 12	8	1									Gud						ort_saknas
-13	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+13	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 13	2	1									Gud						ort_saknas
 13	3	1									Gud						ort_saknas
 13	4	1									Gud						ort_saknas
@@ -365,8 +365,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	57	1									Gud						ort_saknas
 13	58	1									Gud						ort_saknas
 13	59	1									Gud						ort_saknas
-14	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-14	2	1									Gud			Over(Gud,Some(Rora))	T0 G1		ort_saknas
+14	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+14	2	1									Gud			Over(Gud,Some(Rora))	T0 P0 D1 G0		ort_saknas
 14	3	1									Gud						ort_saknas
 14	4	1									Gud						ort_saknas
 14	5	1									Gud						ort_saknas
@@ -397,9 +397,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	30	1									Gud						ort_saknas
 14	31	1									Gud						ort_saknas
 14	32	1									Gud						ort_saknas
-14	33	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+14	33	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 14	34	1									Gud						ort_saknas
-14	35	1									Gud			Vand(Gud,Mose)	T0 G3		ort_saknas
+14	35	1									Gud			Vand(Gud,Mose)	T0 P0 D3 G0		ort_saknas
 14	36	1									Gud						ort_saknas
 14	37	1									Gud						ort_saknas
 14	38	1									Gud						ort_saknas
@@ -422,8 +422,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	55	1									Gud						ort_saknas
 14	56	1									Gud						ort_saknas
 14	57	1									Gud						ort_saknas
-15	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-15	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+15	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+15	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 15	3	1									Gud						ort_saknas
 15	4	1									Gud						ort_saknas
 15	5	1									Gud						ort_saknas
@@ -455,7 +455,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	31	1									Gud						ort_saknas
 15	32	1									Gud						ort_saknas
 15	33	1									Gud						ort_saknas
-16	1	1												Over(Folket,Some(Ligga)) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Ge))	T0 G2		ort_saknas
+16	1	1												Over(Folket,Some(Ligga)) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		ort_saknas
 16	2	1									Gud						ort_saknas
 16	3	1									Gud						ort_saknas
 16	4	1									Gud						ort_saknas
@@ -489,8 +489,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	32	1									Gud						ort_saknas
 16	33	1									Gud						ort_saknas
 16	34	1									Gud						ort_saknas
-17	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-17	2	1									Gud			Vand(Gud,Aron)	T0 G1		ort_saknas
+17	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+17	2	1									Gud			Vand(Gud,Aron)	T0 P0 D1 G0		ort_saknas
 17	3	1									Gud						ort_saknas
 17	4	1									Gud						ort_saknas
 17	5	1									Gud						ort_saknas
@@ -505,8 +505,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	14	1									Gud						ort_saknas
 17	15	1									Gud						ort_saknas
 17	16	1									Gud						ort_saknas
-18	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-18	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+18	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+18	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 18	3	1									Gud						ort_saknas
 18	4	1									Gud						ort_saknas
 18	5	1									Gud						ort_saknas
@@ -535,8 +535,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	28	1									Gud						ort_saknas
 18	29	1									Gud						ort_saknas
 18	30	1									Gud						ort_saknas
-19	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-19	2	1									Gud			Vand(Gud,Mose)	T0 G1		ort_saknas
+19	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+19	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 19	3	1									Gud						ort_saknas
 19	4	1									Gud						ort_saknas
 19	5	1									Gud						ort_saknas
@@ -572,7 +572,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	35	1									Gud						ort_saknas
 19	36	1									Gud						ort_saknas
 19	37	1									Gud						ort_saknas
-20	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+20	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 20	2	1									Gud						ort_saknas
 20	3	1									Gud						ort_saknas
 20	4	1									Gud						ort_saknas
@@ -614,16 +614,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	13	1									Gud						ort_saknas
 21	14	1									Gud						ort_saknas
 21	15	1									Gud						ort_saknas
-21	16	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-21	17	1									Gud			Vand(Gud,Aron)	T0 G1		ort_saknas
+21	16	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+21	17	1									Gud			Vand(Gud,Aron)	T0 P0 D1 G0		ort_saknas
 21	18	1									Gud						ort_saknas
 21	19	1									Gud						ort_saknas
 21	20	1									Gud						ort_saknas
 21	21	1									Gud						ort_saknas
 21	22	1									Gud						ort_saknas
 21	23	1									Gud						ort_saknas
-21	24	1												Vand(Mose,Aron)	T1 G0		ort_saknas
-22	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+21	24	1												Vand(Mose,Aron)	T1 P0 D0 G0		ort_saknas
+22	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 22	2	1									Gud						ort_saknas
 22	3	1									Gud						ort_saknas
 22	4	1									Gud						ort_saknas
@@ -639,8 +639,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	14	1									Gud						ort_saknas
 22	15	1									Gud						ort_saknas
 22	16	1									Gud						ort_saknas
-22	17	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-22	18	1									Gud			Vand(Gud,Aron)	T0 G1		ort_saknas
+22	17	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+22	18	1									Gud			Vand(Gud,Aron)	T0 P0 D1 G0		ort_saknas
 22	19	1									Gud						ort_saknas
 22	20	1									Gud						ort_saknas
 22	21	1									Gud						ort_saknas
@@ -648,7 +648,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	23	1									Gud						ort_saknas
 22	24	1									Gud						ort_saknas
 22	25	1									Gud						ort_saknas
-22	26	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+22	26	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 22	27	1									Gud						ort_saknas
 22	28	1									Gud						ort_saknas
 22	29	1									Gud						ort_saknas
@@ -656,16 +656,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	31	1									Gud						ort_saknas
 22	32	1									Gud						ort_saknas
 22	33	1									Gud						ort_saknas
-23	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-23	2	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+23	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+23	2	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 23	3	1									Gud						ort_saknas
 23	4	1									Gud						ort_saknas
 23	5	1									Gud						ort_saknas
 23	6	1									Gud						ort_saknas
 23	7	1									Gud						ort_saknas
 23	8	1									Gud						ort_saknas
-23	9	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-23	10	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+23	9	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+23	10	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 23	11	1									Gud						ort_saknas
 23	12	1									Gud						ort_saknas
 23	13	1									Gud						ort_saknas
@@ -678,18 +678,18 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	20	1									Gud						ort_saknas
 23	21	1									Gud						ort_saknas
 23	22	1									Gud						ort_saknas
-23	23	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-23	24	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+23	23	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+23	24	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 23	25	1									Gud						ort_saknas
-23	26	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+23	26	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 23	27	1									Gud						ort_saknas
 23	28	1									Gud						ort_saknas
 23	29	1									Gud						ort_saknas
 23	30	1									Gud						ort_saknas
 23	31	1									Gud						ort_saknas
 23	32	1									Gud						ort_saknas
-23	33	1												Vand(Mose,Aron)	T0 G1		ort_saknas
-23	34	1									Gud			Vand(Gud,Israelsbarn)	T0 G1		ort_saknas
+23	33	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
+23	34	1									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		ort_saknas
 23	35	1									Gud						ort_saknas
 23	36	1									Gud						ort_saknas
 23	37	1									Gud						ort_saknas
@@ -699,8 +699,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	41	1									Gud						ort_saknas
 23	42	1									Gud						ort_saknas
 23	43	1									Gud						ort_saknas
-23	44	1												Vand(Mose,Israelsbarn)	T1 G0		ort_saknas
-24	1	1												Vand(Mose,Aron)	T0 G1		ort_saknas
+23	44	1												Vand(Mose,Aron)	T1 P0 D0 G0		ort_saknas
+24	1	1												Vand(Mose,Aron)	T0 P0 D0 G1		ort_saknas
 24	2	1									Gud						ort_saknas
 24	3	1									Gud						ort_saknas
 24	4	1									Gud						ort_saknas
@@ -709,10 +709,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	7	1									Gud						ort_saknas
 24	8	1									Gud						ort_saknas
 24	9	1									Gud						ort_saknas
-24	10	1												GaTill(Israelsbarn,Mose,2.5,false) GaTill(Mannen,Mose,1.8,false)	T0 G2		ort_saknas
-24	11	1												Vand(Mannen,Mose)	T0 G1		ort_saknas
+24	10	1												GaTill(Israelsbarn,Mose,2.5,false) GaTill(Mannen,Mose,1.8,false)	T0 P0 D0 G2		ort_saknas
+24	11	1												Vand(Mannen,Mose)	T0 P0 D0 G1		ort_saknas
 24	12	2	fängelse	T texten: någon går dit		-	dag	P	Mose,Israels barn,Folket	P							ort_saknas
-24	13	2												Vand(Mose,Mannen)	T0 G1		ort_saknas
+24	13	2												Vand(Mose,Mannen)	T0 P0 D0 G1		ort_saknas
 24	14	2									Gud						ort_saknas
 24	15	2									Gud						ort_saknas
 24	16	2									Gud						ort_saknas
@@ -722,9 +722,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	20	2									Gud						ort_saknas
 24	21	2									Gud						ort_saknas
 24	22	2									Gud						ort_saknas
-24	23	2												Vand(Mose,Israelsbarn)	T1 G0		ort_saknas
-25	1	2			Sinai	P								Vand(Mose,Mannen)	T0 G1		
-25	2	2									Gud			Vand(Gud,Israelsbarn)	T0 G1		
+24	23	2													T1 P0 D0 G0		ort_saknas
+25	1	2			Sinai	P								Vand(Mose,Mannen)	T0 P0 D0 G1		
+25	2	2									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
 25	3	2									Gud						
 25	4	2									Gud						
 25	5	2									Gud						
@@ -824,8 +824,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 26	44	2									Gud						
 26	45	2									Gud						
 26	46	2															
-27	1	2												Vand(Mose,Gud)	T0 G1		
-27	2	2									Gud			Vand(Gud,Israelsbarn)	T0 G1		
+27	1	2												Vand(Mose,Gud)	T0 P0 D0 G1		
+27	2	2									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
 27	3	2									Gud						
 27	4	2									Gud						
 27	5	2									Gud						

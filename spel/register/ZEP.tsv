@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	Gedalja,Hiskia,Josia,Juda,Sefanja,Männen	P				GaTill(Sefanja,Männen,1.8,false)	T0 G1		ort_saknas
+1	1	1	äng	P planens platssort		-	dag	P	Gedalja,Hiskia,Josia,Juda,Sefanja,Männen	P				GaTill(Sefanja,Männen,1.8,false)	T0 P0 D0 G1		ort_saknas
 1	2	1									Gud						ort_saknas
 1	3	1									Gud						ort_saknas
 1	4	1									Gud						ort_saknas
@@ -19,11 +19,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	18	1									Gud						ort_saknas
 2	1	2	havet	P planens platssort byts		-	dag	P	Juda,Ekron,Gaza,Sefanja,Herdarna	P							ort_saknas
 2	2	2															ort_saknas
-2	3	2												Over(Juda,Some(Bara))	T0 G1		ort_saknas
+2	3	2												Over(Juda,Some(Bara))	T0 P0 D0 G1		ort_saknas
 2	4	2															ort_saknas
-2	5	2												Over(Ekron,None)	T0 G1		ort_saknas
+2	5	2												Over(Ekron,None)	T0 P0 D0 G1		ort_saknas
 2	6	2															ort_saknas
-2	7	2			Askelon	P	kväll/natt	T						GaTill(Ekron,Männen,0.8,false) Over(Ekron,Some(Rora)) Vand(Gud,Männen)	T0 G2		
+2	7	2			Askelon	P	kväll/natt	T						GaTill(Ekron,Männen,0.8,false) Over(Ekron,Some(Rora)) Vand(Gud,Männen)	T0 P0 D0 G2		
 2	8	2									Gud						
 2	9	2									Gud						
 2	10	2									Sefanja						
@@ -31,7 +31,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	12	2									Gud						
 2	13	3	öken	P planens platssort byts	Askelon	P	dag	P	Sefanja	P	Sefanja						
 2	14	3									Sefanja						
-2	15	3									Nineve			Vand(Nineve,Männen)	T0 G1		
+2	15	3									Nineve			Vand(Nineve,Männen)	T0 P0 D1 G0		
 3	1	4	stad	P planens platssort byts	Askelon	P	dag	P	Prästerna	P							
 3	2	4															
 3	3	4															
@@ -47,7 +47,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	13	4									Gud						
 3	14	4			Jerusalem	D					Gud						
 3	15	4			Askelon	P					Gud						
-3	16	4			Jerusalem	P					Gud			Vand(Gud,Männen)	T0 G1		
+3	16	4			Jerusalem	P					Gud			Vand(Gud,Männen)	T0 P0 D1 G0		
 3	17	4									Gud						
 3	18	4									Gud						
 3	19	4									Gud						

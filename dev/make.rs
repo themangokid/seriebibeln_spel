@@ -48,6 +48,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: talarnas rättelser (gen/talare_ratt.rs)", "cd spel && rsk gen/talare_ratt.rs | tail -1".into(), s(&["spel/gen/talare_ratt.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs"]), false),
     ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs", "spel/design/namnbyten.rs"], false),
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
+    ("spel: egennamnen (regissören: vem är ett namn)", "cd spel && rx gen/egennamn.rs | tail -1".into(), s(&["spel/gen/egennamn.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/verser.tsv"]), true),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
     ("spel: föremålsregistret (gen/foremal.rs)", "cd spel && rsk gen/foremal.rs | tail -1".into(), s(&["spel/gen/foremal.rs", "spel/design/recept.rs", "spel/design/recept_svg.rs", "design/foremal.rs", "design/textslag.rs", "design/bibelord.rs", "design/ordlista.rs"]), false),

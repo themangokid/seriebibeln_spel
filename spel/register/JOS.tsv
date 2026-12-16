@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	flod	P planens platssort		-	dag	P	Josua,Männen,Budbäraren,Kungen,Rahab	P				Vand(Josua,Budbäraren)	T0 G1		ort_saknas
+1	1	1	flod	P planens platssort		-	dag	P	Josua,Männen,Budbäraren,Kungen,Rahab	P				Vand(Josua,Budbäraren)	T0 P0 D0 G1		ort_saknas
 1	2	1									Gud						ort_saknas
 1	3	1									Gud						ort_saknas
 1	4	1									Gud						ort_saknas
@@ -9,76 +9,76 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	8	1									Gud						ort_saknas
 1	9	1									Gud						ort_saknas
 1	10	1												Over(Josua,Some(Befalla)) Min(Josua,1)			ort_saknas
-1	11	1									Josua			GaTill(Josua,Budbäraren,2.5,false)	T0 G1		ort_saknas
-1	12	1												Vand(Josua,Budbäraren)	T1 G1		ort_saknas
+1	11	1									Josua			GaTill(Josua,Budbäraren,2.5,false)	T0 P0 D1 G0		ort_saknas
+1	12	1												Vand(Josua,Budbäraren)	T1 P0 D0 G1		ort_saknas
 1	13	1									Josua						ort_saknas
 1	14	1									Josua						ort_saknas
 1	15	1									Josua						ort_saknas
-1	16	1									Rubeniterna och Männen och half-tribe (eng)			Vand(RubeniternaochMännenochhalf-tribe(eng),Josua)	T0 G2		ort_saknas
+1	16	1									Rubeniterna och Männen och half-tribe (eng)			Vand(RubeniternaochMännenochhalf-tribe(eng),Josua)	T0 P0 D2 G0		ort_saknas
 1	17	1									Rubeniterna och Männen och half-tribe (eng)						ort_saknas
 1	18	1									Rubeniterna och Männen och half-tribe (eng)						ort_saknas
-2	1	1									Josua			Vand(Josua,RubeniternaochMännenochhalf-tribe(eng))	T0 G2		ort_saknas
-2	2	1			Jeriko	P					Budbäraren			Vand(Budbäraren,Josua)	T0 G2		
-2	3	1									Kungen			Vand(Kungen,Josua)	T0 G1		
-2	4	1									Rahab			Over(Rahab,Some(Ta)) Vand(Rahab,Josua)	T0 G2		
+2	1	1									Josua			Vand(Josua,RubeniternaochMännenochhalf-tribe(eng))	T0 P0 D2 G0		ort_saknas
+2	2	1			Jeriko	P					Budbäraren			Vand(Budbäraren,Josua)	T0 P0 D2 G0		
+2	3	1									Kungen			Vand(Kungen,Josua)	T0 P0 D1 G0		
+2	4	1									Rahab			Over(Rahab,Some(Ta)) Vand(Rahab,Josua)	T0 P0 D2 G0		
 2	5	1									Rahab						
 2	6	1															
-2	7	1												Over(Rahab,Some(Ta))	T0 G1		
+2	7	1												Over(Rahab,Some(Ta))	T0 P0 D0 G1		
 2	8	2	hus	T texten: någon går dit	Jeriko	P	dag	P	Rahab,Spejarna,Männen	P							
-2	9	2									Rahab			Vand(Rahab,Budbäraren)	T0 G1		
+2	9	2									Rahab			Vand(Rahab,Budbäraren)	T0 P0 D1 G0		
 2	10	2									Rahab						
 2	11	2									Rahab						
 2	12	2									Rahab						
 2	13	2									Rahab						
-2	14	2									Spejarna			Vand(Spejarna,Rahab)	T0 G1		
-2	15	2												Over(Rahab,Some(Ligga)) Over(Rahab,None)	T0 G2		
-2	16	2									Rahab			Vand(Rahab,Spejarna)	T0 G1		
-2	17	2									Spejarna			Vand(Spejarna,Rahab)	T0 G1		
+2	14	2									Spejarna			Vand(Spejarna,Rahab)	T0 P0 D1 G0		
+2	15	2												Over(Rahab,Some(Ligga)) Over(Rahab,None)	T0 P0 D0 G2		
+2	16	2									Rahab			Vand(Rahab,Spejarna)	T0 P0 D1 G0		
+2	17	2									Spejarna			Vand(Spejarna,Rahab)	T0 P0 D1 G0		
 2	18	2									Spejarna						
 2	19	2									Spejarna						
 2	20	2									Spejarna						
-2	21	2									Rahab			Vand(Rahab,Budbäraren)	T0 G1		
-2	22	3	berg	T texten: någon går dit	Jeriko	P	dag	P	Josua,Spejarna,Männen	P					T0 G1		
-2	23	3												Vand(Spejarna,Budbäraren) GaTill(Spejarna,Budbäraren,2.5,false) GaTill(Spejarna,Josua,2.5,false) GaTill(Spejarna,Josua,1.8,false)	T0 G5		
-2	24	3									Spejarna			Vand(Spejarna,Josua)	T0 G1		
-3	1	4	flod	T texten: någon går dit	Jeriko	P	morgon	T	Israels barn,Josua,Folket,Befälhavarna,Prästerna	P				Sova(Josua,false) Over(Josua,None) GaTill(Folket,Befälhavarna,0.9,false) Over(Folket,Some(Befalla)) GaTill(Folket,Befälhavarna,2.5,false)	T0 G2		
+2	21	2									Rahab			Vand(Rahab,Budbäraren)	T0 P0 D1 G0		
+2	22	3	berg	T texten: någon går dit	Jeriko	P	dag	P	Josua,Spejarna,Männen	P					T0 P0 D0 G1		
+2	23	3												Vand(Spejarna,Budbäraren) GaTill(Spejarna,Budbäraren,2.5,false) GaTill(Spejarna,Josua,2.5,false) GaTill(Spejarna,Josua,1.8,false)	T0 P0 D0 G5		
+2	24	3									Spejarna			Vand(Spejarna,Josua)	T0 P0 D1 G0		
+3	1	4	flod	T texten: någon går dit	Jeriko	P	morgon	T	Israels barn,Josua,Folket,Befälhavarna,Prästerna	P				Sova(Josua,false) Over(Josua,None) GaTill(Folket,Befälhavarna,0.9,false) Over(Folket,Some(Befalla)) GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D0 G2		
 3	2	4															
 3	3	4									Befälhavarna			Over(Befälhavarna,Some(Befalla)) Min(Befälhavarna,1)			
 3	4	4									Befälhavarna						
-3	5	4									Josua			Vand(Josua,Befälhavarna)	T1 G0		
-3	6	4									Josua			Vand(Josua,Befälhavarna) Over(Folket,Some(Bara)) GaTill(Folket,Befälhavarna,2.5,false)	T1 G3		
+3	5	4									Josua			Vand(Josua,Befälhavarna)	T0 P0 D1 G0		
+3	6	4									Josua			Vand(Josua,Befälhavarna) Over(Folket,Some(Bara)) GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D2 G2		
 3	7	4									Gud						
 3	8	4									Gud						
-3	9	4									Josua			Vand(Josua,Israelsbarn)	T1 G0		
-3	10	4									Josua			Vand(Josua,Befälhavarna)	T1 G0		
+3	9	4									Josua			Vand(Josua,Befälhavarna)	T0 P0 D1 G0		
+3	10	4									Josua			Vand(Josua,Befälhavarna)	T0 P0 D1 G0		
 3	11	4									Josua						
 3	12	4									Josua						
 3	13	4									Josua						
-3	14	4												Over(Josua,Some(Ge)) GaTill(Josua,Befälhavarna,2.5,false)	T0 G2		
-3	15	5	flod	T texten: ny ort, samma sort	Jeriko	P	dag	P	Prästerna,Folket	P				Over(Prästerna,Some(Bara))	T0 G1		
+3	14	4												Over(Josua,Some(Ge)) GaTill(Josua,Befälhavarna,2.5,false)	T0 P0 D0 G2		
+3	15	5	flod	T texten: ny ort, samma sort	Jeriko	P	dag	P	Prästerna,Folket	P				Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
 3	16	6	stad	T texten: någon går dit	Jeriko	P	dag	P	Adam,Folket,Prästerna	P							
-3	17	7	flod	T texten: någon går dit	Jeriko	P	dag	P	Prästerna,Josua,commander of Yahwehs här,Israels barn,Folket,Mose	P				GaTill(Prästerna,Befälhavarna,2.5,false)	T0 G1		
-4	1	7												Vand(commanderofYahwehshär,Josua)	T0 G1		
+3	17	7	flod	T texten: någon går dit	Jeriko	P	dag	P	Prästerna,Josua,commander of Yahwehs här,Israels barn,Folket,Mose	P				GaTill(Prästerna,Befälhavarna,2.5,false)	T0 P0 D0 G1		
+4	1	7												Vand(commanderofYahwehshär,Josua)	T0 P0 D0 G1		
 4	2	7									Gud						
 4	3	7									Gud						
-4	4	7												Vand(Josua,commanderofYahwehshär)	T1 G0		
-4	5	7									Josua			Vand(Josua,commanderofYahwehshär)	T1 G0		
+4	4	7												Vand(Josua,commanderofYahwehshär)	T1 P0 D0 G0		
+4	5	7									Josua			Vand(Josua,commanderofYahwehshär)	T0 P0 D1 G0		
 4	6	7									Josua						
 4	7	7									Josua						
-4	8	7												Over(Israelsbarn,Some(Ta)) Over(Folket,Some(Bara)) GaTill(Folket,commanderofYahwehshär,0.8,false) Over(Folket,Some(Rora))	T0 G3		
-4	9	7												Over(Prästerna,Some(Bara))	T0 G1		
-4	10	7												GaTill(Mose,Männen,1.3,true) GaTill(Mose,Männen,2.5,false)	T0 G2		
+4	8	7												Over(Israelsbarn,Some(Ta)) Over(Folket,Some(Bara)) GaTill(Folket,commanderofYahwehshär,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G3		
+4	9	7												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
+4	10	7												GaTill(Mose,Männen,1.3,true) GaTill(Mose,Männen,2.5,false)	T0 P0 D0 G2		
 4	11	7															
-4	12	7												GaTill(Israelsbarn,Männen,2.5,false)	T0 G1		
+4	12	7												GaTill(Israelsbarn,Männen,2.5,false)	T0 P0 D0 G1		
 4	13	8	stad	T texten: någon går dit	Jeriko	P	dag	P	Israel,Josua,Mose,Prästerna,Israels barn,Folket	P							
-4	14	8												Over(Josua,Some(Rad)) Min(Josua,-1)	T0 G1		
-4	15	8												Vand(Josua,Israel)	T0 G1		
+4	14	8												Over(Josua,Some(Rad)) Min(Josua,-1)	T0 P0 D0 G1		
+4	15	8												Vand(Josua,Israel)	T0 P0 D0 G1		
 4	16	8									Gud						
 4	17	8									Josua			Over(Josua,Some(Befalla)) Min(Josua,1)			
-4	18	8												Over(Prästerna,Some(Bara))	T0 G1		
-4	19	8			Gilgal	P								Sova(Prästerna,false) Over(Prästerna,None) GaTill(Prästerna,Israel,0.9,false) Over(Prästerna,Some(Befalla))	T0 G2		
-4	20	8												GaTill(Josua,Israel,2.5,false)	T0 G1		
-4	21	8									Josua			Vand(Josua,Israelsbarn) Vand(Josua,Israel)	T0 G2		
+4	18	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
+4	19	8			Gilgal	P								Sova(Prästerna,false) Over(Prästerna,None) GaTill(Prästerna,Israel,0.9,false) Over(Prästerna,Some(Befalla))	T0 P0 D0 G2		
+4	20	8												GaTill(Josua,Israel,2.5,false)	T0 P0 D0 G1		
+4	21	8									Josua			Vand(Josua,Israel)	T0 P0 D2 G0		
 4	22	8									Josua						
 4	23	8									Josua						
 4	24	8									Josua						
@@ -86,205 +86,205 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	2	9									Gud						
 5	3	9															
 5	4	9															
-5	5	9												GaTill(Folket,Adoni-Sedek,2.5,false)	T0 G1		
+5	5	9												GaTill(Folket,Adoni-Sedek,2.5,false)	T0 P0 D0 G1		
 5	6	10	öken	T texten: någon går dit	Gilgal	P	dag	P	Egypten,Israels barn,Josua,Folket	P		kruka*1					
-5	7	10												GaTill(Egypten,Kaleb,1.8,false)	T0 G1		
-5	8	10												Over(Folket,None)	T0 G1		
+5	7	10												GaTill(Egypten,Kaleb,1.8,false)	T0 P0 D0 G1		
+5	8	10												Over(Folket,None)	T0 P0 D0 G1		
 5	9	10									Gud						
-5	10	10					kväll/natt	T						Over(Folket,Some(Bara))	T0 G1		
+5	10	10					kväll/natt	T						Over(Folket,Some(Bara))	T0 P0 D0 G1		
 5	11	10										bröd*1,säd*2					
 5	12	10															
-5	13	11	stad	T texten: någon går dit	Jeriko	P	dag	P	Josua,Mannen,commander of Yahwehs här,Fursten	P	Josua	svärd*1		Over(Josua,Some(Bara)) Over(Mannen,None) GaTill(Josua,Aksa,2.5,false) Vand(Josua,Aksa)	T1 G3		
-5	14	11									commander of Yahwehs här,Josua			Vand(commanderofYahwehshär,Aksa) GaTill(Josua,Aksa,1.2,false) Over(Josua,Some(Knaboja)) GaTill(Josua,Aksa,1.2,false) Over(Josua,Some(Knaboja)) Vand(Josua,Aksa)	T1 G3		
-5	15	11									commander of Yahwehs här			Vand(commanderofYahwehshär,Josua)	T0 G1		
+5	13	11	stad	T texten: någon går dit	Jeriko	P	dag	P	Josua,Mannen,commander of Yahwehs här,Fursten	P	Josua	svärd*1		Over(Josua,Some(Bara)) Over(Mannen,None) GaTill(Josua,Aksa,2.5,false) Vand(Josua,Aksa)	T0 P0 D2 G2		
+5	14	11									commander of Yahwehs här,Josua			Vand(commanderofYahwehshär,Aksa) GaTill(Josua,Aksa,1.2,false) Over(Josua,Some(Knaboja)) GaTill(Josua,Aksa,1.2,false) Over(Josua,Some(Knaboja)) Vand(Josua,Aksa)	T0 P0 D4 G0		
+5	15	11									commander of Yahwehs här			Vand(commanderofYahwehshär,Josua)	T0 P0 D1 G0		
 6	1	12	äng	P planens platssort byts	Jeriko	P	dag	P	Israels barn,Josua,Prästerna,Folket	P							
 6	2	12									Gud						
 6	3	12									Gud						
 6	4	12									Gud						
 6	5	12									Gud						
-6	6	12									Josua			Vand(Josua,Aksa)	T1 G1		
-6	7	12									Josua			Vand(Josua,Aksa)	T0 G1		
-6	8	12										basun*7		Over(Folket,Some(Bara)) GaTill(Folket,Aksa,2.5,false) GaTill(Folket,Aksa,1.8,false)	T0 G3		
-6	9	12										basun*1		GaTill(Folket,Aksa,2.5,false)	T0 G1		
-6	10	12									Josua			Vand(Josua,Aksa)	T0 G1		
-6	11	12												GaTill(Folket,Aksa,1.8,false)	T0 G1		
-6	12	12					morgon	T						Sova(Josua,false) Over(Josua,None)	T1 G0		
-6	13	12										basun*7		Over(Folket,Some(Bara)) GaTill(Folket,Aksa,2.5,false)	T0 G3		
-6	14	12												GaTill(Prästerna,Aksa,1.8,false)	T0 G1		
-6	15	12												Sova(Prästerna,false) Over(Prästerna,None) GaTill(Prästerna,Aksa,2.5,false)	T0 G2		
+6	6	12									Josua			Vand(Josua,Aksa)	T0 P0 D2 G0		
+6	7	12									Josua			Vand(Josua,Aksa)	T0 P0 D1 G0		
+6	8	12										basun*7		Over(Folket,Some(Bara)) GaTill(Folket,Aksa,2.5,false) GaTill(Folket,Aksa,1.8,false)	T0 P0 D0 G3		
+6	9	12										basun*1		GaTill(Folket,Aksa,2.5,false)	T0 P0 D0 G1		
+6	10	12									Josua			Vand(Josua,Aksa)	T0 P0 D1 G0		
+6	11	12												GaTill(Folket,Aksa,1.8,false)	T0 P0 D0 G1		
+6	12	12					morgon	T						Sova(Josua,false) Over(Josua,None)	T1 P0 D0 G0		
+6	13	12										basun*7		Over(Folket,Some(Bara)) GaTill(Folket,Aksa,2.5,false)	T0 P0 D0 G3		
+6	14	12												GaTill(Prästerna,Aksa,1.8,false)	T0 P0 D0 G1		
+6	15	12												Sova(Prästerna,false) Over(Prästerna,None) GaTill(Prästerna,Aksa,2.5,false)	T0 P0 D0 G2		
 6	16	12									Josua						
 6	17	13	hus	P planens platssort byts	Jeriko	P	dag	P	Josua,Folket,Prästerna	P	Josua						
 6	18	13									Josua						
 6	19	13									Josua						
-6	20	14	stad	P planens platssort byts	Jeriko	P	dag	P	Prästerna,Josua,Rahab,Folket,Männen	P		basun*1		GaTill(Prästerna,Aksa,0.9,false) Over(Prästerna,Some(Ge)) Vand(Prästerna,Aksa) GaTill(Prästerna,Aksa,0.9,false) Over(Prästerna,Some(Ge))	T0 G3		
+6	20	14	stad	P planens platssort byts	Jeriko	P	dag	P	Prästerna,Josua,Rahab,Folket,Männen	P		basun*1		GaTill(Prästerna,Aksa,0.9,false) Over(Prästerna,Some(Ge)) Vand(Prästerna,Aksa) GaTill(Prästerna,Aksa,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G3		
 6	21	14										oxe*2,åsna*1					
-6	22	14									Josua			Vand(Josua,Döttrarna)	T0 G1		
-6	23	14												GaTill(Prästerna,Döttrarna,2.5,false) Over(Prästerna,None)	T0 G2		
+6	22	14									Josua			Vand(Josua,Döttrarna)	T0 P0 D1 G0		
+6	23	14												GaTill(Prästerna,Döttrarna,2.5,false) Over(Prästerna,None)	T0 P0 D0 G2		
 6	24	15	hus	T texten: någon går dit	Jeriko	P	dag	P	Israel,Josua,Rahab,Skökan,Männen	P		eld*1,pengar*1					
-6	25	15												Over(Skökan,None)	T0 G1		
-6	26	15									Josua			Vand(Josua,Josef)	T0 G1		
+6	25	15												Over(Skökan,None)	T0 P0 D0 G1		
+6	26	15									Josua			Vand(Josua,Josef)	T0 P0 D1 G0		
 6	27	15															
-7	1	16	äng	P planens platssort byts	Jeriko	P	dag	P	Akan,Israels barn,Juda,Josua,Betel,Spejarna,Mannen,Folket,De äldste,Israel,Männen	P				Over(Juda,Some(Ta))	T0 G1		
-7	2	16			Ai	P					Josua			Vand(Josua,Josef)	T1 G1		
-7	3	16									Spejarna			GaTill(Spejarna,Josua,1.8,false) Vand(Spejarna,Josef)	T0 G2		
-7	4	16												GaTill(Mannen,Josef,2.5,false) Fly(Folket)	T0 G2		
-7	5	16												GaTill(Mannen,Josef,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Mannen,Josef,0.9,false) Over(Mannen,Some(Befalla))	T0 G2		
+7	1	16	äng	P planens platssort byts	Jeriko	P	dag	P	Akan,Israels barn,Juda,Josua,Betel,Spejarna,Mannen,Folket,De äldste,Israel,Männen	P				Over(Juda,Some(Ta))	T0 P0 D0 G1		
+7	2	16			Ai	P					Josua			Vand(Josua,Josef)	T0 P0 D2 G0		
+7	3	16									Spejarna			GaTill(Spejarna,Josua,1.8,false) Vand(Spejarna,Josef)	T0 P0 D2 G0		
+7	4	16												GaTill(Mannen,Josef,2.5,false) Fly(Folket)	T0 P0 D0 G2		
+7	5	16												GaTill(Mannen,Josef,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Mannen,Josef,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
 7	6	16												Over(Josua,Some(Knaboja))			
-7	7	16									Josua			Vand(Josua,Josef)	T1 G0		
+7	7	16									Josua			Vand(Josua,Josef)	T0 P0 D1 G0		
 7	8	16									Josua						
 7	9	16									Josua						
 7	10	16									Gud						
 7	11	16									Gud						
 7	12	16									Gud						
-7	13	16					morgon	P			Gud			Over(Gud,None)	T0 G1		
+7	13	16					morgon	P			Gud			Over(Gud,None)	T0 P0 D1 G0		
 7	14	16									Gud						
 7	15	16					dag	P			Gud						
-7	16	16					morgon	T						Sova(Josua,false) Over(Josua,None)	T1 G0		
+7	16	16					morgon	T						Sova(Josua,false) Over(Josua,None)	T1 P0 D0 G0		
 7	17	16															
 7	18	16															
-7	19	16									Josua			Vand(Josua,Akan)	T1 G0		
-7	20	16									Akan			Vand(Akan,Josef)	T1 G1		
+7	19	16									Josua			Vand(Josua,Akan)	T0 P0 D1 G0		
+7	20	16									Akan			Vand(Akan,Josef)	T0 P0 D2 G0		
 7	21	16									Akan						
-7	22	16												Vand(Josua,Josef) GaTill(Folket,Josef,1.3,true)	T1 G1		
-7	23	16												Over(Folket,Some(Ta)) Over(Folket,Some(Bara)) GaTill(Folket,Josef,0.8,false) Over(Folket,Some(Rora))	T0 G3		
-7	24	16										oxe*2,åsna*1		Over(Josua,Some(Ta))	T1 G0		
-7	25	16									Josua			Vand(Josua,Josef)	T1 G0		
-7	26	16												GaTill(Folket,Josef,2.5,false) Over(Folket,None)	T0 G2		
+7	22	16												Vand(Josua,Josef) GaTill(Folket,Josef,1.3,true)	T1 P0 D0 G1		
+7	23	16												Over(Folket,Some(Ta)) Over(Folket,Some(Bara)) GaTill(Folket,Josef,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G3		
+7	24	16										oxe*2,åsna*1		Over(Josua,Some(Ta))	T1 P0 D0 G0		
+7	25	16									Josua			Vand(Josua,Josef)	T0 P0 D1 G0		
+7	26	16												GaTill(Folket,Josef,2.5,false) Over(Folket,None)	T0 P0 D0 G2		
 8	1	17	stad	P planens platssort byts	Ai	P	dag	P	Josua,Betel,Folket	P	Gud						
 8	2	17									Gud						
-8	3	17					kväll/natt	T						Over(Josua,Some(Ge)) Vand(Josua,Josef)	T1 G1		
+8	3	17					kväll/natt	T						Over(Josua,Some(Ge)) Vand(Josua,Josef)	T1 P0 D0 G1		
 8	4	17									Josua			Over(Josua,Some(Befalla)) Min(Josua,1)			
 8	5	17									Josua						
 8	6	17									Josua						
 8	7	17									Josua						
 8	8	17									Josua						
-8	9	17												Vand(Josua,Josef) GaTill(Josua,Josef,2.5,false) GaTill(Josua,Josef,0.8,false) Over(Josua,Some(Rora)) Over(Josua,None)	T2 G3		
-8	10	17					morgon	T						GaTill(Josua,Josef,2.5,false)	T0 G1		
-8	11	17												GaTill(Josua,Josef,2.5,false) GaTill(Josua,Josef,1.8,false) GaTill(Josua,Josef,0.9,false) Over(Josua,Some(Befalla)) Over(Josua,Some(Ligga))	T0 G5		
-8	12	17												Over(Josua,Some(Ta)) GaTill(Josua,Josef,0.8,false) Over(Josua,Some(Rora))	T0 G2		
-8	13	18	dal	T texten: någon går dit	Ai	P	kväll/natt	T	Josua,Leviterna,Folket,Männen	P				Over(Leviterna,Some(Rora))	T0 G1		
-8	14	19	stad	T texten: någon går dit	Ai	P	dag	P	Israel,Kungen,Josua,Mannen,Betel,Folket,Israels barn,Mose,Prästerna,Männen	P				Vand(Kungen,Prästen) Sova(Kungen,false) Over(Kungen,None)	T0 G1		
-8	15	19												Fly(Josua)	T0 G1		
-8	16	19												Vand(Mannen,Prästen)	T0 G1		
-8	17	19												GaBort(Folket)	T0 G1		
+8	9	17												Vand(Josua,Josef) GaTill(Josua,Josef,2.5,false) GaTill(Josua,Josef,0.8,false) Over(Josua,Some(Rora)) Over(Josua,None)	T2 P0 D0 G3		
+8	10	17					morgon	T						GaTill(Josua,Josef,2.5,false)	T0 P0 D0 G1		
+8	11	17												GaTill(Josua,Josef,2.5,false) GaTill(Josua,Josef,1.8,false) GaTill(Josua,Josef,0.9,false) Over(Josua,Some(Befalla)) Over(Josua,Some(Ligga))	T0 P0 D0 G5		
+8	12	17												Over(Josua,Some(Ta)) GaTill(Josua,Josef,0.8,false) Over(Josua,Some(Rora))	T0 P0 D0 G2		
+8	13	18	dal	T texten: någon går dit	Ai	P	kväll/natt	T	Josua,Leviterna,Folket,Männen	P				Over(Leviterna,Some(Rora))	T0 P0 D0 G1		
+8	14	19	stad	T texten: någon går dit	Ai	P	dag	P	Israel,Kungen,Josua,Mannen,Betel,Folket,Israels barn,Mose,Prästerna,Männen	P				Vand(Kungen,Prästen) Sova(Kungen,false) Over(Kungen,None)	T0 P0 D0 G1		
+8	15	19												Fly(Josua)	T0 P0 D0 G1		
+8	16	19												Vand(Mannen,Prästen)	T0 P0 D0 G1		
+8	17	19												GaBort(Folket)	T0 P0 D0 G1		
 8	18	19									Gud						
-8	19	19										eld*1			T0 G1		
-8	20	19												Vand(Gud,Prästen) Fly(Folket) Over(Folket,Some(AtaSta))	T0 G4		
-8	21	19												Vand(Josua,Prästen) Sova(Josua,false) Over(Josua,None) Vand(Folket,Prästen) GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 G4		
-8	22	19												GaTill(Folket,Prästen,2.5,false) GaTill(Folket,Prästen,1.8,false)	T0 G2		
-8	23	19												GaTill(Kungen,Prästen,0.7,true)	T0 G1		
-8	24	19												Vand(Folket,Prästen) GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 G2		
-8	25	19												GaTill(Folket,Prästen,1.2,false) Over(Folket,Some(Knaboja))	T0 G1		
+8	19	19										eld*1			T0 P0 D0 G1		
+8	20	19												Vand(Gud,Prästen) Fly(Folket) Over(Folket,Some(AtaSta))	T0 P0 D0 G4		
+8	21	19												Vand(Josua,Prästen) Sova(Josua,false) Over(Josua,None) Vand(Folket,Prästen) GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G4		
+8	22	19												GaTill(Folket,Prästen,2.5,false) GaTill(Folket,Prästen,1.8,false)	T0 P0 D0 G2		
+8	23	19												GaTill(Kungen,Prästen,0.7,true)	T0 P0 D0 G1		
+8	24	19												Vand(Folket,Prästen) GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
+8	25	19												GaTill(Folket,Prästen,1.2,false) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		
 8	26	19										spjut*1					
 8	27	19										oxe*2,tacka*2,get*2					
 8	28	19															
 8	29	19												Over(Josua,Some(Befalla)) Min(Josua,1)			
-8	30	19										altare*1		Over(Josua,Some(AtaSta))	T0 G1		
-8	31	19										altare*1		Over(Folket,Some(AtaSta))	T0 G1		
-8	32	19												Over(Israelsbarn,Some(Ta))	T0 G1		
-8	33	19												Over(Israel,None) Over(Israel,Some(Bara)) Over(Mose,Some(Befalla))	T0 G3		
-8	34	19												Over(Mose,Some(Bara))	T0 G1		
+8	30	19										altare*1		Over(Josua,Some(AtaSta))	T0 P0 D0 G1		
+8	31	19										altare*1		Over(Folket,Some(AtaSta))	T0 P0 D0 G1		
+8	32	19												Over(Israelsbarn,Some(Ta))	T0 P0 D0 G1		
+8	33	19												Over(Israel,None) Over(Israel,Some(Bara)) Over(Mose,Some(Befalla))	T0 P0 D0 G3		
+8	34	19												Over(Mose,Some(Bara))	T0 P0 D0 G1		
 8	35	19															
-9	1	20	flod	P planens platssort byts	Ai	P	dag	P	Kungarna,Israel,Josua,Invånarna,Männen,Israels barn,Ledarna,Folket	P				Vand(Kungarna,Prästen)	T0 G1		
+9	1	20	flod	P planens platssort byts	Ai	P	dag	P	Kungarna,Israel,Josua,Invånarna,Männen,Israels barn,Ledarna,Folket	P				Vand(Kungarna,Prästen)	T0 P0 D0 G1		
 9	2	20															
-9	3	20												Vand(Invånarna,Prästen)	T0 G1		
-9	4	20										säck*1,åsna*1		GaTill(Invånarna,Prästen,2.5,false) Over(Invånarna,Some(Ta))	T0 G2		
-9	5	20										bröd*1		Over(Invånarna,Some(Ta))	T0 G1		
-9	6	20			Gilgal	P					Männen			GaTill(Männen,Josua,2.5,false) Vand(Männen,Prästen)	T0 G2		
-9	7	20									Israel			Vand(Israel,Prästen)	T0 G1		
-9	8	20									Männen,Josua			Vand(Männen,Josua) Vand(Josua,Prästen)	T1 G1		
-9	9	20									Männen			Vand(Männen,Prästen)	T0 G1		
+9	3	20												Vand(Invånarna,Prästen)	T0 P0 D0 G1		
+9	4	20										säck*1,åsna*1		GaTill(Invånarna,Prästen,2.5,false) Over(Invånarna,Some(Ta))	T0 P0 D0 G2		
+9	5	20										bröd*1		Over(Invånarna,Some(Ta))	T0 P0 D0 G1		
+9	6	20			Gilgal	P					Männen			GaTill(Männen,Josua,2.5,false) Vand(Männen,Prästen)	T0 P0 D2 G0		
+9	7	20									Israel			Vand(Israel,Prästen)	T0 P0 D1 G0		
+9	8	20									Männen,Josua			Vand(Männen,Josua) Vand(Josua,Prästen)	T0 P0 D2 G0		
+9	9	20									Männen			Vand(Männen,Prästen)	T0 P0 D1 G0		
 9	10	20									Männen						
 9	11	20									Männen						
 9	12	20									Männen						
 9	13	20									Männen						
 9	14	20															
-9	15	20												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Ge))	T0 G1		
-9	16	20												Vand(Invånarna,Prästen) Over(Invånarna,None)	T0 G2		
-9	17	20												Over(Israelsbarn,Some(Ge)) GaTill(Israelsbarn,Prästen,1.8,false)	T1 G1		
+9	15	20												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Ge))	T0 P0 D0 G1		
+9	16	20												Vand(Invånarna,Prästen) Over(Invånarna,None)	T0 P0 D0 G2		
+9	17	20												Over(Israelsbarn,Some(Ge)) GaTill(Israelsbarn,Prästen,1.8,false)	T0 P0 D0 G2		
 9	18	20															
-9	19	20									Israel			Vand(Israel,Prästen)	T0 G1		
+9	19	20									Israel			Vand(Israel,Prästen)	T0 P0 D1 G0		
 9	20	20									Israel						
 9	21	20									Israel						
-9	22	20									Josua			Vand(Josua,Prästen)	T1 G2		
+9	22	20									Josua			Vand(Josua,Prästen)	T0 P0 D3 G0		
 9	23	20									Josua						
-9	24	20									Männen			Vand(Männen,Prästen)	T0 G2		
+9	24	20									Männen			Vand(Männen,Prästen)	T0 P0 D2 G0		
 9	25	20									Männen						
 9	26	20															
-9	27	20										altare*1		Over(Josua,Some(AtaSta))	T0 G1		
-10	1	21	stad	P planens platssort byts	Jerusalem	P	dag	P	Invånarna,Israel,Josua,Kungen,Eglon,Adoni-Sedek,Kungarna,Ledarna,Männen,Prästen,Israels barn,Folket,Gaza,Soldaterna	P				Vand(Josua,Prästen) Over(Josua,None)	T0 G2		
+9	27	20										altare*1		Over(Josua,Some(AtaSta))	T0 P0 D0 G1		
+10	1	21	stad	P planens platssort byts	Jerusalem	P	dag	P	Invånarna,Israel,Josua,Kungen,Eglon,Adoni-Sedek,Kungarna,Ledarna,Männen,Prästen,Israels barn,Folket,Gaza,Soldaterna	P				Vand(Josua,Prästen) Over(Josua,None)	T0 P0 D0 G2		
 10	2	21															
-10	3	21			Hebron	P								Vand(Josua,Prästen) Vand(Kungen,Prästen)	T0 G2		
+10	3	21			Hebron	P								Vand(Josua,Prästen) Vand(Kungen,Prästen)	T0 P0 D0 G2		
 10	4	21									Adoni-Sedek						
-10	5	21												Kom(Ledarna) GaTill(Kungen,Prästen,2.5,false)	T0 G2		
-10	6	21			Gilgal	P					Männen			Vand(Männen,Josua) Vand(Männen,Prästen)	T0 G2		
-10	7	21												GaTill(Josua,Prästen,2.5,false)	T1 G0		
+10	5	21												Kom(Ledarna) GaTill(Kungen,Prästen,2.5,false)	T0 P0 D0 G2		
+10	6	21			Gilgal	P					Männen			Vand(Männen,Josua) Vand(Männen,Prästen)	T0 P0 D2 G0		
+10	7	21												GaTill(Josua,Prästen,2.5,false)	T1 P0 D0 G0		
 10	8	21									Gud						
-10	9	21					kväll/natt	T						GaTill(Josua,Prästen,1.8,false)	T1 G0		
-10	10	21												Over(Prästen,Some(Ligga))	T0 G2		
-10	11	21										svärd*1		Fly(Männen) GaTill(Männen,Prästen,1.2,false) Over(Männen,Some(Knaboja)) Over(Männen,Some(Ligga)) Over(Prästen,Some(Ligga))	T1 G3 Männen→Israels barn		subjekt_rattat
-10	12	21									Josua			Vand(Josua,Prästen)	T1 G1		
+10	9	21					kväll/natt	T						GaTill(Josua,Prästen,1.8,false)	T1 P0 D0 G0		
+10	10	21												Over(Prästen,Some(Ligga))	T0 P0 D0 G2		
+10	11	21										svärd*1		Fly(Männen) GaTill(Männen,Prästen,1.2,false) Over(Männen,Some(Knaboja)) Over(Männen,Some(Ligga)) Over(Prästen,Some(Ligga))	T0 P0 D0 G4		
+10	12	21									Josua			Vand(Josua,Prästen)	T0 P0 D2 G0		
 10	13	21										rulle*1					
 10	14	21															
-10	15	21												GaTill(Josua,Prästen,1.8,false)	T1 G0		
+10	15	21												GaTill(Josua,Prästen,1.8,false)	T1 P0 D0 G0		
 10	16	21															
 10	17	21															
-10	18	21									Josua			Vand(Josua,Prästen)	T1 G0		
+10	18	21									Josua			Vand(Josua,Prästen)	T0 P0 D1 G0		
 10	19	21									Josua						
-10	20	21												Over(Folket,Some(Ta))	T0 G1		
-10	21	21												GaTill(Folket,Prästen,1.8,false)	T0 G1		
-10	22	21									Josua			Vand(Josua,Prästen)	T1 G0		
+10	20	21												Over(Folket,Some(Ta))	T0 P0 D0 G1		
+10	21	21												GaTill(Folket,Prästen,1.8,false)	T0 P0 D0 G1		
+10	22	21									Josua			Vand(Josua,Prästen)	T0 P0 D1 G0		
 10	23	21			Hebron	P											
-10	24	21									Josua			Vand(Josua,Prästen) GaTill(Folket,Prästen,1.8,false) Over(Folket,Some(SittaMark))	T1 G3		
-10	25	21									Josua			Vand(Josua,Prästen)	T1 G0		
-10	26	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla)) Over(Prästen,Some(Ligga))	T1 G1		
-10	27	21												GaTill(Folket,Prästen,0.8,false) Over(Folket,Some(Rora))	T0 G1		
-10	28	21			Jeriko	P								GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 G1		
-10	29	21												GaTill(Josua,Prästen,2.5,false)	T1 G0		
-10	30	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 G1		
-10	31	21												GaTill(Josua,Prästen,2.5,false)	T1 G0		
-10	32	21												GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 G1		
-10	33	21												GaTill(Josua,Prästen,2.5,false)	T0 G1		
-10	34	21												GaTill(Josua,Prästen,2.5,false)	T1 G0		
-10	35	21												GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 G1		
-10	36	21			Hebron	P								GaTill(Josua,Prästen,2.5,false)	T1 G0		
-10	37	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 G1		
-10	38	21												Vand(Josua,Prästen)	T1 G0		
-10	39	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 G1		
-10	40	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T1 G0		
-10	41	21			Gaza	P								GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T1 G0		
-10	42	21												Over(Josua,Some(Ta))	T0 G1		
-10	43	21			Gilgal	P								Vand(Josua,Prästen)	T1 G0		
-11	1	22	berg	P planens platssort byts	Gilgal	P	dag	P	Kungen	P				Vand(Kungen,Prästen)	T0 G2		
+10	24	21									Josua			Vand(Josua,Prästen) GaTill(Folket,Prästen,1.8,false) Over(Folket,Some(SittaMark))	T0 P0 D2 G2		
+10	25	21									Josua			Vand(Josua,Prästen)	T0 P0 D1 G0		
+10	26	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla)) Over(Prästen,Some(Ligga))	T1 P0 D0 G1		
+10	27	21												GaTill(Folket,Prästen,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		
+10	28	21			Jeriko	P								GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G1		
+10	29	21												GaTill(Josua,Prästen,2.5,false)	T1 P0 D0 G0		
+10	30	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G1		
+10	31	21												GaTill(Josua,Prästen,2.5,false)	T1 P0 D0 G0		
+10	32	21												GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+10	33	21												GaTill(Josua,Prästen,2.5,false)	T0 P0 D0 G1		
+10	34	21												GaTill(Josua,Prästen,2.5,false)	T1 P0 D0 G0		
+10	35	21												GaTill(Folket,Prästen,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+10	36	21			Hebron	P								GaTill(Josua,Prästen,2.5,false)	T1 P0 D0 G0		
+10	37	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G1		
+10	38	21												Vand(Josua,Prästen)	T1 P0 D0 G0		
+10	39	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G1		
+10	40	21												GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T1 P0 D0 G0		
+10	41	21			Gaza	P								GaTill(Josua,Prästen,0.9,false) Over(Josua,Some(Befalla))	T1 P0 D0 G0		
+10	42	21												Over(Josua,Some(Ta))	T0 P0 D0 G1		
+10	43	21			Gilgal	P								Vand(Josua,Prästen)	T1 P0 D0 G0		
+11	1	22	berg	P planens platssort byts	Gilgal	P	dag	P	Kungen	P				Vand(Kungen,Prästen)	T0 P0 D0 G2		
 11	2	23	bergsbygd	T texten: någon går dit	Gilgal	P	dag	P	Israel,Folket,Josua,Israels barn,Mose,Juda,Gaza,Soldaterna	P							
 11	3	23			Baal-gad	D											
 11	4	23			Gilgal	P						häst*1,vagn*1					
-11	5	23			Hasor	D								GaTill(Folket,Israelsbarn,1.8,false) GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Befalla))	T0 G2		
+11	5	23			Hasor	D								GaTill(Folket,Israelsbarn,1.8,false) GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
 11	6	23			Gilgal	P					Gud						ort_hopp
-11	7	23			Hasor	D								GaTill(Josua,Israelsbarn,1.8,false)	T0 G1		
-11	8	23			Baal-gad	D								GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla))	T0 G1		
+11	7	23			Hasor	D								GaTill(Josua,Israelsbarn,1.8,false)	T0 P0 D0 G1		
+11	8	23			Baal-gad	D								GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G1		
 11	9	23			Gilgal	P						häst*1,vagn*1,eld*1					
-11	10	23			Hasor	D						svärd*1		Vand(Josua,Israelsbarn) Over(Israelsbarn,Some(Ligga))	T1 G1		
-11	11	23										eld*1		GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Befalla))	T0 G1		
-11	12	23			Gilgal	P								GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla))	T0 G1		ort_hopp
+11	10	23			Hasor	D						svärd*1		Vand(Josua,Israelsbarn) Over(Israelsbarn,Some(Ligga))	T1 P0 D0 G1		
+11	11	23										eld*1		GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+11	12	23			Gilgal	P								GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G1		ort_hopp
 11	13	23			Hasor	D											
-11	14	23			Hasor	A						oxe*2,tacka*2,get*2		GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Befalla))	T0 G1		
-11	15	23												Over(Mose,Some(Befalla)) Min(Mose,1) GaBort(Josua)	T0 G2		
+11	14	23			Hasor	A						oxe*2,tacka*2,get*2		GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+11	15	23												Over(Mose,Some(Befalla)) Min(Mose,1) GaBort(Josua)	T0 P0 D0 G2		
 11	16	23															
-11	17	23												Over(Josua,Some(Ta)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla)) Over(Israelsbarn,Some(Ligga))	T0 G3		
+11	17	23												Over(Josua,Some(Ta)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla)) Over(Israelsbarn,Some(Ligga))	T0 P0 D0 G3		
 11	18	23			Gilgal	P											
-11	19	23			Gibeon	D								Over(Israelsbarn,None)	T0 G1		
+11	19	23			Gibeon	D								Over(Israelsbarn,None)	T0 P0 D0 G1		
 11	20	23			Gibeon	A											
 11	21	23			Gilgal	P											
 11	22	23			Asdod	P											
-11	23	23												GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) Over(Josua,Some(AtaSta))	T1 G1		
-12	1	24	flod	P planens platssort byts	Asdod	P	dag	P	Israels barn,Gaza	P				GaTill(Israelsbarn,Gaza,0.9,false) Over(Israelsbarn,Some(Befalla)) Over(Gaza,Some(Ta))	T1 G1 Gaza→Israels barn		subjekt_rattat
-12	2	25	äng	P planens platssort byts	Asdod	P	dag	P	Aroer,Gilead,Hesbon,Kungen,Israels barn,Mose	P				Over(Hesbon,None)	T0 G1		
+11	23	23												GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) Over(Josua,Some(AtaSta))	T1 P0 D0 G1		
+12	1	24	flod	P planens platssort byts	Asdod	P	dag	P	Israels barn,Gaza	P				GaTill(Gaza,Israelsbarn,0.9,false) Over(Gaza,Some(Befalla)) Over(Gaza,Some(Ta))	T0 P0 D0 G2		
+12	2	25	äng	P planens platssort byts	Asdod	P	dag	P	Aroer,Gilead,Hesbon,Kungen,Israels barn,Mose	P				Over(Hesbon,None)	T0 P0 D0 G1		
 12	3	25															
-12	4	25			Astarot	D								Over(Kungen,None)	T0 G1		
+12	4	25			Astarot	D								Over(Kungen,None)	T0 P0 D0 G1		
 12	5	25			Asdod	P											ort_hopp
-12	6	25												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T0 G2		
-12	7	26	flod	P planens platssort byts	Asdod	P	dag	P	Israels barn,Josua	P				GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) Over(Josua,Some(AtaSta))	T2 G1 Gilead→Josua		subjekt_rattat
+12	6	25												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T0 P0 D0 G2		
+12	7	26	flod	P planens platssort byts	Asdod	P	dag	P	Israels barn,Josua,Gilead	P				GaTill(Gilead,Israelsbarn,0.9,false) Over(Gilead,Some(Befalla)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) Over(Josua,Some(AtaSta))	T1 P0 D0 G2		
 12	8	27	öken	P planens platssort byts	Asdod	P	dag	P		P							
 12	9	28	stad	P planens platssort byts	Asdod	A	dag	P	Betel,Kungen,Eglon,Folken,Kungarna	P							
 12	10	28			Hebron	P											
@@ -309,72 +309,72 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	5	29			Gaza	P					Gud						ort_hopp
 13	6	29			Suckot	D					Gud						ort_hopp
 13	7	29			Gaza	P					Gud						ort_hopp
-13	8	30	flod	P planens platssort byts	Gaza	P	dag	P	Mose	P				GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T0 G2		
+13	8	30	flod	P planens platssort byts	Gaza	P	dag	P	Mose	P				GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T0 P0 D0 G2		
 13	9	31	äng	P planens platssort byts	Gaza	P	dag	P	Aroer,Folket	P							
 13	10	32	berg	P planens platssort byts	Hesbon	D	dag	P	Hesbon,Gilead,Mose,Israels barn,Matteus,Folket	P							
 13	11	32			Gaza	P											ort_hopp
 13	12	32			Astarot	D											
 13	13	32			Jeriko	D											ort_hopp
 13	14	32			Gaza	P											ort_hopp
-13	15	32												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 G1		
+13	15	32												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 P0 D0 G1		
 13	16	33	äng	P planens platssort byts	Gaza	P	dag	P	Aroer,Hesbon,Folket	P							
 13	17	33															
 13	18	33															
 13	19	34	berg	P planens platssort byts	Gaza	P	dag	P	Furstarna,Hesbon,Mose,Bileam,Israels barn	P							
 13	20	34															
-13	21	34												Over(Mose,None)	T0 G1		
-13	22	34										svärd*1		Over(Israelsbarn,Some(Ligga))	T0 G1		
+13	21	34												Over(Mose,None)	T0 P0 D0 G1		
+13	22	34										svärd*1		Over(Israelsbarn,Some(Ligga))	T0 P0 D0 G1		
 13	23	35	flod	P planens platssort byts	Gaza	P	dag	P	Mose,Aroer,Gilead,Hesbon,Kungen,Barnen,Matteus,Israels barn,Josua,Prästen,Leviterna,Efraim,Kaleb,Juda,Folket	P							
-13	24	35												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 G2		
+13	24	35												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 P0 D0 G2		
 13	25	35			Gilead	P											
 13	26	35															
 13	27	35															
 13	28	35															
-13	29	35												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 G1		
+13	29	35												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 P0 D0 G1		
 13	30	35															
-13	31	35												Over(Barnen,Some(AtaSta))	T0 G1		
+13	31	35												Over(Barnen,Some(AtaSta))	T0 P0 D0 G1		
 13	32	35			Jeriko	P											
 13	33	35															
 14	1	35															
 14	2	35															
 14	3	35			?Jeriko	?											ort_osaker
 14	4	35			Jeriko	P						oxe*2,tacka*2,get*2					
-14	5	35												GaTill(Israelsbarn,Mannen,0.9,false) Over(Israelsbarn,Some(Ge))	T0 G1		
-14	6	35			Gilgal	P					Kaleb			GaTill(Juda,Josua,1.8,false) Vand(Kaleb,Israelsbarn)	T0 G2		
+14	5	35												GaTill(Israelsbarn,Mannen,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G1		
+14	6	35			Gilgal	P					Kaleb			GaTill(Juda,Josua,1.8,false) Vand(Kaleb,Israelsbarn)	T0 P0 D1 G1		
 14	7	35									Kaleb						
 14	8	35									Kaleb						
-14	9	35									Kaleb			Vand(Mose,Israelsbarn) Vand(Kaleb,Israelsbarn)	T1 G1 Kaleb→Mose		subjekt_rattat
+14	9	35									Kaleb			Vand(Kaleb,Israelsbarn)	T0 P0 D2 G0		
 14	10	35									Kaleb						
 14	11	35									Kaleb						
 14	12	35									Kaleb						
-14	13	35												Over(Josua,Some(Befalla)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) Over(Josua,Some(AtaSta))	T1 G2		
-14	14	35												GaTill(Kaleb,Israelsbarn,1.8,false)	T0 G1		
+14	13	35												Over(Josua,Some(Befalla)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) Over(Josua,Some(AtaSta))	T1 P0 D0 G2		
+14	14	35												GaTill(Kaleb,Israelsbarn,1.8,false)	T0 P0 D0 G1		
 14	15	35															
 15	1	36	öken	P planens platssort byts	Gilgal	P	dag	P		P		lott*1					
-15	2	36												Vand(Mannen,Israelsbarn)	T0 G1		
-15	3	36												GaTill(Mannen,Israelsbarn,2.5,false) GaTill(Mannen,Israelsbarn,1.2,false) Over(Mannen,Some(Knaboja))	T0 G3		
+15	2	36												Vand(Mannen,Israelsbarn)	T0 P0 D0 G1		
+15	3	36												GaTill(Mannen,Israelsbarn,2.5,false) GaTill(Mannen,Israelsbarn,1.2,false) Over(Mannen,Some(Knaboja))	T0 P0 D0 G3		
 15	4	37	havet	T texten: någon går dit	Gilgal	P	dag	P		P							
 15	5	38	flod	T texten: någon går dit	Gilgal	P	dag	P		P							
-15	6	38												GaTill(Egyptens,Israelsbarn,2.5,false)	T0 G1		
+15	6	38												GaTill(Egyptens,Israelsbarn,2.5,false)	T0 P0 D0 G1		
 15	7	38															
-15	8	38												Vand(Egyptens,Israelsbarn)	T0 G1		
+15	8	38												Vand(Egyptens,Israelsbarn)	T0 P0 D0 G1		
 15	9	39	bergsbygd	T texten: någon går dit	Gilgal	P	dag	P		P							
-15	10	39												GaTill(Seirs,Israelsbarn,1.2,false) Over(Seirs,Some(Knaboja)) GaTill(Seirs,Israelsbarn,2.5,false)	T0 G3		
+15	10	39												GaTill(Seirs,Israelsbarn,1.2,false) Over(Seirs,Some(Knaboja)) GaTill(Seirs,Israelsbarn,2.5,false)	T0 P0 D0 G3		
 15	11	40	havet	T texten: någon går dit	Gilgal	P	dag	P	Ekron,Josua,Kaleb,Aksa,Skökan,Juda,Seba,Eglon,Egyptens,Gaza,Kain	P							
 15	12	40															
-15	13	40												Over(Kaleb,Some(AtaSta)) Vand(Josua,Israelsbarn)	T0 G2		
+15	13	40												Over(Kaleb,Some(AtaSta)) Vand(Josua,Israelsbarn)	T0 P0 D0 G2		
 15	14	40															
-15	15	40												GaTill(Kaleb,Israelsbarn,2.5,false)	T0 G1		
-15	16	40									Kaleb			Vand(Kaleb,Israelsbarn)	T1 G0		
-15	17	40												GaTill(Kaleb,Israelsbarn,0.9,false) Over(Kaleb,Some(Ge))	T0 G1		
-15	18	40									Kaleb	åsna*1		GaTill(Skökan,Israelsbarn,1.8,false) Sova(Kaleb,false) Over(Kaleb,None) Vand(Kaleb,Israelsbarn)	T1 G2		
-15	19	40									Aksa			Vand(Aksa,Israelsbarn)	T0 G1		
+15	15	40												GaTill(Kaleb,Israelsbarn,2.5,false)	T0 P0 D0 G1		
+15	16	40									Kaleb			Vand(Kaleb,Israelsbarn)	T0 P0 D1 G0		
+15	17	40												GaTill(Kaleb,Israelsbarn,0.9,false) Over(Kaleb,Some(Ge))	T0 P0 D0 G1		
+15	18	40									Kaleb	åsna*1		GaTill(Skökan,Israelsbarn,1.8,false) Sova(Kaleb,false) Over(Kaleb,None) Vand(Kaleb,Israelsbarn)	T0 P0 D2 G1		
+15	19	40									Aksa			Vand(Aksa,Israelsbarn)	T0 P0 D1 G0		
 15	20	40															
 15	21	40															
 15	22	40															
 15	23	40															
 15	24	40															
-15	25	40												Vand(Juda,Israelsbarn)	T0 G1		
+15	25	40												Vand(Juda,Israelsbarn)	T0 P0 D0 G1		
 15	26	40															
 15	27	40															
 15	28	40															
@@ -398,67 +398,67 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	46	40			Asdod	P											
 15	47	40															
 15	48	40															
-15	49	40												Vand(Gaza,Israelsbarn)	T0 G1		
+15	49	40												Vand(Gaza,Israelsbarn)	T0 P0 D0 G1		
 15	50	40															
 15	51	40															
 15	52	40															
 15	53	40															
-15	54	40												Vand(Gaza,Israelsbarn)	T0 G1		
+15	54	40												Vand(Gaza,Israelsbarn)	T0 P0 D0 G1		
 15	55	40															
 15	56	40															
 15	57	40															
 15	58	40															
 15	59	40															
-15	60	40												Vand(Kain,Israelsbarn)	T0 G1		
+15	60	40												Vand(Kain,Israelsbarn)	T0 P0 D0 G1		
 15	61	40															
 15	62	40															
 15	63	41	stad	T texten: någon går dit	Jerusalem	P	dag	P		P							
-16	1	42	flod	P planens platssort byts	Betel	P	dag	P		P		lott*1		GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora)) GaTill(Betel,Israelsbarn,2.5,false)	T0 G2		
-16	2	42												GaTill(Betel,Israelsbarn,2.5,false)	T0 G1		
-16	3	43	havet	P planens platssort byts	Betel	P	dag	P		P				GaTill(Betel,Israelsbarn,2.5,false)	T0 G1		
+16	1	42	flod	P planens platssort byts	Betel	P	dag	P		P		lott*1		GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora)) GaTill(Betel,Israelsbarn,2.5,false)	T0 P0 D0 G2		
+16	2	42												GaTill(Betel,Israelsbarn,2.5,false)	T0 P0 D0 G1		
+16	3	43	havet	P planens platssort byts	Betel	P	dag	P		P				GaTill(Betel,Israelsbarn,2.5,false)	T0 P0 D0 G1		
 16	4	43															
 16	5	43															
 16	6	43															
-16	7	44	flod	T texten: någon går dit	Betel	P	dag	P		P				GaTill(Efraim,Israelsbarn,2.5,false)	T0 G1		
+16	7	44	flod	T texten: någon går dit	Betel	P	dag	P		P				GaTill(Efraim,Israelsbarn,2.5,false)	T0 P0 D0 G1		
 16	8	45	havet	T texten: någon går dit	Betel	P	dag	P	Gaza,Folket	P							
 16	9	45															
-16	10	45												Over(Gaza,None)	T0 G1		
+16	10	45												Over(Gaza,None)	T0 P0 D0 G1		
 17	1	46	flod	P planens platssort byts	Gilead	P	dag	P	Gilead,Noa,Döttrarna,Furstarna,Josua,Prästen,Sikem	P		lott*1					
 17	2	46										lott*1					
 17	3	46															
-17	4	46									Döttrarna			Vand(Döttrarna,Israelsbarn)	T0 G1		
+17	4	46									Döttrarna			Vand(Döttrarna,Israelsbarn)	T0 P0 D1 G0		
 17	5	46															
 17	6	46															
-17	7	46												Over(Sikem,Some(AtaSta))	T0 G1		
+17	7	46												Over(Sikem,Some(AtaSta))	T0 P0 D0 G1		
 17	8	46															
-17	9	47	havet	T texten: någon går dit	Gilead	P	dag	P	Efraim,Gilead,Invånarna,Israels barn,Josef,Josua	P				Vand(Gilead,Israelsbarn) Over(Gilead,Some(Ligga))	T0 G2		
+17	9	47	havet	T texten: någon går dit	Gilead	P	dag	P	Efraim,Gilead,Invånarna,Israels barn,Josef,Josua	P				Vand(Gilead,Israelsbarn) Over(Gilead,Some(Ligga))	T0 P0 D0 G2		
 17	10	47															
 17	11	47			Megiddo	P											
 17	12	47															
 17	13	47															
-17	14	47									Josef			Vand(Josef,Josua) Vand(Josef,Israelsbarn)	T0 G2		
-17	15	47									Josua			Vand(Josua,Israelsbarn)	T1 G0		
-17	16	47									Josef			Vand(Josef,Israelsbarn)	T0 G1		
-17	17	47									Josua			Vand(Josua,Israelsbarn)	T1 G1		
+17	14	47									Josef			Vand(Josef,Josua) Vand(Josef,Israelsbarn)	T0 P0 D2 G0		
+17	15	47									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0		
+17	16	47									Josef			Vand(Josef,Israelsbarn)	T0 P0 D1 G0		
+17	17	47									Josua			Vand(Josua,Israelsbarn)	T0 P0 D2 G0		
 17	18	47									Josua						
-18	1	48	templet	P planens platssort byts	Silo	P	dag	P	Israels barn,Invånarna,Josua,Juda,Männen	P				Kom(Israelsbarn) Over(Invånarna,Some(SittaMark))	T0 G2		
+18	1	48	templet	P planens platssort byts	Silo	P	dag	P	Israels barn,Invånarna,Josua,Juda,Männen	P				Kom(Israelsbarn) Over(Invånarna,Some(SittaMark))	T0 P0 D0 G2		
 18	2	48															
-18	3	48									Josua			Vand(Josua,Israelsbarn)	T1 G0		
+18	3	48									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0		
 18	4	48									Josua						
 18	5	48									Josua						
 18	6	48									Josua						
 18	7	48									Josua						
 18	8	48									Josua			Over(Josua,Some(Befalla)) Min(Josua,1)			
-18	9	48												GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) GaTill(Josua,Israelsbarn,2.5,false) GaTill(Josua,Israelsbarn,1.8,false)	T0 G3		
-18	10	48										lott*1		GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla)) Over(Josua,Some(AtaSta))	T1 G1		
-18	11	48										lott*1		Over(Juda,Some(Ligga))	T0 G1		
+18	9	48												GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) GaTill(Josua,Israelsbarn,2.5,false) GaTill(Josua,Israelsbarn,1.8,false)	T0 P0 D0 G3		
+18	10	48										lott*1		GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla)) Over(Josua,Some(AtaSta))	T1 P0 D0 G1		
+18	11	48										lott*1		Over(Juda,Some(Ligga))	T0 P0 D0 G1		
 18	12	49	öken	T texten: någon går dit	Silo	P	dag	P	Betel,Juda,Folket	P							
 18	13	49															
-18	14	49												GaTill(Betel,Israelsbarn,1.2,false) Over(Betel,Some(Knaboja)) GaTill(Betel,Israelsbarn,2.5,false)	T0 G2		
+18	14	49												GaTill(Betel,Israelsbarn,1.2,false) Over(Betel,Some(Knaboja)) GaTill(Betel,Israelsbarn,2.5,false)	T0 P0 D0 G2		
 18	15	49															
 18	16	49															
-18	17	49												GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora))	T0 G1		
-18	18	49												GaTill(Juda,Israelsbarn,2.5,false)	T0 G1		
+18	17	49												GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora))	T0 P0 D0 G1		
+18	18	49												GaTill(Juda,Israelsbarn,2.5,false)	T0 P0 D0 G1		
 18	19	49															
 18	20	49															
 18	21	49															
@@ -468,8 +468,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	25	49															
 18	26	49															
 18	27	49															
-18	28	49												Vand(Betel,Israelsbarn)	T0 G1		
-19	1	50	havet	P planens platssort byts	Silo	P	dag	P	Juda,Simeon,Seba,Folket	P		lott*1		GaTill(Simeon,Israelsbarn,1.2,false) Over(Simeon,Some(Knaboja)) Over(Juda,Some(Ligga))	T0 G2		
+18	28	49												Vand(Betel,Israelsbarn)	T0 P0 D0 G1		
+19	1	50	havet	P planens platssort byts	Silo	P	dag	P	Juda,Simeon,Seba,Folket	P		lott*1		GaTill(Simeon,Israelsbarn,1.2,false) Over(Simeon,Some(Knaboja)) Over(Juda,Some(Ligga))	T0 P0 D0 G2		
 19	2	50															
 19	3	50															
 19	4	50															
@@ -480,9 +480,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	9	50															
 19	10	50										lott*1					
 19	11	50															
-19	12	50												Vand(Juda,Israelsbarn)	T0 G1		
+19	12	50												Vand(Juda,Israelsbarn)	T0 P0 D0 G1		
 19	13	50															
-19	14	50												GaTill(Juda,Israelsbarn,2.5,false)	T0 G1		
+19	14	50												GaTill(Juda,Israelsbarn,2.5,false)	T0 P0 D0 G1		
 19	15	50															
 19	16	50															
 19	17	50										lott*1					
@@ -495,15 +495,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	24	50										lott*1					
 19	25	50			Silo	A											
 19	26	50			Karmel	P											
-19	27	50												Vand(Juda,Israelsbarn) GaTill(Juda,Israelsbarn,2.5,false)	T0 G2		
+19	27	50												Vand(Juda,Israelsbarn) GaTill(Juda,Israelsbarn,2.5,false)	T0 P0 D0 G2		
 19	28	50															
 19	29	51	havet	T texten: ny ort, samma sort	Rama	P	dag	P	Juda,Invånarna,Ekron,Israels barn,Josua,Prästen,Folket	P							
 19	30	51															
 19	31	51															
 19	32	51										lott*1					
 19	33	51															
-19	34	51												GaTill(Juda,Israelsbarn,2.5,false) GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora))	T0 G2		
-19	35	51												Vand(Invånarna,Israelsbarn)	T0 G1		
+19	34	51												GaTill(Juda,Israelsbarn,2.5,false) GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora))	T0 P0 D0 G2		
+19	35	51												Vand(Invånarna,Israelsbarn)	T0 P0 D0 G1		
 19	36	51															
 19	37	51															
 19	38	51															
@@ -515,87 +515,87 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	44	51															
 19	45	51															
 19	46	51															
-19	47	51												GaTill(Ekron,Israelsbarn,2.5,false) GaTill(Ekron,Israelsbarn,0.9,false) Over(Ekron,Some(Befalla)) Over(Ekron,Some(Ta)) Vand(Ekron,Israelsbarn)	T0 G4		
+19	47	51												GaTill(Ekron,Israelsbarn,2.5,false) GaTill(Ekron,Israelsbarn,0.9,false) Over(Ekron,Some(Befalla)) Over(Ekron,Some(Ta)) Vand(Ekron,Israelsbarn)	T0 P0 D0 G4		
 19	48	51															
-19	49	51												GaTill(Israelsbarn,Seba,0.9,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta))	T0 G2		
-19	50	51												GaTill(Ekron,Israelsbarn,0.9,false) Over(Ekron,Some(Ge))	T0 G1		
+19	49	51												GaTill(Israelsbarn,Seba,0.9,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta))	T0 P0 D0 G2		
+19	50	51												GaTill(Ekron,Israelsbarn,0.9,false) Over(Ekron,Some(Ge))	T0 P0 D0 G1		
 19	51	51			Silo	P											
-20	1	52	stad	P planens platssort byts	Silo	P	dag	P	Josua,Israels barn,Juda,Sikem,Ekron,De äldste	P				Vand(Josua,Israelsbarn)	T0 G1		
-20	2	52									Gud			Vand(Gud,Israelsbarn)	T0 G1		
+20	1	52	stad	P planens platssort byts	Silo	P	dag	P	Josua,Israels barn,Juda,Sikem,Ekron,De äldste	P				Vand(Josua,Israelsbarn)	T0 P0 D0 G1		
+20	2	52									Gud			Vand(Gud,Israelsbarn)	T0 P0 D1 G0		
 20	3	52									Gud						
 20	4	52									Gud						
 20	5	52									Gud						
 20	6	52									Gud						
-20	7	52												Vand(Ekron,Israelsbarn)	T0 G1		
+20	7	52												Vand(Ekron,Israelsbarn)	T0 P0 D0 G1		
 20	8	53	flod	P planens platssort byts	Gilead	P	dag	P	Gilead,Israels barn	P							
-20	9	53												Over(Gilead,None)	T0 G1		
+20	9	53												Over(Gilead,None)	T0 P0 D0 G1		
 21	1	54	stad	P planens platssort byts	Gilead	P	dag	P	Josua,Prästen,Leviterna,Israels barn,Aron,Juda,Matteus,Kaleb,Mannen,Sikem,Gilead,Hesbon,Folket	P							
-21	2	54			Silo	P					Leviterna			Vand(Leviterna,Israelsbarn)	T0 G2		
-21	3	54												GaTill(Israelsbarn,Juda,0.9,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta))	T0 G2		
+21	2	54			Silo	P					Leviterna			Vand(Leviterna,Israelsbarn)	T0 P0 D2 G0		
+21	3	54												GaTill(Israelsbarn,Juda,0.9,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta))	T0 P0 D0 G2		
 21	4	54										lott*1					
 21	5	54										lott*1					
 21	6	54										lott*1					
 21	7	54															
-21	8	54												GaTill(Israelsbarn,Aron,0.9,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta))	T0 G2		
-21	9	54												GaTill(Juda,Israelsbarn,0.9,false) Over(Juda,Some(Ge))	T0 G1		
-21	10	54										lott*1		Over(Leviterna,Some(AtaSta))	T0 G1		
-21	11	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge)) Vand(Juda,Israelsbarn)	T0 G2		
-21	12	54												Vand(Mannen,Kaleb)	T0 G1		
-21	13	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	8	54												GaTill(Israelsbarn,Aron,0.9,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta))	T0 P0 D0 G2		
+21	9	54												GaTill(Juda,Israelsbarn,0.9,false) Over(Juda,Some(Ge))	T0 P0 D0 G1		
+21	10	54										lott*1		Over(Leviterna,Some(AtaSta))	T0 P0 D0 G1		
+21	11	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge)) Vand(Juda,Israelsbarn)	T0 P0 D0 G2		
+21	12	54												Vand(Mannen,Kaleb)	T0 P0 D0 G1		
+21	13	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	14	54															
 21	15	54															
 21	16	54															
-21	17	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	17	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	18	54															
 21	19	54															
 21	20	54										lott*1					
-21	21	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	21	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	22	54															
-21	23	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	23	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	24	54															
-21	25	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	25	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	26	54															
-21	27	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
-21	28	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	27	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
+21	28	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	29	54															
-21	30	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	30	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	31	54															
-21	32	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	32	54												GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	33	54															
 21	34	54															
 21	35	54															
 21	36	54															
 21	37	54															
-21	38	54			Gilead	P								GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 G1		
+21	38	54			Gilead	P								GaTill(Leviterna,Israelsbarn,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 21	39	54															
 21	40	54										lott*1					
 21	41	54															
 21	42	54															
-21	43	54												GaTill(Hesbon,Israelsbarn,0.9,false) Over(Hesbon,Some(Ge)) Over(Hesbon,Some(Ta))	T0 G2		
+21	43	54												GaTill(Hesbon,Israelsbarn,0.9,false) Over(Hesbon,Some(Ge)) Over(Hesbon,Some(Ta))	T0 P0 D0 G2		
 21	44	54															
-21	45	54												GaTill(Hesbon,Israelsbarn,2.5,false)	T0 G1		
-22	1	55	flod	P planens platssort byts	Gilead	P	dag	P	Josua,Mose,Israels barn,Leviterna	P				Vand(Josua,Israelsbarn)	T1 G0		
-22	2	55									Josua			Vand(Josua,Israelsbarn)	T0 G1		
+21	45	54												GaTill(Hesbon,Israelsbarn,2.5,false)	T0 P0 D0 G1		
+22	1	55	flod	P planens platssort byts	Gilead	P	dag	P	Josua,Mose,Israels barn,Leviterna	P				Vand(Josua,Israelsbarn)	T1 P0 D0 G0		
+22	2	55									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0		
 22	3	55									Josua						
 22	4	55									Josua						
 22	5	55									Josua						
-22	6	55												Over(Josua,Some(Befalla)) Vand(Josua,Israelsbarn) GaTill(Josua,Israelsbarn,2.5,false)	T1 G2		
-22	7	55												Over(Mose,Some(AtaSta)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Vand(Josua,Israelsbarn) Over(Josua,Some(Befalla))	T1 G4		
-22	8	55									Josua			Vand(Josua,Israelsbarn)	T0 G2		
-22	9	55			Silo	P								Vand(Josua,Israelsbarn) GaBort(Leviterna)	T0 G2		
+22	6	55												Over(Josua,Some(Befalla)) Vand(Josua,Israelsbarn) GaTill(Josua,Israelsbarn,2.5,false)	T1 P0 D0 G2		
+22	7	55												Over(Mose,Some(AtaSta)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Vand(Josua,Israelsbarn) Over(Josua,Some(Befalla))	T1 P0 D0 G4		
+22	8	55									Josua			Vand(Josua,Israelsbarn)	T0 P0 D2 G0		
+22	9	55			Silo	P								Vand(Josua,Israelsbarn) GaBort(Leviterna)	T0 P0 D0 G2		
 22	10	56	flod	T texten: ny ort, samma sort	Silo	P	dag	P	Israels barn,Prästen,Gilead,Männen,Mannen,Israel,Ledarna,Josua,Prästen och Männen,Folket	P		altare*1					
-22	11	56									Någon			Vand(Israelsbarn,Någon)	T1 G0 Någon→Israels barn		subjekt_rattat
-22	12	56												Vand(Israelsbarn,Gilead)	T1 G0		
-22	13	56												Vand(Israelsbarn,Josua)	T0 G1		
+22	11	56									Någon			Vand(Någon,Israelsbarn)	T0 P0 D1 G0		
+22	12	56												Vand(Israelsbarn,Gilead)	T0 P0 D0 G1		
+22	13	56												Vand(Israelsbarn,Josua)	T0 P0 D0 G1		
 22	14	56															
-22	15	56												GaTill(Gilead,Israelsbarn,1.8,false) Vand(Gilead,Israelsbarn)	T0 G3		
-22	16	56									Prästen och Männen			Vand(Prästen,Israelsbarn)	T0 G1		
+22	15	56												GaTill(Gilead,Israelsbarn,1.8,false) Vand(Gilead,Israelsbarn)	T0 P0 D0 G3		
+22	16	56									Prästen och Männen			Vand(Prästen,Israelsbarn)	T0 P0 D1 G0		
 22	17	56									Prästen och Männen						
 22	18	56									Prästen och Männen						
 22	19	56									Prästen och Männen						
 22	20	56									Prästen och Männen						
-22	21	56												Vand(Mannen,Israelsbarn)	T0 G2		
-22	22	56									Rubeniterna och Männen och half-tribe (eng)			Vand(RubeniternaochMännenochhalf-tribe(eng),Israelsbarn)	T0 G2		
+22	21	56												Vand(Mannen,Israelsbarn)	T0 P0 D0 G2		
+22	22	56									Rubeniterna och Männen och half-tribe (eng)			Vand(RubeniternaochMännenochhalf-tribe(eng),Israelsbarn)	T0 P0 D2 G0		
 22	23	56									Rubeniterna och Männen och half-tribe (eng)						
 22	24	56									Rubeniterna och Männen och half-tribe (eng)						
 22	25	56									Rubeniterna och Männen och half-tribe (eng)						
@@ -603,13 +603,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	27	56									Rubeniterna och Männen och half-tribe (eng)						
 22	28	56									Rubeniterna och Männen och half-tribe (eng)						
 22	29	56									Rubeniterna och Männen och half-tribe (eng)						
-22	30	56												Vand(Prästen,Israelsbarn)	T0 G2		
-22	31	56									Prästen			Vand(Prästen,Israelsbarn)	T0 G1		
-22	32	56												Vand(Ledarna,Israelsbarn)	T0 G1		
-22	33	56												Over(Israelsbarn,None)	T0 G1		
-22	34	56										altare*1		Over(Israelsbarn,Some(Ge))	T0 G1		
-23	1	56												GaTill(Israel,Israelsbarn,1.8,false)	T0 G1		
-23	2	56									Josua			Vand(Josua,Israelsbarn)	T0 G2		
+22	30	56												Vand(Prästen,Israelsbarn)	T0 P0 D0 G2		
+22	31	56									Prästen			Vand(Prästen,Israelsbarn)	T0 P0 D1 G0		
+22	32	56												Vand(Ledarna,Israelsbarn)	T0 P0 D0 G1		
+22	33	56												Over(Israelsbarn,None)	T0 P0 D0 G1		
+22	34	56										altare*1		Over(Israelsbarn,Some(Ge))	T0 P0 D0 G1		
+23	1	56												GaTill(Israel,Israelsbarn,1.8,false)	T0 P0 D0 G1		
+23	2	56									Josua			Vand(Josua,Israelsbarn)	T0 P0 D2 G0		
 23	3	56									Josua						
 23	4	56			?Silo	?					Josua						ort_osaker
 23	5	56			Silo	P					Josua						
@@ -624,8 +624,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	14	56									Josua						
 23	15	56									Josua						
 23	16	56									Josua						
-24	1	57	äng	P planens platssort byts	Sikem	P	dag	P	De äldste,Israel,Josua,Sikem,Folket	P				Kom(Josua) Vand(Josua,Israelsbarn)	T1 G1		
-24	2	57									Josua			Vand(Josua,Israelsbarn)	T1 G0		
+24	1	57	äng	P planens platssort byts	Sikem	P	dag	P	De äldste,Israel,Josua,Sikem,Folket	P				Kom(Josua) Vand(Josua,Israelsbarn)	T1 P0 D0 G1		
+24	2	57									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0		
 24	3	57									Josua						
 24	4	57									Josua						
 24	5	57									Josua						
@@ -639,21 +639,21 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	13	59									Josua						
 24	14	60	äng	P planens platssort byts	Sikem	A	dag	P	Josua,Israels barn,Sikem,Folket	P	Josua					Josua:död	forslag
 24	15	60									Josua					Josua:död	forslag
-24	16	60									Israels barn			Vand(Israelsbarn,Josua)	T0 G2	Josua:död	forslag
+24	16	60									Israels barn			Vand(Israelsbarn,Josua)	T0 P0 D2 G0	Josua:död	forslag
 24	17	60									Israels barn					Josua:död	forslag
 24	18	60									Israels barn					Josua:död	forslag
-24	19	60									Josua			Vand(Josua,Israelsbarn)	T1 G0	Josua:död	forslag
+24	19	60									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0	Josua:död	forslag
 24	20	60									Josua					Josua:död	forslag
-24	21	60									Israels barn			Vand(Israelsbarn,Josua)	T0 G1	Josua:död	forslag
-24	22	60									Josua,Israels barn			Vand(Josua,Israelsbarn) Vand(Israelsbarn,Josua)	T1 G1	Josua:död	forslag
-24	23	60									Josua			Vand(Josua,Israelsbarn)	T0 G1	Josua:död	forslag
-24	24	60									Israels barn			Vand(Israelsbarn,Josua)	T0 G1	Josua:död	forslag
-24	25	60			Sikem	P								GaTill(Josua,Israelsbarn,0.8,false) Over(Josua,Some(Rora))	T0 G1	Josua:död	forslag
-24	26	60												Over(Josua,Some(Ta)) GaTill(Josua,Israelsbarn,2.5,false) Over(Josua,None)	T1 G3	Josua:död	forslag
-24	27	60									Josua			Vand(Josua,Israelsbarn)	T1 G0	Josua:död	forslag
-24	28	60												GaTill(Josua,Israelsbarn,2.5,false)	T0 G1	Josua:död	forslag
-24	29	60												Over(Josua,Some(Ligga))	T0 G1	Josua:död	forslag
+24	21	60									Israels barn			Vand(Israelsbarn,Josua)	T0 P0 D1 G0	Josua:död	forslag
+24	22	60									Josua,Israels barn			Vand(Josua,Israelsbarn) Vand(Israelsbarn,Josua)	T0 P0 D2 G0	Josua:död	forslag
+24	23	60									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0	Josua:död	forslag
+24	24	60									Israels barn			Vand(Israelsbarn,Josua)	T0 P0 D1 G0	Josua:död	forslag
+24	25	60			Sikem	P								GaTill(Josua,Israelsbarn,0.8,false) Over(Josua,Some(Rora))	T0 P0 D0 G1	Josua:död	forslag
+24	26	60												Over(Josua,Some(Ta)) GaTill(Josua,Israelsbarn,2.5,false) Over(Josua,None)	T1 P0 D0 G3	Josua:död	forslag
+24	27	60									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0	Josua:död	forslag
+24	28	60												GaTill(Josua,Israelsbarn,2.5,false)	T0 P0 D0 G1	Josua:död	forslag
+24	29	60												Over(Josua,Some(Ligga))	T0 P0 D0 G1	Josua:död	forslag
 24	30	61	berg	P planens platssort byts	Sikem	P	dag	P	De äldste,Israel,Josua,Barnen,Egypten,Hamor,Israels barn,Jakob,Sikem	P						Josua:död	forslag
-24	31	61												Vand(Israel,Israelsbarn)	T0 G1	Josua:död	forslag
+24	31	61												Vand(Israel,Israelsbarn)	T0 P0 D0 G1	Josua:död	forslag
 24	32	61														Josua:död	forslag
-24	33	61												Over(Jakob,Some(Ligga))	T0 G1	Josua:död	forslag
+24	33	61												Over(Jakob,Some(Ligga))	T0 P0 D0 G1	Josua:död	forslag
