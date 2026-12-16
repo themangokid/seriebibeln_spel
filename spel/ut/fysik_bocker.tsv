@@ -2,8 +2,8 @@ bok	datum	kod	takter	fel	sekunder	forsta_fel	feltyper
 GEN	2026-12-16 00:02	3c88f93b	1533	1	11	Första Moseboken 46:20 49: Han m.fl. står på y=1.32, marken 0.00	{"Han m.fl. står på y=": 1}
 EXO	2026-12-16 00:11	3c88f93b	1213	0	11		{}
 LEV	2026-12-16 00:11	3c88f93b	859	0	5		{}
-NUM	2026-12-15 00:43	8b7197cb	1288	1	20	Fjärde Moseboken 22:28 93: Åsnan talar men finns inte i scenen	{"Åsnan talar men finns inte i scenen": 1}
-DEU	2026-12-15 00:43	8b7197cb	959	0	1		{}
+NUM	2026-12-16 00:49	3c88f93b	1288	1	22	Fjärde Moseboken 22:28 93: Åsnan talar men finns inte i scenen	{"Åsnan talar men finns inte i scenen": 1}
+DEU	2026-12-16 00:49	3c88f93b	959	0	2		{}
 JOS	2026-12-15 00:46	8b7197cb	658	0	7		{}
 JDG	2026-12-15 00:46	8b7197cb	618	0	6		{}
 RUT	2026-12-15 11:34	a9139f3f	85	0	5		{}
@@ -57,8 +57,8 @@ COL	2026-12-15 23:56	3c88f93b	95	0	0		{}
 TIT	2026-12-16 00:06	3c88f93b	46	0	0		{}
 PHM	2026-12-16 00:11	3c88f93b	25	0	0		{}
 HEB	2026-12-16 00:11	3c88f93b	303	0	14		{}
-JAS	2026-12-14 23:51	8206daad	108	0	0		{}
-1PE	2026-12-14 23:51	8206daad	105	0	1		{}
+JAS	2026-12-16 00:49	3c88f93b	108	0	0		{}
+1PE	2026-12-16 00:49	3c88f93b	105	0	1		{}
 2PE	2026-12-15 00:43	8b7197cb	61	0	0		{}
 1JN	2026-12-15 00:43	8b7197cb	105	0	0		{}
 2JN	2026-12-15 00:46	8b7197cb	13	0	0		{}
