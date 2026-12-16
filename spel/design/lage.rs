@@ -25,7 +25,13 @@ pub const KROPP: &[&str] = &["kroppen", "kropp", "liket", "begravde", "graven", 
 /// en tillbakablick förklarar något som redan hänt
 pub const TILLBAKA: &[&str] = &["hade nämligen", "hade låtit", "hade själv"];
 /// titlar, folk och länder är ingen enskild person – deras läge följs aldrig
-pub const ALLMANNA: &[&str] = &["Folket", "Mannen", "Kvinnan", "Kungen", "Drottningen", "Prästen", "Profeten", "Israel", "Juda", "Egypten", "Efraim", "Edom", "Moab", "Assur", "Babel", "Aram", "Kungens tjänare", "Tjänaren", "Ängeln", "Officeren", "Soldaterna", "Vakten", "Domaren"];
+pub const ALLMANNA: &[&str] = &["Folket", "Mannen", "Kvinnan", "Kungen", "Drottningen", "Prästen", "Profeten", "Israel", "Juda", "Egypten", "Efraim", "Edom", "Moab", "Assur", "Babel", "Aram", "Kungens tjänare", "Tjänaren", "Ängeln", "Officeren", "Soldaterna", "Vakten", "Domaren", "Israels barn", "Hären"];
+/// ord före ett namn som gör namnet till något annat än subjekt ("ryktet om Salomo, kom hon", "började med Stefanus, kom")
+pub const PREPOSITION: &[&str] = &["med", "om", "till", "för", "av", "hos", "mot", "från", "åt", "efter", "på", "i", "över", "under", "genom", "vid", "ur", "kring", "inför", "bland"];
+/// nekande mellan verbet och målet: "Samuel kom inte till Gilgal" (1 Sam 13:8)
+pub const NEJ: &[&str] = &["inte", "icke", "aldrig", "ej"];
+/// ord med stor bokstav som inte är någon okänd person
+pub const INTE_PERSON: &[&str] = &["herren", "herrens", "gud", "guds", "ande", "andens", "anden", "israel", "israels", "juda", "judas", "jag"];
 
 /// Facit: vad verktyget ska komma fram till i en viss vers – (vers, roll, väntat, krav).
 /// väntat: "fangslad", "fri", "dod", "levande" eller "ingen" (ingen händelse för rollen i versen).
@@ -48,4 +54,45 @@ pub const FACIT: &[(&str, &str, &str, bool)] = &[
     ("MRK 16:9", "Jesus", "levande", false),              // "när Jesus hade uppstått"
     ("2SA 3:27", "Abner", "dod", false),                  // "stack honom i magen så att han dog"
     ("JHN 11:44", "Lasaros", "levande", false),           // "den döde kom ut"
+];
+
+// ---- var folk är och vart de går (2026-12-16: "låt verktyget också följa var folk är och vart de går … bara som förslag") ----
+
+/// verb för att resa eller gå någonstans; målet står efter "till" ("Abram drog ner till Egypten", "gick han ner till Kapernaum")
+pub const RESA: &[&str] = &["gick", "kom", "drog", "for", "reste", "vände", "återvände", "flydde", "begav", "seglade", "vandrade", "färdades", "tågade", "återkom", "flyttade", "red", "kommit", "gått", "dragit", "farit", "rest", "återvänt", "flytt", "begett", "steg", "skyndade", "sprang"];
+/// ordet före målet
+pub const TILL: &[&str] = &["till"];
+/// ord som får stå mellan "till" och platsen ("till staden Samaria", "till landet Moab")
+pub const FORE_PLATS: &[&str] = &["staden", "landet", "byn", "berget", "öknen", "trakten", "området", "en", "ett", "stad", "by", "i", "davids", "som", "heter", "kallas"];
+/// ord mellan verbet och namnet i omvänd ordföljd ("begav sig också Josef", Luk 2:4)
+pub const MELLAN_VERB_NAMN: &[&str] = &["sig", "också", "nu", "då", "åter", "själv"];
+/// bisats före huvudsatsen: "Då nu Jesus hörde … vände han tillbaka" (Matt 4:12) – "han" är bisatsens subjekt
+pub const BISATS: &[&str] = &["när", "då", "sedan", "efter", "eftersom"];
+/// ord som avslutar sökningen efter målet: en ny sats eller handling har börjat
+pub const STOPP: &[&str] = &["och", "men", "som", "där", "när", "då", "för", "eftersom", "att", "så"];
+/// ord direkt före verbet som gör att namnet efter verbet är den som går ("Så gick Petrus", "Sedan kom Jesus")
+pub const INLEDNING: &[&str] = &["så", "då", "sedan", "därefter", "nu", "därifrån", "och", "men", "därför", "senare", "efter", "dagen"];
+/// ord mellan namnet och verbet som gör att namnet inte är den som går ("Herodes sände dem till Betlehem")
+pub const INTE_SJALV: &[&str] = &["lät", "sände", "skickade", "befallde", "sänt", "skickat", "bad"];
+/// avstånd (km) då två orter säger emot varandra: två städer / när en av dem är ett landområde (vars punkt är dess mitt)
+pub const AVSTAND_STAD: f64 = 25.0;
+pub const AVSTAND_OMRADE: f64 = 150.0;
+
+/// Facit för resorna: (vers, roll, väntad plats eller "ingen", krav)
+pub const FACIT_RESOR: &[(&str, &str, &str, bool)] = &[
+    ("GEN 12:10", "Abraham", "Egypten", true),      // "Abram drog ner till Egypten"
+    ("MAT 2:14", "Josef", "Egypten", true),         // "drog bort till Egypten" – Josef, Marias man
+    ("JHN 2:12", "Jesus", "Kapernaum", true),       // "gick han ner till Kapernaum"
+    ("MRK 11:11", "Jesus", "Jerusalem", true),      // "Jesus kom in i Jerusalem"
+    ("MAT 2:8", "Herodes den store", "ingen", true), // "sände dem till Betlehem" – Herodes går inte själv
+    ("2CH 14:9", "Asa", "ingen", true),            // "etiopiern Sera … han kom till Maresa" – Sera, inte Asa
+    ("1SA 13:8", "Samuel", "ingen", true),          // "Samuel kom inte till Gilgal"
+    ("2CH 9:1", "Salomo", "ingen", true),           // "ryktet om Salomo, kom hon till Jerusalem" – drottningen
+    ("ACT 11:19", "Stefanus", "ingen", true),       // "förföljelsen som började med Stefanus, kom ända till Fenicien"
+    ("GEN 28:10", "Jakob", "Haran", true),          // "Jakob lämnade Beer-Seba och begav sig till Haran" – Seba är ingen person här
+    ("ACT 9:26", "Paulus", "Jerusalem", false),     // "När Saulus kom till Jerusalem"
+    ("RUT 1:22", "Noomi", "Betlehem", false),       // "Noomi och hennes sonhustru Rut … kom tillbaka … till Betlehem"
+    ("ACT 8:5", "Filippus evangelisten", "Samaria", true), // "Filippus kom ner till en stad i Samarien" – evangelisten, inte aposteln
+    ("MAT 4:12", "Jesus", "Galileen", true),       // "drog han sig undan till Galileen"
+    ("LUK 2:4", "Josef", "Betlehem", true),        // "gick upp från Galileen … till Davids stad, som heter Betlehem"
 ];
