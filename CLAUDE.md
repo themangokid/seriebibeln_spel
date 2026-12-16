@@ -116,6 +116,12 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Theographic märker folket Israel som patriarken, så automatiska sammanslagningar av olika namn görs aldrig. Bara tabellen gör det.
 - Prov: `dev/personer.rs` (fäller utan tabellen).
 
+## Vem gjorde vad, kameran, Kärnbibeln (2026-12-16, ordagrant i `prompter/2026-12-16-verben-kameran-karnbibeln.md`)
+- **Viktigast nu: vad folk sa och vad de gjorde** – när de möts, går dit, strider ("då skulle det bli ett krig"). Verser med handling tas aldrig bort; vill vi ändra något görs det i efterhand. Platser och detaljer (fängelse o.d.) är lättare och får en brasklapp/asterisk när platsen är osäker. **Ta de lättaste först** (low-hanging fruit).
+- **Kameran**: hoppar för mycket; i film ska den hålla still. Spela in en scen och optimera uppspelningen genom att **stänga av (disable), aldrig ta bort**, det som inte syns – sakerna finns kvar och kan tas fram igen.
+- **Kärnbibeln** (karnbibeln.se, svensk): personer, platser, unika ord, tidslinje, relationer, åldrar – en till källa (vittne). Ladda inte ner varje sida; ta reda på om och hur datan kan hämtas.
+- **Skriv upp, görs senare:** spelet som ett riktigt AAA-spel – introduktion (hur man spelar, var man är, så här ser film ut, så här ser speldelen ut), snyggt och redigerbart; många fler animationer (dop, soldater, strid utan blod, kanske handanimerat av en människa); illustrativa scener (Rahab och det röda snöret, Jeriko och de sju varven).
+
 ## Motorn – level editor och granskning utan AI (2026-12-16, ordagrant i `prompter/2026-12-16-motorn.md`)
 - **En punkt att göra, inte nu:** när rad 1–3 på projektkartan (grundsanningen, besluten per vers, spelet) är klara byggs en nedladdningsbar motor (dashboard + level editor) där andra kan verifiera varje vers ("ingenting får bli fel, inte en enda bokstav, inte en enda vers" – många granskare), rätta, flytta och lägga till, byta utseende genom att klicka på en figur, och ställa fysiken, utan AI och utan att läsa koden eller köra Rust-program. Den ska läsa och skriva samma tabeller som allt annat (Versregistret, facit, nivåerna). "Vi behöver en level editor" – användaren sköter researchen om hur. Rad 4 (ut till dig) är inte viktig nu.
 
