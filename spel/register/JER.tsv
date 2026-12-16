@@ -998,7 +998,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 40	2	51									Nebusaradan			Vand(Nebusaradan,Nebukadnessar)	T0 P0 D1 G0		
 40	3	51									Nebusaradan						
 40	4	51									Nebusaradan						
-40	5	51									Nebusaradan			Vand(Nebusaradan,Nebukadnessar)	T0 P0 D2 G0		
+40	5	51									Nebusaradan			Over(Nebusaradan,None) Vand(Nebusaradan,Nebukadnessar)	T0 P0 D3 G0		
 40	6	51			Mispa	P								GaTill(Jeremia,Gedalja,2.5,false) Over(Jeremia,None)	T1 P0 D0 G1		
 40	7	51			Babylon	P								Vand(Gedalja,Nebukadnessar)	T0 P0 D0 G1		
 40	8	51			Mispa	P								GaTill(Folket,Gedalja,1.8,false)	T0 P0 D0 G1		
@@ -1021,7 +1021,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 41	9	52												Over(Asa,Some(Bara)) Over(Asa,Some(Ligga))	T0 P0 D0 G2		
 41	10	52												GaTill(Ismael,Männen,2.5,false) Over(Gedalja,Some(AtaSta)) GaTill(Ismael,Männen,2.5,false) Over(Ismael,Some(Ta))	T1 P0 D0 G4		
 41	11	52												Vand(Ismael,Männen)	T0 P0 D0 G1		
-41	12	52												Over(Männen,Some(Ta)) GaTill(Männen,Johanan,0.9,false) Over(Männen,Some(Ge)) GaTill(Männen,Johanan,0.9,false) Over(Männen,Some(Befalla)) GaTill(Männen,Johanan,1.8,false)	T0 P0 D0 G4		
+41	12	52												Over(Männen,Some(Ta)) GaTill(Männen,Johanan,0.9,false) Over(Männen,Some(Ge)) GaTill(Männen,Ismael,0.9,false) Over(Männen,Some(Befalla)) GaTill(Männen,Johanan,1.8,false)	T0 P0 D0 G4		
 41	13	52												Vand(Johanan,Männen)	T0 P0 D0 G1		
 41	14	52												Vand(Ismael,Männen) GaTill(Ismael,Johanan,1.8,false) GaTill(Ismael,Johanan,2.5,false)	T0 P0 D0 G3		
 41	15	52												Fly(Johanan) GaTill(Johanan,Männen,2.5,false)	T0 P0 D0 G2		

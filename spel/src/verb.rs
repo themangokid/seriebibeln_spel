@@ -145,6 +145,14 @@ pub const VERB: &[Verb] = &[
     v!(Befalla, "drove out", ["drev", "driva", "fördrev", "fördriva"]),
     // ---- andra omgången (2026-12-16, "fortsätt med verben"): svansen ur ut/verb/LUCKOR.md, bara det man kan se.
     // Utelämnade för att de också är andra ord: "rädda" (de blev rädda), "fäste" (borg), "rymde" (kärlet rymde). ----
+    // ---- tredje omgången (2026-12-17): det som syns längst ner på arbetslistan ----
+    v!(Fara, "set sail", ["avseglade", "avsegla"]),
+    v!(Ga, "drove (a chariot)", ["körde", "köra"]),
+    v!(Springa, "rushed", ["störtade", "störta"]),
+    v!(Samlas, "thronged / streamed", ["strömmade", "trängde", "tränga"]),
+    v!(Sta, "kept watch / lingered", ["vaktade", "vakta", "dröjde", "dröja"]),
+    v!(Ge, "sprinkled / shut / overlaid", ["stänkte", "stänka", "stängde", "stänga", "övertäckte", "övertäcka"]),
+    v!(Ropa, "played (an instrument)", ["spelade", "spela"]),
     v!(Sla, "hewed / struck / crushed / oppressed", ["högg", "hugga", "huggit", "stötte", "stöta", "stack", "sticka", "krossade", "krossa", "plågade", "plåga"]),
     v!(Bryta, "tore / cut", ["rev", "riva", "rivit", "skar", "skära", "skurit"]),
     v!(Ropa, "blew (the trumpet) / sang", ["blåste", "blåsa", "sjöng", "sjunga", "sjungit"]),

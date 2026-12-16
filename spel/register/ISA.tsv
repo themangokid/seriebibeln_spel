@@ -437,7 +437,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	13	29	öken	P planens platssort byts	Tyrus	P	dag	P	Folket,Mannen	P				Over(Folket,Some(SittaMark)) GaTill(Folket,Jesaja,2.5,false)	T0 P0 D0 G2		
 23	14	29															
 23	15	29															
-23	16	29												Over(Folket,Some(Ta)) GaTill(Folket,Jesaja,2.5,false) GaTill(Mannen,Jesaja,1.8,false)	T0 P0 D0 G3		
+23	16	29												Over(Folket,Some(Ta)) GaTill(Folket,Jesaja,2.5,false) Over(Folket,Some(Skrika)) GaTill(Mannen,Jesaja,1.8,false)	T0 P0 D0 G4		
 23	17	30	stad	T texten: någon går dit	Tyrus	P	dag	P	Kvinnorna,Folket,Köparen,Prästen,Mannen,Folken	P				Vand(Kvinnorna,Jesaja)	T0 P0 D0 G1		
 23	18	30												Over(Kvinnorna,Some(AtaSta)) GaTill(Kvinnorna,Jesaja,2.5,false) Over(Kvinnorna,None)	T0 P0 D0 G3		
 24	1	30												Vand(Folket,Jesaja)	T0 P0 D0 G1		
@@ -473,8 +473,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 25	8	33												Over(Gud,Some(Ta))	T0 P0 D0 G1		
 25	9	33									Folket			Vand(Folket,Jesaja)	T0 P0 D1 G0		
 25	10	33												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
-25	11	33															
-25	12	33												Over(Jesaja,Some(Ge))	T0 P0 D0 G1		
+25	11	33													T0 P0 D0 G1		
+25	12	33												Over(Jesaja,Some(Ge))	T0 P0 D0 G2		
 26	1	33									Sångarna						
 26	2	33									Sångarna						
 26	3	33									Sångarna						
@@ -506,7 +506,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	8	35												Vand(Kvinnorna,Jesaja) Storm(1.0)	T0 P0 D0 G2		
 27	9	35												Over(Israel,Some(Ta))	T0 P0 D0 G1		
 27	10	36	öken	P planens platssort byts	Jerusalem	P	dag	P	Sångarna,Kvinnorna	P				Over(Sångarna,Some(Ligga)) Over(Sångarna,Some(AtaSta))	T0 P0 D0 G2		
-27	11	36												GaTill(Kvinnorna,Jesaja,1.8,false)	T0 P0 D0 G1		
+27	11	36												GaTill(Kvinnorna,Jesaja,1.8,false)	T1 P0 D0 G0		
 27	12	37	äng	P planens platssort byts	Jerusalem	P	dag	P	Egyptens,Israels barn	P				Kom(Egyptens)	T0 P0 D0 G1		
 27	13	38	berg	P planens platssort byts	Jerusalem	P	dag	P	Egyptens,Mannen	P				Over(Mannen,Some(Skrika)) GaTill(Egyptens,Jesaja,1.8,false) GaTill(Egyptens,Jesaja,1.2,false) Over(Egyptens,Some(Knaboja))	T0 P0 D0 G3		
 28	1	39	äng	P planens platssort byts	Jerusalem	P	dag	P	Efraim,Egyptens	P							
@@ -627,7 +627,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	1	48	äng	P planens platssort byts	Jerusalem	P	dag	P	Folket,Dåren,Männen,Kungen,Invånarna,Jesaja	P							
 33	2	48					morgon	P						Over(Folket,None)	T0 P0 D0 G1		
 33	3	48					dag	P						GaTill(Folket,Bespottarna,2.5,false)	T0 P0 D0 G1		
-33	4	48												Kom(Folket)	T0 P0 D0 G1		
+33	4	48												Kom(Folket) GaTill(Dåren,Bespottarna,1.3,true)	T0 P0 D0 G2		
 33	5	48												Over(Dåren,None)	T0 P0 D0 G1		
 33	6	48															
 33	7	48												Min(Dåren,-1)	T0 P0 D0 G1		

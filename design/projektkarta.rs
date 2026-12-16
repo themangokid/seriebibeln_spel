@@ -140,13 +140,14 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Satser i berättelsen med ett verb som spelet visar", 54.7, 55.7, "%", "upp", "examples/verbluckor.rs"),
-    ("Verb där texten säger vem det riktas mot (\"förföljde Jerobeam\")", 597.0, 679.0, "st", "upp", "examples/register.rs"),
-    ("Verb där vi säkert vet vem som gör det", 6961.0, 7042.0, "st", "upp", "examples/register.rs"),
-    ("Verb som regissören visar som handling", 19363.0, 20173.0, "st", "upp", "examples/register.rs"),
+    ("Verb där texten säger vem det riktas mot (namn eller grupp)", 679.0, 725.0, "st", "upp", "examples/register.rs"),
+    ("Verb där texten säger vem som gör det (namn eller grupp)", 943.0, 1053.0, "st", "upp", "examples/register.rs"),
+    ("Verb där vi säkert vet vem som gör det", 7042.0, 7161.0, "st", "upp", "examples/register.rs"),
+    ("Satser i berättelsen med ett verb som spelet visar", 55.7, 55.9, "%", "upp", "examples/verbluckor.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "Omgång 2 av verben: 74 nya former ur svansen av arbetslistan (högg, rev, sköt, tände, sjöng, räddade, red, skakade …), till rörelser som redan finns.",
-    "Vem handlingen riktas mot: står namnet direkt efter verbet och subjektet före (\"Abia förföljde Jerobeam\", \"Jakob älskade Rakel\") är det målet – stickprov rätt utom ett, som är rättat (\"sa Ahab\" är omvänd ordföljd).",
+    "Grupper räknas nu som de som gör något och de det riktas mot: \"Och filisteerna ställde upp sig\", \"Så stred filisteerna\", \"drog ut i strid mot filisteerna\", \"David mönstrade folket\".",
+    "\"mot\" ger målet (strid, uppror, knot), men inte en stad med samma namn som en person (\"bakhåll mot Sikem\"), och \"sönerna till Josef\" är släkt, inte riktning.",
+    "Frasreglerna får också textens subjekt; 13 verbformer till (körde, störtade, vaktade, stängde, spelade …). Arbetslistan över verb som syns är nästan tom – resten är ord som \"fick\", \"lät\", \"skedde\".",
 ];

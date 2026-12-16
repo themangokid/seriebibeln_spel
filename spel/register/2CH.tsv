@@ -454,7 +454,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	4	33															
 22	5	33			Gilead	P								GaTill(Juda,Josafat,1.8,false) GaTill(Juda,Josafat,2.5,false)	T0 P0 D0 G2		
 22	6	33			Jisreel	P								Vand(Joram,Josafat) GaTill(Joram,Josafat,0.9,false) Over(Joram,Some(Befalla)) GaTill(Joram,Josafat,2.5,false)	T0 P0 D0 G3		
-22	7	33												GaTill(Juda,Joram,1.8,false) GaTill(Joram,Josafat,1.8,false) GaTill(Juda,Josafat,2.5,false)	T0 P0 D0 G3		
+22	7	33												GaTill(Juda,Joram,1.8,false) GaTill(Joram,Josafat,1.8,false) GaTill(Juda,Jehu,2.5,false)	T0 P0 D0 G3		
 22	8	33												GaTill(Jehu,Josafat,1.8,false) Over(Josafat,Some(Ligga))	T0 P0 D0 G2		
 22	9	33			Samaria	P					Männen			GaTill(Jehu,Ahasja,2.5,false) GaTill(Jehu,Josafat,0.7,true) Over(Jehu,Some(Bara)) GaTill(Gilead,Jehu,2.5,false) Over(Männen,Some(Bara)) Vand(Männen,Josafat)	T0 P0 D2 G4		
 22	10	34	hus	T texten: någon går dit	Samaria	P	dag	P	Atalja,Juda,Joas,Prästen	P				Vand(Atalja,Josafat)	T0 P0 D0 G1		
@@ -541,7 +541,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 26	3	39															
 26	4	39															
 26	5	39												GaTill(Amasja,Prästen,2.5,false) Vand(Amasja,Prästen) GaTill(Amasja,Prästen,2.5,false)	T0 P0 D0 G3		
-26	6	39												GaTill(Amasja,Prästen,2.5,false) Over(Amasja,Some(Ge)) Over(Filisteerna,Some(Bara))	T0 P0 D0 G3		
+26	6	39												GaTill(Amasja,Filisteerna,2.5,false) Over(Amasja,Some(Ge)) Over(Filisteerna,Some(Bara))	T0 P0 D0 G3		
 26	7	39												Over(Gud,Some(Rora)) Over(Gud,None)	T0 P0 D0 G2		
 26	8	39															
 26	9	39			Jerusalem	D						torn*1		Over(Gud,Some(Bara))	T0 P0 D0 G1		
@@ -616,15 +616,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	19	45									Prästerna och Leviterna						
 29	20	46	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Juda,Prästerna,Leviterna,Kungen,Israel,David,Natan,Profeten,Sångarna,Furstarna,Männen,Folket	P							
 29	21	46										oxe*7,tacka*7,get*7,altare*1		GaTill(Leviterna,Hiskia,2.5,false) Over(Juda,Some(Befalla)) Min(Juda,1)	T0 P0 D0 G1		
-29	22	46										oxe*1,altare*1,tacka*1		Over(Prästerna,Some(Ta))	T0 P1 D0 G2 Leviterna→Prästerna		subjekt_rattat
+29	22	46										oxe*1,altare*1,tacka*1		Over(Prästerna,Some(Ta)) GaTill(Prästerna,Hiskia,0.9,false) Over(Prästerna,Some(Ge)) Over(Prästerna,Some(Ta)) GaTill(Prästerna,Hiskia,0.9,false) Over(Prästerna,Some(Ge)) Over(Prästerna,Some(Ta)) GaTill(Prästerna,Hiskia,0.9,false) Over(Prästerna,Some(Ge))	T0 P1 D0 G5 Leviterna→Prästerna		subjekt_rattat
 29	23	46												GaTill(Prästerna,Hiskia,2.5,false) GaTill(Prästerna,Hiskia,0.8,false) Over(Prästerna,Some(Rora))	T0 P0 D0 G2		
-29	24	46										altare*1					
+29	24	46										altare*1		GaTill(Prästerna,Hiskia,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G1		
 29	25	46										cymbal*1,lyra*1,harpa*1					
 29	26	46										trumpet*1					
 29	27	46										altare*1,trumpet*1		Over(Hiskia,Some(Befalla)) Min(Hiskia,1)			
 29	28	46										trumpet*1					
 29	29	46												GaTill(Kungen,Hiskia,1.2,false) Over(Kungen,Some(Knaboja))	T0 P0 D0 G1		
-29	30	46												Over(Hiskia,Some(Befalla)) Min(Hiskia,1) GaTill(Sångarna,Hiskia,1.2,false) Over(Sångarna,Some(Knaboja)) GaTill(Sångarna,Hiskia,1.2,false) Over(Sångarna,Some(Knaboja))	T0 P0 D0 G2		
+29	30	46												Over(Furstarna,Some(Befalla)) Min(Furstarna,1) GaTill(Sångarna,Hiskia,1.2,false) Over(Sångarna,Some(Knaboja)) GaTill(Sångarna,Hiskia,1.2,false) Over(Sångarna,Some(Knaboja))	T0 P0 D0 G2		
 29	31	46									Hiskia			Over(Hiskia,Some(Ta)) Vand(Hiskia,Kungen)	T0 P0 D2 G0		
 29	32	46										oxe*1,tacka*1		Over(Hiskia,Some(LiggaTillBords))	T0 P0 D0 G1		
 29	33	46										oxe*2					
@@ -728,7 +728,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	14	55												Over(Gud,Some(Bara))	T0 P0 D0 G1		
 33	15	55										avgud*1,altare*1		Over(Gud,Some(Ta))	T0 P0 D0 G1		
 33	16	55										altare*1		Over(Gud,Some(Ge)) Over(Juda,Some(Befalla)) Min(Juda,1)	T0 P0 D0 G1		
-33	17	55												Over(Gud,Some(Ge))	T0 P0 D0 G1		
+33	17	55												GaTill(Folket,Hiskia,0.9,false) Over(Folket,Some(Ge))	T1 P0 D0 G0 Gud→Folket		subjekt_rattat
 33	18	55										rulle*1					
 33	19	55										avgudabild*1		Over(Gud,Some(Bara)) Over(Gud,Some(SittaMark))	T0 P0 D0 G2		
 33	20	55												GaTill(Folket,Hiskia,2.5,false) Over(Folket,Some(SittaMark)) Over(Folket,Some(Bara)) Over(Hiskia,None)	T0 P0 D0 G4		

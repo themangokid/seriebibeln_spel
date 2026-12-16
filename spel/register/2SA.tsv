@@ -93,7 +93,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	33	4									David			Vand(David,Joab)	T0 P0 D1 G0		
 3	34	4									David						
 3	35	4									David			GaTill(David,Joab,1.8,false) Over(David,Some(AtaSta)) Vand(David,Joab)	T0 P0 D4 G0		
-3	36	4												GaTill(David,Joab,0.8,false) Over(David,Some(Rora))	T0 P0 D0 G1		
+3	36	4												GaTill(Folket,Joab,0.8,false) Over(Folket,Some(Rora))	T1 P0 D0 G0 David→Folket		subjekt_rattat
 3	37	4															
 3	38	4									David						
 3	39	4									David						
@@ -136,9 +136,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	25	8												Over(David,Some(Befalla))	T0 P0 D0 G1		
 6	1	9	äng	P planens platssort byts	Jerusalem	P	dag	P	David,Juda,Folket,Edom,Mikal	P				Kom(David)	T0 P0 D0 G1		
 6	2	9												Over(David,Some(Ge))	T1 P0 D0 G2		
-6	3	9										vagn*1		Over(Folket,Some(SittaMark)) GaTill(Folket,David,2.5,false)	T0 P0 D0 G2		
+6	3	9										vagn*1		Over(Folket,Some(SittaMark)) GaTill(Folket,David,2.5,false)	T0 P0 D0 G3		
 6	4	9												GaTill(Folket,David,2.5,false)	T0 P0 D0 G2		
-6	5	9										lyra*1,harpa*1,tamburin*1,cymbal*1					
+6	5	9										lyra*1,harpa*1,tamburin*1,cymbal*1		Over(David,Some(Skrika))	T0 P0 D0 G1		
 6	6	9										oxe*2		GaTill(Folket,David,1.8,false) GaTill(Folket,David,0.8,false) Over(Folket,Some(Rora)) GaTill(Folket,David,0.7,true)	T0 P0 D0 G3		
 6	7	9												Over(Gud,Some(Befalla)) Over(Gud,Some(Ligga))	T0 P0 D0 G2		
 6	8	9												Vand(Gud,David)	T0 P0 D0 G1		
@@ -186,7 +186,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	27	10									David						
 7	28	10									David						
 7	29	10									David						
-8	1	10												GaTill(David,Folket,0.9,false) Over(David,Some(Befalla)) Over(David,Some(Ta))	T1 P0 D0 G1		
+8	1	10												GaTill(David,Filisteerna,0.9,false) Over(David,Some(Befalla)) Over(David,Some(Ta))	T1 P0 D0 G1		
 8	2	10												GaTill(David,Folket,0.9,false) Over(David,Some(Befalla)) Over(David,Some(Ta)) GaTill(David,Folket,0.8,false) Over(David,Some(Rora)) Over(David,Some(Ta)) GaTill(David,Natan,1.8,false)	T0 P0 D0 G5		
 8	3	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Toi,Joram,Filisteerna,Edom,Mannen,Israel,Joab,Josafat,Seraja,Benaja,Siba,Mefiboset,Sauls tjänare,Filistéerna,Prästerna	P				GaTill(David,Natan,0.9,false) Over(David,Some(Befalla))	T1 P0 D0 G0		
 8	4	11										vagn*1		Over(David,Some(Ta)) Over(David,Some(Befalla))	T2 P0 D0 G0		
@@ -293,7 +293,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	28	22									Joab						
 12	29	22												Kom(David) Over(David,Some(Befalla))	T1 P0 D0 G3		
 12	30	22										krona*1,pengar*1		Over(Joab,Some(Ta)) Over(Mannen,Some(SittaMark)) GaTill(Mannen,David,2.5,false)	T0 P0 D0 G4		
-12	31	23	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Mannen,Folket	P		yxor*1	David	GaTill(Mannen,David,2.5,false) Over(Mannen,Some(SittaMark)) Anlander(David)	T0 P0 D0 G2		
+12	31	23	stad	T texten: någon går dit	Jerusalem	P	dag	P	David,Mannen,Folket	P		yxor*1	David	GaTill(Mannen,Folket,2.5,false) Over(Mannen,Some(SittaMark)) Anlander(David)	T0 P0 D0 G2		
 13	1	24	äng	P planens platssort byts	Jerusalem	P	dag	P	Absalom,Amnon,Tamar,Jonadab,Kungen,David,Efraim,Mannen,Joab,Kvinnan	P							
 13	2	24															
 13	3	24															
@@ -455,7 +455,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	27	41												GaTill(David,SobiochMakirochBarsillai,1.8,false)	T1 P0 D0 G0		
 17	28	41										bädd*1,skål*1,säd*2		GaTill(Barsillai,SobiochMakirochBarsillai,1.8,false)	T0 P0 D0 G1		
 17	29	41									Sobi och Makir och Barsillai			Over(David,Some(AtaSta)) Vand(SobiochMakirochBarsillai,Barsillai)	T0 P0 D1 G1		
-18	1	42	åker	P planens platssort byts	Hebron	D	dag	P	David,Kungen,Männen,Abisai,Ittai,Joab,Israel,Absalom,Folket,Ahimaas	P				Vand(David,SobiochMakirochBarsillai) Over(David,Some(Peka)) Over(David,Some(SittaMark))	T1 P0 D0 G1		
+18	1	42	åker	P planens platssort byts	Hebron	D	dag	P	David,Kungen,Männen,Abisai,Ittai,Joab,Israel,Absalom,Folket,Ahimaas	P				Vand(David,Folket) Over(David,Some(Peka)) Over(David,Some(SittaMark))	T1 P0 D0 G1		
 18	2	42									David			Vand(David,SobiochMakirochBarsillai)	T1 P0 D0 G0		
 18	3	42									Männen			Vand(Männen,SobiochMakirochBarsillai)	T0 P0 D1 G0		
 18	4	42			Jerusalem	D					David						ort_hopp
@@ -535,7 +535,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	2	48			Jerusalem	P								GaBort(David) GaTill(David,Israel,1.8,false) Over(Juda,Some(Bara))	T0 P0 D0 G3		
 20	3	49	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Kvinnorna,Juda,Abisai,Joabs män,Seba,Tjänarna,Joab,Mannen,Folket	P			David	Anlander(David)			
 20	4	49									David						
-20	5	49												GaTill(Juda,Joabsmän,0.9,false) Over(Juda,Some(Ge)) Vand(Juda,Joabsmän)	T0 P0 D0 G2		
+20	5	49												GaTill(Juda,Joabsmän,0.9,false) Over(Juda,Some(Ge)) Vand(Juda,Joabsmän) Over(Juda,None)	T0 P0 D0 G3		
 20	6	49									David			Vand(David,Abisai)	T0 P0 D1 G0		
 20	7	49												GaTill(Joabsmän,Juda,2.5,false) GaTill(Tjänarna,Joabsmän,2.5,false) Over(Tjänarna,Some(SittaMark))	T1 P0 D0 G2		
 20	8	49										svärd*1		GaTill(Tjänarna,Joabsmän,1.8,false) Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Joab,Joabsmän,2.5,false) GaTill(Joab,Joabsmän,1.2,false) Over(Joab,Some(Knaboja))	T0 P0 D0 G3		
@@ -571,7 +571,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	12	52			Gilead	P								GaTill(David,Kvinnan,0.9,false) Over(David,Some(Ge)) GaTill(David,Kvinnan,2.5,false)	T1 P0 D0 G1		
 21	13	52												GaTill(David,Kvinnan,2.5,false) Kom(Filisteerna)	T0 P1 D0 G1		
 21	14	53	grav	P planens platssort byts	Gilead	P	dag	P	Kis,Kungen,Mannen,Filisteerna,David,Israel,Davids män,Abisai,Kvinnan,Jonatan,Filistéerna	P				Over(Mannen,Some(Bara)) Over(Filisteerna,Some(Befalla)) Min(Filisteerna,1) Vand(Gud,Kvinnan)	T0 P0 D0 G2		
-21	15	53												GaTill(David,Kvinnan,2.5,false) GaTill(David,Kvinnan,0.9,false) Over(David,Some(Befalla))	T1 P0 D0 G1		
+21	15	53												GaTill(David,Kvinnan,2.5,false) GaTill(David,Filisteerna,0.9,false) Over(David,Some(Befalla))	T1 P0 D0 G1		
 21	16	53										lans*1,pengar*1,svärd*1		Vand(David,Kvinnan) Over(David,Some(Ta))	T0 P0 D0 G2		
 21	17	53									Davids män			GaTill(Abisai,Kvinnan,1.8,false) GaTill(Abisai,Kvinnan,0.9,false) Over(Abisai,Some(Befalla)) Over(Kvinnan,Some(Ligga)) Vand(Davidsmän,Kvinnan)	T0 P0 D2 G3		
 21	18	53												Over(Kvinnan,Some(Ligga))	T0 P0 D0 G1		
@@ -639,8 +639,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	7	55									David						
 23	8	55			Hebron	D						spjut*1		Over(Mannen,Some(Bara)) Over(Kvinnan,Some(Ligga))	T0 P0 D0 G2		ort_hopp
 23	9	55			Jerusalem	D								GaTill(Mannen,Kvinnan,1.8,false) Kom(Filisteerna)	T0 P0 D0 G2		
-23	10	55										svärd*1		Over(Mannen,Some(Bara)) GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Kvinnan)	T0 P0 D0 G3		
-23	11	55												GaTill(Mannen,Kvinnan,1.8,false) Fly(Filisteerna)	T0 P0 D0 G2		
+23	10	55										svärd*1		Over(Mannen,Some(Bara)) GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla)) Vand(Folket,Kvinnan)	T1 P0 D0 G2 Mannen→Folket		subjekt_rattat
+23	11	55												GaTill(Mannen,Kvinnan,1.8,false) Fly(Folket)	T1 P0 D0 G1 Filisteerna→Folket		subjekt_rattat
 23	12	55												GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Ge)) GaTill(Mannen,Kvinnan,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
 23	13	55			Hebron	D								GaTill(Folket,David,1.8,false)	T0 P0 D0 G1		
 23	14	56	stad	T texten: någon går dit	Betlehem	P	dag	P	David,Abisai,Joab,Arauna,Filisteerna,Benaja,Mannen,Asael,Ittai,Jonatan,Uria	P						Uria:död	forslag

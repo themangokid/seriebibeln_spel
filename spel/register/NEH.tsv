@@ -202,7 +202,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	4	15												Sova(Mannen,false) Over(Mannen,None)	T0 P0 D0 G1		
 8	5	15										rulle*1		Over(Esra,None) GaTill(Sakarja,Nehemja,0.8,false) Over(Sakarja,Some(Rora))	T0 P0 D0 G2		
 8	6	15									Folket			Vand(Folket,Nehemja) Over(Folket,Some(Bara))	T0 P0 D2 G0		
-8	7	15												Vand(Leviterna,Nehemja) Over(Leviterna,None)	T0 P0 D0 G2		
+8	7	15												Vand(Leviterna,Nehemja) Over(Folket,None)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
 8	8	15												Over(Folket,Some(Bara)) Vand(Folket,Nehemja)	T0 P0 D0 G3		
 8	9	15									Nehemja			Vand(Nehemja,Asarja) Over(Nehemja,Some(Tala)) Vand(Nehemja,Asarja)	T0 P0 D2 G0		
 8	10	15									Nehemja			Vand(Nehemja,Folket)	T0 P0 D1 G0		
@@ -211,7 +211,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	13	15												GaTill(Esra,Nehemja,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
 8	14	15												GaTill(Prästerna,Nehemja,1.8,false)	T0 P0 D0 G1		
 8	15	15									Männen och Prästerna och Leviterna			Vand(Männen,Nehemja)	T0 P0 D1 G0		
-8	16	16	palats	T texten: någon går dit	Jerusalem	P	dag	P	Männen,Israels barn,Folket	P		hydda*1		GaTill(Männen,Nehemja,2.5,false)	T0 P0 D0 G2		
+8	16	16	palats	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen,Israels barn	P		hydda*1		GaTill(Folket,Nehemja,2.5,false) GaTill(Männen,Nehemja,2.5,false)	T1 P0 D0 G1 Männen→Folket		subjekt_rattat
 8	17	16										hydda*1		Over(Männen,Some(SittaMark))	T0 P0 D0 G1		
 8	18	16												Over(Israelsbarn,Some(Bara))	T0 P0 D0 G1		
 9	1	17	havet	P planens platssort byts	Jerusalem	P	dag	P	Israels barn,Mannen,Männen,Leviterna,Ledarna,Prästerna,Folket	P				Kom(Israelsbarn) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G2		
@@ -291,8 +291,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	37	19										skål*1,säd*1,frukt*1,amfora*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
 10	38	19												GaTill(Leviterna,Nehemja,2.5,false)	T0 P0 D0 G1		
 10	39	19										skål*1,säd*1,amfora*1,kruka*1		GaTill(Israelsbarn,Nehemja,1.8,false)	T0 P0 D0 G1		
-11	1	20	stad	T texten: någon går dit	Jerusalem	P	dag	P	Sångarna,Juda,Sakarja,Baruk,Jesaja,Befälhavaren,Joel,Prästerna,Folket	P		lott*1		Over(Sångarna,Some(SittaMark))	T0 P0 D0 G1		
-11	2	20												Over(Sångarna,Some(Befalla))	T0 P0 D0 G1		
+11	1	20	stad	T texten: någon går dit	Jerusalem	P	dag	P	Sångarna,Folket,Juda,Sakarja,Baruk,Jesaja,Befälhavaren,Joel,Prästerna	P		lott*1		Over(Sångarna,Some(SittaMark))	T0 P0 D0 G1		
+11	2	20												Over(Folket,Some(Befalla))	T1 P0 D0 G0 Sångarna→Folket		subjekt_rattat
 11	3	20												Over(Juda,None)	T0 P0 D0 G1		
 11	4	20															
 11	5	20															
@@ -373,8 +373,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	44	23										skål*1,säd*1		GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge)) Kom(Folket) Min(Leviterna,2) GaTill(Leviterna,Nehemja,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G4		
 12	45	23												Vand(Sångarna,Nehemja)	T0 P0 D0 G1		
 12	46	23															
-12	47	23												GaTill(Israel,Nehemja,0.9,false) Over(Israel,Some(Ge)) GaTill(Sångarna,Nehemja,0.9,false) Over(Sångarna,Some(Ge)) Over(Leviterna,Some(LiggaTillBords))	T0 P0 D0 G3		
-13	1	24	stad	P planens platssort byts	Jerusalem	P	dag	P	Leviterna,Bileam,Israels barn,Israel,Prästen,Tobia,Prästerna,Sångarna,Kungen,Folket	P		rulle*1		Vand(Leviterna,Nehemja) GaTill(Leviterna,Nehemja,1.8,false)	T0 P0 D0 G2		
+12	47	23												GaTill(Israel,Nehemja,0.9,false) Over(Israel,Some(Ge)) GaTill(Sångarna,Leviterna,0.9,false) Over(Sångarna,Some(Ge)) Over(Leviterna,Some(LiggaTillBords))	T0 P0 D0 G3		
+13	1	24	stad	P planens platssort byts	Jerusalem	P	dag	P	Folket,Leviterna,Bileam,Israels barn,Israel,Prästen,Tobia,Prästerna,Sångarna,Kungen	P		rulle*1		Vand(Folket,Nehemja) GaTill(Leviterna,Nehemja,1.8,false)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
 13	2	24										bröd*1		Vand(Gud,Nehemja)	T0 P0 D0 G1		
 13	3	24															
 13	4	24															
