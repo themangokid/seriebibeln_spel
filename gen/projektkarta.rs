@@ -100,6 +100,30 @@ for (i, (n, namn, l, kvar)) in PROMPTER_2027.iter().enumerate() {
 ny(json!({"type":"container","page":p,"x":-24,"y":py,"w":1300,"h":24 + 44 * 13 + 24,"text":"Dina tolv prompter (prompter/PLAN-2027.md) – läget idag"}), &mut el);
 ny(json!({"type":"table","page":p,"x":0,"y":py + 24,"size":"small","cols":{"n":{"at":0,"w":60},"p":{"at":1,"w":420},"l":{"at":2,"w":180},"k":{"at":3,"w":580}},"rows":rows,"fills":fills}), &mut el);
 
+// ---------------- rad 1 i detalj (till vänster om raden, 2026-12-16) ----------------
+// läggs sist i listan så att de första 70 delarnas id står kvar på tavlan
+let p1_detalj: Vec<Value> = {
+    let mut v: Vec<Value> = vec![];
+    let (dx, dy, dw) = (-1420i64, 60i64, 1348i64);
+    let tabell_h = 44 * (KALLOR_DETALJ.len() as i64 + 1);
+    let fraga_h2 = 150i64;
+    let h = 24 + tabell_h + 24 + KALLOR_FRAGOR.len() as i64 * (fraga_h2 + 12 + 58 + 24);
+    v.push(json!({"type":"container","page":"p1","x":dx,"y":dy,"w":dw,"h":h,"text":"1. Källorna i detalj – mätt 16 dec (spel/gen/kallor.rs)"}));
+    let mut rows = serde_json::Map::new();
+    rows.insert("r0".into(), json!({"at":0,"a":"Källa","b":"Kontrollerat","c":"Siffran","d":"Kvar"}));
+    for (i, (a, b, c, d)) in KALLOR_DETALJ.iter().enumerate() { rows.insert(format!("r{}", i + 1), json!({"at":i + 1,"a":a,"b":b,"c":c,"d":d})); }
+    v.push(json!({"type":"table","page":"p1","x":dx + 24,"y":dy + 24,"size":"small","cols":{"a":{"at":0,"w":210},"b":{"at":1,"w":380},"c":{"at":2,"w":290},"d":{"at":3,"w":420}},"rows":rows}));
+    let mut y = dy + 24 + tabell_h + 24;
+    for (i, (rubrik, hittat, fraga, forslag)) in KALLOR_FRAGOR.iter().enumerate() {
+        let g = format!("k{}", i + 1);
+        v.push(json!({"type":"shape","kind":"rounded","page":"p1","x":dx + 24,"y":y,"w":dw - 48,"h":fraga_h2,"color":"blue","size":"small","textAlign":"left","groups":[g],
+            "text":format!("**{rubrik}**\n{hittat}\n**Fråga:** {fraga}\n*Mitt förslag:* {forslag}")}));
+        v.push(json!({"type":"text","page":"p1","x":dx + 24,"y":y + fraga_h2 + 12,"wrap":dw - 48,"text":"","placeholder":"Ditt svar – ja, nej eller hur du tänker","groups":[g]}));
+        y += fraga_h2 + 12 + 58 + 24;
+    }
+    v
+};
+
 // ---------------- sida 2: Dina prompter ----------------
 let p = "p2";
 ny(json!({"type":"text","page":p,"x":0,"y":-260,"text":"Allt du bett om, dag för dag","size":"title"}), &mut el);
@@ -139,6 +163,7 @@ for (dag, rader) in dagar.iter().filter(|d| !d.1.is_empty()) {
 }
 
 // ---------------- skriv ----------------
+for v in p1_detalj { ny(v, &mut el); }
 let order: Vec<String> = el.iter().map(|(id, _)| id.clone()).collect();
 write(&format!("{ut}/board__meta.json"), &serde_json::to_string(&json!({"v":1,"title":"Seriebibelspelet – projektkartan","order":order}))?)?;
 write(&format!("{ut}/board__pages.json"), &serde_json::to_string(&json!({"pages":{"p1":{"name":"Projektet","at":1,"parent":null},"p2":{"name":"Dina prompter","at":2,"parent":null}}}))?)?;
