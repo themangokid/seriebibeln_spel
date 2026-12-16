@@ -74,7 +74,14 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
     pub kvall: Option<f32>,
     /// varför platsen byttes i den här takten (Versregistret, prompter/PLAN-VERSREGISTER.md): källan (T text, P seriens plan,
     /// R reserv) och regeln. None = ingen ny plats här (den ärvs). Ändrar inget beteende, bara kvittot.
-    pub plats_kvitto: Option<(char, &'static str)> }
+    pub plats_kvitto: Option<(char, &'static str)>,
+    /// vem som gör vad (2026-12-16): verb vars subjekt texten säger med ett namn, verb där regissören gissar, och hur många
+    /// av de förra som skilde sig från gissningen
+    pub subjekt: (u16, u16, u16),
+    /// där texten sa någon annan än gissningen: (gissningen, texten)
+    pub subjekt_byten: Vec<(Roll, Roll)>,
+    /// varifrån tiden på dygnet kommer: 'T' texten i versen, 'A' texten tidigare i scenen, 'P' planen, 'R' ingen (dag)
+    pub tid_kvitto: char }
 
 /// En känd person får en pil med namnet över huvudet (användarens beslut 2026-12-05): en enskild person med ett
 /// egennamn ("Petrus", "Maria", "Paulus"), inte ett rollord i bestämd form ("Mannen", "Hövitsmannen", "Ängeln").
@@ -82,7 +89,7 @@ pub fn kand_person(namn: &str) -> bool {
     let Some(r) = Roll::ur_namn(namn) else { return false };
     if r.info().slag != RollSlag::Person || namn == "Jesus" { return false; }
     let forsta = namn.split_whitespace().next().unwrap_or("");
-    let rollord = ["en", "an", "et", "na", "rn"].iter().any(|s| forsta.ends_with(s) && forsta.len() > 4) || ["Den", "Det", "En", "Ett", "Någon", "Hopen", "Rösten"].contains(&forsta);
+    let rollord = ["en", "an", "et", "na", "rn", "ln"].iter().any(|s| forsta.ends_with(s) && forsta.len() > 4) || ["Den", "Det", "En", "Ett", "Någon", "Hopen", "Rösten"].contains(&forsta);
     forsta.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) && !rollord && !namn.contains(" och ") && !namn.contains("m.fl.")
 }
 /// vem som talar med vilken mun: "De onda andarna" talar genom mannen (Glyssen: demons/man delivered from Legion)
@@ -370,34 +377,68 @@ pub fn reser(sats: &str) -> bool {
 /// regissörens vanliga subjekt gav fel person varannan gång): namnet direkt före verbet ("Abram begav sig", "när Petrus
 /// kom"), inte efter en preposition ("ryktet om Salomo, kom hon"), eller direkt efter verbet i omvänd ordföljd ("Så kom
 /// Jesus", "Därefter gick Jesus"). Bara enskilda personer med kropp.
-pub fn resenarer_i(sats: &str) -> Vec<Roll> {
+pub fn resenarer_i(sats: &str, namn_nu: &[(String, String)]) -> Vec<Roll> {
     if !reser(sats) { return vec![]; }
     let l = sats.to_lowercase();
     let o: Vec<&str> = l.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
     const RESA: &[&str] = &["gick", "kom", "drog", "for", "reste", "vände", "återvände", "flydde", "begav", "seglade", "vandrade", "tågade", "anlände"];
-    const PREP: &[&str] = &["med", "om", "till", "för", "av", "hos", "mot", "från", "åt", "efter", "på", "i", "över", "under", "genom", "vid", "ur", "inför", "bland"];
-    const INLEDNING: &[&str] = &["så", "då", "sedan", "därefter", "nu", "därifrån", "och", "men", "därför", "senare"];
     let Some(vi) = o.iter().position(|w| RESA.contains(w)) else { return vec![] };
-    // personer i satsen med ordindex (början, slut)
+    strikt_subjekt(&o, vi, namn_nu).into_iter().collect()
+}
+/// egennamnen i en sats (gemener, ord för ord): (första ordet, efter sista ordet, roll). Bara enskilda personer med kropp
+/// och egennamn; namn som också är ett folk ("hela Israel") och namn efter "hela" räknas inte.
+pub fn namn_i_sats(o: &[&str], namn_nu: &[(String, String)]) -> Vec<(usize, usize, Roll)> {
+    const FOLK: &[&str] = &["Israel", "Juda", "Edom", "Moab", "Efraim", "Benjamin", "Manasse", "Dan", "Assur", "Aram", "Egypten"];
     let mut namn: Vec<(usize, usize, Roll)> = vec![];
     for (ri, r) in ROLLER.iter().enumerate() {
-        if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" { continue; }
-        for a in r.alias.iter().filter(|a| eget_alias(r, a) && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)) {
+        if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { continue; }
+        // bara egennamn ("Ängeln" är ett rollord, inte Gabriels namn) – och Jesus; namn_nu byter till personens roll
+        let _ = namn_nu;
+        if !(kand_person(r.namn) || r.namn == "Jesus") { continue; }
+        for a in r.alias.iter().filter(|a| eget_alias(r, a) && !matches!(**a, "jesu" | "herren" | "herre") && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)) {
             let aw: Vec<&str> = a.split_whitespace().collect();
             if aw.is_empty() || aw.len() > o.len() { continue; }
-            for i in 0..=o.len() - aw.len() { if o[i..i + aw.len()] == aw[..] { namn.push((i, i + aw.len(), Roll(ri as u16))); } }
+            for i in 0..=o.len() - aw.len() { if o[i..i + aw.len()] == aw[..] && !(i > 0 && o[i - 1] == "hela") { namn.push((i, i + aw.len(), Roll(ri as u16))); } }
         }
     }
-    // bara egennamn (rollord som "mannen", "kungen" säger inte vem)
-    // namn som också är ett folk ("hela Israel begav sig") säger inte vem: Israel, Juda, Edom … och inget efter "hela"
-    const FOLK: &[&str] = &["Israel", "Juda", "Edom", "Moab", "Efraim", "Benjamin", "Manasse", "Dan", "Assur", "Aram", "Egypten"];
-    namn.retain(|(i, _, r)| (crate::regi::kand_person(r.info().namn) || r.info().namn == "Jesus") && !FOLK.contains(&r.info().namn) && !(*i > 0 && o[i - 1] == "hela"));
-    let fore = namn.iter().filter(|(_, s, _)| *s == vi).max_by_key(|x| x.1 - x.0);
-    if let Some((i, _, r)) = fore { if *i == 0 || !PREP.contains(&o[i - 1]) { return vec![*r]; } return vec![]; }
-    let inledd = vi == 0 || INLEDNING.contains(&o[vi - 1]) || !matches!(o[vi - 1], "han" | "hon" | "de" | "vi" | "jag" | "du" | "ni" | "som" | "det" | "den");
+    namn
+}
+/// Vem som gör verbet på plats `vi` – bara när texten säger det med ett namn (2026-12-16, "fokusera på regissören"):
+/// namnet direkt före verbet ("Petrus svarade", "när Jesus kom"), inte efter en preposition ("ryktet om Salomo, kom
+/// hon"), eller direkt efter verbet i omvänd ordföljd ("Då svarade Petrus", "Så gick Jesus", "begav sig också Josef").
+/// Aldrig ett pronomen: där gissar regissören som förut. Stickprov på resorna: alla rätt.
+pub fn strikt_subjekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Option<Roll> {
+    const PREP: &[&str] = &["med", "om", "till", "för", "av", "hos", "mot", "från", "åt", "efter", "på", "i", "över", "under", "genom", "vid", "ur", "inför", "bland"];
+    // "och"/"men" före verbet är ett andra verb med samma subjekt ("och kallade Simei"), ingen omvänd ordföljd
+    const INLEDNING: &[&str] = &["så", "då", "sedan", "därefter", "nu", "därifrån", "därför", "senare"];
+    if vi >= o.len() { return None; }
+    let namn = namn_i_sats(o, namn_nu);
+    // namnet före verbet bara i satsens början ("hämta David sa hon": David är objekt till hämta)
+    const SATSBORJAN: &[&str] = &["och", "men", "när", "då", "sedan", "att", "så", "eftersom", "medan", "innan", "där", "som", "nu", "också"];
+    if let Some((i, _, r)) = namn.iter().filter(|(_, s, _)| *s == vi).max_by_key(|x| x.1 - x.0) {
+        // "Mose och Aron sa": båda gör det, den förste är subjektet
+        let (mut i, mut r) = (*i, *r);
+        while i >= 2 && o[i - 1] == "och" { if let Some((j, _, q)) = namn.iter().filter(|(_, s, _)| *s == i - 1).max_by_key(|x| x.1 - x.0) { i = *j; r = *q; } else { break; } }
+        let (i, r) = (&i, &r);
+        return if *i == 0 || (SATSBORJAN.contains(&o[i - 1]) && !PREP.contains(&o[i - 1])) { Some(*r) } else { None }; }
+    // omvänd ordföljd bara efter ett inledande ord ("Då svarade Petrus"); "Ornan svarade David" är David objekt
+    const TIDSORD: &[&str] = &["detta", "det", "dagen", "natten", "morgonen", "kvällen", "tid", "dag", "år", "timmen", "stund"];
+    // en sats som börjar med verbet (efter ett kommatecken: "…, svarade Paulus och sa") säger inte om namnet är subjekt
+    let inledd = vi > 0 && (INLEDNING.contains(&o[vi - 1]) || TIDSORD.contains(&o[vi - 1]));
     let efter = (vi + 1..(vi + 3).min(o.len())).find(|&x| !matches!(o[x], "sig" | "också" | "nu" | "åter")).unwrap_or(vi + 1);
-    if inledd { if let Some((_, _, r)) = namn.iter().filter(|(i, _, _)| *i == efter).max_by_key(|x| x.1 - x.0) { return vec![*r]; } }
-    vec![]
+    if inledd { if let Some((_, _, r)) = namn.iter().filter(|(i, _, _)| *i == efter).max_by_key(|x| x.1 - x.0) { return Some(*r); } }
+    None
+}
+/// Vem handlingen riktas till – bara när texten säger det: "till NAMN" eller "fram till NAMN" (högst ett rollord emellan:
+/// "till prästen Ahimelek") inom fem ord efter verbet.
+pub fn strikt_objekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Option<Roll> {
+    let namn = namn_i_sats(o, namn_nu);
+    let slut = (vi + 6).min(o.len());
+    for j in vi + 1..slut {
+        if o[j] != "till" { continue; }
+        for k in [j + 1, j + 2] { if let Some((_, _, r)) = namn.iter().filter(|(i, _, _)| *i == k).max_by_key(|x| x.1 - x.0) { return Some(*r); } }
+    }
+    None
 }
 /// berättarens inledning till en replik säger att den ropas eller skriks ("ropade med hög röst:", "skrek:"): bara
 /// de sista orden före repliken räknas, så att ett rop tidigare i versen inte gör nästa replik till ett rop
@@ -500,6 +541,10 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         let mut h = vec![];
         // de som texten låter resa till en plats i den här takten ("X drog till Y"): kommer gående in om scenen byts
         let mut resenarer: Vec<Roll> = vec![];
+        // vem som gör vad: hur många verb fick sitt subjekt ur texten (namn vid verbet), hur många gissades, och hur många
+        // gånger texten sa någon annan än regissörens gissning (Versregistrets kvitto)
+        let (mut subjekt_t, mut subjekt_g, mut subjekt_rattat) = (0u16, 0u16, 0u16);
+        let mut subjekt_byten: Vec<(Roll, Roll)> = vec![];
         // hela taktens text och om platsen är inomhus: tabellen över vad som är normalt läser dem (sed)
         let takt_text: String = delar.iter().map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
         let inne = matches!(plats_byte(&berattat(&delar)).or(nu), Some(Plats::Typ(t)) if crate::plats::PLATSER[t as usize].inne);
@@ -519,7 +564,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                     // en att-sats ("att han skulle få följa med honom") handlar om föregående sats subjekt
                     let sub = if let Some(t) = facit { t } else if sats.trim_start().starts_with("att ") { f.forra } else { subjekt(&sats, &ml, &f).unwrap_or(f.forra) };
                     let sub = genom_namn(sub, &namn_nu);
-                    for r in resenarer_i(&sats) { let r = genom_namn(r, &namn_nu); if !resenarer.contains(&r) { resenarer.push(r); } }
+                    for r in resenarer_i(&sats, &namn_nu) { let r = genom_namn(r, &namn_nu); if !resenarer.contains(&r) { resenarer.push(r); } }
                     // den som sist talade ensam är "han" i nästa mening (5:9 Legion svarar → 5:10 "han bad honom")
                     if facit.is_some() && sub.enskild() { f.satt(sub); }
                     f.forra = sub;
@@ -549,7 +594,16 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                         for (i, w) in ord.iter().enumerate() {
                             // "(att Jakob) hade flytt": förfluten bakgrund, ingen handling i scenen nu (som "som hade" för platser)
                             let bakgrund = i > 0 && matches!(ord[i - 1], "hade" | "har");
-                            if let Some(vb) = crate::verb::sla_upp(w) { if !bakgrund && !sak_subjekt(&ord, i) { fran_verb(vb.gor, sub, obj, &mut h, &sats, &takt_text, inne); } }
+                            if let Some(vb) = crate::verb::sla_upp(w) { if !bakgrund && !sak_subjekt(&ord, i) {
+                                // texten säger vem (namn vid verbet) går före regissörens gissning; likaså vem det riktas till
+                                let st = strikt_subjekt(&ord, i, &namn_nu).map(|r| genom_namn(r, &namn_nu));
+                                let so = strikt_objekt(&ord, i, &namn_nu).map(|r| genom_namn(r, &namn_nu));
+                                let s2 = st.unwrap_or(sub);
+                                let mut o2 = so.unwrap_or(obj);
+                                if o2 == s2 { o2 = if sub != s2 { sub } else { obj }; }
+                                if st.is_some() { subjekt_t += 1; if st != Some(sub) { subjekt_rattat += 1; subjekt_byten.push((sub, s2)); } } else { subjekt_g += 1; }
+                                fran_verb(vb.gor, s2, o2, &mut h, &sats, &takt_text, inne);
+                            } }
                         }
                     }
                     // en röst utan kropp (Gud) går inte, och ingen går fram till en röst
@@ -608,9 +662,46 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         if matches!(plats_kv, Some(('T', _))) && h.iter().any(|x| matches!(x, H::Plats(_))) { for r in &resenarer { h.push(H::Anlander(*r)); } }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
         for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv });
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
     }
+    tid_ur_texten(&mut ut);
     ut
+}
+
+/// Tiden på dygnet ur berättarens ord (2026-12-16, Tid och rörelse; Versregistret steg 4: texten före planen):
+/// "på kvällen", "när det blev kväll", "om natten" → kväll/natt; "tidigt på morgonen", "i gryningen" → morgon; "mitt på
+/// dagen" → dag. Gäller versen och resten av scenen tills texten säger en annan tid eller scenen byts. Repliker räknas
+/// inte ("i natt ska ni …" är inte nu).
+pub fn tid_i(berattat: &str) -> Option<f32> {
+    // sats för sats, hela ord ("under nattens timmar" är inte "under natten"); en bisats om något som hänt förut eller
+    // brukar hända ("han som kom till honom om natten", "om natten syntes det alltid") säger inget om tiden nu
+    let mut sist = None;
+    for sats in berattat.to_lowercase().split(|c| matches!(c, ',' | '.' | ';' | ':' | '!' | '?')) {
+        let l = format!(" {} ", sats.split_whitespace().collect::<Vec<_>>().join(" "));
+        let fore_ord = |w: &str| l.find(&format!("{w} ")).map(|i| l[..i].contains(" som ") || l.contains(" hade ") || l.contains(" alltid ") || l.contains(" varje ")).unwrap_or(true);
+        if let Some(k) = tid_i_sats(&l, &fore_ord) { sist = Some(k); }
+    }
+    sist
+}
+fn tid_i_sats(l: &str, bisats: &dyn Fn(&str) -> bool) -> Option<f32> {
+    const KVALL: &[&str] = &[" på kvällen", " när det blev kväll", " när det hade blivit kväll", " när det blivit kväll", " när kvällen kom", " när solen gick ner", " när solen hade gått ner", " om kvällen", " vid kvällen", " samma kväll", " när det var kväll"];
+    const NATT: &[&str] = &[" om natten", " samma natt", " under natten", " på natten", " vid midnatt", " mitt i natten", " den natten", " hela natten", " när det blev natt", " i nattväkten", " på natten"];
+    const MORGON: &[&str] = &[" tidigt på morgonen", " på morgonen", " i gryningen", " när det blev morgon", " när det ljusnade", " vid soluppgången", " när solen gick upp", " tidigt nästa morgon", " följande morgon", " nästa morgon", " om morgonen"];
+    const DAG: &[&str] = &[" mitt på dagen", " vid middagstid", " den sjätte timmen", " mitt på ljusa dagen"];
+    let har = |lista: &[&str]| lista.iter().any(|w| l.contains(&format!("{w} ")) && !bisats(w));
+    if har(MORGON) { return Some(0.3); }
+    if har(NATT) || har(KVALL) { return Some(1.0); }
+    if har(DAG) { return Some(0.0); }
+    None
+}
+fn tid_ur_texten(takter: &mut [Takt]) {
+    let mut nu: Option<f32> = None;
+    for t in takter.iter_mut() {
+        if matches!(t.handlingar.first(), Some(H::Plats(_))) { nu = None; }
+        let ber: String = t.delar.iter().filter(|d| !d.tal).map(|d| d.text.as_str()).collect::<Vec<_>>().join(" ");
+        if let Some(k) = tid_i(&ber) { nu = Some(k); t.kvall = Some(k); t.tid_kvitto = 'T'; }
+        else if let Some(k) = nu { t.kvall = Some(k); t.tid_kvitto = 'A'; }
+    }
 }
 
 // ---------------- rollbesättning ----------------

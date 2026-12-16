@@ -1,1214 +1,1214 @@
-kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	forslag	flaggor
-1	1	1	åker	P planens platssort	Egypten	P	dag	P	Egypten,Israels barn,Jakob,Juda,Ruben,Simeon,Matteus,Josef,Farao,Mannen,Sifra och Pua,Kungen,Folket	P					
-1	2	1													
-1	3	1													
-1	4	1													
-1	5	1													
-1	6	1													
-1	7	1													
-1	8	1													
-1	9	1									Farao				
-1	10	1									Farao				
-1	11	1													
-1	12	1													
-1	13	1													
-1	14	1													
-1	15	1													
-1	16	1									Farao				
-1	17	1													
-1	18	1									Farao				
-1	19	1									Sifra och Pua				
-1	20	1													
-1	21	1													
-1	22	1									Farao				
-2	1	2	äng	P planens platssort byts	Egypten	P	dag	P	Mannen,Kvinnan,Folket	P					
-2	2	2													
-2	3	3	nilstrand	T texten, regional variant	Egypten	P	dag	P	Faraos dotter,Mirjam,Mose,Mannen,Farao,Prästen,Folket,Jetro,Sippora,Egypten,Israels barn,Kungen,Abraham,Isak,Jakob,Herdarna	P					
-2	4	3													
-2	5	3													
-2	6	3									Faraos dotter				
-2	7	3									Mirjam				
-2	8	3									Faraos dotter				
-2	9	3									Faraos dotter				
-2	10	3									Faraos dotter				
-2	11	3													
-2	12	3													
-2	13	3									Mose				
-2	14	3									Mannen,Mose				
-2	15	3										brunn*1			
-2	16	3													
-2	17	3													
-2	18	3									Jetro				
-2	19	3									Sippora				
-2	20	3									Jetro				
-2	21	3													
-2	22	3									Mose				
-2	23	3													
-2	24	3													
-2	25	3													
-3	1	4	berg	T texten: någon går dit	Horeb	P	dag	P	Jetro,Mose,Prästen,Israels barn,De äldste,Israel,Folket	P		tacka*4			
-3	2	4										eld*1			
-3	3	4									Mose				
-3	4	4									Gud,Mose				
-3	5	4									Gud				
-3	6	4									Gud				
-3	7	4									Gud				
-3	8	4									Gud				
-3	9	4									Gud				
-3	10	4									Gud				
-3	11	4									Mose				
-3	12	4									Gud				
-3	13	4									Mose				
-3	14	4									Gud				
-3	15	4									Gud				
-3	16	4									Gud				
-3	17	4									Gud				
-3	18	4									Gud				
-3	19	4									Gud				
-3	20	4									Gud				
-3	21	4									Gud				
-3	22	4									Gud				
-4	1	5	äng	P planens platssort byts	Horeb	P	dag	P	Mose,Jetro,Egyptens,Sippora	P	Mose				
-4	2	5									Gud,Mose				
-4	3	5									Gud	orm*1			
-4	4	5									Gud	stav*1			
-4	5	5									Gud				
-4	6	5									Gud				
-4	7	5									Gud				
-4	8	5									Gud				
-4	9	5			?Horeb	?					Gud				ort_osaker
-4	10	5			Horeb	P					Mose				
-4	11	5									Gud				
-4	12	5									Gud				
-4	13	5									Mose				
-4	14	5									Gud				
-4	15	5									Gud				
-4	16	5									Gud				
-4	17	5									Gud				
-4	18	5			?Horeb	?					Mose,Jetro				ort_osaker
-4	19	5			Horeb	P					Gud				
-4	20	5			?Horeb	?						åsna*1,stav*1			ort_osaker
-4	21	5									Gud				ort_osaker
-4	22	5			Horeb	P					Gud				
-4	23	5									Gud				
-4	24	5													
-4	25	5									Sippora				
-4	26	5													
-4	27	6	berg	T texten: någon går dit	Horeb	P	dag	P	Aron,Mose,De äldste,Israels barn,Folket	P	Gud				
-4	28	6													
-4	29	6													
-4	30	6													
-4	31	6													
-5	1	7	öken	P planens platssort byts	Horeb	P	dag	P	Mose,Aron,Farao,Egypten,Kungen,Männen,Egyptens,Israel,Mose och Aron,Folket	P	Mose och Aron				
-5	2	7									Farao				
-5	3	7									Mose och Aron				
-5	4	7			Egypten	P					Farao				
-5	5	7									Farao				
-5	6	7													
-5	7	7									Farao				
-5	8	7									Farao				
-5	9	7									Farao				
-5	10	7									Männen				
-5	11	7									Männen				
-5	12	7													
-5	13	7									Männen				
-5	14	7									Männen				
-5	15	7									Israel				
-5	16	7									Israel				
-5	17	7									Farao				
-5	18	7									Farao				
-5	19	7													
-5	20	7													
-5	21	7									Israel				
-5	22	7									Mose				
-5	23	7									Mose				
-6	1	8	äng	P planens platssort byts	Egypten	P	dag	P	Mose,Israels barn,Aron,Egypten,Egyptens,Farao,Kungen,Ruben,Sönerna,Saul,Simei,Sippora,Elkana	P	Gud				
-6	2	8									Gud				
-6	3	8									Gud				
-6	4	8									Gud				
-6	5	8									Gud				
-6	6	8									Gud				
-6	7	8									Gud				
-6	8	8									Gud				
-6	9	8													
-6	10	8													
-6	11	8									Gud				
-6	12	8									Mose				
-6	13	8													
-6	14	8													
-6	15	8													
-6	16	8													
-6	17	8													
-6	18	8													
-6	19	8													
-6	20	8													
-6	21	8													
-6	22	8													
-6	23	8													
-6	24	8													
-6	25	8													
-6	26	8									Gud				
-6	27	8													
-6	28	8													
-6	29	8									Gud				
-6	30	8									Mose				
-7	1	9	öken	P planens platssort byts	Egypten	P	dag	P	Mose,Aron,Farao,Sönerna,Männen	P	Gud				
-7	2	9									Gud				
-7	3	9									Gud				
-7	4	9									Gud				
-7	5	9									Gud				
-7	6	9													
-7	7	9													
-7	8	9													
-7	9	9									Gud				
-7	10	9										stav*1,orm*1			
-7	11	9													
-7	12	9										stav*1,orm*1			
-7	13	9													
-7	14	9									Gud				
-7	15	9									Gud				
-7	16	9									Gud				
-7	17	9									Gud				
-7	18	10	äng	P planens platssort byts	Egypten	P	dag	P	Mose	P	Gud				
-7	19	10									Gud				
-7	20	11	nilstrand	T texten, regional variant	Egypten	P	dag	P	Aron,Mose,Egyptens,Farao	P		stav*1			
-7	21	11										fisk*2			
-7	22	11													
-7	23	11													
-7	24	11													
-7	25	11													
-8	1	11									Gud				
-8	2	11									Gud				
-8	3	11									Gud				
-8	4	11									Gud				
-8	5	11									Gud				
-8	6	11													
-8	7	11													
-8	8	11									Farao				
-8	9	11									Mose				
-8	10	11									Farao,Mose				
-8	11	11									Mose				
-8	12	11													
-8	13	12	åker	P planens platssort byts	Egypten	P	dag	P	Mose	P					
-8	14	13	äng	P planens platssort byts	Egypten	P	dag	P	Mannen,Farao,Mose,Aron,Egyptens,Männen,Folket	P					
-8	15	13													
-8	16	13									Gud				
-8	17	13										stav*1,oxe*2,tacka*2,get*2			
-8	18	13										oxe*2,tacka*2,get*2			
-8	19	13									Männen				
-8	20	13									Gud				
-8	21	13									Gud				
-8	22	13									Gud				
-8	23	13									Gud				
-8	24	13													
-8	25	13									Farao				
-8	26	13									Mose				
-8	27	13									Mose				
-8	28	13									Farao				
-8	29	13									Mose				
-8	30	13													
-8	31	13													
-8	32	13													
-9	1	13									Gud				
-9	2	13									Gud				
-9	3	13									Gud				
-9	4	13									Gud				
-9	5	13									Gud				
-9	6	13										oxe*2,tacka*2,get*2			
-9	7	13										oxe*2,tacka*2,get*2			
-9	8	13									Gud				
-9	9	13									Gud				
-9	10	13										oxe*2,tacka*2,get*2			
-9	11	13													
-9	12	13													
-9	13	13									Gud				
-9	14	13									Gud				
-9	15	13									Gud				
-9	16	13									Gud				
-9	17	13									Gud				
-9	18	13									Gud				
-9	19	13									Gud				
-9	20	14	åker	P planens platssort byts	Egypten	P	dag	P	Folket,Mose,Egyptens	P		oxe*2,tacka*2,get*2			
-9	21	14										oxe*2,tacka*2,get*2			
-9	22	14									Gud				
-9	23	14										stav*1,eld*1			
-9	24	14										eld*1			
-9	25	15	äng	P planens platssort byts	Egypten	P	dag	P	Egyptens,Israels barn,Farao,Aron,Mose,Faraos ämbetsmän,Folket,Mose och Aron	P		oxe*1,tacka*1,get*1,åsna*1			
-9	26	15													
-9	27	15									Farao				
-9	28	15									Farao				
-9	29	15									Mose				
-9	30	15									Mose				
-9	31	15									Mose				
-9	32	15									Mose				
-9	33	15													
-9	34	15													
-9	35	15													
-10	1	15									Gud				
-10	2	15									Gud				
-10	3	15									Mose och Aron				
-10	4	15									Mose och Aron				
-10	5	15									Mose och Aron				
-10	6	15									Mose och Aron				
-10	7	15									Faraos ämbetsmän				
-10	8	15									Farao				
-10	9	15									Mose				
-10	10	15									Farao				
-10	11	15									Farao				
-10	12	15									Gud				
-10	13	15					natt	P				stav*1,gräshoppa*12			
-10	14	15					dag	P				gräshoppa*12			
-10	15	15										frukt*1			
-10	16	15									Farao				
-10	17	15									Farao				
-10	18	15													
-10	19	16	havet	T texten: någon går dit	Egypten	P	dag	P	Egyptens,Israels barn,Mose,Farao	P		gräshoppa*12			
-10	20	16													
-10	21	16									Gud				
-10	22	16					natt	P							
-10	23	16					dag	P							
-10	24	16									Farao				
-10	25	16									Mose				
-10	26	16									Mose				
-10	27	16													
-10	28	16									Farao				
-10	29	16									Mose				
-11	1	17	äng	P planens platssort byts	Egypten	P	dag	P	Mose,Egyptens,Farao,Aron,Israels barn,De äldste,Israel,Folket	P	Gud				
-11	2	17									Gud				
-11	3	17													
-11	4	17									Mose				
-11	5	17									Mose				
-11	6	17									Mose				
-11	7	17									Mose				
-11	8	17									Mose				
-11	9	17									Gud				
-11	10	17													
-12	1	17													
-12	2	17									Gud				
-12	3	17									Gud				
-12	4	17									Gud				
-12	5	17									Gud				
-12	6	17									Gud				
-12	7	17									Gud				
-12	8	17					natt	P			Gud				
-12	9	17					dag	P			Gud				
-12	10	17									Gud				
-12	11	17									Gud				
-12	12	17					natt	P			Gud				
-12	13	17					dag	P			Gud				
-12	14	17									Gud				
-12	15	17									Gud				
-12	16	17									Gud				
-12	17	17									Gud				
-12	18	17									Gud				
-12	19	17									Gud				
-12	20	17									Gud				
-12	21	17									Mose				
-12	22	17									Mose				
-12	23	17									Mose				
-12	24	17									Mose				
-12	25	17									Mose				
-12	26	17									Mose				
-12	27	17									Mose				
-12	28	17													
-12	29	18	fängelse	T texten: någon går dit	Egypten	P	dag	P	Egyptens,Egypten,Farao,Aron,Mose,Israels barn,Folket	P		oxe*2,tacka*2,get*2			
-12	30	18					natt	P							
-12	31	18									Farao				
-12	32	18					dag	P			Farao				
-12	33	18									Egyptens				
-12	34	18													
-12	35	18													
-12	36	18													
-12	37	18													
-12	38	18										oxe*3			
-12	39	18										tunnbröd*2			
-12	40	18													
-12	41	18													
-12	42	18					natt	P							
-12	43	18					dag	P			Gud				
-12	44	18									Gud				
-12	45	18									Gud				
-12	46	18									Gud				
-12	47	18									Gud				
-12	48	18									Gud				
-12	49	18									Gud				
-12	50	18													
-12	51	18													
-13	1	19	öken	P planens platssort byts	Egypten	P	dag	P	Mose,Farao,Folket	P					
-13	2	19									Gud				
-13	3	19									Mose				
-13	4	19									Mose				
-13	5	19									Mose				
-13	6	19									Mose				
-13	7	19									Mose				
-13	8	19									Mose				
-13	9	19									Mose				
-13	10	19									Mose				
-13	11	19									Mose				
-13	12	19									Mose				
-13	13	19									Mose				
-13	14	19									Mose				
-13	15	19									Mose				
-13	16	19									Mose				
-13	17	19									Gud				
-13	18	20	havet	T texten: någon går dit	Egypten	P	dag	P	Egyptens,Israels barn,Mose,Folket	P					
-13	19	20													
-13	20	20													
-13	21	20					natt	P							
-13	22	20													
-14	1	20					dag	P							
-14	2	20									Gud				
-14	3	21	öken	P planens platssort byts	Egypten	P	dag	P	Farao,Israels barn,Faraos ämbetsmän,Egypten,Kungen,Farao och Faraos ämbetsmän,Folket	P	Gud				
-14	4	21									Gud				
-14	5	21									Farao och Faraos ämbetsmän				
-14	6	21										vagn*1			
-14	7	21										vagn*1			
-14	8	21													
-14	9	22	havet	P planens platssort byts	Egypten	P	dag	P	Farao,Israels barn,Folket,Mose,Egyptens,Ryttarna,Israel,Fienden,Kvinnorna,Mirjam,Mose och Israels barn	P		häst*1,vagn*1			
-14	10	22													
-14	11	22									Israels barn				
-14	12	22									Israels barn				
-14	13	22									Mose				
-14	14	22									Mose				
-14	15	22									Gud				
-14	16	22									Gud				
-14	17	22									Gud				
-14	18	22									Gud				
-14	19	22													
-14	20	22					natt	P							
-14	21	22													
-14	22	22					dag	P							
-14	23	22										häst*1,vagn*1			
-14	24	22													
-14	25	22									Egyptens	vagn*1			
-14	26	22									Gud				
-14	27	22													
-14	28	22										vagn*1			
-14	29	22													
-14	30	22													
-14	31	22													
-15	1	22									Mose och Israels barn				
-15	2	22									Mose och Israels barn				
-15	3	22									Mose och Israels barn				
-15	4	22									Mose och Israels barn				
-15	5	22									Mose och Israels barn				
-15	6	22									Mose och Israels barn				
-15	7	22									Mose och Israels barn				
-15	8	22									Mose och Israels barn				
-15	9	22									Mose och Israels barn				
-15	10	22									Mose och Israels barn				
-15	11	22									Mose och Israels barn				
-15	12	22									Mose och Israels barn				
-15	13	22									Mose och Israels barn				
-15	14	22			Egypten	A					Mose och Israels barn				
-15	15	22									Mose och Israels barn				
-15	16	22									Mose och Israels barn				
-15	17	22									Mose och Israels barn				
-15	18	22									Mose och Israels barn				
-15	19	22			Moab	P						häst*1,vagn*1			
-15	20	22										tamburin*1			
-15	21	22									Mirjam				
-15	22	23	öken	T texten: någon går dit	Moab	P	dag	P	Mose,Folket,Israels barn,Egyptens,Aron,Israel,Josua,Egypten,Jetro,Prästen,Sippora,Farao,De äldste,Mose och Aron	P					
-15	23	23													
-15	24	23									Israels barn				
-15	25	23													
-15	26	23									Gud				
-15	27	23													
-16	1	23			Sefon	D									
-16	2	23													
-16	3	23									Israels barn				
-16	4	23									Gud				
-16	5	23									Gud				
-16	6	23									Mose och Aron				
-16	7	23			Moab	P					Mose och Aron				
-16	8	23			Sefon	D					Mose				
-16	9	23									Mose				
-16	10	23													
-16	11	23													
-16	12	23			Moab	P					Gud				
-16	13	23			Sefon	D									
-16	14	23													
-16	15	23									Israels barn,Mose				
-16	16	23									Mose				
-16	17	23													
-16	18	23													
-16	19	23									Mose				
-16	20	23													
-16	21	23					morgon	P							
-16	22	23					dag	P				bröd*1			
-16	23	23									Mose				
-16	24	23													
-16	25	23									Mose				
-16	26	23									Mose				
-16	27	23													
-16	28	23									Gud				
-16	29	23			Moab	P					Gud				
-16	30	23			Sefon	D									
-16	31	23													
-16	32	23									Mose				
-16	33	23									Mose				
-16	34	23													
-16	35	23													
-16	36	23													
-17	1	23													
-17	2	23									Israels barn,Mose				
-17	3	23									Israels barn				
-17	4	23									Mose				
-17	5	23									Gud				
-17	6	23			Moab	P					Gud				
-17	7	23			Sefon	D					Israels barn				
-17	8	23													
-17	9	23									Mose				
-17	10	23													
-17	11	23													
-17	12	23													
-17	13	23													
-17	14	23									Gud				
-17	15	23										altare*1			
-17	16	23									Mose				
-18	1	23													
-18	2	23													
-18	3	23									Mose				
-18	4	23									Mose				
-18	5	23													
-18	6	23									Jetro				
-18	7	23													
-18	8	23													
-18	9	23													
-18	10	23									Jetro				
-18	11	23									Jetro				
-18	12	23										bröd*1			
-18	13	23													
-18	14	23									Jetro				
-18	15	23									Mose				
-18	16	23									Mose				
-18	17	23									Jetro				
-18	18	23									Jetro				
-18	19	23									Jetro				
-18	20	23									Jetro				
-18	21	23			Moab	P					Jetro				
-18	22	23			Sefon	D					Jetro				
-18	23	23									Jetro				
-18	24	23													
-18	25	23													
-18	26	23													
-18	27	23													
-19	1	23			?Moab	?									ort_osaker
-19	2	23													ort_osaker
-19	3	23									Gud				ort_osaker
-19	4	23			Moab	P					Gud				
-19	5	23									Gud				
-19	6	23									Gud				
-19	7	23			?Moab	?									ort_osaker
-19	8	23									Israels barn				ort_osaker
-19	9	23									Gud				ort_osaker
-19	10	23									Gud				ort_osaker
-19	11	23			Moab	A					Gud				
-19	12	23									Gud				
-19	13	23									Gud				
-19	14	23			Sinai	P									
-19	15	23									Mose				
-19	16	24	berg	T texten: någon går dit	Sinai	P	morgon	P	Mose,Folket,Prästerna	P					
-19	17	24					dag	P							
-19	18	24										eld*1			
-19	19	24													
-19	20	24													
-19	21	24									Gud				
-19	22	24									Gud				
-19	23	24									Mose				
-19	24	24									Gud				
-19	25	24													
-20	1	25	havet	P planens platssort byts	Sinai	P	dag	P	Folket	P					
-20	2	25									Gud				
-20	3	25									Gud				
-20	4	25									Gud				
-20	5	25									Gud				
-20	6	25									Gud				
-20	7	25									Gud				
-20	8	25									Gud				
-20	9	25									Gud				
-20	10	25									Gud				
-20	11	25									Gud				
-20	12	25									Gud				
-20	13	25									Gud				
-20	14	25									Gud				
-20	15	25									Gud				
-20	16	25									Gud				
-20	17	25									Gud				
-20	18	26	berg	P planens platssort byts	Sinai	P	dag	P	Folket,Israels barn,Mose	P					
-20	19	26									Israels barn				
-20	20	26									Mose				
-20	21	26					natt	P							
-20	22	26					dag	P			Gud				
-20	23	26									Gud				
-20	24	26									Gud				
-20	25	26									Gud				
-20	26	26									Gud				
-21	1	27	äng	P planens platssort byts	Sinai	P	dag	P	Tjänaren,Tjänarna,Folket	P	Gud				
-21	2	27									Gud				
-21	3	27									Gud				
-21	4	27									Gud				
-21	5	27									Gud				
-21	6	27									Gud				
-21	7	27									Gud				
-21	8	27									Gud				
-21	9	27									Gud				
-21	10	27									Gud				
-21	11	27									Gud				
-21	12	27									Gud				
-21	13	27									Gud				
-21	14	27									Gud				
-21	15	27									Gud				
-21	16	27									Gud				
-21	17	27									Gud				
-21	18	27									Gud				
-21	19	27									Gud				
-21	20	27									Gud				
-21	21	27									Gud				
-21	22	27									Gud				
-21	23	27									Gud				
-21	24	27									Gud				
-21	25	27									Gud				
-21	26	27									Gud				
-21	27	27									Gud				
-21	28	27									Gud				
-21	29	27									Gud				
-21	30	27									Gud				
-21	31	27									Gud				
-21	32	27									Gud				
-21	33	27									Gud				
-21	34	27									Gud				
-21	35	27									Gud				
-21	36	27									Gud				
-22	1	28	örtagård	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud				
-22	2	28									Gud				
-22	3	28									Gud				
-22	4	28									Gud				
-22	5	28									Gud				
-22	6	29	åker	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud				
-22	7	29									Gud				
-22	8	29									Gud				
-22	9	29									Gud				
-22	10	29									Gud				
-22	11	29									Gud				
-22	12	29									Gud				
-22	13	29									Gud				
-22	14	29									Gud				
-22	15	29									Gud				
-22	16	29									Gud				
-22	17	29									Gud				
-22	18	29									Gud				
-22	19	29									Gud				
-22	20	29									Gud				
-22	21	29			?Sinai	?					Gud				ort_osaker
-22	22	29			Sinai	P					Gud				
-22	23	29									Gud				
-22	24	29									Gud				
-22	25	29									Gud				
-22	26	29									Gud				
-22	27	29									Gud				
-22	28	29									Gud				
-22	29	29									Gud				
-22	30	29									Gud				
-22	31	30	äng	P planens platssort byts	Sinai	P	dag	P		P	Gud				
-23	1	31	örtagård	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud				
-23	2	31									Gud				
-23	3	31									Gud				
-23	4	31									Gud				
-23	5	31									Gud				
-23	6	31									Gud				
-23	7	31									Gud				
-23	8	31									Gud				
-23	9	31			?Sinai	?					Gud				ort_osaker
-23	10	31			Sinai	P					Gud				
-23	11	31									Gud				
-23	12	31									Gud				
-23	13	31									Gud				
-23	14	31									Gud				
-23	15	31			?Sinai	?					Gud				ort_osaker
-23	16	32	äng	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud				
-23	17	32									Gud				
-23	18	32									Gud				
-23	19	32									Gud				
-23	20	32									Gud				
-23	21	32									Gud				
-23	22	32									Gud				
-23	23	32									Gud				
-23	24	32									Gud				
-23	25	32									Gud				
-23	26	32									Gud				
-23	27	32									Gud				
-23	28	32									Gud				
-23	29	32									Gud				
-23	30	32									Gud				
-23	31	33	havet	P planens platssort byts	?Sinai	?	dag	P	Folket	P	Gud				ort_osaker
-23	32	33			Sinai	P					Gud				
-23	33	33									Gud				
-24	1	34	berg	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Aron,De äldste,Israel,Folket,Josua	P	Gud				
-24	2	34									Gud				
-24	3	34									Israels barn				
-24	4	34										altare*1			
-24	5	34										oxe*2			
-24	6	34										skål*1,altare*1			
-24	7	34									Israels barn				
-24	8	34									Mose				
-24	9	34													
-24	10	34													
-24	11	34													
-24	12	34									Gud				
-24	13	34													
-24	14	34									Mose				
-24	15	34													
-24	16	34													
-24	17	34										eld*1			
-24	18	34													
-25	1	35	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Folket	P					
-25	2	35									Gud				
-25	3	35									Gud				
-25	4	35									Gud				
-25	5	35									Gud				
-25	6	35									Gud				
-25	7	35									Gud				
-25	8	35									Gud				
-25	9	35									Gud				
-25	10	35									Gud				
-25	11	35									Gud				
-25	12	35									Gud				
-25	13	35									Gud				
-25	14	35									Gud				
-25	15	35									Gud				
-25	16	35									Gud				
-25	17	35									Gud				
-25	18	35									Gud				
-25	19	35									Gud				
-25	20	35									Gud				
-25	21	35									Gud				
-25	22	35									Gud				
-25	23	35									Gud				
-25	24	35									Gud				
-25	25	35									Gud				
-25	26	35									Gud				
-25	27	35									Gud				
-25	28	35									Gud				
-25	29	35									Gud				
-25	30	35									Gud				
-25	31	35									Gud				
-25	32	35									Gud				
-25	33	35									Gud				
-25	34	35									Gud				
-25	35	35									Gud				
-25	36	35									Gud				
-25	37	35									Gud				
-25	38	35									Gud				
-25	39	35									Gud				
-25	40	35									Gud				
-26	1	35									Gud				
-26	2	35									Gud				
-26	3	35									Gud				
-26	4	35									Gud				
-26	5	35									Gud				
-26	6	35									Gud				
-26	7	35									Gud				
-26	8	35									Gud				
-26	9	35									Gud				
-26	10	35									Gud				
-26	11	35									Gud				
-26	12	35									Gud				
-26	13	35									Gud				
-26	14	35									Gud				
-26	15	35									Gud				
-26	16	35									Gud				
-26	17	35									Gud				
-26	18	35									Gud				
-26	19	35									Gud				
-26	20	35									Gud				
-26	21	35									Gud				
-26	22	35									Gud				
-26	23	35									Gud				
-26	24	35									Gud				
-26	25	35									Gud				
-26	26	35									Gud				
-26	27	35									Gud				
-26	28	35									Gud				
-26	29	35									Gud				
-26	30	35									Gud				
-26	31	35									Gud				
-26	32	35									Gud				
-26	33	35									Gud				
-26	34	35									Gud				
-26	35	35									Gud				
-26	36	35									Gud				
-26	37	35									Gud				
-27	1	36	berg	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud				
-27	2	36									Gud				
-27	3	36									Gud				
-27	4	36									Gud				
-27	5	36									Gud				
-27	6	36									Gud				
-27	7	36									Gud				
-27	8	36									Gud				
-27	9	36									Gud				
-27	10	36									Gud				
-27	11	36									Gud				
-27	12	36									Gud				
-27	13	36									Gud				
-27	14	36									Gud				
-27	15	36									Gud				
-27	16	36									Gud				
-27	17	36									Gud				
-27	18	36									Gud				
-27	19	36									Gud				
-27	20	36									Gud				
-27	21	36									Gud				
-28	1	37	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Folket	P	Gud				
-28	2	37									Gud				
-28	3	37									Gud				
-28	4	37									Gud				
-28	5	37									Gud				
-28	6	37									Gud				
-28	7	37									Gud				
-28	8	37									Gud				
-28	9	37									Gud				
-28	10	37									Gud				
-28	11	37									Gud				
-28	12	37									Gud				
-28	13	37									Gud				
-28	14	37									Gud				
-28	15	37									Gud				
-28	16	37									Gud				
-28	17	37									Gud				
-28	18	37									Gud				
-28	19	37									Gud				
-28	20	37									Gud				
-28	21	37									Gud				
-28	22	37									Gud				
-28	23	37									Gud				
-28	24	37									Gud				
-28	25	37									Gud				
-28	26	37									Gud				
-28	27	37									Gud				
-28	28	37									Gud				
-28	29	37									Gud				
-28	30	37									Gud				
-28	31	37									Gud				
-28	32	37									Gud				
-28	33	37									Gud				
-28	34	37									Gud				
-28	35	37									Gud				
-28	36	37									Gud				
-28	37	37									Gud				
-28	38	37									Gud				
-28	39	37									Gud				
-28	40	37									Gud				
-28	41	37									Gud				
-28	42	37									Gud				
-28	43	37									Gud				
-29	1	37									Gud				
-29	2	37									Gud				
-29	3	37									Gud				
-29	4	37									Gud				
-29	5	37									Gud				
-29	6	37									Gud				
-29	7	37									Gud				
-29	8	37									Gud				
-29	9	37									Gud				
-29	10	37									Gud				
-29	11	37									Gud				
-29	12	37									Gud				
-29	13	37									Gud				
-29	14	37									Gud				
-29	15	37									Gud				
-29	16	37									Gud				
-29	17	37									Gud				
-29	18	37									Gud				
-29	19	37									Gud				
-29	20	37									Gud				
-29	21	37									Gud				
-29	22	37									Gud				
-29	23	37									Gud				
-29	24	37									Gud				
-29	25	37									Gud				
-29	26	37									Gud				
-29	27	37									Gud				
-29	28	37									Gud				
-29	29	37									Gud				
-29	30	37									Gud				
-29	31	37									Gud				
-29	32	37									Gud				
-29	33	37									Gud				
-29	34	37									Gud				
-29	35	37									Gud				
-29	36	37									Gud				
-29	37	37									Gud				
-29	38	37									Gud				
-29	39	37									Gud				
-29	40	37									Gud				
-29	41	37									Gud				
-29	42	37									Gud				
-29	43	37									Gud				
-29	44	37									Gud				
-29	45	37									Gud				
-29	46	37									Gud				
-30	1	37									Gud				
-30	2	37									Gud				
-30	3	37									Gud				
-30	4	37									Gud				
-30	5	37									Gud				
-30	6	37									Gud				
-30	7	37									Gud				
-30	8	37									Gud				
-30	9	37									Gud				
-30	10	37									Gud				
-30	11	37													
-30	12	37									Gud				
-30	13	37									Gud				
-30	14	37									Gud				
-30	15	37									Gud				
-30	16	37									Gud				
-30	17	37													
-30	18	37									Gud				
-30	19	37									Gud				
-30	20	37									Gud				
-30	21	37									Gud				
-30	22	37													
-30	23	37									Gud				
-30	24	37									Gud				
-30	25	37									Gud				
-30	26	37									Gud				
-30	27	37									Gud				
-30	28	37									Gud				
-30	29	37									Gud				
-30	30	37									Gud				
-30	31	37									Gud				
-30	32	37									Gud				
-30	33	37									Gud				
-30	34	37									Gud				
-30	35	37									Gud				
-30	36	37									Gud				
-30	37	37									Gud				
-30	38	37									Gud				
-31	1	37													
-31	2	37									Gud				
-31	3	37									Gud				
-31	4	37									Gud				
-31	5	37									Gud				
-31	6	37									Gud				
-31	7	37									Gud				
-31	8	37									Gud				
-31	9	37									Gud				
-31	10	37									Gud				
-31	11	37									Gud				
-31	12	37													
-31	13	37									Gud				
-31	14	37									Gud				
-31	15	37									Gud				
-31	16	37									Gud				
-31	17	37									Gud				
-31	18	38	berg	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Aron,Folket,Josua	P		tavla*2			
-32	1	38			?Sinai	?					Israels barn				ort_osaker
-32	2	38			Sinai	P					Aron				
-32	3	38													
-32	4	38			?Sinai	?					Israels barn	oxe*1			ort_osaker
-32	5	38			Sinai	P					Aron	altare*1			
-32	6	38													
-32	7	38			?Sinai	?					Gud				ort_osaker
-32	8	38			Sinai	P					Gud				
-32	9	38									Gud				
-32	10	38									Gud				
-32	11	38			?Sinai	?					Mose				ort_osaker
-32	12	38									Mose				ort_osaker
-32	13	38			Sinai	P					Mose				
-32	14	38													
-32	15	38										tavla*2			
-32	16	38										tavla*1			
-32	17	38									Josua				
-32	18	38									Mose				
-32	19	38										oxe*1,tavla*1			
-32	20	38										oxe*1,eld*1			
-32	21	38									Mose				
-32	22	38									Aron				
-32	23	38			?Sinai	?					Aron				ort_osaker
-32	24	38			Sinai	P					Aron				
-32	25	38													
-32	26	38									Mose				
-32	27	38									Mose				
-32	28	38													
-32	29	38									Mose				
-32	30	38									Mose				
-32	31	38									Mose				
-32	32	38									Mose				
-32	33	38									Gud				
-32	34	38									Gud				
-32	35	38										oxe*1			
-33	1	39	templet	P planens platssort byts	?Sinai	?	dag	P	Mose,Folket,Israels barn	P	Gud				ort_osaker
-33	2	39			Sinai	P					Gud				
-33	3	39									Gud				
-33	4	39													
-33	5	39									Gud				
-33	6	39													
-33	7	39													
-33	8	40	äng	P planens platssort byts	Sinai	P	dag	P	Mose,Josua,Mannen,Folket	P					
-33	9	40													
-33	10	40													
-33	11	40													
-33	12	40									Mose				
-33	13	40									Mose				
-33	14	40									Gud				
-33	15	40									Mose				
-33	16	40									Mose				
-33	17	40									Gud				
-33	18	40									Mose				
-33	19	40									Gud				
-33	20	40									Gud				
-33	21	40									Gud				
-33	22	40									Gud				
-33	23	40									Gud				
-34	1	41	berg	P planens platssort byts	Sinai	P	dag	P	Mose,Folket,Aron,Israels barn,Ledarna	P	Gud				
-34	2	41									Gud				
-34	3	41									Gud				
-34	4	41										stentavlor*2			
-34	5	41													
-34	6	41									Gud				
-34	7	41									Gud				
-34	8	41													
-34	9	41									Mose				
-34	10	41									Gud				
-34	11	41									Gud				
-34	12	41									Gud				
-34	13	41									Gud				
-34	14	41									Gud				
-34	15	41									Gud				
-34	16	41									Gud				
-34	17	41									Gud				
-34	18	41									Gud				
-34	19	41									Gud				
-34	20	41									Gud				
-34	21	41									Gud				
-34	22	41									Gud				
-34	23	41									Gud				
-34	24	41									Gud				
-34	25	41									Gud				
-34	26	41									Gud				
-34	27	41									Gud				
-34	28	41										bröd*1,tavla*1			
-34	29	41													
-34	30	41													
-34	31	41													
-34	32	41													
-34	33	41													
-34	34	41													
-34	35	41													
-35	1	42	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Folket,Ledarna,Mannen,Hantverkaren,Kvinnorna,Prästen,Juda,Aron,Prästerna	P	Mose				
-35	2	42									Mose				
-35	3	42									Mose				
-35	4	42									Mose				
-35	5	42									Mose				
-35	6	42									Mose				
-35	7	42									Mose				
-35	8	42									Mose				
-35	9	42									Mose				
-35	10	42									Mose				
-35	11	42									Mose				
-35	12	42									Mose				
-35	13	42									Mose				
-35	14	42									Mose				
-35	15	42									Mose				
-35	16	42									Mose				
-35	17	42									Mose				
-35	18	42									Mose				
-35	19	42			?Sinai	?					Mose				ort_osaker
-35	20	42			Sinai	P									
-35	21	42										skål*1,säd*1			
-35	22	42										pengar*1			
-35	23	42													
-35	24	42										pengar*1,skål*1,säd*1			
-35	25	42													
-35	26	42													
-35	27	42													
-35	28	42										skål*1,amfora*1,rökelsekar*1			
-35	29	42													
-35	30	42									Mose				
-35	31	42									Mose				
-35	32	42									Mose				
-35	33	42									Mose				
-35	34	42									Mose				
-35	35	42									Mose				
-36	1	42													
-36	2	42													
-36	3	42					morgon	P							
-36	4	42					dag	P							
-36	5	42									Hantverkaren				
-36	6	42									Mose				
-36	7	42													
-36	8	42													
-36	9	42													
-36	10	42													
-36	11	42													
-36	12	42													
-36	13	42										pengar*1			
-36	14	42										get*2			
-36	15	42													
-36	16	42													
-36	17	42													
-36	18	42													
-36	19	42													
-36	20	42													
-36	21	42													
-36	22	42													
-36	23	42													
-36	24	42										pengar*1			
-36	25	42													
-36	26	42										pengar*1			
-36	27	42													
-36	28	42													
-36	29	42													
-36	30	42										pengar*1			
-36	31	42													
-36	32	42													
-36	33	42													
-36	34	42										pengar*1			
-36	35	42													
-36	36	42										pengar*1			
-36	37	42													
-36	38	42										pengar*1			
-37	1	42													
-37	2	42										pengar*1			
-37	3	42										pengar*1			
-37	4	42										pengar*1			
-37	5	42													
-37	6	42										pengar*1			
-37	7	42										pengar*1			
-37	8	42													
-37	9	42													
-37	10	42										bord*1			
-37	11	42										pengar*1			
-37	12	42										pengar*1			
-37	13	42										pengar*1			
-37	14	42										bord*1			
-37	15	42										bord*1,pengar*1			
-37	16	42										pengar*1,kruka*1,amfora*1,bord*1,fat*1,skål*1			
-37	17	42										pengar*1,skål*1,blomma*1			
-37	18	42													
-37	19	42										skål*3,blomma*1			
-37	20	42										skål*4,blomma*1			
-37	21	42													
-37	22	42										pengar*1			
-37	23	42										lampa*7,pengar*1			
-37	24	42										pengar*1			
-37	25	42													
-37	26	42										pengar*1			
-37	27	42										pengar*1			
-37	28	42										pengar*1			
-37	29	42										rökelsekar*1,skål*1			
-38	1	42													
-38	2	42										altare*1			
-38	3	42										altare*1,kruka*1,amfora*1,skål*1,fyrfat*1			
-38	4	42										altare*1			
-38	5	42													
-38	6	42													
-38	7	42										altare*1			
-38	8	42													
-38	9	42													
-38	10	42										pengar*1			
-38	11	42										pengar*1			
-38	12	42										pengar*1			
-38	13	42													
-38	14	42													
-38	15	42													
-38	16	42													
-38	17	42										pengar*1			
-38	18	42										tyg*1			
-38	19	42										pengar*1			
-38	20	42													
-38	21	42													
-38	22	42													
-38	23	42													
-38	24	42										pengar*1,skål*1,säd*1			
-38	25	42										pengar*1			
-38	26	42										pengar*1			
-38	27	42										pengar*1			
-38	28	42										pengar*1			
-38	29	42										skål*1,säd*1,pengar*1			
-38	30	42										altare*1			
-38	31	42													
-39	1	42			?Sinai	?									ort_osaker
-39	2	42			Sinai	P						pengar*1			
-39	3	42										pengar*1			
-39	4	42													
-39	5	42										pengar*1			
-39	6	42										pengar*1,sigill*1			
-39	7	42													
-39	8	42										pengar*1			
-39	9	42													
-39	10	42													
-39	11	42													
-39	12	42													
-39	13	42										pengar*1			
-39	14	42										sigill*1			
-39	15	42										kedja*1,pengar*1			
-39	16	42										pengar*1			
-39	17	42													
-39	18	42										kedja*1			
-39	19	42										pengar*1			
-39	20	42										pengar*1			
-39	21	42													
-39	22	42										tyg*1			
-39	23	42													
-39	24	42										granatäpple*1			
-39	25	42										pengar*1,granatäpple*1			
-39	26	42										granatäpple*1			
-39	27	42													
-39	28	42													
-39	29	42													
-39	30	42										pengar*1,diadem*1,sigill*1			
-39	31	42													
-39	32	42													
-39	33	42													
-39	34	42													
-39	35	42													
-39	36	42										bord*1			
-39	37	42										pengar*1,lampa*1,amfora*1			
-39	38	42										altare*1,rökelsekar*1			
-39	39	42													
-39	40	42													
-39	41	42			?Sinai	?									ort_osaker
-39	42	42			Sinai	P									
-39	43	42													
-40	1	42													
-40	2	42									Gud				
-40	3	42									Gud				
-40	4	42									Gud				
-40	5	42									Gud				
-40	6	42									Gud				
-40	7	42									Gud				
-40	8	42									Gud				
-40	9	42									Gud				
-40	10	42									Gud				
-40	11	42									Gud				
-40	12	42									Gud				
-40	13	42									Gud				
-40	14	42									Gud				
-40	15	42									Gud				
-40	16	42													
-40	17	42													
-40	18	42													
-40	19	42													
-40	20	43	äng	P planens platssort byts	Sinai	P	dag	P	Israels barn,Mose	P					
-40	21	43													
-40	22	44	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Aron,Folket	P		bord*1			
-40	23	44										bröd*1			
-40	24	44										bord*1			
-40	25	44										lampa*1			
-40	26	44										altare*1			
-40	27	44										rökelsekar*1			
-40	28	44													
-40	29	44													
-40	30	44										altare*1			
-40	31	44													
-40	32	44										altare*1			
-40	33	44										altare*1			
-40	34	44													
-40	35	44													
-40	36	44													
-40	37	44													
-40	38	44					natt	P				eld*1			
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
+1	1	1	åker	P planens platssort	Egypten	P	dag	P	Egypten,Israels barn,Jakob,Juda,Ruben,Simeon,Matteus,Josef,Farao,Mannen,Sifra och Pua,Kungen,Folket	P				GaTill(Egypten,Farao,1.8,false)	T0 G1		
+1	2	1															
+1	3	1															
+1	4	1															
+1	5	1															
+1	6	1												Over(Josef,Some(Ligga))	T1 G0		
+1	7	1															
+1	8	1															
+1	9	1									Farao			Vand(Farao,Josef)	T0 G1		
+1	10	1									Farao						
+1	11	1												Over(Mannen,Some(SittaMark)) Over(SifraochPua,Some(AtaSta))	T0 G2		
+1	12	1												Vand(SifraochPua,Farao)	T0 G1		
+1	13	1															
+1	14	1															
+1	15	1															
+1	16	1									Farao			Vand(Farao,Kungen)	T0 G1		
+1	17	1															
+1	18	1									Farao			Vand(Farao,SifraochPua)	T0 G2		
+1	19	1									Sifra och Pua						
+1	20	1															
+1	21	1												Over(Gud,Some(Ge))	T0 G1		
+1	22	1									Farao			Over(Farao,Some(Befalla)) Min(Farao,1)			
+2	1	2	äng	P planens platssort byts	Egypten	P	dag	P	Mannen,Kvinnan,Folket	P				GaTill(Mannen,Farao,2.5,false) Over(Mannen,Some(Ta))	T0 G2		
+2	2	2												Over(Kvinnan,Some(Bara)) Vand(Kvinnan,Farao)	T0 G2		
+2	3	3	nilstrand	T texten, regional variant	Egypten	P	dag	P	Faraos dotter,Mirjam,Mose,Mannen,Farao,Prästen,Folket,Jetro,Sippora,Egypten,Israels barn,Kungen,Abraham,Isak,Jakob,Herdarna	P							
+2	4	3												GaTill(Faraosdotter,Farao,2.5,false)	T0 G1		
+2	5	3												Vand(Faraosdotter,Farao)	T0 G1		
+2	6	3									Faraos dotter			GaTill(Faraosdotter,Farao,0.8,false) Over(Faraosdotter,Some(Rora)) Min(Faraosdotter,-1) Vand(Faraosdotter,Farao)	T0 G3		
+2	7	3									Mirjam			Vand(Mirjam,Faraosdotter)	T0 G1		
+2	8	3									Faraos dotter			Vand(Faraosdotter,Farao)	T1 G0		
+2	9	3									Faraos dotter			Vand(Faraosdotter,Farao)	T1 G0		
+2	10	3									Faraos dotter						
+2	11	3												GaTill(Mose,Faraosdotter,2.5,false) Vand(Mose,Faraosdotter) GaTill(Mose,Faraosdotter,0.9,false) Over(Mose,Some(Befalla))	T0 G4		
+2	12	3												GaTill(Mose,Faraosdotter,0.9,false) Over(Mose,Some(Befalla))	T0 G1		
+2	13	3									Mose			GaTill(Mose,Faraosdotter,2.5,false) Vand(Mose,Faraosdotter)	T0 G2		
+2	14	3									Mannen,Mose			Vand(Mannen,Faraosdotter) Vand(Mose,Faraosdotter)	T0 G2		
+2	15	3										brunn*1		Vand(Farao,Faraosdotter) GaTill(Farao,Faraosdotter,2.5,false) Fly(Mose) GaTill(Mose,Faraosdotter,0.9,false) Over(Mose,Some(Befalla)) Over(Mose,Some(SittaMark))	T1 G4		
+2	16	3												GaTill(Folket,Faraosdotter,1.8,false)	T0 G1		
+2	17	3												GaTill(Folket,Faraosdotter,1.8,false) Sova(Mose,false) Over(Mose,None)	T0 G1		
+2	18	3									Jetro			GaTill(Jetro,Faraosdotter,1.8,false) Vand(Jetro,Faraosdotter)	T0 G2		
+2	19	3									Sippora			Vand(Sippora,Faraosdotter)	T0 G1		
+2	20	3									Jetro			Vand(Jetro,Faraosdotter)	T0 G1		
+2	21	3												GaTill(Mose,Faraosdotter,2.5,false) GaTill(Jetro,Faraosdotter,0.9,false) Over(Jetro,Some(Ge)) Over(Jetro,Some(AtaSta))	T1 G2		
+2	22	3									Mose			Over(Mose,Some(Bara)) Vand(Mose,Faraosdotter)	T0 G3		
+2	23	3												Min(Israelsbarn,-1) Over(Folket,Some(Skrika))	T1 G1		
+2	24	3												Vand(Gud,Faraosdotter)	T0 G2		
+2	25	3												Vand(Gud,Israelsbarn)	T0 G1		
+3	1	4	berg	T texten: någon går dit	Horeb	P	dag	P	Jetro,Mose,Prästen,Israels barn,De äldste,Israel,Folket	P		tacka*4					
+3	2	4										eld*1		Vand(Prästen,Mose)	T0 G1		
+3	3	4									Mose			Vand(Mose,Prästen)	T1 G0		
+3	4	4									Gud,Mose			Over(Gud,Some(Skrika)) Vand(Gud,Mose) Vand(Mose,Gud)	T0 G4		
+3	5	4									Gud			Vand(Gud,Mose)	T0 G1		
+3	6	4									Gud			Vand(Gud,Mose)	T0 G1		
+3	7	4									Gud						
+3	8	4									Gud						
+3	9	4									Gud						
+3	10	4									Gud						
+3	11	4									Mose			Vand(Mose,Gud)	T1 G0		
+3	12	4									Gud			Vand(Gud,Mose)	T0 G1		
+3	13	4									Mose			Vand(Mose,Gud)	T1 G0		
+3	14	4									Gud			Vand(Gud,Mose) Vand(Israelsbarn,Mose)	T0 G3		
+3	15	4									Gud			Vand(Gud,Mose)	T0 G1		
+3	16	4									Gud				T0 G2		
+3	17	4									Gud						
+3	18	4									Gud						
+3	19	4									Gud						
+3	20	4									Gud						
+3	21	4									Gud						
+3	22	4									Gud						
+4	1	5	äng	P planens platssort byts	Horeb	P	dag	P	Mose,Jetro,Egyptens,Sippora	P	Mose			Vand(Mose,Gud)	T1 G1		
+4	2	5									Gud,Mose			Vand(Mose,Gud)	T0 G1		
+4	3	5									Gud	orm*1		Vand(Gud,Mose) Over(Gud,Some(Befalla)) Fly(Mose)	T1 G2		
+4	4	5									Gud	stav*1		Over(Gud,Some(Rora))	T0 G2		
+4	5	5									Gud						
+4	6	5									Gud						
+4	7	5									Gud			Vand(Gud,Mose)	T0 G1		
+4	8	5									Gud						
+4	9	5			?Horeb	?					Gud						ort_osaker
+4	10	5			Horeb	P					Mose			Vand(Mose,Gud)	T1 G0		
+4	11	5									Gud						
+4	12	5									Gud						
+4	13	5									Mose			Vand(Mose,Gud)	T0 G1		
+4	14	5									Gud			Vand(Gud,Mose)	T0 G1		
+4	15	5									Gud						
+4	16	5									Gud						
+4	17	5									Gud						
+4	18	5			?Horeb	?					Mose,Jetro			Vand(Mose,Gud) Vand(Jetro,Mose)	T2 G1		ort_osaker
+4	19	5			Horeb	P					Gud						
+4	20	5			?Horeb	?						åsna*1,stav*1		Over(Mose,Some(Ta)) Over(Mose,Some(SittaMark)) Vand(Mose,Folket) Over(Mose,Some(Ta))	T2 G2		ort_osaker
+4	21	5									Gud						ort_osaker
+4	22	5			Horeb	P					Gud						
+4	23	5									Gud						
+4	24	5													T0 G1		
+4	25	5									Sippora			Over(Sippora,Some(Ta)) GaTill(Sippora,Mose,0.9,false) Over(Sippora,Some(Befalla)) Vand(Sippora,Mose)	T1 G2		
+4	26	5												Vand(Sippora,Mose)	T0 G2		
+4	27	6	berg	T texten: någon går dit	Horeb	P	dag	P	Aron,Mose,De äldste,Israels barn,Folket	P	Gud						
+4	28	6												Vand(Mose,Jetro)	T1 G1		
+4	29	6												GaTill(Mose,Jetro,2.5,false) Kom(Mose)	T1 G1		
+4	30	6															
+4	31	6												Vand(Aron,Mose) Vand(Folket,Israelsbarn) Vand(Folket,Mose) GaTill(Folket,Mose,1.2,false) Over(Folket,Some(Knaboja)) GaTill(Folket,Mose,1.2,false) Over(Folket,Some(Knaboja))	T0 G5		
+5	1	7	öken	P planens platssort byts	Horeb	P	dag	P	Mose,Aron,Farao,Egypten,Kungen,Männen,Egyptens,Israel,Mose och Aron,Folket	P	Mose och Aron			GaTill(Mose,Aron,2.5,false) Vand(Mose,Farao)	T1 G1		
+5	2	7									Farao			Vand(Farao,Mose)	T1 G0		
+5	3	7									Mose och Aron			Vand(Mose,Farao)	T0 G1		
+5	4	7			Egypten	P					Farao						
+5	5	7									Farao			Vand(Farao,Mose)	T0 G1		
+5	6	7												Over(Farao,Some(Befalla)) Min(Farao,1)			
+5	7	7									Farao						
+5	8	7									Farao						
+5	9	7									Farao						
+5	10	7									Männen			Vand(Männen,Mose)	T0 G2		
+5	11	7									Männen						
+5	12	7												Kom(Egyptens)	T0 G1		
+5	13	7									Männen			Vand(Männen,Mose)	T0 G1		
+5	14	7									Männen						
+5	15	7									Israel			GaTill(Israel,Farao,1.8,false) Over(Israel,Some(Skrika)) Vand(Israel,Mose)	T0 G3		
+5	16	7									Israel						
+5	17	7									Farao			Vand(Farao,Mose)	T0 G1		
+5	18	7									Farao						
+5	19	7												Vand(Männen,Mose)	T0 G2		
+5	20	7												GaTill(Männen,Mose,1.8,false) Over(Männen,None)	T0 G2		
+5	21	7									Israel			Vand(Israel,Mose)	T0 G1		
+5	22	7									Mose			Vand(Mose,Israel)	T1 G1		
+5	23	7									Mose						
+6	1	8	äng	P planens platssort byts	Egypten	P	dag	P	Mose,Israels barn,Aron,Egypten,Egyptens,Farao,Kungen,Ruben,Sönerna,Saul,Simei,Sippora,Elkana	P	Gud						
+6	2	8									Gud			Vand(Gud,Mose)	T0 G2		
+6	3	8									Gud						
+6	4	8									Gud						
+6	5	8									Gud						
+6	6	8									Gud						
+6	7	8									Gud						
+6	8	8									Gud						
+6	9	8												Vand(Mose,Israelsbarn)	T1 G0		
+6	10	8													T0 G1		
+6	11	8									Gud						
+6	12	8									Mose			Vand(Mose,Gud)	T1 G1		
+6	13	8												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T0 G1		
+6	14	8															
+6	15	8															
+6	16	8															
+6	17	8															
+6	18	8															
+6	19	8															
+6	20	8												Over(Simei,Some(Ta)) Over(Sippora,Some(Bara))	T0 G2		
+6	21	8															
+6	22	8															
+6	23	8												Over(Aron,Some(Ta)) Over(Sippora,Some(Bara))	T1 G1		
+6	24	8															
+6	25	8												Over(Sönerna,Some(Ta)) Over(Sippora,Some(Bara))	T0 G2		
+6	26	8									Gud						
+6	27	8												Vand(Sönerna,Mose)	T0 G1		
+6	28	8															
+6	29	8									Gud			Vand(Gud,Mose)	T0 G1		
+6	30	8									Mose			Vand(Mose,Gud)	T1 G0		
+7	1	9	öken	P planens platssort byts	Egypten	P	dag	P	Mose,Aron,Farao,Sönerna,Männen	P	Gud						
+7	2	9									Gud						
+7	3	9									Gud						
+7	4	9									Gud						
+7	5	9									Gud						
+7	6	9															
+7	7	9												Vand(Aron,Farao)	T0 G1		
+7	8	9												Vand(Aron,Mose)	T0 G1		
+7	9	9									Gud						
+7	10	9										stav*1,orm*1		GaTill(Mose,Farao,2.5,false) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Befalla))	T2 G0		
+7	11	9												Vand(Farao,Mose)	T0 G1		
+7	12	9										stav*1,orm*1		GaTill(Sönerna,Mose,0.9,false) Over(Sönerna,Some(Befalla))	T0 G1		
+7	13	9															
+7	14	9									Gud						
+7	15	9									Gud						
+7	16	9									Gud						
+7	17	9									Gud						
+7	18	10	äng	P planens platssort byts	Egypten	P	dag	P	Mose	P	Gud						
+7	19	10									Gud						
+7	20	11	nilstrand	T texten, regional variant	Egypten	P	dag	P	Aron,Mose,Egyptens,Farao	P		stav*1		Over(Gud,Some(Bara)) Over(Gud,Some(Befalla))	T0 G2		
+7	21	11										fisk*2					
+7	22	11															
+7	23	11															
+7	24	11												Over(Farao,Some(AtaSta))	T0 G1		
+7	25	11															
+8	1	11									Gud						
+8	2	11									Gud						
+8	3	11									Gud						
+8	4	11									Gud						
+8	5	11									Gud						
+8	6	11												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T1 G0		
+8	7	11												GaTill(Egyptens,Mose,1.8,false)	T0 G1		
+8	8	11									Farao			Vand(Farao,Mose)	T1 G1		
+8	9	11									Mose			Vand(Mose,Farao)	T1 G0		
+8	10	11									Farao,Mose			Vand(Farao,Mose) Vand(Mose,Farao)	T0 G2		
+8	11	11									Mose						
+8	12	11												GaTill(Mose,Farao,2.5,false) Over(Mose,Some(Skrika))	T2 G0		
+8	13	12	åker	P planens platssort byts	Egypten	P	dag	P	Mose	P							
+8	14	13	äng	P planens platssort byts	Egypten	P	dag	P	Mannen,Farao,Mose,Aron,Egyptens,Männen,Folket	P				GaTill(Mannen,Mose,0.8,false) Over(Mannen,Some(Rora))	T0 G1		
+8	15	13												Vand(Farao,Mose)	T1 G0		
+8	16	13									Gud						
+8	17	13										stav*1,oxe*2,tacka*2,get*2		GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora)) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Befalla))	T1 G1		
+8	18	13										oxe*2,tacka*2,get*2		GaTill(Egyptens,Mose,1.8,false)	T0 G1		
+8	19	13									Männen						
+8	20	13									Gud						
+8	21	13									Gud						
+8	22	13									Gud						
+8	23	13									Gud						
+8	24	13															
+8	25	13									Farao			Vand(Farao,Mose)	T1 G1		
+8	26	13									Mose			Vand(Mose,Farao)	T1 G0		
+8	27	13									Mose						
+8	28	13									Farao			Vand(Farao,Mose)	T1 G0		
+8	29	13									Mose			Vand(Mose,Farao)	T1 G0		
+8	30	13												GaTill(Mose,Farao,2.5,false) Over(Mose,Some(BeLyft))	T1 G1		
+8	31	13												Over(Mose,Some(Ta))	T0 G1		
+8	32	13															
+9	1	13									Gud						
+9	2	13									Gud						
+9	3	13									Gud						
+9	4	13									Gud						
+9	5	13									Gud			Vand(Gud,Mose)	T0 G1		
+9	6	13										oxe*2,tacka*2,get*2		Over(Gud,Some(Ligga))	T0 G1		
+9	7	13										oxe*2,tacka*2,get*2		Vand(Farao,Mose) Over(Farao,None)	T1 G1		
+9	8	13									Gud						
+9	9	13									Gud						
+9	10	13										oxe*2,tacka*2,get*2		Over(Folket,Some(Ta)) GaTill(Mose,Farao,0.9,false) Over(Mose,Some(Befalla)) GaTill(Mose,Farao,0.9,false) Over(Mose,Some(Befalla))	T1 G2		
+9	11	13															
+9	12	13															
+9	13	13									Gud						
+9	14	13									Gud						
+9	15	13									Gud						
+9	16	13									Gud						
+9	17	13									Gud						
+9	18	13									Gud						
+9	19	13									Gud						
+9	20	14	åker	P planens platssort byts	Egypten	P	dag	P	Folket,Mose,Egyptens	P		oxe*2,tacka*2,get*2		Over(Gud,Some(Rad)) Min(Gud,-1)	T0 G2		
+9	21	14										oxe*2,tacka*2,get*2		GaBort(Folket)	T0 G1		
+9	22	14									Gud						
+9	23	14										stav*1,eld*1		GaTill(Mose,Farao,0.8,false) Over(Mose,Some(Rora))	T1 G0		
+9	24	14										eld*1					
+9	25	15	äng	P planens platssort byts	Egypten	P	dag	P	Egyptens,Israels barn,Farao,Aron,Mose,Faraos ämbetsmän,Folket,Mose och Aron	P		oxe*1,tacka*1,get*1,åsna*1		Over(Egyptens,Some(Ge))	T0 G1		
+9	26	15															
+9	27	15									Farao			Vand(Farao,Mose)	T1 G2		
+9	28	15									Farao						
+9	29	15									Mose			Vand(Mose,Farao)	T1 G0		
+9	30	15									Mose						
+9	31	15									Mose						
+9	32	15									Mose						
+9	33	15												GaTill(Mose,Farao,2.5,false) GaTill(Mose,Farao,0.8,false) Over(Mose,Some(Rora))	T1 G1		
+9	34	15												Vand(Farao,Mose)	T1 G0		
+9	35	15												Over(Farao,None)	T0 G1		
+10	1	15									Gud						
+10	2	15									Gud						
+10	3	15									Mose och Aron			GaTill(Mose,Farao,2.5,false) Vand(Mose,Gud)	T1 G1		
+10	4	15									Mose och Aron						
+10	5	15									Mose och Aron						
+10	6	15									Mose och Aron			Vand(Mose,Gud)	T0 G2		
+10	7	15									Faraos ämbetsmän			Vand(Faraosämbetsmän,Mose)	T0 G1		
+10	8	15									Farao			Vand(Farao,Mose)	T0 G1		
+10	9	15									Mose			Vand(Mose,Farao)	T1 G0		
+10	10	15									Farao			Vand(Farao,Mose)	T0 G1		
+10	11	15									Farao						
+10	12	15									Gud						
+10	13	15					morgon	T				stav*1,gräshoppa*12		GaTill(Mose,Farao,0.8,false) Over(Mose,Some(Rora)) GaTill(Mose,Farao,1.8,false)	T1 G1		
+10	14	15										gräshoppa*12		GaTill(Egyptens,Mose,0.9,false) Over(Egyptens,Some(Befalla))	T0 G1		
+10	15	15										frukt*1		Over(Egyptens,Some(AtaSta))	T0 G1		
+10	16	15									Farao			Vand(Farao,Mose)	T1 G1		
+10	17	15									Farao						
+10	18	15												Over(Farao,Some(Be))			
+10	19	16	havet	T texten: någon går dit	Egypten	P	dag	P	Egyptens,Israels barn,Mose,Farao	P		gräshoppa*12					
+10	20	16															
+10	21	16									Gud						
+10	22	16					kväll/natt	P						GaTill(Mose,Farao,0.8,false) Over(Mose,Some(Rora)) GaTill(Egyptens,Mose,1.8,false)	T1 G1		
+10	23	16					dag	P						Over(Egyptens,None)	T0 G1		
+10	24	16									Farao			Vand(Farao,Mose)	T1 G1		
+10	25	16									Mose			Vand(Mose,Farao)	T1 G0		
+10	26	16									Mose						
+10	27	16															
+10	28	16									Farao			Vand(Farao,Mose)	T1 G0		
+10	29	16									Mose			Vand(Mose,Farao)	T1 G0		
+11	1	17	äng	P planens platssort byts	Egypten	P	dag	P	Mose,Egyptens,Farao,Aron,Israels barn,De äldste,Israel,Folket	P	Gud						
+11	2	17									Gud						
+11	3	17															
+11	4	17									Mose			Vand(Mose,Gud)	T1 G0		
+11	5	17									Mose						
+11	6	17									Mose						
+11	7	17									Mose						
+11	8	17									Mose				T0 G1		
+11	9	17									Gud						
+11	10	17															
+12	1	17												Vand(Aron,Mose)	T0 G1		
+12	2	17									Gud						
+12	3	17									Gud			Vand(Gud,Mose)	T0 G1		
+12	4	17									Gud						
+12	5	17									Gud						
+12	6	17									Gud						
+12	7	17									Gud						
+12	8	17					kväll/natt	P			Gud						
+12	9	17					dag	P			Gud						
+12	10	17									Gud						
+12	11	17									Gud						
+12	12	17					kväll/natt	P			Gud						
+12	13	17					dag	P			Gud						
+12	14	17									Gud						
+12	15	17									Gud						
+12	16	17									Gud						
+12	17	17									Gud						
+12	18	17									Gud						
+12	19	17									Gud						
+12	20	17									Gud						
+12	21	17									Mose			Vand(Mose,Folket)	T1 G1		
+12	22	17									Mose						
+12	23	17									Mose						
+12	24	17									Mose						
+12	25	17									Mose						
+12	26	17									Mose						
+12	27	17									Mose						
+12	28	17												GaTill(Israelsbarn,Mose,2.5,false)	T1 G0		
+12	29	18	fängelse	T texten: någon går dit	Egypten	P	dag	P	Egyptens,Egypten,Farao,Aron,Mose,Israels barn,Folket	P		oxe*2,tacka*2,get*2					
+12	30	18					kväll/natt	T						Over(Farao,None)	T1 G0		
+12	31	18									Farao			Vand(Farao,Mose)	T1 G1		
+12	32	18									Farao						
+12	33	18									Egyptens			Vand(Egyptens,Mose)	T0 G1		
+12	34	18												Over(Egyptens,Some(Ta)) Over(Egyptens,Some(Bara))	T0 G3		
+12	35	18												Over(Egyptens,Some(Be))			
+12	36	18												Over(Folket,Some(Be))			
+12	37	18												Over(Israelsbarn,Some(Ge))	T1 G0		
+12	38	18										oxe*3		GaTill(Israelsbarn,Mose,2.5,false)	T0 G1		
+12	39	18										tunnbröd*2					
+12	40	18												Over(Folket,None)	T0 G1		
+12	41	18												GaTill(Folket,Mose,2.5,false)	T0 G1		
+12	42	18															
+12	43	18									Gud						
+12	44	18									Gud						
+12	45	18									Gud						
+12	46	18									Gud						
+12	47	18									Gud						
+12	48	18									Gud						
+12	49	18									Gud						
+12	50	18															
+12	51	18															
+13	1	19	öken	P planens platssort byts	Egypten	P	dag	P	Mose,Farao,Folket	P				Vand(Mose,Gud)	T0 G1		
+13	2	19									Gud						
+13	3	19									Mose			Vand(Mose,Israelsbarn)	T1 G0		
+13	4	19									Mose						
+13	5	19									Mose						
+13	6	19									Mose						
+13	7	19									Mose						
+13	8	19									Mose						
+13	9	19									Mose						
+13	10	19									Mose						
+13	11	19									Mose						
+13	12	19									Mose						
+13	13	19									Mose						
+13	14	19									Mose						
+13	15	19									Mose						
+13	16	19									Mose						
+13	17	19									Gud			Vand(Gud,Mose)	T0 G1		
+13	18	20	havet	T texten: någon går dit	Egypten	P	dag	P	Egyptens,Israels barn,Mose,Folket	P				GaTill(Israelsbarn,Mose,2.5,false)	T1 G0		
+13	19	20												Over(Mose,Some(Ta)) Vand(Israelsbarn,Mose)	T1 G1		
+13	20	20												Over(Folket,Some(Ge)) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Befalla))	T0 G2		
+13	21	20					kväll/natt	T						Over(Gud,Some(Ge)) GaTill(Folket,Mose,2.5,false)	T0 G2		
+13	22	20															
+14	1	20												Vand(Mose,Israelsbarn)	T0 G1		
+14	2	20									Gud						
+14	3	21	öken	P planens platssort byts	Egypten	P	dag	P	Farao,Israels barn,Faraos ämbetsmän,Egypten,Kungen,Farao och Faraos ämbetsmän,Folket	P	Gud			Vand(Gud,Mose)	T0 G1		
+14	4	21									Gud						
+14	5	21									Farao och Faraos ämbetsmän			Vand(Farao,Mose)	T0 G2		
+14	6	21										vagn*1		Over(Farao,Some(Ta))	T0 G1		
+14	7	21										vagn*1		Over(Farao,Some(Ta))	T0 G1		
+14	8	21												GaTill(Israelsbarn,Mose,2.5,false)	T1 G0		
+14	9	22	havet	P planens platssort byts	Egypten	P	dag	P	Farao,Israels barn,Folket,Mose,Egyptens,Ryttarna,Israel,Fienden,Kvinnorna,Mirjam,Mose och Israels barn	P		häst*1,vagn*1					
+14	10	22												GaTill(Farao,Mose,1.8,false) Over(Israelsbarn,Some(Bara)) Over(Folket,Some(Rad)) Min(Folket,-1)	T1 G1		
+14	11	22									Israels barn			Vand(Israelsbarn,Mose)	T0 G1		
+14	12	22									Israels barn						
+14	13	22									Mose			Vand(Mose,Israelsbarn)	T1 G0		
+14	14	22									Mose						
+14	15	22									Gud						
+14	16	22									Gud						
+14	17	22									Gud						
+14	18	22									Gud						
+14	19	22													T0 G1		
+14	20	22					kväll/natt	T									
+14	21	22												Over(Mose,Some(Rora))	T1 G0		
+14	22	22												GaTill(Israelsbarn,Mose,2.5,false)	T1 G0		
+14	23	22										häst*1,vagn*1					
+14	24	22					morgon	T									
+14	25	22									Egyptens	vagn*1					
+14	26	22									Gud						
+14	27	22												GaTill(Mose,Israelsbarn,0.8,false) Over(Mose,Some(Rora))	T1 G0		
+14	28	22										vagn*1					
+14	29	22												GaTill(Israelsbarn,Mose,2.5,false)	T1 G0		
+14	30	22												Over(Israel,Some(Rad)) Min(Israel,-1)			
+14	31	22												Vand(Israel,Mose) Over(Mose,Some(Rad)) Min(Mose,-1) Vand(Mose,Israelsbarn)	T0 G3		
+15	1	22									Mose och Israels barn			Vand(Mose,Israel)	T0 G1		
+15	2	22									Mose och Israels barn						
+15	3	22									Mose och Israels barn						
+15	4	22									Mose och Israels barn						
+15	5	22									Mose och Israels barn						
+15	6	22									Mose och Israels barn						
+15	7	22									Mose och Israels barn						
+15	8	22									Mose och Israels barn						
+15	9	22									Mose och Israels barn						
+15	10	22									Mose och Israels barn						
+15	11	22									Mose och Israels barn						
+15	12	22									Mose och Israels barn						
+15	13	22									Mose och Israels barn						
+15	14	22			Egypten	A					Mose och Israels barn						
+15	15	22									Mose och Israels barn						
+15	16	22									Mose och Israels barn						
+15	17	22									Mose och Israels barn						
+15	18	22									Mose och Israels barn						
+15	19	22			Moab	P						häst*1,vagn*1		GaTill(Israelsbarn,Mose,2.5,false)	T1 G0		
+15	20	22										tamburin*1		Over(Mirjam,Some(Ta)) GaTill(Kvinnorna,Mose,1.8,false)	T0 G2		
+15	21	22									Mirjam						
+15	22	23	öken	T texten: någon går dit	Moab	P	dag	P	Mose,Folket,Israels barn,Egyptens,Aron,Israel,Josua,Egypten,Jetro,Prästen,Sippora,Farao,De äldste,Mose och Aron	P							
+15	23	23												GaTill(Folket,Mose,1.8,false)	T0 G1		
+15	24	23									Israels barn			Min(Israelsbarn,1) Vand(Israelsbarn,Mose)	T0 G2		
+15	25	23												Over(Israelsbarn,Some(Skrika)) GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla)) GaTill(Israelsbarn,Mose,0.8,false) Over(Israelsbarn,Some(Rora)) Over(Israelsbarn,Some(SittaMark))	T0 G4		
+15	26	23									Gud			Vand(Gud,Mose)	T0 G1		
+15	27	23												GaTill(Folket,Mose,1.8,false) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Befalla))	T0 G2		
+16	1	23			Sefon	D											
+16	2	23												Min(Aron,1)	T0 G1		
+16	3	23									Israels barn			Vand(Israelsbarn,Mose)	T1 G0		
+16	4	23									Gud						
+16	5	23									Gud						
+16	6	23									Mose och Aron			Vand(Mose,Israelsbarn)	T1 G0		
+16	7	23			Moab	P					Mose och Aron						
+16	8	23			Sefon	D					Mose			Vand(Mose,Gud)	T1 G0		
+16	9	23									Mose			Vand(Mose,Aron)	T1 G0		
+16	10	23												Vand(Aron,Mose)	T1 G1		
+16	11	23													T0 G1		
+16	12	23			Moab	P					Gud			Vand(Gud,Mose)	T0 G1		
+16	13	23			Sefon	D	morgon	T							T0 G1		
+16	14	23													T0 G1		
+16	15	23									Israels barn,Mose			Vand(Israelsbarn,Mose) Vand(Mose,Folket)	T2 G1		
+16	16	23									Mose						
+16	17	23												Kom(Israelsbarn)	T0 G1		
+16	18	23												Over(Israelsbarn,Some(AtaSta))	T0 G1		
+16	19	23									Mose			Vand(Mose,Folket)	T1 G0		
+16	20	23												GaBort(Folket)	T0 G1		
+16	21	23												Kom(Folket) Over(Folket,Some(AtaSta))	T0 G2		
+16	22	23										bröd*1		Kom(Folket) GaTill(Mose,Israelsbarn,1.8,false) Vand(Mose,Israelsbarn)	T0 G3		
+16	23	23									Mose			Vand(Mose,Folket)	T0 G1		
+16	24	23												GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora))	T0 G1		
+16	25	23									Mose			Vand(Mose,Israelsbarn)	T1 G0		
+16	26	23									Mose						
+16	27	23												GaTill(Folket,Mose,2.5,false) Kom(Folket) GaTill(Folket,Mose,1.8,false)	T0 G3		
+16	28	23									Gud						
+16	29	23			Moab	P					Gud						
+16	30	23			Sefon	D											
+16	31	23												Vand(Israelsbarn,Mose) Over(Israelsbarn,Some(AtaSta))	T1 G1		
+16	32	23									Mose			Vand(Mose,Israelsbarn)	T1 G0		
+16	33	23									Mose			Vand(Mose,Aron)	T1 G0		
+16	34	23															
+16	35	23												Over(Israelsbarn,Some(AtaSta)) GaTill(Folket,Mose,1.8,false) Over(Folket,Some(AtaSta)) GaTill(Folket,Mose,1.8,false)	T1 G3		
+16	36	23															
+17	1	23												Over(Folket,Some(Ge)) GaTill(Folket,Mose,2.5,false) Over(Folket,Some(Befalla)) Min(Folket,1) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Befalla))	T0 G3		
+17	2	23									Israels barn,Mose			Min(Israelsbarn,-1) Vand(Israelsbarn,Mose) Vand(Mose,Folket)	T1 G2		
+17	3	23									Israels barn			Min(Israelsbarn,1) Vand(Israelsbarn,Mose)	T0 G2		
+17	4	23									Mose			Over(Mose,Some(Skrika)) Vand(Mose,Israelsbarn)	T1 G1		
+17	5	23									Gud						
+17	6	23			Moab	P					Gud						
+17	7	23			Sefon	D					Israels barn			Vand(Israelsbarn,Mose)	T0 G2		
+17	8	23												GaTill(Israel,Mose,1.8,false)	T0 G1		
+17	9	23									Mose			Vand(Mose,Josua)	T1 G0		
+17	10	23												Vand(Mose,Josua) Sova(Aron,false) Over(Aron,None)	T1 G1 Josua→Mose		subjekt_rattat
+17	11	23												Over(Aron,Some(Bara))	T0 G1		
+17	12	23												Over(Folket,Some(Ta)) GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora)) Over(Mose,Some(SittaMark)) Over(Aron,Some(Bara))	T0 G4		
+17	13	23															
+17	14	23									Gud						
+17	15	23										altare*1		Vand(Mose,Josua)	T0 G1		
+17	16	23									Mose			Vand(Mose,Gud)	T0 G1		
+18	1	23												Vand(Gud,Mose)	T0 G1		
+18	2	23												Over(Jetro,Some(Ta))	T1 G0		
+18	3	23									Mose			Vand(Mose,Jetro)	T0 G1		
+18	4	23									Mose			Vand(Mose,Jetro)	T0 G1		
+18	5	23															
+18	6	23									Jetro			Vand(Jetro,Mose)	T0 G1		
+18	7	23												Over(Mose,Some(Knaboja)) Over(Mose,Some(Ge)) Vand(Folket,Mose) GaTill(Folket,Mose,2.5,false)	T1 G4		
+18	8	23													T1 G0		
+18	9	23												Min(Jetro,2)	T1 G0		
+18	10	23									Jetro			Vand(Jetro,Mose)	T1 G0		
+18	11	23									Jetro						
+18	12	23										bröd*1		Over(Gud,Some(Bara)) Over(Gud,Some(AtaSta)) GaTill(Aron,Mose,1.8,false) Over(Aron,Some(AtaSta))	T0 G4		
+18	13	23												Over(Mose,Some(SittaMark)) Vand(Mose,Gud) Over(Mose,None)	T1 G2		
+18	14	23									Jetro			Vand(Jetro,Mose)	T0 G2		
+18	15	23									Mose			Vand(Mose,Jetro)	T1 G0		
+18	16	23									Mose						
+18	17	23									Jetro			Vand(Jetro,Mose)	T0 G1		
+18	18	23									Jetro						
+18	19	23									Jetro						
+18	20	23									Jetro						
+18	21	23			Moab	P					Jetro						
+18	22	23			Sefon	D					Jetro						
+18	23	23									Jetro						
+18	24	23													T1 G1		
+18	25	23															
+18	26	23												Vand(Folket,Mose)	T0 G1		
+18	27	23												GaTill(Jetro,Mose,1.8,false)	T0 G1		
+19	1	23			?Moab	?								GaTill(Folket,Mose,1.8,false)	T0 G1		ort_osaker
+19	2	23												GaTill(Israel,Mose,0.9,false) Over(Israel,Some(Befalla))	T0 G1		ort_osaker
+19	3	23									Gud			Sova(Mose,false) Over(Mose,None) Vand(Gud,Mose)	T1 G1 Gud→Mose		ort_osaker,subjekt_rattat
+19	4	23			Moab	P					Gud						
+19	5	23									Gud						
+19	6	23									Gud						
+19	7	23			?Moab	?								GaTill(Mose,Folket,1.8,false) Vand(Mose,Folket)	T1 G1		ort_osaker
+19	8	23									Israels barn			Vand(Israelsbarn,Mose)	T0 G2		ort_osaker
+19	9	23									Gud						ort_osaker
+19	10	23									Gud						ort_osaker
+19	11	23			Moab	A					Gud						
+19	12	23									Gud						
+19	13	23									Gud						
+19	14	23			Sinai	P								GaTill(Mose,Israelsbarn,2.5,false) GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora))	T1 G1		
+19	15	23									Mose			Vand(Mose,Gud)	T0 G1		
+19	16	24	berg	T texten: någon går dit	Sinai	P	morgon	P	Mose,Folket,Prästerna	P							
+19	17	24					dag	P									
+19	18	24										eld*1					
+19	19	24												Vand(Mose,Gud) Vand(Gud,Mose)	T0 G2		
+19	20	24													T1 G0		
+19	21	24									Gud						
+19	22	24									Gud						
+19	23	24									Mose			Vand(Mose,Gud)	T1 G0		
+19	24	24									Gud						
+19	25	24												Sova(Mose,false) Over(Mose,None) Vand(Mose,Folket)	T1 G1		
+20	1	25	havet	P planens platssort byts	Sinai	P	dag	P	Folket	P				Vand(Gud,Mose)	T0 G2		
+20	2	25									Gud						
+20	3	25									Gud						
+20	4	25									Gud						
+20	5	25									Gud						
+20	6	25									Gud						
+20	7	25									Gud						
+20	8	25									Gud						
+20	9	25									Gud						
+20	10	25									Gud						
+20	11	25									Gud						
+20	12	25									Gud						
+20	13	25									Gud						
+20	14	25									Gud						
+20	15	25									Gud						
+20	16	25									Gud						
+20	17	25									Gud						
+20	18	26	berg	P planens platssort byts	Sinai	P	dag	P	Folket,Israels barn,Mose	P				Vand(Gud,Mose) Over(Folket,Some(Rad)) Min(Folket,-1)	T0 G2		
+20	19	26									Israels barn			Vand(Israelsbarn,Mose)	T0 G1		
+20	20	26									Mose			Vand(Mose,Israelsbarn)	T1 G0		
+20	21	26					kväll/natt	P						Over(Mose,None) GaTill(Mose,Israelsbarn,1.8,false)	T1 G1		
+20	22	26					dag	P			Gud						
+20	23	26									Gud						
+20	24	26									Gud						
+20	25	26									Gud						
+20	26	26									Gud						
+21	1	27	äng	P planens platssort byts	Sinai	P	dag	P	Tjänaren,Tjänarna,Folket	P	Gud						
+21	2	27									Gud						
+21	3	27									Gud						
+21	4	27									Gud						
+21	5	27									Gud						
+21	6	27									Gud						
+21	7	27									Gud						
+21	8	27									Gud						
+21	9	27									Gud						
+21	10	27									Gud						
+21	11	27									Gud						
+21	12	27									Gud						
+21	13	27									Gud						
+21	14	27									Gud						
+21	15	27									Gud						
+21	16	27									Gud						
+21	17	27									Gud						
+21	18	27									Gud						
+21	19	27									Gud						
+21	20	27									Gud						
+21	21	27									Gud						
+21	22	27									Gud						
+21	23	27									Gud						
+21	24	27									Gud						
+21	25	27									Gud						
+21	26	27									Gud						
+21	27	27									Gud						
+21	28	27									Gud						
+21	29	27									Gud						
+21	30	27									Gud						
+21	31	27									Gud						
+21	32	27									Gud						
+21	33	27									Gud						
+21	34	27									Gud						
+21	35	27									Gud						
+21	36	27									Gud						
+22	1	28	örtagård	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud						
+22	2	28									Gud						
+22	3	28									Gud						
+22	4	28									Gud						
+22	5	28									Gud						
+22	6	29	åker	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud						
+22	7	29									Gud						
+22	8	29									Gud						
+22	9	29									Gud						
+22	10	29									Gud						
+22	11	29									Gud						
+22	12	29									Gud						
+22	13	29									Gud						
+22	14	29									Gud						
+22	15	29									Gud						
+22	16	29									Gud						
+22	17	29									Gud						
+22	18	29									Gud						
+22	19	29									Gud						
+22	20	29									Gud						
+22	21	29			?Sinai	?					Gud						ort_osaker
+22	22	29			Sinai	P					Gud						
+22	23	29									Gud						
+22	24	29									Gud						
+22	25	29									Gud						
+22	26	29									Gud						
+22	27	29									Gud						
+22	28	29									Gud						
+22	29	29									Gud						
+22	30	29									Gud						
+22	31	30	äng	P planens platssort byts	Sinai	P	dag	P		P	Gud						
+23	1	31	örtagård	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud						
+23	2	31									Gud						
+23	3	31									Gud						
+23	4	31									Gud						
+23	5	31									Gud						
+23	6	31									Gud						
+23	7	31									Gud						
+23	8	31									Gud						
+23	9	31			?Sinai	?					Gud						ort_osaker
+23	10	31			Sinai	P					Gud						
+23	11	31									Gud						
+23	12	31									Gud						
+23	13	31									Gud						
+23	14	31									Gud						
+23	15	31			?Sinai	?					Gud						ort_osaker
+23	16	32	äng	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud						
+23	17	32									Gud						
+23	18	32									Gud						
+23	19	32									Gud						
+23	20	32									Gud						
+23	21	32									Gud						
+23	22	32									Gud						
+23	23	32									Gud						
+23	24	32									Gud						
+23	25	32									Gud						
+23	26	32									Gud						
+23	27	32									Gud						
+23	28	32									Gud						
+23	29	32									Gud						
+23	30	32									Gud						
+23	31	33	havet	P planens platssort byts	?Sinai	?	dag	P	Folket	P	Gud						ort_osaker
+23	32	33			Sinai	P					Gud						
+23	33	33									Gud						
+24	1	34	berg	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Aron,De äldste,Israel,Folket,Josua	P	Gud			Vand(Gud,Mose)	T0 G1		
+24	2	34									Gud						
+24	3	34									Israels barn						
+24	4	34					morgon	T				altare*1		Over(Mose,Some(Ta)) Sova(Mose,false) Over(Mose,None)	T1 G1		
+24	5	34										oxe*2		Vand(Gud,Mose) Over(Gud,Some(Ge)) Over(Gud,Some(AtaSta))	T0 G4		
+24	6	34										skål*1,altare*1					
+24	7	34									Israels barn			Over(Israelsbarn,Some(Ta)) Over(Israelsbarn,Some(Bara)) Vand(Israelsbarn,Mose)	T0 G4		
+24	8	34									Mose			Over(Mose,Some(Ta)) Vand(Mose,Israelsbarn)	T1 G1		
+24	9	34												GaTill(Deäldste,Mose,2.5,false)	T0 G1		
+24	10	34															
+24	11	34												Over(Folket,Some(AtaSta))	T0 G1		
+24	12	34									Gud						
+24	13	34												Over(Mose,None)	T1 G0		
+24	14	34									Mose			Vand(Mose,Gud)	T0 G1		
+24	15	34															
+24	16	34															
+24	17	34										eld*1					
+24	18	34															
+25	1	35	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Folket	P					T0 G1		
+25	2	35									Gud						
+25	3	35									Gud						
+25	4	35									Gud						
+25	5	35									Gud						
+25	6	35									Gud						
+25	7	35									Gud						
+25	8	35									Gud						
+25	9	35									Gud						
+25	10	35									Gud						
+25	11	35									Gud						
+25	12	35									Gud						
+25	13	35									Gud						
+25	14	35									Gud						
+25	15	35									Gud						
+25	16	35									Gud						
+25	17	35									Gud						
+25	18	35									Gud						
+25	19	35									Gud						
+25	20	35									Gud						
+25	21	35									Gud						
+25	22	35									Gud						
+25	23	35									Gud						
+25	24	35									Gud						
+25	25	35									Gud						
+25	26	35									Gud						
+25	27	35									Gud						
+25	28	35									Gud						
+25	29	35									Gud						
+25	30	35									Gud						
+25	31	35									Gud						
+25	32	35									Gud						
+25	33	35									Gud						
+25	34	35									Gud						
+25	35	35									Gud						
+25	36	35									Gud						
+25	37	35									Gud						
+25	38	35									Gud						
+25	39	35									Gud						
+25	40	35									Gud						
+26	1	35									Gud						
+26	2	35									Gud						
+26	3	35									Gud						
+26	4	35									Gud						
+26	5	35									Gud						
+26	6	35									Gud						
+26	7	35									Gud						
+26	8	35									Gud						
+26	9	35									Gud						
+26	10	35									Gud						
+26	11	35									Gud						
+26	12	35									Gud						
+26	13	35									Gud						
+26	14	35									Gud						
+26	15	35									Gud						
+26	16	35									Gud						
+26	17	35									Gud						
+26	18	35									Gud						
+26	19	35									Gud						
+26	20	35									Gud						
+26	21	35									Gud						
+26	22	35									Gud						
+26	23	35									Gud						
+26	24	35									Gud						
+26	25	35									Gud						
+26	26	35									Gud						
+26	27	35									Gud						
+26	28	35									Gud						
+26	29	35									Gud						
+26	30	35									Gud						
+26	31	35									Gud						
+26	32	35									Gud						
+26	33	35									Gud						
+26	34	35									Gud						
+26	35	35									Gud						
+26	36	35									Gud						
+26	37	35									Gud						
+27	1	36	berg	P planens platssort byts	Sinai	P	dag	P	Folket	P	Gud						
+27	2	36									Gud						
+27	3	36									Gud						
+27	4	36									Gud						
+27	5	36									Gud						
+27	6	36									Gud						
+27	7	36									Gud						
+27	8	36									Gud						
+27	9	36									Gud						
+27	10	36									Gud						
+27	11	36									Gud						
+27	12	36									Gud						
+27	13	36									Gud						
+27	14	36									Gud						
+27	15	36									Gud						
+27	16	36									Gud						
+27	17	36									Gud						
+27	18	36									Gud						
+27	19	36									Gud						
+27	20	36									Gud						
+27	21	36									Gud						
+28	1	37	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Folket	P	Gud						
+28	2	37									Gud						
+28	3	37									Gud						
+28	4	37									Gud						
+28	5	37									Gud						
+28	6	37									Gud						
+28	7	37									Gud						
+28	8	37									Gud						
+28	9	37									Gud						
+28	10	37									Gud						
+28	11	37									Gud						
+28	12	37									Gud						
+28	13	37									Gud						
+28	14	37									Gud						
+28	15	37									Gud						
+28	16	37									Gud						
+28	17	37									Gud						
+28	18	37									Gud						
+28	19	37									Gud						
+28	20	37									Gud						
+28	21	37									Gud						
+28	22	37									Gud						
+28	23	37									Gud						
+28	24	37									Gud						
+28	25	37									Gud						
+28	26	37									Gud						
+28	27	37									Gud						
+28	28	37									Gud						
+28	29	37									Gud						
+28	30	37									Gud						
+28	31	37									Gud						
+28	32	37									Gud						
+28	33	37									Gud						
+28	34	37									Gud						
+28	35	37									Gud						
+28	36	37									Gud						
+28	37	37									Gud						
+28	38	37									Gud						
+28	39	37									Gud						
+28	40	37									Gud						
+28	41	37									Gud						
+28	42	37									Gud						
+28	43	37									Gud						
+29	1	37									Gud						
+29	2	37									Gud						
+29	3	37									Gud						
+29	4	37									Gud						
+29	5	37									Gud						
+29	6	37									Gud						
+29	7	37									Gud						
+29	8	37									Gud						
+29	9	37									Gud						
+29	10	37									Gud						
+29	11	37									Gud						
+29	12	37									Gud						
+29	13	37									Gud						
+29	14	37									Gud						
+29	15	37									Gud						
+29	16	37									Gud						
+29	17	37									Gud						
+29	18	37									Gud						
+29	19	37									Gud						
+29	20	37									Gud						
+29	21	37									Gud						
+29	22	37									Gud						
+29	23	37									Gud						
+29	24	37									Gud						
+29	25	37									Gud						
+29	26	37									Gud						
+29	27	37									Gud						
+29	28	37									Gud						
+29	29	37									Gud						
+29	30	37									Gud						
+29	31	37									Gud						
+29	32	37									Gud						
+29	33	37									Gud						
+29	34	37									Gud						
+29	35	37									Gud						
+29	36	37									Gud						
+29	37	37									Gud						
+29	38	37									Gud						
+29	39	37									Gud						
+29	40	37									Gud						
+29	41	37									Gud						
+29	42	37									Gud						
+29	43	37									Gud						
+29	44	37									Gud						
+29	45	37									Gud						
+29	46	37									Gud						
+30	1	37									Gud						
+30	2	37									Gud						
+30	3	37									Gud						
+30	4	37									Gud						
+30	5	37									Gud						
+30	6	37									Gud						
+30	7	37									Gud						
+30	8	37									Gud						
+30	9	37									Gud						
+30	10	37									Gud						
+30	11	37													T0 G1		
+30	12	37									Gud						
+30	13	37									Gud						
+30	14	37									Gud						
+30	15	37									Gud						
+30	16	37									Gud						
+30	17	37													T0 G1		
+30	18	37									Gud						
+30	19	37									Gud						
+30	20	37									Gud						
+30	21	37									Gud						
+30	22	37													T0 G1		
+30	23	37									Gud						
+30	24	37									Gud						
+30	25	37									Gud						
+30	26	37									Gud						
+30	27	37									Gud						
+30	28	37									Gud						
+30	29	37									Gud						
+30	30	37									Gud						
+30	31	37									Gud						
+30	32	37									Gud						
+30	33	37									Gud						
+30	34	37									Gud						
+30	35	37									Gud						
+30	36	37									Gud						
+30	37	37									Gud						
+30	38	37									Gud						
+31	1	37													T0 G1		
+31	2	37									Gud						
+31	3	37									Gud						
+31	4	37									Gud						
+31	5	37									Gud						
+31	6	37									Gud						
+31	7	37									Gud						
+31	8	37									Gud						
+31	9	37									Gud						
+31	10	37									Gud						
+31	11	37									Gud						
+31	12	37													T0 G1		
+31	13	37									Gud						
+31	14	37									Gud						
+31	15	37									Gud						
+31	16	37									Gud						
+31	17	37									Gud						
+31	18	38	berg	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Aron,Folket,Josua	P		tavla*2		Over(Gud,Some(Ge))	T0 G1		
+32	1	38			?Sinai	?					Israels barn			Vand(Israelsbarn,Mose) GaTill(Israelsbarn,Mose,1.8,false) Vand(Israelsbarn,Mose)	T0 G3		ort_osaker
+32	2	38			Sinai	P					Aron			Vand(Aron,Mose)	T1 G0		
+32	3	38												Over(Folket,Some(Ta)) Over(Folket,Some(Bara))	T0 G2		
+32	4	38			?Sinai	?					Israels barn	oxe*1		Over(Aron,Some(Ta)) Vand(Israelsbarn,Mose)	T0 G2		ort_osaker
+32	5	38			Sinai	P					Aron	altare*1		Vand(Aron,Mose)	T1 G1		
+32	6	38					morgon	T						Sova(Folket,false) Over(Folket,None) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(Bara)) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Befalla)) Over(Folket,Some(AtaSta)) Sova(Folket,false) Over(Folket,None)	T0 G6		
+32	7	38			?Sinai	?					Gud						ort_osaker
+32	8	38			Sinai	P					Gud						
+32	9	38									Gud						
+32	10	38									Gud						
+32	11	38			?Sinai	?					Mose			Over(Mose,Some(BeLyft)) Vand(Mose,Gud)	T1 G1		ort_osaker
+32	12	38									Mose			Vand(Mose,Gud)	T0 G1		ort_osaker
+32	13	38			Sinai	P					Mose						
+32	14	38															
+32	15	38										tavla*2		Vand(Mose,Gud) Over(Mose,Some(Bara))	T1 G2		
+32	16	38										tavla*1					
+32	17	38									Josua			Over(Josua,Some(Skrika)) Vand(Josua,Mose)	T0 G1		
+32	18	38									Mose			Vand(Mose,Josua)	T0 G1		
+32	19	38										oxe*1,tavla*1		GaTill(Mose,Josua,1.8,false) GaTill(Mose,Folket,0.9,false) Over(Mose,Some(Befalla)) GaTill(Mose,Folket,0.9,false) Over(Mose,Some(Befalla))	T0 G3		
+32	20	38										oxe*1,eld*1		Over(Mose,Some(Ta)) Over(Israelsbarn,Some(AtaSta))	T0 G2		
+32	21	38									Mose			Vand(Mose,Aron)	T1 G0		
+32	22	38									Aron			Vand(Aron,Mose)	T1 G0		
+32	23	38			?Sinai	?					Aron						ort_osaker
+32	24	38			Sinai	P					Aron						
+32	25	38												Vand(Mose,Folket)	T1 G0		
+32	26	38									Mose			Vand(Mose,Aron) Kom(Mose)	T0 G2		
+32	27	38									Mose			Vand(Mose,Folket)	T0 G1		
+32	28	38															
+32	29	38									Mose						
+32	30	38									Mose			Vand(Mose,Aron)	T1 G0		
+32	31	38									Mose			GaTill(Mose,Aron,1.8,false) Vand(Mose,Aron)	T1 G1		
+32	32	38									Mose						
+32	33	38									Gud						
+32	34	38									Gud						
+32	35	38										oxe*1					
+33	1	39	templet	P planens platssort byts	?Sinai	?	dag	P	Mose,Folket,Israels barn	P	Gud						ort_osaker
+33	2	39			Sinai	P					Gud						
+33	3	39									Gud						
+33	4	39												Min(Folket,-1)	T0 G1		
+33	5	39									Gud						
+33	6	39												Over(Israelsbarn,Some(Ta))	T1 G0		
+33	7	39												Over(Mose,Some(Befalla)) Vand(Mose,Gud)	T0 G3		
+33	8	40	äng	P planens platssort byts	Sinai	P	dag	P	Mose,Josua,Mannen,Folket	P				Vand(Mose,Gud)	T1 G2		
+33	9	40													T0 G1		
+33	10	40												Vand(Mose,Gud) Over(Mose,Some(Knaboja))	T0 G3		
+33	11	40												Vand(Mannen,Mose)	T0 G2		
+33	12	40									Mose			Vand(Mose,Mannen)	T1 G0		
+33	13	40									Mose						
+33	14	40									Gud			Vand(Gud,Mose)	T0 G1		
+33	15	40									Mose			Vand(Mose,Gud)	T0 G1		
+33	16	40									Mose						
+33	17	40									Gud						
+33	18	40									Mose			Vand(Mose,Gud)	T0 G1		
+33	19	40									Gud			Vand(Gud,Mose)	T0 G1		
+33	20	40									Gud			Vand(Gud,Mose)	T0 G1		
+33	21	40									Gud						
+33	22	40									Gud						
+33	23	40									Gud						
+34	1	41	berg	P planens platssort byts	Sinai	P	dag	P	Mose,Folket,Aron,Israels barn,Ledarna	P	Gud						
+34	2	41									Gud						
+34	3	41									Gud						
+34	4	41					morgon	T				stentavlor*2		Over(Gud,Some(Ta))	T0 G2		
+34	5	41															
+34	6	41									Gud						
+34	7	41									Gud						
+34	8	41												Over(Mose,Some(Knaboja))	T1 G1		
+34	9	41									Mose			Vand(Mose,Gud)	T0 G1		
+34	10	41									Gud						
+34	11	41									Gud						
+34	12	41									Gud						
+34	13	41									Gud						
+34	14	41									Gud						
+34	15	41									Gud						
+34	16	41									Gud						
+34	17	41									Gud						
+34	18	41									Gud						
+34	19	41									Gud						
+34	20	41									Gud						
+34	21	41									Gud						
+34	22	41									Gud						
+34	23	41									Gud						
+34	24	41									Gud						
+34	25	41									Gud						
+34	26	41									Gud						
+34	27	41									Gud						
+34	28	41										bröd*1,tavla*1		Over(Gud,Some(AtaSta)) Over(Gud,Some(Ta))	T0 G2		
+34	29	41												GaTill(Folket,Mose,1.8,false)	T1 G1		
+34	30	41												Vand(Aron,Mose) Over(Folket,Some(Rad)) Min(Folket,-1) GaTill(Folket,Mose,1.8,false)	T0 G3		
+34	31	41												Vand(Mose,Folket)	T2 G0		
+34	32	41												GaTill(Israelsbarn,Mose,1.8,false) GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Ge))	T0 G2		
+34	33	41															
+34	34	41												GaTill(Mose,Aron,2.5,false) Vand(Mose,Aron) Over(Israelsbarn,Some(Ta)) GaTill(Israelsbarn,Mose,2.5,false) GaTill(Israelsbarn,Mose,1.8,false) Vand(Aron,Israelsbarn)	T1 G5		
+34	35	41												Vand(Israelsbarn,Mose) GaTill(Mose,Aron,2.5,false) Vand(Mose,Aron)	T1 G2		
+35	1	42	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Folket,Ledarna,Mannen,Hantverkaren,Kvinnorna,Prästen,Juda,Aron,Prästerna	P	Mose			Kom(Mose) Vand(Mose,Folket)	T1 G1		
+35	2	42									Mose						
+35	3	42									Mose						
+35	4	42									Mose			Vand(Mose,Israelsbarn)	T1 G1		
+35	5	42									Mose						
+35	6	42									Mose						
+35	7	42									Mose						
+35	8	42									Mose						
+35	9	42									Mose						
+35	10	42									Mose						
+35	11	42									Mose						
+35	12	42									Mose						
+35	13	42									Mose						
+35	14	42									Mose						
+35	15	42									Mose						
+35	16	42									Mose						
+35	17	42									Mose						
+35	18	42									Mose						
+35	19	42			?Sinai	?					Mose						ort_osaker
+35	20	42			Sinai	P								GaTill(Israelsbarn,Mose,2.5,false)	T0 G1		
+35	21	42										skål*1,säd*1		GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Bara))	T0 G2		
+35	22	42										pengar*1		GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Bara)) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(Bara))	T0 G4		
+35	23	42												Over(Folket,Some(Bara))	T0 G1		
+35	24	42										pengar*1,skål*1,säd*1		Over(Folket,Some(Bara)) GaTill(Folket,Mose,1.8,false) Over(Folket,Some(Bara))	T0 G3		
+35	25	42												Over(Folket,Some(Bara))	T0 G1		
+35	26	42												Vand(Folket,Mose)	T0 G1		
+35	27	42												Over(Ledarna,Some(SittaMark))	T0 G1		
+35	28	42										skål*1,amfora*1,rökelsekar*1					
+35	29	42												Over(Mannen,Some(Bara))	T0 G1		
+35	30	42									Mose			Vand(Mose,Israelsbarn)	T1 G0		
+35	31	42									Mose						
+35	32	42									Mose						
+35	33	42									Mose						
+35	34	42									Mose						
+35	35	42									Mose						
+36	1	42												Over(Ledarna,Some(AtaSta)) Vand(Ledarna,Mose)	T0 G3		
+36	2	42												Vand(Mose,Mannen) GaTill(Mose,Mannen,1.8,false)	T1 G1		
+36	3	42					morgon	P						Over(Ledarna,Some(Ta)) Vand(Ledarna,Mose) Over(Ledarna,Some(Bara))	T0 G3		
+36	4	42					dag	P						Over(Ledarna,Some(Bara))	T0 G1		
+36	5	42									Hantverkaren			Vand(Hantverkaren,Mose)	T0 G2		
+36	6	42									Mose			Over(Mose,Some(Befalla)) Min(Mose,1) Over(Mose,Some(Bara))	T0 G1		
+36	7	42															
+36	8	42															
+36	9	42															
+36	10	42															
+36	11	42												Over(Mannen,Some(SittaMark))	T0 G2		
+36	12	42												Over(Mannen,Some(SittaMark))	T0 G2		
+36	13	42										pengar*1					
+36	14	42										get*2					
+36	15	42															
+36	16	42															
+36	17	42															
+36	18	42															
+36	19	42															
+36	20	42															
+36	21	42															
+36	22	42															
+36	23	42												Over(Mannen,Some(AtaSta))	T0 G1		
+36	24	42										pengar*1					
+36	25	42															
+36	26	42										pengar*1					
+36	27	42												Over(Mannen,Some(AtaSta))	T0 G1		
+36	28	42															
+36	29	42															
+36	30	42										pengar*1					
+36	31	42															
+36	32	42												Over(Mannen,Some(AtaSta))	T0 G1		
+36	33	42															
+36	34	42										pengar*1					
+36	35	42															
+36	36	42										pengar*1					
+36	37	42															
+36	38	42										pengar*1		GaTill(Mannen,Mose,0.7,true)	T0 G1		
+37	1	42															
+37	2	42										pengar*1					
+37	3	42										pengar*1					
+37	4	42										pengar*1					
+37	5	42												Over(Mannen,Some(Bara))	T0 G1		
+37	6	42										pengar*1					
+37	7	42										pengar*1					
+37	8	42															
+37	9	42												Vand(Folket,Mose)	T0 G1		
+37	10	42										bord*1					
+37	11	42										pengar*1					
+37	12	42										pengar*1					
+37	13	42										pengar*1		Over(Mannen,Some(SittaMark))	T0 G1		
+37	14	42										bord*1		Over(Mannen,Some(Bara))	T0 G1		
+37	15	42										bord*1,pengar*1					
+37	16	42										pengar*1,kruka*1,amfora*1,bord*1,fat*1,skål*1					
+37	17	42										pengar*1,skål*1,blomma*1					
+37	18	42															
+37	19	42										skål*3,blomma*1					
+37	20	42										skål*4,blomma*1					
+37	21	42															
+37	22	42										pengar*1					
+37	23	42										lampa*7,pengar*1					
+37	24	42										pengar*1					
+37	25	42															
+37	26	42										pengar*1					
+37	27	42										pengar*1					
+37	28	42										pengar*1					
+37	29	42										rökelsekar*1,skål*1					
+38	1	42															
+38	2	42										altare*1					
+38	3	42										altare*1,kruka*1,amfora*1,skål*1,fyrfat*1					
+38	4	42										altare*1		Over(Mannen,Some(SittaMark))	T0 G1		
+38	5	42															
+38	6	42															
+38	7	42										altare*1		Over(Mannen,Some(Bara))	T0 G1		
+38	8	42												Kom(Folket)	T0 G2		
+38	9	42												Over(Mannen,Some(AtaSta))	T0 G1		
+38	10	42										pengar*1		GaTill(Mannen,Mose,0.7,true)	T0 G1		
+38	11	42										pengar*1		GaTill(Mannen,Mose,0.7,true)	T0 G1		
+38	12	42										pengar*1		GaTill(Mannen,Mose,0.7,true)	T0 G1		
+38	13	42												Over(Mannen,Some(AtaSta))	T0 G1		
+38	14	42															
+38	15	42															
+38	16	42															
+38	17	42										pengar*1		GaTill(Mannen,Mose,0.7,true)	T0 G1		
+38	18	42										tyg*1					
+38	19	42										pengar*1					
+38	20	42															
+38	21	42												GaTill(Mannen,Mose,2.5,false) Over(Mannen,Some(AtaSta))	T0 G2		
+38	22	42															
+38	23	42															
+38	24	42										pengar*1,skål*1,säd*1					
+38	25	42										pengar*1					
+38	26	42										pengar*1					
+38	27	42										pengar*1					
+38	28	42										pengar*1					
+38	29	42										skål*1,säd*1,pengar*1					
+38	30	42										altare*1					
+38	31	42															
+39	1	42			?Sinai	?											ort_osaker
+39	2	42			Sinai	P						pengar*1					
+39	3	42										pengar*1					
+39	4	42												GaTill(Folket,Mose,0.7,true)	T0 G1		
+39	5	42										pengar*1		Over(Folket,Some(SittaMark))	T0 G1		
+39	6	42										pengar*1,sigill*1					
+39	7	42												Over(Mannen,Some(SittaMark))	T0 G1		
+39	8	42										pengar*1					
+39	9	42															
+39	10	42															
+39	11	42															
+39	12	42															
+39	13	42										pengar*1					
+39	14	42										sigill*1					
+39	15	42										kedja*1,pengar*1					
+39	16	42										pengar*1		Over(Folket,Some(SittaMark))	T0 G1		
+39	17	42															
+39	18	42										kedja*1		Over(Folket,Some(SittaMark))	T0 G1		
+39	19	42										pengar*1		Over(Folket,Some(SittaMark))	T0 G1		
+39	20	42										pengar*1					
+39	21	42															
+39	22	42										tyg*1					
+39	23	42															
+39	24	42										granatäpple*1					
+39	25	42										pengar*1,granatäpple*1		Over(Folket,Some(SittaMark))	T0 G1		
+39	26	42										granatäpple*1					
+39	27	42															
+39	28	42												Over(Aron,Some(AtaSta))	T0 G1		
+39	29	42															
+39	30	42										pengar*1,diadem*1,sigill*1					
+39	31	42												GaTill(Folket,Mose,0.7,true)	T0 G1		
+39	32	42															
+39	33	42															
+39	34	42															
+39	35	42															
+39	36	42										bord*1					
+39	37	42										pengar*1,lampa*1,amfora*1					
+39	38	42										altare*1,rökelsekar*1					
+39	39	42															
+39	40	42															
+39	41	42			?Sinai	?								GaTill(Prästen,Mose,0.9,false) Over(Prästen,Some(Ge))	T0 G1		ort_osaker
+39	42	42			Sinai	P											
+39	43	42												Over(Mose,Some(Befalla))	T1 G0		
+40	1	42												Vand(Mose,Prästen)	T0 G1		
+40	2	42									Gud						
+40	3	42									Gud						
+40	4	42									Gud						
+40	5	42									Gud						
+40	6	42									Gud						
+40	7	42									Gud						
+40	8	42									Gud						
+40	9	42									Gud						
+40	10	42									Gud						
+40	11	42									Gud						
+40	12	42									Gud						
+40	13	42									Gud						
+40	14	42									Gud						
+40	15	42									Gud						
+40	16	42															
+40	17	42															
+40	18	42												GaTill(Israelsbarn,Mose,2.5,false)	T0 G1		
+40	19	42												GaTill(Israelsbarn,Mose,0.8,false) Over(Israelsbarn,Some(Rora))	T0 G1		
+40	20	43	äng	P planens platssort byts	Sinai	P	dag	P	Israels barn,Mose	P				Over(Israelsbarn,Some(Ta)) GaTill(Israelsbarn,Mose,0.8,false) Over(Israelsbarn,Some(Rora)) Over(Israelsbarn,Some(SittaMark))	T0 G4		
+40	21	43															
+40	22	44	templet	P planens platssort byts	Sinai	P	dag	P	Mose,Israels barn,Aron,Folket	P		bord*1					
+40	23	44										bröd*1		GaTill(Israelsbarn,Mose,0.8,false) Over(Israelsbarn,Some(Rora))	T0 G1		
+40	24	44										bord*1					
+40	25	44										lampa*1					
+40	26	44										altare*1					
+40	27	44										rökelsekar*1					
+40	28	44															
+40	29	44															
+40	30	44										altare*1		GaTill(Israelsbarn,Mose,0.8,false) Over(Israelsbarn,Some(Rora))	T0 G1		
+40	31	44												GaTill(Mose,Prästen,0.8,false) Over(Mose,Some(Rora))	T0 G1		
+40	32	44										altare*1		GaTill(Folket,Mose,2.5,false) GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora))	T0 G2		
+40	33	44										altare*1		Over(Israelsbarn,Some(SittaMark))	T0 G1		
+40	34	44															
+40	35	44															
+40	36	44															
+40	37	44															
+40	38	44					kväll/natt	T				eld*1					

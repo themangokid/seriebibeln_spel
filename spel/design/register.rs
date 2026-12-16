@@ -18,11 +18,13 @@ pub const KOLUMNER: &[(&str, &str, &str, &str)] = &[
     ("scen", "scenens nummer i boken; ny scen = ny plats", "src/regi.rs takter_ur_plan (H::Plats först i takten)", "T P R"),
     ("plats", "platssorten som ritas (stad, öken, sjöstrand …)", "src/regi.rs plats_byte/plats_ur/serieplats, src/regi.rs regional", "T P R A"),
     ("ort", "orten (Jerusalem, Babel); \"?\" = osäker; A = ärvd där planens ort kom ur en replik", "src/las.rs plan (Plan::ort, Plan::ort_regel), lib/bibeldata_rattelser.tsv", "D P A ?"),
-    ("tid", "tid på dygnet", "src/regi.rs (Takt::kvall ur planens tid)", "P R"),
+    ("tid", "tid på dygnet som spelet visar (dag, morgon, kväll/natt)", "src/regi.rs tid_i, tid_ur_texten (Takt::kvall, Takt::tid_kvitto)", "T A P R"),
     ("i_bild", "personerna i bild i scenen", "src/regi.rs scenens_roller (planens figurer eller texten)", "P T"),
     ("talare", "vem som talar i versen", "src/delning.rs las_talare + lib/talare_rattelser.tsv", "D"),
     ("saker", "föremålen berättaren nämner (sort*antal)", "spel/gen/foremal.rs → src/gen/textsaker.rs → Plan::saker", "T"),
     ("kommer", "resan: de som kommer gående in i en ny scen (\"X drog till Y\")", "src/regi.rs reser → H::Anlander, src/lib.rs", "T"),
+    ("gor", "vad: regissörens handlingar i versen; kvitto T = subjektet står med namn vid verbet, G = gissat (pronomen, fokus), R = texten rättade gissningen", "src/regi.rs subjekt, strikt_subjekt, strikt_objekt, fran_verb", "T G"),
+    ("subjekt", "antal verb med subjekt ur texten (T) och gissade (G), och där texten rättade gissningen (gissning→texten)", "src/regi.rs Takt::subjekt", "T G"),
     ("forslag", "förslag från läget över tiden (inget beslut)", "examples/lage.rs → ut/lage/forslag.tsv", "–"),
 ];
 
@@ -38,6 +40,7 @@ pub const REGLER: &[(&str, &str, bool)] = &[
     ("ort_saknas", "ingen ort för versen", false),
     ("ort_osaker", "orten är osäker (planen säger en, bibeldatan hittar den inte)", false),
     ("ort_hopp", "orten hoppar mer än HOPP_KM från versen före, och berättaren varken nämner den nya orten eller säger att någon går (berättande böcker)", false),
+    ("subjekt_rattat", "texten sa någon annan än regissörens gissning (rättat; visas för granskning)", false),
     ("forslag", "versen ligger i en scen med ett förslag från läget över tiden", false),
 ];
 
@@ -56,4 +59,6 @@ pub const TAK: &[(&str, usize)] = &[
     ("ort_hopp", 137),
     // förslagen är inga fel: verktyget får hitta fler när det blir bättre – inget tak
     ("forslag", usize::MAX),
+    // rättningar är inga fel – de visar var regissören gissade fel förut
+    ("subjekt_rattat", usize::MAX),
 ];
