@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	Abraham,Isak,Jakob,Juda,Tamar,Boas,Isai,Rahab,Rut,David,Salomo,Abia,Asa,Rehabeam,Joram,Josafat,Ahas,Hiskia,Jotam,Josia,Serubbabel,Josef,Maria,Ängeln,Profeten	P		rulle*1					ort_saknas
+1	1	1	äng	P planens platssort		-	dag	P	Abraham,Isak,Jakob,Juda,Tamar,Boas,Isai,Rahab,Rut,David,Salomo,Abia,Asa,Rehabeam,Joram,Josafat,Ahas,Hiskia,Jotam,Josia,Serubbabel,Josef,Maria,Ängeln	P		rulle*1					ort_saknas
 1	2	1												Over(Abraham,Some(Bara)) Over(Isak,Some(Bara)) Over(Jakob,Some(Bara))	T3 P0 D0 G0		ort_saknas
 1	3	1												Over(Juda,Some(Bara))	T0 P0 D0 G3		ort_saknas
 1	4	1												Over(Juda,Some(Bara))	T0 P0 D0 G3		ort_saknas
@@ -34,7 +34,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	8	2			Betlehem	P					Herodes den store			Vand(Herodesdenstore,Jesus)	T0 P0 D2 G0		
 2	9	2												GaTill(Devisemännen,Jesus,2.5,false)	T0 P0 D0 G2		
 2	10	2												Vand(Devisemännen,Jesus)	T0 P0 D0 G1		
-2	11	3	hus	T texten: någon går dit	Betlehem	P	dag	P	Maria,De vise männen,Herodes den store,Ängeln,Josef,Egypten,Profeten,Jeremia,Rakel	P		pengar*1,rökelsekar*1		Over(Devisemännen,Some(Knaboja))		Herodes den store:död	forslag
+2	11	3	hus	T texten: någon går dit	Betlehem	P	dag	P	Maria,De vise männen,Herodes den store,Ängeln,Josef,Egypten,Jeremia,Profeten,Rakel	P		pengar*1,rökelsekar*1		Over(Devisemännen,Some(Knaboja))		Herodes den store:död	forslag
 2	12	3												Over(Devisemännen,Some(Ta))	T0 P0 D0 G1	Herodes den store:död	forslag
 2	13	3									Ängeln			Vand(Ängeln,Herodesdenstore)	T0 P0 D1 G0	Herodes den store:död	forslag
 2	14	3			Egypten	P	kväll/natt	T						Sova(Ängeln,false) Over(Ängeln,None)		Herodes den store:död	forslag
@@ -137,7 +137,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	46	12									Jesus						
 5	47	12									Jesus						
 5	48	12									Jesus						
-6	1	13	äng	P planens platssort byts	Kapernaum	P	dag	P	Jesus,De skriftlärda,Folket	P	Jesus						
+6	1	13	äng	P planens platssort byts	Kapernaum	P	dag	P	Jesus,Folket,De skriftlärda	P	Jesus						
 6	2	13									Jesus						
 6	3	13									Jesus						
 6	4	13									Jesus						

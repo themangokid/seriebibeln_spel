@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	örtagård	P planens platssort		-	dag	P	Ahas,Amos,Jesaja,Juda	P				Vand(Jesaja,Amos)			ort_saknas,subjekt_rattat
+1	1	1	örtagård	P planens platssort		-	dag	P	Ahas,Amos,Juda,Jesaja	P				Vand(Jesaja,Amos)			ort_saknas,subjekt_rattat
 1	2	1									Gud						ort_saknas
 1	3	1									Gud						ort_saknas
 1	4	1									Gud						ort_saknas
@@ -251,7 +251,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	4	14									Israel						
 12	5	14									Israel						
 12	6	14			?Egypten	?					Israel						ort_osaker
-13	1	15	berg	P planens platssort byts	Babylon	D	dag	P	Amos,Jesaja,Egyptens,Männen,Herdarna	P				Vand(Amos,Jesaja)	T0 P0 D0 G1		
+13	1	15	berg	P planens platssort byts	Babylon	D	dag	P	Amos,Egyptens,Männen,Herdarna	P				Vand(Amos,Jesaja)	T0 P0 D0 G1		
 13	2	15			Egypten	P								Over(Amos,Some(Skrika)) GaTill(Egyptens,Jesaja,2.5,false)	T0 P0 D0 G2		
 13	3	15									Gud						
 13	4	15									Gud						
@@ -328,7 +328,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	12	21												Vand(Folket,Jesaja) Over(Folket,Some(Peka)) GaTill(Hesbon,Jesaja,1.8,false) Over(Hesbon,Some(BeLyft))	T0 P0 D0 G3		
 16	13	21															
 16	14	21									Gud			Vand(Gud,Jesaja)	T0 P0 D1 G0		
-17	1	22	äng	P planens platssort byts	Damaskus	D	dag	P	Israel,Israels barn,Den stora skaran,Folket	P	Gud						
+17	1	22	äng	P planens platssort byts	Damaskus	D	dag	P	Israel,Den stora skaran,Folket,Israels barn	P	Gud						
 17	2	22			Babylon	P					Gud						
 17	3	22			Damaskus	D					Gud						
 17	4	22			Babylon	P					Gud						
@@ -502,7 +502,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	4	35									Gud						
 27	5	35									Gud						
 27	6	35												Over(ormen,Some(Befalla))	T0 P0 D0 G1		
-27	7	35												GaTill(Israel,Sångarna,0.9,false) Over(Israel,Some(Befalla))	T0 P0 D0 G1		
+27	7	35															
 27	8	35												Vand(Kvinnorna,Jesaja) Storm(1.0)	T0 P0 D0 G2		
 27	9	35												Over(Israel,Some(Ta))	T0 P0 D0 G1		
 27	10	36	öken	P planens platssort byts	Jerusalem	P	dag	P	Sångarna,Kvinnorna,Israels barn	P				Over(Sångarna,Some(Ligga)) Over(Sångarna,Some(AtaSta))	T0 P0 D0 G2		
@@ -931,7 +931,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 45	23	60									Gud						
 45	24	60									Gud			Vand(Gud,Hiskia)	T0 P0 D1 G0		
 45	25	60									Gud						
-46	1	60												Over(Gud,Some(Bara))	T0 P0 D0 G1		
+46	1	60															
 46	2	60												GaTill(Öborna,Hiskia,1.2,false) Over(Öborna,Some(Knaboja)) GaTill(Öborna,Hiskia,2.5,false)	T0 P0 D0 G2		
 46	3	60									Gud						
 46	4	60									Gud						

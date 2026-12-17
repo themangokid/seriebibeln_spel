@@ -237,7 +237,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	22	18									Jesus			Vand(Jesus,Deskriftlärda)	T0 P0 D3 G0		
 5	23	18									Jesus			Vand(Jesus,Deskriftlärda)	T0 P0 D1 G0		
 5	24	18									Jesus						
-5	25	18												GaTill(Jesus,Deskriftlärda,0.9,false) Over(Jesus,Some(Ge)) Over(Jesus,Some(Ta)) Over(Jesus,Some(Ligga)) GaTill(Jesus,Deskriftlärda,2.5,false) Over(Jesus,Some(Befalla))	T0 P3 D0 G2		
+5	25	18												GaTill(Jesus,Deskriftlärda,0.9,false) Over(Jesus,Some(Ge)) Over(Jesus,Some(Ta)) GaTill(Jesus,Deskriftlärda,2.5,false) Over(Jesus,Some(Befalla))	T0 P2 D0 G2		
 5	26	18									Alla			Over(Alla,Some(Befalla)) Vand(Alla,Deskriftlärda)	T0 P0 D2 G0		
 5	27	18									Jesus			GaTill(Jesus,Deskriftlärda,2.5,false) Over(Jesus,Some(SittaMark)) Vand(Jesus,Deskriftlärda)	T0 P0 D3 G0		
 5	28	18												GaBort(Jesus) GaTill(Jesus,Deskriftlärda,2.5,false) GaTill(Jesus,Deskriftlärda,1.8,false)	T0 P0 D0 G3		
@@ -263,7 +263,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	9	19									Jesus			Vand(Jesus,Fariséerna)	T0 P0 D1 G0		
 6	10	19									Jesus			Vand(Jesus,Fariséerna)	T0 P0 D2 G0		
 6	11	19												Vand(Fariséerna,Mannen)	T0 P0 D0 G1		
-6	12	20	berg	T texten: någon går dit	Kapernaum	P	kväll/natt	P	Andreas,Filippus,Jakob,Johannes,Petrus,Bartolomeus,Tomas,Matteus,Judas Iskariot,De äldste,Jesus,Folket	P							
+6	12	20	berg	T texten: någon går dit	Kapernaum	P	kväll/natt	P	Andreas,Filippus,Jakob,Johannes,Bartolomeus,Tomas,Matteus,Judas Iskariot,De äldste,Jesus,Folket	P							
 6	13	20					dag	P						Vand(Gud,Deäldste)	T0 P0 D0 G2		
 6	14	20												Vand(Gud,Deäldste)	T0 P0 D0 G1		
 6	15	20															
@@ -302,7 +302,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	48	20									Jesus						
 6	49	20									Jesus						
 7	1	21	stad	T texten: någon går dit	Kapernaum	P	dag	P	Folket,Jesus,De äldste,Judarna,Judas Iskariot,Hövitsmannen,Soldaterna	P				Vand(Folket,Deäldste)			subjekt_rattat
-7	2	21												Over(Jesus,Some(SittaMark)) Over(Jesus,Some(Ligga))	T0 P0 D0 G2		
+7	2	21												Over(Jesus,Some(Ligga))	T0 P0 D0 G1		
 7	3	21												Vand(Jesus,Deäldste) Over(JudasIskariot,Some(Be)) GaTill(Jesus,Deäldste,1.8,false) GaTill(Jesus,Deäldste,0.8,false) Over(Jesus,Some(Rora))			subjekt_rattat
 7	4	21									De äldste			Kom(Folket) Over(Deäldste,Some(BeLyft)) Vand(Deäldste,JudasIskariot)	T0 P0 D2 G0		
 7	5	21									De äldste						
@@ -904,7 +904,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	17	94									Jesus			Vand(Jesus,Petrusm.fl.)	T0 P0 D2 G0		
 20	18	94									Jesus						
 20	19	94												GaTill(Deskriftlärda,Petrusm.fl.,2.5,false) GaTill(Deskriftlärda,Petrusm.fl.,0.7,true) Vand(Jesus,Petrusm.fl.)	T1 P0 D0 G0 Översteprästerna→De skriftlärda Översteprästerna→De skriftlärda Folket→Jesus		subjekt_rattat
-20	20	95	åker	P planens platssort byts	Olivberget	P	dag	P	Folket,Jesus,Spejarna	P				Over(Folket,Some(Bara)) Vand(Folket,Petrusm.fl.) Vand(Jesus,Petrusm.fl.)	T0 P1 D0 G2		
+20	20	95	åker	P planens platssort byts	Olivberget	P	dag	P	Folket,Spejarna	P				Over(Folket,Some(Bara)) Vand(Folket,Petrusm.fl.)	T0 P0 D0 G2		
 20	21	96	örtagård	P planens platssort byts	Olivberget	P	dag	P	Spejarna,Jesus,Folket,Sadducéerna,De skriftlärda,David,Lärjungarna	P	Spejarna			Vand(Spejarna,Petrusm.fl.)	T0 P0 D2 G0		
 20	22	96									Spejarna						
 20	23	96												Vand(Jesus,Petrusm.fl.) Over(Jesus,Some(SittaMark))	T0 P0 D0 G2		

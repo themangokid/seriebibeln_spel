@@ -148,5 +148,7 @@ pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
 pub const OMGANGEN_GJORT: &[&str] = &[
     "GT har nu samma vittne som NT: macula-hebrew (hämtad ur Git LFS vid en låst incheckning, CC BY 4.0) säger för ~37 000 verb vem som gör dem; bara de öppna fälten läses (inte SIL-glossorna eller UBS-domänerna).",
     "Hebreiska versnummer följer WLC: 71 kapitel där versindelningen skiljer sig från vår text (Joel, Malaki, psalmrubriker …) hoppas över i stället för att gissas.",
-    "Mätprovet mäter nu också GT-berättelsen (1 Mos – Ester): 75,6 % med bara våra regler, 88,5 % med vittnet. David och Goljat, Abraham och Isak, Saul mot ammoniterna går nu åt rätt håll.",
+    "Mätprovet mäter nu också GT-berättelsen (1 Mos – Ester): 75,6 % med bara våra regler, 88,5 % med vittnet.",
+    "Ur skärmbilderna: den som bara nämns i en bisats (\"som Jakob gav åt sin son Josef\") kommer inte längre i bild – i Joh 4:7 står kvinnan vid brunnen, inte Josef.",
+    "\"Och han föll\" efter en träff är den träffade (Goljat ligger, inte David); träffas någon okänd faller ingen.",
 ];
