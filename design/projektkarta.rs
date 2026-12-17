@@ -140,13 +140,14 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Verb där regissören gissar vem som gör det", 12912.0, 11623.0, "st", "ner", "examples/register.rs"),
-    ("Verb där vi säkert vet vem som gör det", 7127.0, 7381.0, "st", "upp", "examples/register.rs"),
-    ("Verb om någon annan (\"alla dem som kom\") som gavs en person i scenen", 671.0, 0.0, "st", "ner", "examples/register.rs"),
+    ("Handlingar av eller mot folk som aldrig talar (ammoniterna, amalekiterna …)", 0.0, 280.0, "st", "upp", "examples/register.rs"),
+    ("Verb där texten säger vem det riktas mot", 729.0, 798.0, "st", "upp", "examples/register.rs"),
+    ("Verb där texten säger vem som gör det (namn eller grupp)", 1053.0, 1136.0, "st", "upp", "examples/register.rs"),
+    ("Verb där regissören gissar vem som gör det", 11623.0, 11510.0, "st", "ner", "examples/register.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "Samma person gör nästa verb i satsen när ingen ny står emellan (\"Simson gick … och fångade … och band\"), men inte ur en bisats (\"som Mose sa till honom och stred\" är Josua).",
-    "Verbet direkt efter \"som\" görs av ordet före: en roll (\"allt folket som såg detta\"), annars ingen i scenen – förut fick Jesus lägga änkans mynt och Paulus ta emot sig själv.",
-    "\"åt\" är prepositionen (\"gav åt Esau\", \"byggde ett altare åt HERREN\") utom när någon står före och äter – ett par hundra falska måltider borta.",
+    "21 folk som texten låter handla men som aldrig talar har fått en grupp (ammoniterna, amalekiterna, kaldeerna, syrierna …), ur texten: ord på -iterna/-eerna minst tio gånger och \"Ammons barn\", \"Gads barn\"; samma folk blir ett alias (israeliterna = Israels barn, ammons barn = ammoniterna). Israels barn är nu en grupp, inte en man.",
+    "Ett sådant folk kommer i bild bara när det handlar eller någon går mot det – inte när det räknas upp; det är \"de\" bara i versen och versen efter. En grupp som heter som en ort (Aroer, Gaza) blir aldrig \"de\".",
+    "\"… och slog ammoniterna\": målet efter \"och\" + verb; \"slog dem\" riktas mot en grupp, aldrig en ensam person (Jos 10:10).",
 ];

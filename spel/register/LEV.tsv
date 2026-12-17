@@ -710,7 +710,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	8	1									Gud						ort_saknas
 24	9	1									Gud						ort_saknas
 24	10	1												GaTill(Israelsbarn,Mose,2.5,false) GaTill(Mannen,Mose,1.8,false)	T0 P0 D0 G2		ort_saknas
-24	11	1												Vand(Mannen,Mose) GaTill(Folket,Mose,2.5,false)	T0 P0 D0 G2		ort_saknas
+24	11	1												Vand(Mannen,Mose) GaTill(Israelsbarn,Mose,2.5,false)	T0 P0 D0 G2		ort_saknas
 24	12	2	fängelse	T texten: någon går dit		-	dag	P	Mose,Israels barn,Folket	P							ort_saknas
 24	13	2												Vand(Mose,Mannen)	T0 P0 D0 G1		ort_saknas
 24	14	2									Gud						ort_saknas
@@ -723,7 +723,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	21	2									Gud						ort_saknas
 24	22	2									Gud						ort_saknas
 24	23	2													T1 P0 D0 G1		ort_saknas
-25	1	2			Sinai	P								Vand(Mose,Mannen)	T0 P0 D0 G1		
+25	1	2			Sinai	P									T0 P0 D0 G1		
 25	2	2									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
 25	3	2									Gud						
 25	4	2									Gud						
@@ -824,7 +824,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 26	44	2									Gud						
 26	45	2									Gud						
 26	46	2															
-27	1	2												Vand(Mose,Gud)	T0 P0 D0 G1		
+27	1	2												Vand(Mose,Mannen)	T0 P0 D0 G1		
 27	2	2									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
 27	3	2									Gud						
 27	4	2									Gud						
@@ -857,4 +857,4 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	31	2									Gud						
 27	32	2									Gud						
 27	33	2									Gud						
-27	34	2												Over(Folket,Some(Befalla)) Min(Folket,1)			
+27	34	2												Over(Israelsbarn,Some(Befalla)) Min(Israelsbarn,1)			
