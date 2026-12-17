@@ -1,6 +1,6 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	stad	P planens platssort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Israels barn,Daniel,Mannen,Asarja,Hananja,Hovmannen,Ämbetsmannen,Kores,Männen	P				GaTill(Nebukadnessar,Ämbetsmannen,1.8,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
-1	2	1										kruka*1,amfora*1		GaTill(Kungen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
+1	1	1	stad	P planens platssort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Israels barn,Daniel,Mannen,Asarja,Hananja,Hovmannen,Ämbetsmannen,Kores,Männen	P				GaTill(Nebukadnessar,Ämbetsmannen,1.8,false) Over(Nebukadnessar,Some(Befalla))	T0 P0 D0 G1 Kungen→Nebukadnessar		subjekt_rattat
+1	2	1										kruka*1,amfora*1		GaTill(Nebukadnessar,Ämbetsmannen,2.5,false)			subjekt_rattat
 1	3	1												Over(Kungen,Some(Befalla)) Min(Kungen,1) GaTill(Kungen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
 1	4	1												GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge))	T0 P0 D0 G1		
 1	5	1										amfora*1		Over(Kungen,Some(AtaSta)) Over(Mannen,Some(Befalla)) Min(Mannen,1)	T0 P0 D0 G1		
@@ -20,7 +20,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	19	1															
 1	20	1												GaTill(Daniel,Ämbetsmannen,1.8,false)	T0 P0 D0 G1		
 1	21	1															
-2	1	2	berg	P planens platssort byts	Jerusalem	P	dag	P	Nebukadnessar,Kungen,Daniel,Stjärntydarna,Mannen,Arjok,Männen	P				Sova(Nebukadnessar,true)	T0 P0 D0 G1		
+2	1	2	berg	P planens platssort byts	Jerusalem	P	dag	P	Nebukadnessar,Kungen,Daniel,Stjärntydarna,Arjok,Männen	P				Sova(Nebukadnessar,true)	T0 P0 D0 G1		
 2	2	2												Over(Kungen,Some(Befalla)) Min(Kungen,1) Vand(Daniel,Ämbetsmannen) GaTill(Daniel,Ämbetsmannen,1.8,false)	T0 P0 D0 G3		
 2	3	2									Nebukadnessar						
 2	4	2									Stjärntydarna						
@@ -32,12 +32,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	10	2									Stjärntydarna			Vand(Stjärntydarna,Ämbetsmannen)	T0 P0 D1 G0		
 2	11	2									Stjärntydarna						
 2	12	2			Babylon	P								Over(Kungen,Some(Befalla)) Min(Kungen,1)			
-2	13	2												GaTill(Kungen,Ämbetsmannen,2.5,false) GaTill(Mannen,Ämbetsmannen,2.5,false)	T0 P0 D0 G2		
+2	13	2												GaTill(Daniel,Ämbetsmannen,2.5,false)			subjekt_rattat
 2	14	2												Vand(Daniel,Ämbetsmannen)	T1 P0 D0 G0		
 2	15	2									Daniel			Over(Daniel,Some(Ta)) Vand(Daniel,Arjok) Vand(Arjok,Ämbetsmannen)	T1 P0 D2 G0		
-2	16	2												GaTill(Daniel,Ämbetsmannen,2.5,false) GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge)) GaTill(Arjok,Ämbetsmannen,0.9,false) Over(Arjok,Some(Ge))	T1 P0 D0 G2		
-2	17	3	hus	T texten: någon går dit	Babylon	P	dag	P	Asarja,Daniel,Hananja,Stjärntydarna,Arjok,Kungen,Nebukadnessar,Mannen	P			Daniel	Anlander(Daniel)			
-2	18	3												Over(Stjärntydarna,Some(BeLyft))	T0 P0 D0 G1		
+2	16	2												GaTill(Daniel,Ämbetsmannen,2.5,false) GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge)) GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge))	T1 P0 D0 G1 Arjok→Daniel		subjekt_rattat
+2	17	3	hus	T texten: någon går dit	Babylon	P	dag	P	Asarja,Daniel,Hananja,Arjok,Kungen,Nebukadnessar,Mannen	P			Daniel	Anlander(Daniel)			
+2	18	3												Over(Hananja,Some(BeLyft))			subjekt_rattat
 2	19	3					kväll/natt	T						Over(Daniel,Some(Befalla))	T1 P0 D0 G0		
 2	20	3									Daniel			Over(Daniel,Some(Ta)) Vand(Daniel,Asarja)	T0 P0 D2 G0		
 2	21	3									Daniel						
@@ -240,7 +240,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	15	9												Vand(Daniel,Männen) Over(Mannen,None)	T0 P0 D0 G2		
 8	16	9			Susans	D					Rösten						ort_hopp
 8	17	9			Susans	A					Gabriel						
-8	18	9			Babylon	P								Vand(Mannen,Männen) Over(Mannen,Some(Ligga)) GaTill(Mannen,Männen,0.8,false) Over(Mannen,Some(Rora)) GaTill(Mannen,Männen,2.5,false)	T0 P0 D0 G4		
+8	18	9			Babylon	P								Vand(Gabriel,Männen) Over(Gabriel,Some(Ligga)) GaTill(Gabriel,Männen,0.8,false) Over(Gabriel,Some(Rora)) GaTill(Gabriel,Männen,2.5,false)			subjekt_rattat
 8	19	9									Gabriel			Vand(Gabriel,Männen)	T0 P0 D1 G0		
 8	20	9			?Babylon	?					Gabriel						ort_osaker
 8	21	9									Gabriel						ort_osaker
@@ -252,7 +252,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	27	9												Over(Daniel,Some(Ligga)) Sova(Kungen,false) Over(Kungen,None)	T0 P0 D0 G2		
 9	1	9															
 9	2	9			Jerusalem	D								Vand(Ahasveros,Männen) Over(Jeremia,Some(Ligga))	T0 P0 D0 G2		
-9	3	9			Babylon	P						säck*1		Vand(Gud,Männen)	T0 P0 D0 G3		
+9	3	9			Babylon	P						säck*1		Vand(Daniel,Männen) GaTill(Daniel,Männen,2.5,false)			subjekt_rattat
 9	4	9												Over(Gud,Some(Be)) Vand(Gud,Männen) Over(Gud,Some(Bara))	T0 P0 D0 G3		
 9	5	9															
 9	6	9												Vand(Profeterna,Männen)	T0 P0 D0 G1		
@@ -262,7 +262,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	10	9			Babylon	P									T0 P0 D0 G1		
 9	11	9															
 9	12	9			Jerusalem	D								Vand(Israel,Männen) GaTill(Israel,Männen,1.8,false)	T0 P0 D0 G2		
-9	13	9			Babylon	P								GaTill(Israel,Männen,1.8,false) Over(Israel,Some(Be)) Over(Gud,Some(Ge))	T0 P0 D0 G2		
+9	13	9			Babylon	P								GaTill(Daniel,Männen,1.8,false) Over(Israel,Some(Be)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Ge))			subjekt_rattat
 9	14	9															
 9	15	9			?Babylon	?											ort_osaker
 9	16	9			Jerusalem	D								Over(Egyptens,Some(BeLyft))	T0 P0 D0 G1		
@@ -277,7 +277,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	25	9									Gabriel						
 9	26	9									Gabriel						
 9	27	9									Gabriel						
-10	1	9			?Babylon	?								GaTill(Kores,Männen,0.9,false) Over(Kores,Some(Ge)) Vand(Kores,Männen)	T0 P0 D0 G2		ort_osaker
+10	1	9			?Babylon	?								GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Ge)) Vand(Daniel,Männen)			ort_osaker,subjekt_rattat
 10	2	9			Babylon	P											
 10	3	9										amfora*1					
 10	4	10	sjöstrand	T texten: någon går dit	?Babylon	?	dag	P	Mannen,Daniel,Egyptens	P							ort_osaker

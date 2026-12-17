@@ -37,28 +37,28 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	14	3					kväll/natt	T						GaTill(Ester,Ahasveros,2.5,false)	T0 P0 D0 G1		ort_saknas
 2	15	3												GaTill(Ester,Ahasveros,1.8,false)	T1 P0 D0 G0		ort_saknas
 2	16	3															ort_saknas
-2	17	3												GaTill(Ester,Ahasveros,1.8,false) Over(Kungen,Some(SittaMark))	T0 P1 D0 G1 Kungen→Ester		ort_saknas,subjekt_rattat
+2	17	3												GaTill(Ester,Ahasveros,1.8,false) Over(Ester,Some(SittaMark))	T0 P1 D0 G0 Kungen→Ester Kungen→Ester		ort_saknas,subjekt_rattat
 2	18	3												GaTill(Kungen,Ahasveros,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G1		ort_saknas
 2	19	3															ort_saknas
 2	20	3															ort_saknas
 2	21	3												Over(Mordokaj,Some(SittaMark)) GaTill(Ahasveros,Mannen,2.5,false)	T1 P0 D0 G1		ort_saknas
 2	22	3												Vand(Mordokaj,Ahasveros)	T0 P0 D0 G2		ort_saknas
 2	23	3															ort_saknas
-3	1	4	stad	P planens platssort byts		-	dag	P	Ahasveros,Haman,Kungen,Mordokaj,King Xerxes tjänare,Tjänarna,Mannen,Ledarna,Budbärarna,Judarna,Folket,Drottningen,Ester	P							ort_saknas
-3	2	4												GaTill(Haman,Ahasveros,1.2,false) Over(Haman,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
+3	1	4	stad	P planens platssort byts		-	dag	P	Ahasveros,Haman,Kungen,Mordokaj,King Xerxes tjänare,Mannen,Ledarna,Budbärarna,Judarna,Folket,Drottningen,Ester	P							ort_saknas
+3	2	4												GaTill(Mordokaj,Ahasveros,1.2,false) Over(Mordokaj,Some(Knaboja))			ort_saknas,subjekt_rattat
 3	3	4									King Xerxes tjänare			Vand(KingXerxestjänare,Ahasveros)	T0 P0 D1 G0		ort_saknas
-3	4	4												Vand(Ahasveros,Tjänarna) Vand(Tjänarna,Ahasveros)	T0 P0 D0 G2		ort_saknas
+3	4	4												Vand(Mordokaj,Tjänarna) Vand(Mordokaj,Ahasveros)			ort_saknas,subjekt_rattat
 3	5	4															ort_saknas
 3	6	4												GaTill(Haman,Ahasveros,2.5,false)	T1 P0 D0 G0		ort_saknas
 3	7	4										lott*1		GaTill(Mannen,Ahasveros,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Ahasveros)	T0 P0 D0 G2		ort_saknas
 3	8	4									Haman			Vand(Haman,Ahasveros)	T0 P0 D1 G0		ort_saknas
 3	9	4									Haman						ort_saknas
-3	10	4												GaTill(Kungen,Haman,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G1		ort_saknas
+3	10	4												GaTill(Haman,Kungen,0.9,false) Over(Haman,Some(Ge))			ort_saknas,subjekt_rattat
 3	11	4									Ahasveros						ort_saknas
 3	12	4															ort_saknas
 3	13	4										brev*1		Over(Ahasveros,Some(Ta))	T0 P0 D0 G1		ort_saknas
 3	14	4															ort_saknas
-3	15	4												GaTill(Budbärarna,Ahasveros,2.5,false)	T0 P0 D0 G1		ort_saknas
+3	15	4												GaTill(Haman,Ahasveros,2.5,false)			ort_saknas,subjekt_rattat
 4	1	4										säck*1		Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
 4	2	4												Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
 4	3	4										säck*1		Min(Judarna,-1) Over(Folket,Some(Ligga))	T0 P0 D0 G4		ort_saknas
@@ -77,14 +77,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	16	4									Ester						ort_saknas
 4	17	4												GaTill(Mordokaj,Ahasveros,2.5,false)	T1 P0 D0 G0		ort_saknas
 5	1	5	palats	T texten: någon går dit		-	dag	P	Ester,Kungen,Mannen,Ahasveros,Haman,Mordokaj,Seres och Vännerna,Tjänarna	P				Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
-5	2	5										stav*1		Over(Kungen,None) GaTill(Ester,Ahasveros,1.8,false) GaTill(Ester,Ahasveros,0.8,false) Over(Ester,Some(Rora))	T1 P0 D0 G2		ort_saknas
+5	2	5										stav*1		Over(Ester,None) GaTill(Ester,Ahasveros,1.8,false) GaTill(Ester,Ahasveros,0.8,false) Over(Ester,Some(Rora))	T1 P0 D0 G1 Kungen→Ester		ort_saknas,subjekt_rattat
 5	3	5									Ahasveros						ort_saknas
 5	4	5									Ester			Vand(Ester,Ahasveros)	T0 P0 D1 G0		ort_saknas
 5	5	5									Ahasveros						ort_saknas
 5	6	5									Ahasveros	amfora*1		Vand(Ahasveros,Ester)	T0 P0 D1 G0		ort_saknas
 5	7	5									Ester			Vand(Ester,Ahasveros)	T0 P0 D2 G0		ort_saknas
 5	8	5									Ester						ort_saknas
-5	9	5												GaTill(Haman,Ahasveros,0.8,false) Over(Haman,Some(Rora))	T0 P0 D0 G1		ort_saknas
+5	9	5												GaTill(Mordokaj,Ahasveros,0.8,false) Over(Mordokaj,Some(Rora))			ort_saknas,subjekt_rattat
 5	10	5												GaTill(Haman,Ahasveros,1.8,false) Vand(Haman,Ahasveros)	T0 P0 D0 G3		ort_saknas
 5	11	5												Vand(Haman,Ahasveros)	T0 P0 D0 G1		ort_saknas
 5	12	5									Haman			Vand(Haman,Ahasveros)	T0 P0 D1 G0		ort_saknas
@@ -110,11 +110,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	4	6									Ester						ort_saknas
 7	5	6									Ahasveros			Vand(Ahasveros,Haman)	T0 P0 D2 G0		ort_saknas
 7	6	6									Ester			Vand(Ester,Haman)	T0 P0 D1 G0		ort_saknas
-7	7	6										amfora*1		GaTill(Kungen,Haman,2.5,false) Over(Haman,None) Vand(Kungen,Haman)	T1 P0 D0 G2		ort_saknas
+7	7	6										amfora*1		GaTill(Haman,Kungen,2.5,false) Over(Haman,None) Vand(Haman,Kungen)	T1 P0 D0 G0 Kungen→Haman Kungen→Haman		ort_saknas,subjekt_rattat
 7	8	6									Ahasveros	amfora*1,säng*1		Over(Ester,Some(SittaMark))	T1 P0 D0 G0		ort_saknas
 7	9	6									Harbona,Ahasveros						ort_saknas
-7	10	6												GaTill(SeresochVännerna,Haman,0.9,false) Over(SeresochVännerna,Some(Ge)) GaTill(SeresochVännerna,Haman,0.8,false) Over(SeresochVännerna,Some(Rora))	T0 P0 D0 G2		ort_saknas
-8	1	6												GaTill(Mordokaj,Haman,1.8,false)	T0 P0 D0 G1		ort_saknas
+7	10	6												GaTill(Haman,SeresochVännerna,0.9,false) Over(Haman,Some(Ge)) GaTill(Haman,SeresochVännerna,0.8,false) Over(Haman,Some(Rora))			ort_saknas,subjekt_rattat
+8	1	6												GaTill(Haman,Mordokaj,1.8,false)			ort_saknas,subjekt_rattat
 8	2	7	hus	T texten: någon går dit		-	dag	P	Ester,Haman,Kungen,Mordokaj,Judarna,Ahasveros,Furstarna,Mannen,Folken	P				GaTill(Kungen,Mordokaj,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G1		ort_saknas
 8	3	7												Over(Ester,Some(Knaboja))			ort_saknas
 8	4	7												Sova(Ester,false) Over(Ester,None) GaTill(Ester,Haman,1.8,false)	T1 P0 D0 G0		ort_saknas
@@ -123,7 +123,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	7	7									Ahasveros			Vand(Ahasveros,Haman)	T0 P0 D1 G0		ort_saknas
 8	8	7									Ahasveros						ort_saknas
 8	9	7															ort_saknas
-8	10	7										brev*1,häst*1		Vand(Ahasveros,Haman)	T0 P0 D0 G1		ort_saknas
+8	10	7										brev*1,häst*1		Vand(Mordokaj,Haman)			ort_saknas,subjekt_rattat
 8	11	7										brev*1		Kom(Kungen) Over(Kungen,Some(Ta))	T0 P0 D0 G2		ort_saknas
 8	12	7															ort_saknas
 8	13	7															ort_saknas
@@ -154,7 +154,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	21	9															ort_saknas
 9	22	9												Vand(Judarna,Haman) GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Ge))	T0 P0 D0 G2		ort_saknas
 9	23	9															ort_saknas
-9	24	9										lott*1		GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Befalla)) Vand(Judarna,Haman)	T0 P0 D0 G2		ort_saknas
+9	24	9										lott*1		GaTill(Haman,Judarna,0.9,false) Over(Haman,Some(Befalla)) Vand(Haman,Judarna)			ort_saknas,subjekt_rattat
 9	25	9												GaTill(Ester,Haman,1.8,false) Over(Mordokaj,Some(Befalla)) Min(Mordokaj,1)	T1 P0 D0 G0		ort_saknas
 9	26	9										brev*1		Vand(Judarna,Haman)	T0 P0 D0 G2		ort_saknas
 9	27	9															ort_saknas

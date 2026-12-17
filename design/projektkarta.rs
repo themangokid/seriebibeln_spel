@@ -131,7 +131,6 @@ pub const KALLOR_FRAGOR: &[(&str, &str, &str, &str)] = &[
 
 /// nästa steg just nu, kort (översikten, gen/oversikt.rs) – det som gör de gula korten gröna
 pub const NASTA_NU: &[&str] = &[
-    "GT – glöm inte: samma vittne för Gamla testamentet ur macula-hebrew (filen måste hämtas först, när du säger till); då mäts och rättas regissören i hela Bibeln.",
     "Regissören: \"de\" och \"han\" där varken meningen före eller scenen avgör (~11 100 verb gissas) – MACULA-provet visar vilka regler som hjälper.",
     "Tid och rörelse: resor med \"de\" och att gå därifrån utan att scenen byts.",
     "Versregistret steg 6–8: vad varje scen ska ladda, en granskningssida där du skriver facit, ritkön ur registret.",
@@ -141,12 +140,13 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("NT: regissörens namngivna handlande som MACULA håller med om (med vittnet)", 87.7, 92.5, "%", "upp", "examples/macula_prov.rs"),
-    ("NT: samma utan vittnet – våra egna regler", 81.6, 82.8, "%", "upp", "examples/macula_prov.rs (UTAN_MACULA=1)"),
-    ];
+    ("GT: regissörens namngivna handlande som MACULA håller med om", 75.6, 88.5, "%", "upp", "examples/macula_prov.rs"),
+    ("Gissningar som MACULA rättade (NT + GT)", 391.0, 1520.0, "st", "upp", "examples/register.rs"),
+    ("Verb där regissören gissar vem som gör det", 11120.0, 10001.0, "st", "ner", "examples/register.rs"),
+];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "Mätprovet räknar bara handlingar, inte att tala (talaren är talardatan), och vittnet bara berättarens tredje person – \"kom och lägg händerna på henne\" är någon som ber, inte den som gör något.",
-    "Vittnet når fler namn (\"Peter (Simon)\" → Petrus, flera svenska namn som alternativ) och rättar nu också pronomen och arv – men aldrig en namnlös (\"han bad honom enträget\" är mannen, inte Jesus) och aldrig ett namn som flera bär (Johannes / Johannes döparen – granskningen fann två i bild).",
-    "Ur reglerna: någon i en bisats handlar inte nu (\"som Jakob gav\"), ett anförat namn (\"genom profeten Jesaja\") är inte \"han\", \"en samaritisk kvinna kom\" är Kvinnan, en person som heter som en ort efter \"heter/i/till\" är orten.",
+    "GT har nu samma vittne som NT: macula-hebrew (hämtad ur Git LFS vid en låst incheckning, CC BY 4.0) säger för ~37 000 verb vem som gör dem; bara de öppna fälten läses (inte SIL-glossorna eller UBS-domänerna).",
+    "Hebreiska versnummer följer WLC: 71 kapitel där versindelningen skiljer sig från vår text (Joel, Malaki, psalmrubriker …) hoppas över i stället för att gissas.",
+    "Mätprovet mäter nu också GT-berättelsen (1 Mos – Ester): 75,6 % med bara våra regler, 88,5 % med vittnet. David och Goljat, Abraham och Isak, Saul mot ammoniterna går nu åt rätt håll.",
 ];

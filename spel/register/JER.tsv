@@ -4,7 +4,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	3	1															ort_saknas
 1	4	1												GaTill(Prästerna,Israel,1.8,false) Vand(Prästerna,Israel)	T0 P0 D0 G2		ort_saknas
 1	5	1									Gud						ort_saknas
-1	6	1												Vand(Prästerna,Israel)	T0 P0 D0 G1		ort_saknas
+1	6	1												Vand(Jeremia,Israel)			ort_saknas,subjekt_rattat
 1	7	1									Gud						ort_saknas
 1	8	1									Gud						ort_saknas
 1	9	1									Gud						ort_saknas
@@ -439,7 +439,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	27	19									Gud						
 18	1	19												Vand(Jeremia,Israel)	T0 P0 D0 G1		
 18	2	19									Gud						
-18	3	20	hus	T texten: någon går dit	Silo	P	dag	P	Juda,Folket,Jeremias fiender,Juda och Folket	P							
+18	3	20	hus	T texten: någon går dit	Silo	P	dag	P	Juda,Folket,Jeremias fiender,Jeremia,Juda och Folket	P							
 18	4	20															
 18	5	20												GaTill(Juda,Jeremia,1.8,false) Vand(Juda,Jeremia)	T0 P0 D0 G2		
 18	6	20									Gud						
@@ -456,7 +456,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	17	20									Gud						
 18	18	20									Jeremias fiender			Vand(Jeremiasfiender,Juda)	T0 P0 D1 G0		
 18	19	20												Vand(Jeremiasfiender,Juda) Vand(Folket,Juda)	T0 P0 D0 G3		
-18	20	20												GaTill(Folket,Juda,1.8,false) Over(Folket,None) Vand(Folket,Juda)	T0 P0 D0 G3		
+18	20	20												GaTill(Jeremia,Juda,1.8,false) Over(Jeremia,None) Vand(Jeremia,Juda)			subjekt_rattat
 18	21	20												Over(Folket,Some(Befalla))	T0 P0 D0 G1		
 18	22	20												Vand(Folket,Juda)	T0 P0 D0 G1		
 18	23	20												Vand(Folket,Juda) GaTill(Folket,Juda,1.8,false)	T0 P0 D0 G2		
@@ -588,7 +588,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	9	25									Gud						
 24	10	25									Gud						
 25	1	26	stad	P planens platssort byts	Babylon	P	dag	P	Jeremia,Juda,Kungen,Profeten,Profeterna,Egypten,Farao,Ekron,Gaza,Kungarna,Folket	P							
-25	2	26			Jerusalem	P								Vand(Profeten,Jeremia)	T0 P0 D0 G2		
+25	2	26			Jerusalem	P								Vand(Jeremia,Profeten)			subjekt_rattat
 25	3	26												GaTill(Profeten,Jeremia,1.8,false) Vand(Profeten,Jeremia)	T0 P0 D0 G2		
 25	4	26															
 25	5	26									Jeremia			Vand(Jeremia,Profeten)	T0 P0 D1 G0		
@@ -671,7 +671,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	20	32									Jeremia						
 27	21	33	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda	P							
 27	22	33									Gud						
-28	1	34	äng	P planens platssort byts	Jerusalem	P	dag	P	Hananja,Juda,Profeten,Prästerna,Folket	P				Vand(Profeten,Jeremia) Vand(Prästerna,Jeremia)	T0 P0 D0 G2		
+28	1	34	äng	P planens platssort byts	Jerusalem	P	dag	P	Hananja,Juda,Profeten,Prästerna,Folket	P				Vand(Hananja,Jeremia)			subjekt_rattat
 28	2	34			Babylon	D					Hananja			Vand(Hananja,Jeremia)	T0 P0 D1 G0		
 28	3	34									Hananja						
 28	4	34									Hananja						
@@ -680,10 +680,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	7	35			Jerusalem	P					Jeremia						
 28	8	35									Jeremia						
 28	9	35									Jeremia						
-28	10	35												Over(Profeten,Some(Ge))	T0 P0 D0 G1		
+28	10	35												Over(Hananja,Some(Ge))			subjekt_rattat
 28	11	35			Babylon	D					Hananja			Vand(Hananja,Jeremia)	T0 P0 D2 G0		
 28	12	35			Jerusalem	P								GaTill(Jeremia,Profeten,1.8,false) Vand(Profeten,Jeremia)	T0 P0 D0 G2		
-28	13	35									Jeremia			GaTill(Hananja,Jeremia,2.5,false) Vand(Hananja,Jeremia)	T0 P0 D0 G2		
+28	13	35									Jeremia			GaTill(Jeremia,Hananja,2.5,false) Vand(Jeremia,Hananja)			subjekt_rattat
 28	14	35			Babylon	D					Gud						
 28	15	35			Jerusalem	P					Jeremia						
 28	16	35									Jeremia						
@@ -710,8 +710,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	20	36												Vand(Profeterna,Jeremia)	T0 P0 D0 G2		
 29	21	36												Vand(Sidkia,Jeremia)	T0 P0 D0 G1		
 29	22	36												Vand(Profeterna,Jeremia)	T0 P0 D0 G1		
-29	23	36												Vand(Profeterna,Jeremia)	T0 P0 D0 G1		
-29	24	36												Vand(Semaja,Jeremia)	T0 P0 D0 G2		
+29	23	36												Vand(Ahab,Jeremia)			subjekt_rattat
+29	24	36												Vand(Jeremia,Semaja)			subjekt_rattat
 29	25	36									Jeremia			Vand(Jeremia,Semaja)	T0 P0 D1 G0		
 29	26	36									Gud						
 29	27	36									Gud						
@@ -906,7 +906,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	9	45	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Baruk,Mika,Safan,Furstarna,Sidkia,Jehudi,Elisama m.fl.,Kungen,Jeremia,Profeten,Seraja,Nebukadnessar,Jehukal och Sefanja,Sefanja,Prästen,Folket	P					T0 P0 D0 G1		
 36	10	45												Over(Baruk,Some(Bara))	T1 P0 D0 G0		
 36	11	45															
-36	12	45												GaTill(Safan,Jehudi,2.5,false) Over(Furstarna,Some(SittaMark))	T0 P0 D0 G2		
+36	12	45												GaTill(Mika,Jehudi,2.5,false) Over(Mika,Some(SittaMark))			subjekt_rattat
 36	13	45												Vand(Mika,Jehudi) Over(Baruk,Some(Bara))	T2 P0 D0 G0 Mika→Baruk		subjekt_rattat
 36	14	45									Jehudi			Vand(Jehudi,Sidkia)	T0 P0 D2 G0		
 36	15	45									Elisama m.fl.			Vand(Elisamam.fl.,Jehudi)	T0 P0 D1 G0		
@@ -915,7 +915,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	18	45									Baruk			Vand(Baruk,Jehudi)	T0 P0 D1 G0		
 36	19	45									Elisama m.fl.						
 36	20	45												GaTill(Furstarna,Jehudi,2.5,false) Vand(Elisamam.fl.,Jehudi)	T0 P1 D0 G1 Elisama m.fl.→Furstarna		subjekt_rattat
-36	21	45												GaTill(Kungen,Jehudi,2.5,false) Over(Jehudi,Some(Bara)) Over(Furstarna,None)	T1 P0 D0 G2 Jehudi→Furstarna		subjekt_rattat
+36	21	45												GaTill(Jehudi,Kungen,2.5,false) Over(Jehudi,Some(Bara)) Over(Furstarna,None)	T1 P0 D0 G0 Kungen→Jehudi Kungen→Jehudi Jehudi→Furstarna		subjekt_rattat
 36	22	45															
 36	23	45												Over(Kungen,Some(Ge)) GaTill(Kungen,Jehudi,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
 36	24	45												Over(Kungen,Some(Rad)) Min(Kungen,-1)			
@@ -940,7 +940,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 37	11	46												Over(Sidkia,Some(Ge))	T0 P0 D0 G1		
 37	12	46												GaTill(Jeremia,Sidkia,2.5,false) Over(Jeremia,Some(Ta))	T1 P0 D0 G2		
 37	13	46									Jiria			GaTill(Jiria,Sidkia,1.8,false) Over(Jiria,Some(Befalla)) Vand(Jiria,Sidkia)	T0 P0 D3 G0		
-37	14	46									Jeremia			Vand(Jeremia,Sidkia) GaTill(Jeremia,Sidkia,0.7,true) GaTill(Jeremia,Sidkia,2.5,false)	T0 P0 D1 G2		
+37	14	46									Jeremia			Vand(Jeremia,Sidkia) GaTill(Jiria,Sidkia,0.7,true) GaTill(Jiria,Sidkia,2.5,false)	T0 P0 D1 G0 Jeremia→Jiria Jeremia→Jiria		subjekt_rattat
 37	15	46															
 37	16	46												Over(Jeremia,Some(SittaMark))	T1 P0 D0 G0		
 37	17	46									Jeremia,Sidkia			Vand(Jeremia,Sidkia) GaTill(Jeremia,Sidkia,2.5,false) Vand(Jeremia,Sidkia) Vand(Sidkia,Jeremia)	T0 P0 D4 G0		
@@ -948,7 +948,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 37	19	46									Jeremia						
 37	20	46									Jeremia						
 37	21	47	stad	T texten: någon går dit	Jerusalem	P	dag	P	Jeremia,Sidkia,Gedalja,Sefatja m.fl.,Furstarna,Kungen,Ebed-Melek,Profeten,Juda,Männen	P				Over(Sidkia,Some(Befalla)) Min(Sidkia,1)			
-38	1	47												Vand(Gedalja,Sidkia)	T0 P0 D0 G1		
+38	1	47												Vand(Jeremia,Sidkia)			subjekt_rattat
 38	2	47									Jeremia						
 38	3	47									Gud						
 38	4	47									Sefatja m.fl.						
@@ -974,22 +974,22 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 38	24	47									Sidkia			Vand(Sidkia,Jeremia)	T0 P0 D1 G0		
 38	25	47									Sidkia						
 38	26	47									Sidkia						
-38	27	47												GaTill(Furstarna,Jeremia,1.8,false) Vand(Furstarna,Sidkia) GaBort(Furstarna)	T0 P0 D0 G4		
+38	27	47												GaTill(Jeremia,Furstarna,1.8,false) Vand(Jeremia,Sidkia) GaBort(Jeremia)			subjekt_rattat
 38	28	47												Over(Jeremia,None)	T1 P0 D0 G0		
 39	1	48	stad	P planen: ny ort, samma sort	Jerusalem	P	dag	P	Juda,Nebukadnessar,Furstarna,Hovmannen	P				GaTill(Nebukadnessar,Sidkia,1.8,false) Over(Nebukadnessar,Some(Befalla))	T0 P0 D0 G2		
 39	2	48												Over(Furstarna,Some(Ge))	T0 P0 D0 G1		
 39	3	48												GaTill(Furstarna,Sidkia,1.8,false) Over(Furstarna,Some(SittaMark))	T0 P0 D0 G2		
-39	4	49	väg	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Juda,Sidkia,Nebukadnessar,Furstarna,Kungen,Kaldeerna,Folket	P				Fly(Juda) GaTill(Juda,Sidkia,2.5,false)	T0 P1 D0 G0		
-39	5	49												GaTill(Sidkia,Furstarna,1.8,false) GaTill(Furstarna,Sidkia,2.5,false) Vand(Sidkia,Juda)	T0 P0 D0 G3		
+39	4	49	väg	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Juda,Sidkia,Nebukadnessar,Kungen,Kaldeerna,Folket	P				Fly(Sidkia) GaTill(Sidkia,Juda,2.5,false)			subjekt_rattat
+39	5	49												GaTill(Nebukadnessar,Furstarna,1.8,false) GaTill(Nebukadnessar,Sidkia,2.5,false) Vand(Nebukadnessar,Juda)			subjekt_rattat
 39	6	49												Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
 39	7	49			Babylon	P								Over(Kungen,Some(Befalla)) GaTill(Kungen,Sidkia,0.7,true) GaTill(Kungen,Sidkia,2.5,false)	T0 P0 D0 G3		
 39	8	49												Over(Kaldeerna,Some(Ge))	T0 P0 D0 G1		
 39	9	50	stad	T texten: någon går dit	Babylon	P	dag	P	Befälhavaren,Nebusaradan,Juda,Jeremia,Nebukadnessar,Hovmannen,Gedalja,Safan,Folket	P				GaTill(Nebusaradan,Nebukadnessar,2.5,false)	T1 P0 D0 G0		
-39	10	50												GaTill(Befälhavaren,Nebukadnessar,0.9,false) Over(Befälhavaren,Some(Ge))	T0 P0 D0 G1		
-39	11	50												GaTill(Nebukadnessar,Nebusaradan,0.9,false) Over(Nebukadnessar,Some(Ge)) Vand(Jeremia,Nebukadnessar)	T0 P0 D0 G2		
+39	10	50												GaTill(Nebusaradan,Nebukadnessar,0.9,false) Over(Nebusaradan,Some(Ge))			subjekt_rattat
+39	11	50												GaTill(Nebukadnessar,Nebusaradan,0.9,false) Over(Nebukadnessar,Some(Ge)) Vand(Nebukadnessar,Jeremia)	T0 P0 D0 G1 Jeremia→Nebukadnessar		subjekt_rattat
 39	12	50									Nebukadnessar						
 39	13	50															
-39	14	50												GaTill(Jeremia,Nebukadnessar,2.5,false) GaTill(Jeremia,Nebukadnessar,0.9,false) Over(Jeremia,Some(Ge)) GaTill(Safan,Nebukadnessar,2.5,false)	T0 P0 D0 G3		
+39	14	50												GaTill(Jeremia,Nebukadnessar,2.5,false) GaTill(Jeremia,Nebukadnessar,0.9,false) Over(Jeremia,Some(Ge)) GaTill(Gedalja,Nebukadnessar,2.5,false)	T0 P0 D0 G2 Safan→Gedalja		subjekt_rattat
 39	15	50												GaTill(Jeremia,Nebukadnessar,1.8,false) Vand(Jeremia,Nebukadnessar)	T0 P0 D0 G2		
 39	16	50									Jeremia			GaTill(Jeremia,Nebukadnessar,2.5,false) Vand(Jeremia,Nebukadnessar)	T0 P0 D0 G2		
 39	17	50									Gud						
@@ -1010,23 +1010,23 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 40	14	51									Johanan och Befälhavarna			Vand(Johanan,Nebukadnessar)	T0 P0 D1 G0		
 40	15	51									Johanan			Vand(Johanan,Nebukadnessar)	T0 P0 D2 G0		
 40	16	51									Gedalja			Vand(Gedalja,Nebukadnessar)	T0 P0 D1 G0		
-41	1	52	stad	P planens platssort byts	Mispa	P	dag	P	Gedalja,Ismael,Safan,Nebukadnessar,Judarna,Sikem,Befälhavarna,Männen,Asa,Befälhavaren,Nebusaradan,Ammoniterna,Johanan,Egypten,Folket,Kungen,Jeremia,Profeten,Johanan och Befälhavarna och Folket	P				Storm(1.0) GaTill(Gedalja,Nebukadnessar,1.8,false)	T0 P0 D0 G1		
-41	2	52												GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Gedalja,Nebukadnessar,0.9,false) Over(Gedalja,Some(Befalla)) Over(Nebukadnessar,Some(Ligga))	T1 P0 D0 G2		
+41	1	52	stad	P planens platssort byts	Mispa	P	dag	P	Gedalja,Ismael,Safan,Nebukadnessar,Judarna,Sikem,Befälhavarna,Männen,Asa,Befälhavaren,Nebusaradan,Johanan,Egypten,Kungen,Folket,Jeremia,Profeten,Johanan och Befälhavarna och Folket	P				Storm(1.0) GaTill(Gedalja,Nebukadnessar,1.8,false)	T0 P0 D0 G1		
+41	2	52												GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Ismael,Nebukadnessar,0.9,false) Over(Ismael,Some(Befalla)) Over(Nebukadnessar,Some(Ligga))	T1 P0 D0 G0 Gedalja→Ismael Safan→Ismael		subjekt_rattat
 41	3	52												Over(Ismael,Some(Befalla)) Vand(Gedalja,Nebukadnessar)	T1 P0 D0 G1		
-41	4	52												Vand(Gedalja,Nebukadnessar)	T0 P0 D0 G1		
+41	4	52												Vand(Ismael,Nebukadnessar)			subjekt_rattat
 41	5	52												Over(Gedalja,Some(Ge)) Over(Gedalja,Some(Bara))	T0 P0 D0 G3		
 41	6	52									Ismael			GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Ismael,Nebukadnessar,1.8,false) Min(Ismael,-1) GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Ismael,Nebukadnessar,1.8,false) Vand(Ismael,Nebukadnessar)	T0 P0 D2 G4		
 41	7	52												Over(Befälhavarna,Some(Befalla)) GaTill(Befälhavarna,Männen,0.9,false) Over(Befälhavarna,Some(Befalla))	T0 P0 D0 G2		
 41	8	52									Männen			Vand(Männen,Ismael)	T0 P0 D1 G0		
-41	9	52												Over(Asa,Some(Bara)) Over(Männen,Some(Befalla))	T0 P0 D0 G2		
-41	10	52												GaTill(Ismael,Männen,2.5,false) GaTill(Ammoniterna,Männen,2.5,false) Over(Ammoniterna,Some(Ta))	T1 P0 D0 G3		
+41	9	52												Over(Ismael,Some(Bara)) Over(Ismael,Some(Befalla))			subjekt_rattat
+41	10	52												GaTill(Ismael,Männen,2.5,false) Over(Ismael,Some(Ta))	T1 P0 D0 G0 Ammoniterna→Ismael Ammoniterna→Ismael Ammoniterna→Ismael		subjekt_rattat
 41	11	52												Vand(Johanan,Männen)	T0 P0 D0 G1		
-41	12	52												Over(Männen,Some(Ta)) GaTill(Männen,Ismael,0.9,false) Over(Männen,Some(Ge)) GaTill(Männen,Ismael,0.9,false) Over(Männen,Some(Befalla)) GaTill(Männen,Ismael,1.8,false)	T0 P0 D0 G4		
+41	12	52												Over(Johanan,Some(Ta)) GaTill(Johanan,Ismael,0.9,false) Over(Johanan,Some(Ge)) GaTill(Johanan,Ismael,0.9,false) Over(Johanan,Some(Befalla)) GaTill(Johanan,Ismael,1.8,false)			subjekt_rattat
 41	13	52												Vand(Johanan,Männen)	T0 P0 D0 G1		
 41	14	52												Vand(Johanan,Männen) GaTill(Johanan,Männen,1.8,false) GaTill(Johanan,Männen,2.5,false)	T0 P0 D0 G3		
-41	15	52												Fly(Johanan) GaTill(Ammoniterna,Männen,2.5,false)	T0 P0 D0 G2		
+41	15	52												Fly(Ismael) GaTill(Ismael,Männen,2.5,false)			subjekt_rattat
 41	16	52												Over(Johanan,Some(Ta))	T1 P0 D0 G0		
-41	17	52			Egypten	P								GaTill(Folket,Männen,0.9,false) Over(Folket,Some(Ge)) Over(Folket,None)	T0 P0 D0 G2		
+41	17	52			Egypten	P								GaTill(Johanan,Männen,0.9,false) Over(Johanan,Some(Ge)) Over(Johanan,None)			subjekt_rattat
 41	18	52															
 42	1	52												GaTill(Johanan,Männen,1.8,false)	T0 P0 D0 G1		
 42	2	52									Johanan och Befälhavarna och Folket			Vand(Johanan,Jeremia)	T0 P0 D1 G0		
@@ -1056,7 +1056,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 43	4	53															
 43	5	53												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
 43	6	53															
-43	7	53												GaTill(Folket,Männen,2.5,false) GaTill(Folket,Männen,1.8,false)	T0 P0 D0 G2		
+43	7	53												GaTill(Johanan,Männen,2.5,false) GaTill(Johanan,Männen,1.8,false)			subjekt_rattat
 43	8	53												GaTill(Jeremia,Männen,1.8,false) Vand(Jeremia,Männen)	T0 P0 D0 G2		
 43	9	53									Gud						
 43	10	53									Jeremia						
@@ -1082,7 +1082,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 44	17	53									Avgudadyrkarna						
 44	18	53									Avgudadyrkarna						
 44	19	53									Avgudadyrkarna						
-44	20	53												Vand(Jeremia,Männen) Vand(Kvinnorna,Männen)	T1 P0 D0 G1		
+44	20	53												Vand(Jeremia,Männen)	T1 P0 D0 G0 Kvinnorna→Jeremia		subjekt_rattat
 44	21	53									Jeremia						
 44	22	53									Jeremia						
 44	23	53									Jeremia						
@@ -1110,7 +1110,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 46	10	54									Gud						
 46	11	54			Gilead	P					Gud						
 46	12	54									Gud						
-46	13	54												GaTill(Jeremia,Egyptens,1.8,false) GaTill(Jeremia,Egyptens,0.9,false) Over(Jeremia,Some(Befalla))	T0 P0 D0 G2		
+46	13	54												GaTill(Nebukadnessar,Egyptens,1.8,false) GaTill(Nebukadnessar,Egyptens,0.9,false) Over(Nebukadnessar,Some(Befalla))			subjekt_rattat
 46	14	54									Gud			Over(Gud,Some(Skrika)) Vand(Gud,Egyptens)	T0 P0 D2 G0		
 46	15	54									Gud						
 46	16	54									Jeremia,Egyptens			Vand(Egyptens,Jeremia)	T0 P0 D1 G0		
@@ -1332,7 +1332,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 52	1	61	stad	P planens platssort byts	Jerusalem	P	dag	P	Sidkia,Juda,Nebukadnessar,Folket	P							
 52	2	61															
 52	3	61															
-52	4	61												GaTill(Sidkia,Egyptens,1.8,false) Over(Sidkia,Some(Befalla)) Over(Sidkia,Some(Bara))	T0 P0 D0 G3		
+52	4	61												GaTill(Nebukadnessar,Egyptens,1.8,false) Over(Nebukadnessar,Some(Befalla)) Over(Nebukadnessar,Some(Bara))			subjekt_rattat
 52	5	61															
 52	6	61															
 52	7	62	örtagård	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Kaldeerna,Kungen,Sidkia,Folket,Juda,Egyptens	P				Over(Kaldeerna,Some(Ta))	T0 P0 D0 G1		
@@ -1354,7 +1354,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 52	23	65															
 52	24	65															
 52	25	65												Over(Prästen,Some(Ta))	T0 P0 D0 G1		
-52	26	65												Over(Kungen,Some(Ta)) GaTill(Kungen,Egyptens,2.5,false)	T0 P0 D0 G2		
+52	26	65												Over(Nebusaradan,Some(Ta)) GaTill(Nebusaradan,Egyptens,2.5,false)			subjekt_rattat
 52	27	65												GaTill(Kungen,Egyptens,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
 52	28	65												GaTill(Nebukadnessar,Egyptens,2.5,false)	T1 P0 D0 G0 Juda→Nebukadnessar		subjekt_rattat
 52	29	65												GaTill(Juda,Egyptens,2.5,false)	T0 P0 D0 G1		

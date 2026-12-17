@@ -57,7 +57,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	17	4									Gud						ort_saknas
 4	18	4									Gud						ort_saknas
 4	19	4									Gud						ort_saknas
-5	1	5	äng	P planens platssort byts		-	dag	P	Folket,David	P	Gud						ort_saknas
+5	1	5	äng	P planens platssort byts		-	dag	P	Folket,Efraim	P	Gud						ort_saknas
 5	2	5									Gud						ort_saknas
 5	3	5									Gud						ort_saknas
 5	4	5									Gud						ort_saknas
@@ -74,7 +74,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	15	5									Gud						ort_saknas
 6	1	5												GaTill(Folket,Skökan,1.8,false) Vand(Folket,Skökan)	T0 P0 D0 G2		ort_saknas
 6	2	5															ort_saknas
-6	3	5												Vand(David,Skökan) GaTill(David,Skökan,1.8,false)	T0 P0 D0 G3		ort_saknas
+6	3	5												Vand(Efraim,Skökan) GaTill(Efraim,Skökan,1.8,false)			ort_saknas,subjekt_rattat
 6	4	5									Gud						ort_saknas
 6	5	5									Gud						ort_saknas
 6	6	5									Gud						ort_saknas
@@ -113,15 +113,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	5									Gud						ort_saknas
 8	13	5									Gud						ort_saknas
 8	14	5									Gud						ort_saknas
-9	1	6	öken	P planens platssort byts		-	dag	P	Israel,Efraim,Egypten,Folket,Profeten,Hosea,Folken	P							ort_saknas
+9	1	6	öken	P planens platssort byts		-	dag	P	Israel,Efraim,Egypten,Profeten,Folket,Hosea,Folken	P							ort_saknas
 9	2	6												Over(Gud,Some(Ta))	T0 P0 D0 G1		ort_saknas
-9	3	6			Egypten	P								Vand(Efraim,Skökan) Over(Folket,Some(AtaSta))	T0 P0 D0 G2		
+9	3	6			Egypten	P								Vand(Efraim,Skökan) Over(Efraim,Some(AtaSta))	T0 P0 D0 G1 Folket→Efraim		subjekt_rattat
 9	4	6															
 9	5	6															
-9	6	6												Kom(Egypten) Over(Egypten,Some(Bara))	T0 P0 D0 G2		
+9	6	6												Kom(Efraim) Over(Efraim,Some(Bara))			subjekt_rattat
 9	7	6															
 9	8	6															
-9	9	6												GaTill(Profeten,Skökan,1.8,false)	T0 P0 D0 G1		
+9	9	6												GaTill(Efraim,Skökan,1.8,false)			subjekt_rattat
 9	10	6									Gud			GaTill(Folket,Skökan,2.5,false) Vand(Folket,Skökan)	T0 P0 D0 G2		
 9	11	6									Gud						
 9	12	6									Gud						
@@ -129,7 +129,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	14	6									Hosea						
 9	15	6									Gud						
 9	16	6									Gud						
-9	17	6												GaTill(Folket,Skökan,2.5,false)	T0 P0 D0 G1		
+9	17	6												GaTill(Efraim,Skökan,2.5,false)			subjekt_rattat
 10	1	7	äng	P planens platssort byts	Egypten	P	dag	P	Israel,Folket,Efraim	P				Over(Israel,Some(Bara)) GaTill(Israel,Skökan,2.5,false)	T0 P0 D0 G3		
 10	2	7												Over(Israel,Some(Ge)) GaTill(Israel,Folket,0.9,false) Over(Israel,Some(Befalla))	T0 P0 D0 G2		
 10	3	7									Israel			Vand(Israel,Skökan)	T0 P0 D1 G0		

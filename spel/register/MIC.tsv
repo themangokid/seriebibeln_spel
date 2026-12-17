@@ -35,7 +35,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	5	4									De falska profeterna						
 3	6	4					kväll/natt	P						GaTill(Mika,Folket,1.8,false) GaTill(Profeterna,Folket,2.5,false)	T0 P0 D0 G2		
 3	7	4					dag	P						Over(Profeterna,Some(Bara))	T0 P0 D0 G1		
-3	8	4												Vand(Jakob,Folket)	T0 P0 D0 G1		
+3	8	4												Vand(Mika,Folket)			subjekt_rattat
 3	9	4												Vand(Jakob,Folket) Over(Jakob,Some(BeLyft))	T0 P0 D0 G2		
 3	10	4			Jerusalem	D											
 3	11	4			Gat	P					Ledarna och Prästerna och De falska profeterna			Vand(Jakob,Folket) Vand(Ledarna,Folket)	T0 P0 D1 G1		
