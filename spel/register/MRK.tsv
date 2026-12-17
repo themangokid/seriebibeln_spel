@@ -19,7 +19,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	18	9												GaBort(Andreas) GaTill(Andreas,Jesus,1.8,false)			ort_saknas,subjekt_rattat
 1	19	9												Vand(Jesus,Johannesdöparen)	T0 P0 D0 G1		ort_saknas
 1	20	9												Vand(Johannes,Jesus)	T0 P0 D0 G1		ort_saknas
-1	21	10	synagoga	T texten: någon går dit	Kapernaum	P	dag	P	De skriftlärda,Mannen,Jesus,Männen,Andreas,Jakob,Johannes,Petrus,Den spetälske,Folket	P							
+1	21	10	synagoga	T texten: någon går dit	Kapernaum	P	dag	P	Mannen,Jesus,Männen,Andreas,Jakob,Johannes,Petrus,Den spetälske,De skriftlärda,Folket	P							
 1	22	10															
 1	23	10												Over(Mannen,Some(Skrika))			
 1	24	10									Den onda anden			Vand(Mannen,Jesus)	T0 P0 D1 G0		
@@ -183,7 +183,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	33	21												Vand(Kvinnan,Jairus) Over(Kvinnan,Some(Knaboja))	T0 P0 D0 G1		
 5	34	21									Jesus			Vand(Jesus,Jairus)	T0 P0 D1 G0		
 5	35	21									Männen			Vand(Männen,Jairus) GaTill(Männen,Jairus,1.8,false) Vand(Männen,Jairus)	T0 P0 D3 G0		
-5	36	21									Jesus			Vand(Jesus,Jairus)	T0 P0 D3 G0		
+5	36	21									Jesus			Vand(Jesus,Jairus)	T0 P0 D2 G0		
 5	37	21									Jesus						
 5	38	22	hus	T texten: någon går dit	Dekapolis	P	dag	P	Jakob,Jesus,Flickan	P				Vand(Jakob,Jairus) Min(Jakob,-1)			subjekt_rattat
 5	39	22									Jesus			GaTill(Jesus,Männen,2.5,false) Vand(Jesus,Männen)	T0 P0 D2 G0		
@@ -631,10 +631,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	19	70												GaTill(Änglarna,Jesus,0.9,false) Over(Änglarna,Some(Befalla)) GaTill(Änglarna,Jesus,0.8,false) Over(Änglarna,Some(Rora)) GaTill(Änglarna,Jesus,0.9,false) Over(Änglarna,Some(Befalla)) GaTill(Änglarna,Jesus,1.2,false) Over(Änglarna,Some(Knaboja)) GaTill(Änglarna,Jesus,1.2,false) Over(Änglarna,Some(Knaboja))	T0 P0 D0 G5		
 15	20	70												Kla(Mannen) Over(Mannen,Some(SittaMark))			
 15	21	71	väg	T texten: någon går dit	Cyrene	D	dag	P		P		kors*1		Over(Tjänarna,Some(BaraAxel))	T0 P0 D0 G1		
-15	22	72	golgata	T texten: någon går dit	Golgata	P	dag	P	Tjänarna,Änglarna,Jesus,De som gick förbi,Översteprästerna,De skriftlärda,De äldste,Folket,Mannen,Hövitsmannen,Jakob,Maria,Maria Magdalena,Josef,Pilatus,Översteprästerna och De skriftlärda och De äldste	P							
+15	22	72	golgata	T texten: någon går dit	Golgata	P	dag	P	Tjänarna,Änglarna,De som gick förbi,Översteprästerna,De skriftlärda,De äldste,Jesus,Folket,Mannen,Hövitsmannen,Jakob,Maria,Maria Magdalena,Josef,Pilatus,Översteprästerna och De skriftlärda och De äldste	P							
 15	23	72										amfora*1		GaTill(Tjänarna,Änglarna,0.9,false) Over(Tjänarna,Some(Ge)) Over(Tjänarna,Some(AtaSta))	T0 P0 D0 G2		
 15	24	72										lott*1		Over(Änglarna,Some(Ge)) Over(Änglarna,Some(Befalla))	T0 P0 D0 G2		
-15	25	72												Over(Jesus,Some(Ligga))	T0 P0 D0 G1		
+15	25	72															
 15	26	72															
 15	27	72												Over(Änglarna,Some(Befalla))	T0 P0 D0 G1		
 15	28	72												Vand(Änglarna,Jesus)	T0 P0 D0 G1		

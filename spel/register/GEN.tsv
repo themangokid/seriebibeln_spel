@@ -95,7 +95,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	14	11									Kain						ort_saknas
 4	15	11									Gud						ort_saknas
 4	16	11												GaTill(Kain,Lemek,2.5,false) Over(Kain,Some(SittaMark))	T1 P0 D0 G0		ort_saknas
-4	17	11												Over(Kain,Some(Ligga)) Over(Kain,Some(Bara)) Vand(Kain,Lemek)	T1 P0 D0 G2 Eva→Kain		ort_saknas,subjekt_rattat
+4	17	11												Over(Kain,Some(Ligga)) Over(Kain,Some(Bara))	T1 P0 D0 G1 Eva→Kain		ort_saknas,subjekt_rattat
 4	18	11															ort_saknas
 4	19	11												Over(Lemek,Some(Ta))	T1 P0 D0 G0		ort_saknas
 4	20	11										oxe*2,tacka*2,get*2		Over(Lemek,Some(Bara))	T0 P0 D0 G1		ort_saknas
@@ -103,8 +103,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	22	11												Over(Kain,Some(Bara))	T0 P0 D0 G1		ort_saknas
 4	23	11									Lemek			Vand(Lemek,Kain)	T0 P0 D1 G0		ort_saknas
 4	24	11									Lemek						ort_saknas
-4	25	11									Eva			Over(Eva,Some(Bara)) GaTill(Eva,Lemek,0.9,false) Over(Eva,Some(Ge)) Vand(Eva,Lemek)	T0 P0 D3 G0		ort_saknas
-4	26	11												GaTill(Lemek,Kain,0.9,false) Over(Lemek,Some(Ge))	T0 P0 D0 G1		ort_saknas
+4	25	11									Eva			Over(Eva,Some(Bara)) Vand(Eva,Lemek)	T0 P0 D2 G0		ort_saknas
+4	26	11															ort_saknas
 5	1	11										rulle*1					ort_saknas
 5	2	11												Over(Gud,Some(Befalla)) Vand(Gud,Lemek)	T0 P0 D0 G2		ort_saknas
 5	3	11												GaTill(Adam,Lemek,0.9,false) Over(Adam,Some(Ge))	T0 P0 D0 G1		ort_saknas
@@ -493,8 +493,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	34	53									Dottern			Vand(Dottern,Gud)	T0 P0 D1 G0		
 19	35	53										amfora*1		GaTill(Änglarna,Dottern,0.9,false) Over(Änglarna,Some(Ge)) Over(Änglarna,Some(AtaSta)) GaTill(Änglarna,Dottern,2.5,false) Over(Änglarna,Some(Ligga)) Sova(Lot,false) Over(Lot,None)	T0 P0 D0 G5		
 19	36	53															
-19	37	53												Over(Dottern,Some(Bara)) Over(Dottern,Some(Ge))	T0 P0 D0 G2		
-19	38	53												Over(Dottern,Some(Bara)) Over(Dottern,Some(Ge))	T0 P0 D0 G2		
+19	37	53												Over(Dottern,Some(Bara))	T0 P0 D0 G1		
+19	38	53												Over(Dottern,Some(Bara))	T0 P0 D0 G1		
 20	1	53												GaTill(Abraham,Dottern,2.5,false) Over(Abraham,None)	T1 P0 D0 G0		
 20	2	53			Gerar	D					Abraham			Vand(Abraham,Dottern)	T0 P0 D1 G0		ort_hopp
 20	3	53			Sodom	P					Gud			Vand(Gud,Dottern)	T0 P0 D1 G0		
@@ -807,7 +807,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	10	62												GaTill(Jakob,Abrahamsfrämstetjänare,2.5,false)	T0 P0 D0 G1		
 29	11	62												GaTill(Jakob,Rakel,0.5,false) Over(Jakob,Some(Ge)) Min(Jakob,-1)	T1 P0 D0 G1		
 29	12	62												Vand(Jakob,Abrahamsfrämstetjänare) GaTill(Rakel,Abrahamsfrämstetjänare,1.3,true) Vand(Rakel,Abrahamsfrämstetjänare)	T1 P1 D0 G1		
-29	13	63	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Laban,Lea,Rakel,Ruben,Folket	P				Vand(Laban,Jakob) Vand(Jakob,Laban)	T0 P0 D0 G2		
+29	13	63	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Laban,Lea,Rakel,Folket	P				Vand(Laban,Jakob) Vand(Jakob,Laban)	T0 P0 D0 G2		
 29	14	63									Laban			Vand(Laban,Jakob) Over(Jakob,None)	T0 P0 D1 G0 Laban→Jakob Laban→Jakob		subjekt_rattat
 29	15	63									Laban			Vand(Laban,Jakob)	T0 P0 D1 G0		
 29	16	63															
@@ -826,7 +826,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	29	63												Over(Laban,Some(Ge))	T1 P0 D0 G0		
 29	30	63												GaTill(Jakob,Rakel,2.5,false) Vand(Jakob,Rakel) GaTill(Jakob,Laban,0.9,false) Over(Jakob,Some(Ge))	T0 P0 D0 G3		
 29	31	63															
-29	32	63									Lea			Over(Lea,Some(Bara)) GaTill(Lea,Laban,0.9,false) Over(Lea,Some(Ge)) Vand(Lea,Laban)	T0 P0 D3 G0		
+29	32	63									Lea			Over(Lea,Some(Bara)) Vand(Lea,Laban)	T0 P0 D2 G0		
 29	33	63									Lea			Over(Lea,Some(Bara)) Vand(Lea,Laban)	T0 P0 D2 G0		
 29	34	63									Lea			Over(Lea,Some(Bara)) Vand(Lea,Laban)	T0 P0 D2 G0		
 29	35	63									Lea			Over(Lea,Some(Bara)) Vand(Lea,Laban)	T0 P0 D2 G0		
@@ -980,7 +980,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	18	69	hus	T texten: någon går dit	Haran	P	dag	P	Jakob,Sikem,Barnen,Hamor	P			Jakob	GaTill(Jakob,Ängeln,1.8,false) Over(Jakob,Some(SittaMark)) Anlander(Jakob)			subjekt_rattat
 33	19	69												Over(Jakob,Some(Ta))		Jakob:plats	subjekt_rattat,forslag
 33	20	69			Sikem	D						altare*1		GaTill(Jakob,Ängeln,2.5,false) Vand(Jakob,Ängeln)		Jakob:plats	subjekt_rattat,forslag
-34	1	70	berg	P planens platssort byts	?Haran	?	dag	P	Döttrarna,Jakob,Lea	P				GaTill(Lea,Ängeln,2.5,false)			ort_osaker,subjekt_rattat
+34	1	70	berg	P planens platssort byts	?Haran	?	dag	P	Döttrarna,Lea	P				GaTill(Lea,Ängeln,2.5,false)			ort_osaker,subjekt_rattat
 34	2	71	äng	P planens platssort byts	Sikem	D	dag	P	Fursten,Hamor,Sikem,Flickan,Jakob,Simeon,Israels barn,Männen,Simeon och Levi,Folket	P				Over(Sikem,Some(Ta)) Over(Sikem,Some(Ligga))			subjekt_rattat
 34	3	71			Sikem	A								Vand(Sikem,Ängeln)			subjekt_rattat
 34	4	71									Sikem			Vand(Sikem,Ängeln)	T0 P0 D2 G0		
@@ -1091,7 +1091,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 37	6	78									Josef			Vand(Josef,Hamor)	T0 P0 D1 G0		ort_osaker
 37	7	78									Josef						ort_osaker
 37	8	78									Ruben m.fl.			Vand(Rubenm.fl.,Hamor) Min(Rubenm.fl.,1)	T0 P0 D1 G1		ort_osaker
-37	9	78									Josef			Sova(Josef,true) Vand(Josef,Hamor)	T0 P0 D3 G0		ort_osaker
+37	9	78									Josef			Sova(Josef,true) Vand(Josef,Hamor)	T0 P0 D2 G0		ort_osaker
 37	10	78									Jakob			Vand(Jakob,Hamor)	T0 P0 D3 G0		ort_osaker
 37	11	78			Edom	A											
 37	12	78			Sikem	P											
@@ -1167,7 +1167,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 39	16	82												Over(Potifarshustru,Some(Ligga)) GaTill(Potifarshustru,Farao,1.8,false)	T0 P0 D0 G2		
 39	17	82									Potifars hustru			Vand(Potifarshustru,Farao)	T0 P0 D2 G0		
 39	18	82									Potifars hustru						
-39	19	82									Potifars hustru			Vand(Potifarshustru,Farao)	T0 P0 D3 G0		
+39	19	82									Potifars hustru			Vand(Potifarshustru,Farao)	T0 P0 D2 G0		
 39	20	82															
 39	21	82												Vand(Josef,Potifarshustru) Over(Josef,Some(Peka))	T0 P0 D0 G1		
 39	22	82															
@@ -1337,7 +1337,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 44	11	89										säck*1		GaTill(Rubenm.fl.,Josef,1.3,true) Over(Rubenm.fl.,Some(SittaMark)) GaTill(Rubenm.fl.,Josef,0.8,false) Over(Rubenm.fl.,Some(Rora))	T0 P0 D0 G3		
 44	12	89										bägare*1,säck*1		GaTill(Förvaltaren,Rubenm.fl.,2.5,false)	T0 P0 D0 G1		
 44	13	90	stad	T texten: någon går dit	Egypten	P	dag	P		P		åsna*1					
-44	14	91	hus	T texten: någon går dit	Egypten	P	dag	P	Juda,Egyptierna,Josef,Farao,Israels barn,Egypten,Jakob,Ruben m.fl.,Seba,Ruben,Saul,Job,Lea,Barnen,Laban,Efraim,Prästen,Naaman,Rakel,Josefs barn,Männen,Herdarna	P				Over(Egyptierna,Some(Knaboja))			
+44	14	91	hus	T texten: någon går dit	Egypten	P	dag	P	Juda,Egyptierna,Josef,Farao,Israels barn,Egypten,Jakob,Ruben m.fl.,Seba,Ruben,Saul,Job,Barnen,Efraim,Prästen,Naaman,Josefs barn,Männen,Herdarna	P				Over(Egyptierna,Some(Knaboja))			
 44	15	91									Josef			Vand(Josef,Egyptens)	T0 P0 D1 G0		
 44	16	91									Juda			Vand(Juda,Egyptens)	T0 P0 D1 G0		
 44	17	91									Josef			Vand(Josef,Egyptens)	T0 P0 D1 G0		
@@ -1400,17 +1400,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 46	12	91												Over(Juda,Some(Ligga))	T0 P0 D0 G1		
 46	13	91															
 46	14	91															
-46	15	91												Over(Lea,Some(Bara))			subjekt_rattat
+46	15	91															
 46	16	91															
 46	17	91															
-46	18	91												Over(Lea,Some(Bara))	T0 P0 D0 G1		
+46	18	91															
 46	19	91															
 46	20	91															
 46	21	91															
 46	22	91															
 46	23	91															
 46	24	91															
-46	25	91												Over(Rakel,Some(Bara))	T0 P0 D0 G1		
+46	25	91															
 46	26	91															
 46	27	91												GaTill(Josefsbarn,Budbäraren,1.8,false)	T0 P0 D0 G1		
 46	28	91			Gosen	P								Vand(Jakob,Josef) GaTill(Jakob,Budbäraren,1.8,false)			subjekt_rattat
@@ -1433,7 +1433,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 47	11	92												Over(Josef,Some(SittaMark)) GaTill(Josef,Budbäraren,0.9,false) Over(Josef,Some(Ge))	T0 P0 D0 G2		
 47	12	92										bröd*1		Min(Josef,-1)	T1 P0 D0 G0		
 47	13	92										bröd*1		Over(Egypten,Some(Bara)) GaTill(Egypten,Budbäraren,2.5,false)	T0 P0 D0 G2		
-47	14	93	hus	T texten: någon går dit	Gosen	P	dag	P	Egyptens,Josef,Israels barn,Egypten,Farao,Prästerna,Jakob,Egyptierna,Folket	P		pengar*1		Kom(Josef) Over(Israelsbarn,Some(Ta))	T1 P0 D0 G1		
+47	14	93	hus	T texten: någon går dit	Gosen	P	dag	P	Egyptens,Josef,Egypten,Farao,Prästerna,Jakob,Egyptierna,Folket	P		pengar*1		Kom(Josef)	T1 P0 D0 G0		
 47	15	93									Egyptens	pengar*1		GaTill(Egyptens,Josef,1.8,false) Vand(Egyptens,Budbäraren)	T0 P0 D2 G0		
 47	16	93									Josef			Vand(Josef,Budbäraren)	T0 P0 D1 G0		
 47	17	93										oxe*2,tacka*4,get*2,bröd*1,häst*1,åsna*1		GaTill(Egyptens,Josef,1.8,false) GaTill(Josef,Budbäraren,0.9,false) Over(Josef,Some(Ge))	T1 P0 D0 G1		
@@ -1518,17 +1518,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 50	10	97	nilstrand	P planen, regional variant	?Sidon	?	dag	P	Josef,Männen	P				GaTill(Josef,Budbäraren,1.8,false) Over(Josef,Some(Bara)) Min(Josef,-1)			ort_osaker,subjekt_rattat
 50	11	97			Sidon	P					Männen			Over(Männen,None) Vand(Männen,Budbäraren)	T0 P0 D2 G0		
 50	12	97															
-50	13	98	åker	T texten: någon går dit	?Sidon	?	dag	P	Abraham,Efron,Egypten,Josef,Ruben m.fl.,Barnen,Israels barn	P						Abraham:död	ort_osaker,forslag
-50	14	98			Egypten	P								GaTill(Josef,Budbäraren,1.8,false) Over(Josef,Some(Bara))	T0 P0 D0 G2	Abraham:död	forslag
-50	15	98									Ruben m.fl.			Vand(Rubenm.fl.,Budbäraren)	T0 P0 D2 G0	Abraham:död	forslag
-50	16	98									Ruben m.fl.			Vand(Rubenm.fl.,Josef) Vand(Rubenm.fl.,Budbäraren)	T0 P0 D2 G0	Abraham:död	forslag
-50	17	98									Ruben m.fl.					Abraham:död	forslag
-50	18	98									Ruben m.fl.			Over(Rubenm.fl.,Some(Knaboja))		Abraham:död	forslag
-50	19	98									Josef			Vand(Josef,Budbäraren)	T0 P0 D1 G0	Abraham:död	forslag
-50	20	98									Josef					Abraham:död	forslag
-50	21	98									Josef			Vand(Josef,Budbäraren)	T0 P1 D0 G0	Abraham:död	forslag
-50	22	98												Over(Josef,None)	T1 P0 D0 G0	Abraham:död	forslag
-50	23	98														Abraham:död	forslag
-50	24	98									Josef			Vand(Josef,Budbäraren)	T0 P0 D1 G0	Abraham:död	forslag
-50	25	98									Josef			Over(Josef,Some(Ta)) Vand(Josef,Budbäraren)	T0 P0 D2 G0	Abraham:död	forslag
-50	26	98										kista*1		Over(Josef,Some(Ligga)) GaTill(Josef,Budbäraren,0.8,false) Over(Josef,Some(Rora))	T1 P0 D0 G0 Ruben m.fl.→Josef	Abraham:död	subjekt_rattat,forslag
+50	13	98	åker	T texten: någon går dit	?Sidon	?	dag	P	Egypten,Josef,Ruben m.fl.,Barnen,Israels barn	P							ort_osaker
+50	14	98			Egypten	P								GaTill(Josef,Budbäraren,1.8,false) Over(Josef,Some(Bara))	T0 P0 D0 G2		
+50	15	98									Ruben m.fl.			Vand(Rubenm.fl.,Budbäraren)	T0 P0 D2 G0		
+50	16	98									Ruben m.fl.			Vand(Rubenm.fl.,Josef) Vand(Rubenm.fl.,Budbäraren)	T0 P0 D2 G0		
+50	17	98									Ruben m.fl.						
+50	18	98									Ruben m.fl.			Over(Rubenm.fl.,Some(Knaboja))			
+50	19	98									Josef			Vand(Josef,Budbäraren)	T0 P0 D1 G0		
+50	20	98									Josef						
+50	21	98									Josef			Vand(Josef,Budbäraren)	T0 P1 D0 G0		
+50	22	98												Over(Josef,None)	T1 P0 D0 G0		
+50	23	98															
+50	24	98									Josef			Vand(Josef,Budbäraren)	T0 P0 D1 G0		
+50	25	98									Josef			Over(Josef,Some(Ta)) Vand(Josef,Budbäraren)	T0 P0 D2 G0		
+50	26	98										kista*1		Over(Josef,Some(Ligga)) GaTill(Josef,Budbäraren,0.8,false) Over(Josef,Some(Rora))	T1 P0 D0 G0 Ruben m.fl.→Josef		subjekt_rattat

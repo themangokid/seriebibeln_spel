@@ -45,7 +45,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	16	3									Någon			Vand(Någon,Hanna)	T0 P0 D1 G0		
 2	17	3												GaTill(Folket,Hanna,1.8,false)	T1 P0 D0 G0		
 2	18	3												Kla(Mannen) Over(Mannen,Some(SittaMark))			
-2	19	3												Over(Hanna,Some(Ta))	T0 P0 D0 G2		
+2	19	3													T0 P0 D0 G1		
 2	20	3									Eli			Vand(Eli,Hanna) GaTill(Eli,Hanna,2.5,false)	T0 P0 D1 G0 Folket→Eli		subjekt_rattat
 2	21	3												Over(Hanna,Some(Bara))	T0 P0 D0 G1		
 2	22	3												Vand(Eli,Hanna) Over(Eli,Some(Ligga))	T0 P0 D0 G2		
@@ -329,7 +329,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	32	30										oxe*2		GaTill(Folket,Saul,0.9,false) Over(Folket,Some(Befalla)) Over(Folket,Some(Ta))	T1 P0 D0 G1		
 14	33	30									Budbärarna,Saul			Vand(Budbärarna,Saul) Vand(Saul,Jonatan)	T0 P0 D3 G0		
 14	34	30					kväll/natt	P			Saul			Vand(Saul,Jonatan)	T0 P0 D1 G0		
-14	35	30					dag	P				altare*1		Over(Saul,Some(Bara))	T1 P0 D0 G1		
+14	35	30					dag	P				altare*1		Over(Saul,Some(Bara))	T1 P0 D0 G0		
 14	36	30									Israels barn,Ahia,Saul			Vand(Israelsbarn,Saul) Vand(Ahia,Saul)	T0 P0 D2 G0		
 14	37	30									Saul			Vand(Saul,Ahia)	T0 P0 D1 G0		
 14	38	30									Saul			Vand(Saul,Ahia)	T0 P0 D1 G0		
@@ -453,7 +453,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	46	34									David						
 17	47	34									David						
 17	48	34												GaTill(David,Isai,2.5,false) GaTill(David,Isai,1.8,false) GaTill(David,Isai,1.3,true) GaTill(David,Isai,1.8,false)	T1 P0 D0 G5		
-17	49	34												Over(David,Some(Befalla)) Over(David,Some(Ta)) GaTill(David,Isai,1.8,false) GaTill(David,Isai,1.2,false) Over(David,Some(Knaboja))	T1 P0 D0 G2		
+17	49	34												Over(David,Some(Befalla)) Over(David,Some(Ta)) GaTill(David,Isai,1.8,false) Over(David,Some(Ligga))	T1 P0 D0 G1 David→David		subjekt_rattat
 17	50	34										svärd*1		Over(David,Some(Befalla)) GaTill(David,Isai,0.9,false) Over(David,Some(Befalla)) Over(Isai,Some(Ligga))	T1 P0 D0 G2		
 17	51	34										svärd*1		GaTill(David,Isai,1.3,true) GaTill(David,Isai,0.9,false) Over(David,Some(Ge)) Over(David,Some(Ta)) GaTill(David,Isai,2.5,false) Over(Isai,Some(Ligga)) GaTill(David,Isai,0.9,false) Over(David,Some(Befalla)) Fly(Filisteerna)	T1 P1 D0 G5		
 17	52	35	väg	T texten: någon går dit	Ekron	P	dag	P	Ekron,Filisteerna,Juda,Israels barn,Filistéerna	P				Over(Juda,Some(Ge)) GaTill(Filisteerna,Abner,0.9,false) Over(Filisteerna,Some(Ge)) GaTill(Filisteerna,Abner,1.3,true)	T0 P0 D0 G3		
@@ -533,7 +533,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	14	40									Jonatan						
 20	15	40									Jonatan						
 20	16	40									Jonatan			Vand(Jonatan,David)	T0 P0 D1 G0		
-20	17	40												GaTill(Jonatan,David,0.9,false) Over(Jonatan,Some(Ge)) Vand(Jonatan,David)	T0 P0 D0 G4		
+20	17	40												GaTill(Jonatan,David,0.9,false) Over(Jonatan,Some(Ge)) Vand(Jonatan,David)	T0 P0 D0 G3		
 20	18	40									Jonatan			Vand(Jonatan,David)	T0 P0 D1 G0		
 20	19	40									Jonatan						
 20	20	40									Jonatan						
@@ -551,7 +551,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	32	41									Jonatan			Vand(Jonatan,Saul)	T0 P0 D2 G0		
 20	33	41										spjut*1		GaTill(Saul,Jonatan,0.9,false) Over(Saul,Some(Befalla))	T2 P0 D0 G0		
 20	34	41			Rama	P						bord*1					
-20	35	42	åker	T texten: någon går dit	Rama	P	dag	P	David,Jonatan,Folket	P			Jonatan	Anlander(Jonatan)			
+20	35	42	åker	T texten: någon går dit	Rama	P	dag	P	Jonatan,David,Folket	P			Jonatan	Anlander(Jonatan)			
 20	36	42									Jonatan			Vand(Jonatan,Saul)	T0 P0 D1 G0		
 20	37	42									Jonatan	pil*1		Over(Jonatan,Some(Skrika)) Vand(Jonatan,Saul)	T0 P0 D2 G0		
 20	38	42									Jonatan			Over(Jonatan,Some(Skrika))	T0 P0 D1 G0		
@@ -724,7 +724,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	4	51														Samuel:död	forslag
 27	5	51									David			Vand(David,Akis)	T0 P0 D1 G0	Samuel:död	forslag
 27	6	51												GaTill(Akis,David,0.9,false) Over(Akis,Some(Ge)) Vand(Akis,David)	T1 P0 D0 G1	Samuel:död	forslag
-27	7	51												Over(David,None)	T1 P0 D0 G0 Akis→David	Samuel:död	subjekt_rattat,forslag
+27	7	51														Samuel:död	forslag
 27	8	51													T0 P0 D0 G1	Samuel:död	forslag
 27	9	51										tacka*4,oxe*2,åsna*1,kamel*1		GaTill(David,Mannen,2.5,false) Vand(David,Akis) GaTill(David,Akis,1.8,false)		Samuel:död	subjekt_rattat,forslag
 27	10	51									Akis,David			Vand(Akis,David) Vand(David,Akis)	T0 P0 D2 G0	Samuel:död	forslag
@@ -737,7 +737,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	5	51												Vand(Saul,David) Over(Saul,Some(Rad)) Min(Saul,-1)	T1 P0 D0 G1	Samuel:död	forslag
 28	6	51														Samuel:död	forslag
 28	7	51			Sunem	D					Saul,Sauls tjänare			Vand(Saul,David) Vand(Saulstjänare,David)	T0 P0 D2 G0	Samuel:död	ort_hopp,forslag
-28	8	51			Gat	P					Saul			GaTill(Saul,David,1.8,false) Vand(Saul,David) Over(Saul,Some(BeLyft)) Vand(Saul,David)		Samuel:död	subjekt_rattat,forslag
+28	8	51			Gat	P					Saul			GaTill(Saul,David,1.8,false) Vand(Saul,David) Over(Saul,Some(BeLyft))		Samuel:död	subjekt_rattat,forslag
 28	9	51									Kvinnan			Vand(Kvinnan,David)	T0 P0 D1 G0	Samuel:död	forslag
 28	10	51									Saul			GaTill(Saul,David,0.9,false) Over(Saul,Some(Ge)) Vand(Saul,David)	T0 P0 D2 G0	Samuel:död	forslag
 28	11	51									Kvinnan,Saul			Vand(Kvinnan,David) Vand(Saul,David)	T0 P0 D2 G0	Samuel:död	forslag
@@ -759,7 +759,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 29	2	53												GaTill(Israelsbarn,David,2.5,false) GaTill(David,Samuel,2.5,false)	T0 P0 D0 G2		
 29	3	53									Akis,Befälhavarna			Vand(Akis,David) Vand(Befälhavarna,David)	T0 P0 D2 G0		
 29	4	53									Befälhavarna						
-29	5	53									Befälhavarna			Over(Befälhavarna,Some(Skrika))	T0 P0 D1 G0		
+29	5	53									Befälhavarna						
 29	6	53									Akis			Vand(Akis,David)	T0 P0 D2 G0		
 29	7	53									Akis						
 29	8	53									David			Vand(David,Akis)	T0 P0 D1 G0		
@@ -776,7 +776,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 30	8	54									David,Gud			Vand(David,Gud) Vand(Gud,David)	T0 P0 D2 G0		
 30	9	54			?Jisreel	?								Over(David,Some(Ge)) GaTill(David,Folket,1.8,false) Over(David,None)	T1 P0 D0 G0 Folket→David Folket→David		ort_osaker,subjekt_rattat
 30	10	54															ort_osaker
-30	11	55	åker	T texten: någon går dit	Jisreel	P	dag	P	David,Folket,Egypten,Juda,Davids män,Männen,Israel,De äldste,Betel,Aroer,Amalekiterna	P		bröd*1		GaTill(Folket,David,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(AtaSta))	T0 P0 D0 G2		
+30	11	55	åker	T texten: någon går dit	Jisreel	P	dag	P	David,Folket,Egypten,Davids män,Männen,Israel,De äldste,Juda,Betel,Aroer,Amalekiterna	P		bröd*1		GaTill(Folket,David,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(AtaSta))	T0 P0 D0 G2		
 30	12	55										bröd*1		GaTill(Folket,David,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 30	13	55			?Jisreel	?					David,Egypten			Vand(David,Gud) Vand(Egypten,David)	T0 P0 D2 G0		ort_osaker
 30	14	55			Siklag	D					Egypten						

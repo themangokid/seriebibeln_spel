@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	flod	P planens platssort		-	dag	P	Israel,Laban,Mose	P				Vand(Mose,Svågern)	T1 P0 D0 G0 Svågern→Mose		ort_saknas,subjekt_rattat
+1	1	1	flod	P planens platssort		-	dag	P	Laban	P							ort_saknas
 1	2	2	berg	P planens platssort byts		-	dag	P	Seirs,Israels barn,Mose,Hesbon,Kungen	P							ort_saknas
 1	3	2												Vand(Mose,Seirs) Vand(Seirs,Mose)	T1 P0 D0 G1 Seirs→Mose		ort_saknas,subjekt_rattat
 1	4	2												Over(Kungen,None)	T0 P0 D0 G2		ort_saknas
@@ -153,10 +153,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	40	6									Mose						
 4	41	7	flod	P planens platssort byts	?Gaza	?	dag	P	Mose	P							ort_osaker
 4	42	7			Gaza	P								Over(Mose,Some(Befalla)) Min(Mose,1)	T0 P0 D0 G2		
-4	43	8	öken	T texten: någon går dit	Gilead	P	dag	P	Gilead,Israels barn,Mose,Egypten,Hesbon,Kungarna,Aroer	P							
-4	44	8												GaTill(Mose,Israelsbarn,0.8,false) Over(Mose,Some(Rora))	T1 P0 D0 G0 Israels barn→Mose		subjekt_rattat
-4	45	8												Vand(Mose,Israelsbarn)	T1 P0 D0 G0 Israels barn→Mose		subjekt_rattat
-4	46	8												Over(Israelsbarn,None) GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1		
+4	43	8	öken	T texten: någon går dit	Gilead	P	dag	P	Gilead,Hesbon,Folket,Israels barn,Kungarna,Aroer	P							
+4	44	8															
+4	45	8															
+4	46	8												Over(Folket,None) GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1 Folket→Israels barn		subjekt_rattat
 4	47	8												GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G1		
 4	48	8															
 4	49	8															
@@ -786,7 +786,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	66	28									Mose						
 28	67	28									Mose						
 28	68	28									Mose						
-29	1	29	berg	P planens platssort byts	Horeb	P	dag	P	Israels barn,Mose,Israel	P				Over(Mose,Some(Befalla)) Min(Mose,1)			
+29	1	29	berg	P planens platssort byts	Horeb	P	dag	P	Leviterna,Mose,Israel,Israels barn	P				Over(Leviterna,Some(Befalla)) Min(Leviterna,1)			
 29	2	29									Mose			Vand(Mose,Leviterna)	T0 P0 D2 G0		
 29	3	29									Mose						
 29	4	29									Mose						
@@ -951,7 +951,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 34	3	35														Mose:död	forslag
 34	4	35									Gud					Mose:död	forslag
 34	5	35												Over(Mose,Some(Ligga))	T0 P0 D0 G1	Mose:död	forslag
-34	6	36	grav	P planens platssort byts	Jeriko	P	dag	P	Mose,Israels barn,Josua,Israel,Egyptens,Farao	P				Over(Gud,Some(Bara))	T0 P0 D0 G1	Mose:död	forslag
+34	6	36	grav	P planens platssort byts	Jeriko	P	dag	P	Mose,Israels barn,Josua,Israel,Farao	P				Over(Gud,Some(Bara))	T0 P0 D0 G1	Mose:död	forslag
 34	7	36												Over(Mose,Some(Ligga))	T0 P1 D0 G0	Mose:död	forslag
 34	8	36														Mose:död	forslag
 34	9	36														Mose:död	forslag

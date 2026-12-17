@@ -7,7 +7,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	6	1												Fly(Juda) Over(Juda,Some(Befalla))			ort_saknas,subjekt_rattat
 1	7	1			Jerusalem	P					Adoni-Besek			Vand(Adoni-Besek,Juda) Over(Juda,Some(Ligga))	T0 P0 D1 G1		
 1	8	1										eld*1		Over(Juda,Some(Befalla))	T0 P0 D0 G2		
-1	9	2	bergsbygd	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Kaleb,Aksa,Barnen,Simeon,Ekron,Gaza,Mose,Folket	P				GaTill(Juda,Kaleb,2.5,false) Over(Juda,Some(Befalla))	T0 P0 D0 G2		
+1	9	2	bergsbygd	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Kaleb,Aksa,Barnen,Simeon,Ekron,Gaza,Folket	P				GaTill(Juda,Kaleb,2.5,false) Over(Juda,Some(Befalla))	T0 P0 D0 G2		
 1	10	2			Hebron	P								GaTill(Juda,Kaleb,2.5,false) Over(Juda,Some(Befalla))	T0 P0 D0 G2		
 1	11	2												GaTill(Juda,Kaleb,2.5,false)	T0 P0 D0 G1		
 1	12	2									Kaleb			Vand(Kaleb,Juda)	T0 P0 D1 G0		
@@ -60,7 +60,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	23	3			Gilgal	D								Over(Gud,Some(Befalla)) Min(Gud,1)	T0 P0 D0 G1		
 3	1	3												Over(Israel,Some(SittaMark))	T0 P0 D0 G1		
 3	2	3			Sidon	P								Vand(Egyptens,Spejarna) Over(Egyptens,Some(Befalla))	T0 P0 D0 G2		ort_hopp
-3	3	4	bergsbygd	T texten: någon går dit	?Sidon	?	dag	P	Mannen,Israel,Mose,Egyptens,Israels barn,Hiveerna,Kungen,Eglon,Ehud,Folket	P				GaTill(Mannen,Spejarna,1.8,false)	T0 P0 D0 G1		ort_osaker
+3	3	4	bergsbygd	T texten: någon går dit	?Sidon	?	dag	P	Mannen,Israel,Egyptens,Israels barn,Hiveerna,Kungen,Eglon,Ehud,Folket	P				GaTill(Mannen,Spejarna,1.8,false)	T0 P0 D0 G1		ort_osaker
 3	4	4			Sidon	P								Over(Israel,Some(SittaMark)) Vand(Egyptens,Spejarna)	T0 P0 D0 G2		
 3	5	4												Over(Israelsbarn,None)	T1 P0 D0 G0		
 3	6	4												Over(Hiveerna,Some(Ta)) GaTill(Hiveerna,Spejarna,0.9,false) Over(Hiveerna,Some(Ge)) GaTill(Hiveerna,Spejarna,0.9,false) Over(Hiveerna,Some(Ge))	T0 P0 D0 G3		
@@ -237,9 +237,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	26	14										pengar*1,kedja*1,kamel*1		Over(Gideon,Some(Ta))	T0 P0 D0 G1		
 8	27	14												Over(Gideon,Some(SittaMark))	T0 P0 D0 G1		
 8	28	14															
-8	29	15	hus	T texten: någon går dit	Gaza	P	dag	P	Joas,Gideon,Abimelek,Sikem,Israels barn,Israel	P						Gideon:död	forslag
+8	29	15	hus	T texten: någon går dit	Gaza	P	dag	P	Joas,Gideon,Sikem,Israels barn	P						Gideon:död	forslag
 8	30	15														Gideon:död	forslag
-8	31	15			Sikem	P								Over(Gideon,Some(Bara)) GaTill(Gideon,Joas,0.9,false) Over(Gideon,Some(Ge))		Gideon:död	subjekt_rattat,forslag
+8	31	15			Sikem	P								Over(Gideon,Some(Bara))		Gideon:död	subjekt_rattat,forslag
 8	32	15												Over(Gideon,Some(Ligga))		Gideon:död	subjekt_rattat,forslag
 8	33	15												Vand(Israelsbarn,Gideon)	T0 P0 D0 G1	Gideon:död	forslag
 8	34	15														Gideon:död	forslag
@@ -334,7 +334,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	13	24									Kungen			Vand(Kungen,Gilead)	T0 P0 D1 G0		
 11	14	24												Vand(Jefta,Gilead)	T1 P0 D0 G0		
 11	15	24									Budbärarna			Vand(Budbärarna,Gilead)	T0 P0 D1 G0		
-11	16	25	öken	P planens platssort byts	Mispa	P	dag	P	Budbärarna,Edom,Israel,Kungen,Hesbon,Jefta,Gilead,Ammoniterna,Aroer,Israels barn,Folket	P	Budbärarna						
+11	16	25	öken	P planens platssort byts	Mispa	P	dag	P	Budbärarna,Edom,Israel,Kungen,Hesbon,Gilead,Jefta,Ammoniterna,Aroer,Israels barn,Folket	P	Budbärarna						
 11	17	25			Edom	P					Budbärarna			Vand(Budbärarna,Gilead)	T0 P0 D2 G0		
 11	18	25			Edom	A					Budbärarna						
 11	19	25			Moab	P					Budbärarna			Vand(Budbärarna,Gilead)	T0 P0 D2 G0		
@@ -367,7 +367,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	6	27									Männen,Gilead			Vand(Männen,Jefta) Vand(Gilead,Jefta)	T0 P0 D2 G0		
 12	7	27												Vand(Jefta,Israel)	T1 P0 D0 G0		
 12	8	27												Vand(Israel,Jefta)	T0 P0 D0 G1		
-12	9	27												Vand(Israel,Jefta) GaTill(Israel,Jefta,2.5,false) Vand(Jefta,Israel)	T0 P1 D0 G2 Israel→Jefta		subjekt_rattat
+12	9	27												GaTill(Israel,Jefta,2.5,false) Vand(Jefta,Israel)	T0 P1 D0 G1 Israel→Jefta		subjekt_rattat
 12	10	27			Betlehem	P								Over(Israel,Some(Ligga))	T0 P0 D0 G1		
 12	11	27												Vand(Israel,Jefta)	T0 P0 D0 G1		
 12	12	27															
@@ -513,7 +513,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	28	40			Sidon	D								Over(Folket,Some(Bara)) Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
 18	29	40			Lais	D											
 18	30	40			Betlehem	P						gudabild*1					
-18	31	40			Silo	P						gudabild*1		GaTill(Folket,Leviten,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
+18	31	40			Silo	P						gudabild*1					
 19	1	41	stad	P planens platssort byts	Silo	P	dag	P		P				Over(Israel,Some(Ta))	T0 P0 D0 G1		
 19	2	42	stad	T texten: ny ort, samma sort	Betlehem	P	dag	P	Juda,Mikas mor,Mannen,Folket,Fadern,Tjänaren	P				Over(Mikasmor,None)	T0 P0 D0 G1		
 19	3	42										åsna*1		GaTill(Mannen,Fadern,2.5,false) GaTill(Mannen,Fadern,1.8,false) GaTill(Mikasmor,Fadern,0.9,false) Over(Mikasmor,Some(Ge)) Vand(Mannen,Fadern)	T0 P0 D0 G4		
@@ -542,7 +542,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	26	43					morgon	T						GaTill(Kvinnan,Mannen,1.2,false) Over(Kvinnan,Some(Knaboja))	T0 P0 D0 G1		
 19	27	43												Over(Mannen,Some(Ligga))	T0 P0 D0 G1		
 19	28	43									Mannen	åsna*1		Vand(Mannen,Tjänaren) Over(Mannen,Some(Bara)) Over(Mannen,Some(Ge)) GaTill(Mannen,Tjänaren,0.9,false) Over(Mannen,Some(Ge))	T0 P1 D1 G2		
-19	29	43												GaTill(Mannen,Tjänaren,1.8,false) Over(Mannen,Some(Ta)) Vand(Mannen,Tjänaren)	T0 P0 D0 G4		
+19	29	43												GaTill(Mannen,Tjänaren,1.8,false) Over(Mannen,Some(Ta))	T0 P0 D0 G3		
 19	30	43									Israels barn			Vand(Israelsbarn,Mannen)	T0 P0 D1 G0		
 20	1	44	stad	P planens platssort byts	Mispa	P	dag	P	Israels barn,Seba,Ledarna,Benjaminiterna,Mannen,Leviten,Folket,Männen	P				GaTill(Israelsbarn,Mannen,2.5,false) Kom(Israelsbarn)	T0 P0 D0 G2		
 20	2	44										svärd*1		GaTill(Ledarna,Mannen,1.8,false) Over(Ledarna,Some(Ta))	T0 P0 D0 G2		
@@ -579,7 +579,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	33	46												Over(Tamar,Some(Ge)) GaTill(Tamar,Männen,2.5,false) Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G3		
 20	34	46												Over(Israel,Some(Befalla))	T0 P0 D0 G1		
 20	35	46										svärd*1		Over(Israelsbarn,Some(Ta))	T0 P0 D0 G1		
-20	36	46												GaTill(Israelsbarn,Männen,2.5,false) GaTill(Israelsbarn,Männen,0.8,false) Over(Israelsbarn,Some(Rora))	T0 P0 D0 G2		
+20	36	46												GaTill(Israelsbarn,Männen,2.5,false)	T0 P0 D0 G1		
 20	37	46												Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G2		
 20	38	46															
 20	39	46									Männen			Over(Männen,Some(Befalla)) Vand(Männen,Gud)	T0 P0 D3 G0		
@@ -591,7 +591,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	45	46												Vand(Israelsbarn,Männen) Fly(Israelsbarn) GaTill(Israelsbarn,Männen,1.3,true) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G4		
 20	46	46										svärd*1		GaTill(Israelsbarn,Männen,1.2,false) Over(Israelsbarn,Some(Knaboja)) Over(Israelsbarn,Some(Ta))	T0 P0 D0 G2		
 20	47	46												Vand(Israelsbarn,Männen) Fly(Israelsbarn) Over(Israelsbarn,None)	T0 P0 D0 G3		
-20	48	46										oxe*1,tacka*1,get*1,åsna*1,eld*1		Vand(Israelsbarn,Männen) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Befalla)) GaTill(Mannen,Männen,1.8,false) Over(Israelsbarn,Some(SittaMark)) GaTill(Israelsbarn,Männen,1.8,false)	T1 P0 D0 G4		
+20	48	46										oxe*1,tacka*1,get*1,åsna*1,eld*1		Vand(Israelsbarn,Männen) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Befalla)) GaTill(Mannen,Männen,1.8,false) Over(Israelsbarn,Some(SittaMark))	T1 P0 D0 G3		
 21	1	47	äng	P planens platssort byts	Mispa	P	dag	P	Israel,Israels barn,Folket	P	Israel			Vand(Israel,Männen)	T0 P0 D1 G0		
 21	2	48	hus	T texten: någon går dit	Mispa	P	dag	P	Israels barn,Folket,Gilead,Invånarna,Jabes,De äldste,Männen,Kvinnorna	P			Folket	Min(Israelsbarn,-1) Anlander(Folket)	T0 P1 D0 G0 Folket→Israels barn		subjekt_rattat
 21	3	48									Israels barn			Vand(Israelsbarn,Männen)	T0 P0 D1 G0		

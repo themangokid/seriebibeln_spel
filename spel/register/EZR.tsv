@@ -138,7 +138,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	2	9										rulle*1					
 6	3	9												Over(Kores,Some(Befalla)) Min(Kores,1)			
 6	4	9															
-6	5	9												Over(Nebukadnessar,Some(Ta)) GaTill(Nebukadnessar,Mannen,2.5,false)	T1 P0 D0 G0 Harims→Nebukadnessar Harims→Nebukadnessar		subjekt_rattat
+6	5	9												GaTill(Nebukadnessar,Mannen,2.5,false)			subjekt_rattat
 6	6	9									Harims						
 6	7	9									Harims						
 6	8	9									Harims						
@@ -198,7 +198,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	10															
 8	13	10															
 8	14	10															
-8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,David,Furstarna,Leviterna,Kungen,Esra,Israels barn,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
+8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,Kungen,Esra,Israels barn,Leviterna,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
 8	16	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
 8	17	11												Vand(Sakarja,Männen) Vand(Prästerna,Männen) Over(Prästerna,Some(Ta))	T0 P0 D0 G4		
 8	18	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
@@ -208,7 +208,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	22	11												Over(Esra,Some(BeLyft))			subjekt_rattat
 8	23	11												Over(Gud,Some(Be))			
 8	24	11															
-8	25	11										pengar*1,skål*1,säd*1		Over(Furstarna,Some(Ta))	T0 P0 D0 G1		
+8	25	11										pengar*1,skål*1,säd*1		Over(Prästerna,Some(Ta))	T0 P0 D0 G1		
 8	26	11										pengar*1		Over(Israelsbarn,Some(Ta))	T0 P0 D0 G1		
 8	27	11										skål*1,pengar*1,kruka*1,amfora*1					
 8	28	11										kruka*1,amfora*1,pengar*1		Vand(Israelsbarn,Männen) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G2		

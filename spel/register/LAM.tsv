@@ -134,7 +134,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	1	2															ort_saknas
 5	2	2															ort_saknas
 5	3	2															ort_saknas
-5	4	2												Over(Edom,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
+5	4	2															ort_saknas
 5	5	2															ort_saknas
 5	6	2															ort_saknas
 5	7	2												Over(Egyptierna,Some(Bara))	T0 P0 D0 G1		ort_saknas

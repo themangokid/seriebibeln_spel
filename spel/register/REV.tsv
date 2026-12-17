@@ -163,11 +163,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	19	6												Over(Folket,Some(Ligga))	T0 P0 D0 G1		
 9	20	6												GaTill(Folket,Änglarna,1.2,false) Over(Folket,Some(Knaboja)) Vand(Folket,Änglarna) GaTill(Folket,Änglarna,2.5,false)	T0 P0 D0 G3		
 9	21	6															
-10	1	7	havet	P planens platssort byts	Efesus	P	dag	P	Mannen,Ängeln,Folket,Profeterna	P				Kla(Mannen) Over(Mannen,Some(SittaMark))			
+10	1	7	havet	P planens platssort byts	Efesus	P	dag	P	Mannen,Ängeln,Folket	P				Kla(Mannen) Over(Mannen,Some(SittaMark))			
 10	2	7															
 10	3	7												Over(Ängeln,Some(Skrika)) Vand(Folket,Ängeln)	T0 P0 D0 G3		
 10	4	7									Gud			Over(Folket,Some(Ta)) Vand(Gud,Ängeln)	T0 P0 D1 G1		
-10	5	7												Over(Ängeln,None) Over(Ängeln,Some(Bara))	T0 P0 D0 G3		
+10	5	7												Over(Ängeln,None) Over(Ängeln,Some(Bara))	T0 P0 D0 G2		
 10	6	7													T0 P0 D0 G1		
 10	7	7												Over(Gud,Some(Skrika))	T0 P0 D0 G1		
 10	8	7									Gud						
@@ -212,7 +212,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	17	10												GaTill(Deäldste,Ängeln,2.5,false) Over(Deäldste,Some(Befalla))	T0 P0 D0 G2		
 12	18	11	havet	T texten: någon går dit	Sodom	P	dag	P	De äldste,Folket,Tillbedjarna	P							
 13	1	11												Vand(Deäldste,Ängeln)	T0 P0 D0 G1		
-13	2	11												Vand(Deäldste,Ängeln)	T0 P0 D0 G1		
+13	2	11															
 13	3	11												Vand(Deäldste,Ängeln) Min(Folket,-1)	T0 P0 D0 G1		
 13	4	11									Tillbedjarna			GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja)) GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja)) Vand(Tillbedjarna,Ängeln)	T0 P0 D3 G0		
 13	5	11												Vand(Tillbedjarna,Ängeln) Over(Tillbedjarna,Some(Bara))	T0 P0 D0 G2		

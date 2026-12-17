@@ -70,7 +70,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	10	7												GaTill(Folket,Männen,1.3,true) GaTill(Folket,Männen,2.5,false)	T1 P0 D0 G0 Mose→Folket Mose→Folket		subjekt_rattat
 4	11	7															
 4	12	7												GaTill(Rubeniterna,Männen,2.5,false) Over(Rubeniterna,Some(Ta))	T0 P0 D0 G2		
-4	13	8	stad	T texten: någon går dit	Jeriko	P	dag	P	Israel,Josua,Mose,Prästerna,Folket,Israels barn	P							
+4	13	8	stad	T texten: någon går dit	Jeriko	P	dag	P	Israel,Josua,Prästerna,Folket,Israels barn	P							
 4	14	8												Over(Josua,Some(Rad)) Min(Josua,-1)	T0 P0 D0 G1		
 4	15	8												Vand(Josua,Israel)	T0 P0 D0 G1		
 4	16	8									Gud						
@@ -245,7 +245,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	31	21												GaTill(Josua,Prästen,2.5,false) Over(Josua,Some(Befalla))	T1 P0 D0 G2		
 10	32	21												Over(Josua,Some(Befalla))			subjekt_rattat
 10	33	21												GaTill(Josua,Prästen,2.5,false) GaTill(Josua,Prästen,0.8,false) Over(Josua,Some(Rora))	T0 P0 D0 G1 Kungen→Josua		subjekt_rattat
-10	34	21												GaTill(Josua,Prästen,2.5,false) Over(Josua,Some(Befalla))	T1 P0 D0 G2		
+10	34	21												GaTill(Josua,Prästen,2.5,false) Over(Josua,Some(Befalla))	T1 P0 D0 G1		
 10	35	21												Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G3		
 10	36	21			Hebron	P								GaTill(Josua,Prästen,2.5,false) Over(Josua,Some(Befalla))	T1 P0 D0 G1		
 10	37	21												Over(Josua,Some(Befalla)) GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla))	T0 P0 D0 G3		
@@ -284,7 +284,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	4	25			Astarot	D											
 12	5	25			Asdod	P											ort_hopp
 12	6	25												Over(Israelsbarn,Some(Befalla)) GaTill(Mose,Rubeniterna,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G1 Mose→Israels barn		subjekt_rattat
-12	7	26	flod	P planens platssort byts	Asdod	P	dag	P	Israels barn,Josua,Rubeniterna	P				Over(Israelsbarn,Some(Befalla)) GaTill(Josua,Rubeniterna,0.9,false) Over(Josua,Some(Ge))	T2 P0 D0 G0 Gaditerna→Israels barn Gaditerna→Josua		subjekt_rattat
+12	7	26	flod	P planens platssort byts	Asdod	P	dag	P	Israels barn	P				Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G0 Gaditerna→Israels barn		subjekt_rattat
 12	8	27	öken	P planens platssort byts	Asdod	P	dag	P		P							
 12	9	28	stad	P planens platssort byts	Asdod	A	dag	P	Betel,Kungen,Eglon,Folken,Kungarna	P							
 12	10	28			Hebron	P											
@@ -320,10 +320,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	16	33	äng	P planens platssort byts	Gaza	P	dag	P	Aroer,Hesbon,Folket	P							
 13	17	33															
 13	18	33															
-13	19	34	berg	P planens platssort byts	Gaza	P	dag	P	Furstarna,Hesbon,Mose,Bileam,Israels barn	P							
+13	19	34	berg	P planens platssort byts	Gaza	P	dag	P	Furstarna,Hesbon,Mose,Israels barn	P							
 13	20	34															
 13	21	34												Over(Mose,Some(Befalla)) Over(Mose,None)	T0 P0 D0 G2		
-13	22	34										svärd*1		Over(Bileam,Some(Befalla))			subjekt_rattat
+13	22	34										svärd*1					
 13	23	35	flod	P planens platssort byts	Gaza	P	dag	P	Mose,Rubeniterna,Aroer,Gilead,Hesbon,Kungen,Barnen,Matteus,Israels barn,Josua,Prästen,Leviterna,Efraim,Kaleb,Juda,Folket	P							
 13	24	35												GaTill(Mose,Rubeniterna,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G0		
 13	25	35			Gilead	P											
@@ -653,7 +653,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	27	60									Josua			Vand(Josua,Israelsbarn)	T0 P0 D1 G0	Josua:död	forslag
 24	28	60												GaTill(Josua,Israelsbarn,2.5,false)	T0 P0 D0 G1	Josua:död	forslag
 24	29	60												Over(Josua,Some(Ligga))	T0 P0 D0 G1	Josua:död	forslag
-24	30	61	berg	P planens platssort byts	Sikem	P	dag	P	Mannen,De äldste,Israel,Josua,Barnen,Egypten,Hamor,Israels barn,Jakob,Sikem	P				Over(Mannen,Some(Bara))	T0 P0 D0 G1	Josua:död	forslag
+24	30	61	berg	P planens platssort byts	Sikem	P	dag	P	Mannen,De äldste,Israel,Josua,Egypten,Israels barn,Sikem	P				Over(Mannen,Some(Bara))	T0 P0 D0 G1	Josua:död	forslag
 24	31	61														Josua:död	forslag
 24	32	61												Over(Israel,Some(Bara))	T0 P0 D0 G1	Josua:död	forslag
-24	33	61												Over(Barnen,Some(Ligga)) Over(Israel,Some(Bara))	T0 P0 D0 G2	Josua:död	forslag
+24	33	61												Over(Israel,Some(Ligga)) Over(Israel,Some(Bara))	T0 P0 D0 G2	Josua:död	forslag

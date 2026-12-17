@@ -14,7 +14,8 @@ let mut n = 0;
 for (i, rad) in ut.lines().enumerate() {
     let f = format!("/tmp/scen-{i:03}.svg");
     if !exists(&f) { continue; }
-    let vers = rad.split_whitespace().rev().nth(1).unwrap_or("").replace(':', "_");
+    // versen är ordet med ett kolon ("17:49"); raden kan sluta med namn och saker efter "|"
+    let vers = rad.split_whitespace().find(|w| w.contains(':') && w.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false)).unwrap_or("").replace(':', "_");
     sh!("rsvg-convert -w 1200 {f} -o ut/scen/{bok}-{i:02}-{vers}.png")?; n += 1;
     println!("  {rad}");
 }

@@ -170,7 +170,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	35	1												GaTill(Aron,Mose,2.5,false) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))			ort_saknas,subjekt_rattat
 7	36	1												Over(Gud,Some(Befalla)) Min(Gud,1)			ort_saknas
 7	37	1															ort_saknas
-7	38	1												Over(Mose,Some(Befalla)) Min(Mose,1)			ort_saknas
+7	38	1												Over(Gud,Some(Befalla)) Min(Gud,1)			ort_saknas
 8	1	1												Vand(Mose,Mannen)	T0 P0 D0 G1		ort_saknas
 8	2	1									Gud						ort_saknas
 8	3	1									Gud						ort_saknas
@@ -218,7 +218,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	9	1												Over(Aron,Some(Bara))	T0 P0 D0 G1		ort_saknas
 9	10	1															ort_saknas
 9	11	1															ort_saknas
-9	12	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora)) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))	T0 P0 D0 G3		ort_saknas
+9	12	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
 9	13	1												Over(Aron,Some(Bara))	T0 P0 D0 G1		ort_saknas
 9	14	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
 9	15	1												GaTill(Aron,Mose,2.5,false) Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.9,false) Over(Aron,Some(Ge))	T0 P0 D0 G4		ort_saknas
