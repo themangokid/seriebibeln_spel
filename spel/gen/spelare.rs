@@ -183,6 +183,37 @@ let laddare: js::Tokens = quote! {
         var spelade = false;
         document.getElementById("menyknapp").addEventListener("click", function (e) { spelade = spelar; spela(false); meny.style.display = "flex"; e.target.blur(); });
         document.getElementById("tillbaka").addEventListener("click", function (e) { meny.style.display = "none"; if (spelade) { spela(true); } e.target.blur(); });
+        // titelskärm, inställningar, hur man spelar (2026-12-17): sidan runt spelet, spelet självt är oförändrat
+        var titel = document.getElementById("titel"), panel = document.getElementById("panel");
+        var auto = true; try { auto = localStorage.getItem("auto") !== "0"; } catch (x) {}
+        function titel_bort() { titel.classList.add("borta"); }
+        function visa_panel(flik) { panel.querySelectorAll("[data-flik]").forEach(function (d) { d.style.display = d.getAttribute("data-flik") == flik ? "block" : "none"; }); panel.classList.add("visa"); install_text(); }
+        function stang_panel() { panel.classList.remove("visa"); }
+        function install_text() {
+            document.getElementById("i_text").textContent = TEXTSTEG[textsteg][1];
+            document.getElementById("i_auto").textContent = auto ? "på" : "av";
+            document.getElementById("i_pek").textContent = document.body.classList.contains("pek") ? "på" : "av";
+            document.getElementById("i_fps").textContent = document.getElementById("fps").style.display == "none" ? "av" : "på";
+        }
+        function oppna_bok(bok) { titel_bort(); meny.style.display = "none"; ladda_bok(bok); if (!auto) { setTimeout(function () { spela(false); }, 50); } }
+        if (fraga) { titel.style.display = "none"; } else { meny.style.display = "none"; }
+        document.querySelectorAll(".titelval button").forEach(function (b) { b.disabled = false; });
+        document.getElementById("t_laddar").textContent = "Klart att spela";
+        knapp("t_borja", function () { oppna_bok("MRK"); });
+        document.querySelectorAll("#meny button[data-bok], #meny button[data-bana], #ovning, #ovning_klattra").forEach(function (b) { b.addEventListener("click", titel_bort); });
+        knapp("t_bok", function () { titel_bort(); meny.style.display = "flex"; });
+        knapp("m_titel", function () { meny.style.display = "none"; spela(false); titel.classList.remove("borta"); titel.style.display = "flex"; });
+        ["t_install", "m_install", "mer_install"].forEach(function (id) { knapp(id, function () { visa_panel("install"); }); });
+        ["t_hjalp", "m_hjalp"].forEach(function (id) { knapp(id, function () { visa_panel("hjalp"); }); });
+        knapp("t_om", function () { visa_panel("om"); });
+        panel.querySelectorAll("[data-stang]").forEach(function (b) { b.addEventListener("click", stang_panel); });
+        panel.addEventListener("click", function (e) { if (e.target == panel) { stang_panel(); } });
+        knapp("i_text", function () { satt_text_steg(textsteg + 1); install_text(); });
+        knapp("i_auto", function () { auto = !auto; try { localStorage.setItem("auto", auto ? "1" : "0"); } catch (x) {} install_text(); });
+        knapp("i_pek", function () { document.getElementById("peklage").click(); install_text(); });
+        knapp("i_fps", function () { document.getElementById("matare").click(); install_text(); });
+        knapp("i_hel", function () { document.getElementById("helskarm").click(); });
+        window.addEventListener("keydown", function (e) { if (e.code == "Escape" && panel.classList.contains("visa")) { stang_panel(); e.stopImmediatePropagation(); } }, true);
         window.addEventListener("keyup", function (e) { if (bit_for(e)) { tangenter = tangenter & ~bit_for(e); slapp = 128; } });
         // musen siktar (hårkorset); vänster musknapp drar kameran, använd ligger på E (2026-12-15)
         var film = document.getElementById("film");
@@ -411,6 +442,46 @@ header { display: flex; gap: .45rem; align-items: center; padding: .45rem .9rem;
   #mer_lista.visa { display: flex; }
 }
 #rad { width: var(--filmb); max-width: none; box-sizing: border-box; margin: .3rem auto 0; padding: 0 .8rem; height: 1.4rem; line-height: 1.4rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .85; }
+#titel { position: fixed; inset: 0; z-index: 30; overflow: hidden; display: flex; align-items: center; justify-content: center; background: $mork;
+  .himmel { position: absolute; inset: 0; background: linear-gradient(#1b2a44 0%, #6a4a52 45%, #d98e4a 72%, #f1c37a 80%); animation: gry 9s ease-out both; }
+  .sol { position: absolute; left: 50%; top: 66%; width: 22vmin; height: 22vmin; margin-left: -11vmin; border-radius: 50%; background: radial-gradient(#fff3c8, #f6c66a 55%, rgba(246,198,106,0) 72%); animation: stig 9s ease-out both; }
+  .berg { position: absolute; left: -10%; right: -10%; bottom: 0; z-index: 1; }
+  .titelruta { z-index: 2; }
+  .b1 { height: 38%; background: #4a3426; clip-path: polygon(0 60%, 12% 30%, 24% 55%, 38% 18%, 52% 50%, 66% 25%, 80% 52%, 92% 34%, 100% 48%, 100% 100%, 0 100%); animation: drift 40s linear infinite alternate; }
+  .b2 { height: 24%; background: #2a1c13; clip-path: polygon(0 50%, 18% 28%, 34% 60%, 50% 32%, 70% 62%, 86% 30%, 100% 55%, 100% 100%, 0 100%); animation: drift 26s linear infinite alternate-reverse; }
+  .titelruta { position: relative; text-align: center; padding: 2.4rem 3.4rem 1.8rem; color: $sepia; background: radial-gradient(ellipse at 50% 40%, #f8f0dc 0%, $perg 60%, #e6d6b2 100%); border: 1px solid $brun; outline: 1px solid #b8956a; outline-offset: -8px; border-radius: 3px; box-shadow: 0 14px 50px rgba(0,0,0,.75); animation: in 1.6s ease-out .4s both; }
+  .fore { margin: 0; letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; color: $brun; }
+  h1 { margin: .2rem 0 0; font-weight: 600; font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: .08em; font-variant: small-caps; color: $sepia; }
+  .undertitel { margin: .2rem 0 1.4rem; font-style: italic; color: $rod; font-size: 1.1rem; }
+  .titelval { display: flex; flex-direction: column; gap: .5rem; align-items: stretch; width: min(320px, 70vw); margin: 0 auto; }
+  .titelval button { font: inherit; font-size: 1.15rem; padding: .55rem 1rem; text-align: left; color: $sepia; background: rgba(255,255,255,.35); border: 1px solid #b8956a; border-radius: 3px; cursor: pointer; transition: background .15s, transform .15s; }
+  .titelval button:hover:not(:disabled), .titelval button:focus-visible { background: #fff8e6; border-color: $brun; transform: translateX(4px); }
+  .titelval button.huvud { background: $rod; color: $perg; border-color: #6e1518; }
+  .titelval button.huvud:hover:not(:disabled) { background: #c0302f; }
+  .titelval button:disabled { opacity: .45; cursor: wait; }
+  .laddar { margin: .9rem 0 0; font-size: .85rem; opacity: .7; }
+  .titelfot { position: absolute; bottom: .6rem; right: .9rem; margin: 0; font-size: .75rem; color: $ljus; opacity: .55; }
+}
+#titel.borta { animation: ut .5s ease-in forwards; pointer-events: none; }
+@keyframes in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes ut { to { opacity: 0; visibility: hidden; } }
+@keyframes gry { from { filter: brightness(.35); } to { filter: none; } }
+@keyframes stig { from { transform: translateY(14vmin); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+.panel { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(12, 9, 6, .75);
+  section { position: relative; width: min(560px, 92vw); max-height: 90vh; overflow: auto; box-sizing: border-box; padding: 1.8rem 2.2rem 1.4rem; color: $sepia; background: $perg; border: 1px solid $brun; outline: 1px solid #b8956a; outline-offset: -7px; border-radius: 3px; box-shadow: 0 10px 40px rgba(0,0,0,.7); animation: in .3s ease-out both; }
+  h2 { margin: 0 0 1rem; font-variant: small-caps; letter-spacing: .06em; font-weight: 600; text-align: center; }
+  .stang { position: absolute; top: .6rem; right: .7rem; font: inherit; background: none; border: 0; font-size: 1.2rem; cursor: pointer; color: $brun; }
+  .rad { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid rgba(107,74,42,.25); }
+  .rad button { font: inherit; min-width: 6.5rem; padding: .3rem .8rem; background: #fff8e6; color: $sepia; border: 1px solid #b8956a; border-radius: 3px; cursor: pointer; }
+  .rad button:hover { border-color: $brun; background: #fff; }
+  .steg li { margin: .45rem 0; line-height: 1.45; }
+  .not { font-size: .85rem; opacity: .75; margin-top: 1rem; }
+  [data-flik] { display: none; }
+}
+.panel.visa { display: flex; }
+#meny .menyrad { display: flex; justify-content: center; gap: .5rem; margin: -.4rem 0 1rem; flex-wrap: wrap;
+  button { font: inherit; padding: .3rem .8rem; background: rgba(255,255,255,.4); color: $sepia; border: 1px solid #b8956a; border-radius: 3px; cursor: pointer; } }
 #fps { position: fixed; right: .5rem; bottom: .5rem; z-index: 5; background: rgba(0,0,0,.6); padding: .2rem .5rem; border-radius: 4px; font: 12px monospace; }
 /* 2026-12-15 ("räkna med att man spelar det i fullskärm, mycket större"): bilden fyller fönstret i 16:9 – så bred som
    fönstret medger, eller så hög som höjden under menyraden och statusraden medger – inte längre högst 1280 punkter */
@@ -505,11 +576,57 @@ let sida = html! {
                 select id="kapitel" {}
                 div class="mitt" { button id="forra" title="Föregående vers (←)" { "◀" } button id="spela" { "▶ Spela" } button id="nasta" title="Nästa vers (Enter)" { "▶" } }
                 div class="hoger" { span class="zoom" { button id="langre" title="Zooma ut (−)" { "－" } span { "Zoom" } button id="narmare" title="Zooma in (+)" { "＋" } } button id="kartknapp" title="Karta (M)" { "Karta" } button id="helskarm" title="Helskärm" { "⛶" } button id="mer" title="Mer" { "⋯" }
-                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="slapp" { "Släpp figur (Esc)" } button id="textstorlek" { "Text: normal (T)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } }
+                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="slapp" { "Släpp figur (Esc)" } button id="textstorlek" { "Text: normal (T)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } button id="mer_install" { "⚙ Inställningar" } }
                 }
             }
+            div id="titel" {
+                div class="himmel" {} div class="berg b1" {} div class="berg b2" {} div class="sol" {}
+                section class="titelruta" {
+                    p class="fore" { "Hela Bibeln · vers för vers" }
+                    h1 { "Seriebibelspelet" }
+                    p class="undertitel" { "Varje vers ordagrant ur Svenska Reformationsbibeln" }
+                    nav class="titelval" {
+                        button id="t_borja" class="huvud" disabled { "▶  Börja med Markus" }
+                        button id="t_bok" disabled { "📖  Välj bok" }
+                        button id="t_install" { "⚙  Inställningar" }
+                        button id="t_hjalp" { "❔  Hur man spelar" }
+                        button id="t_om" { "ℹ  Om spelet" }
+                    }
+                    p class="laddar" id="t_laddar" { "Laddar spelet …" }
+                }
+                p class="titelfot" { "Version " (version) }
+            }
+            div id="panel" class="panel" { section {
+                button class="stang" data-stang="panel" { "✕" }
+                div data-flik="install" {
+                    h2 { "Inställningar" }
+                    div class="rad" { span { "Textstorlek i bilden" } button id="i_text" { "normal" } }
+                    div class="rad" { span { "Spela av sig själv när en bok öppnas" } button id="i_auto" { "på" } }
+                    div class="rad" { span { "Pekskärmskontroller" } button id="i_pek" { "byt" } }
+                    div class="rad" { span { "Visa bildtakt (F)" } button id="i_fps" { "av" } }
+                    div class="rad" { span { "Helskärm" } button id="i_hel" { "⛶" } }
+                    p class="not" { "Inställningarna sparas i webbläsaren." }
+                }
+                div data-flik="hjalp" {
+                    h2 { "Hur man spelar" }
+                    ol class="steg" {
+                        li { b { "Välj en bok." } " Spelet visar varje vers i ordning, med texten överst i bilden." }
+                        li { b { "Låt det gå eller ta över." } " Enter eller ▶ tar nästa vers, ◀ går tillbaka, P pausar." }
+                        li { b { "Gå omkring." } " En figur är vald från början (aldrig Jesus). Tab väljer en annan, Esc släpper. " (hjalp) }
+                        li { b { "Titta närmare." } " Hjulet eller + och − zoomar, M visar kartan, PgUp/PgDn byter kapitel." }
+                    }
+                    p class="not pektext" { "Pekskärm: " (hjalp_pek) }
+                }
+                div data-flik="om" {
+                    h2 { "Om spelet" }
+                    p { "Seriebibelspelet visar hela Bibeln som ett spel: varje vers står ordagrant på skärmen, och figurerna gör det texten säger. Texten är alltid sanningen – blir bilden fel, gäller texten." }
+                    p { "Gud syns aldrig i bild, bara som röst eller ljus. Jesus kan inte väljas som spelfigur." }
+                    p class="not" { "Bibeltext: Svenska Reformationsbibeln, med tillstånd. Ikoner och data ur öppna källor (se kreditfilen)." }
+                }
+            } }
             div id="meny" { section {
                 button id="tillbaka" { "✕ Stäng" }
+                div class="menyrad" { button id="m_titel" { "⌂ Titelskärmen" } button id="m_install" { "⚙ Inställningar" } button id="m_hjalp" { "❔ Hur man spelar" } }
                 h1 { "Seriebibelspelet" }
                 p class="undertitel" { "Varje vers ordagrant ur Svenska Reformationsbibeln" }
                 div class="testamenten" {
