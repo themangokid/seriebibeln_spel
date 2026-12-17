@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	stad	P planens platssort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Israels barn,Daniel,Mannen,Asarja,Hananja,Hovmannen,Ämbetsmannen,Kores,Männen	P				GaTill(Nebukadnessar,Ämbetsmannen,1.8,false) GaTill(Kungen,Ämbetsmannen,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
+1	1	1	stad	P planens platssort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Israels barn,Daniel,Mannen,Asarja,Hananja,Hovmannen,Ämbetsmannen,Kores,Männen	P				GaTill(Nebukadnessar,Ämbetsmannen,1.8,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
 1	2	1										kruka*1,amfora*1		GaTill(Kungen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
 1	3	1												Over(Kungen,Some(Befalla)) Min(Kungen,1) GaTill(Kungen,Ämbetsmannen,2.5,false)	T0 P0 D0 G1		
 1	4	1												Vand(Daniel,Ämbetsmannen) GaTill(Daniel,Ämbetsmannen,0.9,false) Over(Daniel,Some(Ge))	T0 P0 D0 G2		
@@ -141,7 +141,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	3	5										kruka*1,amfora*1,pengar*1		Over(Rådgivarna,Some(Bara)) Storm(1.0) Over(Kungen,Some(AtaSta))	T0 P0 D0 G2		
 5	4	5										amfora*1,pengar*1		Over(Rådgivarna,Some(AtaSta)) Over(Rådgivarna,Some(Befalla))	T0 P0 D0 G2		
 5	5	5												Over(Rådgivarna,Some(Ta)) Over(Kungen,Some(Ta))	T0 P0 D0 G2		
-5	6	5												Over(Kungen,Some(Rad)) Min(Kungen,-1) GaTill(Kungen,Belsassar,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
+5	6	5												Over(Kungen,Some(Rad)) Min(Kungen,-1) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
 5	7	5			Babylon	P					Belsassar			GaTill(Kungen,Belsassar,2.5,false)	T0 P0 D0 G1		
 5	8	5												GaTill(Belsassar,Kungen,1.8,false)	T0 P0 D0 G1		
 5	9	5												Storm(1.0)			
@@ -229,7 +229,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	4	9										tacka*1,oxe*1,get*1,åsna*1		Vand(Daniel,Männen)	T0 P0 D0 G1		
 8	5	9			Babylon	P						get*1		Vand(Daniel,Männen) GaTill(Daniel,Männen,1.8,false) GaTill(Daniel,Männen,0.8,false) Over(Daniel,Some(Rora))	T0 P0 D0 G3		
 8	6	9										tacka*1		GaTill(Daniel,Männen,1.8,false) Over(Daniel,None) GaTill(Daniel,Männen,1.3,true)	T0 P0 D0 G3		
-8	7	9										tacka*1		Vand(Daniel,Männen) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G4		
+8	7	9										tacka*1		Vand(Daniel,Männen) Over(Daniel,Some(Befalla)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G4		
 8	8	9										get*1		GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G1		
 8	9	9															
 8	10	9												GaTill(Folket,Männen,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		

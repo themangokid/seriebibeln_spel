@@ -99,7 +99,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	12	5									Gud						
 6	13	5									Segrarna						
 6	14	5			Hamat	D					Gud						
-7	1	6	äng	P planens platssort byts	Betel	P	dag	P	Jakob,Egyptens,Israel,Amasja,Betel,Jerobeam,Prästen,Amos,Förtryckarna,virgin (eng) och Mannen,Mannen,Filistéerna	P				Vand(Gud,Amos) Over(Gud,Some(Peka)) Over(Gud,Some(Befalla))	T0 P0 D0 G2		
+7	1	6	äng	P planens platssort byts	Betel	P	dag	P	Jakob,Egyptens,Israel,Amasja,Betel,Jerobeam,Prästen,Amos,Förtryckarna,virgin (eng) och Mannen,Mannen,Filistéerna	P				Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 7	2	6												Vand(Egyptens,Amos) Over(Gud,Some(BeLyft))	T0 P0 D0 G2		
 7	3	6									Gud						
 7	4	6									Gud						
@@ -116,7 +116,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	15	6									Amos						
 7	16	6									Amos			Vand(Amos,Amasja)	T0 P0 D1 G0		
 7	17	6									Amos						
-8	1	6												Vand(Gud,Amos) Over(Gud,Some(Peka))	T0 P0 D0 G1		
+8	1	6															
 8	2	6									Gud			Vand(Gud,Amos)	T0 P0 D1 G0		
 8	3	6									Gud						
 8	4	6									Gud						

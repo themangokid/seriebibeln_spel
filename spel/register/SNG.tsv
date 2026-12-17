@@ -63,10 +63,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	1	2												GaTill(Kungen,Salomo,1.8,false) Vand(Kungen,Salomo)	T0 P0 D0 G2		ort_saknas
 5	2	2												Sova(Kungen,true) Vand(Kungen,Salomo)	T0 P0 D0 G2		ort_saknas
 5	3	2												Over(Kungen,Some(Ta))	T0 P0 D0 G1		ort_saknas
-5	4	2												Vand(Kungen,Salomo) GaTill(Kungen,Salomo,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+5	4	2												Vand(Kungen,Salomo) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 5	5	2												Over(Kungen,None) Vand(Kungen,Salomo)	T0 P0 D0 G2		ort_saknas
 5	6	2												GaTill(Kungen,Salomo,0.8,false) Over(Kungen,Some(Rora)) Vand(Kungen,Salomo) GaTill(Kungen,Salomo,2.5,false) Over(Kungen,Some(Skrika)) Vand(Kungen,Salomo)	T0 P0 D0 G7		ort_saknas
-5	7	3	stad	T texten: någon går dit		-	dag	P	Kungen,Gilead,Jungfrurna,Döttrarna	P				GaTill(Kungen,Salomo,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+5	7	3	stad	T texten: någon går dit		-	dag	P	Kungen,Gilead,Jungfrurna,Döttrarna	P				Over(Kungen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 5	8	3												GaTill(Kungen,Salomo,1.8,false) Vand(Kungen,Salomo)	T0 P0 D0 G2		ort_saknas
 5	9	3												Vand(Kungen,Salomo)	T0 P0 D0 G4		ort_saknas
 5	10	3												Vand(Kungen,Salomo)	T0 P0 D0 G1		ort_saknas
@@ -96,7 +96,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	5	4															
 7	6	4												Vand(Kungen,Salomo)	T0 P0 D0 G1		
 7	7	4															
-7	8	4												Vand(Kungen,Salomo) GaTill(Kungen,Salomo,0.7,true)	T0 P0 D0 G2		
+7	8	4												Vand(Kungen,Salomo) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
 7	9	4												Vand(Kungen,Salomo)	T0 P0 D0 G1		
 7	10	4					kväll/natt	P						Vand(Gilead,Salomo) Over(Gilead,None)	T0 P0 D0 G2		
 7	11	4												GaTill(Gilead,Salomo,1.8,false) Vand(Gilead,Salomo) GaTill(Gilead,Salomo,2.5,false) Over(Gilead,None)	T0 P0 D0 G4		

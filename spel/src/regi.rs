@@ -84,6 +84,8 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
     pub objekt_t: u16,
     /// satser där frasreglerna fick subjektet ur texten (namn eller grupp vid första verbet) i stället för gissningen
     pub regel_subjekt: u16,
+    /// "dödade"/"slog"/"grep" där den det gäller inte nämns i satsen: bara den som gör det visas (förut lades en gissad person ner)
+    pub doda_utan_offer: u16,
     /// där texten sa någon annan än gissningen: (gissningen, texten)
     pub subjekt_byten: Vec<(Roll, Roll)>,
     /// varifrån tiden på dygnet kommer: 'T' texten i versen, 'A' texten tidigare i scenen, 'P' planen, 'R' ingen (dag)
@@ -143,6 +145,21 @@ fn regler(m: &str, sub: Roll, huvud: Roll, ut: &mut Vec<H>) {
     if har("förundrade") { ut.push(H::Min(Roll::Folket, -1)); }
 }
 
+/// Fasta uttryck där verbet betyder något annat (2026-12-17): "slog läger" (slog upp tälten, ingen strid), "slog sig ner"
+/// (satte sig), "slog sig för bröstet" (sorg). Annars verbet som det står.
+fn uttryck(v: &'static crate::verb::Verb, ord: &[&str], i: usize) -> &'static crate::verb::Verb {
+    use crate::verb::Gor;
+    let efter: Vec<&str> = ord.iter().skip(i + 1).take(4).copied().collect();
+    let som = |g: Gor| crate::verb::VERB.iter().find(|x| x.gor == g).unwrap_or(v);
+    if matches!(ord[i], "slog" | "slå" | "slår" | "slagit") {
+        if efter.contains(&"läger") { return som(Gor::Sitta); }
+        // "slog sig ner", "slog de sig för bröstet"
+        let sig = efter.iter().take(2).any(|w| *w == "sig");
+        if sig && efter.contains(&"ner") { return som(Gor::Sitta); }
+        if sig && efter.contains(&"bröstet") { return som(Gor::Radd); }
+    }
+    v
+}
 /// en nekad sats beskriver något som inte händer
 fn nekad(sats: &str) -> bool { [" inte ", " ingen ", " inget ", " inga ", " aldrig ", " ej ", " icke "].iter().any(|n| sats.contains(n)) }
 /// Personer och grupper (ord som kan vara subjekt för en människas handling)
@@ -393,8 +410,40 @@ pub fn resenarer_i(sats: &str, namn_nu: &[(String, String)]) -> Vec<Roll> {
 }
 /// egennamnen i en sats (gemener, ord för ord): (första ordet, efter sista ordet, roll). Bara enskilda personer med kropp
 /// och egennamn; namn som också är ett folk ("hela Israel") och namn efter "hela" räknas inte.
+/// namn som också är ett folk ("hela Israel", "Israel blev slaget")
+pub const FOLK: &[&str] = &["Israel", "Juda", "Edom", "Moab", "Efraim", "Benjamin", "Manasse", "Dan", "Assur", "Aram", "Egypten"];
+/// Den sista gruppen (eller det folk) som är subjekt längre in i satsen, efter "och"/"men" och direkt före ett verb
+/// (2026-12-17, "kör på det naturliga steget": "Så stred filisteerna och Israel blev slaget, och de flydde" – de som flydde
+/// är Israel, inte filisteerna, som regissören förut gissade). Den blir "de" i nästa sats.
+pub fn grupp_som_subjekt_inne(o: &[&str]) -> Option<Roll> {
+    let mut kand: Vec<(usize, usize, Roll)> = grupper_i_sats(o);
+    for (ri, r) in ROLLER.iter().enumerate() {
+        if !FOLK.contains(&r.namn) { continue; }
+        for a in r.alias.iter() { if let Some(i) = o.iter().position(|w| w == a) { kand.push((i, i + 1, Roll(ri as u16))); } }
+    }
+    kand.into_iter().filter(|(i, e, _)| *i >= 1 && matches!(o[i - 1], "och" | "men") && *e < o.len() && (crate::verb::sla_upp(o[*e]).is_some() || matches!(o[*e], "blev" | "var" | "hade" | "måste" | "kunde" | "ville")))
+        .max_by_key(|x| x.0).map(|x| x.2)
+}
+/// En sats med två subjekt efter varandra delas där det andra börjar (2026-12-17): "så stred filisteerna och israel blev slaget"
+/// → "så stred filisteerna" + "och israel blev slaget", så att varje verb får sitt eget subjekt. Bara när "och"/"men" följs
+/// av ett namn, en grupp eller ett folk direkt före ett verb, och delen före redan har ett verb ("Petrus och Johannes gick" delas inte).
+pub fn dela_vid_nytt_subjekt(sats: &str, namn_nu: &[(String, String)]) -> Vec<String> {
+    if std::env::var("UTAN_DELNING").is_ok() { return vec![sats.to_string()]; }
+    let ord: Vec<&str> = sats.split(' ').collect();
+    let rena: Vec<String> = ord.iter().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_string()).collect();
+    let o: Vec<&str> = rena.iter().map(|s| s.as_str()).collect();
+    let mut kand: Vec<(usize, usize)> = namn_i_sats(&o, namn_nu).iter().map(|x| (x.0, x.1)).chain(grupper_i_sats(&o).iter().map(|x| (x.0, x.1))).collect();
+    for r in ROLLER.iter().filter(|r| FOLK.contains(&r.namn)) { for a in r.alias.iter() { for (i, w) in o.iter().enumerate() { if w == a { kand.push((i, i + 1)); } } } }
+    let verb = |w: &str| crate::verb::sla_upp(w).is_some() || matches!(w, "blev" | "var");
+    let mut snitt: Vec<usize> = kand.into_iter().filter(|(i, e)| *i >= 1 && matches!(o[i - 1], "och" | "men") && *e < o.len() && verb(o[*e]) && (0..i - 1).any(|j| verb(o[j]))).map(|x| x.0 - 1).collect();
+    snitt.sort(); snitt.dedup();
+    if snitt.is_empty() { return vec![sats.to_string()]; }
+    let mut ut = vec![]; let mut fran = 0;
+    for s in snitt { ut.push(ord[fran..s].join(" ")); fran = s; }
+    ut.push(ord[fran..].join(" "));
+    ut
+}
 pub fn namn_i_sats(o: &[&str], namn_nu: &[(String, String)]) -> Vec<(usize, usize, Roll)> {
-    const FOLK: &[&str] = &["Israel", "Juda", "Edom", "Moab", "Efraim", "Benjamin", "Manasse", "Dan", "Assur", "Aram", "Egypten"];
     let mut namn: Vec<(usize, usize, Roll)> = vec![];
     for (ri, r) in ROLLER.iter().enumerate() {
         if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { continue; }
@@ -476,6 +525,12 @@ pub fn pronomen_subjekt(o: &[&str], vi: usize, fore_meningen: &str, fore_satsen:
             const PREP: &[&str] = &["med", "till", "för", "av", "om", "åt", "hos", "mot", "i", "på", "bland", "ur", "alla", "och"];
             if r.alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ow.windows(aw.len()).enumerate().any(|(i, w)| w == aw.as_slice() && !(i > 0 && PREP.contains(&ow[i - 1]))) }) { grupper.push(Roll(ri as u16)); }
         }
+        // ett folk som handlar ("och Israel blev slaget, och de flydde") kan också vara "de": då är det inte säkert
+        // (2026-12-17; förut blev "de" filisteerna i 1 Sam 4:10)
+        const RIKTIG_PREP: &[&str] = &["med", "till", "för", "av", "om", "åt", "hos", "mot", "i", "på", "bland", "ur", "hela"];
+        for (ri, r) in ROLLER.iter().enumerate().filter(|(_, r)| FOLK.contains(&r.namn)) {
+            if r.alias.iter().any(|a| ow.iter().enumerate().any(|(i, w)| w == a && !(i > 0 && RIKTIG_PREP.contains(&ow[i - 1])))) && !grupper.contains(&Roll(ri as u16)) { grupper.push(Roll(ri as u16)); }
+        }
         return if grupper.len() == 1 && personer.len() <= 1 { Some(grupper[0]) } else { None };
     }
     let kvinna = p == "hon";
@@ -529,7 +584,9 @@ pub fn strikt_objekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Opt
     let namn = namn_i_sats(o, namn_nu);
     // målet kan också vara en grupp (2026-12-16, verben omgång 3: "David slog filisteerna", "stred mot amoreerna");
     // subjektet räknas bara ur namnen, så "filisteerna slog" gör inte filisteerna till mål
-    let mal: Vec<(usize, usize, Roll)> = namn.iter().copied().chain(grupper_i_sats(o)).collect();
+    // och folken ("till strid mot Israel"), som namn_i_sats inte räknar som personer
+    let folk: Vec<(usize, usize, Roll)> = ROLLER.iter().enumerate().filter(|(_, r)| FOLK.contains(&r.namn)).flat_map(|(ri, r)| r.alias.iter().flat_map(move |a| o.iter().enumerate().filter(move |(_, w)| *w == a).map(move |(i, _)| (i, i + 1, Roll(ri as u16))))).collect();
+    let mal: Vec<(usize, usize, Roll)> = namn.iter().copied().chain(grupper_i_sats(o)).chain(folk).collect();
     // rak ordföljd med subjektet före verbet ("David slog filistén", "han dödade Abner"): namnet direkt efter verbet
     // (efter en partikel som "ner", "ut", "ihjäl") är den som handlingen riktas mot. Efter "Då slog David" är David subjekt.
     // "sa NAMN" är alltid omvänd ordföljd ("När Ahab fick se Elia sa Ahab"): den man talar till står efter "till"
@@ -679,6 +736,8 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         let mut objekt_t = 0u16;
         // frasregler som fick textens subjekt i stället för gissningen
         let mut regel_subjekt = 0u16;
+        // "dödade" utan att offret nämns i satsen: ingen läggs ner
+        let mut doda_utan_offer = 0u16;
         // hela taktens text och om platsen är inomhus: tabellen över vad som är normalt läser dem (sed)
         let takt_text: String = delar.iter().map(|d| d.2.as_str()).collect::<Vec<_>>().join(" ");
         let inne = matches!(plats_byte(&berattat(&delar)).or(nu), Some(Plats::Typ(t)) if crate::plats::PLATSER[t as usize].inne);
@@ -703,7 +762,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                 // meningen före lämnar vem "han"/"hon" var; en mening utan säkert subjekt lämnar inget
                 fort_han = nu_han.take().flatten(); fort_hon = nu_hon.take().flatten();
                 // satser: vid komma och vid " där " ("firade ner bädden där den lame låg": den lame är subjekt i bisatsen)
-                let satser: Vec<String> = ml.split(',').flat_map(|s| { let d: Vec<&str> = s.split(" där ").collect(); d.iter().enumerate().map(|(i, x)| if i > 0 { format!(" där {x}") } else { x.to_string() }).collect::<Vec<_>>() }).collect();
+                let satser: Vec<String> = ml.split(',').flat_map(|s| { let d: Vec<&str> = s.split(" där ").collect(); d.iter().enumerate().map(|(i, x)| if i > 0 { format!(" där {x}") } else { x.to_string() }).collect::<Vec<_>>() }).into_iter().flat_map(|x| dela_vid_nytt_subjekt(&x, &namn_nu)).collect();
                 for sats in satser.iter().map(|s| s.as_str()) {
                     let sats = format!(" {} ", sats.trim());
                     let fore_satsen = tidigare.clone();
@@ -718,6 +777,8 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                     if facit.is_some() && sub.enskild() { f.satt(sub); }
                     f.forra = sub;
                     if sub.grupp() && !sats.contains(" de ") { f.satt(sub); }
+                    { let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+                      if let Some(g) = grupp_som_subjekt_inne(&ord) { if std::env::var("UTAN_GRUPP_INNE").is_err() { f.grupp = genom_namn(g, &namn_nu); } } }
                     if sub.info().besk.starts_with("kvinna") { f.satt(sub); }
                     if sats.starts_with(" ") && sub.enskild() {
                         // den som namnges som subjekt hamnar i fokus
@@ -750,7 +811,9 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                         for (i, w) in ord.iter().enumerate() {
                             // "(att Jakob) hade flytt": förfluten bakgrund, ingen handling i scenen nu (som "som hade" för platser)
                             let bakgrund = i > 0 && matches!(ord[i - 1], "hade" | "har");
-                            if let Some(vb) = crate::verb::sla_upp(w) { if !bakgrund && !sak_subjekt(&ord, i) {
+                            // "och HERREN slog folket": Gud gör det, och Gud syns aldrig – ingen människa får hans handling (2026-12-17)
+                            let bakgrund = bakgrund || (i > 0 && matches!(ord[i - 1], "herren" | "gud") && std::env::var("UTAN_GUDS_HANDLING").is_err());
+                            if let Some(vb) = crate::verb::sla_upp(w).map(|v| uttryck(v, &ord, i)) { if !bakgrund && !sak_subjekt(&ord, i) {
                                 // texten säger vem (namn vid verbet) går före regissörens gissning; likaså vem det riktas till
                                 // meningen som leder in en replik har replikens talare som subjekt (talardatan); den går före namnet i texten –
                                 // "David säger ju själv i Psaltaren:" (Luk 20:42) är Jesus som citerar, inte David som talar
@@ -773,7 +836,12 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
                                 if so.is_some() { objekt_t += 1; }
                                 if st.is_some() { subjekt_t += 1; } else if sp.is_some() { subjekt_p += 1; } else if facit.is_some() { subjekt_d += 1; } else { subjekt_g += 1; }
                                 if (st.is_some() || sp.is_some()) && s2 != sub { subjekt_rattat += 1; subjekt_byten.push((sub, s2)); }
-                                fran_verb(vb.gor, s2, o2, &mut h, &sats, &takt_text, inne);
+                                // att döda, slå eller gripa någon som texten inte nämner i satsen ("de dödade omkring fyratusen man" – en gissning som
+                                // förut lade scenens huvudperson död, 1 Sam 4:2): bara den som dödar visas, ingen läggs ner (2026-12-17)
+                                // ett pronomen ("slog hans huvud", "grep honom") pekar på någon i scenen: då gäller gissningen som förut
+                                let namnd = so.is_some() || ord.iter().skip(i + 1).take(4).any(|w| matches!(*w, "honom" | "hans" | "henne" | "hennes" | "dem" | "deras")) || o2.info().alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ord.windows(aw.len()).any(|w| w == aw.as_slice()) });
+                                if matches!(vb.gor, crate::verb::Gor::Doda | crate::verb::Gor::Sla | crate::verb::Gor::Gripa) && !namnd && std::env::var("UTAN_DODA_VAKT").is_err() { h.push(H::Over(s2, Some(Klipp::Befalla))); doda_utan_offer += 1; }
+                                else { fran_verb(vb.gor, s2, o2, &mut h, &sats, &takt_text, inne); }
                             } }
                         }
                     }
@@ -833,7 +901,7 @@ pub fn takter_ur_plan(rader: impl Iterator<Item = (u32, u32, Vec<(String, String
         if matches!(plats_kv, Some(('T', _))) && h.iter().any(|x| matches!(x, H::Plats(_))) { for r in &resenarer { h.push(H::Anlander(*r)); } }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
         for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
-        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_pd: (subjekt_p, subjekt_d), objekt_t, regel_subjekt, subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
+        ut.push(Takt { kap: *kap, vers: *vers, delar: delar.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_pd: (subjekt_p, subjekt_d), objekt_t, regel_subjekt, doda_utan_offer, subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
     }
     tid_ur_texten(&mut ut);
     ut

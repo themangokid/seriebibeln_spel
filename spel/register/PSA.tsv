@@ -60,7 +60,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	10	1												Over(Mannen,Some(Ta))	T0 P0 D0 G1		ort_saknas
 6	11	1												GaTill(Mannen,Kungarna,1.8,false)	T0 P0 D0 G1		ort_saknas
 7	1	1												Over(David,Some(Skrika))	T0 P0 D0 G1		ort_saknas
-7	2	1													T0 P0 D0 G2		ort_saknas
+7	2	1												Over(Gud,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 7	3	1															ort_saknas
 7	4	1															ort_saknas
 7	5	1															ort_saknas
@@ -122,7 +122,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	12	2															ort_saknas
 10	13	2									Mannen						ort_saknas
 10	14	2												Vand(Änglarna,Kungarna)	T0 P0 D0 G1		ort_saknas
-10	15	2												GaTill(Änglarna,Kungarna,0.9,false) Over(Änglarna,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+10	15	2												Over(Änglarna,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 10	16	2															ort_saknas
 10	17	2												Vand(Änglarna,Kungarna)	T0 P0 D0 G2		ort_saknas
 10	18	2												Over(Änglarna,Some(Befalla)) Min(Änglarna,1)	T0 P0 D0 G1		ort_saknas
@@ -153,7 +153,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	3	2															ort_saknas
 14	4	2												Vand(Männen,Kungarna) Over(Männen,Some(AtaSta))	T0 P0 D0 G3		ort_saknas
 14	5	2															ort_saknas
-14	6	2												GaTill(Männen,Kungarna,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+14	6	2												Over(Männen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 14	7	2												GaTill(Männen,Kungarna,1.8,false)	T0 P0 D0 G1		ort_saknas
 15	1	2															ort_saknas
 15	2	2												Vand(David,Kungarna)	T0 P0 D0 G1		ort_saknas
@@ -181,7 +181,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	8	2															ort_saknas
 17	9	2															ort_saknas
 17	10	2												Over(Männen,Some(Ta))	T0 P0 D0 G1		ort_saknas
-17	11	2												GaTill(Männen,Kungarna,2.5,false) GaTill(Männen,Kungarna,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+17	11	2												GaTill(Männen,Kungarna,2.5,false) Over(Männen,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 17	12	2															ort_saknas
 17	13	2												GaTill(Männen,Kungarna,2.5,false) GaTill(Männen,Kungarna,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 17	14	2												GaBort(Männen)	T0 P0 D0 G1		ort_saknas
@@ -202,10 +202,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	14	2															ort_saknas
 18	15	2												Over(Gud,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 18	16	2												Storm(1.0)			ort_saknas
-18	17	2												Over(Gud,Some(Rora))	T0 P0 D0 G3		ort_saknas
-18	18	2												Min(Gud,1)	T0 P0 D0 G2		ort_saknas
+18	17	2												Over(Gud,Some(Rora)) Over(Gud,Some(Befalla))	T0 P0 D0 G3		ort_saknas
+18	18	2												Over(Gud,Some(Befalla)) Min(Gud,1)	T0 P0 D0 G2		ort_saknas
 18	19	2												GaTill(Männen,Kungarna,1.8,false)	T0 P0 D0 G1		ort_saknas
-18	20	2													T0 P0 D0 G2		ort_saknas
+18	20	2												Over(Gud,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 18	21	2															ort_saknas
 18	22	2															ort_saknas
 18	23	2															ort_saknas
@@ -215,7 +215,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	27	2												Vand(Gud,Kungarna) Over(Gud,Some(Peka)) Vand(Gud,Kungarna) Over(Gud,Some(Peka))	T0 P0 D0 G2		ort_saknas
 18	28	2															ort_saknas
 18	29	2															ort_saknas
-18	30	2												Over(Gud,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+18	30	2												Over(Gud,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 18	31	2															ort_saknas
 18	32	2															ort_saknas
 18	33	2															ort_saknas
@@ -283,7 +283,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	5	2												GaTill(Folket,Kungarna,0.7,true)	T0 P0 D0 G1		ort_saknas
 22	6	2												Over(Folket,Some(Skrika))	T0 P0 D0 G1		ort_saknas
 22	7	2															ort_saknas
-22	8	2												Vand(Folket,Kungarna) GaTill(Folket,Kungarna,0.9,false) Over(Folket,Some(Befalla)) Vand(Folket,Kungarna)	T0 P0 D0 G3		ort_saknas
+22	8	2												Vand(Folket,Kungarna) Over(Folket,Some(Befalla)) Vand(Folket,Kungarna)	T0 P0 D0 G3		ort_saknas
 22	9	2									Männen och Folket						ort_saknas
 22	10	2												GaTill(Folket,Kungarna,2.5,false) GaTill(Folket,Kungarna,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		ort_saknas
 22	11	2															ort_saknas
@@ -345,7 +345,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 25	19	2															ort_saknas
 25	20	2															ort_saknas
 25	21	2												Vand(Kungarna,David)	T0 P0 D0 G1		ort_saknas
-25	22	2												GaTill(Israel,Kungarna,0.7,true)	T0 P0 D0 G1		ort_saknas
+25	22	2												Over(Israel,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 26	1	2															ort_saknas
 26	2	2															ort_saknas
 26	3	2												GaTill(David,Kungarna,2.5,false)	T0 P0 D0 G1		ort_saknas
@@ -356,7 +356,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 26	8	2												Vand(Kungarna,Israel)	T0 P0 D0 G1		ort_saknas
 26	9	2															ort_saknas
 26	10	2															ort_saknas
-26	11	2												GaTill(Kungarna,Israel,0.7,true)	T0 P0 D0 G1		ort_saknas
+26	11	2												Over(Kungarna,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 26	12	2												Over(Kungarna,None) Over(Kungarna,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 27	1	2												Over(David,Some(Rad)) Min(David,-1)	T0 P0 D0 G1		ort_saknas
 27	2	2												GaTill(David,Kungarna,1.8,false) GaTill(Kungarna,Israel,1.2,false) Over(Kungarna,Some(Knaboja)) GaTill(Kungarna,Israel,1.2,false) Over(Kungarna,Some(Knaboja))	T0 P0 D0 G3		ort_saknas
@@ -467,7 +467,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 34	2	2												Over(Mannen,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 34	3	2												Vand(Folket,Kungarna)	T0 P0 D0 G1		ort_saknas
 34	4	2															ort_saknas
-34	5	2												GaTill(Mannen,Kungarna,2.5,false) Vand(Mannen,Kungarna) GaTill(Mannen,Kungarna,0.7,true)	T0 P0 D0 G3		ort_saknas
+34	5	2												GaTill(Mannen,Kungarna,2.5,false) Vand(Mannen,Kungarna) Over(Mannen,Some(Befalla))	T0 P0 D0 G3		ort_saknas
 34	6	2												Vand(Folket,Kungarna)	T0 P0 D0 G1		ort_saknas
 34	7	2												Over(Folket,Some(Skrika)) GaTill(Folket,Kungarna,0.7,true)	T0 P0 D0 G2		ort_saknas
 34	8	2												Over(Folket,Some(Bara)) Over(Folket,Some(Rad)) Min(Folket,-1)	T0 P0 D0 G2		ort_saknas
@@ -486,7 +486,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 34	21	2															ort_saknas
 34	22	2															ort_saknas
 34	23	2															ort_saknas
-35	1	2												Over(David,Some(Ta)) GaTill(David,Kungarna,0.9,false) Over(David,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+35	1	2												Over(David,Some(Ta)) Over(David,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 35	2	2												Over(David,Some(Ta))	T0 P0 D0 G1		ort_saknas
 35	3	2									Gud						ort_saknas
 35	4	2												Over(Gud,Some(Ta))	T0 P0 D0 G1		ort_saknas
@@ -501,7 +501,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 35	13	2												Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Kungarna,David,1.8,false)	T0 P0 D0 G2		ort_saknas
 35	14	2												Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
 35	15	2												GaTill(Kungarna,David,1.2,false) Over(Kungarna,Some(Knaboja)) Min(Kungarna,2)	T0 P0 D0 G2		ort_saknas
-35	16	2												GaTill(Kungarna,David,0.9,false) Over(Kungarna,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+35	16	2												Over(Kungarna,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 35	17	2															ort_saknas
 35	18	2												Over(Kungarna,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 35	19	2															ort_saknas
@@ -578,7 +578,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 38	9	2												Over(David,Some(Skrika))	T0 P0 D0 G1		ort_saknas
 38	10	2												Vand(David,Kungarna)	T0 P0 D0 G1		ort_saknas
 38	11	2															ort_saknas
-38	12	2												Over(David,Some(Bara)) GaTill(David,Kungarna,0.9,false) Over(David,Some(Befalla)) Over(David,Some(Bara))	T0 P0 D0 G3		ort_saknas
+38	12	2												Over(David,Some(Bara))	T0 P0 D0 G2		ort_saknas
 38	13	2												Over(Kungarna,None) Vand(Kungarna,Mannen)	T0 P0 D0 G3		ort_saknas
 38	14	2												Vand(Kungarna,Mannen)	T0 P0 D0 G1		ort_saknas
 38	15	2															ort_saknas
@@ -600,7 +600,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 39	8	2												Vand(Kungarna,Gud) Over(Kungarna,None)	T0 P0 D0 G2		ort_saknas
 39	9	2															ort_saknas
 39	10	2															ort_saknas
-39	11	2												Over(Kungarna,Some(Ta)) Over(Kungarna,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+39	11	2												Over(Kungarna,Some(Ta))	T0 P0 D0 G1		ort_saknas
 39	12	2															ort_saknas
 39	13	2												Vand(David,Kungarna)	T0 P0 D0 G2		ort_saknas
 39	14	2															ort_saknas
@@ -658,7 +658,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 44	3	3												Over(Gud,Some(Befalla)) Min(Gud,1) GaTill(Folken,Sönerna,0.9,false) Over(Folken,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 44	4	3													T0 P0 D0 G1		ort_saknas
 44	5	3												GaTill(Jakob,Sönerna,0.9,false) Over(Jakob,Some(Ge))	T0 P0 D0 G1		ort_saknas
-44	6	3												GaTill(Jakob,Sönerna,0.9,false) Over(Jakob,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+44	6	3												Over(Jakob,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 44	7	3															ort_saknas
 44	8	3												GaTill(Jakob,Sönerna,1.8,false)	T0 P0 D0 G1		ort_saknas
 44	9	3												Over(Jakob,Some(Befalla))	T0 P0 D0 G1		ort_saknas
@@ -669,7 +669,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 44	14	3												Over(Fienden,None)	T0 P0 D0 G1		ort_saknas
 44	15	3															ort_saknas
 44	16	3															ort_saknas
-44	17	3												Vand(Mannen,Sönerna) GaTill(Mannen,Sönerna,0.9,false) Over(Mannen,Some(Befalla)) Vand(Mannen,Sönerna) Vand(Fienden,Sönerna)	T0 P0 D0 G4		ort_saknas
+44	17	3												Vand(Mannen,Sönerna) Over(Mannen,Some(Befalla)) Vand(Mannen,Sönerna) Vand(Fienden,Sönerna)	T0 P0 D0 G4		ort_saknas
 44	18	3															ort_saknas
 44	19	3															ort_saknas
 44	20	3												Over(Fienden,Some(Bara))	T0 P0 D0 G1		ort_saknas
@@ -718,17 +718,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 47	6	3															ort_saknas
 47	7	3															ort_saknas
 47	8	3															ort_saknas
-47	9	3												Over(Gud,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
+47	9	3															ort_saknas
 47	10	3															ort_saknas
 48	1	3															ort_saknas
 48	2	3															ort_saknas
 48	3	3															ort_saknas
 48	4	3															ort_saknas
-48	5	3												GaTill(Kungarna,Sönerna,0.7,true)	T0 P1 D0 G0		ort_saknas
+48	5	3												Over(Kungarna,Some(Befalla))	T0 P1 D0 G0		ort_saknas
 48	6	3												Vand(Kungarna,Sönerna) Min(Kungarna,-1) Over(Kungarna,Some(Rad)) Min(Kungarna,-1) Fly(Kungarna)	T0 P0 D0 G4		ort_saknas
 48	7	3															ort_saknas
 48	8	3															ort_saknas
-48	9	3												Vand(Kungarna,Sönerna)	T0 P0 D0 G3		ort_saknas
+48	9	3												Vand(Kungarna,Sönerna)	T0 P0 D0 G2		ort_saknas
 48	10	3															ort_saknas
 48	11	3															ort_saknas
 48	12	3															ort_saknas
@@ -806,7 +806,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 52	4	3												Vand(Mannen,Folket)	T0 P0 D0 G1		ort_saknas
 52	5	3												Vand(Mannen,Folket)	T0 P0 D0 G2		ort_saknas
 52	6	3												Vand(Mannen,Folket)	T0 P0 D0 G1		ort_saknas
-52	7	3												Over(Gud,Some(Befalla)) GaTill(Folket,Mannen,0.7,true)	T0 P0 D0 G3		ort_saknas
+52	7	3												Over(Folket,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 52	8	3												Over(Folket,Some(Rad)) Min(Folket,-1)	T0 P0 D0 G1		ort_saknas
 52	9	3									Folket						ort_saknas
 52	10	3															ort_saknas
@@ -832,9 +832,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 55	3	3												Vand(Gud,Folket)	T0 P0 D0 G2		ort_saknas
 55	4	3												GaTill(Folket,David,1.3,true)	T0 P0 D0 G1		ort_saknas
 55	5	3												GaTill(Folket,David,1.2,false) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
-55	6	3												GaTill(Folket,David,0.7,true)	T0 P0 D0 G1		ort_saknas
+55	6	3												Over(Folket,Some(Befalla))	T0 P0 D0 G1		ort_saknas
 55	7	3												Vand(Folket,David)	T0 P0 D0 G1		ort_saknas
-55	8	3												Fly(Folket) GaTill(Folket,David,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+55	8	3												Fly(Folket) Over(Folket,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 55	9	3												Storm(1.0)			ort_saknas
 55	10	3												Vand(Folket,David)	T0 P0 D0 G1		ort_saknas
 55	11	3												GaTill(Folket,David,2.5,false)	T0 P0 D0 G1		ort_saknas
@@ -853,12 +853,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 55	24	3													T0 P0 D0 G1		ort_saknas
 56	1	3			Gat	P											
 56	2	3												Over(Gud,Some(Ta))	T0 P0 D0 G1		
-56	3	3												Over(Filisteerna,None) GaTill(Filisteerna,Folket,0.9,false) Over(Filisteerna,Some(Befalla))	T0 P0 D0 G2		
+56	3	3												Over(Filisteerna,None) Over(Filisteerna,Some(Befalla))	T0 P0 D0 G2		
 56	4	3													T0 P0 D0 G1		
 56	5	3												Over(Gud,Some(Befalla)) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G2		
 56	6	3												GaTill(Filisteerna,Folket,2.5,false)	T0 P0 D0 G1		
 56	7	3												Over(Filisteerna,Some(Ligga)) Over(Filisteerna,None)	T0 P0 D0 G2		
-56	8	3												GaTill(Folken,Folket,0.9,false) Over(Folken,Some(Befalla))	T0 P0 D0 G1		
+56	8	3												Over(Folken,Some(Befalla))	T0 P0 D0 G1		
 56	9	3													T0 P0 D0 G1		
 56	10	3												Over(Filisteerna,Some(Skrika)) GaTill(Filisteerna,Folket,2.5,false)	T0 P0 D0 G2		
 56	11	3												Over(Gud,Some(Befalla))	T0 P0 D0 G2		
@@ -868,7 +868,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 57	1	3															
 57	2	3												Over(Gud,Some(Ta))	T0 P0 D0 G1		
 57	3	3												Over(Gud,Some(Skrika))	T0 P0 D0 G1		
-57	4	3												Vand(Gud,Folket) Over(Gud,Some(Befalla)) Vand(Gud,Folket)	T0 P0 D0 G3		
+57	4	3												Vand(Gud,Folket) Over(Gud,Some(Befalla))	T0 P0 D0 G2		
 57	5	3												Over(Gud,Some(Ligga))	T0 P0 D0 G1		
 57	6	3															
 57	7	3												GaTill(Filisteerna,Folket,0.8,false) Over(Filisteerna,Some(Rora)) Over(Filisteerna,Some(Bara)) GaTill(Filisteerna,Folket,1.2,false) Over(Filisteerna,Some(Knaboja))	T0 P0 D0 G3		
@@ -883,14 +883,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 58	4	3												GaTill(Filisteerna,Folket,2.5,false) Vand(Filisteerna,Folket)	T0 P0 D0 G2		
 58	5	3															
 58	6	3															
-58	7	3												GaTill(Filisteerna,Folket,0.9,false) Over(Filisteerna,Some(Befalla)) GaTill(Filisteerna,Folket,0.9,false) Over(Filisteerna,Some(Befalla))	T0 P0 D0 G2		
+58	7	3												GaTill(Filisteerna,Folket,0.9,false) Over(Filisteerna,Some(Befalla))	T0 P0 D0 G2		
 58	8	3												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 58	9	3															
 58	10	3												Storm(1.0)			
 58	11	3												Vand(Gud,Folket)	T0 P0 D0 G1		
 58	12	3									Männen			Vand(Männen,Folket)	T0 P0 D1 G0		
 59	1	3												Vand(Saul,Folket)	T1 P0 D0 G0		
-59	2	3													T0 P0 D0 G1		
+59	2	3												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 59	3	3															
 59	4	3												Over(Männen,Some(Ligga))	T0 P0 D0 G1		
 59	5	3												GaTill(Männen,Folket,1.3,true) GaTill(Männen,Folket,0.8,false) Over(Männen,Some(Rora))	T0 P0 D0 G2		
@@ -908,12 +908,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 59	17	3					morgon	T						Over(Männen,Some(Skrika))	T0 P0 D0 G1		
 59	18	3															
 60	1	3															
-60	2	3												GaTill(Joab,Folket,1.8,false) GaTill(David,Folket,0.9,false) Over(David,Some(Befalla))	T1 P0 D0 G1 David→Joab		subjekt_rattat
+60	2	3												GaTill(Joab,Folket,1.8,false) Over(Joab,Some(Befalla))	T1 P0 D0 G1		
 60	3	3															
 60	4	3												Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G1		
 60	5	3												Over(Gud,Some(LiggaTillBords))	T0 P0 D0 G2		
 60	6	3			Sikem	D								Over(Gud,Some(Rad)) Min(Gud,-1) Over(Gud,Some(Ge))	T0 P0 D0 G2		
-60	7	3			Gat	P								Vand(Männen,Folket) GaTill(Männen,Folket,0.7,true)	T0 P0 D0 G2		
+60	7	3			Gat	P								Vand(Männen,Folket) Over(Männen,Some(Befalla))	T0 P0 D0 G2		
 60	8	3									Gud						
 60	9	3									Gud						
 60	10	3			Edom	P					Gud						
@@ -941,7 +941,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 62	9	3															
 62	10	3												Over(Gud,Some(Ligga))	T0 P0 D0 G1		
 62	11	3															
-62	12	3												Vand(Gud,Folket)	T0 P0 D0 G2		
+62	12	3												Vand(Gud,Folket)	T0 P0 D0 G1		
 62	13	3															
 63	1	3			?Edom	?											ort_osaker
 63	2	3			Edom	P									T0 P0 D0 G1		
@@ -1014,7 +1014,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 68	4	4												Min(Folket,2) Over(Folket,Some(Skrika))	T0 P0 D0 G2		
 68	5	4															
 68	6	4															
-68	7	4												Over(Gud,Some(Ge))	T0 P0 D0 G1		
+68	7	4															
 68	8	5	öken	T texten: någon går dit	?Edom	?	dag	P	Männen,Folket,Förkunnarna,Kungarna,Sångarna,Juda,Egypten,Israel,David,Mannen,Davids fiender,De som stod där,Kungen,Salomo,Saba,Seba,Fienden,Fienderna,Dåren,Domaren,Folken,Jakob,Egyptens,Josef,Efraim,Furstarna,Filisteerna,Sisera,Rahab,Gudsmannen,Mose,Främlingen,Änkan,Aron,Samuel,Israels barn,Prästerna,Filistéerna	P					T0 P0 D0 G1		ort_osaker
 68	9	5			Edom	P								Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G1		
 68	10	5												Over(Gud,Some(Knaboja))	T0 P0 D0 G1		
@@ -1062,7 +1062,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 69	16	5															
 69	17	5															
 69	18	5												GaTill(Folket,Förkunnarna,1.3,true) Vand(Folket,Förkunnarna)	T0 P0 D0 G2		
-69	19	5												GaTill(Folket,Förkunnarna,1.8,false) GaTill(Folket,Förkunnarna,0.7,true)	T0 P0 D0 G2		
+69	19	5												GaTill(Folket,Förkunnarna,1.8,false) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
 69	20	5												Vand(Folket,Förkunnarna)	T0 P0 D0 G1		
 69	21	5												Vand(Folket,Förkunnarna) GaTill(Folket,Förkunnarna,1.8,false)	T0 P0 D0 G2		
 69	22	5												GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(AtaSta)) GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(AtaSta))	T0 P0 D0 G4		
@@ -1088,9 +1088,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 70	5	5									De som stod där						
 70	6	5													T0 P0 D0 G1		
 71	1	5															
-71	2	5												Vand(Gud,Förkunnarna)	T0 P0 D0 G2		
+71	2	5												Over(Gud,Some(Befalla)) Vand(Gud,Förkunnarna)	T0 P0 D0 G2		
 71	3	5												Over(Gud,Some(Ge))	T0 P0 D0 G2		
-71	4	5													T0 P0 D0 G1		
+71	4	5												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 71	5	5															
 71	6	5															
 71	7	5															
@@ -1135,7 +1135,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 73	2	5															
 73	3	5												Vand(Förkunnarna,Mannen)	T0 P0 D0 G1		
 73	4	5															
-73	5	5												GaTill(Förkunnarna,Mannen,0.9,false) Over(Förkunnarna,Some(Befalla))	T0 P0 D0 G1		
+73	5	5												Over(Förkunnarna,Some(Befalla))	T0 P0 D0 G1		
 73	6	5												Over(Förkunnarna,Some(Bara))	T0 P0 D0 G1		
 73	7	5												Over(Förkunnarna,None)	T0 P0 D0 G1		
 73	8	5												Vand(Förkunnarna,Mannen)	T0 P0 D0 G2		
@@ -1164,7 +1164,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 74	3	5												GaTill(Folket,Förkunnarna,2.5,false)	T0 P0 D0 G1		
 74	4	5															
 74	5	5												Over(Mannen,Some(Bara))	T0 P0 D0 G1		
-74	6	5												GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+74	6	5												Over(Folket,Some(Befalla))	T0 P0 D0 G1		
 74	7	5															
 74	8	5									Fienderna			Vand(Fienderna,Förkunnarna)	T0 P0 D1 G0		
 74	9	5															
@@ -1192,7 +1192,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 75	8	5															
 75	9	5															
 75	10	5												Vand(Gud,Förkunnarna)	T0 P0 D0 G1		
-75	11	5												GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+75	11	5												Over(Folket,Some(Befalla))	T0 P0 D0 G1		
 76	1	5															
 76	2	5															
 76	3	5															
@@ -1207,7 +1207,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 76	12	5												Over(Folket,None) Over(Folket,Some(Bara))	T0 P0 D0 G2		
 76	13	5												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 77	1	5															
-77	2	5												Over(Gud,Some(Skrika)) Over(Israel,Some(Skrika)) Vand(Israel,Förkunnarna)	T0 P0 D0 G3		
+77	2	5												Over(Gud,Some(Skrika)) Vand(Israel,Förkunnarna)	T0 P0 D0 G2		
 77	3	5					kväll/natt	T						GaTill(Israel,Förkunnarna,2.5,false) Vand(Israel,Förkunnarna)	T0 P0 D0 G2		
 77	4	5												Vand(Gud,Förkunnarna) Min(Gud,-1)	T0 P0 D0 G3		
 77	5	5												Over(Gud,Some(Bara))	T0 P0 D0 G1		
@@ -1257,7 +1257,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 78	28	5															
 78	29	5												GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 78	30	5															
-78	31	5												GaTill(Folket,Förkunnarna,1.8,false) Over(Förkunnarna,Some(Ligga)) GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Befalla))	T0 P0 D0 G3		
+78	31	5												GaTill(Folket,Förkunnarna,1.8,false) Over(Israel,Some(Befalla))	T0 P0 D0 G3		
 78	32	5															
 78	33	5															
 78	34	5												Over(Förkunnarna,Some(Ligga)) GaTill(Folket,Förkunnarna,2.5,false) Vand(Folket,Förkunnarna)	T0 P0 D0 G4		
@@ -1277,7 +1277,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 78	48	5												GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Ge)) Over(Israel,Some(AtaSta))	T0 P0 D0 G3		
 78	49	5												Vand(Israel,Förkunnarna)	T0 P0 D0 G2		
 78	50	5												GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Ge)) Over(Israel,Some(AtaSta))	T0 P0 D0 G2		
-78	51	5												GaTill(Egypten,Förkunnarna,0.9,false) Over(Egypten,Some(Befalla))	T0 P0 D0 G1		
+78	51	5												Over(Egypten,Some(Befalla))	T0 P0 D0 G1		
 78	52	5															
 78	53	5												GaTill(Egypten,Förkunnarna,2.5,false)	T0 P0 D0 G1		
 78	54	5												GaTill(Egypten,Förkunnarna,2.5,false)	T0 P0 D0 G1		
@@ -1285,10 +1285,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 78	56	5															
 78	57	5															
 78	58	5															
-78	59	5												Vand(Gud,Förkunnarna)	T0 P0 D0 G1		
+78	59	5															
 78	60	5			Silo	P									T0 P0 D0 G1		
 78	61	5												Over(Gud,Some(Ge))	T0 P0 D0 G1		
-78	62	5												Over(Gud,Some(AtaSta))	T0 P0 D0 G2		
+78	62	5												Over(Gud,Some(Befalla)) Over(Gud,Some(AtaSta))	T0 P0 D0 G2		
 78	63	5															
 78	64	5												Over(Gud,Some(Knaboja))	T0 P0 D0 G1		
 78	65	5												Over(Gud,Some(Skrika))	T0 P0 D0 G1		
@@ -1339,7 +1339,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 81	5	5			?Silo	?											ort_osaker
 81	6	5			Silo	P									T0 P0 D0 G1		
 81	7	5			?Silo	?								Over(Gud,Some(BaraHuvud))	T0 P0 D0 G1		ort_osaker
-81	8	5			Silo	P								Vand(Gud,Förkunnarna)	T0 P0 D0 G2		
+81	8	5			Silo	P								Over(Gud,Some(Befalla)) Vand(Gud,Förkunnarna)	T0 P0 D0 G2		
 81	9	5												Vand(Gud,Förkunnarna) Vand(Israel,Förkunnarna)	T0 P0 D0 G3		
 81	10	5			?Silo	?											ort_osaker
 81	11	5			Silo	P											
@@ -1349,7 +1349,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 81	15	5												Vand(Israel,Förkunnarna)	T0 P0 D0 G1		
 81	16	5															
 81	17	5												GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Ge))	T0 P0 D0 G1		
-82	1	5												Over(Gud,None)	T0 P0 D0 G1		
+82	1	5															
 82	2	5												Vand(Förkunnarna,Israel) Over(Förkunnarna,Some(Ta))	T0 P0 D0 G2		
 82	3	5															
 82	4	5													T0 P0 D0 G1		
@@ -1434,7 +1434,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 88	5	5															
 88	6	5												Over(Männen,Some(Ligga))	T0 P0 D0 G1		
 88	7	5															
-88	8	5												GaTill(Männen,Förkunnarna,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G1		
+88	8	5												Over(Männen,Some(Befalla))	T0 P0 D0 G1		
 88	9	5															
 88	10	5												Min(Männen,-1)	T0 P0 D0 G1		
 88	11	5												Sova(Männen,false) Over(Männen,None) Over(Männen,Some(Befalla))	T0 P0 D0 G2		
@@ -1456,7 +1456,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 89	8	5															
 89	9	5															
 89	10	5			?Silo	?								Storm(1.0)			ort_osaker
-89	11	5			Silo	P								GaTill(Rahab,Förkunnarna,0.9,false) Over(Rahab,Some(Befalla))	T0 P0 D0 G1		
+89	11	5			Silo	P								Over(Rahab,Some(Befalla))	T0 P0 D0 G1		
 89	12	5			?Silo	?											ort_osaker
 89	13	5			Silo	P								Over(Rahab,Some(Skrika))	T0 P0 D0 G1		
 89	14	5															
@@ -1497,7 +1497,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 89	49	5															
 89	50	5															
 89	51	5												GaTill(David,Förkunnarna,1.8,false) Over(Kungarna,Some(Bara))	T0 P0 D0 G2		
-89	52	5												GaTill(Kungarna,Förkunnarna,0.9,false) Over(Kungarna,Some(Befalla)) GaTill(Kungarna,Förkunnarna,0.9,false) Over(Kungarna,Some(Befalla))	T0 P0 D0 G2		
+89	52	5												Over(Kungarna,Some(Befalla))	T0 P0 D0 G2		
 89	53	5															
 90	1	5															
 90	2	5															
@@ -1558,7 +1558,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 94	3	5															
 94	4	5												Vand(Folket,Förkunnarna)	T0 P0 D0 G1		
 94	5	5															
-94	6	5												Over(Förkunnarna,Some(Ligga))	T0 P0 D0 G1		
+94	6	5												Over(Folket,Some(Befalla))	T0 P0 D0 G1		
 94	7	5									wicked (eng)						
 94	8	5															
 94	9	5															
@@ -1651,7 +1651,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 102	6	5															
 102	7	5															
 102	8	5															
-102	9	5												GaTill(David,Förkunnarna,0.9,false) Over(David,Some(Befalla))	T0 P0 D0 G1		
+102	9	5												Over(David,Some(Befalla))	T0 P0 D0 G1		
 102	10	5												Over(Folket,Some(AtaSta))	T0 P0 D0 G1		
 102	11	5												Over(Folket,Some(Bara)) GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
 102	12	5															
@@ -1663,7 +1663,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 102	18	5															
 102	19	5												Over(David,Some(Befalla))	T0 P0 D0 G1		
 102	20	5															
-102	21	5			Jerusalem	P								Vand(David,Förkunnarna) GaTill(Folket,Förkunnarna,0.7,true)	T0 P0 D0 G2		
+102	21	5			Jerusalem	P								Vand(David,Förkunnarna) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
 102	22	5												Vand(Folket,Förkunnarna)	T0 P0 D0 G1		
 102	23	5												GaTill(Folket,Förkunnarna,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 102	24	5															
@@ -1746,7 +1746,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 105	15	6												Vand(Israel,Förkunnarna)	T0 P0 D0 G1		
 105	16	6												Over(Israel,Some(Befalla)) Min(Israel,1)			
 105	17	6												Vand(Mannen,Förkunnarna)	T0 P0 D0 G1		
-105	18	6												GaTill(Förkunnarna,Mannen,0.9,false) Over(Förkunnarna,Some(Befalla))	T0 P0 D0 G1		
+105	18	6												Over(Förkunnarna,Some(Befalla))	T0 P0 D0 G1		
 105	19	6												GaTill(Josef,Förkunnarna,2.5,false)	T0 P0 D0 G1		
 105	20	6												GaTill(Kungen,Förkunnarna,0.9,false) Over(Kungen,Some(Ge)) GaTill(Kungen,Förkunnarna,2.5,false)	T0 P0 D0 G2		
 105	21	7	hus	T texten: någon går dit	Jerusalem	P	dag	P	Kungen,Egypten,Israel,Jakob,Aron,Mose,Förkunnarna,Abraham,Folken,Folket	P							
@@ -1764,7 +1764,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 105	33	7												GaTill(Jakob,Förkunnarna,0.9,false) Over(Jakob,Some(Befalla))	T0 P0 D0 G1		
 105	34	7												Over(Jakob,Some(Befalla)) Min(Jakob,1)			
 105	35	7												Over(Förkunnarna,Some(LiggaTillBords))	T0 P0 D0 G1		
-105	36	7												GaTill(Jakob,Förkunnarna,0.9,false) Over(Jakob,Some(Befalla))	T0 P0 D0 G1		
+105	36	7												Over(Jakob,Some(Befalla))	T0 P0 D0 G1		
 105	37	7															
 105	38	7					kväll/natt	P						GaTill(Förkunnarna,Israel,2.5,false)	T0 P0 D0 G1		
 105	39	7												GaTill(Jakob,Förkunnarna,0.9,false) Over(Jakob,Some(Ge))	T0 P0 D0 G1		
@@ -1871,7 +1871,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 108	4	11												Over(Folken,Some(Befalla))	T0 P0 D0 G1		
 108	5	11															
 108	6	11															
-108	7	11			Sikem	D								Vand(Gud,Förkunnarna)	T0 P0 D0 G2		
+108	7	11			Sikem	D								Vand(Gud,Förkunnarna) Over(Gud,Some(Befalla))	T0 P0 D0 G2		
 108	8	11									Gud						
 108	9	11			Edom	P					Gud						
 108	10	11									Gud						
@@ -1881,7 +1881,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 108	14	11															
 109	1	11															
 109	2	11															
-109	3	11												Kom(Förkunnarna) GaTill(Förkunnarna,David,0.9,false) Over(Förkunnarna,Some(Befalla))	T0 P0 D0 G2		
+109	3	11												Kom(Förkunnarna) Over(Förkunnarna,Some(Befalla))	T0 P0 D0 G2		
 109	4	11												Over(Förkunnarna,Some(BeLyft))	T0 P0 D0 G1		
 109	5	11															
 109	6	11												Over(Satan,None)	T0 P0 D0 G1		
@@ -2063,7 +2063,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 119	39	11												Over(Mannen,Some(Rad)) Min(Mannen,-1)	T0 P0 D0 G1		
 119	40	11															
 119	41	11												GaTill(Mannen,Förkunnarna,1.8,false)	T0 P0 D0 G1		
-119	42	11												Vand(Mannen,Förkunnarna) GaTill(Mannen,Förkunnarna,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
+119	42	11												Vand(Mannen,Förkunnarna) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
 119	43	11												Vand(Mannen,Förkunnarna)	T0 P0 D0 G1		
 119	44	11												Over(Mannen,Some(Bara))	T0 P0 D0 G1		
 119	45	11												GaTill(Mannen,Förkunnarna,2.5,false)	T0 P0 D0 G1		
@@ -2155,7 +2155,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 119	131	11												GaTill(Folket,Förkunnarna,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		
 119	132	11												Vand(Folket,Förkunnarna)	T0 P0 D0 G1		
 119	133	11															
-119	134	11												GaTill(Folket,Förkunnarna,0.7,true) Over(Folket,Some(BaraAxel))	T0 P0 D0 G2		
+119	134	11												Over(Folket,Some(Befalla)) Over(Folket,Some(BaraAxel))	T0 P0 D0 G2		
 119	135	11															
 119	136	11															
 119	137	11															
@@ -2175,7 +2175,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 119	151	11															
 119	152	11												Vand(Folket,Förkunnarna)	T0 P0 D0 G1		
 119	153	11															
-119	154	11												GaTill(Folket,Förkunnarna,0.7,true)	T0 P0 D0 G1		
+119	154	11												Over(Folket,Some(Befalla))	T0 P0 D0 G1		
 119	155	11															
 119	156	11															
 119	157	11															
@@ -2306,9 +2306,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 135	5	11												Vand(Israel,Förkunnarna)	T0 P0 D0 G1		
 135	6	11															
 135	7	11												Over(Israel,Some(AtaSta)) Vand(Israel,Förkunnarna)	T0 P0 D0 G2		
-135	8	11			Egypten	P								GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Befalla))	T0 P0 D0 G1		
+135	8	11			Egypten	P								Over(Israel,Some(Befalla))	T0 P0 D0 G1		
 135	9	11												Vand(Israel,Förkunnarna)	T0 P0 D0 G1		
-135	10	11												GaTill(Farao,Förkunnarna,0.9,false) Over(Farao,Some(Befalla)) Over(Förkunnarna,Some(Ligga))	T0 P0 D0 G2		
+135	10	11												Over(Farao,Some(Befalla))	T0 P0 D0 G2		
 135	11	11															
 135	12	11												GaTill(Kungen,Förkunnarna,0.9,false) Over(Kungen,Some(Ge)) Over(Israel,Some(AtaSta))	T0 P0 D0 G2		
 135	13	11															
@@ -2329,21 +2329,21 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 136	7	11															
 136	8	11															
 136	9	11			Egypten	P											
-136	10	11												GaTill(Desomstoddär,Förkunnarna,0.9,false) Over(Desomstoddär,Some(Befalla))	T0 P0 D0 G1		
+136	10	11												Over(Desomstoddär,Some(Befalla))	T0 P0 D0 G1		
 136	11	11												GaTill(Israel,Förkunnarna,2.5,false)	T0 P0 D0 G1		
 136	12	11															
 136	13	11												GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Ge))	T0 P0 D0 G1		
 136	14	11												GaTill(Israel,Förkunnarna,2.5,false)	T0 P0 D0 G1		
 136	15	11												GaTill(Farao,Förkunnarna,1.3,true)	T0 P0 D0 G1		
-136	16	12	öken	T texten: någon går dit	Egypten	P	dag	P	Farao,Förkunnarna,Israel,Männen,David,Mannen,Fienden,Änkan,Jakob,Israels barn,Folken	P							
-136	17	12												GaTill(Farao,Förkunnarna,0.9,false) Over(Farao,Some(Befalla))	T0 P0 D0 G1		
-136	18	12												Over(Förkunnarna,Some(Ligga))	T0 P0 D0 G1		
+136	16	12	öken	T texten: någon går dit	Egypten	P	dag	P	Farao,Israel,Männen,David,Mannen,Fienden,Änkan,Jakob,Israels barn,Folken	P							
+136	17	12												Over(Farao,Some(Befalla))	T0 P0 D0 G1		
+136	18	12												Over(Farao,Some(Befalla))	T0 P0 D0 G1		
 136	19	12															
 136	20	12															
 136	21	12												GaTill(Farao,Förkunnarna,0.9,false) Over(Farao,Some(Ge))	T0 P0 D0 G1		
 136	22	12												Over(Israel,Some(AtaSta))	T0 P0 D0 G1		
 136	23	12												Vand(Israel,Förkunnarna)	T0 P0 D0 G1		
-136	24	12												GaTill(Israel,Förkunnarna,0.7,true)	T0 P0 D0 G1		
+136	24	12												Over(Israel,Some(Befalla))	T0 P0 D0 G1		
 136	25	12												GaTill(Israel,Förkunnarna,0.9,false) Over(Israel,Some(Ge)) Over(Israel,Some(AtaSta))	T0 P0 D0 G2		
 136	26	12												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 137	1	12			Babylon	D								Over(Gud,Some(SittaMark)) Min(Gud,-1) Vand(Gud,Förkunnarna)	T0 P0 D0 G3		
@@ -2354,7 +2354,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 137	6	12															
 137	7	12									Männen			GaTill(Männen,Förkunnarna,1.8,false) Over(Männen,Some(Skrika))	T0 P0 D2 G0		
 137	8	12			Babylon	D								Over(Gud,Some(Ge))	T0 P0 D0 G1		
-137	9	12			Egypten	P									T0 P0 D0 G1		
+137	9	12			Egypten	P								Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 138	1	12												Over(David,Some(Befalla))	T0 P0 D0 G1		
 138	2	12												GaTill(David,Förkunnarna,1.2,false) Over(David,Some(Knaboja)) Over(David,Some(Befalla))	T0 P0 D0 G2		
 138	3	12												Over(David,Some(Skrika)) Vand(David,Förkunnarna) GaTill(David,Förkunnarna,0.9,false) Over(David,Some(Ge))	T0 P0 D0 G3		
@@ -2405,7 +2405,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 141	2	12															
 141	3	12															
 141	4	12															
-141	5	12												GaTill(David,Förkunnarna,0.9,false) Over(David,Some(Befalla)) Vand(David,Förkunnarna) Over(David,Some(BeLyft))	T0 P0 D0 G3		
+141	5	12												Over(David,Some(Befalla)) Vand(David,Förkunnarna) Over(David,Some(BeLyft))	T0 P0 D0 G3		
 141	6	12												Vand(Mannen,Förkunnarna)	T0 P0 D0 G1		
 141	7	12									wicked (eng)						
 141	8	12												Vand(Männen,Förkunnarna)	T0 P0 D0 G1		
@@ -2431,17 +2431,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 143	10	12															
 143	11	12															
 143	12	12															
-144	1	12												GaTill(David,Förkunnarna,0.9,false) Over(David,Some(Befalla)) GaTill(David,Förkunnarna,0.9,false) Over(David,Some(Befalla))	T0 P0 D0 G2		
+144	1	12												Over(David,Some(Befalla))	T0 P0 D0 G2		
 144	2	12												GaTill(David,Förkunnarna,0.8,false) Over(David,Some(Rora))	T0 P0 D0 G1		
 144	3	12												Vand(David,Förkunnarna)	T0 P0 D0 G1		
 144	4	12															
 144	5	12												GaTill(Männen,Förkunnarna,0.8,false) Over(Männen,Some(Rora))	T0 P0 D0 G1		
 144	6	12															
-144	7	12												GaTill(Männen,Förkunnarna,0.7,true)	T0 P0 D0 G1		
+144	7	12												Over(Männen,Some(Befalla))	T0 P0 D0 G1		
 144	8	12															
 144	9	12												Over(Männen,Some(Skrika))	T0 P0 D0 G1		
 144	10	12												Over(Gud,Some(Ge)) Over(Gud,Some(AtaSta))	T0 P0 D0 G2		
-144	11	12												GaTill(David,Förkunnarna,0.7,true) Vand(David,Förkunnarna)	T0 P0 D0 G2		
+144	11	12												Over(David,Some(Befalla)) Vand(David,Förkunnarna)	T0 P0 D0 G2		
 144	12	12															
 144	13	12															
 144	14	12												Over(David,Some(Bara))	T0 P0 D0 G1		
@@ -2513,7 +2513,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 148	14	12												Over(Israelsbarn,None)	T0 P0 D0 G1		
 149	1	12															
 149	2	12			?Egypten	?											ort_osaker
-149	3	12			Egypten	P								Over(Männen,Some(Befalla))	T0 P0 D0 G1		
+149	3	12			Egypten	P								Over(Israel,Some(Befalla))	T0 P1 D0 G0 Männen→Israel		subjekt_rattat
 149	4	12															
 149	5	12												Over(Männen,Some(Skrika))	T0 P0 D0 G1		
 149	6	12															

@@ -62,7 +62,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	30	8												Over(Hananja,Some(Bara))	T0 P0 D0 G2		
 3	31	8												Over(Hananja,Some(Bara))	T0 P0 D0 G1		
 3	32	8															
-4	1	9	stad	P planens platssort byts	Jerusalem	P	dag	P	Judarna,Sanballat,Tobia,Nehemja,Juda,Folket,Ledarna,Mannen,Männen	P				Vand(Sanballat,Nehemja) Over(Sanballat,Some(Bara)) GaTill(Sanballat,Nehemja,0.9,false) Over(Sanballat,Some(Befalla))	T1 P0 D0 G2		
+4	1	9	stad	P planens platssort byts	Jerusalem	P	dag	P	Judarna,Sanballat,Tobia,Nehemja,Juda,Ledarna,Mannen,Folket,Männen	P				Vand(Sanballat,Nehemja) Over(Sanballat,Some(Bara)) Over(Sanballat,Some(Befalla))	T1 P0 D0 G2		
 4	2	9									Sanballat			Vand(Sanballat,Nehemja)	T0 P0 D2 G0		
 4	3	9									Tobia			Over(Tobia,None) Vand(Tobia,Nehemja)	T0 P0 D2 G0		
 4	4	9									Nehemja						
@@ -74,7 +74,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	10	9					dag	P			Juda			Vand(Juda,Nehemja)	T0 P0 D1 G0		
 4	11	9									Sanballat						
 4	12	9									Judarna						
-4	13	9										svärd*1,spjut*1		GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
+4	13	9										svärd*1,spjut*1		GaTill(Juda,Nehemja,0.9,false) Over(Juda,Some(Ge))	T0 P0 D0 G1		
 4	14	9									Nehemja						
 4	15	9												Vand(Gud,Nehemja)	T0 P0 D0 G3		
 4	16	9										spjut*1,sköld*1		Over(Gud,Some(Bara))	T0 P0 D0 G1		
@@ -127,7 +127,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	2	13												GaTill(Tobia,Nehemja,0.9,false) Over(Tobia,Some(Ge)) Over(Tobia,Some(AtaSta)) Over(Befälhavaren,Some(Rad)) Min(Befälhavaren,-1)	T0 P0 D0 G3		
 7	3	13									Nehemja						
 7	4	14	hus	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen	P							
-7	5	14												Over(Gud,Some(Rora)) Over(Gud,None)	T0 P0 D0 G5		
+7	5	14												Over(Gud,None)	T0 P0 D0 G4		
 7	6	15	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Nebukadnessar,Folket,Asarja,Nehemja,Serubbabel,Hiskia,Betel,Harims,Prästerna,Leviterna,Sångarna,Israel,Mannen,Familjeöverhuvudena,Israels barn,Esra,Mose,Prästen,Hilkia,Sakarja,Uria,Männen	P				GaTill(Folket,Nehemja,2.5,false)	T0 P0 D0 G1		
 7	7	15												GaTill(Folket,Nehemja,1.8,false)	T0 P0 D0 G1		
 7	8	15															
@@ -320,7 +320,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	27	22															
 11	28	22															
 11	29	22															
-11	30	22												GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+11	30	22												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
 11	31	22			Betel	P								Over(Folket,None)	T0 P0 D0 G1		
 11	32	22															
 11	33	22															
@@ -356,7 +356,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	27	22			Jerusalem	P						cymbal*1,harpa*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
 12	28	22												Kom(Prästerna)	T0 P0 D0 G1		
 12	29	22															
-12	30	22												GaTill(Prästerna,Nehemja,0.8,false) Over(Prästerna,Some(Rora))	T0 P0 D0 G1		
+12	30	22												GaTill(Leviterna,Nehemja,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G1		
 12	31	22												GaTill(Ledarna,Nehemja,0.9,false) Over(Ledarna,Some(Ge)) GaTill(Ledarna,Nehemja,2.5,false)	T0 P0 D0 G2		
 12	32	22												GaTill(Ledarna,Nehemja,1.8,false)	T0 P0 D0 G1		
 12	33	22															
@@ -375,7 +375,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	46	23															
 12	47	23												GaTill(Israel,Nehemja,0.9,false) Over(Israel,Some(Ge)) GaTill(Sångarna,Leviterna,0.9,false) Over(Sångarna,Some(Ge)) Over(Leviterna,Some(LiggaTillBords))	T0 P0 D0 G3		
 13	1	24	stad	P planens platssort byts	Jerusalem	P	dag	P	Folket,Leviterna,Bileam,Israels barn,Israel,Prästen,Tobia,Prästerna,Sångarna,Kungen	P		rulle*1		Vand(Folket,Nehemja) GaTill(Leviterna,Nehemja,1.8,false)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
-13	2	24										bröd*1		Vand(Gud,Nehemja)	T0 P0 D0 G1		
+13	2	24										bröd*1					
 13	3	24															
 13	4	24															
 13	5	24										rökelsekar*1,kruka*1,amfora*1,skål*1,säd*1		Over(Tobia,Some(AtaSta)) Over(Leviterna,Some(AtaSta))	T0 P0 D0 G2		

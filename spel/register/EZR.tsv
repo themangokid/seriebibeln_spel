@@ -198,7 +198,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	10															
 8	13	10															
 8	14	10															
-8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,David,Furstarna,Leviterna,Kungen,Folket,Soldaterna	P				GaTill(Semaja,Männen,0.9,false) Over(Semaja,Some(Befalla)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
+8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,David,Furstarna,Leviterna,Kungen,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
 8	16	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
 8	17	11												Vand(Sakarja,Männen) Vand(Prästerna,Männen) Over(Prästerna,Some(Ta))	T0 P0 D0 G4		
 8	18	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
