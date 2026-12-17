@@ -60,9 +60,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	8	4									Jesus			Vand(Jesus,Lärjungarna)	T0 P0 D1 G0		
 2	9	4										amfora*1					
 2	10	4									Övervärden			Vand(Övervärden,Jesus)	T0 P0 D1 G0		
-2	11	4												Vand(Lärjungarna,Jesus)	T0 P0 D0 G1		
+2	11	4												Vand(Jesus,Lärjungarna)			subjekt_rattat
 2	12	5	stad	T texten: ny ort, samma sort	Kapernaum	P	dag	P	Lärjungarna	P				Over(Lärjungarna,None)	T0 P1 D0 G0		
-2	13	6	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Jesus,Lärjungarna,Judarna,Folket,Övervärden	P			Jesus	Anlander(Jesus)			
+2	13	6	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Jesus,Lärjungarna,Judarna,Övervärden	P			Jesus	Anlander(Jesus)			
 2	14	6										oxe*2,duva*1		GaTill(Jesus,Folket,1.8,false)	T0 P1 D0 G0		
 2	15	6										oxe*2,pengar*1,bord*1		Over(Jesus,Some(Befalla)) Min(Jesus,1) Over(Jesus,Some(Befalla))	T0 P0 D0 G2		
 2	16	6									Jesus	duva*1		Vand(Jesus,Folket) GaTill(Jesus,Folket,0.9,false) Over(Jesus,Some(Ge))	T0 P0 D2 G0		
@@ -71,8 +71,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	19	6									Jesus			Vand(Jesus,Judarna)	T0 P0 D2 G0		
 2	20	6									Judarna			Vand(Judarna,Jesus)	T0 P0 D1 G0		
 2	21	6												Vand(Jesus,Övervärden)	T0 P1 D0 G0		
-2	22	6												GaTill(Lärjungarna,Jesus,1.8,false) Vand(Lärjungarna,Jesus)	T0 P0 D0 G2		
-2	23	6												Vand(Folket,Jesus)	T0 P0 D0 G2		
+2	22	6												Vand(Jesus,Lärjungarna)			subjekt_rattat
+2	23	6												Vand(Jesus,Folket)			subjekt_rattat
 2	24	6												Vand(Övervärden,Jesus)	T0 P0 D0 G1		
 2	25	6												Vand(Jesus,Övervärden)	T0 P1 D0 G0		
 3	1	7	öken	P planens platssort byts	Jerusalem	P	dag	P	Fariséerna,Nikodemus,Folket,Jesus	P							
@@ -96,7 +96,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	19	10					kväll/natt	P			Jesus						
 3	20	10					dag	P			Jesus						
 3	21	10									Jesus						
-3	22	10												GaTill(Jesus,Nikodemus,1.8,false) Over(Nikodemus,None) GaTill(Nikodemus,Jesus,0.8,false) Over(Nikodemus,Some(Rora))	T1 P0 D0 G2		
+3	22	10												GaTill(Jesus,Nikodemus,1.8,false) Over(Jesus,None) GaTill(Jesus,Nikodemus,0.8,false) Over(Jesus,Some(Rora))	T1 P0 D0 G0 Nikodemus→Jesus Nikodemus→Jesus		subjekt_rattat
 3	23	10												GaTill(Johannesdöparen,Jesus,0.8,false) Over(Johannesdöparen,Some(Rora)) GaTill(Folket,Jesus,1.8,false) GaTill(Folket,Jesus,0.8,false) Over(Folket,Some(Rora))	T2 P0 D0 G0 Johannes döparen→Folket Johannes döparen→Folket		subjekt_rattat
 3	24	10															
 3	25	10												Sova(Johannesdöparen,false) Over(Johannesdöparen,None)	T0 P0 D0 G1		
@@ -117,7 +117,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	4	11												Over(Jesus,Some(Ta))	T0 P0 D0 G1		
 4	5	11			Sykar	P								GaTill(Jesus,Johannesdöparen,1.8,false) GaTill(Jakob,Jesus,0.9,false) Over(Jakob,Some(Ge))	T1 P0 D0 G1		
 4	6	11										brunn*1		Over(Jesus,Some(SittaMark))	T0 P1 D0 G0 Jakob→Jesus		subjekt_rattat
-4	7	11									Jesus			GaTill(Jakob,Jesus,2.5,false) Vand(Jesus,Jakob)	T0 P0 D1 G1		
+4	7	11									Jesus			GaTill(Jesus,Jakob,2.5,false) Vand(Jesus,Jakob)	T0 P0 D1 G0 Jakob→Jesus		subjekt_rattat
 4	8	11															
 4	9	11									Kvinnan			Vand(Kvinnan,Jesus)	T0 P0 D1 G0		
 4	10	11									Jesus			Vand(Jesus,Jakob)	T0 P0 D2 G0		
@@ -137,7 +137,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	24	11									Jesus						
 4	25	11									Kvinnan			Vand(Kvinnan,Jesus)	T0 P0 D1 G0		
 4	26	11									Jesus			Vand(Jesus,Jakob)	T0 P0 D1 G0		
-4	27	11												GaTill(Lärjungarna,Jesus,1.8,false) Min(Lärjungarna,-1) Vand(Jesus,Lärjungarna) Vand(Lärjungarna,Jesus)	T0 P1 D0 G3 Lärjungarna→Jesus		subjekt_rattat
+4	27	11												Vand(Jesus,Lärjungarna) Min(Jesus,-1) Vand(Jesus,Lärjungarna)	T0 P1 D0 G0 Lärjungarna→Jesus Lärjungarna→Jesus Lärjungarna→Jesus Lärjungarna→Jesus		subjekt_rattat
 4	28	11															
 4	29	11									Kvinnan						
 4	30	11												GaTill(Folket,Jesus,2.5,false) GaTill(Folket,Jesus,1.8,false)	T0 P0 D0 G2		
@@ -157,7 +157,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	44	11															
 4	45	11			Jerusalem	P								GaTill(Jesus,Jakob,1.8,false)	T0 P0 D0 G1		
 4	46	12	stad	T texten: ny ort, samma sort	Kapernaum	P	dag	P	Jesus,Mannen,Ämbetsmannen,Tjänarna	P		amfora*1	Jesus	Anlander(Jesus)			
-4	47	12												Vand(Mannen,Jesus) Over(Mannen,Some(Be)) GaTill(Mannen,Jesus,1.8,false) GaTill(Mannen,Jesus,0.8,false) Over(Mannen,Some(Rora))	T0 P0 D0 G3		
+4	47	12												Vand(Jesus,Mannen) Over(Mannen,Some(Be)) GaTill(Jesus,Mannen,1.8,false) GaTill(Jesus,Mannen,0.8,false) Over(Jesus,Some(Rora))			subjekt_rattat
 4	48	12									Jesus			Vand(Jesus,Mannen)	T0 P0 D1 G0		
 4	49	12									Ämbetsmannen			Vand(Ämbetsmannen,Jesus)	T0 P0 D1 G0		
 4	50	12									Jesus			Vand(Jesus,Ämbetsmannen) Vand(Mannen,Jesus) Vand(Jesus,Mannen) GaTill(Mannen,Jesus,2.5,false)	T1 P0 D1 G2 Mannen→Jesus		subjekt_rattat
@@ -179,10 +179,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	12	13									Judarna			Vand(Judarna,Jesus)	T0 P0 D1 G0		
 5	13	13															
 5	14	13									Jesus			GaTill(Jesus,Denlame,1.8,false) Vand(Jesus,Denlame)	T0 P0 D2 G0		
-5	15	13												GaTill(Mannen,Jesus,2.5,false) Vand(Mannen,Jesus)	T0 P0 D0 G2		
-5	16	13												GaTill(Judarna,Jesus,2.5,false)	T0 P0 D0 G1		
+5	15	13												GaTill(Jesus,Mannen,2.5,false) Vand(Jesus,Mannen)			subjekt_rattat
+5	16	13												GaTill(Jesus,Judarna,2.5,false)			subjekt_rattat
 5	17	13									Jesus			Vand(Jesus,Judarna)	T0 P0 D1 G0		
-5	18	13												GaTill(Judarna,Jesus,2.5,false) Vand(Gud,Jesus)	T1 P0 D0 G1		
+5	18	13												GaTill(Judarna,Jesus,2.5,false) Vand(Jesus,Gud)	T1 P0 D0 G0 Gud→Jesus		subjekt_rattat
 5	19	13									Jesus			Vand(Jesus,Judarna)	T0 P0 D2 G0		
 5	20	13									Jesus						
 5	21	13									Jesus						
@@ -212,8 +212,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	45	13									Jesus						
 5	46	13									Jesus						
 5	47	13									Jesus						
-6	1	14	sjöstrand	T texten: någon går dit	Betsaida	D	dag	P	Judarna,Lärjungarna	P							
-6	2	14												Vand(Judarna,Jesus)	T0 P0 D0 G2		
+6	1	14	sjöstrand	T texten: någon går dit	Betsaida	D	dag	P	Jesus,Lärjungarna	P							
+6	2	14												Vand(Jesus,Judarna)	T0 P0 D0 G1 Judarna→Jesus		subjekt_rattat
 6	3	15	berg	T texten: någon går dit	Betsaida	D	dag	P	Jesus,Filippus,Andreas,Petrus,Lärjungarna,Folket	P							
 6	4	15															
 6	5	15									Jesus			Over(Jesus,Some(Bara)) Vand(Jesus,Gud) Vand(Jesus,Filippus)	T0 P0 D4 G0		
@@ -222,7 +222,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	8	15												Vand(Petrus,Jesus)	T0 P0 D0 G1		
 6	9	15									Andreas						
 6	10	15									Jesus			Vand(Jesus,Petrus) Over(Lärjungarna,Some(SittaMark))	T0 P0 D1 G1		
-6	11	15										bröd*1,fisk*2		Over(Jesus,Some(Ta)) Over(Lärjungarna,Some(Befalla)) GaTill(Lärjungarna,Jesus,0.9,false) Over(Lärjungarna,Some(Ge)) GaTill(Lärjungarna,Jesus,0.9,false) Over(Lärjungarna,Some(Ge))	T2 P0 D0 G2		
+6	11	15										bröd*1,fisk*2		Over(Jesus,Some(Ta)) Over(Jesus,Some(Befalla)) GaTill(Jesus,Lärjungarna,0.9,false) Over(Jesus,Some(Ge)) GaTill(Lärjungarna,Jesus,0.9,false) Over(Lärjungarna,Some(Ge))	T2 P0 D0 G0 Lärjungarna→Jesus Lärjungarna→Jesus		subjekt_rattat
 6	12	15									Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
 6	13	15										korg*12		Kom(Lärjungarna)	T0 P0 D0 G1		
 6	14	15									Folket			Vand(Folket,Jesus)	T0 P0 D1 G0		
@@ -230,7 +230,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	16	16	sjöstrand	T texten: någon går dit	Kapernaum	D	kväll/natt	T	Lärjungarna	P							
 6	17	17	stad	T texten: någon går dit	Kapernaum	P	dag	P	Lärjungarna,Jesus	P				Fard(70.0) KlivI(Lärjungarna)			
 6	18	17												GaTill(Jesus,Petrus,2.5,false)	T0 P0 D0 G1		
-6	19	17												Vand(Lärjungarna,Jesus) Over(Lärjungarna,Some(Rad)) Min(Lärjungarna,-1)	T0 P0 D0 G1		
+6	19	17												Vand(Jesus,Lärjungarna) Over(Lärjungarna,Some(Rad)) Min(Lärjungarna,-1)			subjekt_rattat
 6	20	17									Jesus			Vand(Jesus,Lärjungarna)	T0 P0 D1 G0		
 6	21	18	sjöstrand	T texten: någon går dit	Kapernaum	P	dag	P	Lärjungarna,Folket	P				Over(Lärjungarna,Some(Ta))	T0 P0 D0 G1		
 6	22	18															
@@ -337,11 +337,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	52	22									Fariséerna			Vand(Fariséerna,Jesus)	T0 P0 D2 G0		
 7	53	22			Jerusalem	D								GaTill(Fariséerna,Jesus,2.5,false)	T0 P0 D0 G1		
 8	1	23	berg	T texten: någon går dit	Olivberget	P	dag	P	Jesus,Folket	P			Jesus	Anlander(Jesus)			
-8	2	24	templet	T texten: någon går dit	Olivberget	P	morgon	T	Jesus,De skriftlärda,Fariséerna,Folket,De äldste,Kvinnan,Judarna,De skriftlärda och Fariséerna	P				GaTill(Jesus,Nikodemus,1.8,false) Over(Jesus,Some(SittaMark)) Vand(Jesus,Folket) Over(Jesus,Some(Tala))	T0 P0 D0 G3		
+8	2	24	templet	T texten: någon går dit	Olivberget	P	morgon	T	Jesus,De skriftlärda,Fariséerna,De äldste,Kvinnan,Folket,Judarna,De skriftlärda och Fariséerna	P				GaTill(Jesus,Nikodemus,1.8,false) Over(Jesus,Some(SittaMark)) Vand(Jesus,Folket) Over(Jesus,Some(Tala))	T0 P0 D0 G3		
 8	3	24												GaTill(Deskriftlärda,Jesus,2.5,false)	T1 P0 D0 G0		
 8	4	24									De skriftlärda och Fariséerna			Vand(Deskriftlärda,Jesus)	T0 P0 D1 G0		
 8	5	24									De skriftlärda och Fariséerna						
-8	6	24												Over(Folket,Some(SittaMark)) Vand(Folket,Jesus) GaTill(Jesus,Nikodemus,1.2,false) Over(Jesus,Some(Knaboja)) Over(Jesus,Some(Ta))	T1 P0 D0 G2		
+8	6	24												Over(Jesus,Some(SittaMark)) Vand(Jesus,Folket) GaTill(Jesus,Nikodemus,1.2,false) Over(Jesus,Some(Knaboja)) Over(Jesus,Some(Ta))	T1 P0 D0 G0 Folket→Jesus Folket→Jesus		subjekt_rattat
 8	7	24									Jesus			Vand(Jesus,Nikodemus) GaTill(Jesus,Folket,2.5,false) Vand(Jesus,Folket)	T0 P0 D3 G0		
 8	8	24												GaTill(Jesus,Nikodemus,1.2,false) Over(Jesus,Some(Knaboja)) Over(Jesus,Some(Ta))	T0 P1 D0 G0		
 8	9	24												Vand(Folket,Jesus) GaTill(Folket,Jesus,2.5,false) Over(Kvinnan,None)	T0 P0 D0 G3 Jesus→Kvinnan		subjekt_rattat
@@ -394,8 +394,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	56	24									Jesus						
 8	57	24									Judarna			Vand(Judarna,Jesus)	T0 P0 D1 G0		
 8	58	24									Jesus			Vand(Jesus,Judarna)	T0 P0 D1 G0		
-8	59	24												Over(Judarna,Some(Ta)) GaTill(Judarna,Jesus,0.9,false) Over(Judarna,Some(Befalla)) Over(Jesus,Some(Ta)) GaTill(Jesus,Nikodemus,2.5,false) GaTill(Jesus,Judarna,1.8,false)	T1 P0 D0 G3		
-9	1	25	äng	P planens platssort byts	Olivberget	P	dag	P	Jesus,Mannen,Lärjungarna,Grannarna,Fariséerna,Den blinde,Föräldrarna,Judarna,Folket	P				GaTill(Jesus,Nikodemus,2.5,false) Vand(Mannen,Jesus)	T0 P0 D0 G2		
+8	59	24												Over(Jesus,Some(Ta)) GaTill(Jesus,Judarna,0.9,false) Over(Jesus,Some(Befalla)) Over(Jesus,Some(Ta)) GaTill(Jesus,Nikodemus,2.5,false) GaTill(Jesus,Judarna,1.8,false)	T1 P0 D0 G1 Judarna→Jesus Judarna→Jesus		subjekt_rattat
+9	1	25	äng	P planens platssort byts	Olivberget	P	dag	P	Jesus,Lärjungarna,Grannarna,Mannen,Fariséerna,Den blinde,Föräldrarna,Judarna,Folket	P				GaTill(Jesus,Nikodemus,2.5,false) Vand(Jesus,Mannen)	T0 P0 D0 G1 Mannen→Jesus		subjekt_rattat
 9	2	25									Lärjungarna			Vand(Lärjungarna,Jesus)	T0 P0 D2 G0		
 9	3	25									Jesus			Vand(Jesus,Mannen)	T0 P0 D1 G0		
 9	4	25									Jesus						
@@ -474,8 +474,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	36	27									Jesus						
 10	37	27									Jesus						
 10	38	27									Jesus						
-10	39	27												GaTill(Judarna,Jesus,0.7,true) GaTill(Jesus,Mannen,1.8,false)	T0 P1 D0 G1		
-10	40	28	flod	T texten: någon går dit	Jerusalem	P	dag	P	Johannes döparen,Folket	P				GaTill(Johannesdöparen,Folket,0.8,false) Over(Johannesdöparen,Some(Rora)) Over(Johannesdöparen,None)	T0 P0 D0 G2		
+10	39	27												GaTill(Jesus,Judarna,0.7,true) GaTill(Jesus,Mannen,1.8,false)	T0 P1 D0 G0 Judarna→Jesus		subjekt_rattat
+10	40	28	flod	T texten: någon går dit	Jerusalem	P	dag	P	Johannes döparen,Jesus,Folket	P				GaTill(Jesus,Folket,0.8,false) Over(Jesus,Some(Rora)) Over(Jesus,None)			subjekt_rattat
 10	41	28									Folket				T0 P0 D2 G0		
 10	42	28													T0 P0 D0 G1		
 11	1	29	grav	P planens platssort byts	Jerusalem	P	dag	P	Lasarus,Mannen,Maria,Maria, Martas syster,Marta,Jesus,Lärjungarna,Tomas,Judarna	P				Over(Mannen,Some(Ligga))	T0 P0 D0 G1		
@@ -494,7 +494,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	14	29									Jesus			Vand(Jesus,Folket)	T0 P0 D1 G0		
 11	15	29									Jesus						
 11	16	29									Tomas			Vand(Tomas,Folket)	T0 P0 D1 G0		
-11	17	29												GaTill(Jesus,Folket,1.8,false) GaTill(Tomas,Folket,1.8,false)	T1 P0 D0 G1		
+11	17	29												GaTill(Jesus,Folket,1.8,false)	T1 P0 D0 G0 Tomas→Jesus		subjekt_rattat
 11	18	29												Over(Tomas,Some(Ligga))	T0 P0 D0 G1		
 11	19	29													T0 P0 D0 G1		
 11	20	30	väg	T texten: någon går dit	Jerusalem	P	dag	P	Maria,Marta,Jesus	P				Over(Maria,Some(SittaMark))	T1 P0 D0 G0		
@@ -515,35 +515,35 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	35	31												Min(Jesus,-1)	T1 P0 D0 G0		
 11	36	31									Judarna			Vand(Judarna,Marta)	T0 P0 D1 G0		
 11	37	31									Judarna			Vand(Judarna,Marta)	T0 P0 D1 G0		
-11	38	32	grav	T texten: någon går dit	Jerusalem	P	dag	P	Jesus,Marta,Judarna,Maria,Fariséerna,Folket,Översteprästerna,Kaifas,Översteprästerna och Fariséerna,Lärjungarna	P							
-11	39	32									Jesus,Marta			Vand(Jesus,Marta) Vand(Marta,Tomas)	T0 P0 D2 G0		
-11	40	32									Jesus			Vand(Jesus,Marta)	T0 P0 D1 G0		
-11	41	32									Jesus						
-11	42	32									Jesus						
-11	43	32									Jesus			Over(Jesus,Some(Skrika))	T0 P0 D1 G0		
-11	44	32									Jesus	duk*1		GaTill(Jesus,Marta,1.8,false) Vand(Jesus,Marta)	T0 P0 D1 G1		
-11	45	32												Vand(Jesus,Marta)	T0 P0 D0 G2		
-11	46	32												GaTill(Folket,Marta,2.5,false) Vand(Folket,Marta)	T0 P0 D0 G2		
-11	47	32									Översteprästerna och Fariséerna			Vand(Översteprästerna,Marta)	T0 P0 D2 G0		
-11	48	32									Översteprästerna och Fariséerna						
-11	49	32									Kaifas			Vand(Kaifas,Marta)	T0 P0 D1 G0		
-11	50	32									Kaifas						
-11	51	32															
-11	52	32												Kom(Kaifas)	T0 P0 D0 G1		
-11	53	32															
-11	54	33	öken	T texten: någon går dit	Jerusalem	P	dag	P	Efraim,Judarna,Lärjungarna	P				Over(Efraim,Some(Bara))	T0 P0 D0 G1		
+11	38	32	grav	T texten: någon går dit	Jerusalem	P	dag	P	Jesus,Marta,Lasarus,Judarna,Maria,Fariséerna,Folket,Översteprästerna,Kaifas,Översteprästerna och Fariséerna	P						Lasarus:nämnd	forslag
+11	39	32									Jesus,Marta			Vand(Jesus,Marta) Vand(Marta,Tomas)	T0 P0 D2 G0	Lasarus:nämnd	forslag
+11	40	32									Jesus			Vand(Jesus,Marta)	T0 P0 D1 G0	Lasarus:nämnd	forslag
+11	41	32									Jesus					Lasarus:nämnd	forslag
+11	42	32									Jesus					Lasarus:nämnd	forslag
+11	43	32									Jesus			Over(Jesus,Some(Skrika))	T0 P0 D1 G0	Lasarus:nämnd	forslag
+11	44	32									Jesus	duk*1		GaTill(Lasarus,Marta,1.8,false) Vand(Jesus,Marta)	T0 P0 D1 G0 Jesus→Lasarus	Lasarus:nämnd	subjekt_rattat,forslag
+11	45	32												Vand(Jesus,Marta)	T0 P0 D0 G2	Lasarus:nämnd	forslag
+11	46	32												GaTill(Folket,Marta,2.5,false) Vand(Folket,Marta)	T0 P0 D0 G2	Lasarus:nämnd	forslag
+11	47	32									Översteprästerna och Fariséerna			Vand(Översteprästerna,Marta)	T0 P0 D2 G0	Lasarus:nämnd	forslag
+11	48	32									Översteprästerna och Fariséerna					Lasarus:nämnd	forslag
+11	49	32									Kaifas			Vand(Kaifas,Marta)	T0 P0 D1 G0	Lasarus:nämnd	forslag
+11	50	32									Kaifas					Lasarus:nämnd	forslag
+11	51	32														Lasarus:nämnd	forslag
+11	52	32												Kom(Jesus)		Lasarus:nämnd	subjekt_rattat,forslag
+11	53	32														Lasarus:nämnd	forslag
+11	54	33	öken	T texten: någon går dit	Jerusalem	P	dag	P	Efraim,Judarna,Jesus,Lärjungarna	P				Over(Jesus,Some(Bara))			subjekt_rattat
 11	55	34	stad	T texten: någon går dit	Jerusalem	P	dag	P	Judarna,Lärjungarna	P							
 11	56	35	templet	T texten: någon går dit	Jerusalem	P	dag	P	Judarna,Fariséerna,Översteprästerna	P	Judarna			GaTill(Judarna,Jesus,2.5,false) Vand(Judarna,Jesus)	T0 P0 D2 G0		
 11	57	35												GaTill(Fariséerna,Judarna,0.9,false) Over(Fariséerna,Some(Ge)) Vand(Fariséerna,Judarna) GaTill(Fariséerna,Judarna,0.7,true)	T1 P0 D0 G1 Översteprästerna→Fariséerna Översteprästerna→Fariséerna		subjekt_rattat
 12	1	36	stad	T texten: någon går dit	Betania	P	dag	P	Lasarus,Jesus	P			Jesus	Over(Lasarus,Some(Vacka)) Min(Lasarus,-1) Anlander(Jesus)			
-12	2	37	hus	T texten: någon går dit	Betania	P	dag	P	Marta,Lasarus,Maria,Judas Iskariot,Jesus,Judarna,Folket,Översteprästerna,De skriftlärda,Fariséerna,Grekerna,Filippus,Andreas,Jesaja,Profeten,De skriftlärda och Fariséerna	P		bord*1		GaTill(Marta,Judarna,0.9,false) Over(Marta,Some(Ge))	T1 P0 D0 G0		
+12	2	37	hus	T texten: någon går dit	Betania	P	dag	P	Marta,Lasarus,Maria,Judas Iskariot,Jesus,Judarna,Översteprästerna,Folket,De skriftlärda,Fariséerna,Grekerna,Filippus,Andreas,Jesaja,Profeten,De skriftlärda och Fariséerna	P		bord*1		GaTill(Marta,Judarna,0.9,false) Over(Marta,Some(Ge))	T1 P0 D0 G0		
 12	3	37										amfora*1		Over(Maria,Some(Ta)) GaTill(Maria,Judarna,0.8,false) Over(Maria,Some(Rora))	T1 P0 D0 G1		
 12	4	37												Vand(Lärjungarna,Judarna)	T0 P0 D0 G1		
 12	5	37									Judas Iskariot						
 12	6	37												Over(JudasIskariot,Some(Ta))	T0 P0 D0 G1		
 12	7	37									Jesus			Vand(Jesus,Judarna)	T0 P0 D1 G0		
 12	8	37									Jesus						
-12	9	37												Vand(Folket,Judarna) GaTill(Folket,Judarna,1.8,false)	T0 P0 D0 G2		
+12	9	37												Vand(Jesus,Judarna) GaTill(Jesus,Judarna,1.8,false)			subjekt_rattat
 12	10	37												Vand(Översteprästerna,Judarna)	T1 P0 D0 G0		
 12	11	37												GaBort(Folket) Vand(Folket,Judarna)	T0 P0 D0 G2		
 12	12	37			Jerusalem	P								Vand(Jesus,Judarna)	T0 P0 D0 G1		
@@ -585,9 +585,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	48	37									Jesus						
 12	49	37									Jesus						
 12	50	37									Jesus						
-13	1	38	äng	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Jesaja,Judas Iskariot,Petrus,Johannes	P				Vand(Jesus,Judarna) GaBort(Jesaja) GaTill(Jesaja,Judarna,2.5,false) Vand(Jesus,Judarna)	T1 P0 D0 G3		
+13	1	38	äng	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Judas Iskariot,Petrus,Lärjungarna,Johannes	P				Vand(Jesus,Judarna) GaBort(Jesus) GaTill(Jesus,Judarna,2.5,false) Vand(Jesus,Judarna)	T1 P0 D0 G1 Jesaja→Jesus Jesaja→Jesus		subjekt_rattat
 13	2	38															
-13	3	38												Vand(Jesus,Judarna) GaTill(JudasIskariot,Judarna,2.5,false)	T1 P0 D0 G1		
+13	3	38												Vand(Jesus,Judarna) GaTill(Jesus,Judarna,2.5,false)	T1 P0 D0 G0 Judas Iskariot→Jesus		subjekt_rattat
 13	4	38												GaTill(Jesus,Judarna,2.5,false) GaTill(Jesus,Judarna,0.8,false) Over(Jesus,Some(Rora)) Over(Jesus,Some(Ta)) GaTill(Jesus,Judarna,0.7,true)	T0 P0 D0 G4		
 13	5	38										fat*1		GaTill(Jesus,Judarna,0.8,false) Over(Jesus,Some(Rora))	T0 P0 D0 G1		
 13	6	38									Petrus			GaTill(Petrus,Judarna,1.8,false) Vand(Petrus,Judarna)	T0 P0 D2 G0		
@@ -606,14 +606,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	19	38									Jesus						
 13	20	38									Jesus						
 13	21	38									Jesus			Vand(Jesus,Judarna)	T0 P0 D2 G0		
-13	22	38												Vand(Lärjungarna,Judarna) Min(Lärjungarna,-1) Vand(Jesus,Judarna)	T1 P1 D0 G1 Lärjungarna→Jesus		subjekt_rattat
+13	22	38												Vand(Lärjungarna,Judarna) Min(Jesus,-1) Vand(Jesus,Judarna)	T1 P1 D0 G0 Lärjungarna→Jesus Lärjungarna→Jesus		subjekt_rattat
 13	23	38												Vand(Jesus,Judarna)	T1 P0 D0 G0		
 13	24	38												GaTill(Petrus,Judarna,0.9,false) Over(Petrus,Some(Ge)) Vand(Petrus,Judarna)	T1 P0 D0 G2		
 13	25	38									Johannes			Vand(Johannes,Judarna)	T0 P0 D1 G0		
 13	26	38									Jesus			Vand(Jesus,Judarna)	T0 P0 D1 G0		
 13	27	38									Jesus						
-13	28	39	hus	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Jesus,Petrus,Tomas,Filippus,Judas, inte Iskariot,Judas Iskariot,Lärjungarna,Judarna	P		bord*1					
-13	29	39												Vand(Folket,Petrus) Vand(Jesus,Petrus) GaTill(Jesus,Petrus,0.9,false) Over(Jesus,Some(Ge))	T0 P0 D0 G3		
+13	28	39	hus	T texten: någon går dit	Jerusalem	P	dag	P	Jesus,Petrus,Tomas,Filippus,Judas, inte Iskariot,Judas Iskariot,Lärjungarna,Judarna,Folket	P		bord*1					
+13	29	39												Vand(Jesus,Petrus) GaTill(Jesus,Petrus,0.9,false) Over(Jesus,Some(Ge))	T0 P0 D0 G2 Folket→Jesus		subjekt_rattat
 13	30	39					kväll/natt	P						GaTill(Jesus,Petrus,2.5,false)	T0 P1 D0 G0		
 13	31	39					dag	P			Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
 13	32	39									Jesus						
@@ -740,12 +740,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	24	41									Jesus						
 17	25	42	stad	P planens platssort byts	Jerusalem	P	dag	P	Jesus	P	Jesus						
 17	26	43	äng	P planens platssort byts	Jerusalem	P	dag	P	Jesus,Judas, inte Iskariot,Fariséerna,Översteprästerna,Soldaterna,Ämbetsmännen,Petrus,Översteprästens tjänare,Kaifas,Judarna,Soldaterna och Ämbetsmännen,Folket	P	Jesus						
-18	1	43												GaTill(Judas,inteIskariot,Petrus,2.5,false) Over(Judas,inteIskariot,Some(Ligga)) GaTill(Judas,inteIskariot,Petrus,2.5,false)	T0 P0 D0 G3		
+18	1	43												GaTill(Jesus,Petrus,2.5,false) Over(Jesus,Some(Ligga)) GaTill(Jesus,Petrus,2.5,false)			subjekt_rattat
 18	2	43												GaTill(Judas,inteIskariot,Petrus,0.7,true) Vand(Judas,inteIskariot,Petrus)	T0 P0 D0 G2		
 18	3	43										fackla*1		GaTill(Fariséerna,Petrus,1.8,false)	T0 P0 D0 G1		
 18	4	43									Jesus			Vand(Jesus,Petrus) GaTill(Jesus,Petrus,2.5,false) Vand(Jesus,Petrus)	T0 P0 D3 G0		
 18	5	43			Nasaret	D					Jesus,Soldaterna och Ämbetsmännen			Vand(Jesus,Petrus) Vand(Soldaterna,Petrus)	T0 P0 D2 G0		ort_hopp
-18	6	43			Jerusalem	P								Vand(Jesus,Petrus) GaTill(Soldaterna,Petrus,2.5,false) GaTill(Soldaterna,Petrus,1.2,false) Over(Soldaterna,Some(Knaboja))	T0 P1 D0 G2		ort_hopp
+18	6	43			Jerusalem	P								Vand(Jesus,Petrus) GaTill(Jesus,Petrus,2.5,false) GaTill(Jesus,Petrus,1.2,false) Over(Jesus,Some(Knaboja))	T0 P1 D0 G0 Soldaterna→Jesus Soldaterna→Jesus		ort_hopp,subjekt_rattat
 18	7	43			Nasaret	D					Jesus,Soldaterna och Ämbetsmännen			Vand(Jesus,Petrus) Vand(Soldaterna,Petrus)	T0 P0 D2 G0		ort_hopp
 18	8	43			Nasaret	A					Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
 18	9	43															
@@ -763,7 +763,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	21	45									Jesus						
 18	22	45									Ämbetsmännen			Over(Ämbetsmännen,None) Over(Ämbetsmännen,Some(Befalla)) Vand(Ämbetsmännen,Petrus)	T0 P0 D3 G0		
 18	23	45									Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
-18	24	45												Vand(Kaifas,Petrus)	T0 P0 D0 G1		
+18	24	45												Vand(Jesus,Petrus)			subjekt_rattat
 18	25	45									Petrus,Folket			Over(Petrus,None) Vand(Petrus,Kaifas) Vand(Folket,Petrus)	T1 P0 D2 G0		
 18	26	45									Översteprästens tjänare			Vand(Översteprästenstjänare,Petrus)	T0 P0 D1 G0		
 18	27	45										tupp*1					
@@ -796,7 +796,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	14	48									Pilatus			Vand(Pilatus,Jesus)	T0 P0 D1 G0		
 19	15	48									Judarna,Pilatus,Översteprästerna			Over(Judarna,Some(Skrika)) Vand(Pilatus,Översteprästerna) Vand(Översteprästerna,Pilatus)	T0 P0 D2 G0		
 19	16	48												GaTill(Pilatus,Översteprästerna,0.7,true) Over(Översteprästerna,Some(Ta)) GaTill(Översteprästerna,Pilatus,2.5,false)	T0 P0 D0 G3		
-19	17	48			Golgata	P						kors*1		Over(Pilatus,Some(BaraAxel)) GaTill(Pilatus,Jesus,2.5,false)	T0 P0 D0 G2		
+19	17	48			Golgata	P						kors*1		Over(Jesus,Some(BaraAxel)) GaTill(Jesus,Pilatus,2.5,false)			subjekt_rattat
 19	18	48												Over(Pilatus,Some(Ligga))	T0 P0 D0 G1		
 19	19	49	golgata	T texten: någon går dit	Golgata	P	dag	P	Pilatus,Judarna,Folket,Jesus,Översteprästerna,Soldaterna,Maria,Maria Magdalena,Lärjungen,Josef,Nikodemus	P		kors*1					
 19	20	49												Over(Folket,Some(Bara)) Over(Jesus,Some(Ligga))	T0 P0 D0 G2		
@@ -817,8 +817,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	35	49												Vand(Jesus,Pilatus)	T0 P0 D0 G2		
 19	36	49															
 19	37	49												Vand(Jesus,Pilatus)	T0 P0 D0 G1		
-19	38	49												Over(Pilatus,Some(BeLyft)) Over(Pilatus,Some(Ta)) GaTill(Josef,Pilatus,1.8,false) Over(Josef,Some(Ta))	T0 P0 D0 G4		
-19	39	49					kväll/natt	P						Kom(Folket) GaTill(Jesus,Pilatus,1.8,false)	T0 P0 D0 G1		
+19	38	49												Over(Josef,Some(BeLyft)) Over(Josef,Some(Ta)) GaTill(Josef,Pilatus,1.8,false) Over(Josef,Some(Ta))	T0 P0 D0 G2 Pilatus→Josef Pilatus→Josef		subjekt_rattat
+19	39	49					kväll/natt	P						Kom(Folket) GaTill(Nikodemus,Pilatus,1.8,false)			subjekt_rattat
 19	40	49					dag	P				tyg*1,skål*1		Over(Judarna,Some(Ta))	T0 P0 D0 G1		
 19	41	49															
 19	42	49												GaTill(Judarna,Pilatus,0.8,false) Over(Judarna,Some(Rora))	T0 P0 D0 G1		
@@ -835,7 +835,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	11	50												Min(Maria,-1)	T0 P1 D0 G0		
 20	12	50												Over(Maria,Some(SittaMark))	T0 P0 D0 G1		
 20	13	50									Änglarna,Maria Magdalena			Vand(MariaMagdalena,Änglarna)	T0 P0 D1 G0		
-20	14	50												Vand(MariaMagdalena,Petrus) Over(MariaMagdalena,None)	T0 P2 D0 G1		
+20	14	50												Vand(MariaMagdalena,Petrus) Over(Jesus,None)	T0 P2 D0 G0 Maria Magdalena→Jesus		subjekt_rattat
 20	15	50									Jesus,Maria Magdalena			Vand(Jesus,MariaMagdalena) Vand(MariaMagdalena,Lärjungen)	T0 P0 D3 G0		
 20	16	50									Jesus,Maria Magdalena			Vand(Jesus,MariaMagdalena) Vand(MariaMagdalena,Lärjungen)	T0 P0 D3 G0		
 20	17	50									Jesus			Vand(Jesus,MariaMagdalena)	T0 P0 D1 G0		
@@ -869,7 +869,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	14	52															
 21	15	52									Jesus,Petrus			Vand(Jesus,Petrus) Vand(Petrus,Petrusm.fl.)	T0 P0 D2 G0		
 21	16	52									Jesus,Petrus			Vand(Jesus,Petrusm.fl.) Vand(Petrus,Petrusm.fl.)	T0 P0 D2 G0		
-21	17	52									Jesus,Petrus			Vand(Petrus,Petrusm.fl.) Vand(Jesus,Petrusm.fl.)	T1 P0 D0 G3		
+21	17	52									Jesus,Petrus			Vand(Jesus,Petrusm.fl.)	T1 P0 D0 G0 Petrus→Jesus Petrus→Jesus Petrus→Jesus		subjekt_rattat
 21	18	52									Jesus						
 21	19	52									Jesus						
 21	20	52												Vand(Petrus,Petrusm.fl.) Vand(Jesus,Petrusm.fl.) GaTill(Petrus,Petrusm.fl.,1.8,false) Vand(Petrus,Petrusm.fl.)	T2 P0 D0 G3 Petrus→Jesus		subjekt_rattat

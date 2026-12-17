@@ -131,7 +131,8 @@ pub const KALLOR_FRAGOR: &[(&str, &str, &str, &str)] = &[
 
 /// nästa steg just nu, kort (översikten, gen/oversikt.rs) – det som gör de gula korten gröna
 pub const NASTA_NU: &[&str] = &[
-    "Regissören: \"de\" och \"han\" där varken meningen före eller scenen avgör (11 169 verb gissas) – troligen en granskningssida där du godkänner i stället för fler regler.",
+    "GT – glöm inte: samma vittne för Gamla testamentet ur macula-hebrew (filen måste hämtas först, när du säger till); då mäts och rättas regissören i hela Bibeln.",
+    "Regissören: \"de\" och \"han\" där varken meningen före eller scenen avgör (~11 100 verb gissas) – MACULA-provet visar vilka regler som hjälper.",
     "Tid och rörelse: resor med \"de\" och att gå därifrån utan att scenen byts.",
     "Versregistret steg 6–8: vad varje scen ska ladda, en granskningssida där du skriver facit, ritkön ur registret.",
     "Spelet: figurerna (titta åt håll, skor, kläder för kungar), fler föremål från arbetslistan, fler riktiga banor.",
@@ -140,14 +141,13 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Handlingar av eller mot folk som aldrig talar (ammoniterna, amalekiterna …)", 0.0, 280.0, "st", "upp", "examples/register.rs"),
-    ("Verb där texten säger vem det riktas mot", 729.0, 798.0, "st", "upp", "examples/register.rs"),
-    ("Verb där texten säger vem som gör det (namn eller grupp)", 1053.0, 1136.0, "st", "upp", "examples/register.rs"),
-    ("Verb där regissören gissar vem som gör det", 11623.0, 11510.0, "st", "ner", "examples/register.rs"),
+    ("Regissörens namngivna handlande i NT som MACULA håller med om", 81.6, 87.7, "%", "upp", "examples/macula_prov.rs"),
+    ("Verb där regissören gissar vem som gör det", 11510.0, 11109.0, "st", "ner", "examples/register.rs"),
+    ("Gissningar som MACULA rättade (NT)", 0.0, 401.0, "st", "upp", "examples/register.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "21 folk som texten låter handla men som aldrig talar har fått en grupp (ammoniterna, amalekiterna, kaldeerna, syrierna …), ur texten: ord på -iterna/-eerna minst tio gånger och \"Ammons barn\", \"Gads barn\"; samma folk blir ett alias (israeliterna = Israels barn, ammons barn = ammoniterna). Israels barn är nu en grupp, inte en man.",
-    "Ett sådant folk kommer i bild bara när det handlar eller någon går mot det – inte när det räknas upp; det är \"de\" bara i versen och versen efter. En grupp som heter som en ort (Aroer, Gaza) blir aldrig \"de\".",
-    "\"… och slog ammoniterna\": målet efter \"och\" + verb; \"slog dem\" riktas mot en grupp, aldrig en ensam person (Jos 10:10).",
+    "MACULA (grekiska NT) säger för 16 600 verb vem som gör dem; `gen/macula_subjekt.rs` gör det till namn per vers (via bibeldatan och talarnas engelska id), utan MACULA-koder.",
+    "Vittnet gäller bara där regissören gissar och bara när det pekar ut en enda person med kropp – aldrig över det texten själv säger, aldrig Gud. 401 gissningar rättade.",
+    "Ett mätprov i kedjan (`examples/macula_prov.rs`): hur ofta MACULA håller med regissören, per bok – nu mäts varje ny regel i NT automatiskt i stället för med stickprov. GT väntar på macula-hebrew.",
 ];

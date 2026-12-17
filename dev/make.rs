@@ -48,6 +48,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: talarnas rättelser (gen/talare_ratt.rs)", "cd spel && rsk gen/talare_ratt.rs | tail -1".into(), s(&["spel/gen/talare_ratt.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs"]), false),
     ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs", "spel/design/namnbyten.rs"], false),
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
+    ("spel: MACULA-vittnet (vem gör verben i NT)", "cd spel && rsk gen/macula_subjekt.rs | tail -1".into(), s(&["spel/gen/macula_subjekt.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/talare_ext.tsv"]), true),
     ("spel: egennamnen (regissören: vem är ett namn)", "cd spel && rx gen/egennamn.rs | tail -1".into(), s(&["spel/gen/egennamn.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/verser.tsv"]), true),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
@@ -77,6 +78,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: läget över tiden – bara förslag (examples/lage.rs)", "cd spel && rx gen/vers_personer.rs | tail -1 && ./target/snabb/examples/lage | tail -1".into(), s(&[]), true),
     ("spel: Versregistret (ett beslut per vers med kvitto; spelet = registret)", "cd spel && ./target/snabb/examples/register | tail -1".into(), s(&[]), true),
     ("spel: verben i berättelsen (vad folk gör)", "cd spel && ./target/snabb/examples/verbluckor | tail -1".into(), s(&[]), true),
+    ("spel: regissören mot MACULA (NT, precision)", "cd spel && ./target/snabb/examples/macula_prov | tail -1".into(), s(&[]), true),
     ("spel: kameran i filmen (still, få hopp)", "cd spel && ./target/snabb/examples/kamera_prov | tail -1".into(), s(&[]), true),
     ("översikten (hela projektet på en sida)", "rx gen/oversikt.rs | tail -1".into(), s(&[]), true),
     ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
