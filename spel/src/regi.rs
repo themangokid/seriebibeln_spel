@@ -355,13 +355,6 @@ impl Fokus {
 /// Subjektet i en sats (meningen delad vid komma): namn och roller först i satsen, sedan pronomen.
 /// "han" = den i fokus, men den andra om Jesus nämns i samma mening ("När han fick se Jesus …, sprang han fram").
 /// En sats utan subjekt ("och skrek med hög röst") ärver föregående sats subjekt.
-/// Nämns rollen (namnet eller ett alias, hela ord) i texten?
-fn namnd_i(text: &str, r: Roll) -> bool {
-    let l = text.to_lowercase();
-    let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
-    let n = r.info().namn.to_lowercase();
-    std::iter::once(n.as_str()).chain(r.info().alias.iter().copied()).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ord.windows(aw.len()).any(|w| w == aw.as_slice()) })
-}
 fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
     let ord: Vec<&str> = sats.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     let pos = |w: &[&str]| ord.iter().position(|o| w.contains(o));
@@ -804,8 +797,6 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
         f = Fokus { fokus: a, andra: b, grupp: b, forra: a, hon: b }; huvud = a;
     }
     let mut forsta = true;
-    // vem berättelsen följer just nu: repliker och säkra subjekt ger vikt, som klingar av vers för vers (punkt 4, 2026-12-17)
-    let mut vikt: Vec<(Roll, f32)> = vec![];
     // de som tagits upp (H::Upptas) är inte längre huvudperson eller fokus
     let mut borta: Vec<Roll> = vec![];
     // gruppernas ordning ("de"): går den nuvarande gruppen bort (änglarna i Apg 1) är "de" gruppen före
@@ -852,10 +843,6 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
         if ny_scen || *kap != scen_kap { i_scenen.clear(); scen_kap = *kap; gud_i_scenen = false; }
         // de som talar i versen är där ("Petrus svarade" gör Petrus till en man i scenen)
         for d in delar.iter().filter(|d| d.0 == "tal") { if let Some(r) = Roll::ur_namn(&d.1) { if r.info().slag == RollSlag::Person && !i_scenen.contains(&r) { i_scenen.push(r); } } }
-        let mut vikt_ny: Vec<Roll> = vec![];
-        for v in vikt.iter_mut() { v.1 *= 0.8; }
-        vikt.retain(|v| v.1 > 0.05);
-        for d in delar.iter().filter(|d| d.0 == "tal") { if let Some(r) = Roll::ur_namn(&d.1) { if r.info().slag == RollSlag::Person { if let Some(v) = vikt.iter_mut().find(|v| v.0 == r) { v.1 += 1.0; } else { vikt.push((r, 1.0)); } } } }
         // vem som gör vad: hur många verb fick sitt subjekt ur texten (namn vid verbet), hur många gissades, och hur många
         // gånger texten sa någon annan än regissörens gissning (Versregistrets kvitto)
         let (mut subjekt_t, mut subjekt_g, mut subjekt_rattat, mut subjekt_p, mut subjekt_d) = (0u16, 0u16, 0u16, 0u16, 0u16);
@@ -945,8 +932,6 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
                         // ett säkert subjekt gäller också nästa verb i satsen så länge ingen ny möjlig handlande står emellan
                         // ("Juda drog ut … och slog … och förstörde"; 2026-12-17, "fortsätt med detta")
                         let mut arvt: Option<(Roll, usize)> = None;
-                        let vikt_av = |r: Roll| vikt.iter().find(|v| v.0 == r).map(|v| v.1).unwrap_or(0.0);
-                        let ledare = vikt.iter().filter(|v| v.0.info().slag == RollSlag::Person && !v.0.info().besk.starts_with("kvinna")).max_by(|a, b| a.1.total_cmp(&b.1)).map(|v| v.0);
                         for (i, w) in ord.iter().enumerate() {
                             // "(att Jakob) hade flytt": förfluten bakgrund, ingen handling i scenen nu (som "som hade" för platser)
                             let bakgrund = i > 0 && matches!(ord[i - 1], "hade" | "har");
@@ -983,15 +968,6 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
                                 if fall && fall_roll.is_none() && traffad_okand.map(|x| x.0 == *kap && (x.1 == *vers || x.1 + 1 == *vers)).unwrap_or(false) { continue; }
                                 let sa = if fall_roll.is_some() { fall_roll } else { sa };
                                 let s2 = fall_roll.unwrap_or(s2);
-                                // "han" som regissören bara gissar: den senast nämnde är ofta en bifigur (Herodes i Luk 9:7–9, Kaifas) medan
-                                // berättelsen följer huvudpersonen. Nämns gissningen inte i versen och är huvudpersonen en man i scenen, är det han
-                                // (2026-12-17, punkt 4; mätt mot MACULA utan vittnet: UTAN_MACULA=1 macula_prov)
-                                let huvud_han = st.is_none() && sp.is_none() && sa.is_none() && facit.is_none() && rel_roll.is_none()
-                                    && (ord.get(i.wrapping_sub(1)) == Some(&"han") || ord.get(i + 1) == Some(&"han"))
-                                    && ledare.map(|l| l != s2 && l.enskild() && !l.info().besk.starts_with("kvinna") && crate::utseende::har_kropp(l.info().besk) && !borta.contains(&l) && vikt_av(s2) * 3.0 < vikt_av(l)).unwrap_or(false)
-                                    && !namnd_i(&takt_text, s2)
-                                    && std::env::var("UTAN_HUVUD_HAN").is_err();
-                                let s2 = if huvud_han { ledare.unwrap() } else { s2 };
                                 // MACULA (NT) säger vem som gör verben i versen: där regissören annars bara gissar och gissningen inte är
                                 // en av dem, gäller vittnet – en enda person i scenens namn eller i rollistan (2026-12-17)
                                 // (2026-12-17, "fortsätt med NT"): också över pronomenregeln och arvet – MACULA är handgranskad, de är våra regler;
@@ -1015,7 +991,6 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
                                 // ett subjekt i en bisats ("som Mose sa till honom och stred") gäller inte verbet efter
                                 let bisats = (i.saturating_sub(4)..i).any(|k| matches!(ord[k], "som" | "vad" | "vilket" | "vilka" | "innan" | "eftersom" | "tills" | "medan"));
                                 arvt = if !bisats && (st.is_some() || sp.is_some() || sa.is_some() || facit.is_some()) { Some((s2, i)) } else { None };
-                                if (st.is_some() || sp.is_some() || facit.is_some()) && s2.info().slag == RollSlag::Person { vikt_ny.push(s2); }
                                 if st.is_some() { subjekt_t += 1; } else if facit.is_some() { subjekt_d += 1; } else if sm.is_some() { subjekt_m += 1; subjekt_rattat += 1; subjekt_byten.push((sub, s2)); } else if sp.is_some() { subjekt_p += 1; } else if sa.is_some() { subjekt_arvt += 1; if std::env::var("SPAR_GISSNING").is_ok() { eprintln!("ARV {kap}:{vers}\t{:?}\t{}\t{}", s2, w, sats.trim()); } if sa != Some(sub) { subjekt_rattat += 1; subjekt_byten.push((sub, s2)); } } else {
                                     subjekt_g += 1;
                                     // stickprov på gissningarna: SPAR_GISSNING=1 skriver gissad roll, verbet och satsen
@@ -1099,7 +1074,6 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
         for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
         if f.grupp != grupp_vid_start && tyst_folk(f.grupp.info()) && std::env::var("UTAN_TYST_SLUT").is_err() { tyst_grupp = Some((f.grupp, grupp_vid_start, 0)); }
-        for r in vikt_ny { if let Some(v) = vikt.iter_mut().find(|v| v.0 == r) { v.1 += 1.0; } else { vikt.push((r, 1.0)); } }
         ut.push(Takt { kap: *kap, vers: *vers, syftar_anv: syftar_anv.clone(), delar: delar_visa.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_pd: (subjekt_p, subjekt_d), objekt_t, regel_subjekt, doda_utan_offer, subjekt_arvt, subjekt_m, relativ_bort, subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
     }
     tid_ur_texten(&mut ut);
