@@ -28,12 +28,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	5	2									Satan						ort_saknas
 2	6	2									Gud						ort_saknas
 2	7	2												GaTill(Satan,Job,2.5,false) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Befalla))	T1 P0 D0 G1		ort_saknas
-2	8	2												Over(Satan,Some(Ta)) Over(Satan,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
+2	8	2												Over(Job,Some(Ta)) Over(Job,Some(SittaMark))			ort_saknas,subjekt_rattat
 2	9	2									Jobs hustru			Vand(Jobshustru,Job)	T0 P0 D1 G0		ort_saknas
 2	10	2									Job			Vand(Job,Satan)	T0 P0 D1 G0		ort_saknas
-2	11	2												Vand(Job,Satan) GaTill(Satan,Job,1.8,false) Vand(Satan,Job)	T0 P0 D0 G4		ort_saknas
-2	12	2												Over(Satan,Some(Bara)) Over(Satan,Some(Ge)) GaTill(Satan,Job,0.9,false) Over(Satan,Some(Befalla))	T0 P0 D0 G3		ort_saknas
-2	13	2												Over(Satan,Some(SittaMark)) Vand(Satan,Job)	T0 P0 D0 G2		ort_saknas
+2	11	2												Vand(Bildad,Satan) GaTill(Bildad,Job,1.8,false) Vand(Bildad,Job)			ort_saknas,subjekt_rattat
+2	12	2												Over(Bildad,Some(Bara)) Over(Bildad,Some(Ge)) GaTill(Bildad,Job,0.9,false) Over(Bildad,Some(Befalla))			ort_saknas,subjekt_rattat
+2	13	2												Over(Bildad,Some(SittaMark)) Vand(Bildad,Job)			ort_saknas,subjekt_rattat
 3	1	3	grav	P planens platssort byts		-	dag	P	Job	P				GaTill(Job,Bildad,0.8,false) Over(Job,Some(Rora)) Vand(Job,Bildad)	T1 P0 D0 G1		ort_saknas
 3	2	3												Vand(Job,Bildad)	T0 P0 D0 G1		ort_saknas
 3	3	3									Job						ort_saknas

@@ -6,7 +6,10 @@
 //!   macula-greek (Nestle1904, subjref + referent) + lib/bibeldata.sqlite (engelska → svenska namn) → src/gen/macula_subjekt.rs
 //!   (`MACULA_SUBJEKT`: bok, kapitel, vers, de namngivna subjekten på svenska). Ett vittne, inte texten: regissören använder
 //!   det bara där den annars gissar, och `examples/macula_prov.rs` mäter hur ofta regissören håller med.
-//!   Inga MACULA-koder sparas, bara namnen. GT väntar på macula-hebrew (filen är en LFS-pekare här; hämtas när användaren vill).
+//!   Inga MACULA-koder sparas, bara namnen. GT (2026-12-17, "Fortsätt med GT men sök upp när du inte vet"): macula-hebrew
+//!   (WLC TSV, hämtad av dev/hamta_kallor.rs från en låst incheckning) med `subjref` och `participantref` (hebreiskans `referent`);
+//!   bara fälten id, ref, class, english (Cherith, CC BY), morph, person, subjref, participantref läses – inte gloss (SIL) eller UBS.
+//!   Hebreiska versnummer följer WLC: ett kapitel används bara där det har lika många verser som vår text (Joel, Malaki, psalmrubriker …).
 use std::io::Read;
 const KALLA: &str = "../../bibel/kalla/oppna";
 let mut a = zip::ZipArchive::new(std::fs::File::open(format!("{KALLA}/macula-greek-main.zip"))?)?;
@@ -24,6 +27,29 @@ for l in s.lines().skip(1) {
     // bara berättarens tredje person och particip: "kom och lägg händerna på henne" (imperativ, andra person) är någon som
     // talar, och då är den som ska göra det inte den som handlar i versen (Mark 5:23)
     if c[3] == "verb" && !c[25].is_empty() && !matches!(c[14], "first" | "second") && c[20] != "imperative" { verb.push((vers, c[25].to_string())); }
+}
+// ---- GT: macula-hebrew ----
+let heb_fil = format!("{KALLA}/macula-hebrew-tsv/macula-hebrew.tsv");
+let mut heb_verser: BTreeMap<(String, u16), u16> = BTreeMap::new();
+if exists(&heb_fil) {
+    let h = std::fs::read_to_string(&heb_fil)?;
+    let mut rader = h.lines();
+    let huvud: Vec<&str> = rader.next().unwrap_or("").split('\t').collect();
+    let col = |n: &str| huvud.iter().position(|x| *x == n).unwrap_or(usize::MAX);
+    let (ci, cr, cc, ce, cm, cp, cs, cpr) = (col("xml:id"), col("ref"), col("class"), col("english"), col("morph"), col("person"), col("subjref"), col("participantref"));
+    check!(cs != usize::MAX && cpr != usize::MAX && ce != usize::MAX, "macula-hebrew: kolumnerna subjref/participantref/english saknas");
+    for l in rader {
+        let c: Vec<&str> = l.split('\t').collect();
+        let f = |i: usize| c.get(i).copied().unwrap_or("");
+        let vers = f(cr).split('!').next().unwrap_or("").to_string();
+        if let Some((b, kv)) = vers.split_once(' ') { if let Some((k, v)) = kv.split_once(':') { if let (Ok(k), Ok(v)) = (k.parse::<u16>(), v.parse::<u16>()) { let e = heb_verser.entry((b.to_string(), k)).or_default(); *e = (*e).max(v); } } }
+        // pekarna saknar id:ts inledande "o"
+        let id = f(ci).trim_start_matches('o').to_string();
+        tok.insert(id, T { gloss: f(ce).to_string(), referent: f(cpr).to_string(), subjref: f(cs).to_string() });
+        // berättarens tredje person, inte imperativ (morfologins tredje tecken 'v', t.ex. Vqv2ms)
+        let imperativ = f(cm).chars().nth(2) == Some('v');
+        if f(cc) == "verb" && !f(cs).is_empty() && !matches!(f(cp), "first" | "second") && !imperativ { verb.push((vers, f(cs).to_string())); }
+    }
 }
 // följ referenterna till ett egennamn (glossan börjar med stor bokstav och är inget pronomen)
 const INTE: &[&str] = &["Him", "He", "I", "You", "They", "Them", "Lord", "Son", "Master", "Teacher", "Rabbi", "Father", "Spirit", "Christ"];
@@ -59,13 +85,19 @@ for l in lines("../../bibel/data/talare_ext.tsv")? {
     sv.entry(e.to_string()).or_insert_with(|| [s.to_string()].into());
 }
 sv.insert("God".into(), ["Gud".to_string()].into());
+sv.insert("LORD".into(), ["Gud".to_string()].into());
 sv.insert("Jesus".into(), ["Jesus".to_string()].into());
+// vår text: antal verser per kapitel
+let mut vara: BTreeMap<(String, u16), u16> = BTreeMap::new();
+for l in lines("../../bibel/data/verser.tsv")? { let c: Vec<&str> = l.splitn(4, '\t').collect(); if c.len() < 3 { continue; } if let (Ok(k), Ok(v)) = (c[1].parse::<u16>(), c[2].parse::<u16>()) { let e = vara.entry((c[0].to_string(), k)).or_default(); *e = (*e).max(v); } }
+let olika: BTreeSet<(String, u16)> = heb_verser.iter().filter(|(k, n)| vara.get(k) != Some(n)).map(|(k, _)| k.clone()).collect();
 let mut per: BTreeMap<(String, u16, u16), BTreeSet<String>> = BTreeMap::new();
 let mut utan = 0; let mut med = 0;
 for (v, ids) in &verb {
     let Some((bok, kv)) = v.split_once(' ') else { continue };
     let Some((k, vv)) = kv.split_once(':') else { continue };
     let (Ok(k), Ok(vv)) = (k.parse::<u16>(), vv.parse::<u16>()) else { continue };
+    if olika.contains(&(bok.to_string(), k)) { continue; }
     for id in ids.split_whitespace() {
         match namn(id.to_string()).and_then(|e| sv.get(&e).cloned()) {
             // flera svenska namn för samma engelska (Peter → Petrus, Simon): alla som alternativ, "Petrus|Simon"
@@ -78,4 +110,5 @@ let mut rs = String::from("// GENERATED by gen/macula_subjekt.rs: do not edit\n/
 for ((b, k, v), n) in &per { rs.push_str(&format!("    ({b:?}, {k}, {v}, &[{}]),\n", n.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>().join(", "))); }
 rs.push_str("];\n/// De namngivna subjekten i en vers enligt MACULA (tom lista: inget vittne)\npub fn subjekt_i(bok: &str, kap: u16, vers: u16) -> &'static [&'static str] {\n    MACULA_SUBJEKT.binary_search_by(|x| (x.0, x.1, x.2).cmp(&(bok, kap, vers))).map(|i| MACULA_SUBJEKT[i].3).unwrap_or(&[])\n}\n");
 write("src/gen/macula_subjekt.rs", &rs)?;
+println!("macula: NT + GT, {} GT-kapitel med annan versindelning hoppade över; {} verb med subjekt,", olika.len(), verb.len());
 println!("macula: {} verb med subjekt, {med} med ett namn vi känner, {utan} utan; {} verser → src/gen/macula_subjekt.rs", verb.len(), per.len());

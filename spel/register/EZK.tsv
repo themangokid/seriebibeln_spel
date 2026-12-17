@@ -1109,7 +1109,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 42	20	38												Over(Mannen,Some(Ta))	T0 P0 D0 G1		
 43	1	38															
 43	2	38															
-43	3	39	flod	T texten: någon går dit	?Egypten	?	dag	P	Mannen	P				Vand(Mannen,Gog) GaTill(Mannen,Gog,1.8,false) Over(Mannen,Some(Knaboja))	T0 P0 D0 G3		ort_osaker
+43	3	39	flod	T texten: någon går dit	?Egypten	?	dag	P	Hesekiel,Mannen	P				Vand(Hesekiel,Gog) GaTill(Hesekiel,Gog,1.8,false) Over(Mannen,Some(Knaboja))			ort_osaker,subjekt_rattat
 43	4	40	stad	T texten: någon går dit	Egypten	P	dag	P	Mannen,Hesekiel,Israels barn,Prästerna	P							
 43	5	40												Over(Mannen,Some(Bara)) GaTill(Mannen,Gog,2.5,false)	T0 P0 D0 G2		
 43	6	40												Vand(Mannen,Gog) Over(Mannen,None)	T0 P0 D0 G3		
@@ -1215,10 +1215,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 46	23	44															
 46	24	44									Mannen						
 47	1	45	templet	T texten: någon går dit	Egypten	P	dag	P		P							
-47	2	46	stad	T texten: någon går dit	Egypten	P	dag	P	Mannen	P							
+47	2	46	stad	T texten: någon går dit	Egypten	P	dag	P	Mannen,Hesekiel	P							
 47	3	46												Over(Mannen,Some(Ta)) GaTill(Mannen,Gog,2.5,false)	T0 P0 D0 G2		
 47	4	46												Over(Mannen,Some(Ta)) GaTill(Mannen,Gog,1.8,false)	T0 P0 D0 G3		
-47	5	46												Over(Mannen,Some(Ta))	T0 P0 D0 G1		
+47	5	46												Over(Hesekiel,Some(Ta))			subjekt_rattat
 47	6	46									Mannen						
 47	7	47	sjöstrand	T texten: någon går dit	Egypten	P	dag	P	Mannen	P							
 47	8	47									Mannen						

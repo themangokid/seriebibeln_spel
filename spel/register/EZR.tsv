@@ -5,12 +5,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	4	1									Kores						ort_saknas
 1	5	1			Jerusalem	P								Over(Gud,Some(Ge)) Over(Gud,Some(Bara))	T0 P0 D0 G2		
 1	6	1										pengar*1,oxe*2,tacka*2,get*2					
-1	7	1										kruka*1,amfora*1		Over(Kores,Some(SittaMark))	T0 P0 D0 G2		
-1	8	1												GaBort(Kungen)	T0 P0 D0 G1		
+1	7	1										kruka*1,amfora*1		GaTill(Nebukadnessar,Kores,2.5,false) Over(Nebukadnessar,Some(SittaMark))			subjekt_rattat
+1	8	1												GaBort(Kores)			subjekt_rattat
 1	9	1										kruka*1,amfora*1,pengar*1					
 1	10	1										bägare*1,pengar*1,kruka*1,amfora*1					
 1	11	1										kruka*1,amfora*1,pengar*1					
-2	1	2	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Mordokaj,Nehemja,Seraja,Serubbabel,Folket,Hiskia,Barnen,Betel,Harims,Prästerna,Leviterna,Sångarna,Israel,Israels barn,Gudsmannen,Mannen,Folken,Kores,Männen	P							
+2	1	2	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Juda,Kungen,Nebukadnessar,Mordokaj,Nehemja,Seraja,Serubbabel,Folket,Hiskia,Barnen,Betel,Harims,Prästerna,Leviterna,Sångarna,Israel,Israels barn,Gudsmannen,Folken,Kores,Männen	P							
 2	2	2												GaTill(Folket,Kores,1.8,false)	T0 P0 D0 G1		
 2	3	2															
 2	4	2															
@@ -81,12 +81,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	69	2										pengar*1		GaTill(Folket,Kores,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 2	70	2															
 3	1	2												Over(Israelsbarn,None)	T1 P0 D0 G0		
-3	2	2										altare*1		Over(Mannen,None) Over(Serubbabel,Some(Bara))	T0 P0 D0 G2		
-3	3	2					morgon	T				altare*1		Over(Prästerna,Some(SittaMark)) GaTill(Prästerna,Kores,0.9,false) Over(Prästerna,Some(Ge))	T0 P1 D0 G1		
+3	2	2										altare*1		Over(Serubbabel,None) Over(Serubbabel,Some(Bara))	T0 P0 D0 G1 Mannen→Serubbabel		subjekt_rattat
+3	3	2					morgon	T				altare*1		Over(Prästerna,Some(SittaMark)) GaTill(Serubbabel,Kores,0.9,false) Over(Serubbabel,Some(Ge))	T0 P1 D0 G0 Prästerna→Serubbabel		subjekt_rattat
 3	4	2															
 3	5	2												GaTill(Prästerna,Kores,0.9,false) Over(Prästerna,Some(Ge)) Over(Prästerna,Some(Bara))	T0 P0 D0 G2		
 3	6	2															
-3	7	2			Jafo	P						pengar*1,bägare*1,amfora*1		GaTill(Prästerna,Kores,0.9,false) Over(Prästerna,Some(Ge)) GaTill(Prästerna,Kores,2.5,false)	T0 P0 D0 G2		
+3	7	2			Jafo	P						pengar*1,bägare*1,amfora*1		GaTill(Serubbabel,Kores,0.9,false) Over(Serubbabel,Some(Ge)) GaTill(Serubbabel,Kores,2.5,false)			subjekt_rattat
 3	8	3	hus	T texten: någon går dit	Jerusalem	P	dag	P	Serubbabel,Juda,Leviterna,David,Prästerna,Folket	P							
 3	9	3															
 3	10	3										trumpet*1,cymbal*1		GaTill(Leviterna,Prästerna,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
@@ -138,7 +138,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	2	9										rulle*1					
 6	3	9												Over(Kores,Some(Befalla)) Min(Kores,1)			
 6	4	9															
-6	5	9												Over(Nebukadnessar,Some(Ta)) GaTill(Harims,Mannen,2.5,false)	T1 P0 D0 G1 Harims→Nebukadnessar		subjekt_rattat
+6	5	9												Over(Nebukadnessar,Some(Ta)) GaTill(Nebukadnessar,Mannen,2.5,false)	T1 P0 D0 G0 Harims→Nebukadnessar Harims→Nebukadnessar		subjekt_rattat
 6	6	9									Harims						
 6	7	9									Harims						
 6	8	9									Harims						
@@ -165,7 +165,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	7	9															
 7	8	9															
 7	9	9															
-7	10	9												Vand(Israel,Männen) Over(Israel,Some(Tala))	T0 P0 D0 G1		
+7	10	9												Vand(Esra,Männen) Over(Esra,Some(Tala))			subjekt_rattat
 7	11	9										brev*1		GaTill(Esra,Männen,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
 7	12	9									Männen						
 7	13	9									Männen						
@@ -198,14 +198,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	10															
 8	13	10															
 8	14	10															
-8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,David,Furstarna,Leviterna,Kungen,Israels barn,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
+8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,David,Furstarna,Leviterna,Kungen,Esra,Israels barn,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
 8	16	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
 8	17	11												Vand(Sakarja,Männen) Vand(Prästerna,Männen) Over(Prästerna,Some(Ta))	T0 P0 D0 G4		
 8	18	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
 8	19	11												GaTill(Jesaja,Männen,1.8,false)	T0 P0 D0 G1		
 8	20	11															
-8	21	11												Over(Gud,Some(Be))	T0 P0 D0 G1		
-8	22	11												Over(Kungen,Some(BeLyft))	T0 P0 D0 G1		
+8	21	11												Over(Gud,Some(Be))			subjekt_rattat
+8	22	11												Over(Esra,Some(BeLyft))			subjekt_rattat
 8	23	11												Over(Gud,Some(Be))			
 8	24	11															
 8	25	11										pengar*1,skål*1,säd*1		Over(Furstarna,Some(Ta))	T0 P0 D0 G1		
@@ -222,8 +222,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	36	13												GaTill(Leviterna,Männen,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 9	1	13									Ledarna						
 9	2	13									Ledarna						
-9	3	13												Vand(Leviterna,Männen) Over(Leviterna,Some(Ge))	T0 P0 D0 G2		
-9	4	13												Kom(Leviterna) Over(Leviterna,Some(SittaMark))	T0 P0 D0 G2		
+9	3	13												Vand(Esra,Männen) Over(Esra,Some(Ge))			subjekt_rattat
+9	4	13												Kom(Esra) Over(Esra,Some(SittaMark))			subjekt_rattat
 9	5	13												GaTill(Leviterna,Männen,1.2,false) Over(Leviterna,Some(Knaboja)) GaTill(Leviterna,Männen,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G2		
 9	6	13									Esra			Vand(Esra,Männen)	T0 P0 D1 G0		
 9	7	13									Esra						
@@ -235,13 +235,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	13	13									Esra						
 9	14	13									Esra						
 9	15	13									Esra						
-10	1	14	hus	T texten: någon går dit	Jerusalem	P	dag	P	Esra,Sekanja,Israel,Leviterna,Prästerna,Folket,Juda,Prästen,Jonatan,Leviten,Gedalja,Sönerna,Hanani,Elia,Harims,Semaja,Ismael,Simei,Sångarna,Benaja,Sakarja,Hananja,Johanan,Simeon,Natan,Sara,Josef,Joel	P				Over(Esra,Some(Be)) Min(Esra,-1)	T0 P0 D0 G1		
+10	1	14	hus	T texten: någon går dit	Jerusalem	P	dag	P	Esra,Sekanja,Israel,Leviterna,Prästerna,Juda,Prästen,Folket,Jonatan,Leviten,Gedalja,Sönerna,Hanani,Elia,Harims,Semaja,Ismael,Simei,Sångarna,Benaja,Sakarja,Hananja,Johanan,Simeon,Natan,Sara,Josef,Joel	P				Over(Esra,Some(Be)) Min(Esra,-1)	T0 P0 D0 G1		
 10	2	14									Sekanja			Over(Sekanja,Some(Ta)) Vand(Sekanja,Esra)	T0 P0 D2 G0		
 10	3	14									Sekanja						
 10	4	14									Sekanja						
-10	5	14												Over(Esra,None) Vand(Esra,Sekanja) Vand(Folket,Sekanja)	T1 P0 D0 G2		
+10	5	14												Over(Esra,None) Vand(Esra,Sekanja)	T1 P0 D0 G1 Folket→Esra		subjekt_rattat
 10	6	14										bröd*1		GaTill(Esra,Sekanja,1.8,false) Over(Esra,Some(AtaSta)) Min(Esra,-1)	T0 P0 D0 G3		
-10	7	14												Over(Folket,Some(Skrika))	T0 P0 D0 G1		
+10	7	14												Over(Esra,Some(Skrika))			subjekt_rattat
 10	8	14															
 10	9	14															
 10	10	14									Esra			Sova(Esra,false) Over(Esra,None)			
