@@ -104,7 +104,7 @@ fn main() {
     std::fs::write("ut/granskning/FIGURER.md", &md).unwrap();
     // spärrhakar (2026-12-16): dubbletter får inte bli fler (kvar: Matt 17, döparen nämnd men inte där – "nämnd men inte
     // närvarande" är en egen uppgift), Jesus i GT aldrig. Hela Bibeln bara (med en bok räknas inget).
-    const TAK_DUBBEL: usize = 2;
+    const TAK_DUBBEL: usize = 0; // 2026-12-17: Matt 17 rättad (den man talar om är inte med), spärrhaken nere på noll
     if visa.is_none() && (tot[0] > TAK_DUBBEL || tot[3] > 0) { println!("FEL: dubbel {} (tak {TAK_DUBBEL}), Jesus i GT {}", tot[0], tot[3]); std::process::exit(1); }
     println!("figurerna: {scener} scener på {:.1} s – dubbel {}, utan stöd {}, saknas {}, Jesus i GT {} → ut/granskning/FIGURER.md", start.elapsed().as_secs_f64(), tot[0], tot[1], tot[2], tot[3]);
 }

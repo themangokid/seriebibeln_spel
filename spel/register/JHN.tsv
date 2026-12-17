@@ -235,7 +235,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	21	18	sjöstrand	T texten: någon går dit	Kapernaum	P	dag	P	Lärjungarna,Folket	P				Over(Lärjungarna,Some(Ta))	T0 P0 D0 G1		
 6	22	18															
 6	23	18										bröd*1		GaTill(Lärjungarna,Jesus,1.8,false) GaTill(Lärjungarna,Jesus,0.8,false) Over(Lärjungarna,Some(Rora))	T0 P0 D0 G2		
-6	24	19	stad	T texten: någon går dit	Kapernaum	P	dag	P	Folket,Jesus,Judarna,Profeterna,Lärjungarna,Petrus,Judas Iskariot	P							
+6	24	19	stad	T texten: någon går dit	Kapernaum	P	dag	P	Folket,Jesus,Judarna,Profeterna,Lärjungarna,Petrus	P							
 6	25	19									Folket			GaTill(Folket,Jesus,1.8,false) Vand(Folket,Jesus)	T0 P0 D2 G0		
 6	26	19									Jesus			Vand(Jesus,Lärjungarna)	T0 P0 D2 G0		
 6	27	19									Jesus						

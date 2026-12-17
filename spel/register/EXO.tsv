@@ -358,7 +358,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	22	20														Josef:död	forslag
 14	1	20												Vand(Mose,Farao)	T0 P0 D0 G1	Josef:död	forslag
 14	2	20									Gud					Josef:död	forslag
-14	3	21	öken	P planens platssort byts	Egypten	P	dag	P	Farao,Israels barn,Faraos ämbetsmän,Egypten,Kungen,Egyptierna,Farao och Faraos ämbetsmän,Folket	P	Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
+14	3	21	öken	P planens platssort byts	Egypten	P	dag	P	Farao,Faraos ämbetsmän,Egypten,Kungen,Israels barn,Egyptierna,Farao och Faraos ämbetsmän,Folket	P	Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
 14	4	21									Gud						
 14	5	21									Farao och Faraos ämbetsmän			Vand(Farao,Mose)	T0 P0 D2 G0		
 14	6	21										vagn*1		Over(Farao,Some(Ta))	T0 P0 D0 G1		
@@ -544,7 +544,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	24	26									Gud						
 20	25	26									Gud						
 20	26	26									Gud						
-21	1	27	äng	P planens platssort byts	Sinai	P	dag	P	Tjänaren,Tjänarna,Folket	P	Gud						
+21	1	27	äng	P planens platssort byts	Sinai	P	dag	P	Tjänarna,Folket	P	Gud						
 21	2	27									Gud						
 21	3	27									Gud						
 21	4	27									Gud						

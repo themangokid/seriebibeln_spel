@@ -377,6 +377,8 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
                 // "det jordstycke som Jakob gav": någon i en bisats handlar inte nu (Joh 4:5–7; 2026-12-17, mätt mot MACULA).
                 // Anföranden ("hos profeten Jesaja") räknas fortfarande här – Mark 1:2 behöver någon i bild; pronomenregeln hoppar över dem.
                 if i > 0 && ord[i - 1] == "som" { continue; }
+                // den man talar om ("talade … om Johannes döparen") är varken den som gör något eller den det riktas mot
+                if i > 0 && ord[i - 1] == "om" && std::env::var("UTAN_OM_NAMN").is_err() { continue; }
                 // och allt efter "som" i satsen ("som Jakob gav åt sin son Josef")
                 if bisats_med_subjekt(&ord).map(|s| i > s).unwrap_or(false) && std::env::var("UTAN_BISATS_UT").is_err() { continue; }
                 // en person som heter som en ort på kartan, efter en preposition eller "heter/kallas", är orten ("en stad som heter Efraim")
@@ -763,6 +765,7 @@ pub mod serieplats;
 /// som takter_ur_med, med bokens reservplats (design/bokplats.rs) när texten inte nämner någon plats
 /// som takter_ur_reserv, med seriens plan per vers (plats och vilka som är i bild) där den finns
 pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool, reserv: Plats, plan: &std::collections::HashMap<(u32, u32), crate::manus::Plan>) -> Vec<Takt> {
+    if !bok.is_empty() { BOK_NU.with(|b| *b.borrow_mut() = bok.to_string()); }
     let mut serie_forra = String::new();
     // en plats som texten själv flyttar till gäller tills texten flyttar igen (eller kapitlet byts); seriens plan fyller bara i där texten tiger
     let (mut text_plats, mut kap_forra) = (false, 0u32);
@@ -976,7 +979,7 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
                                 let mut o2 = o2;
                                 // nämner satsen precis en annan namngiven person ("ställde sig på filistén" = Goljat), är det den handlingen
                                 // riktas mot – inte en gissning ur samtalet (1 Sam 17:51)
-                                if so.is_none() && std::env::var("UTAN_SATSENS_NAMN").is_err() { let andra: Vec<Roll> = namn_i_sats(&ord, &namn_nu).into_iter().map(|x| genom_namn(x.2, &namn_nu)).filter(|r| *r != s2).collect::<Vec<_>>().into_iter().fold(vec![], |mut v, r| { if !v.contains(&r) { v.push(r); } v }); if andra.len() == 1 { o2 = andra[0]; } }
+                                if so.is_none() && std::env::var("UTAN_SATSENS_NAMN").is_err() { let andra: Vec<Roll> = namn_i_sats(&ord, &namn_nu).into_iter().filter(|x| !(x.0.saturating_sub(2)..x.0).any(|k| ord[k] == "om")).map(|x| genom_namn(x.2, &namn_nu)).filter(|r| *r != s2).collect::<Vec<_>>().into_iter().fold(vec![], |mut v, r| { if !v.contains(&r) { v.push(r); } v }); if andra.len() == 1 { o2 = andra[0]; } }
                                 // "och dödade honom" efter en träff: "honom" är den träffade (1 Sam 17:50–51), inte den andre i samtalet
                                 if so.is_none() && ord.iter().skip(i + 1).take(3).any(|w| *w == "honom") && std::env::var("UTAN_FALL").is_err() { if let Some((r, k, v)) = traffad { if r != s2 && k == *kap && (v == *vers || v + 1 == *vers) { o2 = r; } } }
                                 if o2 == s2 { o2 = if sub != s2 { sub } else { obj }; }
@@ -1147,7 +1150,9 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
                 // ett folk som aldrig talar ("amoreerna, hetiterna, perisseerna …") kommer in i bild bara när det handlar eller
                 // när någon går mot det, inte för att det räknas upp (2026-12-17)
                 if tyst_folk(r) { continue; }
-                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu") && eget_alias(r, a)).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); ord.windows(aw.len()).any(|w| w == aw.as_slice()) }) { ut.push(genom_namn(Roll(ri as u16), &t.namn)); }
+                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu") && eget_alias(r, a)).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect();
+                    // den man talar om ("han talade till dem om Johannes döparen", Matt 17:13) är inte med i scenen (2026-12-17)
+                    ord.windows(aw.len()).enumerate().any(|(i, w)| w == aw.as_slice() && !((i.saturating_sub(2)..i).any(|k| ord[k] == "om") && std::env::var("UTAN_OM_NAMN").is_err())) }) { ut.push(genom_namn(Roll(ri as u16), &t.namn)); }
             }
         }
         for h in &t.handlingar { match h {
@@ -1193,6 +1198,7 @@ pub fn scenen_seglar(takter: &[Takt], k: usize) -> bool {
 }
 /// Som bygg_plats, med vetskap om scenen ska ut på sjön.
 pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Rollista {
+    if let Some(t) = takter.get(k) { SCEN_VERS.with(|s| s.set((t.kap, t.vers))); }
     let roller = scenens_roller(takter, k);
     if std::env::var("REGI_SPAR").is_ok() { eprintln!("scen {}:{} roller: {}", takter[k].kap, takter[k].vers, roller.iter().map(|r| r.info().namn).collect::<Vec<_>>().join(", ")); }
     // gruppernas storlek ur texten ("två män i vita kläder", "de elva"): sätts innan rollerna ställs ut
@@ -1207,6 +1213,14 @@ pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Roll
         if let Some(farg) = klader_i_text(&scen, *roll) { for a in v.aktorer.iter_mut().filter(|a| a.namn == roll.info().namn) { a.ut.tunika = farg; a.ut.mantel = None; } }
     }
     r
+}
+// boken som regissören senast läste (takter_ur_plan) – för utseendet per avsnitt (design/syftar.rs UTSEENDE)
+// versen där scenen som byggs börjar (bygg_scen) – för utseendet per avsnitt
+thread_local! { static SCEN_VERS: std::cell::Cell<(u32, u32)> = const { std::cell::Cell::new((0, 0)) }; }
+thread_local! { static BOK_NU: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+/// beskrivningen för en roll i scenen som börjar vid (kap, vers): ett bokfört undantag, annars rollistans
+pub fn besk_i(namn: &str, besk: &'static str, kap: u32, vers: u32) -> &'static str {
+    BOK_NU.with(|b| { let b = b.borrow(); syftar::UTSEENDE.iter().find(|u| u.roll == namn && u.bok == b.as_str() && (kap, vers) >= u.fran && (kap, vers) <= u.till).map(|u| u.besk).unwrap_or(besk) })
 }
 thread_local! { static GRUPPSTORLEK: std::cell::RefCell<Vec<(Roll, usize)>> = const { std::cell::RefCell::new(Vec::new()) }; }
 /// Hur många en grupp är enligt texten: ett räkneord direkt före gruppens ord ("två män", "tolv apostlar", "de elva").
@@ -1324,13 +1338,14 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             }
         }
     }
-    stall_ut_ovriga(v, &mut r, roller);
+    let (kap, vers) = SCEN_VERS.with(|s| s.get());
+    stall_ut_ovriga(v, &mut r, roller, kap, vers);
     r
 }
 
 /// Alla roller med kropp som inte är någon av de sex fasta: personer en och en till höger om mitten, grupper
 /// som en flock bakom dem. Utseendet kommer ur rollistan (utseende_ur), samma person ser alltid likadan ut.
-fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll]) {
+fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll], kap: u32, vers: u32) {
     let (mut np, mut ng) = (0usize, 0usize);
     // gruppernas medlemmar i ett block bakom de namngivna (rader om sex), inte en lång rad per grupp
     let mut gm = 0usize;
@@ -1350,7 +1365,7 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll]) {
         if std::env::var("REGI_SPAR").is_ok() { eprintln!("  ställer ut {} ({medlemmar})", info.namn); }
         let mut aktorer = vec![];
         for m in 0..medlemmar {
-            let besk = crate::region::drakt(info.namn, info.besk);
+            let besk = crate::region::drakt(info.namn, besk_i(info.namn, info.besk, kap, vers));
             let Some(u) = crate::utseende::utseende_ur(&besk, &if m == 0 { info.namn.to_string() } else { format!("{}#{m}", info.namn) }) else { continue };
             let pos = if medlemmar == 1 { let p = v3(2.2 + (np % 5) as f32 * 1.5 + (np / 5 % 2) as f32 * 0.75, 0.0, 0.6 - (np / 5) as f32 * 1.3 - (np % 2) as f32 * 0.3); p } else { let p = v3(4.0 + (gm % kol) as f32 * 1.15 + (gm / kol % 2) as f32 * 0.55, 0.0, -3.0 - (gm / kol) as f32 * 1.1 - (gm % 2) as f32 * 0.25); gm += 1; let _ = (ng, m); p };
             let a = v.ny_aktor(info.namn, Slag::Person, u, pos);
