@@ -18,11 +18,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	17	2												GaTill(Juda,Kaleb,2.5,false) Over(Juda,Some(Befalla))	T0 P0 D0 G3		
 1	18	2												Over(Juda,Some(Befalla))	T0 P0 D0 G1		
 1	19	2										vagn*1					
-1	20	2												GaTill(Juda,Kaleb,0.9,false) Over(Juda,Some(Ge)) Over(Mose,Some(Befalla)) Min(Mose,1)	T0 P0 D0 G2		
-1	21	3	stad	T texten: någon går dit	Jerusalem	P	dag	P	Betel,Folket,Spejarna,Mannen,Invånarna,Israel,Efraim,Kananeerna,Amoreerna,Ängeln,Israels barn,Josua,De äldste,Egyptens,Folken,Domaren	P							
-1	22	3			Betel	P								GaTill(Betel,Spejarna,2.5,false)	T0 P0 D0 G1		
+1	20	2												GaTill(Juda,Kaleb,0.9,false) Over(Juda,Some(Ge)) Over(Juda,Some(Befalla)) Min(Juda,1)	T0 P0 D0 G2		
+1	21	3	stad	T texten: någon går dit	Jerusalem	P	dag	P	Betel,Jebusiterna,Folket,Spejarna,Mannen,Invånarna,Israel,Efraim,Kananeerna,Amoreerna,Ängeln,Israels barn,Josua,De äldste,Egyptens,Folken,Domaren	P							
+1	22	3			Betel	P								GaTill(Jebusiterna,Spejarna,2.5,false)	T0 P0 D0 G1		
 1	23	3												Vand(Folket,Spejarna)	T0 P0 D0 G1		
-1	24	3									Spejarna			GaTill(Spejarna,Betel,1.8,false)	T0 P0 D1 G0		
+1	24	3									Spejarna				T0 P0 D1 G0		
 1	25	3												Over(Folket,Some(Befalla)) GaTill(Mannen,Spejarna,2.5,false)	T0 P0 D0 G2		
 1	26	3												GaTill(Mannen,Spejarna,2.5,false) Over(Mannen,Some(Bara)) GaTill(Mannen,Spejarna,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G3		
 1	27	3			Megiddo	P											
@@ -239,12 +239,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	28	14															
 8	29	15	hus	T texten: någon går dit	Gaza	P	dag	P	Joas,Gideon,Abimelek,Sikem,Israels barn,Israel	P						Gideon:död	forslag
 8	30	15														Gideon:död	forslag
-8	31	15			Sikem	P								Over(Sikem,Some(Bara)) GaTill(Sikem,Gideon,0.9,false) Over(Sikem,Some(Ge))	T0 P0 D0 G2	Gideon:död	forslag
+8	31	15			Sikem	P								Over(Joas,Some(Bara)) GaTill(Joas,Gideon,0.9,false) Over(Joas,Some(Ge))	T0 P0 D0 G2	Gideon:död	forslag
 8	32	15												Over(Joas,Some(Ligga))	T0 P0 D0 G1	Gideon:död	forslag
 8	33	15												Vand(Israelsbarn,Gideon)	T0 P0 D0 G1	Gideon:död	forslag
 8	34	15														Gideon:död	forslag
 8	35	15														Gideon:död	forslag
-9	1	16	berg	P planens platssort byts	Sikem	P	dag	P	Abimelek,Sikem,Invånarna,Israels barn	P				GaTill(Sikem,Gideon,2.5,false) Vand(Sikem,Gideon)	T0 P0 D0 G3		
+9	1	16	berg	P planens platssort byts	Sikem	P	dag	P	Abimelek,Sikem,Invånarna,Israels barn	P				GaTill(Abimelek,Gideon,2.5,false) Vand(Abimelek,Gideon)	T0 P0 D0 G3		
 9	2	16									Abimelek						
 9	3	16									Invånarna						
 9	4	16										pengar*12		GaTill(Israelsbarn,Gideon,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G1		
@@ -269,9 +269,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	23	18												Vand(Gud,Jotam)	T0 P0 D0 G1	Jotam:plats	forslag
 9	24	18												GaTill(Abimelek,Jotam,1.8,false) GaTill(Abimelek,Jotam,0.8,false) Over(Abimelek,Some(Rora)) Over(Männen,Some(Ligga))	T0 P0 D0 G3	Jotam:plats	forslag
 9	25	18												GaTill(Männen,Jotam,0.8,false) Over(Männen,Some(Rora))	T0 P0 D0 G1	Jotam:plats	forslag
-9	26	18												GaTill(Gaal,Jotam,1.8,false) GaTill(Sikem,Jotam,2.5,false)	T1 P0 D0 G1	Jotam:plats	forslag
+9	26	18												GaTill(Gaal,Jotam,1.8,false) GaTill(Gaal,Sikem,2.5,false)	T1 P0 D0 G1	Jotam:plats	forslag
 9	27	19	hus	T texten: någon går dit	Sikem	P	dag	P	Abimelek,Gaal,Sebul,Sikem,Folket	P		frukt*2					
-9	28	19									Gaal			Vand(Gaal,Sikem)	T0 P0 D1 G0		
+9	28	19									Gaal			Vand(Gaal,Abimelek)	T0 P0 D1 G0		
 9	29	19									Gaal			Vand(Gaal,Abimelek)	T0 P0 D0 G1		
 9	30	19													T0 P0 D0 G1		
 9	31	19									Sebul			Vand(Sebul,Abimelek) Vand(Sebul,Gaal)	T0 P0 D2 G0		
@@ -291,12 +291,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	45	22										skål*1		GaTill(Mannen,Folket,0.9,false) Over(Mannen,Some(Befalla)) Over(Folket,Some(Ligga)) Over(Abimelek,Some(Ge))	T0 P1 D0 G2 Mannen→Abimelek		subjekt_rattat
 9	46	22										torn*1		Vand(Mannen,Abimelek) GaTill(Folket,Abimelek,2.5,false)	T0 P0 D0 G2		
 9	47	22										torn*1		Kom(Abimelek)	T0 P0 D0 G1		
-9	48	23	berg	T texten: någon går dit	Sikem	P	dag	P	Abimelek,Mannen,Folket,Israels barn	P	Abimelek	yxa*1	Abimelek	Over(Mannen,Some(Ta)) Over(Mannen,Some(Befalla)) Over(Abimelek,Some(Ta)) GaTill(Abimelek,Mannen,0.8,false) Over(Abimelek,Some(Rora)) Vand(Abimelek,Mannen) Anlander(Abimelek)	T0 P0 D3 G2		
+9	48	23	berg	T texten: någon går dit	Sikem	P	dag	P	Abimelek,Mannen,Folket,Kvinnan,Israels barn	P	Abimelek	yxa*1	Abimelek	Over(Mannen,Some(Ta)) Over(Mannen,Some(Befalla)) Over(Abimelek,Some(Ta)) GaTill(Abimelek,Mannen,0.8,false) Over(Abimelek,Some(Rora)) Vand(Abimelek,Mannen) Anlander(Abimelek)	T0 P0 D3 G2		
 9	49	23										gren*1,eld*1,torn*1		Over(Abimelek,Some(Befalla)) GaTill(Abimelek,Folket,1.8,false) GaTill(Abimelek,Folket,0.8,false) Over(Abimelek,Some(Rora)) GaTill(Abimelek,Folket,0.9,false) Over(Abimelek,Some(Ge)) Over(Abimelek,Some(Ligga))	T0 P0 D0 G5		
 9	50	23												GaTill(Abimelek,Mannen,2.5,false) Over(Abimelek,Some(Befalla))	T1 P0 D0 G2		
 9	51	23										torn*1		Fly(Abimelek) GaTill(Folket,Abimelek,0.9,false) Over(Folket,Some(Ge)) Sova(Folket,false) Over(Folket,None)	T0 P0 D0 G3		
 9	52	23										torn*1		GaTill(Abimelek,Mannen,1.8,false) Over(Abimelek,Some(Befalla)) GaTill(Abimelek,Mannen,1.8,false)	T1 P0 D0 G1		
-9	53	23										kvarnsten*1		GaTill(Abimelek,Mannen,0.9,false) Over(Abimelek,Some(Befalla)) GaTill(Abimelek,Mannen,0.9,false) Over(Abimelek,Some(Befalla))	T0 P0 D0 G2		
+9	53	23										kvarnsten*1		GaTill(Kvinnan,Abimelek,0.9,false) Over(Kvinnan,Some(Befalla)) GaTill(Kvinnan,Abimelek,0.9,false) Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		
 9	54	23									Abimelek			Over(Abimelek,Some(Skrika)) Over(Abimelek,Some(Bara)) Vand(Abimelek,Mannen) Over(Mannen,Some(Ligga))	T0 P0 D3 G1		
 9	55	23												Vand(Israelsbarn,Abimelek) GaTill(Israelsbarn,Abimelek,2.5,false)	T1 P0 D0 G1		
 9	56	23												Over(Gud,Some(Ge)) Over(Abimelek,Some(Befalla))	T0 P0 D0 G2		
@@ -513,7 +513,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	28	40			Sidon	D								Over(Folket,Some(Bara)) Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
 18	29	40			Lais	D											
 18	30	40			Betlehem	P						gudabild*1					
-18	31	40			Silo	P						gudabild*1		GaTill(Mika,Leviten,0.9,false) Over(Mika,Some(Ge))	T0 P0 D0 G1		
+18	31	40			Silo	P						gudabild*1		GaTill(Folket,Leviten,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 19	1	41	stad	P planens platssort byts	Silo	P	dag	P		P				Over(Israel,Some(Ta))	T0 P0 D0 G1		
 19	2	42	stad	T texten: ny ort, samma sort	Betlehem	P	dag	P	Juda,Mikas mor,Mannen,Folket,Fadern,Tjänaren	P				Over(Mikasmor,None)	T0 P0 D0 G1		
 19	3	42										åsna*1		GaTill(Mannen,Fadern,2.5,false) GaTill(Mannen,Fadern,1.8,false) GaTill(Mikasmor,Fadern,0.9,false) Over(Mikasmor,Some(Ge)) Vand(Mannen,Fadern)	T0 P0 D0 G4		

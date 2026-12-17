@@ -6,14 +6,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	5	1												Over(OrpaochRut,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 1	6	1										bröd*1		Over(Kvinnan,Some(Ge)) Vand(Kvinnan,Noomi) GaTill(Kvinnan,Noomi,0.9,false) Over(Kvinnan,Some(Ge))	T0 P0 D0 G3		ort_saknas
 1	7	2	väg	T texten: någon går dit		-	dag	P	Juda,Noomi,Orpa och Rut,Rut,Kvinnorna	P				GaBort(Kvinnan) GaTill(Kvinnan,Noomi,1.8,false)	T0 P0 D0 G2		ort_saknas
-1	8	2									Noomi			Vand(Noomi,Juda)	T0 P0 D1 G0		ort_saknas
+1	8	2									Noomi				T0 P0 D1 G0		ort_saknas
 1	9	2									Noomi			GaTill(Noomi,OrpaochRut,0.5,false) Over(Noomi,Some(Ge)) Min(Noomi,-1)	T0 P1 D0 G1		ort_saknas
 1	10	2									Orpa och Rut			Vand(OrpaochRut,Noomi)	T0 P0 D1 G0		ort_saknas
-1	11	2									Noomi			Vand(Noomi,Juda)	T0 P0 D1 G0		ort_saknas
+1	11	2									Noomi				T0 P0 D1 G0		ort_saknas
 1	12	2									Noomi						ort_saknas
 1	13	2									Noomi						ort_saknas
 1	14	2												Min(OrpaochRut,-1) GaTill(OrpaochRut,Noomi,0.5,false) Over(OrpaochRut,Some(Ge)) Over(Rut,Some(Bara))	T1 P0 D0 G2		ort_saknas
-1	15	2									Noomi			Vand(Noomi,Juda)	T0 P0 D1 G0		ort_saknas
+1	15	2									Noomi				T0 P0 D1 G0		ort_saknas
 1	16	2									Rut			Vand(Rut,Noomi)	T0 P0 D1 G0		ort_saknas
 1	17	2									Rut						ort_saknas
 1	18	2												Vand(Rut,Noomi) Over(Rut,None) GaTill(Rut,Noomi,1.8,false)	T0 P2 D0 G0		ort_saknas
@@ -22,7 +22,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	21	3									Noomi						
 1	22	3															
 2	1	4	åker	P planens platssort byts	Betlehem	P	dag	P	Boas,Noomi,Rut,Förmannen,Tjänaren	P							
-2	2	4									Noomi,Rut			Vand(Noomi,Juda) Vand(Rut,Noomi)	T0 P0 D2 G0		
+2	2	4									Noomi,Rut			Vand(Rut,Noomi)	T0 P0 D2 G0		
 2	3	4															
 2	4	4									Boas			GaTill(Boas,Mannen,1.8,false) Vand(Boas,Mannen)	T0 P0 D2 G0		
 2	5	4									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		

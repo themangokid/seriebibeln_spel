@@ -138,7 +138,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	2	9										rulle*1					
 6	3	9												Over(Kores,Some(Befalla)) Min(Kores,1)			
 6	4	9															
-6	5	9												Over(Nebukadnessar,Some(Ta)) GaTill(Nebukadnessar,Harims,2.5,false)	T1 P0 D0 G1		
+6	5	9												Over(Nebukadnessar,Some(Ta)) GaTill(Harims,Mannen,2.5,false)	T1 P0 D0 G1 Harims→Nebukadnessar		subjekt_rattat
 6	6	9									Harims						
 6	7	9									Harims						
 6	8	9									Harims						
@@ -208,10 +208,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	22	11												Over(Kungen,Some(BeLyft))	T0 P0 D0 G1		
 8	23	11												Over(Gud,Some(Be))			
 8	24	11															
-8	25	11										pengar*1,skål*1,säd*1		Over(Prästerna,Some(Ta))	T0 P0 D0 G1		
-8	26	11										pengar*1		Over(Kungen,Some(Ta))	T0 P0 D0 G1		
+8	25	11										pengar*1,skål*1,säd*1		Over(Furstarna,Some(Ta))	T0 P0 D0 G1		
+8	26	11										pengar*1		Over(Israelsbarn,Some(Ta))	T0 P0 D0 G1		
 8	27	11										skål*1,pengar*1,kruka*1,amfora*1					
-8	28	11										kruka*1,amfora*1,pengar*1		Vand(Kungen,Männen) GaTill(Kungen,Männen,0.9,false) Over(Kungen,Some(Ge))	T0 P0 D0 G2		
+8	28	11										kruka*1,amfora*1,pengar*1		Vand(Israelsbarn,Männen) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G2		
 8	29	11															
 8	30	11										pengar*1,kruka*1,amfora*1		GaTill(Prästerna,Männen,2.5,false)	T0 P0 D0 G1		
 8	31	12	väg	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna	P							

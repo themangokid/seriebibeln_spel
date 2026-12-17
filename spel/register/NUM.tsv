@@ -25,11 +25,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	24	1															ort_saknas
 1	25	1												Vand(Gaditerna,Israelsbarn) Over(Gaditerna,Some(Peka))	T0 P0 D0 G1		ort_saknas
 1	26	1															ort_saknas
-1	27	1												Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G1		ort_saknas
+1	27	1												Vand(Gaditerna,Israelsbarn) Over(Gaditerna,Some(Peka))	T0 P0 D0 G1		ort_saknas
 1	28	1															ort_saknas
-1	29	1												Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G1		ort_saknas
+1	29	1												Vand(Gaditerna,Israelsbarn) Over(Gaditerna,Some(Peka))	T0 P0 D0 G1		ort_saknas
 1	30	1															ort_saknas
-1	31	1												Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G1		ort_saknas
+1	31	1												Vand(Gaditerna,Israelsbarn) Over(Gaditerna,Some(Peka))	T0 P0 D0 G1		ort_saknas
 1	32	1															ort_saknas
 1	33	1												Vand(Efraimsbarn,Israelsbarn) Over(Efraimsbarn,Some(Peka))	T0 P0 D0 G1		ort_saknas
 1	34	1															ort_saknas
@@ -125,7 +125,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	36	3															ort_saknas
 3	37	3															ort_saknas
 3	38	3												GaTill(Prästen,Israelsbarn,1.8,false)	T0 P0 D0 G1		ort_saknas
-3	39	3												Vand(Prästen,Israelsbarn) Over(Prästen,Some(Peka)) Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G2		ort_saknas
+3	39	3												Vand(Prästen,Israelsbarn) Over(Prästen,Some(Peka)) Vand(Aron,Israelsbarn) Over(Aron,Some(Peka))	T0 P0 D0 G2		ort_saknas
 3	40	3									Gud						ort_saknas
 3	41	3									Gud						ort_saknas
 3	42	3												Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T1 P0 D0 G0		ort_saknas
@@ -183,10 +183,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	43	3												GaTill(Leviterna,Israelsbarn,2.5,false) Over(Leviterna,Some(Bara))	T0 P0 D0 G2		ort_saknas
 4	44	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka))	T0 P0 D0 G1		ort_saknas
 4	45	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T1 P0 D0 G1 Leviterna→Mose		ort_saknas,subjekt_rattat
-4	46	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G2		ort_saknas
-4	47	3												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(Bara))	T0 P0 D0 G2		ort_saknas
-4	48	3												Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G1		ort_saknas
-4	49	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Over(Mose,Some(Bara)) Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka))	T0 P0 D0 G3		ort_saknas
+4	46	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Vand(Aron,Israelsbarn) Over(Aron,Some(Peka))	T0 P0 D0 G2		ort_saknas
+4	47	3												GaTill(Aron,Israelsbarn,0.9,false) Over(Aron,Some(Ge)) Over(Aron,Some(Bara))	T0 P0 D0 G2		ort_saknas
+4	48	3												Vand(Aron,Israelsbarn) Over(Aron,Some(Peka))	T0 P0 D0 G1		ort_saknas
+4	49	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Over(Aron,Some(Bara)) Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka))	T0 P0 D0 G3		ort_saknas
 5	1	3												Vand(Mose,Israelsbarn)	T0 P0 D0 G1		ort_saknas
 5	2	3									Gud						ort_saknas
 5	3	3									Gud						ort_saknas
@@ -492,9 +492,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	21	11										frukt*2		Over(Mose,Some(Ta))	T0 P0 D0 G1		ort_saknas
 13	22	11												GaTill(Israelsbarn,Josua,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G1		ort_saknas
 13	23	11			Egypten	P								GaTill(Israelsbarn,Josua,2.5,false) GaTill(Israelsbarn,Josua,1.8,false) Over(Israelsbarn,None)	T0 P0 D0 G3		
-13	24	11										granatäpple*1,fikon*1		GaTill(Israelsbarn,Mose,1.8,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(Bara)) Over(Israelsbarn,Some(Ta))	T0 P0 D0 G4		
-13	25	11												Vand(Israelsbarn,Mose) Over(Israelsbarn,Some(Ge))	T1 P0 D0 G1		
-13	26	11												Vand(Israelsbarn,Mose)	T0 P1 D0 G0		
+13	24	11										granatäpple*1,fikon*1		GaTill(Israelsbarn,Josua,1.8,false) Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(Bara)) Over(Israelsbarn,Some(Ta))	T0 P0 D0 G4		
+13	25	11												Vand(Israelsbarn,Josua) Over(Israelsbarn,Some(Ge))	T1 P0 D0 G1		
+13	26	11												Vand(Israelsbarn,Josua)	T0 P1 D0 G0		
 13	27	11									Männen						
 13	28	11									Männen			Vand(Männen,Israelsbarn)	T0 P0 D2 G0		
 13	29	11									Männen						
@@ -770,13 +770,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	33	26												Vand(Israel,Mose) Over(Israel,Some(Ta)) GaTill(Kungen,Mose,2.5,false)	T0 P0 D0 G3		
 21	34	26									Gud						
 21	35	26												Over(Israel,Some(Ta))	T0 P0 D0 G1		
-22	1	27	flod	P planens platssort byts	Moab	P	dag	P	Israels barn,Balak,Israel,Männen,De äldste,Folket	P				Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(SittaMark))	T1 P0 D0 G0		
-22	2	27												Vand(Israel,Mose)	T0 P0 D0 G1		
+22	1	27	flod	P planens platssort byts	Moab	P	dag	P	Israels barn,Balak,Israel,Amoreerna,Männen,De äldste,Folket	P				Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(SittaMark))	T1 P0 D0 G0		
+22	2	27												Vand(Amoreerna,Mose)	T0 P0 D0 G1		
 22	3	27															
 22	4	27									Männen						
-22	5	28	åker	T texten: varifrån de kom	Moab	P	dag	P	Balak,Bileam,De äldste,Israels barn,Ämbetsmännen,Furstarna	P	Balak			Vand(Balak,Bileam) Vand(Balak,Mose)	T0 P0 D3 G0		
+22	5	28	åker	T texten: varifrån de kom	Moab	P	dag	P	Balak,Bileam,De äldste,Amoreerna,Ämbetsmännen,Furstarna	P	Balak			Vand(Balak,Bileam) Vand(Balak,Mose)	T0 P0 D3 G0		
 22	6	28									Balak						
-22	7	28												GaTill(Deäldste,Mose,0.9,false) Over(Deäldste,Some(Ge)) GaTill(Israelsbarn,Bileam,1.8,false)	T0 P0 D0 G2		
+22	7	28												GaTill(Deäldste,Mose,0.9,false) Over(Deäldste,Some(Ge)) GaTill(Amoreerna,Bileam,1.8,false)	T0 P0 D0 G2		
 22	8	28									Bileam			Vand(Bileam,Mose)	T0 P0 D1 G0		
 22	9	28									Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
 22	10	28									Bileam			Vand(Bileam,Mose)	T0 P0 D1 G0		
@@ -790,7 +790,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	18	28									Bileam			Vand(Bileam,Mose)	T0 P0 D2 G0		
 22	19	28									Bileam						
 22	20	28					kväll/natt	T			Gud			Vand(Gud,Mose)	T0 P0 D1 G0		
-22	21	28					morgon	T						GaTill(Israelsbarn,Mose,1.8,false)	T0 P0 D0 G1		
+22	21	28					morgon	T						GaTill(Amoreerna,Mose,1.8,false)	T0 P0 D0 G1		
 22	22	28										åsna*1		GaTill(Bileam,Mose,0.9,false) Over(Bileam,Some(Ge)) GaTill(Bileam,Mose,0.9,false) Over(Bileam,Some(Ge)) Over(Bileam,None) GaTill(Bileam,Mose,1.8,false)	T0 P1 D0 G3		
 22	23	29	väg	T texten: någon går dit	Moab	P	dag	P	Bileam,Ängeln,Balak	P		åsna*1,svärd*1		Vand(Åsnan,Gud) Over(Åsnan,None)	T0 P0 D0 G4		
 22	24	29												GaTill(Bileam,Åsnan,0.9,false) Over(Bileam,Some(Ge))	T0 P0 D0 G1		

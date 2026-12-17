@@ -310,7 +310,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	13	29												GaTill(Filistéerna,Saul,1.2,false) Over(Filistéerna,Some(Knaboja)) Over(Filistéerna,Some(Befalla))	T0 P0 D0 G2		
 14	14	29										oxe*2					
 14	15	29															
-14	16	29			Gibea	P								Vand(Jonatan,Saul) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
+14	16	29			Gibea	P								Vand(Filistéerna,Saul) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
 14	17	29									Saul			Vand(Saul,Jonatan)	T0 P0 D1 G0		
 14	18	29									Saul			Vand(Saul,Ahia)	T0 P0 D1 G0		
 14	19	29									Saul			Vand(Saul,Jonatan)	T1 P0 D1 G0		
@@ -341,8 +341,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	44	30									Saul			Vand(Saul,Jonatan)	T0 P0 D1 G0		
 14	45	30									Israels barn			Vand(Israelsbarn,Saul)	T0 P0 D1 G0		
 14	46	30												GaTill(Saul,Jonatan,1.3,true)	T0 P0 D0 G1		
-14	47	30			Edom	P								GaTill(Saul,Jonatan,2.5,false) Vand(Edom,Saul)	T0 P0 D0 G2		
-14	48	30												Kom(Edom) GaTill(Edom,Amalekiterna,0.9,false) Over(Edom,Some(Befalla)) GaTill(Edom,Israel,0.7,true)	T0 P0 D0 G3		
+14	47	30			Edom	P								GaTill(Saul,Jonatan,2.5,false) Vand(Saul,Kungarna)	T0 P0 D0 G2		
+14	48	30												Kom(Saul) GaTill(Saul,Amalekiterna,0.9,false) Over(Saul,Some(Befalla)) GaTill(Saul,Israel,0.7,true)	T0 P0 D0 G3		
 14	49	30															
 14	50	30															
 14	51	30															
@@ -723,9 +723,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	3	51												Over(David,None)	T1 P0 D0 G0	Samuel:död	forslag
 27	4	51														Samuel:död	forslag
 27	5	51									David			Vand(David,Akis)	T0 P0 D1 G0	Samuel:död	forslag
-27	6	51												GaTill(Akis,David,0.9,false) Over(Akis,Some(Ge)) Vand(Juda,David)	T1 P0 D0 G1	Samuel:död	forslag
-27	7	51												Over(David,None)	T1 P0 D0 G0	Samuel:död	forslag
-27	8	51												GaTill(David,Akis,2.5,false)	T0 P0 D0 G1	Samuel:död	forslag
+27	6	51												GaTill(Akis,David,0.9,false) Over(Akis,Some(Ge)) Vand(Akis,David)	T1 P0 D0 G1	Samuel:död	forslag
+27	7	51												Over(David,None)	T1 P0 D0 G0 Akis→David	Samuel:död	subjekt_rattat,forslag
+27	8	51													T0 P0 D0 G1	Samuel:död	forslag
 27	9	51										tacka*4,oxe*2,åsna*1,kamel*1		GaTill(Mannen,David,2.5,false) Vand(Akis,David) GaTill(Akis,David,1.8,false)	T0 P0 D0 G3	Samuel:död	forslag
 27	10	51									Akis,David			Vand(Akis,David) Vand(David,Akis)	T0 P0 D2 G0	Samuel:död	forslag
 27	11	51									David					Samuel:död	forslag
@@ -795,7 +795,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 30	27	55			Betel	P											
 30	28	55			Estemoa	D											
 30	29	55			Rakal	D											
-30	30	55			Betel	D								Over(Aroer,None)	T0 P0 D0 G1		
+30	30	55			Betel	D								Over(David,None)	T0 P0 D0 G1		
 30	31	55			Hebron	P											
 31	1	56	berg	P planens platssort byts	?Hebron	?	dag	P	Filisteerna,Israel,Israels barn,Jonatan,Saul,Filistéerna	P				Fly(Israelsbarn) GaTill(Israelsbarn,David,1.2,false) Over(Israelsbarn,Some(Knaboja))	T1 P0 D0 G1		ort_osaker
 31	2	56			Hebron	P											
