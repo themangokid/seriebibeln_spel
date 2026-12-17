@@ -80,6 +80,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: verben i berättelsen (vad folk gör)", "cd spel && ./target/snabb/examples/verbluckor | tail -1".into(), s(&[]), true),
     ("spel: regissören mot MACULA (NT, precision)", "cd spel && ./target/snabb/examples/macula_prov | tail -1".into(), s(&[]), true),
     ("spel: kameran i filmen (still, få hopp)", "cd spel && ./target/snabb/examples/kamera_prov | tail -1".into(), s(&[]), true),
+    ("GitHub Actions (workflowet ur dev/actions.rs)", "rx dev/actions.rs | tail -1".into(), s(&["dev/actions.rs"]), true),
     ("översikten (hela projektet på en sida)", "rx gen/oversikt.rs | tail -1".into(), s(&[]), true),
     ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),

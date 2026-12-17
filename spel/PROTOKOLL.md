@@ -134,7 +134,7 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 
 ## Det som inte görs per bok (grunden, redan byggd)
 - **Den gamla seriekedjan** (Rust-programmet i roten) görs inte längre som leverans. Den behövs bara som data: `gen/scenplan.rs` → `bibel/manus/bocker` (seriens plan: plats, tid, vilka som är i bild). Dess övriga verktyg står kvar orörda: `gen/bibel_html.rs`, kontrollerna `dev/checks/layout.rs`, `dev/checks/exempel.rs`, `dev/checks/hastighet.rs`, granskningen `dev/testsidor.rs`, `dev/stickprov.rs`, `gen/miljoer.rs`.
-- Seriens bokstäver och bredder: `gen/glyfer.rs`, `gen/typsnitt.rs`. Ikonbiblioteket: `dev/hamta.rs`, `gen/bibliotek.rs`, `gen/uppslag.rs`, `gen/lite.rs`. Redigeraren: `gen/redigerare.rs`. Ett exempelmanus: `gen/bibelscen.rs`.
+- Seriens bokstäver och bredder: `gen/glyfer.rs`, `gen/typsnitt.rs`. Uppsättning och GitHub Actions: `dev/actions.rs` (workflowet), `dev/hamta_kallor.rs` (öppna källor), `dev/data_repo.rs` (det privata repot), se `SATT-UPP.md`. Ikonbiblioteket: `dev/hamta.rs`, `gen/bibliotek.rs`, `gen/uppslag.rs`, `gen/lite.rs`. Redigeraren: `gen/redigerare.rs`. Ett exempelmanus: `gen/bibelscen.rs`.
 - Spelets gamla väg: `spel/gen/manus.rs` kompilerar in Markus (startbok i spelet och Markus-referensen). Ska gå samma väg som övriga böcker (`verk manus`) – spärrhaken `dev/checks/markusfritt.rs` håller det från att växa.
 - Kontrollen `dev/checks/protokoll.rs` fäller kedjan om ett verktyg i projektet inte står i det här protokollet, eller om en sökväg här inte finns. Dokumenten: `dev/checks/dokument.rs`.
 
