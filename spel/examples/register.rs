@@ -33,7 +33,7 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         let r = spel::las::rader(b, (1, 1), (999, 999)).unwrap_or_default();
         let s = spel::manus::skriv_med_plan(&r, &plan);
         let reserv = spel::plats::ur_namn(spel::plats::bokplats::for_bok(b));
-        spel::regi::regional(b, spel::regi::takter_ur_plan(spel::manus::las(&s).into_iter(), true, reserv, &spel::manus::las_plan(&s)))
+        spel::regi::regional(b, spel::regi::takter_ur_plan(b, spel::manus::las(&s).into_iter(), true, reserv, &spel::manus::las_plan(&s)))
     };
     let mut annat = vec![];
     // grundsanningen, bokstav för bokstav (2026-12-16: "ingenting får bli fel, inte en enda bokstav, inte en enda vers"):
@@ -140,6 +140,7 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         *ut.kallor.entry(("regelsubjekt", 'T')).or_default() += t.regel_subjekt as usize;
         *ut.kallor.entry(("doda_utan_offer", 'T')).or_default() += t.doda_utan_offer as usize;
         *ut.kallor.entry(("gor", 'A')).or_default() += t.subjekt_arvt as usize;
+        *ut.kallor.entry(("gor", 'M')).or_default() += t.subjekt_m as usize;
         *ut.kallor.entry(("relativ_bort", 'T')).or_default() += t.relativ_bort as usize;
         *ut.kallor.entry(("gor", 'T')).or_default() += st as usize;
         *ut.kallor.entry(("gor", 'G')).or_default() += sg as usize;

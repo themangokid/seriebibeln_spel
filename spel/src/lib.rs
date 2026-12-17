@@ -32,7 +32,7 @@ pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; }
 pub mod karta;
 
 use bild::{Bubbla, Textruta};
@@ -97,7 +97,7 @@ impl Spel {
     /// en hel bok ur manus som data (src/manus.rs) – så laddar webbläsaren vilken bok som helst
     pub fn ur_manus(w: f32, h: f32, bok: &str, text: &str) -> Option<Spel> {
         let reserv = plats::ur_namn(plats::bokplats::for_bok(bok));
-        let t = regi::regional(bok, regi::takter_ur_plan(manus::las(text).into_iter(), true, reserv, &manus::las_plan(text)));
+        let t = regi::regional(bok, regi::takter_ur_plan(bok, manus::las(text).into_iter(), true, reserv, &manus::las_plan(text)));
         if t.is_empty() { return None; }
         let mut s = Spel::med_takter(w, h, t); s.bok = bok.to_string(); s.satt_skyltar(s.k); Some(s)
     }
@@ -115,7 +115,7 @@ impl Spel {
     /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
     /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
     pub fn ny_bana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "bana");
@@ -132,7 +132,7 @@ impl Spel {
     }
     /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
     pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "klatterbana");

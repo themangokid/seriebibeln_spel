@@ -46,7 +46,7 @@ fn main() {
             for (_, _, d) in rader { for x in d { if x.0 == "tal" && !x.1.is_empty() && Roll::ur_namn(&x.1).is_none() { *utan_roll.entry(x.1.clone()).or_default() += 1; } } }
             let reserv = spel::plats::ur_namn(spel::plats::bokplats::for_bok(bok));
             let plan = &plan_bok;
-            match catch_unwind(AssertUnwindSafe(|| spel::regi::takter_ur_plan(rader.clone().into_iter(), true, reserv, plan))) {
+            match catch_unwind(AssertUnwindSafe(|| spel::regi::takter_ur_plan(bok, rader.clone().into_iter(), true, reserv, plan))) {
                 Ok(takter) => {
                     n_takter += takter.len();
                     for t in &takter { for h in &t.handlingar { if let H::Plats(p) = h { *platser.entry(format!("{p:?}")).or_default() += 1; } } }
