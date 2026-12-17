@@ -320,7 +320,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	4	23									Jesus			Vand(Jesus,Folket)	T0 P0 D2 G0	Johannes döparen:fängelse	forslag
 11	5	24	äng	P planens platssort byts	Kapernaum	P	dag	P	Jesus,Folket	P	Jesus						
 11	6	24									Jesus						
-11	7	25	öken	P planens platssort byts	Kapernaum	P	dag	P	Jesus,Johannes döparen,Folket	P	Jesus			Vand(Jesus,Johannesdöparen)	T0 P0 D1 G0	Johannes döparen:fängelse	forslag
+11	7	25	öken	P planens platssort byts	Kapernaum	P	dag	P	Jesus,Johannes döparen,Folket	P	Jesus			Vand(Jesus,Folket)	T0 P0 D1 G0	Johannes döparen:fängelse	forslag
 11	8	25									Jesus					Johannes döparen:fängelse	forslag
 11	9	25									Jesus					Johannes döparen:fängelse	forslag
 11	10	25									Jesus					Johannes döparen:fängelse	forslag
@@ -555,29 +555,29 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	26	42									Jesus						
 16	27	42									Jesus						
 16	28	42									Jesus						
-17	1	43	berg	T texten: någon går dit	?Jerusalem	?	dag	P	Jakob,Johannes,Petrus,Elia,Mose,De vise männen,Lärjungarna,Jesus,Johannes döparen,Fadern,Petrus och Jakob och Johannes,Folket	P						Johannes döparen:död	ort_osaker,forslag
-17	2	43														Johannes döparen:död	ort_osaker,forslag
-17	3	43												Vand(Mose,Elia) Over(Mose,Some(Peka)) Vand(Devisemännen,Jakob)	T1 P0 D0 G1	Johannes döparen:död	ort_osaker,forslag
-17	4	43									Petrus			Vand(Petrus,Jesus)	T0 P0 D2 G0	Johannes döparen:död	ort_osaker,forslag
-17	5	43									Gud			Vand(Gud,Jakob)	T0 P0 D2 G0	Johannes döparen:död	ort_osaker,forslag
-17	6	43												Vand(Lärjungarna,Jakob) Over(Lärjungarna,Some(Rad)) Min(Lärjungarna,-1)	T1 P0 D0 G0	Johannes döparen:död	ort_osaker,forslag
-17	7	43									Jesus			GaTill(Jesus,Jakob,2.5,false) GaTill(Jesus,Jakob,0.8,false) Over(Jesus,Some(Rora)) Vand(Jesus,Jakob)	T0 P0 D3 G0	Johannes döparen:död	ort_osaker,forslag
-17	8	43												Over(Lärjungarna,Some(Bara))	T0 P0 D0 G1	Johannes döparen:död	ort_osaker,forslag
-17	9	43									Jesus			GaTill(Jesus,Jakob,2.5,false) Over(Jesus,Some(Befalla)) Min(Jesus,1)	T0 P0 D1 G0	Johannes döparen:död	ort_osaker,forslag
-17	10	43									Petrus och Jakob och Johannes			Vand(Petrus,Jakob)	T0 P0 D2 G0	Johannes döparen:död	ort_osaker,forslag
-17	11	43									Jesus			Vand(Jesus,Jakob)	T0 P0 D2 G0	Johannes döparen:död	ort_osaker,forslag
-17	12	43									Jesus					Johannes döparen:död	ort_osaker,forslag
-17	13	43												Vand(Lärjungarna,Johannesdöparen) Vand(Jesus,Johannesdöparen)	T1 P1 D0 G0 Lärjungarna→Jesus	Johannes döparen:död	ort_osaker,subjekt_rattat,forslag
-17	14	43												GaTill(Jesus,Jakob,1.8,false) Sova(Jesus,false) Over(Jesus,None) GaTill(Jesus,Jakob,1.2,false) Over(Jesus,Some(Knaboja))		Johannes döparen:död	ort_osaker,subjekt_rattat,forslag
-17	15	43									Fadern			Vand(Fadern,Jakob)	T0 P0 D1 G0	Johannes döparen:död	ort_osaker,forslag
-17	16	43									Fadern					Johannes döparen:död	ort_osaker,forslag
-17	17	43									Jesus			Vand(Jesus,Jakob)	T0 P0 D2 G0	Johannes döparen:död	ort_osaker,forslag
-17	18	43												Over(Jesus,Some(Befalla)) Min(Jesus,1) GaTill(Fadern,Jakob,2.5,false)	T0 P0 D0 G1	Johannes döparen:död	ort_osaker,forslag
-17	19	43									Lärjungarna			GaTill(Lärjungarna,Jesus,1.8,false) Vand(Lärjungarna,Jesus)	T0 P0 D2 G0	Johannes döparen:död	ort_osaker,forslag
-17	20	43									Jesus			Vand(Jesus,Jakob)	T0 P0 D1 G0	Johannes döparen:död	ort_osaker,forslag
-17	21	43									Jesus					Johannes döparen:död	ort_osaker,forslag
-17	22	43			Jerusalem	P					Jesus			Vand(Jesus,Jakob)	T0 P0 D1 G0	Johannes döparen:död	forslag
-17	23	43									Jesus					Johannes döparen:död	forslag
+17	1	43	berg	T texten: någon går dit	?Jerusalem	?	dag	P	Jakob,Johannes,Petrus,Elia,Mose,De vise männen,Lärjungarna,Jesus,Fadern,Petrus och Jakob och Johannes,Folket	P							ort_osaker
+17	2	43															ort_osaker
+17	3	43												Vand(Mose,Elia) Over(Mose,Some(Peka)) Vand(Devisemännen,Jakob)	T1 P0 D0 G1		ort_osaker
+17	4	43									Petrus			Vand(Petrus,Jesus)	T0 P0 D2 G0		ort_osaker
+17	5	43									Gud			Vand(Gud,Jakob)	T0 P0 D2 G0		ort_osaker
+17	6	43												Vand(Lärjungarna,Jakob) Over(Lärjungarna,Some(Rad)) Min(Lärjungarna,-1)	T1 P0 D0 G0		ort_osaker
+17	7	43									Jesus			GaTill(Jesus,Jakob,2.5,false) GaTill(Jesus,Jakob,0.8,false) Over(Jesus,Some(Rora)) Vand(Jesus,Jakob)	T0 P0 D3 G0		ort_osaker
+17	8	43												Over(Lärjungarna,Some(Bara))	T0 P0 D0 G1		ort_osaker
+17	9	43									Jesus			GaTill(Jesus,Jakob,2.5,false) Over(Jesus,Some(Befalla)) Min(Jesus,1)	T0 P0 D1 G0		ort_osaker
+17	10	43									Petrus och Jakob och Johannes			Vand(Petrus,Jakob)	T0 P0 D2 G0		ort_osaker
+17	11	43									Jesus			Vand(Jesus,Jakob)	T0 P0 D2 G0		ort_osaker
+17	12	43									Jesus						ort_osaker
+17	13	43												Vand(Lärjungarna,Jakob) Vand(Jesus,Jakob)	T1 P1 D0 G0 Lärjungarna→Jesus		ort_osaker,subjekt_rattat
+17	14	43												GaTill(Jesus,Jakob,1.8,false) Sova(Jesus,false) Over(Jesus,None) GaTill(Jesus,Jakob,1.2,false) Over(Jesus,Some(Knaboja))			ort_osaker,subjekt_rattat
+17	15	43									Fadern			Vand(Fadern,Jakob)	T0 P0 D1 G0		ort_osaker
+17	16	43									Fadern						ort_osaker
+17	17	43									Jesus			Vand(Jesus,Jakob)	T0 P0 D2 G0		ort_osaker
+17	18	43												Over(Jesus,Some(Befalla)) Min(Jesus,1) GaTill(Fadern,Jakob,2.5,false)	T0 P0 D0 G1		ort_osaker
+17	19	43									Lärjungarna			GaTill(Lärjungarna,Jesus,1.8,false) Vand(Lärjungarna,Jesus)	T0 P0 D2 G0		ort_osaker
+17	20	43									Jesus			Vand(Jesus,Jakob)	T0 P0 D1 G0		ort_osaker
+17	21	43									Jesus						ort_osaker
+17	22	43			Jerusalem	P					Jesus			Vand(Jesus,Jakob)	T0 P0 D1 G0		
+17	23	43									Jesus						
 17	24	44	stad	T texten: någon går dit	Kapernaum	P	dag	P	Uppbördsmännen,Petrus	P	Uppbördsmännen			GaTill(Uppbördsmännen,Petrus,1.8,false) Over(Uppbördsmännen,Some(Ta)) Vand(Uppbördsmännen,Petrus)	T0 P0 D3 G0		
 17	25	45	hus	T texten: någon går dit	Kapernaum	P	dag	P	Jesus,Petrus	P	Jesus,Petrus			Vand(Jesus,Översteprästerna) Vand(Petrus,Jesus)	T0 P0 D3 G0		
 17	26	45									Jesus,Petrus			Vand(Jesus,Petrus) Vand(Petrus,Jesus)	T0 P0 D2 G0		

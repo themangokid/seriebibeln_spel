@@ -70,7 +70,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	16	5									Adonia,Batseba			Vand(Batseba,Tjänarna)	T0 P0 D1 G0		
 2	17	5									Adonia			Vand(Adonia,Tjänarna)	T0 P0 D1 G0		
 2	18	5									Batseba			Vand(Batseba,Tjänarna)	T0 P0 D1 G0		
-2	19	5										stol*1		GaTill(Batseba,Salomo,2.5,false) Vand(Batseba,Tjänarna) GaTill(Kungen,Tjänarna,2.5,false) GaTill(Kungen,Tjänarna,1.2,false) Over(Kungen,Some(Knaboja)) Over(Kungen,Some(SittaMark)) GaTill(Kungen,Tjänarna,2.5,false) Over(Batseba,Some(SittaMark))	T1 P0 D0 G6		
+2	19	5										stol*1		GaTill(Batseba,Salomo,2.5,false) Vand(Batseba,Salomo) GaTill(Kungen,Tjänarna,2.5,false) GaTill(Kungen,Tjänarna,1.2,false) Over(Kungen,Some(Knaboja)) Over(Kungen,Some(SittaMark)) GaTill(Kungen,Tjänarna,2.5,false) Over(Batseba,Some(SittaMark))	T1 P0 D0 G6		
 2	20	5									Batseba,Salomo			Vand(Batseba,Tjänarna)	T0 P0 D1 G0		
 2	21	5									Batseba			Vand(Batseba,Tjänarna)	T0 P0 D1 G0		
 2	22	5									Salomo			Vand(Salomo,Tjänarna)	T0 P0 D2 G0		
@@ -518,8 +518,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	16	27									Ahia						
 14	17	27												Sova(Ahia,false) Over(Ahia,None)			
 14	18	27												Over(Folket,Some(Bara)) Min(Folket,-1)	T0 P0 D0 G2		
-14	19	27												Vand(Jerobeam,Asa) GaTill(Jerobeam,Asa,2.5,false)	T0 P0 D0 G2		
-14	20	27												GaTill(Jerobeam,Asa,2.5,false) Over(Jerobeam,Some(SittaMark))	T0 P0 D0 G2		
+14	19	27												Vand(Jerobeam,Asa) GaTill(Jerobeam,Ahia,2.5,false)			subjekt_rattat
+14	20	27												GaTill(Jerobeam,Ahia,2.5,false) Over(Jerobeam,Some(SittaMark))			subjekt_rattat
 14	21	28	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Rehabeam,Folket,Egyptens,Israels barn	P				GaTill(Rehabeam,Asa,0.9,false) Over(Rehabeam,Some(Ge))	T0 P0 D0 G1		
 14	22	28												Over(Folket,Some(Vacka)) Min(Folket,-1)			
 14	23	28												Over(Folket,Some(Bara)) GaTill(Folket,Asa,2.5,false)	T0 P0 D0 G2		
@@ -531,7 +531,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	29	29												Vand(Rehabeam,Asa)			subjekt_rattat
 14	30	29															
 14	31	29												GaTill(Rehabeam,Asa,2.5,false) Over(Rehabeam,Some(SittaMark))	T1 P0 D0 G0		
-15	1	30	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda,David,Uria,Jerobeam,Rehabeam,Asa,Mannen	P							
+15	1	30	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda,David,Jerobeam,Rehabeam,Uria,Asa,Mannen	P							
 15	2	30															
 15	3	30												GaTill(Juda,Asa,2.5,false)	T0 P0 D0 G1		
 15	4	30										lampa*1		Over(Gud,Some(Ge))	T0 P0 D0 G1		
@@ -755,7 +755,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	20	44									Ahab,Elia			Vand(Ahab,Elia) Vand(Elia,Männen)	T0 P0 D2 G0		
 21	21	44									Elia						
 21	22	44									Elia						
-21	23	44									Elia			Vand(Elia,Isebel)	T0 P0 D1 G0		
+21	23	44									Elia			Vand(Elia,Männen)	T0 P0 D1 G0		
 21	24	44									Elia						
 21	25	44															
 21	26	44										avgud*1		GaTill(Ahab,Männen,1.8,false)			subjekt_rattat
@@ -807,7 +807,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	43	44															
 22	44	44										rökelsekar*1					
 22	45	44												Over(Josafat,Some(Bara))	T1 P0 D0 G0		
-22	46	44												Vand(Josafat,Männen)			subjekt_rattat
+22	46	44												Vand(Josafat,Männen)	T0 P0 D0 G1		
 22	47	44															
 22	48	44			Edom	P											
 22	49	44										pengar*1		Over(Josafat,Some(Bara)) Fard(40.0)	T1 P0 D0 G1		

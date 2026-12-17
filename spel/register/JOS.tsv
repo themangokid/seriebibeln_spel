@@ -124,7 +124,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	25	15												Over(Rahab,None) Over(Skökan,Some(Ta))	T0 P0 D0 G1 Skökan→Rahab		subjekt_rattat
 6	26	15									Josua			Vand(Josua,Josef)	T0 P0 D1 G0		
 6	27	15															
-7	1	16	äng	P planens platssort byts	Jeriko	P	dag	P	Akan,Israels barn,Juda,Josua,Betel,Spejarna,Mannen,Folket,De äldste,Israel,Männen	P				Over(Juda,Some(Ta))	T0 P0 D0 G1		
+7	1	16	äng	P planens platssort byts	Jeriko	P	dag	P	Akan,Israels barn,Juda,Josua,Spejarna,Mannen,Folket,De äldste,Israel,Männen	P				Over(Juda,Some(Ta))	T0 P0 D0 G1		
 7	2	16			Ai	P					Josua			Vand(Josua,Josef)	T0 P0 D2 G0		
 7	3	16									Spejarna			GaTill(Spejarna,Josua,1.8,false) Vand(Spejarna,Josua)	T0 P0 D2 G0		
 7	4	16												GaTill(Mannen,Josef,2.5,false) Fly(Folket)	T0 P0 D0 G2		
@@ -302,7 +302,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	22	28			Kedes	D											
 12	23	28			Gilgal	P											
 12	24	28			Tirsa	D											
-13	1	29	berg	P planens platssort byts	Gilgal	P	dag	P	Josua,Egypten,Folket,Israels barn	P	Gud						ort_hopp
+13	1	29	berg	P planens platssort byts	Gilgal	P	dag	P	Josua,Folket,Israels barn	P	Gud						ort_hopp
 13	2	29									Gud						
 13	3	29			Gilgal	A					Gud						
 13	4	29			Afek	D					Gud						ort_hopp
@@ -452,13 +452,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	9	48												GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Ge)) GaTill(Josua,Israelsbarn,2.5,false) GaTill(Josua,Israelsbarn,1.8,false)	T0 P0 D0 G3		
 18	10	48										lott*1		GaTill(Josua,Israelsbarn,0.9,false) Over(Josua,Some(Befalla))	T1 P0 D0 G0		
 18	11	48										lott*1		Over(Juda,Some(Ligga))	T0 P0 D0 G1		
-18	12	49	öken	T texten: någon går dit	Silo	P	dag	P	Betel,Juda,Jebusiterna,Folket	P							
+18	12	49	öken	T texten: någon går dit	Silo	P	dag	P	Betel,Juda,Folket	P							
 18	13	49															
 18	14	49												GaTill(Betel,Israelsbarn,1.2,false) Over(Betel,Some(Knaboja)) GaTill(Betel,Israelsbarn,2.5,false)	T0 P0 D0 G2		
 18	15	49															
 18	16	49															
-18	17	49												GaTill(Jebusiterna,Israelsbarn,0.8,false) Over(Jebusiterna,Some(Rora))	T0 P0 D0 G1		
-18	18	49												GaTill(Jebusiterna,Israelsbarn,2.5,false)	T0 P0 D0 G1		
+18	17	49												GaTill(Juda,Israelsbarn,0.8,false) Over(Juda,Some(Rora))	T0 P0 D0 G1		
+18	18	49												GaTill(Juda,Israelsbarn,2.5,false)	T0 P0 D0 G1		
 18	19	49															
 18	20	49															
 18	21	49															

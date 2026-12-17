@@ -140,16 +140,12 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("GT: regissörens namngivna handlande som MACULA håller med om", 75.6, 88.5, "%", "upp", "examples/macula_prov.rs"),
-    ("Gissningar som MACULA rättade (NT + GT)", 391.0, 1520.0, "st", "upp", "examples/register.rs"),
-    ("Verb där regissören gissar vem som gör det", 11120.0, 10001.0, "st", "ner", "examples/register.rs"),
+    ("Två figurer för samma person (granskningen)", 2.0, 0.0, "st", "ner", "examples/granska_figurer.rs"),
+    ("Bokförda utseenden per avsnitt", 0.0, 2.0, "st", "upp", "design/syftar.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "GT har nu samma vittne som NT: macula-hebrew (hämtad ur Git LFS vid en låst incheckning, CC BY 4.0) säger för ~37 000 verb vem som gör dem; bara de öppna fälten läses (inte SIL-glossorna eller UBS-domänerna).",
-    "Hebreiska versnummer följer WLC: 71 kapitel där versindelningen skiljer sig från vår text (Joel, Malaki, psalmrubriker …) hoppas över i stället för att gissas.",
-    "Mätprovet mäter nu också GT-berättelsen (1 Mos – Ester): 75,6 % med bara våra regler, 88,5 % med vittnet.",
-    "Ur skärmbilderna: den som bara nämns i en bisats (\"som Jakob gav åt sin son Josef\") kommer inte längre i bild – i Joh 4:7 står kvinnan vid brunnen, inte Josef.",
-    "\"Och han föll\" efter en träff är den träffade (Goljat ligger, inte David); träffas någon okänd faller ingen.",
-    "Bokförda undantag (design/syftar.rs, med skäl och vers): \"filistén\" = Goljat i 1 Sam 17 och 21–22, och stavningarna Goliat, Abigail, Bat-Seba, Rab-Sake – 1 Sam 17:49–51 går nu rätt i hela boken. Registret räknar varje rad; en rad som aldrig används fäller kedjan.",
+    "Den man bara talar om (\"han talade till dem om Johannes döparen\", Matt 17:13) kommer inte längre i bild – Johannes och Johannes döparen står inte två i bild; spärrhaken är nu noll.",
+    "Utseende per avsnitt, bokfört med vers: Isak är en pojke utan skägg i 1 Mos 21–22 (\"pojken\", 22:5), Goljat har hjälm och kopparfärg i 1 Sam 17 (17:5–6).",
+    "Kamerans avstängning är struken tills vidare, som du sa.",
 ];

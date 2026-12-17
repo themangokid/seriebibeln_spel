@@ -292,7 +292,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	31	23															
 10	32	23												GaTill(Hasael,Folket,0.9,false) Over(Hasael,Some(Befalla))	T1 P0 D0 G0		
 10	33	23															
-10	34	23												Vand(Jehu,Israel)	T0 P0 D0 G1		
+10	34	23												Vand(Jehu,Gilead)			subjekt_rattat
 10	35	23			Samaria	P											
 10	36	23															
 11	1	24	äng	P planens platssort byts	Samaria	P	dag	P	Atalja,Joas,Folket,Jehu	P				Vand(Atalja,Jehu) Over(Atalja,None)	T0 P0 D0 G2		
@@ -334,7 +334,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	16	30	hus	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna	P		pengar*1					
 12	17	31	stad	T texten: någon går dit	Jerusalem	P	dag	P	Hasael,Kungen,Ahasja,Joas,Joram,Josafat,Juda	P				Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
 12	18	31										pengar*1		Over(Joas,Some(Ta)) Vand(Hasael,Prästen) GaTill(Kungen,Prästen,2.5,false)	T1 P0 D0 G2		
-12	19	31												Vand(Kungen,Joas)	T0 P0 D0 G1		
+12	19	31												Vand(Kungen,Prästen)	T0 P0 D0 G1		
 12	20	32	hus	T texten: någon går dit	Jerusalem	P	dag	P	Joas,Mannen,Amasja	P				GaTill(Mannen,Prästen,2.5,false)	T0 P0 D0 G1		
 12	21	32												GaTill(Mannen,Prästen,0.9,false) Over(Mannen,Some(Befalla)) Over(Mannen,Some(Bara))	T0 P0 D0 G2		
 13	1	33	äng	P planens platssort byts	Samaria	P	dag	P	Israel,Joas,Juda,Jerobeam,Kungen,Israels barn,Mannen	P							
@@ -375,11 +375,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	11	34												GaTill(Joas,Amasja,2.5,false) Vand(Joas,Amasja)	T0 P0 D0 G2		
 14	12	34												Fly(Juda)	T0 P0 D0 G1		
 14	13	35	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Amasja,Joas,Juda	P				Over(Juda,Some(Ge))	T0 P0 D0 G1		
-14	14	36	stad	T texten: ny ort, samma sort	Samaria	P	dag	P	Amasja,Joas,Juda,Jerobeam,Asarja,Kungen,Israel,Jona,Profeten,Sakarja,Folket	P		pengar*1,kruka*1,amfora*1					
-14	15	36												Vand(Joas,Amasja)	T0 P0 D0 G1		
+14	14	36	stad	T texten: ny ort, samma sort	Samaria	P	dag	P	Amasja,Juda,Jerobeam,Joas,Asarja,Kungen,Israel,Jona,Profeten,Sakarja,Folket	P		pengar*1,kruka*1,amfora*1					
+14	15	36												Vand(Juda,Amasja)	T0 P0 D0 G1		
 14	16	36															
 14	17	36															
-14	18	36												Vand(Amasja,Juda)	T0 P0 D0 G1		
+14	18	36												Vand(Joas,Amasja)	T0 P0 D0 G1		
 14	19	36			Jerusalem	P								Fly(Amasja) Vand(Juda,Amasja) Over(Juda,Some(Ligga))	T0 P0 D0 G1 Juda→Amasja Juda→Amasja		subjekt_rattat
 14	20	36										häst*1					
 14	21	36												Over(Asarja,Some(Ta))	T0 P0 D0 G1		
@@ -395,14 +395,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	2	36			Jerusalem	P											
 15	3	36															
 15	4	36										rökelsekar*1		GaTill(Amasja,Sakarja,0.9,false) Over(Amasja,Some(Ge))	T0 P0 D0 G1		
-15	5	37	hus	T texten: någon går dit	Jerusalem	P	dag	P	Jotam,Kungen,Asarja,Juda,Mannen,Israel,Sakarja,Jabes,Folket	P				Vand(Jotam,Folket)	T0 P0 D0 G1		
+15	5	37	hus	T texten: någon går dit	Jerusalem	P	dag	P	Jotam,Kungen,Juda,Asarja,Mannen,Israel,Sakarja,Jabes,Folket	P				Vand(Jotam,Folket)	T0 P0 D0 G1		
 15	6	37												Vand(Jotam,Amasja)	T0 P0 D0 G1		
 15	7	37												GaTill(Asarja,Amasja,2.5,false) Over(Asarja,Some(SittaMark)) Over(Mannen,Some(Bara))	T0 P0 D0 G3		
 15	8	37			Samaria	P											
 15	9	37															
 15	10	37												GaTill(Jabes,Amasja,0.9,false) Over(Jabes,Some(Befalla))	T0 P0 D0 G1		
-15	11	37												Vand(Sakarja,Amasja)	T0 P0 D0 G1		
-15	12	37												Vand(Sakarja,Jehu) Over(Sakarja,Some(SittaMark))	T0 P0 D0 G2		
+15	11	37												Vand(Jabes,Amasja)	T0 P0 D0 G1		
+15	12	37												Vand(Jabes,Jehu) Over(Jabes,Some(SittaMark))	T0 P0 D0 G2		
 15	13	37															
 15	14	38	stad	T texten: någon går dit	Samaria	P	dag	P	Jabes,Kvinnorna,Folket,Amasja,Israel,Juda,Kungen,Gilead,Hosea,Jotam,Ahas,David,Judarna,Syrierna	P						Amasja:död	forslag
 15	15	38												Vand(Jabes,Amasja)	T0 P0 D0 G1	Amasja:död	forslag
@@ -426,7 +426,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	33	38			Jerusalem	P										Amasja:död	forslag
 15	34	38														Amasja:död	forslag
 15	35	38										rökelsekar*1		GaTill(Jotam,Amasja,0.9,false) Over(Jotam,Some(Ge)) Over(Jotam,Some(Bara))	T0 P0 D0 G2	Amasja:död	forslag
-15	36	38												Vand(Jotam,Amasja)		Amasja:död	subjekt_rattat,forslag
+15	36	38												Vand(Jotam,Amasja)	T0 P0 D0 G1	Amasja:död	forslag
 15	37	38												Vand(Folket,Amasja)	T0 P0 D0 G1	Amasja:död	forslag
 15	38	38												GaTill(Jotam,Amasja,2.5,false) Over(Jotam,Some(SittaMark))	T1 P0 D0 G0	Amasja:död	forslag
 16	1	38														Amasja:död	forslag

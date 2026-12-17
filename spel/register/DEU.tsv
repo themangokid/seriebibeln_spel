@@ -917,7 +917,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	50	33									Gud						
 32	51	33									Gud						
 32	52	33									Gud						
-33	1	34	berg	P planens platssort byts	Horeb	P	dag	P	Gudsmannen,Israels barn,Mose,Matteus,Josef,Gilead	P				Over(Mose,Some(Befalla))	T0 P0 D0 G1		
+33	1	34	berg	P planens platssort byts	Horeb	P	dag	P	Gudsmannen,Israels barn,Mose,Gilead	P				Over(Mose,Some(Befalla))	T0 P0 D0 G1		
 33	2	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	3	34									Mose						
 33	4	34									Mose						
@@ -929,7 +929,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	10	34									Mose						
 33	11	34									Mose						
 33	12	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
-33	13	34									Mose			Vand(Mose,Josef)	T0 P0 D1 G0		
+33	13	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	14	34									Mose						
 33	15	34									Mose						
 33	16	34									Mose						

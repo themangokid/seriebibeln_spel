@@ -39,3 +39,22 @@ pub const SYFTAR: &[Syftar] = &[
     Syftar { bok: "ISA", fran: (0, 0), till: (999, 999), ord: &["rab-sake", "rab-sakes"], roll: "Rabsake",
         skal: "Samma händelse som 2 Kung 18 (Jes 36:2)." },
 ];
+
+/// Bokförda undantag för utseendet i ett avsnitt (2026-12-17, "KÖR PÅ DITT FÖRSLAG" – punkt 8: Isak såg vuxen ut i 1 Mos 22,
+/// Goljat som de andra filisteerna). Gäller när en scen som börjar i avsnittet byggs; beskrivningen ersätter rollistans.
+/// Bara det texten säger, med versen.
+pub struct UtseendeAvsnitt {
+    pub bok: &'static str,
+    pub fran: (u32, u32),
+    pub till: (u32, u32),
+    pub roll: &'static str,
+    pub besk: &'static str,
+    pub skal: &'static str,
+}
+
+pub const UTSEENDE: &[UtseendeAvsnitt] = &[
+    UtseendeAvsnitt { bok: "GEN", fran: (21, 1), till: (22, 24), roll: "Isak", besk: "man, ung, sand tunika, blå mantel, barhuvad",
+        skal: "Isak föds i 1 Mos 21:5 och kallas \"pojken\" i 22:5 och 22:12 – inget skägg förrän han är vuxen (1 Mos 24)." },
+    UtseendeAvsnitt { bok: "1SA", fran: (17, 1), till: (17, 58), roll: "Goljat", besk: "man, skägg, hjälm, brun tunika, orange mantel",
+        skal: "1 Sam 17:5–6: kopparhjälm, fjällpansar och skenor av koppar (kopparfärgad mantel) – han ska synas som förkämpen, inte som en av filisteerna." },
+];

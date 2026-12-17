@@ -174,7 +174,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	24	21												GaTill(Jesus,Jairus,2.5,false) GaTill(Jesus,Jairus,1.8,false) Kom(Jesus)			subjekt_rattat
 5	25	21															
 5	26	21															
-5	27	21												Vand(Kvinnan,Jesus) GaTill(Kvinnan,Jairus,1.8,false) GaTill(Kvinnan,Jairus,0.8,false) Over(Kvinnan,Some(Rora))	T0 P0 D0 G3		
+5	27	21												Vand(Kvinnan,Jairus) GaTill(Kvinnan,Jairus,1.8,false) GaTill(Kvinnan,Jairus,0.8,false) Over(Kvinnan,Some(Rora))	T0 P0 D0 G3		
 5	28	21									Kvinnan			Vand(Kvinnan,Jairus)	T0 P0 D1 G0		
 5	29	21												Vand(Kvinnan,Jairus)	T0 P1 D0 G0		
 5	30	21									Jesus			Vand(Jesus,Jairus)	T0 P0 D3 G0		

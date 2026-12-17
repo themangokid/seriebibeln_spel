@@ -239,6 +239,11 @@ fn main() {
         if hel && syftar_n[i] == 0 { fel.push(format!("undantaget {} {} ({}) används aldrig", s.bok, s.ord.join("/"), s.roll)); }
         if spel::regi::Roll::ur_namn(s.roll).is_none() { fel.push(format!("undantaget {} pekar på {} som inte finns i rollistan", s.ord.join("/"), s.roll)); }
     }
+    und.push_str("\n## Utseende i ett avsnitt\n\n| bok | avsnitt | roll | beskrivning | skäl |\n|---|---|---|---|---|\n");
+    for u in spel::regi::syftar::UTSEENDE {
+        und.push_str(&format!("| {} | {}:{}–{}:{} | {} | {} | {} |\n", u.bok, u.fran.0, u.fran.1, u.till.0, u.till.1, u.roll, u.besk, u.skal));
+        if spel::regi::Roll::ur_namn(u.roll).is_none() { fel.push(format!("utseendet för {} pekar på en roll som inte finns", u.roll)); }
+    }
     std::fs::create_dir_all("ut/undantag").ok();
     std::fs::write("ut/undantag/UNDANTAG.md", &und).unwrap();
     *kallor.entry(("undantag", 'U')).or_default() += syftar_n.iter().sum::<usize>();

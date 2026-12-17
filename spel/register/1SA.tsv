@@ -496,7 +496,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	1	38	äng	P planens platssort byts	Jerusalem	P	dag	P	David,Jonatan,Saul,Filisteerna,Filistéerna	P				Vand(Saul,Abner)	T1 P0 D0 G0		
 19	2	38									Jonatan			Vand(Jonatan,David)	T0 P0 D2 G0		
 19	3	38									Jonatan						
-19	4	38									Jonatan			Vand(Jonatan,Abner)	T0 P0 D2 G0		
+19	4	38									Jonatan			Vand(Jonatan,Saul)	T0 P0 D2 G0		
 19	5	38									Jonatan						
 19	6	38									Saul			Vand(Saul,Jonatan)	T0 P0 D3 G0		
 19	7	38												Vand(Jonatan,David) Vand(David,Jonatan) GaTill(Jonatan,David,2.5,false)	T2 P0 D0 G0 Jonatan→David		subjekt_rattat

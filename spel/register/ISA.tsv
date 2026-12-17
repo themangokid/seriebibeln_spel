@@ -30,7 +30,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	29	1									Jesaja						ort_saknas
 1	30	1									Jesaja						ort_saknas
 1	31	1									Jesaja						ort_saknas
-2	1	2	berg	P planens platssort byts		-	dag	P	Amos,Jesaja,Juda,Männen,Filisteerna,Mannen,Filistéerna	P							ort_saknas
+2	1	2	berg	P planens platssort byts		-	dag	P	Amos,Jesaja,Männen,Filisteerna,Mannen,Filistéerna	P							ort_saknas
 2	2	2												Over(Männen,None)	T0 P0 D0 G1		ort_saknas
 2	3	2									Männen			GaTill(Männen,Jesaja,1.8,false) Vand(Männen,Jesaja)	T0 P0 D2 G0		ort_saknas
 2	4	2												Vand(Amos,Jesaja)	T0 P0 D0 G1		ort_saknas
@@ -349,7 +349,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	5	22												Over(Gud,Some(Ge)) Over(Gud,Some(Befalla)) Over(Gud,Some(Ta))	T0 P0 D0 G3		
 18	6	22															
 18	7	22			?Babylon	?											ort_osaker
-19	1	23	havet	P planens platssort byts	Egypten	P	dag	P	Egypten,Egyptens,Egyptierna	P				GaTill(Egypten,Jesaja,1.8,false)	T0 P0 D0 G1		
+19	1	23	havet	P planens platssort byts	Egypten	P	dag	P	Egypten,Egyptens,Folket,Egyptierna	P				GaTill(Folket,Jesaja,1.8,false)	T0 P0 D0 G1		
 19	2	23									Gud						
 19	3	23									Gud						
 19	4	23									Gud						
@@ -903,9 +903,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 44	23	58									Gud						
 44	24	58									Gud						
 44	25	58									Gud						
-44	26	59	stad	P planens platssort byts	Jerusalem	P	dag	P	Kores	P	Gud			Vand(Gud,Hiskia)	T0 P0 D1 G0		
+44	26	59	stad	P planens platssort byts	Jerusalem	P	dag	P		P	Gud			Vand(Gud,Hiskia)	T0 P0 D1 G0		
 44	27	59									Gud			Vand(Gud,Hiskia)	T0 P0 D1 G0		
-44	28	59									Gud			Vand(Gud,Kores)	T0 P0 D1 G0		
+44	28	59									Gud			Vand(Gud,Hiskia)	T0 P0 D1 G0		
 45	1	60	äng	P planens platssort byts	Jerusalem	P	dag	P	Egyptens,Männen,Öborna,Israel,Juda,Jesaja,Jakob,Folken,Folket	P	Gud						
 45	2	60									Gud						
 45	3	60									Gud						
@@ -1224,7 +1224,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 63	11	67												GaTill(Mose,Främlingen,1.8,false) Vand(Mose,Främlingen)			subjekt_rattat
 63	12	67												GaTill(Mose,Främlingen,2.5,false)	T0 P0 D0 G1		
 63	13	68	öken	P planens platssort byts	Babylon	P	dag	P	Mose	P				GaTill(Mose,Främlingen,2.5,false)	T0 P0 D0 G1		
-63	14	69	dal	T texten: någon går dit	Babylon	P	dag	P	Folket,Abraham,Israel	P				GaTill(Folket,Främlingen,2.5,false)	T0 P0 D0 G1		
+63	14	69	dal	T texten: någon går dit	Babylon	P	dag	P	Folket,Israel	P				GaTill(Folket,Främlingen,2.5,false)	T0 P0 D0 G1		
 63	15	69															
 63	16	69															
 63	17	69												GaTill(Israel,Främlingen,2.5,false)	T0 P0 D0 G1		
