@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	flod	T texten: någon går dit		-	dag	P	Hesekiel,Prästen,Gestalten,Mannen	P							ort_saknas
+1	1	1	flod	T texten: någon går dit		-	dag	P	Hesekiel,Prästen,Gestalten,Mannen,Israels barn	P							ort_saknas
 1	2	1															ort_saknas
 1	3	1													T0 P0 D0 G1		ort_saknas
 1	4	1												Storm(1.0) Over(Hesekiel,Some(Ge))	T0 P0 D0 G2		ort_saknas
@@ -164,7 +164,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	5	8									Gud						
 9	6	8									Gud						
 9	7	8									Gud			Vand(Gud,Mannen)	T0 P0 D1 G0		
-9	8	8												Over(Mannen,Some(Ligga)) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		
+9	8	8												Over(Folket,Some(Befalla)) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		
 9	9	8									Gud						
 9	10	8									Gud						
 9	11	8									Mannen			Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Mannen,Israel,1.8,false) Vand(Mannen,Israel)	T0 P0 D3 G0		
@@ -430,7 +430,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	12	17									Gud						
 19	13	17									Gud						
 19	14	17									Gud						
-20	1	18	öken	P planens platssort byts	Jerusalem	P	dag	P	De äldste,Israel,Hesekiel	P				Vand(Gud,Israel) Over(Gud,Some(SittaMark))	T0 P0 D0 G3		
+20	1	18	öken	P planens platssort byts	Jerusalem	P	dag	P	De äldste,Israel,Hesekiel,Israels barn	P				Vand(Gud,Israel) Over(Gud,Some(SittaMark))	T0 P0 D0 G3		
 20	2	18												Vand(Gud,Israel)	T0 P0 D0 G2		
 20	3	18									Gud			Vand(Gud,Israel)	T0 P0 D1 G0		
 20	4	18									Gud						
@@ -456,7 +456,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	24	18									Gud						
 20	25	18									Gud						
 20	26	18									Gud						
-20	27	18									Hesekiel			Vand(Hesekiel,Israel)	T0 P0 D0 G1		
+20	27	18									Hesekiel			Vand(Israelsbarn,Israel)	T0 P0 D0 G1		
 20	28	18									Gud						
 20	29	18									Gud						
 20	30	18									Hesekiel						
@@ -932,7 +932,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	36	27			Egypten	P					Gud						
 36	37	27									Gud						
 36	38	27									Gud						
-37	1	28	dal	T texten: någon går dit	Egypten	P	dag	P	Gog,Hesekiel,Israel	P							
+37	1	28	dal	T texten: någon går dit	Egypten	P	dag	P	Gog,Hesekiel,Israel,Israels barn	P							
 37	2	28												GaTill(Gog,Männen,2.5,false)	T0 P0 D0 G1		
 37	3	28									Gud						
 37	4	28									Gud,Hesekiel			Vand(Hesekiel,Gog)	T0 P0 D1 G0		
@@ -1110,7 +1110,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 43	1	38															
 43	2	38															
 43	3	39	flod	T texten: någon går dit	?Egypten	?	dag	P	Mannen	P				Vand(Mannen,Gog) GaTill(Mannen,Gog,1.8,false) Over(Mannen,Some(Knaboja))	T0 P0 D0 G3		ort_osaker
-43	4	40	stad	T texten: någon går dit	Egypten	P	dag	P	Mannen,Hesekiel,Prästerna	P							
+43	4	40	stad	T texten: någon går dit	Egypten	P	dag	P	Mannen,Hesekiel,Israels barn,Prästerna	P							
 43	5	40												Over(Mannen,Some(Bara)) GaTill(Mannen,Gog,2.5,false)	T0 P0 D0 G2		
 43	6	40												Vand(Mannen,Gog) Over(Mannen,None)	T0 P0 D0 G3		
 43	7	40									Gud						
@@ -1237,7 +1237,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 47	21	47									Gud						
 47	22	47									Gud						
 47	23	47									Gud						
-48	1	48	stad	P planens platssort byts	Egypten	P	dag	P	Prästerna	P	Gud						
+48	1	48	stad	P planens platssort byts	Egypten	P	dag	P	Prästerna,Israels barn	P	Gud						
 48	2	48									Gud						
 48	3	48									Gud						
 48	4	48									Gud						

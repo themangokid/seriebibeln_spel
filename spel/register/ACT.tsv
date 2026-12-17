@@ -100,7 +100,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	26	6									Petrus						
 4	1	7	stad	P planens platssort byts	Jerusalem	P	dag	P	Prästerna,Folket,Johannes,Kaifas,Ananias m.fl.,Petrus,De äldste,Översteprästerna,Apostlarna,Mannen,Barnabas,Ananias,Safira,Petrus och Johannes,Apostlarna och Petrus och Johannes,Männen	P				Vand(Folket,Petrus)	T0 P0 D0 G1		
 4	2	7												Vand(Prästerna,Folket) Over(Prästerna,Some(Tala)) Vand(Prästerna,Petrus) Over(Prästerna,Some(Tala))	T0 P0 D0 G2		
-4	3	7					kväll/natt	P						GaTill(Folket,Petrus,0.7,true) Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
+4	3	7					kväll/natt	P						Over(Folket,Some(Befalla)) Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
 4	4	7					dag	P									
 4	5	7															
 4	6	7															
@@ -152,10 +152,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	15	7										bädd*1,bår*1		Over(Folket,Some(BaraAxel)) GaTill(Folket,Petrus,0.8,false) Over(Folket,Some(Rora)) GaTill(Petrus,Folket,1.2,false) Over(Petrus,Some(Knaboja)) GaTill(Petrus,Ananias,2.5,false)	T0 P0 D0 G4		
 5	16	7												GaTill(Folket,Ängeln,2.5,false) GaTill(Folket,Ängeln,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G2		
 5	17	7															
-5	18	8	fängelse	T texten: någon går dit	Jerusalem	P	dag	P	Apostlarna,Folket,Ängeln,De äldste	P							
+5	18	8	fängelse	T texten: någon går dit	Jerusalem	P	dag	P	Apostlarna,Folket,Ängeln,De äldste,Israels barn	P							
 5	19	8					kväll/natt	T						GaTill(Folket,Ängeln,0.8,false) Over(Folket,Some(Rora)) GaTill(Folket,Ängeln,2.5,false) Vand(Folket,Ängeln)	T0 P0 D0 G3		
 5	20	8									Ängeln						
-5	21	9	templet	T texten: någon går dit	Jerusalem	P	morgon	T	De äldste,Israels barn,Folket,Tjänarna,Befälhavarna,Översteprästerna,Befälhavaren,Ananias,Petrus,Apostlarna,Gamaliel,Mannen,Petrus och Lärjungarna	P				Vand(Folket,Befälhavarna) GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D0 G3		
+5	21	9	templet	T texten: någon går dit	Jerusalem	P	morgon	T	De äldste,Israels barn,Folket,Tjänarna,Befälhavarna,Översteprästerna,Befälhavaren,Ananias,Petrus,Lärjungarna,Apostlarna,Gamaliel,Mannen,Petrus och Lärjungarna	P				Vand(Folket,Befälhavarna) GaTill(Folket,Befälhavarna,2.5,false)	T0 P0 D0 G3		
 5	22	9												Vand(Tjänarna,Befälhavarna)	T0 P0 D0 G1		
 5	23	9									Befälhavarna			Vand(Befälhavarna,Petrus)	T0 P0 D1 G0		
 5	24	9												Vand(Översteprästerna,Befälhavarna) Min(Översteprästerna,-1)	T1 P0 D0 G1		
@@ -192,7 +192,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	13	10									De falska vittnena			GaTill(Defalskavittnena,Befälhavarna,2.5,false) Vand(Defalskavittnena,Befälhavarna)	T0 P0 D2 G0		
 6	14	10									De falska vittnena						
 6	15	10												Vand(Defalskavittnena,Befälhavarna)	T0 P0 D0 G1		
-7	1	11	grav	P planens platssort byts	Jerusalem	P	dag	P	Ananias,Stefanus,Folket	P	Ananias						
+7	1	11	grav	P planens platssort byts	Jerusalem	P	dag	P	Ananias,Stefanus,Folket,Egyptierna,Israels barn	P	Ananias						
 7	2	11									Stefanus			Vand(Stefanus,Befälhavarna)	T0 P0 D1 G0		
 7	3	11			Jerusalem	D					Stefanus			Vand(Stefanus,Befälhavarna)	T0 P0 D1 G0		
 7	4	11									Stefanus						
@@ -358,7 +358,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	21	32									Petrus			GaTill(Petrus,Jakob,2.5,false) Vand(Petrus,Jakob)	T0 P0 D3 G0		
 10	22	32									Männen			Vand(Männen,Jakob)	T0 P0 D1 G0		
 10	23	32												Over(Makedoniern,Some(BeLyft)) GaTill(Makedoniern,Judarna,0.9,false) Over(Makedoniern,Some(Ge)) GaTill(Petrus,Makedoniern,2.5,false)	T1 P0 D0 G2		
-10	24	33	stad	T texten: ny ort, samma sort	Cesarea	P	dag	P	Kornelius,Petrus,De troende,Judarna,Apostlarna,Bröderna,Folket	P				Vand(Kornelius,Lydia)	T1 P0 D0 G0		
+10	24	33	stad	T texten: ny ort, samma sort	Cesarea	P	dag	P	Kornelius,Petrus,De troende,Judarna,Apostlarna,Bröderna,Folket,Israels barn	P				Vand(Kornelius,Lydia)	T1 P0 D0 G0		
 10	25	33												GaTill(Petrus,Lydia,2.5,false) Over(Kornelius,Some(Knaboja))	T0 P0 D0 G1		
 10	26	33									Petrus			GaTill(Petrus,Lydia,2.5,false) Vand(Petrus,Lydia)	T0 P0 D2 G0		
 10	27	33												Vand(Petrus,Lydia) GaTill(Petrus,Lydia,2.5,false) GaTill(Petrus,Lydia,1.8,false) Kom(Petrus)	T0 P2 D0 G2		
@@ -810,13 +810,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	28	76									Befälhavaren,Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 22	29	76												GaTill(Folket,Öborna,2.5,false) Vand(Befälhavaren,Öborna)	T0 P0 D0 G2		
 22	30	76										bojor*1		Over(Befälhavaren,Some(Befalla)) Min(Befälhavaren,1) GaTill(Paulus,Öborna,2.5,false) GaTill(Paulus,Öborna,0.9,false) Over(Paulus,Some(Ge))	T0 P0 D0 G2		
-23	1	77	stad	P planens platssort byts	Jerusalem	D	dag	P	Paulus,Ananias,De som stod där,Folket,Sadducéerna,Fariséerna,De skriftlärda,Befälhavaren,Soldaterna,Jesus,Judarna,De äldste,Översteprästerna,Hövitsmannen,Sonen,Felix,Öborna,Mannen,Ryttarna	P	Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		ort_hopp
+23	1	77	stad	P planens platssort byts	Jerusalem	D	dag	P	Paulus,Ananias,De som stod där,Fariséerna,Sadducéerna,De skriftlärda,Befälhavaren,Soldaterna,Jesus,Judarna,Folket,De äldste,Översteprästerna,Hövitsmannen,Sonen,Felix,Öborna,Mannen,Ryttarna	P	Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		ort_hopp
 23	2	77												Over(Ananias,Some(Befalla)) Min(Ananias,1) GaTill(Ananias,Öborna,0.9,false) Over(Ananias,Some(Befalla))	T0 P0 D0 G1		
 23	3	77									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 23	4	77									De som stod där			Over(Desomstoddär,None) Vand(Desomstoddär,Öborna)	T0 P0 D2 G0		
 23	5	77									Paulus			Vand(Paulus,Öborna)	T0 P0 D1 G0		
 23	6	77									Paulus			Vand(Paulus,Öborna) Over(Paulus,Some(Skrika))	T0 P0 D2 G0		
-23	7	77												GaTill(Folket,Öborna,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
+23	7	77												GaTill(Fariséerna,Öborna,0.9,false) Over(Fariséerna,Some(Ge))	T0 P0 D0 G1		
 23	8	77									Sadducéerna						
 23	9	77									Fariséerna			Sova(Fariséerna,false) Over(Fariséerna,None)			
 23	10	77												Over(Soldaterna,Some(Befalla)) Min(Soldaterna,1)			
