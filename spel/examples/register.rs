@@ -139,6 +139,8 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
         *ut.kallor.entry(("objekt", 'T')).or_default() += t.objekt_t as usize;
         *ut.kallor.entry(("regelsubjekt", 'T')).or_default() += t.regel_subjekt as usize;
         *ut.kallor.entry(("doda_utan_offer", 'T')).or_default() += t.doda_utan_offer as usize;
+        *ut.kallor.entry(("gor", 'A')).or_default() += t.subjekt_arvt as usize;
+        *ut.kallor.entry(("relativ_bort", 'T')).or_default() += t.relativ_bort as usize;
         *ut.kallor.entry(("gor", 'T')).or_default() += st as usize;
         *ut.kallor.entry(("gor", 'G')).or_default() += sg as usize;
         *ut.kallor.entry(("gor", 'R')).or_default() += sr as usize;

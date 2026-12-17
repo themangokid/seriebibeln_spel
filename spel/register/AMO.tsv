@@ -90,7 +90,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	3	5			Betel	P											
 6	4	5												Over(Egyptens,Some(LiggaTillBords))	T0 P0 D0 G1		
 6	5	5															
-6	6	5												Over(Egyptens,Some(LiggaTillBords))	T0 P0 D0 G1		
+6	6	5															
 6	7	5												GaTill(Egyptens,Amos,0.8,false) Over(Egyptens,Some(Rora))	T0 P0 D0 G1		
 6	8	5									Amos						
 6	9	5									Gud						

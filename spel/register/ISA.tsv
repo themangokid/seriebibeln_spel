@@ -33,7 +33,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	1	2	berg	P planens platssort byts		-	dag	P	Amos,Jesaja,Juda,Männen,Filisteerna,Mannen,Filistéerna	P							ort_saknas
 2	2	2												Over(Männen,None)	T0 P0 D0 G1		ort_saknas
 2	3	2									Männen			GaTill(Männen,Jesaja,1.8,false) Vand(Männen,Jesaja)	T0 P0 D2 G0		ort_saknas
-2	4	2												Vand(Amos,Jesaja) Over(Amos,Some(AtaSta))	T0 P0 D0 G2		ort_saknas
+2	4	2												Vand(Amos,Jesaja)	T0 P0 D0 G1		ort_saknas
 2	5	2												GaTill(Männen,Jesaja,1.8,false) GaTill(Männen,Jesaja,2.5,false)	T0 P0 D0 G2		ort_saknas
 2	6	2															ort_saknas
 2	7	2															ort_saknas
@@ -91,7 +91,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	5	6									Gud						
 5	6	6									Gud						
 5	7	6									Gud						
-5	8	7	hus	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Jesaja,Folket	P				GaTill(Mannen,Jesaja,0.8,false) Over(Mannen,Some(Rora))	T0 P0 D0 G1		
+5	8	7	hus	P planens platssort byts	Jerusalem	P	dag	P	Jesaja,Folket	P							
 5	9	7									Gud						
 5	10	7									Gud						
 5	11	7					kväll/natt	P			Jesaja						
@@ -117,7 +117,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	1	9	äng	P planens platssort byts	Jerusalem	P	dag	P	Folket,Männen,Jesaja,Serafen	P				Over(Folket,Some(Ligga)) Vand(Folket,Jesaja)	T0 P0 D0 G2		
 6	2	9												GaTill(Folket,Jesaja,0.9,false) Over(Folket,Some(Ge)) GaTill(Folket,Jesaja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
 6	3	9									Männen			Over(Männen,Some(Skrika)) Vand(Männen,Jesaja)	T0 P0 D2 G0		
-6	4	9												Over(Männen,Some(Skrika))	T0 P0 D0 G1		
+6	4	9															
 6	5	9									Jesaja						
 6	6	9															
 6	7	9									Serafen						
@@ -174,15 +174,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	20	10									Jesaja						
 8	21	10									Jesaja						
 8	22	10					kväll/natt	P			Jesaja						
-9	1	11	flod	P planens platssort byts	Jerusalem	P	kväll/natt	P	Jesaja,Israel,Jakob,Efraim,Folket,Filistéerna	P							
-9	2	11												GaTill(Jesaja,Ahas,2.5,false) Over(Jesaja,None)	T0 P0 D0 G2		
+9	1	11	flod	P planens platssort byts	Jerusalem	P	kväll/natt	P	Israel,Jakob,Efraim,Jesaja,Folket,Filistéerna	P							
+9	2	11															
 9	3	11					dag	P									
 9	4	11			?Jerusalem	?											ort_osaker
 9	5	11			Jerusalem	P											
 9	6	11															
 9	7	11															
 9	8	11															
-9	9	11			Samaria	P								Over(Efraim,None) Vand(Efraim,Jesaja)	T0 P0 D0 G2		
+9	9	11			Samaria	P								Vand(Efraim,Jesaja)	T0 P0 D0 G1		
 9	10	11									Efraim						
 9	11	11									Jesaja						
 9	12	11									Jesaja						
@@ -301,7 +301,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	26	18									Jesaja						
 14	27	18									Jesaja						
 14	28	18												Over(Ahas,Some(Ligga)) GaTill(Ahas,Jesaja,1.8,false)	T0 P0 D0 G2		
-14	29	18												Over(Ahas,Some(Befalla)) GaTill(Ahas,Jesaja,1.8,false)	T0 P0 D0 G2		
+14	29	18												GaTill(Ahas,Jesaja,1.8,false)	T0 P0 D0 G1		
 14	30	18												Over(Egyptens,Some(SittaMark))	T0 P0 D0 G1		
 14	31	18															
 14	32	18									Svaret						
@@ -313,7 +313,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	6	19			Soar	D											
 15	7	19												GaTill(Folket,Jesaja,2.5,false)	T0 P0 D0 G1		
 15	8	19			Hesbon	D											
-15	9	19			Dibon	D								GaTill(Folket,Jesaja,1.8,false) Fly(Folket)	T0 P0 D0 G2		
+15	9	19			Dibon	D								GaTill(Folket,Jesaja,1.8,false)	T0 P0 D0 G1		
 16	1	20	öken	P planens platssort byts	Sela	D	dag	P	Folket,Männen,Hesbon	P							
 16	2	20			Hesbon	D								GaTill(Folket,Jesaja,1.8,false)	T0 P0 D0 G1		
 16	3	20			Babylon	P	kväll/natt	P			Männen						
@@ -344,10 +344,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	14	22												GaTill(Folket,Jesaja,1.8,false)	T0 P0 D0 G1		
 18	1	22			?Babylon	?											ort_osaker
 18	2	22			Babylon	P								Vand(Gud,Jesaja)	T0 P0 D0 G2		
-18	3	22												Over(Gud,None) Vand(Gud,Jesaja)	T0 P0 D0 G2		
+18	3	22												Vand(Gud,Jesaja)	T0 P0 D0 G1		
 18	4	22									Gud						
 18	5	22												Over(Gud,Some(Ge)) Over(Gud,Some(Befalla)) Over(Gud,Some(Ta))	T0 P0 D0 G3		
-18	6	22												Over(Folket,Some(AtaSta))	T0 P0 D0 G1		
+18	6	22															
 18	7	22			?Babylon	?											ort_osaker
 19	1	23	havet	P planens platssort byts	Egypten	P	dag	P	Egypten,Egyptens	P				GaTill(Egypten,Jesaja,1.8,false)	T0 P0 D0 G1		
 19	2	23									Gud						
@@ -367,7 +367,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	16	24												Over(Egyptens,Some(Rad)) Min(Egyptens,-1) Over(Egyptens,Some(Rad)) Min(Egyptens,-1)	T0 P0 D0 G2		
 19	17	24												Over(Juda,Some(Rad)) Min(Juda,-1)			
 19	18	24												Vand(Egyptens,Jesaja)	T0 P0 D0 G1		
-19	19	24												Over(Egyptens,Some(AtaSta))	T0 P0 D0 G1		
+19	19	24															
 19	20	24												Over(Egyptens,Some(Skrika)) Vand(Egyptens,Jesaja) GaTill(Juda,Jesaja,0.7,true)	T0 P0 D0 G3		
 19	21	24												Vand(Egypten,Jesaja)	T0 P0 D0 G1		
 19	22	24												Over(Egyptens,Some(Befalla)) Over(Egypten,Some(Befalla))	T0 P0 D0 G2		
@@ -393,7 +393,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	11	25			?Asdod	?					Någon						ort_osaker
 21	12	25			Asdod	P					Väktaren						
 21	13	25			?Asdod	?								Over(Väktaren,Some(SittaMark))	T0 P0 D0 G1		ort_osaker
-21	14	25												GaTill(Invånarna,Jesaja,1.8,false) Fly(Invånarna)	T0 P0 D0 G3		ort_osaker
+21	14	25												GaTill(Invånarna,Jesaja,1.8,false)	T0 P0 D0 G2		ort_osaker
 21	15	25			Asdod	P								Fly(Invånarna)	T0 P0 D0 G1		
 21	16	25			?Asdod	?					Gud						ort_osaker
 21	17	25									Gud						ort_osaker
@@ -439,16 +439,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	15	29															
 23	16	29												Over(Folket,Some(Ta)) GaTill(Folket,Jesaja,2.5,false) Over(Folket,Some(Skrika)) GaTill(Mannen,Jesaja,1.8,false)	T0 P0 D0 G4		
 23	17	30	stad	T texten: någon går dit	Tyrus	P	dag	P	Kvinnorna,Folket,Köparen,Prästen,Mannen,Folken	P				Vand(Kvinnorna,Jesaja)	T0 P0 D0 G1		
-23	18	30												Over(Kvinnorna,Some(AtaSta)) GaTill(Kvinnorna,Jesaja,2.5,false) Over(Kvinnorna,None)	T0 P0 D0 G3		
+23	18	30												GaTill(Kvinnorna,Jesaja,2.5,false)	T0 P0 D0 G1		
 24	1	30												Vand(Folket,Jesaja)	T0 P0 D0 G1		
 24	2	30												GaTill(Prästen,Jesaja,2.5,false)	T0 P0 D0 G1		
 24	3	30															
 24	4	30															
 24	5	30															
-24	6	30												Over(Folket,None)	T0 P0 D0 G2		
+24	6	30															
 24	7	30															
 24	8	30															
-24	9	30												Over(Folket,Some(AtaSta))	T0 P0 D0 G1		
+24	9	30															
 24	10	30															
 24	11	30												Over(Mannen,Some(Skrika))	T0 P0 D0 G1		
 24	12	30															
@@ -457,7 +457,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	15	31															
 24	16	31									Sångarna						
 24	17	31															
-24	18	31												Fly(Folket) GaTill(Folket,Jesaja,1.2,false) Over(Folket,Some(Knaboja)) GaTill(Folket,Jesaja,1.8,false)	T0 P0 D0 G3		
+24	18	31												GaTill(Folket,Jesaja,1.2,false) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		
 24	19	31															
 24	20	31															
 24	21	31															
@@ -501,8 +501,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	3	35									Gud						
 27	4	35									Gud						
 27	5	35									Gud						
-27	6	35												Over(ormen,Some(Befalla))	T0 P0 D0 G2		
-27	7	35												GaTill(Israel,Jesaja,0.9,false) Over(Israel,Some(Befalla)) GaTill(Israel,Jesaja,0.9,false) Over(Israel,Some(Befalla))	T0 P0 D0 G2		
+27	6	35												Over(ormen,Some(Befalla))	T0 P0 D0 G1		
+27	7	35												GaTill(Israel,Jesaja,0.9,false) Over(Israel,Some(Befalla))	T0 P0 D0 G1		
 27	8	35												Vand(Kvinnorna,Jesaja) Storm(1.0)	T0 P0 D0 G2		
 27	9	35												Over(Israel,Some(Ta))	T0 P0 D0 G1		
 27	10	36	öken	P planens platssort byts	Jerusalem	P	dag	P	Sångarna,Kvinnorna	P				Over(Sångarna,Some(Ligga)) Over(Sångarna,Some(AtaSta))	T0 P0 D0 G2		
@@ -512,7 +512,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 28	1	39	äng	P planens platssort byts	Jerusalem	P	dag	P	Efraim,Egyptens	P							
 28	2	39												Storm(1.0) Over(Egyptens,Some(Befalla))	T0 P0 D0 G1		
 28	3	39															
-28	4	39												Vand(Egyptens,Jesaja)	T0 P0 D0 G1		
+28	4	39															
 28	5	39															
 28	6	40	stad	T texten: någon går dit	Jerusalem	P	dag	P	Profeten,Prästen,Bespottarna,Jesaja,De som stod där,Folket	P							
 28	7	40															
@@ -638,7 +638,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	12	48									Gud						
 33	13	48									Gud						
 33	14	48									Männen						
-33	15	48												GaTill(Dåren,Bespottarna,2.5,false) Vand(Dåren,Bespottarna) Over(Dåren,Some(Ta))	T0 P0 D0 G3		
+33	15	48												Vand(Dåren,Bespottarna) Over(Dåren,Some(Ta))	T0 P0 D0 G2		
 33	16	48															
 33	17	48															
 33	18	48									Någon						
@@ -647,7 +647,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	21	48												GaTill(Folket,Bespottarna,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 33	22	48												GaTill(Kungen,Bespottarna,1.8,false)	T0 P0 D0 G1		
 33	23	48															
-33	24	48												Over(Invånarna,None)	T0 P0 D0 G1		
+33	24	48												Over(Folket,None)			subjekt_rattat
 34	1	48												GaTill(Invånarna,Bespottarna,1.8,false) Vand(Invånarna,Bespottarna)	T0 P0 D0 G3		
 34	2	48															
 34	3	48															
@@ -795,7 +795,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 40	28	55															
 40	29	55												GaTill(Hantverkaren,Hiskia,0.9,false) Over(Hantverkaren,Some(Ge))	T0 P0 D0 G1		
 40	30	55												GaTill(Deäldste,Hiskia,1.2,false) Over(Deäldste,Some(Knaboja))	T0 P0 D0 G1		
-40	31	55												Vand(Deäldste,Hiskia) Over(Deäldste,Some(Bara)) GaTill(Deäldste,Hiskia,1.3,true) GaTill(Deäldste,Hiskia,2.5,false)	T0 P0 D0 G4		
+40	31	55												Over(Deäldste,Some(Bara)) GaTill(Deäldste,Hiskia,1.3,true) GaTill(Deäldste,Hiskia,2.5,false)	T0 P0 D0 G3		
 41	1	55									Gud						
 41	2	55									Gud						
 41	3	55									Gud						
@@ -834,7 +834,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 42	7	55									Gud						
 42	8	55									Gud						
 42	9	55									Gud						
-42	10	55													T0 P0 D0 G1		
+42	10	55															
 42	11	55			Sela	D								Over(Gud,Some(Bara)) Over(Gud,None) Over(Gud,Some(Skrika))	T0 P0 D0 G4		
 42	12	55			Jerusalem	P								Vand(Gud,Hiskia)	T0 P0 D0 G1		
 42	13	55												Over(Gud,Some(Skrika)) Over(Gud,Some(Ge))	T0 P0 D0 G2		
@@ -1012,11 +1012,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 50	3	61									Gud						
 50	4	61												Vand(Mannen,Hiskia) Sova(Mannen,false) Vand(Mannen,Hiskia)	T0 P0 D0 G4		
 50	5	61															
-50	6	61												Over(Gud,Some(Bara)) Over(Gud,Some(Befalla))	T0 P0 D0 G3		
+50	6	61												Over(Gud,Some(Bara))	T0 P0 D0 G1		
 50	7	61												Over(Gud,Some(Rora))	T0 P0 D0 G1		
 50	8	61													T0 P0 D0 G3		
 50	9	61												Over(Gud,Some(Rora))	T0 P0 D0 G1		
-50	10	61												Over(Öborna,Some(Rad)) Min(Öborna,-1)	T0 P0 D0 G1		
+50	10	61															
 50	11	61												Over(Öborna,Some(Ligga))	T0 P0 D0 G2		
 51	1	62	äng	P planens platssort byts	Babylon	P	dag	P	Rahab	P	Gud						
 51	2	62									Gud						
@@ -1110,8 +1110,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 56	10	66									Gud						
 56	11	66									Gud						
 56	12	66					morgon	P			watchmen (eng)						
-57	1	66					dag	P							T0 P0 D0 G1		
-57	2	66												GaTill(Folket,Främlingen,2.5,false) Over(Folket,Some(SittaMark))	T0 P0 D0 G3		
+57	1	66					dag	P									
+57	2	66												Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
 57	3	66									Gud						
 57	4	66									Gud						
 57	5	66									Gud						
@@ -1149,7 +1149,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 59	2	66															
 59	3	66												Vand(Gud,Främlingen) Over(Gud,Some(Bara))	T0 P0 D0 G2		
 59	4	66												Vand(Folket,Främlingen) GaTill(Folket,Främlingen,2.5,false)	T0 P0 D0 G2		
-59	5	66												Over(Folket,Some(AtaSta)) Over(Folket,Some(Ligga)) GaTill(Folket,Främlingen,1.8,false)	T0 P0 D0 G3		
+59	5	66												Over(Folket,Some(Ligga)) GaTill(Folket,Främlingen,1.8,false)	T0 P0 D0 G2		
 59	6	66															
 59	7	66												GaTill(Folket,Främlingen,1.3,true)	T0 P0 D0 G1		
 59	8	66															
@@ -1159,16 +1159,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 59	12	66												Vand(Folket,Främlingen) GaTill(Folket,Främlingen,1.8,false) Vand(Folket,Främlingen)	T0 P0 D0 G3		
 59	13	66												GaTill(Folket,Främlingen,2.5,false)	T0 P0 D0 G1		
 59	14	66												Over(Folket,None)	T0 P0 D0 G1		
-59	15	66												Vand(Folket,Främlingen)	T0 P0 D0 G1		
+59	15	66															
 59	16	66												Min(Folket,-1) Over(Gud,Some(Rora))	T0 P0 D0 G1		
 59	17	66												Kla(Mannen) Over(Mannen,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark))			
 59	18	66													T0 P0 D0 G1		
 59	19	66												Over(Folket,Some(Rad)) Min(Folket,-1) Over(Fienden,Some(Befalla)) Min(Fienden,1)	T0 P0 D0 G2		
-59	20	66			?Babylon	?								GaTill(Jakob,Främlingen,1.8,false) Vand(Jakob,Främlingen)	T0 P0 D0 G2		ort_osaker
+59	20	66			?Babylon	?								GaTill(Jakob,Främlingen,1.8,false) Vand(Jakob,Främlingen)	T0 P0 D0 G1		ort_osaker
 59	21	66			Babylon	P					Gud						
 60	1	66												Over(Jakob,None)	T0 P0 D0 G1		
 60	2	66															
-60	3	66												GaTill(Folken,Främlingen,2.5,false)	T0 P0 D0 G2		
+60	3	66												GaTill(Folken,Främlingen,2.5,false)	T0 P0 D0 G1		
 60	4	66												Kom(Folken) GaTill(Folken,Främlingen,1.8,false)	T0 P0 D0 G3		
 60	5	66												Over(Folken,Some(Rad)) Min(Folken,-1)	T0 P0 D0 G1		
 60	6	66			?Babylon	?								GaTill(Folken,Främlingen,0.9,false) Over(Folken,Some(Ge)) GaTill(Folket,Främlingen,1.8,false) Vand(Folket,Främlingen)	T0 P0 D0 G3		ort_osaker
@@ -1221,7 +1221,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 63	8	67									Gud			Vand(Gud,Främlingen)	T0 P0 D1 G0		
 63	9	67												Over(Gud,Some(Bara))	T0 P0 D0 G3		
 63	10	67												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
-63	11	67												GaTill(Mannen,Främlingen,1.8,false) Vand(Mannen,Främlingen) GaTill(Mannen,Främlingen,2.5,false) GaTill(Mannen,Främlingen,0.8,false) Over(Mannen,Some(Rora))	T0 P0 D0 G4		
+63	11	67												GaTill(Mannen,Främlingen,1.8,false) Vand(Mannen,Främlingen)	T0 P0 D0 G2		
 63	12	67												GaTill(Mose,Främlingen,2.5,false)	T0 P0 D0 G1		
 63	13	68	öken	P planens platssort byts	Babylon	P	dag	P	Mose	P				GaTill(Mose,Främlingen,2.5,false)	T0 P0 D0 G1		
 63	14	69	dal	T texten: någon går dit	Babylon	P	dag	P	Folket,Abraham,Israel	P				GaTill(Folket,Främlingen,2.5,false)	T0 P0 D0 G1		
@@ -1233,7 +1233,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 64	1	69												GaTill(Folket,Främlingen,1.8,false)	T0 P0 D0 G1		
 64	2	69												Over(Folket,Some(Rad)) Min(Folket,-1)	T0 P0 D0 G1		
 64	3	70	berg	T texten: någon går dit	Babylon	P	dag	P		P							
-64	4	70												Vand(Gud,Främlingen)	T0 P0 D0 G1		
+64	4	70															
 64	5	70													T0 P0 D0 G2		
 64	6	70															
 64	7	70												Over(Gud,Some(Bara))	T0 P0 D0 G1		

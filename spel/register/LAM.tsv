@@ -5,7 +5,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	4	1												Over(Sionsdotter,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 1	5	1															ort_saknas
 1	6	1												Fly(Sionsdotter)	T0 P0 D0 G1		ort_saknas
-1	7	1												Over(Sionsdotter,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
+1	7	1															ort_saknas
 1	8	1												Vand(Sionsdotter,Barnen)	T0 P0 D0 G1		ort_saknas
 1	9	1															ort_saknas
 1	10	1												GaTill(Fienden,Sionsdotter,2.5,false)	T0 P0 D0 G1		ort_saknas
@@ -67,19 +67,19 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	22	1															ort_saknas
 3	23	1															ort_saknas
 3	24	1												Vand(Mannen,Sionsdotter)	T0 P0 D0 G2		ort_saknas
-3	25	1												Vand(Mannen,Sionsdotter) GaTill(Mannen,Sionsdotter,2.5,false)	T0 P0 D0 G2		ort_saknas
+3	25	1															ort_saknas
 3	26	1												Vand(Mannen,Sionsdotter)	T0 P0 D0 G1		ort_saknas
 3	27	1												Over(Mannen,Some(Bara))	T0 P0 D0 G1		ort_saknas
 3	28	1												Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
 3	29	1															ort_saknas
-3	30	1												Vand(Mannen,Sionsdotter) GaTill(Mannen,Sionsdotter,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+3	30	1												Vand(Mannen,Sionsdotter)	T0 P0 D0 G1		ort_saknas
 3	31	1															ort_saknas
 3	32	1															ort_saknas
 3	33	1															ort_saknas
 3	34	1															ort_saknas
 3	35	1															ort_saknas
 3	36	1															ort_saknas
-3	37	1												Vand(Mannen,Sionsdotter)	T0 P0 D0 G1		ort_saknas
+3	37	1															ort_saknas
 3	38	1															ort_saknas
 3	39	1															ort_saknas
 3	40	1												Vand(Mannen,Sionsdotter)	T0 P0 D0 G1		ort_saknas
@@ -111,13 +111,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	66	1															ort_saknas
 4	1	1												Over(Folket,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 4	2	1															ort_saknas
-4	3	1												Over(Folket,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
+4	3	1															ort_saknas
 4	4	1												Over(Folket,Some(BeLyft))	T0 P0 D0 G1		ort_saknas
-4	5	1												Over(Folket,Some(AtaSta)) Over(Folket,Some(Ligga))	T0 P0 D0 G2		ort_saknas
+4	5	1												Over(Folket,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 4	6	1												GaTill(Folket,Sionsdotter,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		ort_saknas
 4	7	1															ort_saknas
 4	8	1															ort_saknas
-4	9	1												Over(Folket,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+4	9	1															ort_saknas
 4	10	1												GaTill(Folket,Sionsdotter,2.5,false)	T0 P0 D0 G1		ort_saknas
 4	11	1															ort_saknas
 4	12	1															ort_saknas
@@ -129,7 +129,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	18	1															ort_saknas
 4	19	2	öken	T texten: någon går dit		-	dag	P	De äldste,Edom,Juda,Jungfrurna,Kvinnorna	P							ort_saknas
 4	20	2												GaTill(Deäldste,Sionsdotter,0.8,false) Over(Deäldste,Some(Rora)) Vand(Deäldste,Sionsdotter)	T0 P0 D0 G2		ort_saknas
-4	21	2												Over(Edom,None) GaTill(Edom,Sionsdotter,1.8,false)	T0 P0 D0 G2		ort_saknas
+4	21	2												Over(Edom,None) GaTill(Edom,Sionsdotter,1.8,false)	T0 P0 D0 G1		ort_saknas
 4	22	2															ort_saknas
 5	1	2															ort_saknas
 5	2	2															ort_saknas

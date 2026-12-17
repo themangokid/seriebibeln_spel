@@ -14,7 +14,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	13	1												GaTill(Jona,Befälhavaren,1.8,false) Storm(1.0)	T0 P0 D0 G1		
 1	14	1									Sjömännen			Over(Sjömännen,Some(Skrika)) Vand(Sjömännen,Befälhavaren)	T0 P0 D2 G0		
 1	15	1															
-1	16	1												GaTill(Sjömännen,Befälhavaren,0.9,false) Over(Sjömännen,Some(Ge)) Over(Sjömännen,Some(AtaSta)) GaTill(Sjömännen,Befälhavaren,0.9,false) Over(Sjömännen,Some(Ge))	T0 P0 D0 G3		
+1	16	1												GaTill(Sjömännen,Befälhavaren,0.9,false) Over(Sjömännen,Some(Ge)) GaTill(Sjömännen,Befälhavaren,0.9,false) Over(Sjömännen,Some(Ge))	T0 P0 D0 G2		
 2	1	1										fisk*2					
 2	2	1										fisk*2		Over(Jona,Some(Be))			
 2	3	1									Jona			Vand(Jona,Befälhavaren)	T0 P0 D1 G0		
@@ -41,7 +41,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	3	3			Jafo	P					Jona						
 4	4	3									Gud						
 4	5	3										hydda*1		Over(Jona,Some(SittaMark)) Over(Gud,Some(SittaMark))	T0 P0 D0 G3		
-4	6	3												Over(Gud,Some(Ge)) Over(Gud,Some(AtaSta))	T0 P0 D0 G3		
+4	6	3												Over(Gud,Some(Ge))	T0 P0 D0 G2		
 4	7	3					morgon	T									
 4	8	3									Jona			Vand(Jona,Gud)	T0 P0 D1 G0		
 4	9	3									Gud,Jona			Vand(Jona,Gud)	T0 P0 D1 G0		

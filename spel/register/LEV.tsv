@@ -122,7 +122,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	17	1									Gud						ort_saknas
 6	18	1									Gud						ort_saknas
 6	19	1													T0 P0 D0 G1		ort_saknas
-6	20	1									Gud			Over(Gud,Some(Bara)) Over(Gud,Some(AtaSta))	T0 P0 D2 G0		ort_saknas
+6	20	1									Gud			Over(Gud,Some(Bara))	T0 P0 D1 G0		ort_saknas
 6	21	1									Gud						ort_saknas
 6	22	1									Gud						ort_saknas
 6	23	1									Gud						ort_saknas
@@ -143,7 +143,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	8	1									Gud						ort_saknas
 7	9	1									Gud						ort_saknas
 7	10	1									Gud						ort_saknas
-7	11	1												Over(Mannen,Some(AtaSta))	T0 P0 D0 G1		ort_saknas
+7	11	1															ort_saknas
 7	12	1									Gud						ort_saknas
 7	13	1									Gud						ort_saknas
 7	14	1									Gud						ort_saknas
@@ -177,16 +177,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	4	1															ort_saknas
 8	5	1									Mose			Vand(Mose,Gud)	T0 P0 D1 G0		ort_saknas
 8	6	1												GaTill(Mose,Aron,2.5,false) GaTill(Mose,Aron,0.8,false) Over(Mose,Some(Rora))	T1 P0 D0 G1		ort_saknas
-8	7	1												Over(Mose,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark)) Over(Mose,Some(SittaMark)) Over(Mose,Some(AtaSta))	T0 P0 D0 G6		ort_saknas
+8	7	1												Over(Mose,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark)) Over(Mose,Some(SittaMark))	T0 P0 D0 G5		ort_saknas
 8	8	1												Over(Mose,Some(SittaMark)) Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	9	1												Over(Mose,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
-8	10	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 P0 D0 G1		ort_saknas
+8	10	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 P0 D0 G0		ort_saknas
 8	11	1												Over(Mose,Some(Ge))	T0 P1 D0 G0		ort_saknas
 8	12	1												Over(Mose,Some(Rora))	T0 P0 D0 G1		ort_saknas
 8	13	1												GaTill(Mose,Aron,2.5,false) Over(Mose,Some(SittaMark))	T1 P0 D0 G2		ort_saknas
 8	14	1												Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	15	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
-8	16	1												Over(Mose,Some(Ta)) Over(Mose,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
+8	16	1												Over(Mose,Some(Ta))	T0 P0 D0 G1		ort_saknas
 8	17	1															ort_saknas
 8	18	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	19	1												Over(Aron,Some(Ta))	T0 P0 D0 G1		ort_saknas
@@ -195,12 +195,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	22	1												GaTill(Aron,Mose,2.5,false) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	23	1												Over(Aron,Some(Ta)) Over(Mose,Some(Ta))	T1 P0 D0 G1		ort_saknas
 8	24	1												Over(Mose,Some(Ge))	T0 P0 D0 G2		ort_saknas
-8	25	1												Over(Mose,Some(Ta)) Over(Aron,Some(SittaMark))	T0 P1 D0 G1 Aron→Mose		ort_saknas,subjekt_rattat
+8	25	1												Over(Mose,Some(Ta))	T0 P1 D0 G0 Aron→Mose		ort_saknas,subjekt_rattat
 8	26	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	27	1															ort_saknas
-8	28	1												Over(Mose,Some(Ta)) Over(Mose,Some(AtaSta))	T1 P0 D0 G1		ort_saknas
+8	28	1												Over(Mose,Some(Ta))	T1 P0 D0 G0		ort_saknas
 8	29	1												Over(Mose,Some(Ta))	T1 P0 D0 G0		ort_saknas
-8	30	1												Over(Mose,Some(Ta)) Over(Mose,Some(Ge))	T1 P0 D0 G1		ort_saknas
+8	30	1												Over(Mose,Some(Ta)) Over(Mose,Some(Ge))	T1 P0 D0 G0		ort_saknas
 8	31	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
 8	32	1									Mose						ort_saknas
 8	33	1									Mose						ort_saknas
@@ -455,7 +455,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	31	1									Gud						ort_saknas
 15	32	1									Gud						ort_saknas
 15	33	1									Gud						ort_saknas
-16	1	1												Over(Folket,Some(Ligga)) GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		ort_saknas
+16	1	1												GaTill(Folket,Mose,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		ort_saknas
 16	2	1									Gud						ort_saknas
 16	3	1									Gud						ort_saknas
 16	4	1									Gud						ort_saknas

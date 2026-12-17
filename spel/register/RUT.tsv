@@ -16,7 +16,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	15	2									Noomi			Vand(Noomi,Juda)	T0 P0 D1 G0		ort_saknas
 1	16	2									Rut			Vand(Rut,Noomi)	T0 P0 D1 G0		ort_saknas
 1	17	2									Rut						ort_saknas
-1	18	2												Vand(Rut,Noomi) Over(Rut,None) GaTill(Rut,Noomi,1.8,false)	T0 P2 D0 G1		ort_saknas
+1	18	2												Vand(Rut,Noomi) Over(Rut,None) GaTill(Rut,Noomi,1.8,false)	T0 P2 D0 G0		ort_saknas
 1	19	3	stad	T texten: någon går dit	Betlehem	P	dag	P	Kvinnorna,Noomi,Rut	P	Kvinnorna			Vand(Kvinnorna,Noomi)	T0 P0 D1 G0		
 1	20	3									Noomi			Vand(Noomi,OrpaochRut)	T0 P0 D1 G0		
 1	21	3									Noomi						
@@ -62,7 +62,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	16	5									Noomi			GaTill(Noomi,Boas,1.8,false) Vand(Noomi,Boas)	T0 P0 D2 G1		
 3	17	5									Rut						
 3	18	5									Noomi			Vand(Noomi,Boas)	T0 P0 D1 G0		
-4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			GaTill(Boas,Mannen,1.8,false) Over(Boas,Some(SittaMark))	T0 P1 D0 G1		
+4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			GaTill(Boas,Mannen,1.8,false) Over(Boas,Some(SittaMark))	T0 P1 D0 G0		
 4	2	6									Boas			Over(Boas,Some(Ta)) Vand(Boas,Mannen) Over(OrpaochRut,Some(SittaMark))	T0 P0 D2 G1		
 4	3	6									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		
 4	4	6									Boas,Lösaren			Vand(Lösaren,Boas)	T0 P0 D1 G0		
@@ -77,7 +77,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	13	7												Over(Boas,Some(Ta)) Over(Boas,Some(Ligga)) Over(Boas,Some(Bara))	T1 P1 D0 G1		
 4	14	7									Kvinnorna			Vand(Kvinnorna,Noomi)	T0 P0 D1 G0		
 4	15	7									Kvinnorna						
-4	16	7												Over(Noomi,Some(Ta)) GaTill(Noomi,Boas,0.8,false) Over(Noomi,Some(Rora))	T1 P0 D0 G1		
+4	16	7												Over(Noomi,Some(Ta)) GaTill(Noomi,Boas,0.8,false) Over(Noomi,Some(Rora))	T1 P0 D0 G0		
 4	17	7									Kvinnorna			Vand(Kvinnorna,Boas)	T0 P0 D1 G0		
 4	18	7															
 4	19	7															

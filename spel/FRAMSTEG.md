@@ -98,7 +98,7 @@ Markus spelat: repliker som visas helt       ███████████�
 ```
 regin genom alla böcker utan panik           ████████████████████ 100 %   (66 böcker, 31170 takter, panik 0)
 Jesus bara i hans egna texter                ████████████████████ 100 %   (Jesus i GT: 0 takter)
-hela böcker fysikprovade utan fel            ████████████████░░░░  82 %   (66 provade, 54 utan fel; ut/fysik_bocker.tsv)
+hela böcker fysikprovade utan fel            █████████████████░░░  86 %   (66 provade, 57 utan fel; ut/fysik_bocker.tsv)
 ```
 
 ## Förståelse av orden
@@ -106,8 +106,8 @@ hela böcker fysikprovade utan fel            ███████████�
 ```
 kända ord, NT berättelse                     ███████████████░░░░░  73 %
 kända ord, GT                                ██████████████░░░░░░  68 %
-berättande verser med någon handling         █████████████████░░░  87 %
-berättande verser med kroppslig handling     ██████████░░░░░░░░░░  49 %
+berättande verser med någon handling         █████████████████░░░  86 %
+berättande verser med kroppslig handling     ██████████░░░░░░░░░░  48 %
 brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
 berättande verser med känd plats             ██████████████░░░░░░  70 %
 ```
