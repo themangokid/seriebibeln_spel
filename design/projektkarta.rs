@@ -151,4 +151,5 @@ pub const OMGANGEN_GJORT: &[&str] = &[
     "Mätprovet mäter nu också GT-berättelsen (1 Mos – Ester): 75,6 % med bara våra regler, 88,5 % med vittnet.",
     "Ur skärmbilderna: den som bara nämns i en bisats (\"som Jakob gav åt sin son Josef\") kommer inte längre i bild – i Joh 4:7 står kvinnan vid brunnen, inte Josef.",
     "\"Och han föll\" efter en träff är den träffade (Goljat ligger, inte David); träffas någon okänd faller ingen.",
+    "Bokförda undantag (design/syftar.rs, med skäl och vers): \"filistén\" = Goljat i 1 Sam 17 och 21–22, och stavningarna Goliat, Abigail, Bat-Seba, Rab-Sake – 1 Sam 17:49–51 går nu rätt i hela boken. Registret räknar varje rad; en rad som aldrig används fäller kedjan.",
 ];

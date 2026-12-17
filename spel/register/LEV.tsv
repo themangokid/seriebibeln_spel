@@ -184,7 +184,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	11	1												Over(Mose,Some(Ge))	T0 P1 D0 G0		ort_saknas
 8	12	1												Over(Mose,Some(Rora))	T0 P0 D0 G1		ort_saknas
 8	13	1												GaTill(Mose,Aron,2.5,false) Over(Mose,Some(SittaMark))	T1 P0 D0 G2		ort_saknas
-8	14	1												Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
+8	14	1												GaTill(Mose,Aron,2.5,false) GaTill(Mose,Aron,0.8,false) Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	15	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	16	1												Over(Mose,Some(Ta))	T0 P0 D0 G1		ort_saknas
 8	17	1															ort_saknas
@@ -200,7 +200,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	27	1															ort_saknas
 8	28	1												Over(Mose,Some(Ta))	T1 P0 D0 G0		ort_saknas
 8	29	1												Over(Mose,Some(Ta))	T1 P0 D0 G0		ort_saknas
-8	30	1												Over(Mose,Some(Ta)) Over(Mose,Some(Ge))	T1 P0 D0 G0		ort_saknas
+8	30	1												Over(Mose,Some(Ta)) GaTill(Mose,Aron,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G0		ort_saknas
 8	31	1									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		ort_saknas
 8	32	1									Mose						ort_saknas
 8	33	1									Mose						ort_saknas
@@ -229,7 +229,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	20	1												GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		ort_saknas
 9	21	1															ort_saknas
 9	22	1												Over(Aron,Some(Bara)) Over(Aron,Some(Befalla)) Sova(Aron,false) Over(Aron,None)	T1 P1 D0 G1		ort_saknas
-9	23	1												GaTill(Aron,Mose,1.8,false) Over(Aron,Some(Befalla))	T1 P0 D0 G0 Folket→Aron Folket→Aron		ort_saknas,subjekt_rattat
+9	23	1												GaTill(Mose,Aron,2.5,false) GaTill(Folket,Mose,1.8,false) Over(Aron,Some(Befalla))	T1 P0 D0 G1 Folket→Aron		ort_saknas,subjekt_rattat
 9	24	1												Vand(Folket,Mose) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
 10	1	1												Over(Folket,Some(Ta)) GaTill(Folket,Mose,0.8,false) Over(Folket,Some(Rora)) Over(Folket,Some(Bara))	T0 P0 D0 G3		ort_saknas
 10	2	1												GaTill(Aron,Mose,2.5,false) Over(Folket,Some(Ligga))	T0 P0 D0 G2		ort_saknas

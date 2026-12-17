@@ -113,9 +113,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	5									Gud						ort_saknas
 8	13	5									Gud						ort_saknas
 8	14	5									Gud						ort_saknas
-9	1	6	öken	P planens platssort byts		-	dag	P	Israel,Efraim,Egypten,Profeten,Folket,Hosea,Folken	P							ort_saknas
+9	1	6	öken	P planens platssort byts		-	dag	P	Israel,Efraim,Egypten,Folket,Profeten,Hosea,Folken	P							ort_saknas
 9	2	6												Over(Gud,Some(Ta))	T0 P0 D0 G1		ort_saknas
-9	3	6			Egypten	P								Vand(Efraim,Skökan) Over(Efraim,Some(AtaSta))	T0 P0 D0 G1 Folket→Efraim		subjekt_rattat
+9	3	6			Egypten	P								Vand(Efraim,Skökan) Over(Folket,Some(AtaSta))	T0 P0 D0 G2		
 9	4	6															
 9	5	6															
 9	6	6												Kom(Efraim) Over(Efraim,Some(Bara))			subjekt_rattat

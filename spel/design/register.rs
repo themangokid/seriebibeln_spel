@@ -24,6 +24,7 @@ pub const KOLUMNER: &[(&str, &str, &str, &str)] = &[
     ("saker", "föremålen berättaren nämner (sort*antal)", "spel/gen/foremal.rs → src/gen/textsaker.rs → Plan::saker", "T"),
     ("kommer", "resan: de som kommer gående in i en ny scen (\"X drog till Y\")", "src/regi.rs reser → H::Anlander, src/lib.rs", "T"),
     ("gor", "vad: regissörens handlingar i versen; kvitto T = subjektet står med namn vid verbet, P = han/hon/de som bara kan vara en person, D = talardatan (meningen som leder in en replik), G = gissat, R = texten rättade gissningen", "src/regi.rs subjekt, strikt_subjekt, strikt_objekt, fran_verb", "T G"),
+    ("undantag", "verser där ett bokfört undantag (design/syftar.rs) användes", "design/syftar.rs", "U"),
     ("relativ_bort", "verb direkt efter 'som' om någon som inte är en roll ('alla dem som kom'): visas inte", "src/regi.rs", "T"),
     ("doda_utan_offer", "'dödade', 'slog', 'grep' där den det gäller inte nämns i satsen: ingen gissad person läggs ner, slås eller grips", "src/regi.rs", "T"),
     ("regelsubjekt", "satser där frasreglerna fick subjektet ur texten (namn eller grupp) i stället för gissningen", "src/regi.rs regler + strikt_subjekt", "T"),

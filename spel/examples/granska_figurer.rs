@@ -47,7 +47,8 @@ fn main() {
             let roller = spel::regi::scenens_roller(&takter, k);
             scener += 1;
             let ref_ = format!("{bok} {}:{}–{}:{}", scen[0].kap, scen[0].vers, scen[scen.len() - 1].kap, scen[scen.len() - 1].vers);
-            let text: Vec<String> = scen.iter().flat_map(|t| t.delar.iter().flat_map(|d| ord(&d.text))).collect();
+            // med de bokförda undantagen (design/syftar.rs): "filistén" i 1 Sam 17 nämner Goljat
+            let text: Vec<String> = scen.iter().flat_map(|t| { let d: Vec<(String, String, String)> = t.delar.iter().map(|d| ((if d.tal { "tal" } else { "ber" }).to_string(), d.vem.clone(), d.text.clone())).collect(); spel::regi::syftar_i(bok, t.kap, t.vers, d).0.into_iter().flat_map(|x| ord(&x.2)).collect::<Vec<_>>() }).collect();
             let talare: Vec<String> = scen.iter().flat_map(|t| t.delar.iter().filter(|d| d.tal).map(|d| d.vem.clone())).collect();
             let i_plan: Vec<String> = scen.iter().flat_map(|t| plan.get(&(t.kap, t.vers)).map(|p| p.figurer.clone()).unwrap_or_default()).collect();
             let i_bild: Vec<Roll> = roller.iter().copied().filter(|r| matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && spel::utseende::har_kropp(r.info().besk)).collect();
