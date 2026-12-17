@@ -185,15 +185,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	1												Over(Mose,Some(Rora))	T0 P0 D0 G1		ort_saknas
 8	13	1												GaTill(Mose,Aron,2.5,false) Over(Mose,Some(SittaMark))	T1 P0 D0 G2		ort_saknas
 8	14	1												Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
-8	15	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T1 P0 D0 G2		ort_saknas
+8	15	1												Over(Mose,Some(Ta)) Over(Mose,Some(Rora))	T0 P0 D0 G2		ort_saknas
 8	16	1												Over(Mose,Some(Ta)) Over(Mose,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
 8	17	1															ort_saknas
 8	18	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
-8	19	1												Over(Aron,Some(Ta)) GaTill(Mose,Aron,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G1 Aron→Mose		ort_saknas,subjekt_rattat
+8	19	1												Over(Aron,Some(Ta))	T0 P0 D0 G1		ort_saknas
 8	20	1															ort_saknas
 8	21	1												GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G1		ort_saknas
 8	22	1												GaTill(Aron,Mose,2.5,false) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas
-8	23	1												Over(Aron,Some(Ta)) Over(Mose,Some(Ta))	T1 P0 D0 G1 Aron→Mose		ort_saknas,subjekt_rattat
+8	23	1												Over(Aron,Some(Ta)) Over(Mose,Some(Ta))	T1 P0 D0 G1		ort_saknas
 8	24	1												Over(Mose,Some(Ge))	T0 P0 D0 G2		ort_saknas
 8	25	1												Over(Mose,Some(Ta)) Over(Aron,Some(SittaMark))	T0 P1 D0 G1 Aron→Mose		ort_saknas,subjekt_rattat
 8	26	1												Over(Aron,Some(Ta)) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T0 P0 D0 G2		ort_saknas

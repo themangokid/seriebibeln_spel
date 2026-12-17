@@ -11,7 +11,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	10	1									Någon			Vand(Någon,Folket)	T0 P0 D1 G0		
 1	11	1															
 1	12	2	stad	T texten: någon går dit	Jerusalem	P	dag	P	Israel,Predikaren,Folket,Dårskapen,Visheten,Kungen,Dåren,Mannen,Ängeln,Männen	P							
-1	13	2												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
+1	13	2															
 1	14	2												Vand(Gud,Folket)	T0 P0 D0 G1		
 1	15	2															
 1	16	2												Vand(Gud,Folket)	T0 P0 D0 G1		
@@ -33,7 +33,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	14	2												Vand(Visheten,Folket)	T0 P0 D0 G1		
 2	15	2					dag	P						Vand(Visheten,Folket) Vand(Dåren,Folket)	T0 P0 D0 G2		
 2	16	2												GaTill(Folket,Kungen,1.8,false) Over(Folket,Some(Ligga))	T0 P0 D0 G2		
-2	17	2												Min(Dåren,1) GaTill(Dåren,Folket,0.9,false) Over(Dåren,Some(Befalla))	T0 P0 D0 G2		
+2	17	2												Min(Dåren,1)	T0 P0 D0 G1		
 2	18	2												Min(Dåren,1) GaBort(Dåren) GaTill(Dåren,Folket,1.8,false)	T0 P0 D0 G3		
 2	19	2												Vand(Dåren,Folket) GaTill(Dåren,Folket,1.8,false)	T0 P0 D0 G3		
 2	20	2															
@@ -44,7 +44,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	25	2												Over(Dåren,Some(AtaSta))	T0 P0 D0 G1		
 2	26	2												Over(Gud,Some(Rora))	T0 P0 D0 G2		
 3	1	2															
-3	2	2												GaTill(Mannen,Folket,0.7,true)	T0 P0 D0 G1		
+3	2	2												Over(Mannen,Some(Befalla))	T0 P0 D0 G1		
 3	3	2												Over(Mannen,Some(Ge)) Over(Mannen,Some(Bara))	T0 P0 D0 G2		
 3	4	2												Min(Mannen,-1)	T0 P0 D0 G1		
 3	5	2												GaTill(Mannen,Folket,0.9,false) Over(Mannen,Some(Befalla)) Kom(Mannen) Over(Mannen,Some(Ta))	T0 P0 D0 G3		
@@ -52,7 +52,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	7	2												Over(Mannen,Some(Ge)) Vand(Mannen,Folket)	T0 P0 D0 G2		
 3	8	2												Vand(Mannen,Folket) Min(Mannen,1)	T0 P0 D0 G2		
 3	9	2															
-3	10	2												Over(Gud,Some(Rora))	T0 P0 D0 G1		
+3	10	2															
 3	11	2															
 3	12	2													T0 P0 D0 G1		
 3	13	2												Over(Folket,Some(AtaSta))	T0 P0 D0 G2		
@@ -98,11 +98,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	14	2												GaTill(Kungen,Folket,1.8,false) GaTill(Kungen,Folket,2.5,false) GaTill(Kungen,Folket,1.8,false)	T0 P0 D0 G3		
 5	15	2												GaTill(Kungen,Folket,1.8,false) GaTill(Kungen,Folket,2.5,false)	T0 P0 D0 G2		
 5	16	2												Over(Kungen,Some(AtaSta))	T0 P0 D0 G1		
-5	17	2												Over(Visheten,Some(AtaSta)) GaTill(Visheten,Folket,0.9,false) Over(Visheten,Some(Ge))	T0 P0 D0 G3		
+5	17	2												Over(Visheten,Some(AtaSta))	T0 P0 D0 G2		
 5	18	2												Over(Gud,Some(AtaSta)) Over(Gud,Some(Ta))	T0 P0 D0 G3		
-5	19	2												Vand(Gud,Folket)	T0 P0 D0 G1		
+5	19	2															
 6	1	2												Vand(Gud,Folket)	T0 P0 D0 G1		
-6	2	2												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
+6	2	2															
 6	3	2												Vand(Mannen,Folket)	T0 P0 D0 G1		
 6	4	2												GaTill(Mannen,Folket,2.5,false) GaTill(Mannen,Folket,1.8,false)	T0 P0 D0 G2		
 6	5	2															
@@ -156,7 +156,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	12	2												Vand(Gud,Folket) Over(Gud,Some(Rad)) Min(Gud,-1) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G4		
 8	13	2															
 8	14	2												Vand(Folket,Mannen)	T0 P0 D0 G1		
-8	15	2												Over(Folket,Some(Befalla)) GaTill(Folket,Mannen,1.8,false) GaTill(Folket,Mannen,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G3		
+8	15	2												Over(Folket,Some(Befalla)) GaTill(Folket,Mannen,1.8,false)	T0 P0 D0 G2		
 8	16	2												Vand(Visheten,Folket)	T0 P0 D0 G2		
 8	17	2												Vand(Folket,Mannen) Vand(Gud,Folket)	T0 P0 D0 G3		
 9	1	2												Over(Gud,Some(Ligga))	T0 P0 D0 G1		
@@ -172,7 +172,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	11	2															
 9	12	2															
 9	13	2												Vand(Folket,Mannen)	T0 P0 D0 G1		
-9	14	2												GaTill(Folket,Mannen,0.9,false) Over(Folket,Some(Befalla)) Over(Folket,Some(Bara))	T0 P0 D0 G2		
+9	14	2												Over(Folket,Some(Befalla)) Over(Folket,Some(Bara))	T0 P0 D0 G2		
 9	15	2															
 9	16	2												Vand(Mannen,Folket)	T0 P0 D0 G1		
 9	17	2															

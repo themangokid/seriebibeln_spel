@@ -171,8 +171,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	12	9									Gud						
 12	13	9									Gud						
 12	14	9									Gud						
-13	1	10	öken	P planens platssort byts	Gilgal	P	dag	P	Efraim,Israel,Folket	P				Vand(Efraim,Skökan) Over(Efraim,Some(Rad)) Min(Efraim,-1) Over(Efraim,Some(Ligga))	T0 P0 D0 G3		
-13	2	10												Vand(Folket,Skökan) GaTill(Folket,Skökan,0.5,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
+13	1	10	öken	P planens platssort byts	Gilgal	P	dag	P	Efraim,Israel	P				Vand(Efraim,Skökan) Over(Efraim,Some(Rad)) Min(Efraim,-1) Over(Efraim,Some(Ligga))	T0 P0 D0 G3		
+13	2	10												Vand(Efraim,Skökan) GaTill(Efraim,Skökan,0.5,false) Over(Efraim,Some(Ge))	T0 P0 D0 G2		
 13	3	10															
 13	4	10									Gud						
 13	5	10									Gud						
@@ -186,7 +186,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	13	10									Gud						
 13	14	10									Gud						
 13	15	10									Gud						
-14	1	11	äng	P planens platssort byts	Gilgal	P	dag	P	Israel,Efraim,Folket	P	Gud						
+14	1	11	äng	P planens platssort byts	Gilgal	P	dag	P	Israel,Efraim	P	Gud						
 14	2	11									Gud						
 14	3	11									Israel,Gud						
 14	4	11									Israel						
@@ -195,4 +195,4 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	7	11									Gud						
 14	8	11									Gud						
 14	9	11									Gud			Vand(Gud,Skökan)	T0 P0 D1 G0		
-14	10	11												Vand(Gud,Skökan) GaTill(Folket,Skökan,2.5,false) GaTill(Folket,Skökan,1.2,false) Over(Folket,Some(Knaboja))	T0 P0 D0 G3		
+14	10	11												Vand(Gud,Skökan) GaTill(Efraim,Skökan,2.5,false) GaTill(Efraim,Skökan,1.2,false) Over(Efraim,Some(Knaboja))	T0 P0 D0 G3		

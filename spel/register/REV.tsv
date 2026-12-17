@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	äng	P planens platssort		-	dag	P	Johannes,Lärjungarna,Fursten,Jesus,Mannen,Ängeln,Prästerna	P				Over(Gud,Some(Ge)) Vand(Gud,Jesus)	T0 P0 D0 G2		ort_saknas
+1	1	1	äng	P planens platssort		-	dag	P	Johannes,Lärjungarna,Fursten,Jesus,Mannen,Ängeln,Prästerna	P				Vand(Gud,Jesus)	T0 P0 D0 G1		ort_saknas
 1	2	1												Vand(Gud,Jesus)	T0 P0 D0 G1		ort_saknas
 1	3	1												Over(Lärjungarna,Some(Bara)) Vand(Lärjungarna,Jesus) Over(Lärjungarna,Some(Bara)) Over(Lärjungarna,None)	T0 P0 D0 G4		ort_saknas
 1	4	1												GaTill(Johannes,Jesus,1.8,false)	T0 P0 D0 G1		ort_saknas
@@ -98,14 +98,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	1	3	äng	P planens platssort byts	Efesus	P	dag	P	Änglarna,Själarna,Befälhavarna,Kungarna	P	Det levande väsendet						
 6	2	3												Vand(Detlevandeväsendet,Änglarna) Over(Detlevandeväsendet,Some(SittaMark)) GaTill(Änglarna,Mannen,2.5,false)	T0 P0 D0 G3		
 6	3	3									Det levande väsendet						
-6	4	3												GaTill(Änglarna,Mannen,1.8,false) Over(Änglarna,Some(SittaMark)) Over(Änglarna,Some(Ta)) GaTill(Änglarna,Mannen,0.9,false) Over(Änglarna,Some(Befalla))	T0 P0 D0 G4		
+6	4	3												GaTill(Änglarna,Mannen,1.8,false) Over(Änglarna,Some(SittaMark)) Over(Änglarna,Some(Ta)) Over(Änglarna,Some(Befalla))	T0 P0 D0 G4		
 6	5	3									Det levande väsendet						
 6	6	3									Rösten						
 6	7	3									Det levande väsendet						
 6	8	3												Vand(Änglarna,Mannen) Over(Änglarna,Some(SittaMark))	T0 P0 D0 G2		
 6	9	3												Over(Änglarna,Some(Ge)) Vand(Änglarna,Mannen) Over(Änglarna,Some(Ta))	T0 P0 D0 G3		
 6	10	3									Själarna			Over(Själarna,Some(Skrika)) Vand(Själarna,Änglarna)	T0 P0 D2 G0		
-6	11	3												Over(Själarna,Some(SittaMark)) Over(Änglarna,Some(Ligga))	T0 P0 D0 G2		
+6	11	3												Over(Själarna,Some(SittaMark)) Over(Själarna,Some(Befalla))	T0 P0 D0 G2		
 6	12	3												Vand(Änglarna,Mannen) Over(Änglarna,Some(Ge))	T0 P0 D0 G2		
 6	13	3												Over(Änglarna,Some(Knaboja))			
 6	14	3															
@@ -146,7 +146,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	2	6												GaTill(Ängeln,Änglarna,0.8,false) Over(Ängeln,Some(Rora)) Sova(Ängeln,false) Over(Ängeln,None)	T0 P0 D0 G2		
 9	3	6															
 9	4	6															
-9	5	6												GaTill(Folket,Änglarna,0.9,false) Over(Folket,Some(Befalla)) GaTill(Folket,Änglarna,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G2		
+9	5	6															
 9	6	6												Fly(Folket)	T0 P0 D0 G1		
 9	7	6															
 9	8	6															
@@ -186,7 +186,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	10	8												Over(Folket,None) Vand(Folket,Ängeln) GaTill(Folket,Ängeln,0.9,false) Over(Folket,Some(Befalla)) Over(Folket,None)	T0 P0 D0 G4		
 11	11	8												Sova(Folket,false) Over(Folket,None) GaTill(Folket,Ängeln,1.8,false) Vand(Folket,Ängeln)	T0 P0 D0 G3		
 11	12	8									Gud			Vand(Gud,Ängeln) Sova(Folket,false) Over(Folket,None) Vand(Folket,Ängeln)	T0 P0 D1 G2		
-11	13	8												Over(Ängeln,Some(Ligga)) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G1		
+11	13	8												Over(Folket,Some(Befalla)) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G1		
 11	14	8															
 11	15	8									Rösterna			Over(Rösterna,Some(Skrika)) Vand(Rösterna,Ängeln)	T0 P0 D2 G0		
 11	16	8												Over(Gud,Some(SittaMark)) Over(Gud,Some(Knaboja))	T0 P0 D0 G1		
@@ -199,7 +199,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	4	9												GaTill(Kvinnan,Ängeln,2.5,false) GaTill(Kvinnan,Ängeln,0.9,false) Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		
 12	5	9												Over(Kvinnan,Some(Bara))	T0 P0 D0 G1		
 12	6	9												Fly(Kvinnan)	T0 P0 D0 G1		
-12	7	9												GaTill(Kvinnan,Ängeln,0.9,false) Over(Kvinnan,Some(Befalla)) GaTill(Kvinnan,Ängeln,0.9,false) Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		
+12	7	9												Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		
 12	8	9															
 12	9	9															
 12	10	9					kväll/natt	P			Rösten						
@@ -209,18 +209,18 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	14	9												Over(Kvinnan,Some(AtaSta))	T0 P0 D0 G1		
 12	15	10	äng	P planens platssort byts	Sodom	P	dag	P	Kvinnan,De äldste	P							
 12	16	10												GaTill(Kvinnan,Ängeln,0.8,false) Over(Kvinnan,Some(Rora))	T0 P0 D0 G1		
-12	17	10												GaTill(Deäldste,Ängeln,2.5,false) GaTill(Deäldste,Ängeln,0.9,false) Over(Deäldste,Some(Befalla)) Over(Deäldste,Some(Bara))	T0 P0 D0 G3		
-12	18	11	havet	T texten: någon går dit	Sodom	P	dag	P	De äldste,Folket,Tillbedjarna,Ängeln	P							
+12	17	10												GaTill(Deäldste,Ängeln,2.5,false) Over(Deäldste,Some(Befalla)) Over(Deäldste,Some(Bara))	T0 P0 D0 G3		
+12	18	11	havet	T texten: någon går dit	Sodom	P	dag	P	De äldste,Folket,Tillbedjarna	P							
 13	1	11												Vand(Deäldste,Ängeln)	T0 P0 D0 G1		
 13	2	11												Vand(Deäldste,Ängeln)	T0 P0 D0 G1		
 13	3	11												Vand(Deäldste,Ängeln) Min(Folket,-1)	T0 P0 D0 G1		
 13	4	11									Tillbedjarna			GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja)) GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja)) Vand(Tillbedjarna,Ängeln)	T0 P0 D3 G0		
 13	5	11												Vand(Tillbedjarna,Ängeln) Over(Tillbedjarna,Some(Bara))	T0 P0 D0 G2		
 13	6	11												Over(Gud,None)	T0 P0 D0 G1		
-13	7	11												GaTill(Tillbedjarna,Ängeln,0.9,false) Over(Tillbedjarna,Some(Befalla)) GaTill(Tillbedjarna,Ängeln,0.9,false) Over(Tillbedjarna,Some(Befalla))	T0 P0 D0 G2		
+13	7	11												Over(Tillbedjarna,Some(Befalla)) GaTill(Tillbedjarna,Ängeln,0.9,false) Over(Tillbedjarna,Some(Befalla))	T0 P0 D0 G2		
 13	8	11												Over(Tillbedjarna,None) GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja))	T0 P0 D0 G2		
 13	9	11												Vand(Gud,Ängeln)	T0 P0 D0 G1		
-13	10	11												Over(Ängeln,Some(Ligga))	T0 P0 D0 G1		
+13	10	11												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 13	11	11												Vand(Tillbedjarna,Ängeln)	T0 P0 D0 G1		
 13	12	11												Over(Tillbedjarna,None) GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja))	T0 P0 D0 G2		
 13	13	11												GaTill(Tillbedjarna,Ängeln,1.2,false) Over(Tillbedjarna,Some(Knaboja))	T0 P0 D0 G1		
@@ -247,7 +247,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	16	12												Over(Ängeln,Some(SittaMark))	T0 P0 D0 G1		
 14	17	12													T0 P0 D0 G1		
 14	18	12									Ängeln			Over(Ängeln,Some(Skrika)) Vand(Ängeln,Gud)	T0 P0 D2 G1		
-14	19	12												GaTill(Ängeln,Tillbedjarna,0.9,false) Over(Ängeln,Some(Befalla)) Over(Ängeln,Some(Ge)) GaTill(Ängeln,Tillbedjarna,0.9,false) Over(Ängeln,Some(Befalla))	T0 P0 D0 G3		
+14	19	12												Over(Ängeln,Some(Befalla)) Over(Ängeln,Some(Ge)) GaTill(Ängeln,Tillbedjarna,0.9,false) Over(Ängeln,Some(Befalla))	T0 P0 D0 G3		
 14	20	12													T0 P0 D0 G1		
 15	1	13	templet	P planens platssort byts	Sodom	P	dag	P	Ängeln,Tillbedjarna,Segrarna,Änglarna,Mannen	P				Vand(Ängeln,Gud)	T0 P0 D0 G1		
 15	2	13												Vand(Tillbedjarna,Ängeln) Over(Tillbedjarna,None)	T0 P0 D0 G2		
@@ -258,7 +258,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	7	13															
 15	8	13															
 16	1	14	havet	P planens platssort byts	Sodom	P	dag	P	Segrarna,Ängeln	P	Rösten						
-16	2	14												GaTill(Segrarna,Ängeln,2.5,false) GaTill(Segrarna,Ängeln,0.9,false) Over(Segrarna,Some(Befalla)) GaTill(Segrarna,Ängeln,1.2,false) Over(Segrarna,Some(Knaboja))	T0 P0 D0 G3		
+16	2	14												GaTill(Segrarna,Ängeln,2.5,false) Over(Segrarna,Some(Befalla)) GaTill(Segrarna,Ängeln,1.2,false) Over(Segrarna,Some(Knaboja))	T0 P0 D0 G3		
 16	3	14															
 16	4	14															
 16	5	14									Ängeln						
@@ -305,7 +305,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	7	17									Babylon,Gud			Vand(Gud,Ängeln)	T0 P0 D1 G0		
 18	8	17									Gud				T0 P0 D1 G0		
 18	9	17									Gud						
-18	10	17			Babylon	D					Kungarna			Over(Kungarna,None) GaTill(Kungarna,Ängeln,0.9,false) Over(Kungarna,Some(Befalla)) Vand(Kungarna,Ängeln)	T0 P0 D3 G0		
+18	10	17			Babylon	D					Kungarna			Over(Kungarna,None) Vand(Kungarna,Ängeln)	T0 P0 D2 G0		
 18	11	17			Sodom	P					Gud						
 18	12	17									Gud						
 18	13	17									Gud						
@@ -342,7 +342,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	20	18												Over(Profeten,Some(Ta)) GaTill(Profeten,Ängeln,1.2,false) Over(Profeten,Some(Knaboja))	T0 P0 D0 G2		
 19	21	18												GaTill(Folket,Ängeln,2.5,false) Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
 20	1	19	havet	P planens platssort byts	Sodom	P	dag	P	Folket,Satan,Ängeln,Folken,Själarna,Gog,Prästerna	P				Vand(Folket,Ängeln) GaTill(Folket,Ängeln,1.8,false)	T0 P0 D0 G2		
-20	2	19												GaTill(Ängeln,Profeten,0.7,true) GaTill(Satan,Ängeln,0.7,true)	T0 P0 D0 G2		
+20	2	19												Over(Ängeln,Some(Befalla)) GaTill(Satan,Ängeln,0.7,true)	T0 P0 D0 G2		
 20	3	19												GaTill(Satan,Ängeln,0.9,false) Over(Satan,Some(Befalla)) GaTill(Satan,Ängeln,0.9,false) Over(Satan,Some(Ge))	T0 P0 D0 G2		
 20	4	19												Vand(Folket,Ängeln) Over(Folket,Some(SittaMark)) Vand(Folket,Ängeln) Vand(Själarna,Ängeln)	T0 P0 D0 G4		
 20	5	19															
@@ -401,6 +401,6 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	16	26									Jesus						
 22	17	26									Den som hör,den helige Ande och Bruden			Vand(denheligeAndeochBruden,Ängeln)	T0 P0 D2 G0		
 22	18	26												Vand(denheligeAndeochBruden,Ängeln) Over(denheligeAndeochBruden,Some(Rora)) Over(Gud,Some(Rora))	T0 P0 D0 G3		
-22	19	26												Over(Gud,Some(Ta))	T0 P0 D0 G2		
+22	19	26												Over(Gud,Some(Ta))	T0 P0 D0 G1		
 22	20	26									Jesus						
 22	21	26															

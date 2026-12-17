@@ -51,7 +51,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	12	1												Over(Mannen,Some(Bara)) Vand(Mannen,Hesekiel)	T0 P0 D0 G3		ort_saknas
 3	13	1												Vand(Mannen,Hesekiel) GaTill(Mannen,Hesekiel,0.8,false) Over(Mannen,Some(Rora))	T0 P0 D0 G2		ort_saknas
 3	14	1												Over(Mannen,Some(Bara)) Over(Mannen,Some(Ta))	T0 P0 D0 G2		ort_saknas
-3	15	1												GaTill(Gestalten,Mannen,0.9,false) Over(Gestalten,Some(Befalla)) Over(Gestalten,Some(SittaMark)) Over(Gestalten,None)	T0 P0 D0 G3		ort_saknas
+3	15	1												Over(Gestalten,Some(Befalla)) Over(Gestalten,Some(SittaMark)) Over(Gestalten,None)	T0 P0 D0 G3		ort_saknas
 3	16	1												GaTill(Gestalten,Mannen,1.8,false) Vand(Gestalten,Mannen)	T0 P0 D0 G2		ort_saknas
 3	17	1									Gud						ort_saknas
 3	18	1									Gud						ort_saknas
@@ -1013,7 +1013,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 39	28	30									Gud						
 39	29	30									Gud						
 40	1	31	templet	P planens platssort byts	Egypten	P	dag	P		P					T0 P0 D0 G2		
-40	2	31												Over(Gud,Some(SittaMark))	T0 P0 D0 G2		
+40	2	31												Over(Gud,Some(SittaMark))	T0 P0 D0 G1		
 40	3	32	stad	T texten: någon går dit	Egypten	P	dag	P	Mannen	P					T0 P0 D0 G1		
 40	4	32									Mannen						
 40	5	33	templet	T texten: någon går dit	Egypten	P	dag	P	Mannen	P				Over(Mannen,Some(Ta))	T0 P0 D0 G1		

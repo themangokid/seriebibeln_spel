@@ -64,7 +64,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	12	5	stad	T texten: ny ort, samma sort	Kapernaum	P	dag	P	Lärjungarna	P				Over(Lärjungarna,None)	T0 P1 D0 G0		
 2	13	6	stad	T texten: ny ort, samma sort	Jerusalem	P	dag	P	Jesus,Lärjungarna,Judarna,Folket,Övervärden	P			Jesus	Anlander(Jesus)			
 2	14	6										oxe*2,duva*1		GaTill(Jesus,Folket,1.8,false) GaTill(Jesus,Folket,0.9,false) Over(Jesus,Some(Ge)) Over(Jesus,Some(SittaMark))	T0 P1 D0 G2		
-2	15	6										oxe*2,pengar*1,bord*1		Over(Jesus,Some(Befalla)) Min(Jesus,1) GaTill(Jesus,Övervärden,0.9,false) Over(Jesus,Some(Befalla))	T0 P0 D0 G2		
+2	15	6										oxe*2,pengar*1,bord*1		Over(Jesus,Some(Befalla)) Min(Jesus,1) Over(Jesus,Some(Befalla))	T0 P0 D0 G2		
 2	16	6									Jesus	duva*1		Vand(Jesus,Folket) GaTill(Jesus,Folket,0.9,false) Over(Jesus,Some(Ge))	T0 P0 D2 G0		
 2	17	6												GaTill(Lärjungarna,Jesus,1.8,false) Over(Lärjungarna,None)	T0 P0 D0 G2		
 2	18	6									Judarna			Vand(Judarna,Jesus)	T0 P0 D2 G0		
@@ -400,7 +400,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	3	25									Jesus			Vand(Jesus,Mannen)	T0 P0 D1 G0		
 9	4	25									Jesus						
 9	5	25									Jesus						
-9	6	25												GaTill(Jesus,Mannen,0.9,false) Over(Jesus,Some(Befalla))	T0 P1 D0 G0		
+9	6	25												Over(Jesus,Some(Befalla))	T0 P1 D0 G0		
 9	7	25									Jesus			Vand(Jesus,Mannen)	T0 P0 D1 G0		
 9	8	25									Grannarna						
 9	9	25									Mannen,Grannarna			Vand(Mannen,Jesus) Vand(Grannarna,Jesus)	T0 P0 D2 G0		
@@ -749,9 +749,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	7	43			Nasaret	D					Jesus,Soldaterna och Ämbetsmännen			Vand(Jesus,Petrus) Vand(Soldaterna,Petrus)	T0 P0 D2 G0		ort_hopp
 18	8	43			Nasaret	A					Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
 18	9	43															
-18	10	43			Jerusalem	P						svärd*1		GaTill(Översteprästenstjänare,Petrus,2.5,false) GaTill(Översteprästenstjänare,Petrus,0.9,false) Over(Översteprästenstjänare,Some(Befalla)) GaTill(Översteprästenstjänare,Petrus,0.9,false) Over(Översteprästenstjänare,Some(Befalla))	T0 P0 D0 G3		
+18	10	43			Jerusalem	P						svärd*1		GaTill(Översteprästenstjänare,Petrus,2.5,false) Over(Översteprästenstjänare,Some(Befalla)) GaTill(Översteprästenstjänare,Petrus,0.9,false) Over(Översteprästenstjänare,Some(Befalla))	T0 P0 D0 G3		
 18	11	43									Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
-18	12	43												GaTill(Jesus,Petrus,0.7,true)	T0 P0 D0 G2		
+18	12	43												Over(Jesus,Some(Befalla)) GaTill(Jesus,Petrus,0.7,true)	T0 P0 D0 G2		
 18	13	43												GaTill(Jesus,Petrus,2.5,false)	T0 P0 D0 G1		
 18	14	43												Over(Kaifas,Some(Ligga))	T0 P0 D0 G1		
 18	15	44	palats	T texten: någon går dit	Jerusalem	P	dag	P	Lärjungen,Petrus	P				GaTill(Petrus,Jesus,1.8,false)	T0 P0 D0 G1		
@@ -761,7 +761,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	19	45															
 18	20	45									Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
 18	21	45									Jesus						
-18	22	45									Ämbetsmännen			Over(Ämbetsmännen,None) GaTill(Ämbetsmännen,Petrus,0.9,false) Over(Ämbetsmännen,Some(Befalla)) Vand(Ämbetsmännen,Petrus)	T0 P0 D3 G0		
+18	22	45									Ämbetsmännen			Over(Ämbetsmännen,None) Over(Ämbetsmännen,Some(Befalla)) Vand(Ämbetsmännen,Petrus)	T0 P0 D3 G0		
 18	23	45									Jesus			Vand(Jesus,Petrus)	T0 P0 D1 G0		
 18	24	45												Vand(Kaifas,Petrus)	T0 P0 D0 G1		
 18	25	45									Petrus,Folket			Over(Petrus,None) Vand(Petrus,Kaifas) Vand(Folket,Petrus)	T1 P0 D2 G0		
@@ -811,7 +811,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	29	49										kruka*1,amfora*1		Over(Jesus,None) Over(Soldaterna,Some(SittaMark)) GaTill(Soldaterna,Pilatus,2.5,false)	T0 P0 D0 G3		
 19	30	49									Jesus	kruka*1		Vand(Jesus,Pilatus) GaTill(Jesus,Pilatus,1.2,false) Over(Jesus,Some(Knaboja)) GaTill(Jesus,Pilatus,0.9,false) Over(Jesus,Some(Ge))	T0 P1 D1 G1		
 19	31	49										kors*1		Over(Judarna,Some(Be))			
-19	32	49												GaTill(Soldaterna,Pilatus,1.8,false) GaTill(Soldaterna,Pilatus,0.9,false) Over(Soldaterna,Some(Befalla))	T1 P0 D0 G1		
+19	32	49												GaTill(Soldaterna,Pilatus,1.8,false) Over(Soldaterna,Some(Befalla))	T1 P0 D0 G1		
 19	33	49												Kom(Folket)			
 19	34	49										spjut*1		GaTill(Soldaterna,Pilatus,0.9,false) Over(Soldaterna,Some(Befalla)) GaTill(Soldaterna,Pilatus,1.8,false)	T0 P0 D0 G2		
 19	35	49												Vand(Soldaterna,Pilatus) Vand(Jesus,Pilatus)	T0 P0 D0 G3		
