@@ -112,19 +112,19 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	23	1															ort_saknas
 3	24	1															ort_saknas
 3	25	1															ort_saknas
-3	26	1										altare*1		Vand(Leviterna,Israelsbarn)	T0 P0 D0 G1		ort_saknas
+3	26	1										altare*1					ort_saknas
 3	27	1															ort_saknas
 3	28	1															ort_saknas
 3	29	1															ort_saknas
 3	30	1															ort_saknas
-3	31	2	äng	P planens platssort byts		-	dag	P	Leviterna,Prästen	P		bord*1,altare*1		Vand(Leviterna,Israelsbarn)	T0 P0 D0 G1		ort_saknas
+3	31	2	äng	P planens platssort byts		-	dag	P	Prästen	P		bord*1,altare*1					ort_saknas
 3	32	2															ort_saknas
 3	33	2															ort_saknas
 3	34	2															ort_saknas
-3	35	3	templet	P planens platssort byts		-	dag	P	Leviterna,Aron,Mose,Prästen,Israels barn,Kvinnan,Ledarna,Juda,Eliab,Egyptens,Folket,Hären,Hobab,Männen,Prästerna,Soldaterna	P							ort_saknas
-3	36	3												Vand(Leviterna,Israelsbarn)	T0 P0 D0 G1		ort_saknas
+3	35	3	templet	P planens platssort byts		-	dag	P	Aron,Mose,Prästen,Israels barn,Leviterna,Kvinnan,Ledarna,Juda,Eliab,Egyptens,Folket,Hären,Hobab,Männen,Prästerna,Soldaterna	P							ort_saknas
+3	36	3															ort_saknas
 3	37	3															ort_saknas
-3	38	3												Over(Leviterna,Some(SittaMark)) GaTill(Prästen,Israelsbarn,1.8,false)	T0 P0 D0 G2		ort_saknas
+3	38	3												GaTill(Prästen,Israelsbarn,1.8,false)	T0 P0 D0 G1		ort_saknas
 3	39	3												Vand(Prästen,Israelsbarn) Over(Prästen,Some(Peka)) Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G2		ort_saknas
 3	40	3									Gud						ort_saknas
 3	41	3									Gud						ort_saknas
@@ -184,7 +184,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	44	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka))	T0 P0 D0 G1		ort_saknas
 4	45	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T1 P0 D0 G1 Leviterna→Mose		ort_saknas,subjekt_rattat
 4	46	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G2		ort_saknas
-4	47	3												GaTill(Mose,Israelsbarn,1.8,false) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(Bara))	T0 P0 D0 G3		ort_saknas
+4	47	3												GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(Bara))	T0 P0 D0 G2		ort_saknas
 4	48	3												Vand(Mose,Israelsbarn) Over(Mose,Some(Peka))	T0 P0 D0 G1		ort_saknas
 4	49	3												Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka)) Over(Mose,Some(Bara)) Vand(Leviterna,Israelsbarn) Over(Leviterna,Some(Peka))	T0 P0 D0 G3		ort_saknas
 5	1	3												Vand(Mose,Israelsbarn)	T0 P0 D0 G1		ort_saknas
@@ -250,80 +250,80 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	3	3										skål*1,säd*1,vagn*1,oxe*12		GaTill(Leviterna,Israelsbarn,2.5,false)	T0 P0 D0 G2		ort_saknas
 7	4	3												Vand(Mose,Israelsbarn)	T0 P0 D0 G1		ort_saknas
 7	5	3									Gud						ort_saknas
-7	6	3										vagn*1,oxe*2		Over(Mose,Some(Ta)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 P0 D0 G2		ort_saknas
-7	7	3										vagn*1,oxe*4		GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T0 P0 D0 G2		ort_saknas
-7	8	3										vagn*1,oxe*8		GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T0 P0 D0 G2		ort_saknas
-7	9	3												Over(Prästen,Some(AtaSta)) GaTill(Prästen,Israelsbarn,0.9,false) Over(Prästen,Some(Ge)) Over(Leviterna,Some(Bara))	T0 P0 D0 G3		ort_saknas
+7	6	3										vagn*1,oxe*2		Over(Mose,Some(Ta)) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G1		ort_saknas
+7	7	3										vagn*1,oxe*4		GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T0 P0 D0 G1		ort_saknas
+7	8	3										vagn*1,oxe*8		GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T0 P0 D0 G1		ort_saknas
+7	9	3												GaTill(Prästen,Israelsbarn,0.9,false) Over(Prästen,Some(Ge)) Over(Leviterna,Some(Bara))	T0 P0 D0 G2		ort_saknas
 7	10	3										altare*1,skål*1,säd*1		GaTill(Ledarna,Israelsbarn,0.8,false) Over(Ledarna,Some(Rora))	T0 P0 D0 G1		ort_saknas
 7	11	3									Gud						ort_saknas
 7	12	3										skål*1,säd*1					ort_saknas
-7	13	3										skål*1,säd*1,pengar*1,amfora*1		Over(Juda,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	13	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	14	3										pengar*1,rökelsekar*1					ort_saknas
 7	15	3										tacka*1					ort_saknas
 7	16	3															ort_saknas
 7	17	3										oxe*2,tacka*5,get*5		GaTill(Juda,Israelsbarn,0.9,false) Over(Juda,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	18	3															ort_saknas
-7	19	3										skål*1,säd*1,pengar*1,amfora*1		GaTill(Juda,Israelsbarn,2.5,false) Over(Juda,Some(Ta))	T0 P0 D0 G2		ort_saknas
+7	19	3										skål*1,säd*1,pengar*1,amfora*1		GaTill(Juda,Israelsbarn,2.5,false)	T0 P0 D0 G1		ort_saknas
 7	20	3										pengar*1,rökelsekar*1					ort_saknas
 7	21	3										tacka*1					ort_saknas
 7	22	3															ort_saknas
 7	23	3										oxe*2,tacka*5,get*5		GaTill(Juda,Israelsbarn,0.9,false) Over(Juda,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	24	3															ort_saknas
-7	25	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	25	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	26	3										pengar*1,rökelsekar*1					ort_saknas
 7	27	3										tacka*1					ort_saknas
 7	28	3															ort_saknas
 7	29	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	30	3															ort_saknas
-7	31	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	31	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	32	3										pengar*1,rökelsekar*1					ort_saknas
 7	33	3										tacka*1					ort_saknas
 7	34	3															ort_saknas
 7	35	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	36	3															ort_saknas
-7	37	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	37	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	38	3										pengar*1,rökelsekar*1					ort_saknas
 7	39	3										tacka*1					ort_saknas
 7	40	3															ort_saknas
 7	41	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	42	3															ort_saknas
-7	43	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	43	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	44	3										pengar*1,rökelsekar*1					ort_saknas
 7	45	3										tacka*1					ort_saknas
 7	46	3															ort_saknas
 7	47	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	48	3															ort_saknas
-7	49	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	49	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	50	3										pengar*1,rökelsekar*1					ort_saknas
 7	51	3										tacka*1					ort_saknas
 7	52	3															ort_saknas
 7	53	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	54	3															ort_saknas
-7	55	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	55	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	56	3										pengar*1,rökelsekar*1					ort_saknas
 7	57	3										tacka*1					ort_saknas
 7	58	3															ort_saknas
 7	59	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	60	3															ort_saknas
-7	61	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	61	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	62	3										pengar*1,rökelsekar*1					ort_saknas
 7	63	3										tacka*1					ort_saknas
 7	64	3															ort_saknas
 7	65	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	66	3															ort_saknas
-7	67	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	67	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	68	3										pengar*1,rökelsekar*1					ort_saknas
 7	69	3										tacka*1					ort_saknas
 7	70	3															ort_saknas
 7	71	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	72	3															ort_saknas
-7	73	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	73	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	74	3										pengar*1,rökelsekar*1					ort_saknas
 7	75	3										tacka*1					ort_saknas
 7	76	3															ort_saknas
 7	77	3										oxe*2,tacka*5,get*5		GaTill(Eliab,Israelsbarn,0.9,false) Over(Eliab,Some(Ge))	T0 P0 D0 G1		ort_saknas
 7	78	3															ort_saknas
-7	79	3										skål*1,säd*1,pengar*1,amfora*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
+7	79	3										skål*1,säd*1,pengar*1,amfora*1					ort_saknas
 7	80	3										pengar*1,rökelsekar*1					ort_saknas
 7	81	3										tacka*1					ort_saknas
 7	82	3															ort_saknas
@@ -333,7 +333,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	86	3										rökelsekar*1,pengar*1,skål*1		Over(Eliab,Some(Ta))	T0 P0 D0 G1		ort_saknas
 7	87	3										oxe*12,tacka*12,get*1,åsna*1					ort_saknas
 7	88	3										oxe*1,tacka*1,get*1,åsna*1,altare*1		GaTill(Eliab,Israelsbarn,0.8,false) Over(Eliab,Some(Rora))	T0 P0 D0 G1		ort_saknas
-7	89	3												GaTill(Mose,Israelsbarn,2.5,false) Vand(Mose,Israelsbarn)	T1 P1 D0 G3		ort_saknas
+7	89	3												GaTill(Mose,Israelsbarn,2.5,false) Vand(Mose,Israelsbarn)	T1 P1 D0 G1		ort_saknas
 8	1	3												Vand(Mose,Israelsbarn)	T0 P0 D0 G1		ort_saknas
 8	2	3									Gud			Vand(Gud,Aron)	T0 P0 D1 G0		ort_saknas
 8	3	3										lampa*1		Over(Aron,Some(SittaMark))	T0 P1 D0 G0		ort_saknas
@@ -422,11 +422,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	1	5	templet	P planens platssort byts		-	dag	P	Folket,Mose,Israels barn	P		eld*1		Min(Folket,-1)	T1 P0 D0 G0 Mose→Folket		ort_saknas,subjekt_rattat
 11	2	5										eld*1		Over(Folket,Some(Be))			ort_saknas
 11	3	5										eld*1		GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T0 P0 D0 G1		ort_saknas
-11	4	5									Israels barn			GaTill(Mose,Israelsbarn,1.8,false) Min(Israelsbarn,-1) Vand(Israelsbarn,Mose)	T0 P0 D2 G1		ort_saknas
+11	4	5									Israels barn			Min(Israelsbarn,-1) Vand(Israelsbarn,Mose)	T0 P0 D2 G0		ort_saknas
 11	5	5									Israels barn						ort_saknas
 11	6	5									Israels barn						ort_saknas
 11	7	5												Vand(Israelsbarn,Mose)	T0 P0 D0 G1		ort_saknas
-11	8	5										tunnbröd*2,amfora*1		GaTill(Folket,Mose,2.5,false) Kom(Israelsbarn) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G2 Israels barn→Folket		ort_saknas,subjekt_rattat
+11	8	5										tunnbröd*2,amfora*1		GaTill(Folket,Mose,2.5,false) Kom(Folket) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1 Israels barn→Folket Israels barn→Folket		ort_saknas,subjekt_rattat
 11	9	5					kväll/natt	T						GaTill(Israelsbarn,Mose,1.2,false) Over(Israelsbarn,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
 11	10	5												Vand(Mose,Israelsbarn) Min(Mose,-1)	T1 P0 D0 G1		ort_saknas
 11	11	5									Mose						ort_saknas
@@ -442,7 +442,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	21	5									Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		ort_saknas
 11	22	6	havet	P planens platssort byts		-	dag	P	Mose,Folket,Mannen	P	Mose						ort_saknas
 11	23	6									Gud						ort_saknas
-11	24	6												GaTill(Mose,Israelsbarn,2.5,false) Vand(Mose,Israelsbarn) Kom(Mose) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G3		ort_saknas
+11	24	6												GaTill(Mose,Israelsbarn,2.5,false) Vand(Mose,Israelsbarn) Kom(Mose) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G2		ort_saknas
 11	25	6												Vand(Folket,Israelsbarn) Over(Folket,Some(Ta)) GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Ge)) Over(Mannen,Some(SittaMark)) Vand(Mannen,Israelsbarn)	T0 P0 D0 G5		ort_saknas
 11	26	7	äng	P planens platssort byts		-	dag	P	Mannen,Folket,Mose,Josua	P				Over(Mannen,Some(SittaMark)) Vand(Folket,Israelsbarn)	T0 P0 D0 G2		ort_saknas
 11	27	7									Mannen			GaTill(Mannen,Israelsbarn,1.3,true) Vand(Mannen,Israelsbarn)	T0 P0 D3 G0		ort_saknas
@@ -471,7 +471,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	15	10															ort_saknas
 13	1	11	öken	P planens platssort byts		-	dag	P	Folket,Mirjam,Mose,Israels barn,Mannen,Kaleb,Josua,Egypten,Männen	P				Over(Folket,Some(Ge)) Over(Mirjam,Some(SittaMark))	T1 P0 D0 G1 Mirjam→Folket		ort_saknas,subjekt_rattat
 13	2	11												Vand(Mose,Israelsbarn)	T0 P0 D0 G1		ort_saknas
-13	3	11												Over(Israelsbarn,Some(Ge)) Over(Israelsbarn,Some(AtaSta)) Vand(Mannen,Israelsbarn)	T0 P0 D0 G3		ort_saknas
+13	3	11												Over(Israelsbarn,Some(Ge)) Vand(Mannen,Israelsbarn)	T0 P0 D0 G2		ort_saknas
 13	4	11												Vand(Mose,Israelsbarn)	T0 P0 D0 G1		ort_saknas
 13	5	11															ort_saknas
 13	6	11															ort_saknas
@@ -637,7 +637,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	46	21									Mose			Vand(Mose,Aron)	T0 P0 D1 G0		
 16	47	21										rökelsekar*1		Over(Aron,Some(Ta)) GaTill(Aron,Mose,1.3,true) GaTill(Aron,Mose,0.8,false) Over(Aron,Some(Rora))	T1 P0 D0 G2		
 16	48	21												Over(Aron,None)	T0 P0 D0 G1		
-16	49	21												Over(Folket,Some(Ligga))	T0 P0 D0 G2		
+16	49	21															
 16	50	21												Vand(Aron,Mose)	T1 P0 D0 G0		
 17	1	21													T0 P0 D0 G1		
 17	2	21									Gud						
@@ -795,7 +795,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	23	29	väg	T texten: någon går dit	Moab	P	dag	P	Bileam,Ängeln,Balak	P		åsna*1,svärd*1		Vand(Åsnan,Gud) Over(Åsnan,None)	T0 P0 D0 G4		
 22	24	29												GaTill(Bileam,Åsnan,0.9,false) Over(Bileam,Some(Ge))	T0 P0 D0 G1		
 22	25	29										åsna*1		Vand(Åsnan,Gud) GaTill(Bileam,Åsnan,0.9,false) Over(Bileam,Some(Befalla))	T0 P0 D0 G2		
-22	26	29												GaTill(Bileam,Åsnan,2.5,false) GaTill(Bileam,Åsnan,0.9,false) Over(Bileam,Some(Ge)) Over(Bileam,Some(AtaSta))	T0 P0 D0 G4		
+22	26	29												GaTill(Bileam,Åsnan,2.5,false) GaTill(Bileam,Åsnan,0.9,false) Over(Bileam,Some(Ge))	T0 P0 D0 G2		
 22	27	29										åsna*1,stav*1		Vand(Åsnan,Gud) Over(Åsnan,Some(Rora)) GaTill(Bileam,Åsnan,0.9,false) Over(Bileam,Some(Befalla))	T0 P0 D0 G3		
 22	28	29									Åsnan	åsna*1		Vand(Åsnan,Bileam)	T0 P0 D1 G0		
 22	29	29									Bileam	åsna*1		Vand(Bileam,Åsnan)	T0 P0 D1 G0		
@@ -809,7 +809,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	37	29									Balak			Vand(Balak,Bileam)	T0 P0 D1 G0		
 22	38	29									Bileam			Vand(Bileam,Balak)	T0 P0 D1 G0		
 22	39	30	hus	T texten: någon går dit	Moab	P	dag	P	Balak,Bileam,Folket	P				GaTill(Bileam,Balak,1.8,false)	T1 P0 D0 G0		
-22	40	30										oxe*2		Over(Balak,Some(Ta)) Vand(Balak,Bileam)	T1 P0 D0 G1		
+22	40	30										oxe*2		Over(Balak,Some(Ta)) Vand(Balak,Bileam)	T1 P0 D0 G0		
 22	41	30					morgon	T						Over(Balak,Some(Ta))	T1 P0 D0 G1		
 23	1	31	öken	P planens platssort byts	Moab	P	dag	P	Bileam,Balak,Israel,Folket	P	Bileam			Vand(Bileam,Balak)	T0 P0 D1 G0		
 23	2	31										oxe*1,tacka*1,altare*1		Over(Balak,Some(Ge))	T1 P0 D0 G0		
@@ -856,7 +856,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	13	32									Bileam						
 24	14	32									Bileam						
 24	15	32									Bileam			Over(Bileam,Some(Bara)) Vand(Bileam,Balak)	T0 P0 D2 G0		
-24	16	32												Vand(Bileam,Balak) GaTill(Bileam,Balak,1.2,false) Over(Bileam,Some(Knaboja))	T0 P1 D0 G4		
+24	16	32												Vand(Bileam,Balak)	T0 P1 D0 G2		
 24	17	32									Bileam						
 24	18	32									Bileam						
 24	19	33	stad	P planens platssort byts	Moab	P	dag	P	Bileam,Balak	P	Bileam						
@@ -867,14 +867,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 24	24	33									Bileam						
 24	25	33												Over(Bileam,Some(Ge)) GaTill(Bileam,Balak,1.8,false)	T2 P0 D0 G1		
 25	1	34	äng	P planens platssort byts	Moab	P	dag	P	Israel,Folket,Mose,Israels barn,Mannen,Aron,Prästen,Kvinnan	P				Over(Israel,None)	T0 P0 D0 G1	Aron:död	forslag
-25	2	34												Over(Folket,Some(AtaSta)) GaTill(Israel,Balak,1.2,false) Over(Israel,Some(Knaboja))	T1 P0 D0 G1 Israel→Folket	Aron:död	subjekt_rattat,forslag
+25	2	34												Over(Folket,Some(AtaSta)) GaTill(Folket,Balak,1.2,false) Over(Folket,Some(Knaboja))	T1 P0 D0 G0 Israel→Folket Israel→Folket	Aron:död	subjekt_rattat,forslag
 25	3	34												GaTill(Israel,Balak,0.9,false) Over(Israel,Some(Ge))	T0 P0 D0 G1	Aron:död	forslag
 25	4	34									Gud					Aron:död	forslag
 25	5	34									Mose			Vand(Mose,Balak)	T0 P0 D1 G0	Aron:död	forslag
 25	6	34												GaTill(Mannen,Balak,1.8,false) GaTill(Mannen,Balak,2.5,false) Over(Mannen,None)	T0 P0 D0 G3	Aron:död	forslag
 25	7	34										spjut*1		Vand(Aron,Balak) GaTill(Aron,Balak,2.5,false) Over(Aron,Some(Ta))	T0 P0 D0 G3	Aron:död	forslag
 25	8	34												GaTill(Mannen,Balak,1.8,false)	T0 P0 D0 G1	Aron:död	forslag
-25	9	34												Over(Israel,Some(Ligga))	T0 P0 D0 G1	Aron:död	forslag
+25	9	34														Aron:död	forslag
 25	10	34												Vand(Mose,Balak)	T0 P0 D0 G1	Aron:död	forslag
 25	11	34									Gud					Aron:död	forslag
 25	12	34									Gud					Aron:död	forslag
@@ -942,11 +942,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 26	56	35									Gud					Aron:död	forslag
 26	57	35												Vand(Gilead,Balak) Over(Gilead,Some(Peka))	T0 P0 D0 G1	Aron:död	forslag
 26	58	35														Aron:död	forslag
-26	59	35			Egypten	P								Over(Matteus,Some(AtaSta)) Over(Kvinnan,Some(AtaSta)) Over(Kvinnan,Some(Bara))	T0 P0 D0 G3	Aron:död	forslag
-26	60	35												Over(Aron,Some(AtaSta))	T0 P0 D0 G1	Aron:död	forslag
+26	59	35			Egypten	P								Over(Kvinnan,Some(Bara))	T0 P0 D0 G1	Aron:död	forslag
+26	60	35														Aron:död	forslag
 26	61	35										eld*1		Over(Gilead,Some(Ligga)) Over(Gilead,Some(Bara))	T0 P0 D0 G2	Aron:död	forslag
 26	62	35												Vand(Gilead,Balak) Over(Gilead,Some(Peka))	T0 P0 D0 G1	Aron:död	forslag
-26	63	35												Vand(Gilead,Balak) Over(Gilead,Some(Peka)) Vand(Gilead,Balak) Over(Gilead,Some(Peka))	T0 P0 D0 G2	Aron:död	forslag
+26	63	35												Vand(Gilead,Balak) Over(Gilead,Some(Peka))	T0 P0 D0 G1	Aron:död	forslag
 26	64	35												Vand(Gilead,Balak) Over(Gilead,Some(Peka))	T0 P0 D0 G1	Aron:död	forslag
 26	65	36	öken	P planens platssort byts	Egypten	P	dag	P	Josua,Kaleb	P							
 27	1	37	templet	P planens platssort byts	Gilead	P	dag	P	Döttrarna,Gilead,Noa,Furstarna,Mose,Prästen	P				GaTill(Döttrarna,Balak,1.8,false)	T0 P0 D0 G1		
@@ -1059,7 +1059,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 30	15	39									Mose						
 30	16	39									Mose						
 30	17	39												Over(Furstarna,Some(Befalla)) Min(Furstarna,1)			
-31	1	40	flod	P planens platssort byts	Gilead	P	dag	P	Mose,Prästen,Folket,Bileam,Kungarna,Israels barn,Mannen,Leviterna,Hären,Befälhavarna,Soldaterna	P				Vand(Mose,Balak)	T0 P0 D0 G1		
+31	1	40	flod	P planens platssort byts	Gilead	P	dag	P	Mose,Prästen,Folket,Bileam,Kungarna,Israels barn,Leviterna,Hären,Befälhavarna,Soldaterna	P				Vand(Mose,Balak)	T0 P0 D0 G1		
 31	2	40									Gud						
 31	3	40			?Gilead	?					Mose			Vand(Mose,Balak)	T0 P0 D2 G0		ort_osaker
 31	4	40			Gilead	P					Mose						
@@ -1096,16 +1096,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 31	35	40															
 31	36	40															
 31	37	40															
-31	38	40												Over(Mannen,Some(AtaSta))	T0 P0 D0 G1		
-31	39	40										åsna*1		Over(Mannen,Some(AtaSta))	T0 P0 D0 G1		
-31	40	40												Over(Mannen,Some(AtaSta))	T0 P0 D0 G1		
+31	38	40															
+31	39	40										åsna*1					
+31	40	40															
 31	41	40															
 31	42	40															
 31	43	40															
 31	44	40															
 31	45	40										åsna*1					
 31	46	40															
-31	47	40										oxe*1,tacka*1,get*1,åsna*1		Over(Israelsbarn,Some(Ta)) GaTill(Leviterna,Balak,0.9,false) Over(Leviterna,Some(Ge)) Over(Leviterna,Some(AtaSta))	T0 P0 D0 G3		
+31	47	40										oxe*1,tacka*1,get*1,åsna*1		Over(Israelsbarn,Some(Ta)) GaTill(Leviterna,Balak,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G2		
 31	48	40												GaTill(Mose,Balak,1.8,false)	T0 P0 D0 G1		
 31	49	40									Befälhavarna			Vand(Befälhavarna,Mose)	T0 P0 D1 G0		
 31	50	40									Befälhavarna						
@@ -1140,7 +1140,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	25	44									Männen och Rubeniterna			Vand(Männen,Mose) Vand(Männen,Balak)	T0 P0 D2 G0		
 32	26	44									Männen och Rubeniterna						
 32	27	44									Männen och Rubeniterna						
-32	28	44												GaTill(Mose,Balak,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 P0 D0 G2		
+32	28	44												GaTill(Mose,Balak,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta))	T1 P0 D0 G1		
 32	29	44									Mose			Vand(Mose,Balak)	T0 P0 D1 G0		
 32	30	44									Mose						
 32	31	44									Männen och Rubeniterna			Vand(Männen,Balak)	T0 P0 D2 G0		
@@ -1150,9 +1150,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	35	44															
 32	36	44										tacka*4					
 32	37	44												Over(Hesbon,Some(Bara))	T0 P0 D0 G1		
-32	38	44												GaTill(Aroer,Balak,0.9,false) Over(Aroer,Some(Ge)) Over(Aroer,Some(AtaSta)) Over(Aroer,Some(Bara))	T0 P0 D0 G3		
-32	39	44												GaTill(Gilead,Balak,2.5,false) Over(Gilead,Some(Befalla)) Min(Gilead,1) Over(Gilead,None)	T0 P0 D0 G4		
-32	40	44												GaTill(Mose,Gilead,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(AtaSta)) Over(Mose,Some(SittaMark))	T1 P0 D0 G2		
+32	38	44												GaTill(Aroer,Balak,0.9,false) Over(Aroer,Some(Ge)) Over(Aroer,Some(Bara))	T0 P0 D0 G2		
+32	39	44												GaTill(Gilead,Balak,2.5,false) Over(Gilead,Some(Befalla)) Min(Gilead,1)	T0 P0 D0 G3		
+32	40	44												GaTill(Mose,Gilead,0.9,false) Over(Mose,Some(Ge)) Over(Mose,Some(SittaMark))	T1 P0 D0 G1		
 32	41	44												GaTill(Mose,Balak,2.5,false) GaTill(Mose,Balak,0.9,false) Over(Mose,Some(Befalla)) Vand(Mose,Balak)	T0 P0 D0 G3		
 32	42	44												GaTill(Mose,Balak,2.5,false) Over(Mose,Some(Befalla)) Vand(Mose,Balak)	T0 P0 D0 G3		
 33	1	45	öken	P planens platssort byts	Raamses	D	dag	P	Egyptens,Israels barn,Gilead,Mose	P				GaTill(Gilead,Balak,2.5,false)	T0 P0 D0 G2		

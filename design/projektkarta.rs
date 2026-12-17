@@ -140,14 +140,13 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Dödande, slag och gripanden mot en gissad person", 486.0, 0.0, "st", "ner", "examples/register.rs"),
-    ("Guds handlingar som visades av en människa (\"HERREN slog folket\")", 112.0, 0.0, "st", "ner", "examples/register.rs"),
-    ("\"slog läger\" som visades som strid", 108.0, 0.0, "st", "ner", "src/regi.rs uttryck"),
-    ("Verb där texten säger vem det riktas mot", 725.0, 729.0, "st", "upp", "examples/register.rs"),
+    ("Verb där regissören gissar vem som gör det", 12912.0, 11623.0, "st", "ner", "examples/register.rs"),
+    ("Verb där vi säkert vet vem som gör det", 7127.0, 7381.0, "st", "upp", "examples/register.rs"),
+    ("Verb om någon annan (\"alla dem som kom\") som gavs en person i scenen", 671.0, 0.0, "st", "ner", "examples/register.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "1 Sam 4:10 rättad: \"Så stred filisteerna och Israel blev slaget, och de flydde\" – nu flyr Israel. En sats med två subjekt delas där det andra börjar, och ett folk (Israel, Juda …) gör \"de\" osäkert.",
-    "Ingen läggs ner, slås eller grips längre när texten inte säger vem (\"de dödade omkring fyratusen man\" lade förut scenens huvudperson död) – bara den som gör det visas; står \"honom\"/\"hans\" där gäller det som förut.",
-    "\"slog läger\" är att slå upp tälten, \"slog sig ner\" att sätta sig, \"slog sig för bröstet\" sorg; det Gud gör ges inte till en människa; \"plåga\" (substantiv) är inget verb.",
+    "Samma person gör nästa verb i satsen när ingen ny står emellan (\"Simson gick … och fångade … och band\"), men inte ur en bisats (\"som Mose sa till honom och stred\" är Josua).",
+    "Verbet direkt efter \"som\" görs av ordet före: en roll (\"allt folket som såg detta\"), annars ingen i scenen – förut fick Jesus lägga änkans mynt och Paulus ta emot sig själv.",
+    "\"åt\" är prepositionen (\"gav åt Esau\", \"byggde ett altare åt HERREN\") utom när någon står före och äter – ett par hundra falska måltider borta.",
 ];
