@@ -293,7 +293,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	39	19										skål*1,säd*1,amfora*1,kruka*1		GaTill(Israelsbarn,Nehemja,1.8,false)	T0 P0 D0 G1		
 11	1	20	stad	T texten: någon går dit	Jerusalem	P	dag	P	Sångarna,Folket,Juda,Sakarja,Baruk,Jesaja,Befälhavaren,Joel,Prästerna	P		lott*1		Over(Sångarna,Some(SittaMark))	T0 P0 D0 G1		
 11	2	20												Over(Folket,Some(Befalla))	T1 P0 D0 G0 Sångarna→Folket		subjekt_rattat
-11	3	20												Over(Juda,None)	T0 P0 D0 G1		
+11	3	20												Over(Sångarna,None)	T0 P0 D0 G1		
 11	4	20															
 11	5	20															
 11	6	20															
@@ -385,7 +385,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	9	25	hus	T texten: någon går dit	Jerusalem	P	dag	P	Kungen,Folket	P		kruka*1,amfora*1,rökelsekar*1		Over(Kungen,Some(Befalla)) Min(Kungen,1)			
 13	10	26	åker	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Sångarna,Nehemja,Juda,Prästen,Folket	P				GaTill(Leviterna,Nehemja,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
 13	11	26									Nehemja						
-13	12	26										amfora*1		GaTill(Juda,Nehemja,2.5,false)	T0 P0 D0 G1		
+13	12	26										amfora*1		GaTill(Leviterna,Nehemja,2.5,false)	T0 P0 D0 G1		
 13	13	26												Over(Leviterna,Some(Ta))	T0 P0 D0 G1		
 13	14	26															
 13	15	27	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Folket,Judarna,Nehemja,Sanballat,Leviterna,Prästerna,Männen	P		vinpress*1,säd*3,åsna*1,amfora*1,frukt*2,fikon*1		Vand(Folket,Nehemja) Over(Folket,Some(Bara)) Vand(Folket,Nehemja) GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G4		

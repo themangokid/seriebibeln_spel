@@ -141,13 +141,12 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Regissörens namngivna handlande i NT som MACULA håller med om", 81.6, 87.7, "%", "upp", "examples/macula_prov.rs"),
-    ("Verb där regissören gissar vem som gör det", 11510.0, 11109.0, "st", "ner", "examples/register.rs"),
-    ("Gissningar som MACULA rättade (NT)", 0.0, 401.0, "st", "upp", "examples/register.rs"),
-];
+    ("NT: regissörens namngivna handlande som MACULA håller med om (med vittnet)", 87.7, 92.5, "%", "upp", "examples/macula_prov.rs"),
+    ("NT: samma utan vittnet – våra egna regler", 81.6, 82.8, "%", "upp", "examples/macula_prov.rs (UTAN_MACULA=1)"),
+    ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "MACULA (grekiska NT) säger för 16 600 verb vem som gör dem; `gen/macula_subjekt.rs` gör det till namn per vers (via bibeldatan och talarnas engelska id), utan MACULA-koder.",
-    "Vittnet gäller bara där regissören gissar och bara när det pekar ut en enda person med kropp – aldrig över det texten själv säger, aldrig Gud. 401 gissningar rättade.",
-    "Ett mätprov i kedjan (`examples/macula_prov.rs`): hur ofta MACULA håller med regissören, per bok – nu mäts varje ny regel i NT automatiskt i stället för med stickprov. GT väntar på macula-hebrew.",
+    "Mätprovet räknar bara handlingar, inte att tala (talaren är talardatan), och vittnet bara berättarens tredje person – \"kom och lägg händerna på henne\" är någon som ber, inte den som gör något.",
+    "Vittnet når fler namn (\"Peter (Simon)\" → Petrus, flera svenska namn som alternativ) och rättar nu också pronomen och arv – men aldrig en namnlös (\"han bad honom enträget\" är mannen, inte Jesus) och aldrig ett namn som flera bär (Johannes / Johannes döparen – granskningen fann två i bild).",
+    "Ur reglerna: någon i en bisats handlar inte nu (\"som Jakob gav\"), ett anförat namn (\"genom profeten Jesaja\") är inte \"han\", \"en samaritisk kvinna kom\" är Kvinnan, en person som heter som en ort efter \"heter/i/till\" är orten.",
 ];

@@ -1,7 +1,7 @@
 //! Mätprovet för vem som gör vad i NT (2026-12-17, "Ja, gör det. Men se till att inte glömma GT sen"): för varje
 //! namngiven person som regissören låter handla i en vers i evangelierna och Apostlagärningarna – håller MACULA med om att
 //! hen gör något i versen? Andelen är måttet på regissörens precision, mätt automatiskt i stället för med stickprov.
-//! Bara verser där MACULA har ett namngivet subjekt räknas. → ut/macula/PROV.md (avvikelserna, inga verstexter).
+//! Bara verser där MACULA har ett namngivet subjekt räknas, och bara handlingar (att tala räknas inte – talaren är talardatan). → ut/macula/PROV.md (avvikelserna, inga verstexter).
 //! Kör: cargo run --profile snabb --example macula_prov
 use spel::regi::{Roll, RollSlag, H};
 fn main() {
@@ -16,13 +16,15 @@ fn main() {
             if m.is_empty() { continue; }
             let mut sett: Vec<Roll> = vec![];
             for h in &t.handlingar {
-                let r = match h { H::Over(r, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::GaTill(r, _, _, _) | H::Vand(r, _) => *r, _ => continue };
+                // bara handlingar, inte att tala eller vända sig till den man talar med: talaren kommer ur talardatan
+                // (kvitto D), och MACULA når inte alltid namnet på den som talar – det gav falska avvikelser
+                let r = match h { H::Over(r, Some(k)) if !matches!(k, spel::rigg::Klipp::Tala) => *r, H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::GaTill(r, _, _, _) => *r, _ => continue };
                 let i = r.info();
                 // bara namngivna enskilda personer: rollord ("Mannen", "Kvinnan") och grupper kan MACULA inte jämföras med
                 if i.slag != RollSlag::Person || !i.namn.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) || i.alias.iter().all(|a| a.starts_with(char::is_lowercase) && !spel::gen::egennamn::ar_namn(a)) || sett.contains(&r) { continue; }
                 sett.push(r);
                 bt += 1;
-                let ok = m.iter().any(|n| i.namn == *n || i.namn.starts_with(&format!("{n} ")) || i.alias.iter().any(|a| *a == n.to_lowercase()));
+                let ok = m.iter().flat_map(|n| n.split('|')).any(|n| i.namn == n || i.namn.starts_with(&format!("{n} ")) || i.alias.iter().any(|a| *a == n.to_lowercase()));
                 if ok { br += 1; } else if fel.len() < 300 { fel.push(format!("| {bok} {}:{} | {} | {} |", t.kap, t.vers, i.namn, m.join(", "))); }
             }
         }

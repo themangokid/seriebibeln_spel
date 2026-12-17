@@ -2,8 +2,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	1	1	flod	P planens platssort		-	dag	P	Israel,Laban,Mose	P				Vand(Mose,Svågern)	T1 P0 D0 G0 Svågern→Mose		ort_saknas,subjekt_rattat
 1	2	2	berg	P planens platssort byts		-	dag	P	Seirs,Israels barn,Mose,Hesbon,Kungen	P							ort_saknas
 1	3	2												Vand(Mose,Seirs) Vand(Seirs,Mose)	T1 P0 D0 G1 Seirs→Mose		ort_saknas,subjekt_rattat
-1	4	2												Over(Hesbon,None) Over(Kungen,None)	T0 P0 D0 G2		ort_saknas
-1	5	3	flod	P planens platssort byts		-	dag	P	Mose	P				Vand(Mose,Hesbon)	T0 P0 D0 G2		ort_saknas
+1	4	2												Over(Kungen,None)	T0 P0 D0 G2		ort_saknas
+1	5	3	flod	P planens platssort byts		-	dag	P	Mose	P				Vand(Mose,Seirs)	T0 P0 D0 G2		ort_saknas
 1	6	3									Mose						ort_saknas
 1	7	3									Mose						ort_saknas
 1	8	3									Mose						ort_saknas
@@ -154,9 +154,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	41	7	flod	P planens platssort byts	?Gaza	?	dag	P	Mose	P							ort_osaker
 4	42	7			Gaza	P								Over(Mose,Some(Befalla)) Min(Mose,1)	T0 P0 D0 G2		
 4	43	8	öken	T texten: någon går dit	Gilead	P	dag	P	Gilead,Israels barn,Mose,Egypten,Hesbon,Kungarna,Aroer	P							
-4	44	8												GaTill(Mose,Kungen,0.8,false) Over(Mose,Some(Rora))	T1 P0 D0 G0		
-4	45	8												Vand(Mose,Folket)	T1 P0 D0 G0 Folket→Mose		subjekt_rattat
-4	46	8												Over(Hesbon,None) GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1 Mose→Israels barn		subjekt_rattat
+4	44	8												GaTill(Mose,Israelsbarn,0.8,false) Over(Mose,Some(Rora))	T1 P0 D0 G0 Israels barn→Mose		subjekt_rattat
+4	45	8												Vand(Mose,Israelsbarn)	T1 P0 D0 G0 Israels barn→Mose		subjekt_rattat
+4	46	8												Over(Israelsbarn,None) GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1		
 4	47	8												GaTill(Israelsbarn,Mose,0.9,false) Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G1		
 4	48	8															
 4	49	8															
@@ -189,7 +189,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	27	9									Mose						
 5	28	9									Mose						
 5	29	9									Mose						
-5	30	9									Mose			GaTill(Mose,Hesbon,2.5,false)	T0 P0 D1 G0		
+5	30	9									Mose			GaTill(Mose,Kungen,2.5,false)	T0 P0 D1 G0		
 5	31	9									Mose						
 5	32	9									Mose						
 5	33	9									Mose						
@@ -538,10 +538,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	2	21									Mose						
 20	3	21									Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		
 20	4	21									Mose						
-20	5	21									Mose			Vand(Mose,Hesbon)	T0 P0 D2 G0		
+20	5	21									Mose			Vand(Mose,Kungen)	T0 P0 D2 G0		
 20	6	21									Mose						
 20	7	21									Mose						
-20	8	21									Mose			Vand(Mose,Hesbon)	T0 P0 D2 G0		
+20	8	21									Mose			Vand(Mose,Kungen)	T0 P0 D2 G0		
 20	9	21									Mose						
 20	10	21									Mose						
 20	11	21									Mose						
@@ -560,7 +560,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	4	22									Mose						
 21	5	22									Mose						
 21	6	22									Mose						
-21	7	22									Mose			Vand(Mose,Hesbon)	T0 P0 D1 G0		
+21	7	22									Mose			Vand(Mose,Kungen)	T0 P0 D1 G0		
 21	8	22									Mose						
 21	9	22									Mose						
 21	10	22									Mose						
@@ -573,7 +573,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	17	22									Mose						
 21	18	22									Mose						
 21	19	22									Mose						
-21	20	22									Mose			Vand(Mose,Hesbon)	T0 P0 D1 G0		
+21	20	22									Mose			Vand(Mose,Kungen)	T0 P0 D1 G0		
 21	21	22									Mose						
 21	22	22									Mose						
 21	23	22									Mose						
@@ -590,10 +590,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	11	22									Mose						
 22	12	22									Mose						
 22	13	22									Mose						
-22	14	22									Mose			Vand(Mose,Hesbon)	T0 P0 D2 G0		
+22	14	22									Mose			Vand(Mose,Kungen)	T0 P0 D2 G0		
 22	15	22									Mose						
-22	16	22									Mose			Vand(Mose,Hesbon)	T0 P0 D1 G0		
-22	17	22									Mose			Vand(Mose,Hesbon)	T0 P0 D1 G0		
+22	16	22									Mose			Vand(Mose,Kungen)	T0 P0 D1 G0		
+22	17	22									Mose			Vand(Mose,Kungen)	T0 P0 D1 G0		
 22	18	22									Mose						
 22	19	22									Mose						
 22	20	22									Mose						
@@ -660,7 +660,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 25	4	25									Mose						
 25	5	25									Mose						
 25	6	25									Mose						
-25	7	25									Mose			GaTill(Mose,Hesbon,2.5,false) Vand(Mose,Hesbon)	T0 P0 D2 G0		
+25	7	25									Mose			GaTill(Mose,Kungen,2.5,false) Vand(Mose,Kungen)	T0 P0 D2 G0		
 25	8	25									Mose,Svågern			Over(Svågern,None) Vand(Svågern,Mose)	T0 P0 D2 G0		
 25	9	25									Mose			GaTill(Mose,Svågern,2.5,false) Vand(Mose,Svågern)	T0 P0 D3 G0		
 25	10	25									Mose						
@@ -917,36 +917,36 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	50	33									Gud						
 32	51	33									Gud						
 32	52	33									Gud						
-33	1	34	berg	P planens platssort byts	Horeb	P	dag	P	Gudsmannen,Israels barn,Mose,Matteus,Josef,Gilead	P				Over(Gudsmannen,Some(Befalla))	T0 P0 D0 G1		
-33	2	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
+33	1	34	berg	P planens platssort byts	Horeb	P	dag	P	Gudsmannen,Israels barn,Mose,Matteus,Josef,Gilead	P				Over(Mose,Some(Befalla))	T0 P0 D0 G1		
+33	2	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	3	34									Mose						
 33	4	34									Mose						
 33	5	34									Mose						
 33	6	34									Mose						
 33	7	34									Mose						
-33	8	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
-33	9	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
+33	8	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
+33	9	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	10	34									Mose						
 33	11	34									Mose						
-33	12	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
-33	13	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
+33	12	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
+33	13	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	14	34									Mose						
 33	15	34									Mose						
 33	16	34									Mose						
 33	17	34									Mose						
-33	18	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
+33	18	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	19	34									Mose						
-33	20	34									Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
+33	20	34									Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
 33	21	34									Mose						
-33	22	34			?Horeb	?					Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		ort_osaker
-33	23	34			Horeb	P					Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		
-33	24	34			?Horeb	?					Mose			Vand(Mose,Gudsmannen)	T0 P0 D1 G0		ort_osaker
+33	22	34			?Horeb	?					Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		ort_osaker
+33	23	34			Horeb	P					Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		
+33	24	34			?Horeb	?					Mose			Vand(Mose,Hosea)	T0 P0 D1 G0		ort_osaker
 33	25	34									Mose						ort_osaker
 33	26	34			Horeb	P					Mose						
 33	27	34									Mose						
 33	28	34									Mose						
 33	29	34									Mose						
-34	1	34			?Dan	?								GaTill(Mose,Gudsmannen,2.5,false)	T1 P0 D0 G0		ort_osaker
+34	1	34			?Dan	?								GaTill(Mose,Hosea,2.5,false)	T1 P0 D0 G0		ort_osaker
 34	2	35	havet	P planens platssort byts	Jeriko	P	dag	P	Juda,Mose	P						Mose:död	ort_hopp,forslag
 34	3	35														Mose:död	forslag
 34	4	35									Gud					Mose:död	forslag

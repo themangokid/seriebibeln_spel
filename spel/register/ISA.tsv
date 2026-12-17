@@ -37,11 +37,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	5	2												GaTill(Männen,Jesaja,1.8,false) GaTill(Männen,Jesaja,2.5,false)	T0 P0 D0 G2		ort_saknas
 2	6	2															ort_saknas
 2	7	2															ort_saknas
-2	8	2												GaTill(Filisteerna,Jesaja,1.2,false) Over(Filisteerna,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
+2	8	2												GaTill(Männen,Jesaja,1.2,false) Over(Männen,Some(Knaboja))	T0 P0 D0 G1		ort_saknas
 2	9	2															ort_saknas
 2	10	2												GaTill(Mannen,Jesaja,2.5,false)	T0 P0 D0 G1		ort_saknas
 2	11	2															ort_saknas
-2	12	2												GaTill(Filisteerna,Jesaja,1.8,false)	T0 P0 D0 G1		ort_saknas
+2	12	2												GaTill(Männen,Jesaja,1.8,false)	T0 P0 D0 G1		ort_saknas
 2	13	2															ort_saknas
 2	14	2															ort_saknas
 2	15	2															ort_saknas
@@ -49,8 +49,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	17	2															ort_saknas
 2	18	2															ort_saknas
 2	19	2												Fly(Mannen)	T0 P0 D0 G1		ort_saknas
-2	20	2												GaTill(Mannen,Jesaja,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Filisteerna,Jesaja,1.2,false) Over(Filisteerna,Some(Knaboja))	T0 P0 D0 G2		ort_saknas
-2	21	2												Fly(Filisteerna)	T0 P0 D0 G1		ort_saknas
+2	20	2												GaTill(Mannen,Jesaja,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Männen,Jesaja,1.2,false) Over(Männen,Some(Knaboja))	T0 P0 D0 G2		ort_saknas
+2	21	2												Fly(Männen)	T0 P0 D0 G1		ort_saknas
 2	22	2												Vand(Männen,Jesaja) Over(Männen,Some(Peka))	T0 P0 D0 G1		ort_saknas
 3	1	3	örtagård	P planens platssort byts		-	dag	P	Mannen,Folken,Folket	P	Gud						ort_saknas
 3	2	3									Gud						ort_saknas
@@ -370,8 +370,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	19	24															
 19	20	24												Over(Egyptens,Some(Skrika)) Vand(Egyptens,Jesaja) GaTill(Juda,Egyptens,0.7,true)	T0 P0 D0 G3		
 19	21	24												Vand(Egyptierna,Jesaja)	T0 P0 D0 G1		
-19	22	24												Over(Egyptierna,Some(Befalla)) Over(Egypten,Some(Befalla))	T0 P0 D0 G2		
-19	23	24												GaTill(Egypten,Jesaja,2.5,false) GaTill(Egyptierna,Jesaja,0.9,false) Over(Egyptierna,Some(Ge))	T0 P0 D0 G2		
+19	22	24												Over(Egyptierna,Some(Befalla)) Over(Juda,Some(Befalla))	T0 P0 D0 G2		
+19	23	24												GaTill(Egyptierna,Jesaja,2.5,false) GaTill(Egyptierna,Jesaja,0.9,false) Over(Egyptierna,Some(Ge))	T0 P0 D0 G2		
 19	24	24															
 19	25	24									Gud			Over(Gud,Some(Befalla)) Vand(Gud,Jesaja)	T0 P0 D2 G0		
 20	1	24			Asdod	P								Over(Gud,Some(Befalla))	T0 P0 D0 G3		
@@ -595,8 +595,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 30	31	43												Over(Mannen,Some(Befalla))	T0 P0 D0 G1		
 30	32	43												Storm(1.0)			
 30	33	43															
-31	1	44	stad	P planens platssort byts	Egypten	P	dag	P	Egypten,Folket,Egyptierna,Herdarna,Israels barn	P							
-31	2	44												GaTill(Egypten,Bespottarna,1.8,false) GaTill(Folket,Bespottarna,1.8,false)	T0 P0 D0 G2		
+31	1	44	stad	P planens platssort byts	Egypten	P	dag	P	Egypten,Kungen,Folket,Egyptierna,Herdarna,Israels barn	P							
+31	2	44												GaTill(Kungen,Bespottarna,1.8,false) GaTill(Folket,Bespottarna,1.8,false)	T0 P0 D0 G2		
 31	3	44												GaTill(Egyptierna,Bespottarna,0.8,false) Over(Egyptierna,Some(Rora)) GaTill(Egyptierna,Bespottarna,1.2,false) Over(Egyptierna,Some(Knaboja))	T0 P0 D0 G2		
 31	4	44									Gud						
 31	5	44									Gud						

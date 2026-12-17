@@ -12,13 +12,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	11	1															
 1	12	2	stad	T texten: någon går dit	Jerusalem	P	dag	P	Israel,Predikaren,Folket,Dårskapen,Visheten,Kungen,Dåren,Mannen,Ängeln,Männen	P							
 1	13	2															
-1	14	2												Vand(Gud,Folket)	T0 P0 D0 G1		
+1	14	2												Vand(Israel,Folket)	T0 P0 D0 G1		
 1	15	2															
-1	16	2												Vand(Gud,Folket)	T0 P0 D0 G1		
-1	17	2												Vand(Folket,Israel)	T0 P0 D0 G3		
+1	16	2												Vand(Israel,Folket)	T0 P0 D0 G1		
+1	17	2												Vand(Folket,Predikaren)	T0 P0 D0 G3		
 1	18	2															
-2	1	2												Vand(Folket,Israel) GaTill(Folket,Israel,2.5,false)	T0 P0 D0 G2		
-2	2	2												Vand(Folket,Israel) GaTill(Folket,Israel,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
+2	1	2												Vand(Folket,Predikaren) GaTill(Folket,Predikaren,2.5,false)	T0 P0 D0 G2		
+2	2	2												Vand(Folket,Predikaren) GaTill(Folket,Predikaren,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
 2	3	2												Vand(Visheten,Folket)	T0 P0 D0 G1		
 2	4	2												Over(Folket,Some(Bara))	T0 P0 D0 G1		
 2	5	2															
@@ -27,14 +27,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	8	2												Kom(Folket)	T0 P0 D0 G1		
 2	9	2															
 2	10	2															
-2	11	2												Vand(Folket,Israel)	T0 P0 D0 G1		
-2	12	2												Vand(Folket,Israel)	T0 P0 D0 G1		
+2	11	2												Vand(Folket,Predikaren)	T0 P0 D0 G1		
+2	12	2												Vand(Folket,Predikaren)	T0 P0 D0 G1		
 2	13	2					kväll/natt	P						Vand(Visheten,Folket)	T0 P0 D0 G1		
 2	14	2												Vand(Visheten,Folket)	T0 P0 D0 G1		
 2	15	2					dag	P						Vand(Visheten,Folket) Vand(Dåren,Folket)	T0 P0 D0 G2		
 2	16	2												GaTill(Folket,Kungen,1.8,false) Over(Folket,Some(Ligga))	T0 P0 D0 G2		
-2	17	2												Min(Dåren,1)	T0 P0 D0 G1		
-2	18	2												Min(Dåren,1) GaBort(Dåren)	T0 P0 D0 G2		
+2	17	2												Min(Folket,1)	T0 P0 D0 G1		
+2	18	2												Min(Folket,1) GaBort(Folket)	T0 P0 D0 G2		
 2	19	2												Vand(Dåren,Folket) GaTill(Dåren,Folket,1.8,false)	T0 P0 D0 G3		
 2	20	2															
 2	21	2															
@@ -141,16 +141,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	27	2												GaTill(Mannen,Folket,1.8,false)	T0 P0 D0 G1		
 7	28	2												GaTill(Predikaren,Folket,0.8,false) Over(Predikaren,Some(Rora))	T0 P0 D0 G2		
 7	29	2												GaTill(Predikaren,Folket,2.5,false) GaTill(Mannen,Folket,1.8,false)	T0 P0 D0 G2		
-7	30	2												GaTill(Mannen,Folket,1.8,false)	T0 P0 D0 G1		
+7	30	2												GaTill(Kvinnan,Folket,1.8,false)	T0 P0 D0 G1		
 8	1	2															
 8	2	2												Over(Gud,Some(Bara))	T0 P0 D0 G1		
 8	3	2															
 8	4	2									Mannen			Vand(Mannen,Folket)	T0 P0 D1 G0		
 8	5	2															
 8	6	2															
-8	7	2												Vand(Visheten,Folket)	T0 P0 D0 G1		
+8	7	2												Vand(Kvinnan,Folket)	T0 P0 D0 G1		
 8	8	2															
-8	9	2												Vand(Visheten,Folket)	T0 P0 D0 G1		
+8	9	2												Vand(Kvinnan,Folket)	T0 P0 D0 G1		
 8	10	2												Vand(Folket,Gud)	T0 P0 D0 G2		
 8	11	2															
 8	12	2												Vand(Gud,Folket) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G3		

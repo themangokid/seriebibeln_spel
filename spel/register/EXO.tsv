@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	åker	P planens platssort	Egypten	P	dag	P	Egypten,Israels barn,Jakob,Juda,Ruben,Simeon,Matteus,Josef,Farao,Mannen,Kungen,Sifra och Pua,Egyptierna,Folket	P				GaTill(Egypten,Farao,1.8,false)	T0 P0 D0 G1		
+1	1	1	åker	P planens platssort	Egypten	P	dag	P	Egypten,Israels barn,Jakob,Juda,Ruben,Simeon,Matteus,Josef,Farao,Mannen,Kungen,Sifra och Pua,Egyptierna,Folket	P				GaTill(Jakob,Farao,1.8,false)	T0 P0 D0 G1		
 1	2	1															
 1	3	1															
 1	4	1															
@@ -466,7 +466,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	14	23									Gud						
 17	15	23										altare*1		Over(Mose,Some(Bara)) Vand(Mose,Josua)	T1 P0 D0 G0		
 17	16	23									Mose			Vand(Mose,Gud)	T0 P0 D1 G0		
-18	1	23												Vand(Gud,Mose)	T0 P0 D0 G1		
+18	1	23												Vand(Israel,Mose)	T0 P0 D0 G1		
 18	2	23												Over(Jetro,Some(Ta))	T1 P0 D0 G0		
 18	3	23									Mose			Vand(Mose,Jetro)	T0 P0 D1 G0		
 18	4	23									Mose			Vand(Mose,Jetro)	T0 P0 D1 G0		
@@ -946,10 +946,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 33	4	39												Min(Folket,-1)	T0 P1 D0 G0		
 33	5	39									Gud						
 33	6	39												Over(Israelsbarn,Some(Ta))	T1 P0 D0 G0		
-33	7	39												Over(Mose,Some(Befalla)) Vand(Mose,Aron) GaTill(Mose,Aron,2.5,false)	T0 P0 D0 G3		
-33	8	40	äng	P planens platssort byts	Sinai	P	dag	P	Mose,Josua,Mannen,Folket	P				GaTill(Mose,Aron,2.5,false) GaTill(Mose,Aron,0.9,false) Over(Mose,Some(Ge)) Vand(Mose,Aron)	T1 P0 D0 G3		
-33	9	40												GaTill(Mose,Aron,2.5,false)	T0 P0 D0 G1		
-33	10	40												Vand(Mose,Aron) GaTill(Mose,Aron,2.5,false) GaTill(Mose,Aron,1.2,false) Over(Mose,Some(Knaboja))	T0 P0 D0 G3		
+33	7	39												Over(Mose,Some(Befalla))	T0 P0 D0 G3		
+33	8	40	äng	P planens platssort byts	Sinai	P	dag	P	Mose,Josua,Mannen,Folket	P				Over(Mose,Some(Ge))	T1 P0 D0 G3		
+33	9	40													T0 P0 D0 G1		
+33	10	40												Over(Mose,Some(Knaboja))	T0 P0 D0 G3		
 33	11	40												Vand(Mannen,Mose)	T0 P0 D0 G2		
 33	12	40									Mose			Vand(Mose,Mannen)	T0 P0 D1 G0		
 33	13	40									Mose						

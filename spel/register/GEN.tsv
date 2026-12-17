@@ -234,7 +234,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	27	39									Noa						ort_saknas
 9	28	39															ort_saknas
 9	29	39												Over(Noa,Some(Ligga))	T0 P1 D0 G0		ort_saknas
-10	1	40	äng	P planens platssort byts		-	dag	P	Elisa,Saba,Seba,Mannen,Filisteerna,Gaza,Folken,Amoreerna,Männen,Abraham,Lot,Sara,Sikem,Betel,Egypten,Farao,Egyptens,Folket,Filistéerna,Egyptierna	P							ort_saknas
+10	1	40	äng	P planens platssort byts		-	dag	P	Elisa,Saba,Seba,Mannen,Filisteerna,Gaza,Hiveerna,Folken,Amoreerna,Männen,Abraham,Lot,Sara,Sikem,Betel,Egypten,Farao,Egyptens,Folket,Filistéerna,Egyptierna	P							ort_saknas
 10	2	40															ort_saknas
 10	3	40															ort_saknas
 10	4	40															ort_saknas
@@ -252,7 +252,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	16	40															
 10	17	40															
 10	18	40															
-10	19	40			Gaza	P								GaTill(Gaza,Noa,2.5,false)	T0 P0 D0 G1		
+10	19	40			Gaza	P								GaTill(Hiveerna,Noa,2.5,false)	T0 P0 D0 G1		
 10	20	40															
 10	21	40															
 10	22	40															
@@ -1072,9 +1072,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	30	76			Bosra	D											ort_hopp
 36	31	76			Edom	P											
 36	32	76															
-36	33	76												Over(Edom,Some(Ligga))	T0 P0 D0 G1		
-36	34	76												Over(Edom,Some(Ligga))	T0 P0 D0 G1		
-36	35	76												Over(Edom,Some(Ligga))	T0 P0 D0 G1		
+36	33	76												Over(Israelsbarn,Some(Ligga))	T0 P0 D0 G1		
+36	34	76												Over(Israelsbarn,Some(Ligga))	T0 P0 D0 G1		
+36	35	76												Over(Israelsbarn,Some(Ligga))	T0 P0 D0 G1		
 36	36	77	äng	P planens platssort byts	Edom	P	dag	P	Hadad,Saul,Fursten,Esau	P				Over(Hadad,Some(Ligga)) Kom(Hadad)	T1 P0 D0 G1		
 36	37	77												Kom(Saul) Over(Saul,Some(Ligga))	T0 P0 D0 G2		
 36	38	77												Over(Saul,Some(Ligga))	T1 P0 D0 G0		
@@ -1254,7 +1254,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 41	57	87												GaTill(Mannen,Josef,1.8,false)	T0 P0 D0 G1		
 42	1	88	hus	P planens platssort byts	Egypten	P	dag	P	Jakob,Egypten,Josef,Folket,Ruben m.fl.,Ruben,Simeon,Han m.fl.,Lever m.fl.,Juda,Förvaltaren,Egyptierna,Männen	P	Jakob			Vand(Jakob,Farao)	T0 P0 D2 G0		
 42	2	88									Jakob			Vand(Jakob,Farao)	T0 P0 D1 G0		
-42	3	88												GaTill(Egypten,Farao,2.5,false)	T0 P0 D0 G1		
+42	3	88												GaTill(Jakob,Farao,2.5,false)	T0 P0 D0 G1		
 42	4	88												Vand(Jakob,Farao)	T0 P0 D0 G1		
 42	5	88												GaTill(Jakob,Farao,2.5,false)	T0 P0 D0 G1		
 42	6	88												GaTill(Josef,Farao,1.8,false) GaTill(Folket,Farao,1.2,false) Over(Folket,Some(Knaboja))	T0 P1 D0 G1		
@@ -1337,7 +1337,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 44	11	89										säck*1		GaTill(Rubenm.fl.,Josef,1.3,true) Over(Rubenm.fl.,Some(SittaMark)) GaTill(Rubenm.fl.,Josef,0.8,false) Over(Rubenm.fl.,Some(Rora))	T0 P0 D0 G3		
 44	12	89										bägare*1,säck*1		GaTill(Förvaltaren,Rubenm.fl.,2.5,false)	T0 P0 D0 G1		
 44	13	90	stad	T texten: någon går dit	Egypten	P	dag	P		P		åsna*1					
-44	14	91	hus	T texten: någon går dit	Egypten	P	dag	P	Juda,Egyptierna,Josef,Farao,Israels barn,Egypten,Jakob,Ruben m.fl.,Seba,Ruben,Saul,Job,Potifars hustru,Barnen,Laban,Lea,Efraim,Prästen,Naaman,Rakel,Josefs barn,Männen,Herdarna	P				Over(Egyptierna,Some(Knaboja))			
+44	14	91	hus	T texten: någon går dit	Egypten	P	dag	P	Juda,Egyptierna,Josef,Farao,Israels barn,Egypten,Jakob,Ruben m.fl.,Seba,Ruben,Saul,Job,Potifars hustru,Barnen,Laban,Lea,Efraim,Prästen,Naaman,Rakel,Josefs barn,Budbäraren,Männen,Herdarna	P				Over(Egyptierna,Some(Knaboja))			
 44	15	91									Josef			Vand(Josef,Egyptens)	T0 P0 D1 G0		
 44	16	91									Juda			Vand(Juda,Egyptens)	T0 P0 D1 G0		
 44	17	91									Josef			Vand(Josef,Egyptens)	T0 P0 D1 G0		
@@ -1390,10 +1390,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 46	2	91					kväll/natt	T			Gud,Jakob			Vand(Gud,Budbäraren) Vand(Jakob,Budbäraren)	T0 P0 D2 G0		
 46	3	91									Gud			Vand(Gud,Budbäraren)	T0 P0 D1 G0		
 46	4	91									Gud						
-46	5	91										vagn*1		Over(Jakob,Some(Ge)) GaTill(Jakob,Budbäraren,2.5,false) GaTill(Farao,Budbäraren,2.5,false)	T1 P0 D0 G2		
+46	5	91										vagn*1		Over(Jakob,Some(Ge)) GaTill(Jakob,Budbäraren,2.5,false)	T1 P0 D0 G2		
 46	6	91			Egypten	P						oxe*2,tacka*2,get*2		Over(Jakob,Some(Ta)) GaTill(Jakob,Budbäraren,1.8,false)	T0 P0 D0 G2		
 46	7	91												GaTill(Jakob,Budbäraren,2.5,false)	T0 P0 D0 G1		
-46	8	91												GaTill(Egypten,Budbäraren,1.8,false)	T0 P0 D0 G1		
+46	8	91												GaTill(Jakob,Budbäraren,1.8,false)	T0 P0 D0 G1		
 46	9	91															
 46	10	91															
 46	11	91															
@@ -1403,17 +1403,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 46	15	91												Over(Potifarshustru,Some(Bara))	T0 P0 D0 G1		
 46	16	91															
 46	17	91															
-46	18	91												Over(Potifarshustru,Some(Bara))	T0 P0 D0 G1		
+46	18	91												Over(Lea,Some(Bara))	T0 P0 D0 G1		
 46	19	91															
 46	20	91															
 46	21	91															
 46	22	91															
 46	23	91															
 46	24	91															
-46	25	91												Over(Potifarshustru,Some(Bara))	T0 P0 D0 G1		
+46	25	91												Over(Rakel,Some(Bara))	T0 P0 D0 G1		
 46	26	91															
-46	27	91												GaTill(Egypten,Budbäraren,1.8,false)	T0 P0 D0 G1		
-46	28	91			Gosen	P								Vand(Egypten,Josef) GaTill(Josefsbarn,Budbäraren,1.8,false)	T0 P0 D0 G2		
+46	27	91												GaTill(Josefsbarn,Budbäraren,1.8,false)	T0 P0 D0 G1		
+46	28	91			Gosen	P								Vand(Budbäraren,Josef) GaTill(Josefsbarn,Budbäraren,1.8,false)	T0 P0 D0 G2		
 46	29	91										vagn*1		GaTill(Josef,Budbäraren,2.5,false) GaTill(Josef,Budbäraren,1.8,false) GaTill(Josef,Budbäraren,1.2,false) Over(Josef,Some(Knaboja)) Min(Josef,-1)	T0 P0 D0 G4		
 46	30	91									Jakob			Vand(Jakob,Josef)	T0 P0 D1 G0		
 46	31	91									Josef			Vand(Josef,Budbäraren)	T0 P0 D1 G0		
