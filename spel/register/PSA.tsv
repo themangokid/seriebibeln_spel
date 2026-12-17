@@ -902,7 +902,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 59	11	3													T0 P0 D0 G1		
 59	12	3												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 59	13	3															
-59	14	3												Vand(Gud,Folket)	T0 P0 D0 G1		
+59	14	3												Vand(Gud,Jakob)	T0 P0 D0 G1		
 59	15	3															
 59	16	3															
 59	17	3					morgon	T						Over(Männen,Some(Skrika))	T0 P0 D0 G1		
@@ -2495,7 +2495,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 147	16	12												Over(Gud,Some(Knaboja))	T0 P0 D0 G1		
 147	17	12												Over(Gud,Some(Befalla))	T0 P0 D0 G1		
 147	18	12												Vand(Gud,Förkunnarna)	T0 P0 D0 G1		
-147	19	12												Vand(Gud,Förkunnarna)	T0 P0 D0 G1		
+147	19	12												Vand(Gud,Jakob)	T0 P0 D0 G1		
 147	20	12															
 148	1	12												Over(Männen,Some(Befalla))	T0 P0 D0 G1		
 148	2	12												Over(Männen,Some(Befalla))	T0 P0 D0 G2		

@@ -104,10 +104,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	17	10										bord*1					
 5	18	10										oxe*1,duva*3,örn*3,amfora*1					
 5	19	10												Vand(Gud,Nehemja) Over(Gud,Some(Peka))	T0 P0 D0 G1		
-6	1	11	stad	P planens platssort byts	Jerusalem	P	dag	P	Sanballat,Tobia,Nehemja,Judarna	P							
+6	1	11	stad	P planens platssort byts	Jerusalem	P	dag	P	Sanballat,Tobia,Nehemja,Folket,Judarna	P							
 6	2	11									Sanballat och Gesem						
 6	3	11									Nehemja						
-6	4	11												Vand(Sanballat,Nehemja)			subjekt_rattat
+6	4	11												Vand(Folket,Nehemja) Vand(Sanballat,Nehemja)	T0 P0 D0 G1 Folket→Sanballat		subjekt_rattat
 6	5	11										brev*1		Vand(Sanballat,Nehemja)	T1 P0 D0 G0		
 6	6	11									Sanballat						
 6	7	11									Sanballat						
@@ -122,7 +122,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	16	12												Vand(Profeterna,Nehemja)	T0 P0 D0 G3		
 6	17	12										brev*1		GaTill(Profeterna,Nehemja,1.8,false)	T0 P0 D0 G1		
 6	18	12															
-6	19	12										brev*1		Vand(Tobia,Nehemja) GaTill(Tobia,Nehemja,2.5,false) Vand(Tobia,Nehemja)	T1 P0 D0 G0 Folket→Tobia Folket→Tobia Folket→Tobia		subjekt_rattat
+6	19	12										brev*1		Vand(Folket,Nehemja) Vand(Tobia,Nehemja) GaTill(Folket,Nehemja,2.5,false) Vand(Tobia,Nehemja)	T1 P0 D0 G2 Folket→Tobia		subjekt_rattat
 7	1	13	stad	P planens platssort byts	Jerusalem	P	dag	P	Befälhavaren,Hanani,Hananja,Tobia,Nehemja,Folket	P							
 7	2	13												GaTill(Tobia,Nehemja,0.9,false) Over(Tobia,Some(Ge)) Over(Tobia,Some(AtaSta)) Over(Befälhavaren,Some(Rad)) Min(Befälhavaren,-1)	T0 P0 D0 G3		
 7	3	13									Nehemja						
@@ -196,20 +196,20 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	71	15										pengar*1					
 7	72	15										pengar*1		GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 7	73	15												Over(Israel,Some(SittaMark))	T0 P0 D0 G1		
-8	1	15												Over(Mannen,Some(Be)) GaTill(Esra,Nehemja,2.5,false)			subjekt_rattat
-8	2	15												GaTill(Prästen,Nehemja,2.5,false) Vand(Folket,Nehemja)	T0 P0 D0 G3		
+8	1	15												Over(Mannen,Some(Be)) GaTill(Esra,Mose,2.5,false)			subjekt_rattat
+8	2	15												GaTill(Prästen,Esra,2.5,false) Vand(Folket,Nehemja)	T0 P0 D0 G3		
 8	3	15												Over(Esra,Some(Bara)) Vand(Esra,Nehemja)			subjekt_rattat
 8	4	15												Sova(Mannen,false) Over(Mannen,None)	T0 P0 D0 G1		
 8	5	15										rulle*1		Over(Esra,None) GaTill(Esra,Nehemja,0.8,false) Over(Esra,Some(Rora))	T0 P0 D0 G1 Sakarja→Esra		subjekt_rattat
 8	6	15									Folket			Vand(Folket,Nehemja) Over(Folket,Some(Bara))	T0 P0 D2 G0		
 8	7	15												Vand(Leviterna,Nehemja) Over(Folket,None)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
 8	8	15												Over(Folket,Some(Bara)) Vand(Folket,Nehemja)	T0 P0 D0 G3		
-8	9	15									Nehemja			Vand(Nehemja,Asarja) Over(Nehemja,Some(Tala)) Vand(Nehemja,Asarja)	T0 P0 D2 G0		
+8	9	15									Nehemja			Vand(Nehemja,Esra) Over(Nehemja,Some(Tala)) Vand(Nehemja,Esra)	T0 P0 D2 G0		
 8	10	15									Nehemja			Vand(Nehemja,Folket)	T0 P0 D1 G0		
 8	11	15									Leviterna			Vand(Leviterna,Nehemja)	T0 P0 D1 G0		
 8	12	15												GaTill(Leviterna,Nehemja,2.5,false) Over(Leviterna,Some(AtaSta))	T0 P0 D0 G3		
 8	13	15												GaTill(Esra,Nehemja,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
-8	14	15												GaTill(Prästerna,Nehemja,1.8,false)	T0 P0 D0 G1		
+8	14	15												GaTill(Prästerna,Mose,1.8,false)	T0 P0 D0 G1		
 8	15	15									Männen och Prästerna och Leviterna			Vand(Männen,Nehemja)	T0 P0 D1 G0		
 8	16	16	palats	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen,Israels barn,Esra	P		hydda*1		GaTill(Folket,Nehemja,2.5,false) GaTill(Männen,Nehemja,2.5,false)	T1 P0 D0 G1 Männen→Folket		subjekt_rattat
 8	17	16										hydda*1		Over(Männen,Some(SittaMark))	T0 P0 D0 G1		
@@ -363,7 +363,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	34	22															
 12	35	22										trumpet*1					
 12	36	22												GaTill(Esra,Nehemja,2.5,false)	T0 P0 D0 G1		
-12	37	22												GaTill(Esra,Nehemja,2.5,false)			subjekt_rattat
+12	37	22												GaTill(Folket,Nehemja,2.5,false)	T0 P0 D0 G1		
 12	38	22												GaTill(Folket,Nehemja,2.5,false) GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
 12	39	22															
 12	40	23	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hananja,Prästerna,Sakarja,Johanan,Semaja,Sångarna,Juda,Leviterna,Folket,Israel	P							
