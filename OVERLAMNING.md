@@ -105,7 +105,7 @@ Skriven 2026-12-21 av Opus 5.5, som har arbetat med projektet sedan början av d
   - ingen vers saknas eller står dubbelt;
   - spelets väg ger samma plats och personer (`spelet_annat` = 0).
 - Facit `spel/lib/register_facit.tsv` är tom tills användaren granskar.
-- Steg 1–5 av 8 i `prompter/PLAN-VERSREGISTER.md` är gjorda. Steg 6–8 återstår: vad varje scen ska ladda, en granskningssida för facit och ritkön ur registret.
+- Steg 1–4 av 8 i `prompter/PLAN-VERSREGISTER.md` är gjorda (rättat 2026-12-21, här stod 1–5). Steg 5–8 återstår: spelet läser registret i stället för att räkna själv, vad varje scen ska ladda, en granskningssida för facit och ritkön ur registret.
 - Senaste siffrorna (`gor`): D 5683, G 10210, R 1431, M 1199, T 1129, P 375, A 287. Objekt ur texten: 801. Granskningen (`granska_figurer`): dubbletter 0 (tak 0), utan stöd 293, saknas 196, Jesus i GT 0.
 
 ### 5.3 Vem gör vad (verben) – det användaren kallar viktigast nu
@@ -194,12 +194,19 @@ Skriven 2026-12-21 av Opus 5.5, som har arbetat med projektet sedan början av d
 
 ## 7. Vad som återstår (i ungefärlig ordning)
 
+**Fel hittade vid genomgången 2026-12-21 (provat i Chrome, inte rättade än – användaren väljer):**
+- `spelet.html` ensam innehåller bara Markus. De andra 65 böckerna läses ur mappen `manus/` bredvid (finns i `ut/spelet.zip`). Utan mappen stängs menyn och Markus står kvar; felmeddelandet i statusraden skrivs över direkt. Lämna zippen tills böckerna ligger i själva filen.
+- Inställningen "Spela av sig själv: av" fungerar inte: pausen kommer 50 ms efter klicket, innan boken har laddats, och då startar spelet ändå.
+- Tangenterna når spelet bakom titelskärmen (Enter byter vers).
+- Inget prov i kedjan klickar på titelskärmen eller i inställningarna.
+- GitHub-kontrollen faller vid varje push tills `BIBEL_TOKEN` finns.
+
 1. **Regissören:** ~10 200 verb gissas fortfarande (G).
    - Kandidater: "de" över versgränser, rörelsemål som pekar på en gammal huvudperson ("kaldeerna … Josia", 2 Kung 25:13) och resor med "de".
    - Mät varje regel med `UTAN_MACULA=1 macula_prov` och behåll den bara om måttet går upp.
    - Granskningens "utan stöd" (293) och "saknas" (196) är arbetslistor.
 2. **Tid och rörelse:** att gå därifrån utan att scenen byts.
-3. **Versregistret steg 6–8.**
+3. **Versregistret steg 5–8.**
 4. **Figurerna:** titta åt rätt håll, skor och kungakläder. Fler föremål ur arbetslistan och fler riktiga banor.
 5. **Senare** (bara när han säger till):
    - motorn: level editor och granskning utan AI (`prompter/2026-12-16-motorn.md`);
