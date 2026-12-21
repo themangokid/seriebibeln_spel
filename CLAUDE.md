@@ -1,5 +1,7 @@
 # serieverk – stående anvisningar (läs först, varje session)
 
+> Ny modell eller ny session? Läs `OVERLAMNING.md` först (2026-12-21: överlämning från Opus 5.5 till Opus 5.6 – varför saker är som de är, vad som prövats, läget och nästa steg).
+
 Detta är användarens anvisningar samlade på ett ställe, så att han aldrig behöver upprepa sig.
 Ny anvisning från användaren → skriv in den här samma tur (med datum). Varje tur → en rad i `LOGG.md`.
 
