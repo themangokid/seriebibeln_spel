@@ -51,7 +51,8 @@ function glStart(ex) {
     glHb = glBuffert(gl.ARRAY_BUFFER, null, ex.gl_kap_horn() * 20); glIb = glBuffert(gl.ELEMENT_ARRAY_BUFFER, null, ex.gl_kap_index() * 4);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     glPa = true; glDuk.style.display = "block";
-    var f = document.getElementById("fps"); if (f) { f.style.display = "block"; }
+    var fv = null; try { fv = localStorage.getItem("fps"); } catch (x) {}
+    var f = document.getElementById("fps"); if (f && fv !== "0") { f.style.display = "block"; }
     window.addEventListener("keydown", function (e) { if (e.code == "KeyG") { glPa = !glPa; glDuk.style.display = glPa ? "block" : "none"; } });
   } catch (fel) { glFel = String(fel); glPa = false; }
 }
@@ -275,5 +276,5 @@ ut.insert_str(i, &format!("<script>{gl_js}</script>"));
 let ut = ut.replace("Mätprov (fps, ca 2,5 min)", &format!("Mätprov (fps, ca {} min)", format!("{:.1}", minuter).replace('.', ",")));
 write("ut/spelet.html", &ut)?;
 let _ = std::fs::remove_file("ut/spelet_webgl.html");
-let (c, _, e) = sh_full("cd ut && rm -f spelet.zip && zip -q -r spelet.zip spelet.html manus")?; check!(c == 0, "zip: {e}");
+let (c, _, e) = sh_full("cd ut && rm -f spelet.zip && zip -q spelet.zip spelet.html")?; check!(c == 0, "zip: {e}");
 println!("ut/spelet.html: {} KB (WebGL, G växlar till SVG, F visar fps); ut/spelet.zip {} KB", ut.len() / 1024, std::fs::metadata("ut/spelet.zip")?.len() / 1024);

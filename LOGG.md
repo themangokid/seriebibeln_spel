@@ -268,5 +268,11 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - 2026-12-17: "Kameran … Gör inte detta alls, detta får vi göra långt senare. KÖR PÅ DITT FÖRSLAG" → kameran struken tills vidare (CLAUDE.md); gren fix/dubbel-och-utseende: den man talar om är inte med (Matt 17, dubbletter 0, spärrhake 0), bokfört utseende per avsnitt (Isak pojke i 1 Mos 22, Goljat med hjälm i 1 Sam 17).
 - 2026-12-17 (forts.): punkt 4 ("han" = huvudpersonen) prövad med två regler mot MACULA – båda sänkte måttet (NT 83,0 → 82,8 %, GT 76,2 → 75,2 %), backad; vittnet rättar redan de flesta fallen i spelet. Beslutet i CLAUDE.md.
 - 2026-12-17: "Ge mig HTML filmen men gör någon form av meny settings … gör det till ett riktigt spel, allt runt om" → titelskärm, inställningar, hur man spelar och om spelet runt spelet (gen/spelare.rs); kedjan grön.
+
+## 2026-12-21
 - 2026-12-21: "Gör en övergång till OPUS 5.6, ge den all kontext som behövs i en fil" → OVERLAMNING.md (läget, reglerna, arkitekturen, mätstickorna, lärdomarna, vad som återstår); CLAUDE.md pekar dit.
 - 2026-12-21: "Se över projektet. Läs OVERLAMNING." → genomgång av Opus 5.6: måtten stämmer; fel i det som lämnades 17 dec (spelet.html ensam har bara Markus, "spela av sig själv: av" fungerar inte, tangenterna når spelet bakom titeln); överlämningen rättad (Versregistret steg 1–4, inte 1–5); ingen spelkod ändrad.
+- 2026-12-21: "Ja, gör det." (punkt 1 och 2 i genomgången) → gren fix/en-fil-och-menyer: alla 66 böcker i spelet.html, "Spela av sig själv: av" och bildtaktsvalet gäller och sparas, tangenterna når inte spelet bakom titeln/menyn, nytt prov dev/titel.rs i kedjan.
+
+## 2026-12-22
+- 2026-12-22: "Optimera så att det inte tar så lång tid att köra "kedjan"! Det tog ca 40 minuter." → gren fix/snabb-kedja.

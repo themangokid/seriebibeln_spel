@@ -18,9 +18,10 @@ let profil = if snabb { "wasmsnabb" } else { "wasm" };
 let (c, _, e) = sh_full(&format!("RUSTC_BOOTSTRAP=1 cargo build --profile {profil} --target wasm32-unknown-unknown --lib -Zbuild-std=std,panic_abort -q"))?;
 check!(c == 0, "wasm-bygget misslyckades:\n{e}");
 let rå = std::fs::read(format!("target/wasm32-unknown-unknown/{profil}/spel.wasm"))?;
-// manus per bok som data bredvid sidan (ut/manus/BOK.js, laddas först när boken väljs): verk manus → gzip → base64
+// manus per bok (ut/manus/BOK.b64): verk manus → gzip → base64. Alla 66 läggs i själva sidan (2026-12-21: filen ensam hade bara
+// Markus, de andra låg i en mapp bredvid) som overksamma script-block; en bok packas upp först när den väljs
 // i snabbläget görs manus bara om när det saknas eller MANUS=1 (regin, texten eller planen ändrad); kedjan gör alltid om dem
-let manus_aktuellt = snabb && env("MANUS").is_none() && exists("ut/manus/MRK.js");
+let manus_aktuellt = snabb && env("MANUS").is_none() && exists("ut/manus/MRK.b64");
 if !manus_aktuellt { let (c, _, e) = sh_full("cargo build -q --profile snabb --bin verk && ./target/snabb/verk manus ut=/tmp/spel_manus")?; check!(c == 0, "verk manus:\n{e}"); }
 fn gz(b: &[u8]) -> Result<Vec<u8>> { use std::io::Write; let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best()); e.write_all(b)?; Ok(e.finish()?) }
 fn b64(b: &[u8]) -> String {
@@ -36,11 +37,11 @@ let mut manus_kb = 0;
 for p in if manus_aktuellt { vec![] } else { glob("/tmp/spel_manus/*.txt")? } {
     let bok = p.s().rsplit('/').next().unwrap().trim_end_matches(".txt").to_string();
     let data = b64(&gz(&std::fs::read(p.s())?)?);
-    let fil: js::Tokens = quote! { bibelManus($(quoted(bok.as_str())), $(quoted(data.as_str()))); };
-    let t = js_text(&fil)?;
-    manus_kb += t.len() / 1024;
-    write(&format!("ut/manus/{bok}.js"), &t)?;
+    write(&format!("ut/manus/{bok}.b64"), &data)?;
 }
+let mut manus_i_sidan: Vec<(String, String)> = vec![];
+for p in glob("ut/manus/*.b64")? { let t = read(p.s())?; manus_kb += t.len(); manus_i_sidan.push((p.stem(), t)); }
+let manus_kb = manus_kb / 1024;
 // gzip (läses upp i webbläsaren med DecompressionStream): mindre fil, samma spel
 let wasm = gz(&rå)?;
 // 2026-12-15 ("mer biblisk, Garamond, mer bibel-lik"): EB Garamond (SIL OFL) inbäddat för sidan runt spelet; texten i bilden (versrutan, bubblorna, skyltarna) är Comic Neue som förut (2026-12-16: "återgå till samma layout på versrutan")
@@ -120,6 +121,7 @@ let laddare: js::Tokens = quote! {
         var bit = $(bit_js.as_str()); var bana_bit = $(bana_js.as_str()); var bana = false;
         function bit_for(e) { return bit[e.code] || (bana ? (bana_bit[e.code] || 0) : 0); }
         function knapp(id, f) { document.getElementById(id).addEventListener("click", function (e) { f(); e.target.blur(); }); }
+        function vaxla_fps() { var f = document.getElementById("fps"); var pa = f.style.display == "none"; f.style.display = pa ? "block" : "none"; try { localStorage.setItem("fps", pa ? "1" : "0"); } catch (x) {} }
         function spela(pa) { spelar = pa; ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
         knapp("nasta", function () { ex.nasta(); });
         knapp("forra", function () { ex.forra(); });
@@ -135,24 +137,27 @@ let laddare: js::Tokens = quote! {
         var kapval = document.getElementById("kapitel");
         function fyll_kapitel() { kapval.innerHTML = ""; for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); } }
         fyll_kapitel();
-        window.bibelManus = function (bok, data) {
+        var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
+        function packa_upp(bok, data, nr) {
             var bin = atob(data); var b = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) { b[i] = bin.charCodeAt(i); }
             new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then(function (buf) {
+                if (nr != laddning) { return; }
                 var huvud = new TextEncoder().encode(bok + "\n"); var text = new Uint8Array(buf);
                 var p = ex.in_buffert(huvud.length + text.length);
                 var minne = new Uint8Array(ex.memory.buffer, p, huvud.length + text.length);
                 minne.set(huvud, 0); minne.set(text, huvud.length);
                 var n = ex.ladda();
                 if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
-                fyll_kapitel(); kapval.value = 1; spela(true);
+                // inställningen "Spela av sig själv" gäller när boken är laddad, inte när man klickar
+                fyll_kapitel(); kapval.value = 1; spela(auto);
             });
-        };
+        }
         function ladda_bok(bok) {
             status.textContent = "Laddar " + bok + " …";
-            var s = document.createElement("script"); s.src = "manus/" + bok + ".js";
-            s.onerror = function () { status.textContent = "Hittar inte manus/" + bok + ".js (ligger mappen manus bredvid sidan?)"; if (bok == "MRK") { spela(true); } };
-            document.head.appendChild(s);
+            var m = document.getElementById("manus-" + bok);
+            if (!m) { status.textContent = "Boken " + bok + " finns inte i filen"; return; }
+            laddning = laddning + 1; packa_upp(bok, m.textContent, laddning);
         }
         function kap(n) { if (n >= 1 && n <= ex.kapitel_antal()) { status.textContent = "Går till kapitel " + n + " …"; setTimeout(function () { ex.kapitel(n); kapval.value = n; }, 10); } }
         kapval.addEventListener("change", function () { kap(parseInt(kapval.value)); kapval.blur(); });
@@ -164,7 +169,7 @@ let laddare: js::Tokens = quote! {
             else if (e.code == "Enter" || e.code == "NumpadEnter" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
             else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
-            else if (e.code == "KeyF") { var f = document.getElementById("fps"); f.style.display = f.style.display == "none" ? "block" : "none"; }
+            else if (e.code == "KeyF") { vaxla_fps(); }
             else if (e.code == "PageDown") { kap(ex.kapitel_nu() + 1); e.preventDefault(); }
             else if (e.code == "PageUp") { kap(ex.kapitel_nu() - 1); e.preventDefault(); }
             else if (e.code == "Tab") { ex.valj(); e.preventDefault(); }
@@ -195,7 +200,7 @@ let laddare: js::Tokens = quote! {
             document.getElementById("i_pek").textContent = document.body.classList.contains("pek") ? "på" : "av";
             document.getElementById("i_fps").textContent = document.getElementById("fps").style.display == "none" ? "av" : "på";
         }
-        function oppna_bok(bok) { titel_bort(); meny.style.display = "none"; ladda_bok(bok); if (!auto) { setTimeout(function () { spela(false); }, 50); } }
+        function oppna_bok(bok) { titel_bort(); meny.style.display = "none"; ladda_bok(bok); }
         if (fraga) { titel.style.display = "none"; } else { meny.style.display = "none"; }
         document.querySelectorAll(".titelval button").forEach(function (b) { b.disabled = false; });
         document.getElementById("t_laddar").textContent = "Klart att spela";
@@ -213,7 +218,24 @@ let laddare: js::Tokens = quote! {
         knapp("i_pek", function () { document.getElementById("peklage").click(); install_text(); });
         knapp("i_fps", function () { document.getElementById("matare").click(); install_text(); });
         knapp("i_hel", function () { document.getElementById("helskarm").click(); });
-        window.addEventListener("keydown", function (e) { if (e.code == "Escape" && panel.classList.contains("visa")) { stang_panel(); e.stopImmediatePropagation(); } }, true);
+        // ligger titelskärmen, menyn eller en panel över spelet får spelet inga tangenter (2026-12-21: Enter bytte vers bakom titeln);
+        // knapparna fungerar med Tab och Enter som på en vanlig sida, och det som ligger under går inte att nå med Tab
+        function panel_pa() { return panel.classList.contains("visa"); }
+        function titel_pa() { return titel.style.display != "none" && !titel.classList.contains("borta"); }
+        function meny_pa() { return meny.style.display != "none"; }
+        function lager() {
+            var p = panel_pa(), t = titel_pa(), m = meny_pa();
+            titel.inert = p || !t; meny.inert = p || t;
+            document.querySelector("header").inert = p || t || m; document.querySelector("footer").inert = p || t || m;
+        }
+        var vakt = new MutationObserver(lager);
+        [titel, meny, panel].forEach(function (x) { vakt.observe(x, { attributes: true, attributeFilter: ["class", "style"] }); });
+        lager();
+        window.addEventListener("keydown", function (e) {
+            if (!panel_pa() && !titel_pa() && !meny_pa()) { return; }
+            if (e.code == "Escape") { if (panel_pa()) { stang_panel(); } else if (!titel_pa()) { document.getElementById("tillbaka").click(); } }
+            e.stopImmediatePropagation();
+        }, true);
         window.addEventListener("keyup", function (e) { if (bit_for(e)) { tangenter = tangenter & ~bit_for(e); slapp = 128; } });
         // musen siktar (hårkorset); vänster musknapp drar kameran, använd ligger på E (2026-12-15)
         var film = document.getElementById("film");
@@ -388,7 +410,7 @@ let laddare: js::Tokens = quote! {
         });
         function helskarm_andrad() { if (i_helskarm()) { document.body.classList.add("hel"); } else { document.body.classList.remove("hel"); } slapp_alla(); pek_satt(0, 0); }
         document.addEventListener("fullscreenchange", helskarm_andrad); document.addEventListener("webkitfullscreenchange", helskarm_andrad);
-        knapp("matare", function () { var f = document.getElementById("fps"); f.style.display = f.style.display == "none" ? "block" : "none"; });
+        knapp("matare", vaxla_fps);
         knapp("staende", function () { document.body.classList.add("staende"); });
         // vrids skärmen: släpp allt (ett finger som var nere när bilden vreds får inte fastna)
         window.addEventListener("orientationchange", function () { slapp_alla(); pek_satt(0, 0); spak = null; spakbas.style.display = "none"; fingrar = {}; kf = {}; });
@@ -565,6 +587,7 @@ let bocker_tsv = read("../../bibel/data/bocker.tsv")?;
 let alla: Vec<(String, String)> = bocker_tsv.lines().filter_map(|l| { let c: Vec<&str> = l.split('\t').collect(); (c.len() >= 2).then(|| (c[0].to_string(), c[1].to_string())) }).collect();
 let delning = alla.iter().position(|(k, _)| k == "MAT").unwrap_or(alla.len());
 let (gt_bocker, nt_bocker) = alla.split_at(delning);
+for (kod, namn) in &alla { check!(manus_i_sidan.iter().any(|m| m.0 == *kod), "{namn} ({kod}) saknas i ut/manus – menyn skulle öppna en bok som inte finns i filen (MANUS=1)"); }
 let sida = html! {
     (DOCTYPE)
     html lang="sv" {
@@ -672,13 +695,12 @@ let sida = html! {
                 svg id="kartsvg" xmlns="http://www.w3.org/2000/svg" {}
             }
             script id="wasm" type="application/octet-stream" { (b64) }
+            @for (bok, data) in &manus_i_sidan { script id=(format!("manus-{bok}")) type="application/octet-stream" { (data) } }
             script { (PreEscaped(js)) }
         }
     }
 };
 std::fs::create_dir_all("ut")?;
 write("ut/spelet_svg.html", &sida.into_string())?;
-// att lämna: sidan + manus/ i en zip (sidan laddar manus/BOK.js bredvid sig)
 let _ = std::fs::remove_file("ut/spelet.zip");
-if manus_aktuellt { manus_kb = 0; }
-println!("ut/spelet_svg.html: wasm {} KB ({} KB packat), sida {} KB; manus 66 böcker {} i ut/manus/ (laddas per bok)", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet_svg.html")?.len() / 1024, if manus_aktuellt { "oförändrade (MANUS=1 gör om)".to_string() } else { format!("{manus_kb} KB") });
+println!("ut/spelet_svg.html: wasm {} KB ({} KB packat), sida {} KB; varav manus {} böcker {manus_kb} KB{}", rå.len() / 1024, wasm.len() / 1024, std::fs::metadata("ut/spelet_svg.html")?.len() / 1024, manus_i_sidan.len(), if manus_aktuellt { " oförändrade (MANUS=1 gör om)" } else { "" });
