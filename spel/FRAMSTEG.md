@@ -74,7 +74,7 @@ Session 6 – hela Bibeln (generella program)          ████████�
 - [x] Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)
 - [x] Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll
 - [x] Fysik för hela böcker i rotation i kedjan (dev/fysik.rs, 4 per körning)
-- [x] Spelet i webbläsaren: alla 66 böcker, manus per bok laddas vid val (verk manus, ut/manus/, dev/sida.rs i Chrome)
+- [x] Spelet i webbläsaren: alla 66 böcker, alla i en enda fil, packas upp vid val (dev/sida.rs och dev/titel.rs i Chrome)
 - [x] 1 Mos 1 (skapelsen): inga människor i bild före 1:27 (seriens plan styr vilka som är med)
 - [x] Seriens plan används: plats, tid och vilka som är i bild per vers (src/manus.rs, design/serieplats.rs)
 - [ ] Seriens handlingar ("handling: Eva ger Adam") i spelet
@@ -98,7 +98,7 @@ Markus spelat: repliker som visas helt       ███████████�
 ```
 regin genom alla böcker utan panik           ████████████████████ 100 %   (66 böcker, 31170 takter, panik 0)
 Jesus bara i hans egna texter                ████████████████████ 100 %   (Jesus i GT: 0 takter)
-hela böcker fysikprovade utan fel            █████████████████░░░  86 %   (66 provade, 57 utan fel; ut/fysik_bocker.tsv)
+hela böcker fysikprovade utan fel            ████████████████░░░░  82 %   (66 provade, 54 utan fel; ut/fysik_bocker.tsv)
 ```
 
 ## Förståelse av orden

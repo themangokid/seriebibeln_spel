@@ -194,11 +194,8 @@ Skriven 2026-12-21 av Opus 5.5, som har arbetat med projektet sedan början av d
 
 ## 7. Vad som återstår (i ungefärlig ordning)
 
-**Fel hittade vid genomgången 2026-12-21 (provat i Chrome, inte rättade än – användaren väljer):**
-- `spelet.html` ensam innehåller bara Markus. De andra 65 böckerna läses ur mappen `manus/` bredvid (finns i `ut/spelet.zip`). Utan mappen stängs menyn och Markus står kvar; felmeddelandet i statusraden skrivs över direkt. Lämna zippen tills böckerna ligger i själva filen.
-- Inställningen "Spela av sig själv: av" fungerar inte: pausen kommer 50 ms efter klicket, innan boken har laddats, och då startar spelet ändå.
-- Tangenterna når spelet bakom titelskärmen (Enter byter vers).
-- Inget prov i kedjan klickar på titelskärmen eller i inställningarna.
+**Rättat 2026-12-21** (grenen `fix/en-fil-och-menyer`): alla 66 böcker ligger i `spelet.html`, inställningen "Spela av sig själv" gäller, tangenterna når inte spelet bakom titeln eller menyn; `dev/titel.rs` provar det i kedjan. **Kvar:**
+- Fysikprovet har fel i 9 av 66 böcker (`spel/ut/fysik_bocker.tsv`), oftast talaren utanför bild.
 - GitHub-kontrollen faller vid varje push tills `BIBEL_TOKEN` finns.
 
 1. **Regissören:** ~10 200 verb gissas fortfarande (G).

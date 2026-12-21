@@ -55,7 +55,7 @@ const SESSIONER: &[(&str, &[(&str, bool)])] = &[
         ("Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)", true),
         ("Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll", true),
         ("Fysik för hela böcker i rotation i kedjan (dev/fysik.rs, 4 per körning)", true),
-        ("Spelet i webbläsaren: alla 66 böcker, manus per bok laddas vid val (verk manus, ut/manus/, dev/sida.rs i Chrome)", true),
+        ("Spelet i webbläsaren: alla 66 böcker, alla i en enda fil, packas upp vid val (dev/sida.rs och dev/titel.rs i Chrome)", true),
         ("1 Mos 1 (skapelsen): inga människor i bild före 1:27 (seriens plan styr vilka som är med)", true),
         ("Seriens plan används: plats, tid och vilka som är i bild per vers (src/manus.rs, design/serieplats.rs)", true),
         ("Seriens handlingar (\"handling: Eva ger Adam\") i spelet", false),

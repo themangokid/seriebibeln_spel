@@ -21,7 +21,7 @@ pub const RADER: &[(&str, &[Del])] = &[
         Del { namn: "Föremålsregistret", lage: Lage::Klart, nu: "kön tom: alla 1 171 okända ord klassade; 765 typer hittade", fil: "gen/foremal.rs, design/foremal.rs" },
     ]),
     ("2. Besluten per vers (vem, var, när, vad)", &[
-        Del { namn: "Manus", lage: Lage::Klart, nu: "texten delad i berättare/repliker + planen per vers, 66 böcker", fil: "src/las.rs, ut/manus/BOK.js" },
+        Del { namn: "Manus", lage: Lage::Klart, nu: "texten delad i berättare/repliker + planen per vers, 66 böcker", fil: "src/las.rs, ut/manus/BOK.b64" },
         Del { namn: "Regissören", lage: Lage::Delvis, nu: "vem gör vad: säkert i 6 713 verb (namn vid verbet 838, han/hon/de där bara en kan avses 241, talardatan 5 634); 11 256 gissas fortfarande – syns i registret", fil: "src/regi.rs" },
         Del { namn: "Tid och rörelse", lage: Lage::Delvis, nu: "resor spelas: den som texten låter resa (namnet entydigt) kommer gående in från vänster i nya scenen, kameran följer (39 verser); tiden på dygnet ur texten där den sägs (196 verser, ärvs i scenen), annars planen", fil: "spel/src/regi.rs resenarer_i, H::Anlander" },
         Del { namn: "Versregistret", lage: Lage::Delvis, nu: "steg 1–4 av 8: kvitto per värde, bevisat lika med spelet, bokstav för bokstav; ordningen texten → data → plan → arv för plats, ort, tid och vem som gör vad; vad (handlingarna) per vers", fil: "spel/examples/register.rs, spel/register/BOK.tsv" },
@@ -36,7 +36,7 @@ pub const RADER: &[(&str, &[Del])] = &[
         Del { namn: "Bilden (WebGL)", lage: Lage::Klart, nu: "144 bilder/s upp till ~800 delar; budget för delar saknas", fil: "src/bild.rs, src/webgl.rs" },
         Del { namn: "Sidan och kontrollerna", lage: Lage::Delvis, nu: "meny, kapitel, karta, pekläge, figur, textstorlek; se UI-LISTA", fil: "gen/spelare.rs, UI-LISTA.md" },
         Del { namn: "Kedjan och proven", lage: Lage::Klart, nu: "57 steg, ~5 min, spärrhakar; inga dolda fel", fil: "dev/make.rs, dev/checks" },
-        Del { namn: "Leverans", lage: Lage::Saknas, nu: "zip till dig; GitHub Pages och Actions inte gjorda", fil: "ut/spelet.zip" },
+        Del { namn: "Leverans", lage: Lage::Saknas, nu: "en fil till dig med alla 66 böcker; GitHub Pages inte gjort, Actions väntar på det privata datarepot", fil: "ut/spelet.html" },
     ]),
 ];
 
@@ -140,12 +140,13 @@ pub const NASTA_NU: &[&str] = &[
 
 /// den senaste omgången i siffror (översikten, \"Den här omgången\"): (vad, före, efter, enhet, bättre när, mätt med)
 pub const OMGANGEN: &[(&str, f64, f64, &str, &str, &str)] = &[
-    ("Två figurer för samma person (granskningen)", 2.0, 0.0, "st", "ner", "examples/granska_figurer.rs"),
-    ("Bokförda utseenden per avsnitt", 0.0, 2.0, "st", "upp", "design/syftar.rs"),
+    ("Böcker som öppnas ur spelet.html ensam", 1.0, 66.0, "st", "upp", "dev/titel.rs"),
+    ("Inställningar som verkar och sparas", 2.0, 4.0, "st", "upp", "dev/titel.rs"),
 ];
 /// omgångens ändringar i en mening var
 pub const OMGANGEN_GJORT: &[&str] = &[
-    "Den man bara talar om (\"han talade till dem om Johannes döparen\", Matt 17:13) kommer inte längre i bild – Johannes och Johannes döparen står inte två i bild; spärrhaken är nu noll.",
-    "Utseende per avsnitt, bokfört med vers: Isak är en pojke utan skägg i 1 Mos 21–22 (\"pojken\", 22:5), Goljat har hjälm och kopparfärg i 1 Sam 17 (17:5–6).",
-    "Kamerans avstängning är struken tills vidare, som du sa.",
+    "Alla 66 böcker ligger i spelet.html – förut fanns bara Markus i filen och resten i en mapp bredvid.",
+    "\"Spela av sig själv: av\" gäller nu, och valet att dölja bildtakten sparas.",
+    "Tangenterna når inte längre spelet bakom titelskärmen, menyn eller inställningarna; Esc stänger dem.",
+    "Ett nytt prov klickar igenom titeln och inställningarna och öppnar varje bok, på filen ensam.",
 ];
