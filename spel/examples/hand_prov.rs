@@ -54,7 +54,7 @@ fn main() {
             let (k, seg) = (s.k, s.seg);
             if let Some(d) = s.takter[k].delar.get(seg).filter(|d| d.tal).cloned() { if s.byte.is_none() && sedd.insert((k, seg)) {
                 let r = rost(&d.vem);
-                if !matches!(r.info().slag, RollSlag::Rost | RollSlag::Sak) && r.namn() != "Gud" && s.rost_aktor(&d.vem).is_none() { f(format!("{kap}:{vers} {} talar men syns inte", d.vem)); }
+                if !matches!(r.info().slag, RollSlag::Rost | RollSlag::Sak) && r.namn() != "Gud" && !spel::regi::bara_rost(&d.vem, kap, vers) && s.rost_aktor(&d.vem).is_none() { f(format!("{kap}:{vers} {} talar men syns inte", d.vem)); }
             } }
             if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
         }

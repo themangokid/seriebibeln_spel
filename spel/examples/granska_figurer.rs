@@ -57,7 +57,7 @@ fn main() {
             // dubbel
             for x in &i_bild { for y in &i_bild {
                 let (xn, yn) = (x.info().namn, y.info().namn);
-                if x.info().slag == RollSlag::Person && y.info().slag == RollSlag::Person && xn != yn && yn.starts_with(&format!("{xn} ")) && !matches!(yn[xn.len() + 1..].split_whitespace().next().unwrap_or(""), "hustru" | "dotter" | "son" | "söner" | "mor" | "far" | "bror" | "bröder" | "syster" | "reskamrater" | "tjänare" | "tjänarna" | "män" | "folk" | "hus") { fel.push((0, format!("{xn} + {yn}"))); }
+                if x.info().slag == RollSlag::Person && y.info().slag == RollSlag::Person && xn != yn && yn.starts_with(&format!("{xn} ")) && !yn[xn.len() + 1..].split_whitespace().any(|w| matches!(w, "hustru" | "dotter" | "son" | "söner" | "mor" | "far" | "bror" | "bröder" | "syster" | "reskamrater" | "tjänare" | "tjänarna" | "män" | "folk" | "hus")) { fel.push((0, format!("{xn} + {yn}"))); }
             } }
             for t in scen { for (tn, rn) in &t.namn { if namn_i_bild.contains(&tn.as_str()) && namn_i_bild.contains(&rn.as_str()) { fel.push((0, format!("{tn} = {rn}"))); } } }
             // utan stöd: varken nämnd i scenens text, talare eller i planen

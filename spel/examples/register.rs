@@ -112,7 +112,8 @@ fn bok(b: &str, texten: &[((u32, u32), String)], gt: bool, berattande: bool, pla
                 let ny = ort_nu.trim_start_matches('?');
                 let namnd = t.delar.iter().filter(|d| !d.tal).any(|d| d.text.split(|c: char| !(c.is_alphanumeric() || c == '-')).any(|w| !ny.is_empty() && w.starts_with(ny)));
                 let rorelse = rorelse || namnd;
-                if berattande && *fo != ort_nu && km(a, c) > grans && !rorelse { f("ort_hopp", &mut flagg); }
+                // läst för hand: inom en scen flyttar sig ingen; orten i planen är då den talaren nämner (Stefanus tal, Apg 7)
+                if berattande && (t.hand.is_none() || ny_scen) && *fo != ort_nu && km(a, c) > grans && !rorelse { f("ort_hopp", &mut flagg); }
             }
         }
         ort_forra = Some(ort_nu.clone());

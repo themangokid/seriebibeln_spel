@@ -627,8 +627,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	1	103	stad	F läst för hand	Tyrus	P	dag	F	Jesus,Männen,Folket	P			Männen	Stall(Männen,2.0,0.2) Anlander(Männen) Vand(Männen,Jesus) Over(Männen,Some(Tala)) Min(Männen,-1)			
 13	2	103									Jesus			Vand(Jesus,Männen)			
 13	3	103									Jesus						
-13	4	103			Jerusalem	D					Jesus						ort_hopp
-13	5	103			Tyrus	P					Jesus						ort_hopp
+13	4	103			Jerusalem	D					Jesus						
+13	5	103			Tyrus	P					Jesus						
 13	6	104	åker	F läst för hand	Tyrus	P	dag	F	Jesus,Mannen,Förvaltaren	P	Jesus			Stall(Jesus,-3.0,0.6) Stall(Mannen,0.0,0.0) Stall(Förvaltaren,3.6,0.2) Lagg("träd",1.8,-0.8) Over(Mannen,Some(Ta))			
 13	7	104									Jesus			Min(Mannen,1) Vand(Mannen,Förvaltaren) Over(Mannen,Some(Peka))			
 13	8	104									Jesus			Vand(Förvaltaren,Mannen) Over(Förvaltaren,Some(Be))			
