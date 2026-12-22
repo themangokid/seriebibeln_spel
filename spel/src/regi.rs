@@ -16,7 +16,10 @@ impl Roll {
     pub const Herdar: Roll = Roll(3); pub const Folket: Roll = Roll(4); pub const Svin: Roll = Roll(5);
     pub fn info(self) -> &'static RollInfo { &ROLLER[self.0 as usize] }
     pub fn namn(self) -> &'static str { self.info().namn }
-    pub fn ur_namn(n: &str) -> Option<Roll> { ROLLER.iter().position(|r| r.namn == n).map(|i| Roll(i as u16)) }
+    pub fn ur_namn(n: &str) -> Option<Roll> {
+        static NAMN: std::sync::OnceLock<std::collections::HashMap<&'static str, u16>> = std::sync::OnceLock::new();
+        NAMN.get_or_init(|| { let mut m = std::collections::HashMap::new(); for (i, r) in ROLLER.iter().enumerate() { m.entry(r.namn).or_insert(i as u16); } m }).get(n).map(|i| Roll(*i))
+    }
     /// grupper (folket, lärjungarna, fariséerna) blir aldrig "han"
     pub fn grupp(self) -> bool { self.info().slag == RollSlag::Grupp }
     /// en enskild gestalt som kan vara "han"/"hon" i nästa sats
@@ -372,10 +375,16 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
     if let Some(i) = pos(&["några", "många", "somliga", "folkskaran", "folkskara", "skaran"]) { kand.push((i, Roll::Folket)); }
     // namn och rollord ur rollistan ("Petrus", "Pilatus", "hövitsmannen", "fariséerna"). "herren" är tvetydigt i NT
     // (Gud eller Jesus) och "jesu" är genitiv ("Jesu lärjungar"): de räknas inte.
-    for (ri, r) in ROLLER.iter().enumerate().skip(6) {
-        for a in r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu" | "gud herren" | "herren gud") && eget_alias(r, a)) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if let Some(i) = ord.windows(aw.len()).position(|w| w == aw.as_slice()) {
+    static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| alias_index(|r| !ROLLER[..6].iter().any(|x| std::ptr::eq(x, r)), |r, a| !matches!(a, "herren" | "herre" | "jesu" | "gud herren" | "herren gud") && eget_alias(r, a)));
+    {
+        let mut forra_nr = u32::MAX;
+        for (nr, i, _, roll) in alias_traffar(index, &ord, |_| true) {
+            // bara aliasets första plats i satsen räknas
+            if nr == forra_nr { continue; }
+            forra_nr = nr;
+            let r = roll.info();
+            {
                 // "det jordstycke som Jakob gav": någon i en bisats handlar inte nu (Joh 4:5–7; 2026-12-17, mätt mot MACULA).
                 // Anföranden ("hos profeten Jesaja") räknas fortfarande här – Mark 1:2 behöver någon i bild; pronomenregeln hoppar över dem.
                 if i > 0 && ord[i - 1] == "som" { continue; }
@@ -385,7 +394,7 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
                 if bisats_med_subjekt(&ord).map(|s| i > s).unwrap_or(false) && std::env::var("UTAN_BISATS_UT").is_err() { continue; }
                 // en person som heter som en ort på kartan, efter en preposition eller "heter/kallas", är orten ("en stad som heter Efraim")
                 if i > 0 && crate::gen::karta::PLATS_NAMN.contains(&r.namn) && matches!(ord[i - 1], "heter" | "kallas" | "i" | "till" | "från" | "mot" | "vid" | "ur") { continue; }
-                if !kand.iter().any(|k| k.0 == i) { kand.push((i, Roll(ri as u16))); }
+                if !kand.iter().any(|k| k.0 == i) { kand.push((i, roll)); }
             }
         }
     }
@@ -542,22 +551,41 @@ pub fn dela_vid_nytt_subjekt(sats: &str, namn_nu: &[(String, String)]) -> Vec<St
     ut.push(ord[fran..].join(" "));
     ut
 }
-pub fn namn_i_sats(o: &[&str], namn_nu: &[(String, String)]) -> Vec<(usize, usize, Roll)> {
-    let mut namn: Vec<(usize, usize, Roll)> = vec![];
+/// Alias → roll, uppslaget på aliasets första ord (2026-12-22, "optimera kedjan"): förut jämfördes varje alias i hela rollistan
+/// med varje ord i varje sats, och det var halva regissörens tid. Ordningen (roll, alias, plats i satsen) är densamma som förut.
+pub type AliasIndex = std::collections::HashMap<&'static str, Vec<(u32, Vec<&'static str>, Roll)>>;
+pub fn alias_index(med: impl Fn(&'static RollInfo) -> bool, alias_ok: impl Fn(&'static RollInfo, &'static str) -> bool) -> AliasIndex {
+    let mut ut = AliasIndex::new(); let mut nr = 0;
     for (ri, r) in ROLLER.iter().enumerate() {
-        if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { continue; }
-        // bara egennamn ur bibeldatan ("Jonatan" är ett namn, "Ängeln" ett rollord) – och Jesus; namn_nu byter till personens roll
-        let _ = namn_nu;
-        let forsta = r.namn.split_whitespace().next().unwrap_or("").trim_end_matches(',').to_lowercase();
-        // en roll som ett bokfört undantag pekar på är en känd person, också när bibeldatan stavar namnet annorlunda (Goliat/Goljat)
-        if !(r.namn == "Jesus" || crate::gen::egennamn::ar_namn(&forsta) || syftar::SYFTAR.iter().any(|s| s.roll == r.namn)) { continue; }
-        for a in r.alias.iter().filter(|a| eget_alias(r, a) && !matches!(**a, "jesu" | "herren" | "herre") && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if aw.is_empty() || aw.len() > o.len() { continue; }
-            for i in 0..=o.len() - aw.len() { if o[i..i + aw.len()] == aw[..] && !(i > 0 && o[i - 1] == "hela") { namn.push((i, i + aw.len(), Roll(ri as u16))); } }
+        if !med(r) { continue; }
+        for a in r.alias.iter().filter(|a| alias_ok(r, a)) {
+            let aw: Vec<&'static str> = a.split_whitespace().collect();
+            if let Some(w) = aw.first() { ut.entry(*w).or_default().push((nr, aw.clone(), Roll(ri as u16))); nr += 1; }
         }
     }
-    namn
+    ut
+}
+/// träffarna i satsen: (aliasets nummer, från, till, roll), i aliasens ordning och sedan från vänster
+pub fn alias_traffar(index: &AliasIndex, o: &[&str], ok: impl Fn(usize) -> bool) -> Vec<(u32, usize, usize, Roll)> {
+    let mut ut: Vec<(u32, usize, usize, Roll)> = vec![];
+    for (i, w) in o.iter().enumerate() {
+        let Some(l) = index.get(w) else { continue };
+        for (nr, aw, r) in l { if o[i..].starts_with(aw) && ok(i) { ut.push((*nr, i, i + aw.len(), *r)); } }
+    }
+    ut.sort_by_key(|x| (x.0, x.1));
+    ut
+}
+fn alias_i_sats(index: &AliasIndex, o: &[&str], ok: impl Fn(usize) -> bool) -> Vec<(usize, usize, Roll)> { alias_traffar(index, o, ok).into_iter().map(|x| (x.1, x.2, x.3)).collect() }
+pub fn namn_i_sats(o: &[&str], _namn_nu: &[(String, String)]) -> Vec<(usize, usize, Roll)> {
+    static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| alias_index(|r| {
+        if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { return false; }
+        // bara egennamn ur bibeldatan ("Jonatan" är ett namn, "Ängeln" ett rollord) – och Jesus
+        let forsta = r.namn.split_whitespace().next().unwrap_or("").trim_end_matches(',').to_lowercase();
+        // en roll som ett bokfört undantag pekar på är en känd person, också när bibeldatan stavar namnet annorlunda (Goliat/Goljat)
+        r.namn == "Jesus" || crate::gen::egennamn::ar_namn(&forsta) || syftar::SYFTAR.iter().any(|s| s.roll == r.namn)
+    }, |r, a| eget_alias(r, a) && !matches!(a, "jesu" | "herren" | "herre") && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)));
+    alias_i_sats(index, o, |i| !(i > 0 && o[i - 1] == "hela"))
 }
 /// Vem som gör verbet på plats `vi` – bara när texten säger det med ett namn (2026-12-16, "fokusera på regissören"):
 /// namnet direkt före verbet ("Petrus svarade", "när Jesus kom"), inte efter en preposition ("ryktet om Salomo, kom
@@ -671,16 +699,8 @@ pub fn okand_person(m: &str) -> bool {
 /// "till prästen Ahimelek") inom fem ord efter verbet.
 /// grupperna i en sats ("filisteerna", "prästerna", "amalekiterna"): roller av slaget grupp med kropp, ur deras egna alias
 pub fn grupper_i_sats(o: &[&str]) -> Vec<(usize, usize, Roll)> {
-    let mut ut: Vec<(usize, usize, Roll)> = vec![];
-    for (ri, r) in ROLLER.iter().enumerate() {
-        if !matches!(r.slag, RollSlag::Grupp) || !crate::utseende::har_kropp(r.besk) { continue; }
-        for a in r.alias.iter().filter(|a| eget_alias(r, a)) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if aw.is_empty() || aw.len() > o.len() { continue; }
-            for i in 0..=o.len() - aw.len() { if o[i..i + aw.len()] == aw[..] { ut.push((i, i + aw.len(), Roll(ri as u16))); } }
-        }
-    }
-    ut
+    static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+    alias_i_sats(INDEX.get_or_init(|| alias_index(|r| matches!(r.slag, RollSlag::Grupp) && crate::utseende::har_kropp(r.besk), eget_alias)), o, |_| true)
 }
 pub fn strikt_objekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Option<Roll> {
     let namn = namn_i_sats(o, namn_nu);
@@ -1196,14 +1216,15 @@ fn namnda_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
             // (Joh 4:5–7: förut stod Josef vid brunnen i stället för kvinnan; 2026-12-17). Delen efter "som" stryks, satsdel för satsdel.
             let l: String = d.text.to_lowercase().split(|c| matches!(c, ',' | '.' | ';' | ':' | '!' | '?')).map(|del| { let o: Vec<&str> = del.split_whitespace().collect(); match bisats_med_subjekt(&o) { Some(i) if std::env::var("UTAN_BISATS_UT").is_err() => o[..i].join(" "), _ => del.to_string() } }).collect::<Vec<_>>().join(" . ");
             let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
-            for (ri, r) in ROLLER.iter().enumerate().skip(6) {
-                if !matches!(r.slag, RollSlag::Person | RollSlag::Grupp) { continue; }
-                // ett folk som aldrig talar ("amoreerna, hetiterna, perisseerna …") kommer in i bild bara när det handlar eller
-                // när någon går mot det, inte för att det räknas upp (2026-12-17)
-                if tyst_folk(r) { continue; }
-                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu") && eget_alias(r, a)).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect();
-                    // den man talar om ("han talade till dem om Johannes döparen", Matt 17:13) är inte med i scenen (2026-12-17)
-                    ord.windows(aw.len()).enumerate().any(|(i, w)| w == aw.as_slice() && !((i.saturating_sub(2)..i).any(|k| ord[k] == "om") && std::env::var("UTAN_OM_NAMN").is_err())) }) { ut.push(genom_namn(Roll(ri as u16), &t.namn)); }
+            // ett folk som aldrig talar ("amoreerna, hetiterna, perisseerna …") kommer in i bild bara när det handlar eller
+            // när någon går mot det, inte för att det räknas upp (2026-12-17)
+            static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+            let index = INDEX.get_or_init(|| alias_index(|r| !ROLLER[..6].iter().any(|x| std::ptr::eq(x, r)) && matches!(r.slag, RollSlag::Person | RollSlag::Grupp) && !tyst_folk(r), |r, a| !matches!(a, "herren" | "herre" | "jesu") && eget_alias(r, a)));
+            // den man talar om ("han talade till dem om Johannes döparen", Matt 17:13) är inte med i scenen (2026-12-17)
+            let med_om = std::env::var("UTAN_OM_NAMN").is_err();
+            let mut forra: Option<Roll> = None;
+            for (_, _, _, r) in alias_traffar(index, &ord, |i| !(med_om && (i.saturating_sub(2)..i).any(|k| ord[k] == "om"))) {
+                if forra != Some(r) { forra = Some(r); ut.push(genom_namn(r, &t.namn)); }
             }
         }
         for h in &t.handlingar { match h {
