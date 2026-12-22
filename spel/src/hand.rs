@@ -8,6 +8,7 @@
 //!   mot A>B                                            A vänder sig mot B
 //!   kommer A · syns A · göms A · bort A · flyr A       in från vänster · dyker upp · försvinner · går ut åt höger · springer ut
 //!   ställ A x,z                                        A står (i scenens första vers) eller går till punkten; x åt höger, z mot kameran
+//!   löper A x,z                                       A springer till punkten och är framme där
 //!   <pose> A · fri A                                   rigg::Klipp med små bokstäver: knaboja, sittamark, ligga, skrika, befalla, rora, ge, ta …
 //!   sover A · vaken A · arg A · rädd A · lugn A · glad A
 //!   i_båten A · ur_båten A · fard n · storm n · på_vattnet A · duva A · dop A>B · upp A · hjord · ande · klä A · bryt A
@@ -33,7 +34,8 @@ pub const fn s(kap: u32, vers: u32, plats: &'static str, tid: &'static str, med:
 
 pub fn bok(b: &str) -> Option<&'static [Scen]> { seed::BOCKER.iter().find(|x| x.0 == b).map(|x| x.1) }
 /// scenen som versen hör till
-pub fn scen(b: &str, kap: u32, vers: u32) -> Option<&'static Scen> { bok(b)?.iter().rev().find(|s| s.fran <= (kap, vers)) }
+/// (en bok kan vara läst till en del, seed::DELVIS: en scen utan personer = härifrån är den inte läst)
+pub fn scen(b: &str, kap: u32, vers: u32) -> Option<&'static Scen> { bok(b)?.iter().rev().find(|s| s.fran <= (kap, vers)).filter(|s| !s.med.is_empty() || !seed::DELVIS.contains(&b)) }
 pub fn ljus(t: &str) -> Option<f32> { Some(match t { "dag" => 0.0, "morgon" => 0.3, "kväll" => 0.55, "natt" => 1.0, _ => return None }) }
 /// en person i scenen: (rollen, gissad, antal)
 pub fn med(s: &Scen) -> Result<Vec<(Roll, bool, Option<usize>)>, String> {
@@ -63,6 +65,7 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
             "mot" => { let (a, b) = par()?; H::Vand(a, b) } "dop" => { let (a, b) = par()?; H::Dop(a, b, true) }
             "kommer" => H::Anlander(roll(arg)?), "syns" => H::Visa(roll(arg)?), "göms" => H::Goms(roll(arg)?), "bort" => H::GaBort(roll(arg)?), "flyr" => H::Fly(roll(arg)?),
             "ställ" => { let (n, p) = arg.rsplit_once(' ').ok_or(format!("{del:?} saknar x,z"))?; let (x, z) = p.split_once(',').ok_or(format!("{del:?} saknar x,z"))?; H::Stall(roll(n)?, tal(x)?, tal(z)?) }
+            "löper" => { let (n, p) = arg.rsplit_once(' ').ok_or(format!("{del:?} saknar x,z"))?; let (x, z) = p.split_once(',').ok_or(format!("{del:?} saknar x,z"))?; H::Lop(roll(n)?, tal(x)?, tal(z)?) }
             "fri" => H::Over(roll(arg)?, None), "sover" => H::Sova(roll(arg)?, true), "vaken" => H::Sova(roll(arg)?, false),
             "arg" => H::Min(roll(arg)?, 1), "rädd" => H::Min(roll(arg)?, -1), "lugn" | "glad" => H::Min(roll(arg)?, 0),
             "i_båten" => H::KlivI(roll(arg)?), "ur_båten" => H::KlivUr(roll(arg)?), "fard" => H::Fard(tal(arg)?), "storm" => H::Storm(tal(arg)?),
@@ -86,7 +89,7 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
     Ok(v)
 }
 /// sakerna som kan läggas ut: textens, och krubban (tom eller med barnet)
-fn sort(n: &str) -> Option<&'static str> { ["krubba", "krubba med barnet", "grav", "sten", "dorr", "port"].into_iter().chain(crate::gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter().copied())).find(|s| *s == n) }
+fn sort(n: &str) -> Option<&'static str> { ["krubba", "krubba med barnet", "grav", "sten", "dorr", "port", "talt"].into_iter().chain(crate::gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter().copied())).find(|s| *s == n) }
 pub fn pose(n: &str) -> Option<Klipp> { ALLA_KLIPP.iter().copied().find(|k| format!("{k:?}").to_lowercase() == n) }
 /// versens ord delas om mellan berättaren och dem som talar; texten är densamma bokstav för bokstav
 fn dela_om(delar: &[Del], tal: &[(Option<String>, Option<i32>)]) -> Vec<Del> {
@@ -105,7 +108,8 @@ pub fn i_regin(b: &str, takter: &mut [Takt]) {
     if bok(b).is_none() || std::env::var("UTAN_HAND").is_ok() { return; }
     let mut forra: Option<*const Scen> = None; let mut kv = 0.0;
     for t in takter.iter_mut() {
-        let Some(sc) = scen(b, t.kap, t.vers) else { continue }; let rad = sc.verser.iter().find(|r| (r.0, r.1) == (t.kap, t.vers)).map_or("", |r| r.2);
+        // efter en läst del börjar en ny scen i regin, så att de lästa personerna inte blir kvar
+        let Some(sc) = scen(b, t.kap, t.vers) else { if forra.take().is_some() && !matches!(t.handlingar.first(), Some(H::Plats(_))) { let p = bok(b).and_then(|l| l.iter().rev().find(|s| s.fran <= (t.kap, t.vers))).map_or("berg", |s| s.plats); t.handlingar.insert(0, H::Plats(plats::ur_namn(p))); t.plats_kvitto = Some(('F', "efter en läst del")); } continue }; let rad = sc.verser.iter().find(|r| (r.0, r.1) == (t.kap, t.vers)).map_or("", |r| r.2);
         let Ok(v) = tolka(rad) else { continue }; // provet fäller en rad som inte går att läsa
         let ny = forra != Some(sc as *const Scen); forra = Some(sc as *const Scen);
         t.handlingar = v.h; t.saker = v.saker; t.hand = Some(sc); t.plats_kvitto = None; t.tid_kvitto = 'F';

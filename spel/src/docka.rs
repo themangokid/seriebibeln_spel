@@ -52,7 +52,7 @@ fn hall(b: &mut Bild, s: &Sak, hand: (f32, f32), arm: (f32, f32)) {
     let Some(g) = s.grepp else { return }; let d = match s.vinkel { None => (0.0, -1.0), Some(v) => { let a = arm.0.atan2(-arm.1) + (v - 180.0).to_radians(); (a.sin(), -a.cos()) } };
     // greppunkten i handen: motivets fotpunkt ligger g under den
     // en stav som handen håller lågt (sitter) står på marken i stället för att gå ner i den
-    let kx = s.cm; let gx = g.0 * kx * s.smal; let mut q = (hand.0 + gx * d.1 + g.1 * kx * d.0, hand.1 + gx * d.0 + g.1 * kx * d.1); if s.vinkel.is_none() && g.1 * kx > 60.0 { q.1 = q.1.max(0.0); }
+    let kx = s.cm; let gx = g.0 * kx * s.smal; let mut q = (hand.0 + gx * d.1 + g.1 * kx * d.0, hand.1 + gx * d.0 + g.1 * kx * d.1); if s.vinkel.is_none() && g.1 * kx > 60.0 { q.1 = if q.1 < 24.0 { 0.0 } else { q.1 }; } // och når ner till marken när handen är lite högre upp
     b.del(&format!("i_{}", s.id), q, d, (kx * s.smal * PCM / E, kx * PCM / E));
 }
 /// vilopose: den som håller, bär eller välsignar gör det när armen annars bara skulle hänga; en rörelse i spelet tar över steglöst
@@ -75,7 +75,7 @@ pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f3
         b.bojd(&format!("m_{}", p.mantel), PCM, &|px, py| { let (u, t) = (px / 20.0, (py / 70.0).clamp(-0.06, 1.06)); let q = lerp(lerp(t0, t1, u), lerp(in_, bak, u), t); (q.0 - (t * 3.14).sin() * 5.0 * u, q.1) }); }
     let lem = |b: &mut Bild, i: usize| { let n = if i == 1 { "b" } else { "" }; let u = rikt(l.armb[i], l.hand[i]); b.del(&format!("u_{}{n}", p.hud), l.armb[i], u, ett); b.del(&format!("a_{}{n}", p.drakt), l.axel[i], rikt(l.axel[i], l.armb[i]), ett); };
     if p.skold { if let Some(s) = i_hand { hall(&mut b, s, l.hand[1], rikt(l.armb[1], l.hand[1])); } } lem(&mut b, 1);
-    for i in [1, 0] { let n = if i == 1 { "b" } else { "" }; b.del(&format!("f_{}{n}", p.hud), l.fotled[i], { let d = rikt(l.fotled[i], l.ta[i]); (d.1, -d.0) }, ett); b.del(&format!("s_{}{n}", p.hud), l.knä[i], rikt(l.knä[i], l.fotled[i]), ett); }
+    for i in [1, 0] { let n = if i == 1 { "b" } else { "" }; b.del(&format!("s_{}{n}", p.hud), l.knä[i], rikt(l.knä[i], l.fotled[i]), ett); /* foten över smalbenet: benet går ner i sandalen */ b.del(&format!("f_{}{n}", p.hud), l.fotled[i], { let d = rikt(l.fotled[i], l.ta[i]); (d.1, -d.0) }, ett); }
     // kjolen: midjan följer bålen, fållen de två benen
     let tv = (-bal.1, bal.0); let (mf, mb) = ((l.hoft.0 + tv.0 * 13.0, l.hoft.1 + tv.1 * 13.0), (l.hoft.0 - tv.0 * 13.0, l.hoft.1 - tv.1 * 13.0)); let fall = |i: usize| lerp(l.knä[i], l.fotled[i], 0.72);
     let (fa, fb) = if fall(0).0 > fall(1).0 { (fall(0), fall(1)) } else { (fall(1), fall(0)) }; let (hf, hb) = ((fa.0 + 10.0, fa.1), (fb.0 - 10.0, fb.1)); let kn = { let (a, c) = (l.knä[0], l.knä[1]); if a.0 > c.0 { (a, c) } else { (c, a) } }; let (kf, kb) = ((kn.0 .0 + 11.5, kn.0 .1), (kn.1 .0 - 11.5, kn.1 .1));
@@ -88,7 +88,7 @@ pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f3
     if p.bak { b.del(&format!("b_{}", p.id), l.huvud, lerp(hd, (0.0, -1.0), 0.35), ett); }
     b.del(&format!("h_{}", p.id), l.huvud, hd, ett);
     // det levande ansiktet
-    { let (kx, v) = (k, vand); b.s.push_str(crate::bild::DEL); w!(b.s, r#"<g transform="matrix({} {} {} {} {} {})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N4(-hd.1 * v * kx), N4(-hd.0 * kx), N4(hd.0 * v * kx), N4(-hd.1 * kx), N(x + l.huvud.0 * k * v), N(y - l.huvud.1 * k), N(lw / k)); crate::rigg::rita_ansikte(b.s, &hex(p.har), a, lw / k); b.s.push_str("</g>"); b.s.push_str(crate::bild::DEL); }
+    { let (kx, v) = (k, vand); b.s.push_str(crate::bild::DEL); w!(b.s, r#"<g transform="matrix({} {} {} {} {} {})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N4(-hd.1 * v * kx), N4(-hd.0 * kx), N4(hd.0 * v * kx), N4(-hd.1 * kx), N(x + l.huvud.0 * k * v), N(y - l.huvud.1 * k), N(lw / k)); crate::rigg::rita_ansikte(b.s, &hex(p.har), a, lw / k); if p.kvinna { let l = lw / k; w!(b.s, r##"<ellipse cx="4.6" cy="3.6" rx="4.4" ry="3.4" fill="url(#rodnad)" stroke="none"/>"##); if a.blink || a.sover { w!(b.s, r##"<path d="M7.8 -2.1L9.4 -1.4" fill="none" stroke-width="{}"/>"##, N(l)); } else { w!(b.s, r##"<path d="M3.6 -3Q5.6 -5.6 8.2 -3.6L9.8 -4.6M7.4 -4.2L8.6 -5.6" fill="none" stroke-width="{}"/>"##, N(l * 1.1)); } if p.id != "girl" && (a.mun >= 6 || a.mun == 0) { w!(b.s, r##"<path d="M6 7.7Q7.8 6.9 9.9 7.3Q8.6 9.4 6 7.7Z" fill="#b04a42" stroke="none"/>"##); } } b.s.push_str("</g>"); b.s.push_str(crate::bild::DEL); }
     if !p.skold { if let Some(s) = i_hand { hall(&mut b, s, l.hand[0], rikt(l.armb[0], l.hand[0])); } }
     if LAGE.with(|c| c.get().famn) { rita_lindebarn(&mut b, &l, lw); }
     if LAGE.with(|c| c.get().korset) { rita_buret_kors(&mut b, &l, lw); }
@@ -193,7 +193,7 @@ fn vald(d: Docka) -> Docka { match d { Docka::Film(i) if I_FILMEN.load(std::sync
 pub fn langd(u: &crate::rigg::Utseende) -> Option<f32> { match vald(u.docka) { Docka::Person(i) => Some(PERSONER[i as usize].langd * u.storlek), Docka::Djur(_) => Some(u.storlek), _ => None } }
 /// rollens docka efter namnet (spelets namn → förlagans), annars efter utseendet: kung, soldat, kvinna, barn, man … och fröet
 pub fn for_namn(namn: &str, u: &crate::rigg::Utseende) -> Docka {
-    use crate::rigg::Huvud; const ANNAT: &[(&str, &str)] = &[("Goliat", "goliath"), ("Johannes döparen", "john-baptist"), ("Ängeln", "angel"), ("Gabriel", "angel"), ("Änglarna", "angel"), ("Mose", "moses"), ("Moses", "moses"), ("Pilatus", "pilate"), ("Pontius Pilatus", "pilate"), ("Judas Iskariot", "judas"), ("Maria från Magdala", "mary-magdalene"), ("Maria Magdalena", "mary-magdalene"), ("Rakel", "rachel"), ("Rebecka", "rebekah"), ("Farao", "pharaoh"), ("Kung Saul", "saul"), ("Översteprästen", "priest"), ("Prästen", "priest"), ("Prästerna", "priest"), ("Leviterna", "levi"), ("Du", "young-man")];
+    use crate::rigg::Huvud; const ANNAT: &[(&str, &str)] = &[("Goliat", "goliath"), ("Johannes döparen", "john-baptist"), ("Ängeln", "angel"), ("Gabriel", "angel"), ("Änglarna", "angel"), ("Mose", "moses"), ("Moses", "moses"), ("Pilatus", "pilate"), ("Pontius Pilatus", "pilate"), ("Judas Iskariot", "judas"), ("Maria från Magdala", "mary-magdalene"), ("Maria Magdalena", "mary-magdalene"), ("Rakel", "rachel"), ("Rebecka", "rebekah"), ("Farao", "pharaoh"), ("Kung Saul", "saul"), ("Översteprästen", "priest"), ("Prästen", "priest"), ("Prästerna", "priest"), ("Leviterna", "levi"), ("Du", "young-man"), ("Flickan", "girl"), ("Döttrarna", "eve"), ("Herodias dotter", "girl"), ("Dottern", "girl"), ("Jeftas dotter", "girl")];
     let hitta = |id: &str| PERSONER.iter().position(|p| p.id == id).map(|i| Docka::Film(i as u16)); if u.trasor { return Docka::Ingen; }
     if let Some((_, id)) = ANNAT.iter().find(|x| x.0 == namn) { return hitta(id).unwrap_or_default(); }
     // rollerna (Man, Kung …) är inga namn: de första 19 i förlagan
