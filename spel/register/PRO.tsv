@@ -181,9 +181,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	5	3															ort_saknas
 7	6	3												Vand(Kvinnan,Sonen)	T0 P0 D0 G1		ort_saknas
 7	7	3												Vand(Folket,Sonen) GaTill(Folket,Sonen,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G2		ort_saknas
-7	8	4	stad	T texten: någon går dit		-	kväll/natt	P	Sonen,Mannen,Kvinnan,Dåren,Visheten,Folket,Dårskapen,Rådgivarna,Kungen,Föräldrarna,Köparen,Salomo,Bröderna	P							ort_saknas
+7	8	4	stad	T texten: någon går dit		-	kväll/natt	P	Sonen,Kvinnan,Dåren,Visheten,Mannen,Folket,Dårskapen,Rådgivarna,Kungen,Föräldrarna,Köparen,Salomo,Bröderna	P							ort_saknas
 7	9	4												Over(Sonen,Some(Ge))	T0 P0 D0 G1		ort_saknas
-7	10	4					dag	P						GaTill(Sonen,Kvinnan,1.8,false) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
+7	10	4					dag	P						GaTill(Sonen,Kvinnan,1.8,false)	T0 P0 D0 G1		ort_saknas
 7	11	4															ort_saknas
 7	12	4												Over(Kvinnan,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 7	13	4												GaTill(Kvinnan,Mannen,0.7,true) GaTill(Kvinnan,Mannen,0.5,false) Over(Kvinnan,Some(Ge)) Vand(Kvinnan,Mannen)	T0 P0 D0 G3		ort_saknas

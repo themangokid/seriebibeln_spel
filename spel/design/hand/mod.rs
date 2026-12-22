@@ -1,0 +1,7 @@
+// Böckerna som är lästa för hand, scen för scen (2026-12-22). En rad per bok; formatet står i src/hand.rs. Ingen verstext, bara versnummer.
+#[path = "MAT.rs"] mod mat;
+#[path = "MRK.rs"] mod mrk;
+#[path = "LUK.rs"] mod luk;
+#[path = "JHN.rs"] mod jhn;
+#[path = "ACT.rs"] mod act;
+pub const BOCKER: &[(&str, &[super::Scen])] = &[("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER), ("JHN", jhn::SCENER), ("ACT", act::SCENER)];

@@ -6,6 +6,10 @@ pub mod scen;
 pub mod webgl;
 pub mod regi;
 pub mod rigg;
+pub mod docka;
+pub mod dockscen;
+pub mod dop;
+pub mod hand;
 pub mod v3;
 pub mod verb;
 pub mod varld;
@@ -32,7 +36,7 @@ pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; pub mod gt_i_nt; pub mod handelser; pub mod dockor; pub mod dockscener; }
 pub mod karta;
 
 use bild::{Bubbla, Textruta};
@@ -65,6 +69,8 @@ pub struct Spel {
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
     pub valt: usize, pub slappt: bool, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
     pub forsta_bild: bool,
+    /// steg kvar att vänta i svart på den nya platsens former
+    pub varma: u32,
     /// sekunder kvar som kameran följer den figur spelaren styr; E-tangentens förra läge
     pub styr_t: f32, pub e_nere: bool,
     /// en bana (övning, senare spelbara stunder): ingen text, en egen figur som spelaren styr
@@ -108,14 +114,14 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
     /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
     /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
     pub fn ny_bana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R', hand: None };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "bana");
@@ -132,7 +138,7 @@ impl Spel {
     }
     /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
     pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R', hand: None };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "klatterbana");
@@ -142,7 +148,7 @@ impl Spel {
         if let Some(m) = nivaer::MALLAR.iter().position(|m| m.bygge) { s.bygg_niva(m); }
         s
     }
-    pub fn rubrik(&self) -> String { if self.bana { return if self.niva.is_some() { "Övningsbana: klättra upp på taket".into() } else { "Övningsbana".into() }; } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
+    pub fn rubrik(&self) -> String { if let Some(d) = &self.v.dockscen { return docka::SCENER[d.nr].titel.into(); } if self.bana { return if self.niva.is_some() { "Övningsbana: klättra upp på taket".into() } else { "Övningsbana".into() }; } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
@@ -272,7 +278,8 @@ impl Spel {
         self.ombord_vantar.clear(); self.byte = None; self.forsta_bild = true; self.tona = 0.0;
         // nära scenens början: spola fram (exakt samma läge som när man spelade dit); långt in i en scen: börja
         // direkt i takten med scenens roller utställda (snabbt även i webbläsaren)
-        if mal - start <= 8 { self.starta(start); while self.k < mal { self.spola_takt(); } } else { self.starta(mal); }
+        // läst för hand: alltid genom hela scenen (skeppet, ljuset, vem som gått ut hör till den), långa scener utan lästid
+        if mal - start <= 8 || self.takter[start].hand.is_some() { let lf = self.lasfart; if mal - start > 8 { self.lasfart = 40.0; } self.starta(start); while self.k < mal { self.spola_takt(); } self.lasfart = lf; } else { self.starta(mal); }
     }
     /// första takten i kapitel `kap`
     pub fn kapitel(&mut self, kap: u32) { if let Some(i) = self.takter.iter().position(|t| t.kap == kap) { self.hoppa(i); } }
@@ -289,6 +296,9 @@ impl Spel {
         match h {
             // den som är på väg någonstans gör det först; den som sitter i båten är redan "framme"
             H::Over(r, Some(Klipp::Knaboja | Klipp::Be | Klipp::SittaMark)) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| (self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some()) && !self.ombord_vantar.iter().any(|o| o.0 == a)),
+            H::Vanta(r) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some()),
+            // läst för hand: den som är på väg till någon rör vid, ger eller tar först när hen är framme
+            H::Over(r, Some(k)) if self.takter[self.k].hand.is_some() && !matches!(k, Klipp::Tala | Klipp::BaraAxel) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some() || matches!(self.v.aktorer[a].mal, Mal::Ingen | Mal::Riktning(_))),
             // man kliver ur först när båten ligger still vid stranden; båten far först när alla är ombord
             H::KlivUr(_) if !self.r.har_bat() => true,
             H::KlivUr(_) => { let b = &self.v.batar[self.r.bat]; b.mal_x.is_none() && b.fart.abs() < 0.3 }
@@ -304,7 +314,9 @@ impl Spel {
                 let b = self.r.bat;
                 for (n, a) in self.roller(r).into_iter().enumerate() {
                     if self.v.aktorer[a].ombord.is_some() { continue; }
-                    let plats = if r == Roll::Jesus { 0 } else { n + 2 };
+                    // en ledig plats: förut hamnade Petrus, Jakob och Johannes på samma (Luk 5:4)
+                    let mut plats = if r == Roll::Jesus { 0 } else { n + 2 };
+                    while plats > 0 && plats < if self.v.batar[b].skepp > 0 { 17 } else { 11 } && { let l = self.v.bat_plats(b, plats); self.ombord_vantar.iter().any(|o| (o.1, o.2) == (b, plats)) || self.v.aktorer.iter().any(|x| x.ombord.map_or(false, |(c, q)| c == b && (q - l).plan().len() < 0.3)) } { plats += 1; }
                     let lokal = self.v.bat_plats(b, plats);
                     let bat = &self.v.batar[b];
                     let strand = if self.v.plats == Plats::Strand { v3(bat.pos.x + lokal.x, 0.0, -5.6) } else { v3(-1.4, 0.0, bat.pos.z + lokal.z) };
@@ -324,10 +336,14 @@ impl Spel {
             // ut från stranden och över sjön (kameran följer, stranden försvinner bakom kameran)
             H::Fard(dx) => { for b in std::iter::once(self.r.bat).chain(self.r.smabatar.clone()) { let p = self.v.batar[b].pos; self.v.batar[b].mal_x = Some((p.x + dx * 0.35, p.z - 48.0)); } }
             H::Storm(x) => self.v.storm_mal = x,
-            H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
-            H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; },
+            // på korset: Jesus i mitten där han står, de andra en på var sida (Matt 27:38)
+            H::Over(r, Some(Klipp::Korsfast)) => { let j = self.r.jesus; let m = self.v.aktorer[j].pos; let alla = self.roller(r); let ensam = alla.len() == 1; for (n, a) in alla.into_iter().enumerate() { if a != j { let s = if ensam { if self.v.aktorer[a].pos.x < m.x { -1.0 } else { 1.0 } } else if n % 2 == 0 { -1.0 } else { 1.0 }; self.teleport(a, v3(m.x + s * 3.0, 0.0, m.z - 0.4)); } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.over = Some(Klipp::Korsfast); ak.svavar = true; ak.pos.y = 1.0; ak.mal = Mal::Ingen; ak.titta = None; ak.vel = v3(0.0, 0.0, 0.0); } }
+            H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; if self.v.hand { continue; } ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
+            H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; if b && self.v.hand { self.v.aktorer[a].mal = Mal::Ingen; } },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
             H::GaTill(r, t, d, spring) => { let Some(&mal) = self.roller(t).first() else { return };
+                // den som inte har kommit än går ingen till
+                if !self.v.aktorer[mal].synlig && self.v.aktorer[mal].slag == Slag::Person { return; }
                 // två som går mot varandra jagar varandra över hela kartan: den som redan är på väg mot den andra stannar
                 let subj = self.roller(r);
                 if let Mal::Aktor(m, _) = self.v.aktorer[mal].mal { if subj.contains(&m) { self.v.aktorer[mal].mal = Mal::Ingen; } } for (n, a) in self.roller(r).into_iter().enumerate() { if a == mal || self.v.aktorer[a].ombord.is_some() || self.v.aktorer[mal].ombord.is_some() && self.v.aktorer[a].ombord.is_none() { continue; } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
@@ -338,14 +354,48 @@ impl Spel {
             H::Kla(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.ut.trasor = false; ak.ut.tunika = "#d8cdb0"; ak.ut.frisyr = rigg::Frisyr::Lang; ak.besatt = 0.0; ak.min = 0; },
             H::Bryt(r) => for a in self.roller(r) { self.v.bryt_kedjor(a); },
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
-            H::Vand(r, t) => { if let Some(&m) = self.roller(t).first() { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
+            H::Vand(r, t) => { if let Some(&m) = self.roller(t).first().filter(|&&m| self.v.aktorer[m].synlig) { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
+            // scener lästa för hand (src/hand.rs)
+            H::Stall(r, x, z) => { let forsta = matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_))); for (n, a) in self.roller(r).into_iter().enumerate() { let p = regi::grupp_punkt(x, z, n); let ak = &mut self.v.aktorer[a]; ak.hem = Some(p); if ak.ombord.is_some() || forsta && (ak.pos - p).plan().len() < 0.6 { continue; } ak.synlig = true; ak.over = None; ak.mal = Mal::Punkt(p); ak.framme = false; } }
+            H::PaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 8.5, 0.0, b.z + 1.3)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 4.8, 0.0, b.z + 1.3)); ak.framme = false; ak.over = None; } }
+            H::Goms(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = false; },
+            H::Vanta(_) => {}
+            H::Paus(t) => self.vanta = t,
+            H::Firas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.firas = if ak.pos.y > 0.5 { ak.pos.y } else { 2.6 }; ak.pos.y = ak.firas; ak.mal = Mal::Ingen; },
+            H::Barn(r) => for a in self.roller(r) { self.v.aktorer[a].ut.docka = docka::barn(); },
+            H::Marke(r, m) => for a in self.roller(r) { self.v.aktorer[a].marke |= m; },
+            H::Avmarke(r, m) => for a in self.roller(r) { self.v.aktorer[a].marke &= !m; },
+            H::Hojd(r, y) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.pos.y = y; ak.mal = Mal::Ingen; ak.vel = v3(0.0, 0.0, 0.0); },
+            H::Faller(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.svavar = true; ak.fall = true; ak.over = Some(Klipp::Falla); ak.firas = ak.pos.y.max(0.6); ak.mal = Mal::Ingen; },
+            H::Himmelsljus(Some(r)) => if let Some(&a) = self.roller(r).first() { let k = self.v.himmel.map_or(0.0, |h| if h.0 == a { h.1 } else { 0.0 }); self.v.himmel = Some((a, k, 1.0)); },
+            H::Himmelsljus(None) => if let Some(h) = self.v.himmel.as_mut() { h.2 = 0.0; },
+            H::Vind(t) => self.v.vind = t,
+            H::Stenar(a, b) => { let (a, b) = (self.roller(a), self.roller(b)); if let Some(&b) = b.first() { for &i in &a { self.v.aktorer[i].over = Some(Klipp::Kasta); self.v.aktorer[i].titta = Some(b); } self.v.stenar = Some((a, b, 3.0)); } }
+            H::Skepp(n) => if self.r.har_bat() { self.v.batar[self.r.bat].skepp = n; },
+            H::Duk(ned) => { for a in self.v.aktorer.iter_mut().filter(|a| a.namn == "Petrus") { a.titta = None; a.vand = 1.0; } let p = self.v.aktorer.iter().find(|a| a.synlig && a.namn == "Petrus").map_or(v3(0.0, 0.0, 0.0), |a| a.pos); let p = self.v.duk.map_or(v3(p.x + 3.4, 0.0, p.z - 0.4), |d| d.2); self.v.duk = Some((0.0, ned, p)); }
+            H::Boja(r) => for a in self.roller(r) { if !self.v.aktorer[a].kedjor { self.v.ge_kedjor(a); } },
+            // från skeppet i land: i vattnet framför skeppet, till bröstet, upp på stranden
+            H::Simmar(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -12.0)); for (n, a) in self.roller(r).into_iter().enumerate() { let x = b.x + (self.v.aktorer[a].pos.x - b.x) * 0.5 + (n % 5) as f32 * 0.7 - 1.4; self.teleport(a, v3(x, 0.0, b.z + 3.2 - (n % 3) as f32 * 0.7)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.vadar = true; ak.over = None; ak.under = 0.95; ak.under_mal = 0.95; ak.mal = Mal::Punkt(v3(b.x - 7.5 + ((a * 5) % 13) as f32 * 1.1, 0.0, -3.2 + (a % 4) as f32 * 0.9)); ak.framme = false; } }
+            H::BarKors(r, b) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.korset = b; ak.over = if b { Some(Klipp::BaraAxel) } else { None }; },
+            H::Uppe(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.pos.y = 1.9; ak.mal = Mal::Ingen; ak.vel = v3(0.0, 0.0, 0.0); },
+            H::Undan(st) => self.v.textsaker.retain(|t| t.0 != st),
+            H::Lagg(st, x, z) => if !self.v.textsaker.iter().any(|t| t.0 == st && t.1 == x && t.2 == z) { self.v.textsaker.push((st, x, z, 1.0)); },
+            H::Famn(r, b) => for a in self.roller(r) { self.v.aktorer[a].famn = b; },
+            H::Stjarna(b) => self.v.stjarna = b,
+            H::Skaka(t) => self.v.skalv = t,
+            H::UtPaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 1.6, 0.0, b.z + 1.35)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 3.5, 0.0, b.z + 1.35)); ak.framme = false; ak.over = None; } }
+            H::Sjunk(r, b) => for a in self.roller(r) { self.v.aktorer[a].under_mal = if b { 0.85 } else { 0.0 }; },
+            H::Ljus(k) => self.v.kvall_mal = Some(k),
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
             // resan ("Abram drog ner till Egypten"): den som reser kommer gående in från vänster till sin plats i den nya
             // scenen – nivåernas riktning är vänster till höger – och kameran följer (hen handlar, så hen är i fokus)
+            H::Dop(a, b, vatten) => { let (a, b) = (self.roller(a), self.roller(b)); self.borja_dop(a, b, vatten); }
+            H::Duva(r) => if let Some(&m) = self.roller(r).first() { if self.v.duva.is_none() { let p = self.v.aktorer[m].pos; let mut u = self.v.aktorer[m].ut.clone(); if let Some(i) = docka::DJUR.iter().position(|d| d.id == "dove") { u.docka = docka::Docka::Djur(i as u16); u.storlek = 1.7; let n = self.v.ny_aktor("duva", Slag::Person, u, p + v3(2.6, 5.2, -0.1)); self.v.aktorer[n].svavar = true; self.v.duva = Some((n, m)); } } },
             H::Anlander(r) => for a in self.roller(r) {
                 if self.v.aktorer[a].ombord.is_some() { continue; }
-                let p = self.v.aktorer[a].pos;
+                // den som gått ut kommer tillbaka till sin plats, inte till där hen försvann (Apg 5:10)
+                let p = { let ak = &self.v.aktorer[a]; match ak.hem { Some(h) if (h - ak.pos).plan().len() > 9.0 => h, _ => ak.pos } };
                 self.teleport(a, v3(p.x - 7.5, p.y, p.z));
                 let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Punkt(p); ak.framme = false; ak.over = None;
             },
@@ -363,17 +413,28 @@ impl Spel {
         if matches!(r.info().slag, regi::RollSlag::Rost | regi::RollSlag::Sak) { return None; }
         self.roller(r).iter().copied().filter(|&a| self.v.aktorer[a].synlig).max_by(|&a, &b| self.v.aktorer[a].pos.z.total_cmp(&self.v.aktorer[b].pos.z))
     }
-    pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && self.klar_t > 1.2 / self.lasfart.min(4.0) }
+    pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && !self.dop_vantar() && self.klar_t > 1.2 / self.lasfart.min(4.0) }
 
     pub fn tick(&mut self, dt: f32, snabb: bool) {
         let mut kvar = dt.min(0.1);
         while kvar > 1e-4 { let d = kvar.min(DT * if snabb { 2.0 } else { 1.0 }); self.steg(d, snabb); kvar -= d; }
+        // läst för hand: ingen lyfts upp på någon annan i trängseln (Joh 3:23, 21:12); den man spelar som får klättra
+        if self.v.hand && !matches!(self.v.plats, Plats::Gerasa) { for i in 0..self.v.aktorer.len() { let a = &self.v.aktorer[i]; if i != self.valt && a.slag == Slag::Person && a.synlig && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.pos.y > 0.12 { let (p, v) = (a.pos, a.vel); self.teleport(i, v3(p.x, 0.0, p.z)); self.v.aktorer[i].vel = v; } } }
         // släktled: de som gått ut åt vänster göms när de lämnat bilden
         if !self.v.led_ut.is_empty() { let ut = std::mem::take(&mut self.v.led_ut); for (a, grans) in ut { if self.v.aktorer[a].pos.x < grans { self.v.aktorer[a].synlig = false; self.v.aktorer[a].mal = Mal::Ingen; } else { self.v.led_ut.push((a, grans)); } } }
         if !snabb { self.kamera(dt); }
     }
     fn steg(&mut self, dt: f32, snabb: bool) {
         self.tt += dt;
+        self.dock_steg(dt);
+        self.dop_steg(dt);
+        // läst för hand: den som är framme hos någon som står still stannar där, och ingen följer efter den som flyr eller går sin väg (Mark 14:50)
+        if self.v.hand { for i in 0..self.v.aktorer.len() { if let Mal::Aktor(m, _) = self.v.aktorer[i].mal { let t = &self.v.aktorer[m]; let (still, flyr) = (t.vel.plan().len() < 0.15 && matches!(t.mal, Mal::Ingen), matches!(t.mal, Mal::Riktning(_)) && m != self.valt); if flyr || still && self.v.aktorer[i].framme { self.v.aktorer[i].mal = Mal::Ingen; } } } }
+        self.v.skalv = (self.v.skalv - dt).max(0.0);
+        for a in self.v.aktorer.iter_mut().filter(|a| a.under != a.under_mal) { let d = a.under_mal - a.under; let s = (dt * 0.7).min(d.abs()); a.under += s * d.signum(); if (a.under_mal - a.under).abs() < 1e-3 { a.under = a.under_mal; } }
+        for a in self.v.aktorer.iter_mut().filter(|a| a.firas > 0.0) { a.firas -= dt * if a.fall { 4.5 } else { 0.8 }; a.pos.y = a.firas.max(0.0); if a.firas <= 0.0 { a.svavar = false; if a.fall { a.fall = false; a.over = Some(Klipp::Ligga); } } }
+        for a in self.v.aktorer.iter_mut().filter(|a| a.under_mal == 0.95 && a.pos.z > -6.8) { a.under_mal = 0.0; a.marke &= !64; }
+        if let Some(m) = self.v.kvall_mal { let d = m - self.v.kvall; let s = (dt * 0.4).min(d.abs()); self.v.kvall += s * d.signum(); if (m - self.v.kvall).abs() < 1e-3 { self.v.kvall = m; self.v.kvall_mal = None; } }
         // platsbyte: tona ut, bygg den nya platsen, tona in
         if let Some(p) = self.byte {
             self.tona = (self.tona + dt / 0.6).min(1.0);
@@ -389,9 +450,12 @@ impl Spel {
                 self.v.forbered();
                 self.ombord_vantar.clear();
                 self.byte = None; self.forsta_bild = true;
+                // den nya platsens former hinner in i grafikkortet medan det är svart (webgl::far_skapa), högst 0,6 s
+                self.varma = if snabb || !bild::gl_lage_pa() { 0 } else { 36 }; webgl::VANTAR.store(1, std::sync::atomic::Ordering::Relaxed);
             }
             return;
         }
+        if self.varma > 0 { if webgl::VANTAR.load(std::sync::atomic::Ordering::Relaxed) > 0 && !snabb { self.varma -= 1; self.tt -= dt; return; } self.varma = 0; }
         if self.tona > 0.0 { self.tona = (self.tona - dt / 0.6).max(0.0); }
         self.vanta = (self.vanta - dt).max(0.0);
         // kön: en handling som väntar längre än 6 s körs ändå (robust: en takt fastnar aldrig)
@@ -415,9 +479,9 @@ impl Spel {
             if self.seg_t == 0.0 {
                 if d.tal {
                     let mut vem = self.rost_aktor(&d.vem);
-                    if vem.is_none() { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
+                    if vem.is_none() && !regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers) { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
                     let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
-                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && d.vem == "Gud", ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
+                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && (d.vem == "Gud" || regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers)), ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
                     if let Some(v) = vem { self.iscensatt(v); }
                     if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
                 } else {
@@ -439,7 +503,7 @@ impl Spel {
                 self.v.aktorer[a].talar = visat < n;
                 // lyssnarna vänder sig mot talaren
                 let ax = self.v.aktorer[a].pos.x;
-                for (j, l) in self.v.aktorer.iter_mut().enumerate() { if j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
+                for (j, l) in self.v.aktorer.iter_mut().enumerate() { if j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() && !(self.v.hand && l.titta.is_some()) { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
                 }
             }
             if self.seg_t >= tid { if d.tal { if let Some(a) = self.bubblor.last().unwrap().vem { self.v.aktorer[a].talar = false; self.v.aktorer[a].mun = 7; } } self.seg += 1; self.seg_t = 0.0; }
@@ -457,9 +521,12 @@ impl Spel {
 
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
     pub fn kamera(&mut self, dt: f32) {
+        if self.v.dockscen.is_some() { self.dock_kamera(); return; }
         let mut intressanta: Vec<usize> = vec![];
         self.styr_t = (self.styr_t - dt).max(0.0);
         let foljer = self.styr_t > 0.0 && self.far_styras(self.valt);
+        // under ett dop: döparen, den som döps och de två som står på tur (och duvan)
+        let dopet: Vec<usize> = self.v.dop.as_ref().filter(|d| d.nu.is_some() || !d.ko.is_empty()).map(|d| std::iter::once(d.dopare).chain(d.nu.map(|n| n.0)).chain(d.ko.iter().copied().take(2)).collect()).unwrap_or_default();
         // den som lyssnar: talar Jesus är det lärjungarna (närmast först), annars Jesus; först därefter den som står närmast
         if let Some((b, bv)) = self.bubblor.last().and_then(|b| b.vem.map(|v| (b, v))) { let _ = b; intressanta.push(bv); let j = self.r.jesus;
             if bv == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
@@ -469,7 +536,7 @@ impl Spel {
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) {
             if let Some(n) = self.narmast_person(bv) {
                 let (p, q) = (self.v.aktorer[bv].pos, self.v.aktorer[n].pos);
-                if (p - q).len() > 25.0 { let sida = if p.x > q.x { 1.0 } else { -1.0 }; self.v.flytta(bv, v3(q.x + 3.0 * sida, q.y, q.z + 0.4)); self.v.aktorer[bv].mal = crate::varld::Mal::Ingen; }
+                if !self.v.hand && (p - q).len() > 25.0 { let sida = if p.x > q.x { 1.0 } else { -1.0 }; self.v.flytta(bv, v3(q.x + 3.0 * sida, q.y, q.z + 0.4)); self.v.aktorer[bv].mal = crate::varld::Mal::Ingen; }
             }
         }
         // lyssnaren ramas in bara om hen står nära talaren; långt borta (Laban som hinner upp Jakob, 1 Mos 31) blir
@@ -477,16 +544,51 @@ impl Spel {
         let talare_i_takten: Vec<usize> = self.bubblor.iter().filter_map(|b| b.vem).fold(vec![], |mut v, a| { if !v.contains(&a) { v.push(a); } v });
         for &a in &talare_i_takten { if !intressanta.contains(&a) { intressanta.push(a); } }
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
+        // läst för hand: medan någon talar syns också de som gör något i versen (liknelserna spelas upp medan Jesus berättar), annars de i versen före
+        if self.v.hand { if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) {
+            let p = self.v.aktorer[bv].pos; let mut k = self.k; let mut med: Vec<usize> = vec![];
+            loop {
+                let rs = std::cell::RefCell::new(Vec::<Roll>::new()); for h in &self.takter[k].handlingar { h.clone().byt_roller(&|r| { rs.borrow_mut().push(r); r }); }
+                for r in rs.into_inner() { let mut g: Vec<usize> = self.roller(r).into_iter().filter(|&a| a != bv && self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - p).len() < 14.0).collect(); g.sort_by(|&x, &y| (self.v.aktorer[x].pos - p).len().total_cmp(&(self.v.aktorer[y].pos - p).len())); med.extend(g.into_iter().take(4)); }
+                if !med.is_empty() || k == 0 || matches!(self.takter[k].handlingar.first(), Some(H::Plats(_))) { break; } k -= 1;
+            }
+            if !med.is_empty() { intressanta = vec![bv]; for a in talare_i_takten.iter().copied().chain(med) { if !intressanta.contains(&a) && (self.v.aktorer[a].pos - p).len() < 14.0 { intressanta.push(a); } } }
+        } }
         let mut roller: Vec<Roll> = vec![];
-        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
-        if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
+        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => { roller.push(*r); if let H::GaTill(_, b, _, _) = h { roller.push(*b); } } H::Vand(a, b) => { roller.push(*a); roller.push(*b); } H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
+        if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); }
+            if !dopet.is_empty() { intressanta = dopet.clone(); }
+            // berättaren talar: alla som versen nämner, och i scenens första vers alla som är med, ska synas (hans ord 2026-12-22: alla är
+            // med i bild) – så långt som de står i närheten av det som händer
+            intressanta.retain(|&a| self.v.aktorer[a].synlig);
+            let forsta = self.k == 0 || matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_)));
+            let text: String = self.takter[self.k].delar.iter().filter(|d| !d.tal).map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" ");
+            let ord: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).collect();
+            let kring: Option<f32> = if intressanta.is_empty() { None } else { Some(intressanta.iter().map(|&a| self.v.aktorer[a].pos.x).sum::<f32>() / intressanta.len() as f32) };
+            for (i, a) in self.v.aktorer.iter().enumerate() {
+                if !dopet.is_empty() || !a.synlig || a.slag != Slag::Person || a.ombord.is_some() || intressanta.contains(&i) || (a.pos.x - kring.unwrap_or(a.pos.x)).abs() > 9.0 { continue; }
+                if forsta || Roll::ur_namn(&a.namn).map(|r| !r.grupp() && r.info().alias.iter().any(|x| ord.contains(x))).unwrap_or(false) { intressanta.push(i); }
+            }
+        }
         // ingen talar och ingen handlar: Jesus och lärjungarna när han är med (evangelierna), annars alla i scenen (Apg 1:13–14)
         let jesus_med = self.v.aktorer.get(self.r.jesus).map(|a| a.namn == "Jesus" && a.synlig).unwrap_or(false);
         if intressanta.is_empty() && jesus_med { intressanta.push(self.r.jesus); intressanta.extend(self.r.larj.iter()); }
         if intressanta.is_empty() { intressanta.extend((0..self.v.aktorer.len()).filter(|&i| self.v.aktorer[i].synlig && self.v.aktorer[i].slag == Slag::Person)); }
         intressanta.retain(|&a| self.v.aktorer[a].synlig);
+        // läst för hand: den som har gått ut eller flytt ur scenen följs inte längre än 11 m från dem som är kvar (Joh 10:12, Luk 8:34)
+        if self.v.hand && !foljer {
+            let ute = |a: usize| matches!(self.v.aktorer[a].mal, Mal::Riktning(_));
+            let kvar: Vec<usize> = (0..self.v.aktorer.len()).filter(|&i| { let a = &self.v.aktorer[i]; a.synlig && a.slag == Slag::Person && a.ombord.is_none() && !ute(i) }).collect();
+            if !kvar.is_empty() {
+                let nara = |x: f32| kvar.iter().any(|&i| (self.v.aktorer[i].pos.x - x).abs() < 11.0);
+                intressanta.retain(|&a| !ute(a) || nara(self.v.aktorer[a].pos.x));
+                if intressanta.is_empty() { let m = if jesus_med { self.v.aktorer[self.r.jesus].pos.x } else { self.v.aktorer[kvar[0]].pos.x }; intressanta.extend(kvar.into_iter().filter(|&i| (self.v.aktorer[i].pos.x - m).abs() < 12.0)); }
+            }
+        }
         if foljer { intressanta = vec![self.valt]; }
-        let pts: Vec<V3> = intressanta.iter().map(|&a| self.v.aktorer[a].pos).collect();
+        let mut pts: Vec<V3> = intressanta.iter().map(|&a| self.v.aktorer[a].pos).collect();
+        // linneduken (Apg 10:11) är med i bilden medan den är nere
+        if let Some((t, ned, p)) = self.v.duk { if ned || t < 4.0 { pts.push(v3(p.x + 1.6, 1.2, p.z)); } }
         if pts.is_empty() { return; }
         let (mut x0, mut x1, mut y1, mut zs) = (f32::MAX, f32::MIN, 0.0f32, 0.0);
         for p in &pts { x0 = x0.min(p.x); x1 = x1.max(p.x); y1 = y1.max(p.y); zs += p.z; }
@@ -496,8 +598,9 @@ impl Spel {
         if let (true, Some(bat)) = (pa_sjon, bat) { x0 = x0.min(bat.pos.x - bat.langd * 0.6); x1 = x1.max(bat.pos.x + bat.langd * 0.6); }
         let bredd = (x1 - x0) + 2.2;
         // samma inramning hela takten: beror på vilka som talar i takten, inte på om en bubbla syns just nu
+        let till_folket = talare_i_takten.iter().any(|&t| self.r.folket.iter().any(|&a| self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - self.v.aktorer[t].pos).len() < 6.0));
         let ensam_talare = intressanta.len() <= 2 && talare_i_takten.len() == 1 && !pa_sjon;
-        let mut d = (bredd * self.kam.f / (self.kam.w * 0.72)).clamp(if ensam_talare { 4.6 } else { 6.5 }, 48.0);
+        let mut d = (bredd * self.kam.f / (self.kam.w * 0.72)).clamp(if till_folket { 8.0 } else if ensam_talare { 4.6 } else { 6.5 }, 48.0);
         let talar = !talare_i_takten.is_empty();
         if pa_sjon { d = d.max(if talar { 8.5 } else { 13.0 + self.v.storm * 4.0 }); }
         // den man styr: kameran följer upp på taket (fötternas höjd), annars som förr
@@ -527,7 +630,9 @@ impl Spel {
         if !foljer && !self.forsta_bild && !self.kam_glider[0] && !self.kam_glider[1] {
             let (w_, h_) = (self.kam.w, self.kam.h);
             let syns = |p: V3| self.kam.proj(p).map(|(x, y, _)| x > w_ * 0.1 && x < w_ * 0.9 && y > h_ * 0.06 && y < h_ * 0.97).unwrap_or(false);
-            if !pts.is_empty() && pts.iter().all(|p| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z))) { mal = self.kam.pos; }
+            // men inte på dubbla avståndet: när en eller två talar efter en vidbild går kameran närmare
+            let nu = self.kam.pos.z - fokus.z;
+            if !pts.is_empty() && d > nu * 0.6 && pts.iter().all(|p| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z))) { mal = self.kam.pos; }
         }
         self.kam_mal = mal; self.i_fokus = intressanta.clone();
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter
@@ -567,6 +672,7 @@ impl Spel {
             }
         }
         let sk = self.v.storm * 3.0;
+        let sk = sk + if self.v.skalv > 0.0 { 7.0 * self.v.skalv.min(1.0) } else { 0.0 };
         self.kam.skak = ((self.v.tid * 37.0).sin() * sk, (self.v.tid * 29.0).cos() * sk * 0.6);
     }
     /// Iscensättning: de som står mellan talaren och den som lyssnar (eller skymmer dem för kameran) går åt sidan,
@@ -641,11 +747,11 @@ impl Spel {
         &self.ut
     }
     /// allt som ritas många gånger finns en gång här: bokstäverna och miljöns symboler (gen/miljo.rs)
-    pub fn defs() -> String { format!("{}{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN), pensel::drag::symboler(KLAD_LOD)) }
+    pub fn defs() -> String { format!("{}{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN), pensel::drag::symboler(KLAD_LOD)) + &docka::symboler() }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
-    pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig }
+    pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig && self.v.duva.map_or(true, |d| d.0 != a) }
     pub fn styr_vald(&mut self, tangenter: u32) {
         use kontroller::*;
         // bara den valda går efter tangenterna; ingen annan får bli kvar med en riktning
@@ -789,6 +895,10 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
 #[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
+/// en av KLAD-scenerna (design/dockor.rs: SCENER)
+#[no_mangle] pub extern "C" fn dockscen(i: u32) { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_dockscen(w, h, i as usize)); } }
+/// inställningen KLAD-figurer i filmen
+#[no_mangle] pub extern "C" fn dockor_i_filmen(pa: u32) { docka::I_FILMEN.store(pa != 0, std::sync::atomic::Ordering::Relaxed); }
 #[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
 /// höger musknapp dragen (px): kameran följer musen åt motsatt håll, som när man drar i en karta
 #[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-60.0, 60.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 60.0) /* högre upp (var 12) */, s.kam_skjut.z); s.styr_t = s.styr_t.max(0.5); }
@@ -878,9 +988,9 @@ impl Spel {
         let m = &nivaer::MALLAR[mall];
         // nivån utomhus på en annan plats: världen byggs om med takten (samma roller), och platsen tas tillbaka efteråt
         let mut forra_plats = None;
-        if !m.plats.is_empty() { if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == m.plats) { let p = Plats::Typ(t as u8); if self.v.plats != p { forra_plats = Some(self.v.plats); self.v = Varld::ny(p, "niva"); self.r = bygg_scen(&mut self.v, &self.takter, self.k, p); self.v.forbered(); self.forsta_bild = true; } } }
+        if !m.plats.is_empty() { if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == m.plats) { let p = Plats::Typ(t as u8); if self.v.plats != p { forra_plats = Some(self.v.plats); self.v = Varld::ny(p, "niva"); self.r = bygg_scen(&mut self.v, &self.takter, self.k, p); self.v.forbered(); self.forsta_bild = true; if bild::gl_lage_pa() { self.tona = 1.0; self.varma = 36; webgl::VANTAR.store(1, std::sync::atomic::Ordering::Relaxed); } } } }
         let x0 = self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos.x).fold(f32::MAX, f32::min);
-        let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - 5.0;
+        let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - if m.bygge { 16.5 } else { 5.0 }; // huset med trappan (13,6 m) står till vänster om scenens folk, annars stänger de trappans fot
         let start = v3(x0, 0.0, -1.0);
         let mut mal = v3(x0 + m.langd, 0.0, -2.5);
         if m.bygge {

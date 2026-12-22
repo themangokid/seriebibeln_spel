@@ -16,7 +16,10 @@ impl Roll {
     pub const Herdar: Roll = Roll(3); pub const Folket: Roll = Roll(4); pub const Svin: Roll = Roll(5);
     pub fn info(self) -> &'static RollInfo { &ROLLER[self.0 as usize] }
     pub fn namn(self) -> &'static str { self.info().namn }
-    pub fn ur_namn(n: &str) -> Option<Roll> { ROLLER.iter().position(|r| r.namn == n).map(|i| Roll(i as u16)) }
+    pub fn ur_namn(n: &str) -> Option<Roll> {
+        static NAMN: std::sync::OnceLock<std::collections::HashMap<&'static str, u16>> = std::sync::OnceLock::new();
+        NAMN.get_or_init(|| { let mut m = std::collections::HashMap::new(); for (i, r) in ROLLER.iter().enumerate() { m.entry(r.namn).or_insert(i as u16); } m }).get(n).map(|i| Roll(*i))
+    }
     /// grupper (folket, lärjungarna, fariséerna) blir aldrig "han"
     pub fn grupp(self) -> bool { self.info().slag == RollSlag::Grupp }
     /// en enskild gestalt som kan vara "han"/"hon" i nästa sats
@@ -35,6 +38,33 @@ pub enum H {
     /// kommer gående in i en ny scen från vänster (texten: "Abram drog ner till Egypten", "Så kom Jesus in i Jerusalem");
     /// resan spelas och kameran följer den som går (Tid och rörelse, 2026-12-16)
     Anlander(Roll),
+    /// den första döper de andra, en i taget; sant = ute i vattnet (src/dop.rs, design/dop.rs)
+    Dop(Roll, Roll, bool),
+    /// Anden kommer ner såsom en duva över någon
+    Duva(Roll),
+    /// ställer sig på en punkt (src/hand.rs): i scenens första vers står hen där redan, annars går hen dit
+    Stall(Roll, f32, f32),
+    /// går på vattnet mot båten (Mark 6:48)
+    PaVattnet(Roll),
+    /// syns inte längre ("såg de ingen annan", Mark 9:8)
+    Goms(Roll),
+    /// ljuset ändras under scenen (0 dag, 1 natt)
+    Ljus(f32),
+    /// nästa handling väntar tills hen är framme (högst 6 s), eller n sekunder
+    Vanta(Roll), Paus(f32),
+    /// sänks ner uppifrån (den lame genom taket, Mark 2:4)
+    Firas(Roll),
+    /// bär lindebarnet i famnen (Matt 2:11), stjärnan över Betlehem (Matt 2:2), jorden skakar n s (Matt 27:51)
+    Famn(Roll, bool), Stjarna(bool), Skaka(f32),
+    /// visas som barn (Jesus tolv år, Luk 2:42); sitter uppe i ett träd tills hen sänks ner (Sackeus, Luk 19:4); en sak på en bestämd plats (krubban)
+    Barn(Roll), Uppe(Roll), BarKors(Roll, bool), /// märken på kroppen: 1 = törnekrona (Joh 19:2), 2 = såret i sidan (19:34)
+    /// 4 = tunga av eld (Apg 2:3), 8 = huggormen vid handen (28:3), 16 = korgen utefter muren (9:25), 32 = blind (9:8), 64 = på en planka (27:44)
+    Marke(Roll, u8), Avmarke(Roll, u8), Hojd(Roll, f32), Faller(Roll), /// ljus från himlen över någon (Apg 9:3), släcks
+    Himmelsljus(Option<Roll>), Vind(f32), Stenar(Roll, Roll), /// båten är ett handelsskepp: 1 för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
+    Skepp(u8), Simmar(Roll), /// linneduken med djuren: ner, upp (Apg 10:11, 10:16)
+    Duk(bool), Boja(Roll), Lagg(&'static str, f32, f32), Undan(&'static str),
+    /// kliver ur båten ut på vattnet (Petrus, Matt 14:29); sjunker till bröstet och dras upp (14:30–31)
+    UtPaVattnet(Roll), Sjunk(Roll, bool),
 }
 
 /// ett alias som är en annan rolls eget namn hör till den rollen ("abraham" står bland Abrams alias, men "Gud sa till
@@ -52,9 +82,9 @@ impl H {
     /// varje roll i handlingen genom `f`
     pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
         match self {
-            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) => *a = f(*a),
-            H::GaTill(a, b, _, _) | H::Vand(a, b) => { *a = f(*a); *b = f(*b); }
-            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande => {}
+            H::Himmelsljus(Some(a)) | H::Avmarke(a, _) | H::Hojd(a, _) | H::Faller(a) | H::Simmar(a) | H::Boja(a) | H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
+            H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) | H::Stenar(a, b) => { *a = f(*a); *b = f(*b); }
+            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) | H::Undan(_) | H::Himmelsljus(None) | H::Vind(_) | H::Skepp(_) | H::Duk(_) => {}
         }
     }
 }
@@ -97,7 +127,9 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
     /// där texten sa någon annan än gissningen: (gissningen, texten)
     pub subjekt_byten: Vec<(Roll, Roll)>,
     /// varifrån tiden på dygnet kommer: 'T' texten i versen, 'A' texten tidigare i scenen, 'P' planen, 'R' ingen (dag)
-    pub tid_kvitto: char }
+    pub tid_kvitto: char,
+    /// scenen är läst för hand och låst (design/hand, src/hand.rs)
+    pub hand: Option<&'static crate::hand::Scen> }
 
 /// En känd person får en pil med namnet över huvudet (användarens beslut 2026-12-05): en enskild person med ett
 /// egennamn ("Petrus", "Maria", "Paulus"), inte ett rollord i bestämd form ("Mannen", "Hövitsmannen", "Ängeln").
@@ -127,7 +159,8 @@ fn regler(m: &str, sub: Roll, huvud: Roll, ut: &mut Vec<H>) {
     if har("sänt iväg folket") { ut.push(H::GaBort(Roll::Folket)); }
     if har("med i båten") || (har("steg") && (har("i båten") || har("i en båt"))) || har("stigit i båten") { ut.push(H::KlivI(sub)); if sub == huvud { ut.push(H::KlivI(Roll::Larjungar)); } }
     if har("ur båten") { ut.push(H::KlivUr(huvud)); ut.push(H::KlivUr(Roll::Larjungar)); }
-    if har("storm") { ut.push(H::Storm(1.0)); }
+    // hela ordet, ingen liknelse: "stormän", "stormade alla emot honom" och "såsom när en storm drar fram" (Apg 2:2) är inget oväder
+    if m.split(|c: char| !c.is_alphanumeric()).any(|w| matches!(w, "storm" | "stormen" | "stormvind" | "stormvinden" | "oväder")) && !["såsom", "liksom", "som en ", "som när"].iter().any(|p| har(p)) { ut.push(H::Storm(1.0)); }
     if har("lade sig vinden") || har("alldeles stilla") { ut.push(H::Storm(0.0)); }
     if har("sov") { ut.push(H::Sova(sub, true)); }
     if har("väckte") { ut.push(H::Over(sub, Some(Klipp::Vacka))); ut.push(H::Min(sub, -1)); }
@@ -147,7 +180,8 @@ fn regler(m: &str, sub: Roll, huvud: Roll, ut: &mut Vec<H>) {
     if har("hjorden störtade") { ut.push(H::Hjord); }
     if har("skötte svinen flydde") { ut.push(H::Fly(Roll::Herdar)); }
     if har("gick ut för att se") || har("kom till jesus") { ut.push(H::Kom(Roll::Folket)); }
-    if har("klädd") { ut.push(H::Kla(Roll::Mannen)); ut.push(H::Over(Roll::Mannen, Some(Klipp::SittaMark))); }
+    // bara den som varit besatt (Mark 5:15): förut satte ordet "klädd" in honom i hela Bibeln, också som Johannes döparen (1:6)
+    if har("klädd") && har("vid sina sinnen") { ut.push(H::Kla(Roll::Mannen)); ut.push(H::Over(Roll::Mannen, Some(Klipp::SittaMark))); }
     if har("lämna deras område") { ut.push(H::Over(Roll::Folket, Some(Klipp::Be))); }
     if har("gick han sin väg") { ut.push(H::GaBort(sub)); }
     if har("förundrade") { ut.push(H::Min(Roll::Folket, -1)); }
@@ -170,12 +204,15 @@ fn uttryck(v: &'static crate::verb::Verb, ord: &[&str], i: usize) -> &'static cr
 }
 /// Vittnet ur MACULA (NT): de namngivna subjekten i versen. Är gissningen en av dem, eller finns inget vittne: None.
 /// Annars den enda av dem som är en person med kropp (genom versens namnlista), aldrig Gud och aldrig ett val mellan två.
+/// en roll som bara de handlästa scenerna ställer ut (design/roller.rs HAND): den gör inget namn tvetydigt i de andra böckerna
+fn bara_hand(r: &RollInfo) -> bool { r.alias.is_empty() && r.repliker == 0 }
 pub fn macula_roll(bok: &str, kap: u32, vers: u32, gissning: Roll, namn_nu: &[(String, String)], regel: bool) -> Option<Roll> {
     let m = crate::gen::macula_subjekt::subjekt_i(bok, kap as u16, vers as u16);
     if m.is_empty() { return None; }
     let ror = |n: &str| -> Option<Roll> {
+        if let Some(r) = namn_nu.iter().find(|x| x.0 == n && x.1 != n).and_then(|x| Roll::ur_namn(&x.1)) { return Some(r); }
         // ett namn som flera roller bär (Johannes / Johannes döparen, Filippus / Filippus evangelisten): vittnet säger inte vem
-        if ROLLER.iter().any(|x| x.namn.starts_with(&format!("{n} ")) && x.slag == RollSlag::Person) { return None; }
+        if ROLLER.iter().any(|x| x.namn.starts_with(&format!("{n} ")) && x.slag == RollSlag::Person && !bara_hand(x)) { return None; }
         let r = Roll::ur_namn(n).or_else(|| ROLLER.iter().position(|x| x.alias.iter().any(|a| *a == n.to_lowercase())).map(|i| Roll(i as u16)))?;
         Some(genom_namn(r, namn_nu))
     };
@@ -363,17 +400,24 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
     let mut kand: Vec<(usize, Roll)> = vec![];
     if let Some(i) = pos(&["jesus"]) { kand.push((i, Roll::Jesus)); }
     if let Some(i) = pos(&["mannen", "man"]) { kand.push((i, Roll::Mannen)); }
-    if let Some(i) = pos(&["andarna", "anden"]) { kand.push((i, Roll::Mannen)); }
+    // den orena anden handlar genom mannen den besatt. Anden (den Helige, Mark 1:12) är aldrig någon i bild (2026-12-22)
+    if ["oren", "onda", "stum"].iter().any(|w| mening.contains(w)) { if let Some(i) = pos(&["andarna", "anden"]) { kand.push((i, Roll::Mannen)); } }
     if let Some(i) = pos(&["hjorden", "svinen"]) { kand.push((i, Roll::Svin)); }
     if let Some(i) = pos(&["lärjungar", "lärjungarna"]) { kand.push((i, Roll::Larjungar)); }
     // obestämda grupper ("Då kom några till honom", "många samlades") är folk, inte lärjungarna
     if let Some(i) = pos(&["några", "många", "somliga", "folkskaran", "folkskara", "skaran"]) { kand.push((i, Roll::Folket)); }
     // namn och rollord ur rollistan ("Petrus", "Pilatus", "hövitsmannen", "fariséerna"). "herren" är tvetydigt i NT
     // (Gud eller Jesus) och "jesu" är genitiv ("Jesu lärjungar"): de räknas inte.
-    for (ri, r) in ROLLER.iter().enumerate().skip(6) {
-        for a in r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu" | "gud herren" | "herren gud") && eget_alias(r, a)) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if let Some(i) = ord.windows(aw.len()).position(|w| w == aw.as_slice()) {
+    static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| alias_index(|r| !ROLLER[..6].iter().any(|x| std::ptr::eq(x, r)), |r, a| !matches!(a, "herren" | "herre" | "jesu" | "gud herren" | "herren gud") && eget_alias(r, a)));
+    {
+        let mut forra_nr = u32::MAX;
+        for (nr, i, _, roll) in alias_traffar(index, &ord, |_| true) {
+            // bara aliasets första plats i satsen räknas
+            if nr == forra_nr { continue; }
+            forra_nr = nr;
+            let r = roll.info();
+            {
                 // "det jordstycke som Jakob gav": någon i en bisats handlar inte nu (Joh 4:5–7; 2026-12-17, mätt mot MACULA).
                 // Anföranden ("hos profeten Jesaja") räknas fortfarande här – Mark 1:2 behöver någon i bild; pronomenregeln hoppar över dem.
                 if i > 0 && ord[i - 1] == "som" { continue; }
@@ -383,7 +427,7 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
                 if bisats_med_subjekt(&ord).map(|s| i > s).unwrap_or(false) && std::env::var("UTAN_BISATS_UT").is_err() { continue; }
                 // en person som heter som en ort på kartan, efter en preposition eller "heter/kallas", är orten ("en stad som heter Efraim")
                 if i > 0 && crate::gen::karta::PLATS_NAMN.contains(&r.namn) && matches!(ord[i - 1], "heter" | "kallas" | "i" | "till" | "från" | "mot" | "vid" | "ur") { continue; }
-                if !kand.iter().any(|k| k.0 == i) { kand.push((i, Roll(ri as u16))); }
+                if !kand.iter().any(|k| k.0 == i) { kand.push((i, roll)); }
             }
         }
     }
@@ -456,13 +500,15 @@ pub fn i_land(text: &str) -> bool {
 pub fn plats_byte(text: &str) -> Option<Plats> {
     const VERB: &[&str] = &["gick", "kom", "for", "drog", "steg", "begav", "vandrade", "återvände", "vände", "tillbaka", "seglade", "reste", "rodde", "anlände", "ledde", "förde", "fördes", "leddes", "var", "satt", "låg", "bodde", "stannade", "kommit", "gått", "farit", "följde", "fördes",
         // att sättas eller hållas någonstans är också en plats för scenen ("satte honom i fängelse", "förvarades i fängelset", Apg 12)
-        "satte", "satt", "kastade", "kastades", "förvarades", "hölls", "sov", "stod", "samlade", "samlades", "församlade"];
+        "satte", "satt", "kastade", "kastades", "förvarades", "hölls", "sov", "stod", "samlade", "samlades", "församlade", "utsänd", "sändes"];
     // den sista platsen berättelsen går till i takten ("kom de till Jerusalem. Och Jesus gick in i templet" → templet)
     let mut sist = None;
     for sats in text.split(|c| matches!(c, ',' | '.' | ':' | ';' | '!' | '?')) {
         let l = sats.to_lowercase();
         // "kvinnor som hade gått upp med honom till Jerusalem" är bakgrund, ingen förflyttning nu
         if l.contains("som hade ") || l.contains("som hade\n") { continue; }
+        // "sedan Johannes hade blivit satt i fängelse, kom Jesus till Galileen", "att Johannes var satt i fängelse": något som redan hänt (Mark 1:14)
+        { let o: Vec<&str> = l.split_whitespace().collect(); if o.contains(&"satt") && ((o.contains(&"sedan") && o.contains(&"hade")) || (o.first() == Some(&"att") && o.contains(&"var"))) { continue; } }
         // målet, inte utgångspunkten: "vände tillbaka till Jerusalem från det berg som heter Olivberget" → Jerusalem
         if l.split(|c: char| !c.is_alphanumeric()).any(|w| VERB.contains(&w)) { if let Some(p) = plats_ur(&utan_fran(sats)) { sist = Some(p); } }
     }
@@ -540,22 +586,41 @@ pub fn dela_vid_nytt_subjekt(sats: &str, namn_nu: &[(String, String)]) -> Vec<St
     ut.push(ord[fran..].join(" "));
     ut
 }
-pub fn namn_i_sats(o: &[&str], namn_nu: &[(String, String)]) -> Vec<(usize, usize, Roll)> {
-    let mut namn: Vec<(usize, usize, Roll)> = vec![];
+/// Alias → roll, uppslaget på aliasets första ord (2026-12-22, "optimera kedjan"): förut jämfördes varje alias i hela rollistan
+/// med varje ord i varje sats, och det var halva regissörens tid. Ordningen (roll, alias, plats i satsen) är densamma som förut.
+pub type AliasIndex = std::collections::HashMap<&'static str, Vec<(u32, Vec<&'static str>, Roll)>>;
+pub fn alias_index(med: impl Fn(&'static RollInfo) -> bool, alias_ok: impl Fn(&'static RollInfo, &'static str) -> bool) -> AliasIndex {
+    let mut ut = AliasIndex::new(); let mut nr = 0;
     for (ri, r) in ROLLER.iter().enumerate() {
-        if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { continue; }
-        // bara egennamn ur bibeldatan ("Jonatan" är ett namn, "Ängeln" ett rollord) – och Jesus; namn_nu byter till personens roll
-        let _ = namn_nu;
-        let forsta = r.namn.split_whitespace().next().unwrap_or("").trim_end_matches(',').to_lowercase();
-        // en roll som ett bokfört undantag pekar på är en känd person, också när bibeldatan stavar namnet annorlunda (Goliat/Goljat)
-        if !(r.namn == "Jesus" || crate::gen::egennamn::ar_namn(&forsta) || syftar::SYFTAR.iter().any(|s| s.roll == r.namn)) { continue; }
-        for a in r.alias.iter().filter(|a| eget_alias(r, a) && !matches!(**a, "jesu" | "herren" | "herre") && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if aw.is_empty() || aw.len() > o.len() { continue; }
-            for i in 0..=o.len() - aw.len() { if o[i..i + aw.len()] == aw[..] && !(i > 0 && o[i - 1] == "hela") { namn.push((i, i + aw.len(), Roll(ri as u16))); } }
+        if !med(r) { continue; }
+        for a in r.alias.iter().filter(|a| alias_ok(r, a)) {
+            let aw: Vec<&'static str> = a.split_whitespace().collect();
+            if let Some(w) = aw.first() { ut.entry(*w).or_default().push((nr, aw.clone(), Roll(ri as u16))); nr += 1; }
         }
     }
-    namn
+    ut
+}
+/// träffarna i satsen: (aliasets nummer, från, till, roll), i aliasens ordning och sedan från vänster
+pub fn alias_traffar(index: &AliasIndex, o: &[&str], ok: impl Fn(usize) -> bool) -> Vec<(u32, usize, usize, Roll)> {
+    let mut ut: Vec<(u32, usize, usize, Roll)> = vec![];
+    for (i, w) in o.iter().enumerate() {
+        let Some(l) = index.get(w) else { continue };
+        for (nr, aw, r) in l { if o[i..].starts_with(aw) && ok(i) { ut.push((*nr, i, i + aw.len(), *r)); } }
+    }
+    ut.sort_by_key(|x| (x.0, x.1));
+    ut
+}
+fn alias_i_sats(index: &AliasIndex, o: &[&str], ok: impl Fn(usize) -> bool) -> Vec<(usize, usize, Roll)> { alias_traffar(index, o, ok).into_iter().map(|x| (x.1, x.2, x.3)).collect() }
+pub fn namn_i_sats(o: &[&str], _namn_nu: &[(String, String)]) -> Vec<(usize, usize, Roll)> {
+    static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| alias_index(|r| {
+        if !matches!(r.slag, RollSlag::Person) || !crate::utseende::har_kropp(r.besk) || r.namn == "Gud" || FOLK.contains(&r.namn) { return false; }
+        // bara egennamn ur bibeldatan ("Jonatan" är ett namn, "Ängeln" ett rollord) – och Jesus
+        let forsta = r.namn.split_whitespace().next().unwrap_or("").trim_end_matches(',').to_lowercase();
+        // en roll som ett bokfört undantag pekar på är en känd person, också när bibeldatan stavar namnet annorlunda (Goliat/Goljat)
+        r.namn == "Jesus" || crate::gen::egennamn::ar_namn(&forsta) || syftar::SYFTAR.iter().any(|s| s.roll == r.namn)
+    }, |r, a| eget_alias(r, a) && !matches!(a, "jesu" | "herren" | "herre") && a.chars().next().map(|c| c.is_alphabetic()).unwrap_or(false)));
+    alias_i_sats(index, o, |i| !(i > 0 && o[i - 1] == "hela"))
 }
 /// Vem som gör verbet på plats `vi` – bara när texten säger det med ett namn (2026-12-16, "fokusera på regissören"):
 /// namnet direkt före verbet ("Petrus svarade", "när Jesus kom"), inte efter en preposition ("ryktet om Salomo, kom
@@ -669,16 +734,8 @@ pub fn okand_person(m: &str) -> bool {
 /// "till prästen Ahimelek") inom fem ord efter verbet.
 /// grupperna i en sats ("filisteerna", "prästerna", "amalekiterna"): roller av slaget grupp med kropp, ur deras egna alias
 pub fn grupper_i_sats(o: &[&str]) -> Vec<(usize, usize, Roll)> {
-    let mut ut: Vec<(usize, usize, Roll)> = vec![];
-    for (ri, r) in ROLLER.iter().enumerate() {
-        if !matches!(r.slag, RollSlag::Grupp) || !crate::utseende::har_kropp(r.besk) { continue; }
-        for a in r.alias.iter().filter(|a| eget_alias(r, a)) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if aw.is_empty() || aw.len() > o.len() { continue; }
-            for i in 0..=o.len() - aw.len() { if o[i..i + aw.len()] == aw[..] { ut.push((i, i + aw.len(), Roll(ri as u16))); } }
-        }
-    }
-    ut
+    static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+    alias_i_sats(INDEX.get_or_init(|| alias_index(|r| matches!(r.slag, RollSlag::Grupp) && crate::utseende::har_kropp(r.besk), eget_alias)), o, |_| true)
 }
 pub fn strikt_objekt(o: &[&str], vi: usize, namn_nu: &[(String, String)]) -> Option<Roll> {
     let namn = namn_i_sats(o, namn_nu);
@@ -753,7 +810,7 @@ pub fn takter_ur(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, Str
 pub fn takter_ur_med(rader: impl Iterator<Item = (u32, u32, Vec<(String, String, String)>)>, facit_pa: bool) -> Vec<Takt> { takter_ur_reserv(rader, facit_pa, Plats::Strand) }
 /// regionen avgör hur platsen ser ut (design/region.rs): "floden" i 2 Mos 2 är Nilen
 pub fn regional(bok: &str, mut takter: Vec<Takt>) -> Vec<Takt> {
-    for t in takter.iter_mut() { let kap = t.kap; let kv = &mut t.plats_kvitto; for h in t.handlingar.iter_mut() { if let H::Plats(p) = h { if let Plats::Typ(i) = *p {
+    for t in takter.iter_mut().filter(|t| t.hand.is_none()) { let kap = t.kap; let kv = &mut t.plats_kvitto; for h in t.handlingar.iter_mut() { if let H::Plats(p) = h { if let Plats::Typ(i) = *p {
         let namn = crate::plats::PLATSER[i as usize].namn;
         if let Some(r) = crate::region::REGION.iter().find(|r| r.0 == bok && kap >= r.1 && kap <= r.2 && r.3 == namn) { *p = crate::plats::ur_namn(r.4); if let Some(k) = kv.as_mut() { k.1 = match k.0 { 'T' => "texten, regional variant", 'P' => "planen, regional variant", _ => "reserv, regional variant" }; } }
     } } } }
@@ -799,6 +856,7 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
     let mut forsta = true;
     // de som tagits upp (H::Upptas) är inte längre huvudperson eller fokus
     let mut borta: Vec<Roll> = vec![];
+    let mut lamnade: Vec<Roll> = vec![]; let bokens_huvud = huvud;
     // gruppernas ordning ("de"): går den nuvarande gruppen bort (änglarna i Apg 1) är "de" gruppen före
     let mut grupper: Vec<Roll> = vec![f.grupp];
     let alla_berattat: Vec<(u32, u32, String)> = rader.iter().map(|(k, v, d)| (*k, *v, d.iter().filter(|x| x.0 == "ber").map(|x| x.2.to_lowercase()).collect::<Vec<_>>().join(" "))).collect();
@@ -822,16 +880,21 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
         let (delar, syftar_anv) = syftar_i(bok, kap, vers, delar);
         if let Some((folk, fore, n)) = tyst_grupp { if f.grupp == folk { if n >= 1 { f.grupp = fore; tyst_grupp = None; } else { tyst_grupp = Some((folk, fore, n + 1)); } } else { tyst_grupp = None; } }
         let grupp_vid_start = f.grupp;
-        let namn_nu: Vec<(String, String)> = plan.get(&(kap, vers)).map(|p| p.namn.clone()).unwrap_or_default();
+        let mut namn_nu: Vec<(String, String)> = plan.get(&(kap, vers)).map(|p| p.namn.clone()).unwrap_or_default();
+        // bokförda personer (design/syftar.rs) som också är en egen roll under namnet i texten ("Saul" → Paulus): samma väg som planens namn
+        for s in syftar::SYFTAR.iter().filter(|s| s.bok == bok && (kap, vers) >= s.fran && (kap, vers) <= s.till) { if let Some(r) = ROLLER.iter().find(|r| r.namn != s.roll && s.ord.contains(&r.namn.to_lowercase().as_str())) { namn_nu.insert(0, (r.namn.to_string(), s.roll.to_string())); } }
         let ny_scen = plats_byte(&berattat(&delar)).is_some();
         if ny_scen && !borta.contains(&huvud) {
             let narmast: Vec<(u32, u32, Roll)> = alla_talare.iter().filter(|(k, v, _)| (*k, *v) >= (kap, vers) && (*k, *v) < (kap, vers + 10)).copied().collect();
             // huvudpersonen behålls om texten nämner honom i de närmaste verserna (Jesus i evangelierna), vem det än är
             let namns = alla_berattat.iter().filter(|(k, v, _)| (*k, *v) >= (kap, vers) && (*k, *v) < (kap, vers + 10)).any(|(_, _, t)| { let ord: Vec<&str> = t.split(|c: char| !c.is_alphanumeric()).collect(); ord.contains(&huvud.info().namn.to_lowercase().as_str()) || huvud.info().alias.iter().any(|a| ord.contains(a)) });
-            if !narmast.is_empty() && !narmast.iter().any(|x| x.2 == huvud) && !namns { borta.push(huvud); }
+            if !narmast.is_empty() && !narmast.iter().any(|x| x.2 == huvud) && !namns { borta.push(huvud); if huvud == bokens_huvud { lamnade.push(huvud); } }
         }
         if grupper.last() != Some(&f.grupp) { grupper.push(f.grupp); }
         if ny_scen && borta.contains(&f.grupp) || borta.contains(&f.grupp) && ny_scen { while grupper.len() > 1 && borta.contains(grupper.last().unwrap()) { grupper.pop(); } f.grupp = *grupper.last().unwrap(); }
+        // huvudpersonen som texten lämnade en stund (Mark 6:14 Herodes) är det igen när han talar; förut var han borta resten av boken och
+        // alla vände sig mot fel person (2026-12-22). Den som tagits upp till himlen kommer inte tillbaka.
+        if let Some(i) = lamnade.iter().position(|r| delar.iter().any(|d| d.0 == "tal" && Roll::ur_namn(&d.1) == Some(*r))) { let r = lamnade.remove(i); borta.retain(|x| *x != r); huvud = r; f.satt(r); }
         if borta.contains(&huvud) {
             let nasta = alla_talare.iter().find(|(k, v, r)| (*k, *v) >= (kap, vers) && !borta.contains(r) && crate::utseende::har_kropp(r.info().besk) && !matches!(r.info().slag, RollSlag::Rost)).map(|x| x.2);
             if let Some(n) = nasta { huvud = n; if n.grupp() { f.fokus = n; } else { f.satt(n); } f.forra = n; }
@@ -1039,6 +1102,8 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
                 }
             }
         }
+        // "som det står skrivet hos profeterna": de som citeras är inte där, så "de" i nästa vers är folket (Mark 1:5; 2026-12-22)
+        if f.grupp.info().namn.starts_with("Profet") && delar.iter().any(|d| d.0 != "tal" && d.2.contains("skrivet")) { f.grupp = Roll::Folket; }
         // platsen: första takten får en plats; sedan byts den bara när berättelsen säger att någon går dit
         // ("gick in i synagogan", "kom till Betania") – inte när en plats bara nämns ("berättade det i staden")
         let mut plats_kv: Option<(char, &'static str)> = None;
@@ -1054,8 +1119,13 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
         let p_plan = plan.get(&(*kap, *vers));
         let serie_p = p_plan.and_then(|p| serieplats::spelplats(&p.plats)).map(crate::plats::ur_namn);
         if *kap != kap_forra { kap_forra = *kap; text_plats = false; }
+        // en ny händelse börjar: textens förra plats binder inte längre, planen får säga var den här är (Luk 1:26 är inte i templet)
+        if text_plats && *vers > 1 && p_plan.map_or(false, |p| p.plats != "ang") && crate::gen::handelser::borjar(bok, *kap, *vers) { text_plats = false; serie_forra = String::new(); }
         if byte.is_some() { text_plats = true; }
-        let serie_byte = match p_plan { Some(p) if p.plats != serie_forra => { serie_forra = p.plats.clone(); if text_plats { None } else { serie_p } } _ => None };
+        let serie_byte = match p_plan { // samma händelse som i versen före, och bara planen säger äng, öken eller stad: ingen har gått någonstans (2026-12-22, gen/handelser.rs);
+            // serie_forra står kvar, så att platsen byts när nästa händelse börjar
+            Some(_) if !forsta && byte.is_none() && crate::gen::handelser::samma(bok, *kap, *vers) && (berattat(&delar).trim().is_empty() || serie_p.map_or(false, |x| ["äng", "öken", "stad"].iter().any(|n| x == crate::plats::ur_namn(n)) && plats_ur(&berattat(&delar)) != Some(x))) => None,
+            Some(p) if p.plats != serie_forra => { serie_forra = p.plats.clone(); if text_plats { None } else { serie_p } } _ => None };
         if forsta {
             forsta = false;
             let hela: String = delar.iter().map(|d| d.2.as_str()).collect();
@@ -1073,11 +1143,90 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
         if matches!(plats_kv, Some(('T', _))) && h.iter().any(|x| matches!(x, H::Plats(_))) { for r in &resenarer { h.push(H::Anlander(*r)); } }
         let med = p_plan.map(|p| { let mut v: Vec<Roll> = vec![]; for n in &p.figurer { if let Some(r) = Roll::ur_namn(n) { if crate::utseende::har_kropp(r.info().besk) && matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && !v.contains(&r) { v.push(r); } } } v });
         for x in h.iter_mut() { x.byt_roller(&|r| genom_namn(r, &namn_nu)); }
+        // den som bara är en röst här (design/syftar.rs BARA_ROST) kan inte göra något: den MACULA låter handla gör det ("han föll till marken", Apg 9:4)
+        if let Some(x) = syftar::BARA_ROST.iter().find(|x| x.0 == bok && (*kap, *vers) >= x.1 && (*kap, *vers) <= x.2) { let ror = Roll::ur_namn(x.3); if let Some(m) = macula_roll(bok, *kap, *vers, Roll::Folket, &namn_nu, false) { for a in h.iter_mut() { a.byt_roller(&|r| if Some(r) == ror { m } else { r }); } } }
         if f.grupp != grupp_vid_start && tyst_folk(f.grupp.info()) && std::env::var("UTAN_TYST_SLUT").is_err() { tyst_grupp = Some((f.grupp, grupp_vid_start, 0)); }
-        ut.push(Takt { kap: *kap, vers: *vers, syftar_anv: syftar_anv.clone(), delar: delar_visa.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_pd: (subjekt_p, subjekt_d), objekt_t, regel_subjekt, doda_utan_offer, subjekt_arvt, subjekt_m, relativ_bort, subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
+        ut.push(Takt { kap: *kap, vers: *vers, hand: None, syftar_anv: syftar_anv.clone(), delar: delar_visa.iter().map(|d| Del { tal: d.0 == "tal", vem: d.1.clone(), text: d.2.clone() }).collect(), handlingar: h, med, skyltar: p_plan.map(|p| p.skyltar.clone()).unwrap_or_default(), saker: p_plan.map(|p| p.saker.clone()).unwrap_or_default(), namn: namn_nu.clone(), kvall: p_plan.map(|p| match p.tid.as_str() { "natt" | "kvall" => 1.0, "morgon" => 0.3, _ => 0.0 }), plats_kvitto: plats_kv, subjekt: (subjekt_t, subjekt_g, subjekt_rattat), subjekt_pd: (subjekt_p, subjekt_d), objekt_t, regel_subjekt, doda_utan_offer, subjekt_arvt, subjekt_m, relativ_bort, subjekt_byten, tid_kvitto: if p_plan.map(|p| !p.tid.is_empty()).unwrap_or(false) { 'P' } else { 'R' } });
     }
     tid_ur_texten(&mut ut);
+    nya_handelser(bok, &mut ut);
+    en_angel(&mut ut);
+    ankomster(&mut ut);
+    crate::dop::i_regin(bok, &mut ut);
+    mal_som_kommit(&mut ut);
+    crate::hand::i_regin(bok, &mut ut);
     ut
+}
+
+/// är talaren bara en röst här (design/syftar.rs BARA_ROST)?
+pub fn bara_rost(vem: &str, kap: u32, vers: u32) -> bool { BOK_NU.with(|b| { let b = b.borrow(); syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == vem) }) }
+/// En ny händelse (gen/handelser.rs) med helt andra namngivna personer än scenen hittills är en ny scen, också när platsen är av samma
+/// sort (Apg 9:1: Saul på väg till Damaskus, inte Filippus stad; 2026-12-22).
+fn nya_handelser(bok: &str, takter: &mut [Takt]) {
+    let personer = |t: &Takt| -> Vec<Roll> { let l: String = t.delar.iter().filter(|d| !d.tal).map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" "); let o: Vec<&str> = l.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
+        let mut v: Vec<Roll> = namn_i_sats(&o, &t.namn).into_iter().map(|x| genom_namn(x.2, &t.namn)).collect(); v.extend(t.delar.iter().filter(|d| d.tal).filter_map(|d| Roll::ur_namn(&d.vem)).filter(|r| !r.grupp())); v };
+    let mut plats: Option<Plats> = None; let mut sedda: Vec<Roll> = vec![];
+    for j in 0..takter.len() {
+        if let Some(H::Plats(p)) = takter[j].handlingar.first() { plats = Some(*p); sedda.clear(); }
+        else if !sedda.is_empty() && crate::gen::handelser::borjar(bok, takter[j].kap, takter[j].vers) {
+            // de som är med i händelsens första verser
+            let kap = takter[j].kap; let nya: Vec<Roll> = takter[j..].iter().take_while(|t| t.kap == kap).take(4).flat_map(|t| personer(t)).collect();
+            if let (Some(p), true) = (plats, !nya.is_empty() && !nya.iter().any(|r| sedda.contains(r))) { takter[j].handlingar.insert(0, H::Plats(p)); if takter[j].plats_kvitto.is_none() { takter[j].plats_kvitto = Some(('D', "ny händelse med andra personer")); } sedda.clear(); }
+        }
+        let v = personer(&takter[j]); sedda.extend(v);
+    }
+}
+/// Den som kommer längre fram i scenen (H::Anlander) kan ingen gå till eller vända sig mot än: då menar texten den som redan handlar
+/// ("de gick ut till honom", Mark 1:5: Johannes, inte Jesus som kommer i 1:9; 2026-12-22).
+fn mal_som_kommit(takter: &mut [Takt]) {
+    let mut a = 0;
+    while a < takter.len() {
+        let e = (a + 1..takter.len()).find(|&j| matches!(takter[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(takter.len());
+        let kommer: Vec<(usize, Roll)> = (a..e).flat_map(|j| takter[j].handlingar.iter().filter_map(move |h| match h { H::Anlander(r) => Some((j, *r)), _ => None })).collect();
+        for (j2, r) in kommer { let mut nu: Option<Roll> = takter[..a].iter().rev().take(3).flat_map(|t| t.namn.iter().rev()).filter_map(|n| Roll::ur_namn(&n.1)).find(|x| !x.grupp() && *x != r);
+            for t in &mut takter[a..j2] { if let Some(x) = t.namn.iter().filter_map(|n| Roll::ur_namn(&n.1)).find(|x| !x.grupp() && *x != r) { nu = Some(x); }
+                t.handlingar.retain_mut(|h| match h { H::GaTill(s, m, ..) | H::Vand(s, m) if *m == r => match nu { Some(x) if x != *s => { *m = x; true } _ => false }, _ => true }); } }
+        a = e;
+    }
+}
+/// "ängeln" är Gabriel (eller Mikael) när texten namnger honom i scenen: en figur, inte två (Luk 1; 2026-12-22)
+fn en_angel(takter: &mut [Takt]) {
+    let (Some(ang), Some(gab)) = (Roll::ur_namn("Ängeln"), Roll::ur_namn("Gabriel")) else { return };
+    let mut a = 0;
+    while a < takter.len() {
+        let e = (a + 1..takter.len()).find(|&j| matches!(takter[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(takter.len());
+        if takter[a..e].iter().any(|t| t.delar.iter().any(|d| d.text.contains("Gabriel"))) { for t in &mut takter[a..e] {
+            for h in t.handlingar.iter_mut() { h.byt_roller(&|r| if r == ang { gab } else { r }); }
+            for d in t.delar.iter_mut() { if d.tal && d.vem == "Ängeln" { d.vem = "Gabriel".into(); } }
+            if let Some(m) = &mut t.med { for r in m.iter_mut() { if *r == ang { *r = gab; } } let mut s: Vec<Roll> = vec![]; for r in m.iter() { if !s.contains(r) { s.push(*r); } } *m = s; }
+            for n in t.namn.iter_mut() { if n.1 == "Ängeln" { n.1 = "Gabriel".into(); } }
+        } }
+        a = e;
+    }
+}
+/// Den som kommer mitt i en scen står inte där från början (2026-12-22, Mark 1:9: Jesus stod i folket vid Jordan fyra verser innan han
+/// kom): nämns personen första gången i scenen med ett verb för att komma, är hen osynlig till dess (bygg_scen) och går då in i bild.
+/// Änglar syns från versen där de först nämns eller talar.
+fn ankomster(takter: &mut [Takt]) {
+    const RESA: &[&str] = &["kom", "gick", "trädde", "steg", "drog", "begav", "återvände", "vände", "red", "sprang", "reste"];
+    let namnd = |t: &Takt, r: Roll| t.namn.iter().any(|(_, n)| Roll::ur_namn(n) == Some(r)) || t.delar.iter().any(|d| if d.tal { Roll::ur_namn(&d.vem) == Some(r) } else { let l = d.text.to_lowercase(); l.split(|c: char| !c.is_alphanumeric()).any(|w| r.info().alias.contains(&w)) });
+    let mut start = 0;
+    for j in 0..takter.len() {
+        if matches!(takter[j].handlingar.first(), Some(H::Plats(_))) { start = j; }
+        if j == start { continue; }
+        let mut nya: Vec<H> = vec![];
+        let t = &takter[j];
+        for d in t.delar.iter().filter(|d| !d.tal) { for sats in d.text.split(|c| matches!(c, ',' | '.' | ':' | ';' | '!' | '?')) {
+            let l = sats.to_lowercase(); if l.contains(" hade ") { continue; }
+            let o: Vec<&str> = l.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
+            let Some(vi) = o.iter().position(|w| RESA.contains(w)) else { continue };
+            // "då kom Johannes lärjungar": lärjungarna kommer, inte Johannes (Matt 9:14)
+            if o.iter().skip(vi + 1).take(3).any(|w| matches!(*w, "lärjungar" | "tjänare" | "män" | "söner" | "son" | "mor" | "bröder" | "folk" | "budbärare" | "hustru")) { continue; }
+            if let Some(r) = strikt_subjekt(&o, vi, &t.namn).map(|r| genom_namn(r, &t.namn)) { if !r.grupp() && crate::utseende::har_kropp(r.info().besk) && !(start..j).any(|i| namnd(&takter[i], r)) { if !nya.iter().chain(&t.handlingar).any(|h| matches!(h, H::Anlander(x) if *x == r)) { nya.push(H::Anlander(r)); } } }
+        } }
+        for r in [Roll::ur_namn("Ängeln"), Roll::ur_namn("Änglarna")].into_iter().flatten() { if namnd(t, r) && !(start..j).any(|i| namnd(&takter[i], r)) && !nya.iter().chain(&t.handlingar).any(|h| matches!(h, H::Anlander(x) | H::Visa(x) if *x == r)) { nya.push(H::Visa(r)); } }
+        for h in nya.into_iter().rev() { takter[j].handlingar.insert(0, h); }
+    }
 }
 
 /// Tiden på dygnet ur berättarens ord (2026-12-16, Tid och rörelse; Versregistret steg 4: texten före planen):
@@ -1118,7 +1267,7 @@ fn tid_ur_texten(takter: &mut [Takt]) {
 
 // ---------------- rollbesättning ----------------
 fn ut(hud: &'static str, har: &'static str, frisyr: Frisyr, skagg: bool, tunika: &'static str, mantel: Option<&'static str>, balte: &'static str) -> Utseende {
-    Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false }
+    Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false, docka: Default::default(), storlek: 1.0 }
 }
 /// `bat = usize::MAX` på platser utan båt. `ovriga`: alla andra roller i scenen (Petrus, fariséerna, kvinnan …).
 pub struct Rollista { pub jesus: usize, pub larj: Vec<usize>, pub mannen: Option<usize>, pub herdar: Vec<usize>, pub folket: Vec<usize>, pub svin: Vec<usize>, pub bat: usize, pub smabatar: Vec<usize>, pub ovriga: Vec<(Roll, Vec<usize>)> }
@@ -1133,6 +1282,125 @@ impl Rollista {
 pub fn tyst_folk(r: &RollInfo) -> bool { matches!(r.slag, RollSlag::Grupp) && r.repliker == 0 }
 /// Alla roller i scenen som börjar vid takt `k` (till nästa platsbyte): de som talar och de som handlar.
 pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
+    if let Some(m) = takter.get(k).and_then(|t| t.hand).and_then(|s| crate::hand::med(s).ok()) { return m.iter().map(|x| x.0).collect(); }
+    let mut ut = namnda_roller(takter, k);
+    representera(takter, k, &mut ut);
+    // dopen är bestämda för hand: de som är med i dem är med i scenen
+    for t in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1) { for h in &t.handlingar { if let H::Dop(a, b, _) = h { for r in [a, b] { if !ut.contains(r) { ut.push(*r); } } } } }
+    let (kap, vers) = takter.get(k).map(|t| (t.kap, t.vers)).unwrap_or((0, 0));
+    BOK_NU.with(|b| { let b = b.borrow(); ut.retain(|r| !syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == r.info().namn)); });
+    // samma folk med två stavningar (Filisteerna, Filistéerna): en grupp
+    let namn: Vec<String> = ut.iter().map(|r| r.info().namn.replace('é', "e")).collect();
+    let mut i = 0; ut.retain(|_| { i += 1; !namn[..i - 1].contains(&namn[i - 1]) });
+    ut
+}
+/// början på scenen före den som börjar vid takt `k`
+fn scenen_fore(takter: &[Takt], k: usize) -> Option<usize> { (0..k).rev().find(|&j| j == 0 || matches!(takter[j].handlingar.first(), Some(H::Plats(_)))) }
+/// Alla som texten menar ska synas, också de den inte namnger just här (2026-12-22: "Allt måste ju vara representerat … om Jesus är med
+/// i bild, då ska han vara med"). En representation, inget nytt i texten:
+/// 1. "han/honom/hon/henne" innan scenen har nämnt någon = den som handlade sist i scenen före ("de gick ut till honom", Mark 1:5);
+/// 2. den som predikar, undervisar eller döper, eller talar utan att någon annan är i bild, har folket omkring sig.
+/// Bara berättande böcker och lagen: i psalmer, profetior och brev finns ingen scen att fylla.
+fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
+    if std::env::var("UTAN_REPR").is_ok() { return; }
+    let bok = BOK_NU.with(|b| b.borrow().clone());
+    if !(crate::gen::textsaker::BERATTANDE.contains(&bok.as_str()) || matches!(bok.as_str(), "LEV" | "DEU")) { return; }
+    let scen: Vec<&Takt> = takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1).collect();
+    let ber: String = scen.iter().flat_map(|t| t.delar.iter()).filter(|d| !d.tal).map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" ");
+    let ord: Vec<&str> = ber.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let kropp = |r: Roll| r.info().slag == RollSlag::Person && crate::utseende::har_kropp(r.info().besk);
+    let kvinna = |r: Roll| r.info().besk.starts_with("kvinna") || r.info().besk.starts_with("drottning");
+    // de som MACULA låter handla i berättelsen, också när texten bara säger "han" (datan vet vem): med i scenen. Står namnet i texten
+    // har namnda_roller redan avgjort det (en bisats, "talade om …") och då gäller det
+    let handlar = datans_handlande(takter, k, &bok);
+    // GT-personer i NT och profeter som citeras är inte där ("som det står skrivet hos profeterna", Mark 1:2; hans ord 2026-12-22) –
+    // utom när de handlar i berättelsen (Mose och Elia på berget, profeterna i Antiokia)
+    // släktleden (Matt 1, Luk 3) räknar upp dem och visar dem led för led (hans beslut 2026-12-15): de är kvar
+    let slaktled = ord.iter().filter(|w| matches!(**w, "födde" | "son")).count() >= 4 && (ord.iter().filter(|w| **w == "födde").count() >= 4 || ber.matches("son till").count() >= 4 || ber.matches(", son").count() >= 4 || ber.matches("s son").count() >= 4);
+    if crate::gen::gt_i_nt::NT.contains(&bok.as_str()) && !slaktled {
+        let citat = ["skrivet", "skrift", "skriften", "talat", "sagts", "uppfyllas", "uppfylldes"].iter().any(|w| ord.contains(w));
+        // berättaren säger att han är där ("två män talade med honom, och det var Mose och Elia", Luk 9:30): namnet står utan "genom", "hos",
+        // "att" … framför och är ingen genitiv eller lag
+        let pa_plats = |r: &Roll| r.info().alias.iter().any(|a| ord.iter().enumerate().any(|(i, w)| w == a && !ord[i.saturating_sub(3)..i].iter().any(|x| matches!(*x, "genom" | "hos" | "enligt" | "om" | "att" | "som" | "från" | "av" | "till" | "profeten" | "i" | "när" | "vad")) && !ord.get(i + 1).map(|x| matches!(*x, "lag" | "bok" | "son" | "stol" | "säger")).unwrap_or(false)));
+        ut.retain(|r| handlar.contains(r) || pa_plats(r) || !(crate::gen::gt_i_nt::GT_I_NT.contains(&r.info().namn) || citat && r.info().namn.starts_with("Profet")));
+    }
+    // samma person under två namn i boken (Ananias säger "Saul" till Paulus, Apg 9:17): en figur
+    if crate::gen::gt_i_nt::NT.contains(&bok.as_str()) { if let Some(i) = ut.iter().position(|r| r.info().namn == "Saul") { if let Some(p) = Roll::ur_namn("Paulus") { if ut.contains(&p) { ut.remove(i); } else { ut[i] = p; } } } }
+    // den som bara nämns i genitiv ("sin svärfar Jetros får", "Abrahams Gud") är inte där (2026-12-22, 2 Mos 3:1) – om hen inte handlar, talar
+    // eller någon går till hen. Namn som själva slutar på s (Moses, Johannes) går inte att skilja och rörs inte.
+    { let gor = |r: &Roll| handlar.contains(r) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && Roll::ur_namn(&d.vem) == Some(*r)) || t.handlingar.iter().any(|h| match h { H::GaTill(a, b, ..) | H::Vand(a, b) => a == r || b == r, H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Visa(a) | H::Anlander(a) | H::GaBort(a) => a == r, _ => false }));
+      ut.retain(|r| { if r.grupp() || !kropp(*r) || slaktled { return true; } let namn: Vec<&str> = r.info().alias.iter().copied().filter(|a| !a.contains(' ') && !a.ends_with('s')).collect(); if namn.is_empty() { return true; }
+          let sjalv = ord.iter().any(|w| r.info().alias.contains(w) && !namn.iter().any(|n| w.strip_suffix('s') == Some(*n))); let genitiv = ord.iter().any(|w| namn.iter().any(|n| w.strip_suffix('s') == Some(*n)));
+          sjalv || !genitiv || gor(r) }); }
+    for r in &handlar { if !ut.contains(r) && !r.info().alias.iter().any(|a| ord.contains(a) || ord.iter().any(|w| w.strip_suffix('s') == Some(*a))) { ut.push(*r); } }
+    // ingen alls i bild: de som seriens plan har där (Mark 1:1 visar Jesus)
+    if !ut.iter().any(|r| kropp(*r) || r.grupp()) { for r in scen.iter().flat_map(|t| t.med.iter().flatten()) { if kropp(*r) && *r != Roll::Mannen && !crate::gen::gt_i_nt::GT_I_NT.contains(&r.info().namn) && !ut.contains(r) { ut.push(*r); } } }
+    for (pron, kv) in [(&["han", "honom", "hans"][..], false), (&["hon", "henne", "hennes"][..], true)] {
+        let Some(p) = ord.iter().position(|w| pron.contains(w)) else { continue };
+        // nämns någon av samma kön före pronomenet är det den personen
+        if ut.iter().any(|r| kropp(*r) && kvinna(*r) == kv && r.info().alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ord[..p].windows(aw.len()).any(|w| w == aw.as_slice()) })) { continue; }
+        // "HERREN sa … hans": Gud är den som menas, och han syns aldrig
+        if ord[..p].iter().any(|w| matches!(*w, "herren" | "gud" | "herrens" | "guds")) { continue; }
+        let mut j = k;
+        for _ in 0..3 {
+            let Some(f) = scenen_fore(takter, j) else { break };
+            let namnda = namnda_roller(takter, f);
+            let sist = takter[f..j].iter().rev().flat_map(|t| t.handlingar.iter().rev()).find_map(|h| match h { H::GaTill(a, ..) | H::Vand(a, _) | H::Over(a, _) | H::Kom(a) | H::Fly(a) | H::Anlander(a) | H::Sova(a, _) | H::Min(a, _) if kropp(*a) && *a != Roll::Mannen && kvinna(*a) == kv && namnda.contains(a) => Some(*a), _ => None });
+            // två vittnen: den som handlade sist, och seriens plan som har honom i scenen (utan planen blev en död kung kvar, 2 Krön 26:10)
+            if let Some(r) = sist { if !ut.contains(&r) && (ut.is_empty() || scen.iter().any(|t| t.med.iter().flatten().any(|m| *m == r))) { ut.push(r); } break; }
+            j = f;
+        }
+    }
+    let grupp = ut.iter().any(|r| r.grupp());
+    let enskilda = ut.iter().filter(|r| kropp(**r)).count();
+    const TILL_FOLKET: &[&str] = &["predikade", "predika", "undervisade", "undervisa", "lärde", "förkunnade", "döpte", "döptes", "döpas"];
+    let infor_folk = ord.iter().any(|w| TILL_FOLKET.contains(w));
+    // den som talar till Gud, eller Gud som talar till en ensam (Mose på berget), har inga åhörare
+    let med_gud = ord.iter().any(|w| matches!(*w, "herren" | "gud" | "bad" | "bön" | "tänkte")) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && Roll::ur_namn(&d.vem).map(|r| !crate::utseende::har_kropp(r.info().besk)).unwrap_or(true)));
+    let ensam_talare = enskilda == 1 && !med_gud && scen.iter().any(|t| t.delar.iter().any(|d| d.tal));
+    if !grupp && enskilda >= 1 && ((infor_folk && enskilda <= 3) || ensam_talare) { ut.push(Roll::Folket); }
+}
+/// de i scenen som inte nämns och som datan inte heller säger handlar: gissade, en representation (de får en liten ring ovanför sig)
+pub fn gissade_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
+    if let Some(m) = takter.get(k).and_then(|t| t.hand).and_then(|s| crate::hand::med(s).ok()) { return m.iter().filter(|x| x.1).map(|x| x.0).collect(); }
+    let namnda = namnda_roller(takter, k); let bok = BOK_NU.with(|b| b.borrow().clone());
+    let handlar = datans_handlande(takter, k, &bok);
+    scenens_roller(takter, k).into_iter().filter(|r| !namnda.contains(r) && !handlar.contains(r)).collect()
+}
+/// Markus 4–5-byggarna (Strand, Sjo, Gerasa) ställer alltid ut Jesus; han syns bara när han är med i scenen
+fn visa_huvudpersonen(v: &mut Varld, r: &Rollista, roller: &[Roll]) { v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus); }
+/// De som datan låter handla i scenen: MACULA säger att "han"/"hon" i berättarens ord är personen, och ett vittne till har hen där –
+/// seriens plan i scenen, eller berättelsen i scenen före. Står namnet i en replik i versen är det den man talar om (Elia vid korset).
+fn datans_handlande(takter: &[Takt], k: usize, bok: &str) -> Vec<Roll> {
+    let scen: Vec<&Takt> = takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1).collect();
+    let fore = scenen_fore(takter, k).map(|f| namnda_roller(takter, f)).unwrap_or_default();
+    let mut ut: Vec<Roll> = vec![];
+    for t in &scen {
+        let ord_i = |tal: bool| -> Vec<String> { t.delar.iter().filter(|d| d.tal == tal).flat_map(|d| d.text.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(String::from).collect::<Vec<_>>()).collect() };
+        let (ber, tal) = (ord_i(false), ord_i(true));
+        for r in macula_roller(bok, t.kap, t.vers, &t.namn) {
+            let namnd = |o: &[String]| r.info().alias.iter().any(|a| o.iter().any(|w| w == a || w.strip_suffix('s') == Some(*a)));
+            let ensam = r == Roll::Jesus || crate::gen::gt_i_nt::GT_I_NT.contains(&r.info().namn); // "de" är aldrig bara han
+            let pron = ber.iter().any(|w| matches!(w.as_str(), "han" | "hon") || !ensam && w == "de");
+            // Jesus och de gamla (Mose i Stefanus tal, Apg 7) bara om de var med i scenen före eller nämns här
+            if ensam && !namnd(&ber) && !fore.contains(&r) { continue; }
+            if (namnd(&ber) || (pron && !namnd(&tal))) && !ut.contains(&r) && (scen.iter().any(|x| x.med.iter().flatten().any(|m| *m == r)) || fore.contains(&r)) { ut.push(r); }
+        }
+    }
+    ut
+}
+/// rollerna som MACULA låter handla i versen (berättarens tredje person)
+fn macula_roller(bok: &str, kap: u32, vers: u32, namn_nu: &[(String, String)]) -> Vec<Roll> {
+    crate::gen::macula_subjekt::subjekt_i(bok, kap as u16, vers as u16).iter().filter_map(|n| n.split('|').find_map(|x| {
+        // ett namn som flera roller bär säger inte vem (Johannes / Johannes döparen)
+        if ROLLER.iter().any(|o| o.slag == RollSlag::Person && !bara_hand(o) && o.namn.len() > x.len() && o.namn.starts_with(x) && o.namn.as_bytes()[x.len()] == b' ') { return None; }
+        // samma person under ett annat namn i boken (MACULA:s Saul i Apostlagärningarna är Paulus)
+        let bytt = crate::namnbyten::i_bok(bok).find(|n| n.roll != x && n.namn.iter().any(|y| y.starts_with(x))).map(|n| n.roll).unwrap_or(x);
+        Roll::ur_namn(bytt).map(|r| genom_namn(r, namn_nu))
+    })).filter(|r| r.info().slag == RollSlag::Person && crate::utseende::har_kropp(r.info().besk)).collect()
+}
+/// rollerna som texten nämner vid namn eller rollord, som talar eller som handlar (grunden, utan representationen ovan)
+fn namnda_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
     let mut ut: Vec<Roll> = vec![];
     let scen: Vec<&Takt> = takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1).collect();
     let med_plan = scen.iter().any(|t| t.med.is_some());
@@ -1145,14 +1413,15 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
             // (Joh 4:5–7: förut stod Josef vid brunnen i stället för kvinnan; 2026-12-17). Delen efter "som" stryks, satsdel för satsdel.
             let l: String = d.text.to_lowercase().split(|c| matches!(c, ',' | '.' | ';' | ':' | '!' | '?')).map(|del| { let o: Vec<&str> = del.split_whitespace().collect(); match bisats_med_subjekt(&o) { Some(i) if std::env::var("UTAN_BISATS_UT").is_err() => o[..i].join(" "), _ => del.to_string() } }).collect::<Vec<_>>().join(" . ");
             let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
-            for (ri, r) in ROLLER.iter().enumerate().skip(6) {
-                if !matches!(r.slag, RollSlag::Person | RollSlag::Grupp) { continue; }
-                // ett folk som aldrig talar ("amoreerna, hetiterna, perisseerna …") kommer in i bild bara när det handlar eller
-                // när någon går mot det, inte för att det räknas upp (2026-12-17)
-                if tyst_folk(r) { continue; }
-                if r.alias.iter().filter(|a| !matches!(**a, "herren" | "herre" | "jesu") && eget_alias(r, a)).any(|a| { let aw: Vec<&str> = a.split_whitespace().collect();
-                    // den man talar om ("han talade till dem om Johannes döparen", Matt 17:13) är inte med i scenen (2026-12-17)
-                    ord.windows(aw.len()).enumerate().any(|(i, w)| w == aw.as_slice() && !((i.saturating_sub(2)..i).any(|k| ord[k] == "om") && std::env::var("UTAN_OM_NAMN").is_err())) }) { ut.push(genom_namn(Roll(ri as u16), &t.namn)); }
+            // ett folk som aldrig talar ("amoreerna, hetiterna, perisseerna …") kommer in i bild bara när det handlar eller
+            // när någon går mot det, inte för att det räknas upp (2026-12-17)
+            static INDEX: std::sync::OnceLock<AliasIndex> = std::sync::OnceLock::new();
+            let index = INDEX.get_or_init(|| alias_index(|r| !ROLLER[..6].iter().any(|x| std::ptr::eq(x, r)) && matches!(r.slag, RollSlag::Person | RollSlag::Grupp) && !tyst_folk(r), |r, a| !matches!(a, "herren" | "herre" | "jesu") && eget_alias(r, a)));
+            // den man talar om ("han talade till dem om Johannes döparen", Matt 17:13) är inte med i scenen (2026-12-17)
+            let med_om = std::env::var("UTAN_OM_NAMN").is_err();
+            let mut forra: Option<Roll> = None;
+            for (_, _, _, r) in alias_traffar(index, &ord, |i| !(med_om && (i.saturating_sub(2)..i).any(|k| ord[k] == "om"))) {
+                if forra != Some(r) { forra = Some(r); ut.push(genom_namn(r, &t.namn)); }
             }
         }
         for h in &t.handlingar { match h {
@@ -1194,6 +1463,8 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
 /// de som Strand/Gerasa inte redan har ställs ut generiskt med utseende ur rollistan.
 /// Seglar scenen som börjar vid takt `k` ut på sjön (en Färd innan nästa platsbyte)?
 pub fn scenen_seglar(takter: &[Takt], k: usize) -> bool {
+    // läst för hand: Jesus sitter i båten från början när han kliver i den i scenens första vers (Mark 4:1), annars kliver han i när det står
+    if takter[k].hand.is_some() { return takter[k].handlingar.iter().any(|h| matches!(h, H::KlivI(r) if *r == Roll::Jesus)); }
     takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.handlingar.iter().any(|h| matches!(h, H::Fard(_))))
 }
 /// Som bygg_plats, med vetskap om scenen ska ut på sjön.
@@ -1204,7 +1475,24 @@ pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Roll
     // gruppernas storlek ur texten ("två män i vita kläder", "de elva"): sätts innan rollerna ställs ut
     let scen_text: String = takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).flat_map(|(_, t)| t.delar.iter().filter(|d| !d.tal).map(|d| d.text.to_lowercase())).collect::<Vec<_>>().join(" ");
     GRUPPSTORLEK.with(|g| *g.borrow_mut() = roller.iter().filter(|r| r.grupp()).filter_map(|r| antal_i_text(&scen_text, *r).map(|n| (*r, n))).collect());
-    let r = bygg_plats(v, plats, &roller, scenen_seglar(takter, k));
+    let hand = takter.get(k).and_then(|t| t.hand); HAND.with(|h| h.set(hand.is_some()));
+    if let Some(m) = hand.and_then(|s| crate::hand::med(s).ok()) { GRUPPSTORLEK.with(|g| { let mut g = g.borrow_mut(); for (r, _, n) in m { if let Some(n) = n { g.retain(|x| x.0 != r); g.push((r, n)); } } }); }
+    let mut r = bygg_plats(v, plats, &roller, scenen_seglar(takter, k));
+    // Jesus går på vattnet i scenen: han är inte i båten från början
+    for (j, t) in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))) { let _ = j; for h in &t.handlingar { if let H::PaVattnet(x) = h { for a in r.alla(*x) { v.aktorer[a].ombord = None; v.aktorer[a].synlig = false; } } } }
+    // de som har en plats i scenens första vers står där från början
+    v.hand = hand.is_some();
+    if hand.is_some() { bygg_skepp(v, &r, &takter[k].handlingar); }
+    if hand.is_some() { for h in &takter[k].handlingar { if let H::Stall(x, px, pz) = h { stall_vid(v, &r.alla(*x), *px, *pz); } if let H::Marke(x, m) = h { for a in r.alla(*x) { v.aktorer[a].marke |= m; } } if let H::Barn(x) = h { for a in r.alla(*x) { v.aktorer[a].ut.docka = crate::docka::barn(); } } } }
+    let r = { let _ = &mut r; r };
+    // den som kommer längre fram i scenen syns inte än (ankomster)
+    let mut handlat: Vec<Roll> = vec![];
+    for (j, t) in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))) { for h in &t.handlingar { match h {
+        H::Anlander(x) | H::Visa(x) | H::Firas(x) | H::Simmar(x) if j > k && !handlat.contains(x) => { for &a in &r.alla(*x) { v.aktorer[a].synlig = false; } handlat.push(*x); }
+        H::GaTill(x, ..) | H::Over(x, _) | H::Kom(x) | H::Fly(x) => handlat.push(*x), _ => {} } } }
+    crate::dop::stall_ut(v, takter, k, &|x| r.alla(x));
+    // gissade: en ring över personen; över en grupp bara över den första
+    for g in gissade_roller(takter, k) { if let Some(&a) = r.alla(g).first() { v.aktorer[a].gissad = true; } }
     GRUPPSTORLEK.with(|g| g.borrow_mut().clear());
     if let Some(kv) = takter.get(k).and_then(|t| t.kvall) { v.kvall = kv; }
     // kläder som texten beskriver går före rollens vanliga ("två män i vita kläder", "en ung man klädd i en vit lång klädnad")
@@ -1214,6 +1502,16 @@ pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Roll
     }
     r
 }
+/// Apg 13, 20–21, 27–28: står det "skepp" i scenens första vers är båten ett handelsskepp. Ute på havet står alla ombord från början (ställ = läget på
+/// däcket, annars mitt på); vid stranden ligger det en bit ut och bara de som kliver i är ombord.
+fn bygg_skepp(v: &mut Varld, r: &Rollista, h: &[H]) {
+    let Some(n) = h.iter().find_map(|x| if let H::Skepp(n) = x { Some(*n) } else { None }) else { return }; if !r.har_bat() { return; }
+    v.gor_skepp(r.bat, n);
+    if v.plats == Plats::Strand { v.batar[r.bat].pos = if n == 3 { v3(1.0, 0.0, -19.0) } else { v3(3.0, 0.0, -12.0) }; return; }
+    let y = v.bat_plats(r.bat, 0).y; let mut nr = 0;
+    for a in 0..v.aktorer.len() { if !v.aktorer[a].synlig || v.aktorer[a].slag != Slag::Person { continue; } let l = v.bat_plats(r.bat, nr); nr += 1; v.aktorer[a].ombord = Some((r.bat, l)); }
+    for x in h { if let H::Stall(q, x, z) = x { for (n, a) in r.alla(*q).into_iter().enumerate() { let p = grupp_punkt(*x, *z, n); v.aktorer[a].ombord = Some((r.bat, v3(p.x, y, p.z.clamp(-1.5, 1.5)))); } } }
+}
 // boken som regissören senast läste (takter_ur_plan) – för utseendet per avsnitt (design/syftar.rs UTSEENDE)
 // versen där scenen som byggs börjar (bygg_scen) – för utseendet per avsnitt
 thread_local! { static SCEN_VERS: std::cell::Cell<(u32, u32)> = const { std::cell::Cell::new((0, 0)) }; }
@@ -1222,6 +1520,11 @@ thread_local! { static BOK_NU: std::cell::RefCell<String> = const { std::cell::R
 pub fn besk_i(namn: &str, besk: &'static str, kap: u32, vers: u32) -> &'static str {
     BOK_NU.with(|b| { let b = b.borrow(); syftar::UTSEENDE.iter().find(|u| u.roll == namn && u.bok == b.as_str() && (kap, vers) >= u.fran && (kap, vers) <= u.till).map(|u| u.besk).unwrap_or(besk) })
 }
+/// bygger scenen en som är läst för hand? Då ställs bara de ut som står i den
+thread_local! { static HAND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+fn stall_vid(v: &mut Varld, alla: &[usize], x: f32, z: f32) { for (n, &a) in alla.iter().enumerate() { if v.aktorer[a].ombord.is_none() { let p = grupp_punkt(x, z, n); v.flytta(a, p); v.aktorer[a].hem = Some(p); } } }
+/// n:te i gruppen kring (x, z): två rader
+pub fn grupp_punkt(x: f32, z: f32, n: usize) -> crate::v3::V3 { let s = if n % 2 == 0 { 1.0 } else { -1.0 } * ((n + 1) / 2) as f32; v3(x + s * 0.95, 0.0, z - (n % 2) as f32 * 0.55 - (n / 4) as f32 * 0.4) }
 thread_local! { static GRUPPSTORLEK: std::cell::RefCell<Vec<(Roll, usize)>> = const { std::cell::RefCell::new(Vec::new()) }; }
 /// Hur många en grupp är enligt texten: ett räkneord direkt före gruppens ord ("två män", "tolv apostlar", "de elva").
 /// Högst tolv ställs ut (större skaror är en folkmassa); None = gruppens vanliga storlek.
@@ -1273,10 +1576,10 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             let inne = crate::plats::PLATSER[t as usize].inne;
             // Jesus finns alltid som aktör (kameran och lyssnarna utgår från honom) men syns bara om han är med i scenen
             r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(-1.5, 0.0, 0.0));
-            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            visa_huvudpersonen(v, &r, roller);
             if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-4.0 - i as f32 * 1.3, 0.0, -1.2 + (i % 2) as f32 * 1.4)); r.larj.push(a); } }
             if roller.contains(&Roll::Folket) {
-                for i in 0..if inne { 4 } else { 7 } { let u = crate::utseende::utseende_ur("man", &format!("Folket#{i}")).unwrap(); let a = v.ny_aktor("Folket", Slag::Person, u, v3(3.0 + i as f32 * 1.4, 0.0, -2.6 - (i % 3) as f32 * 1.1)); r.folket.push(a); }
+                r.folket = stall_ut_folket(v, inne);
             }
             if roller.contains(&Roll::Mannen) { let u = crate::utseende::utseende_ur("man, skägg", "Mannen").unwrap(); let m = v.ny_aktor("Mannen", Slag::Person, u, v3(1.6, 0.0, 0.4)); v.aktorer[m].vand = -1.0; r.mannen = Some(m); }
         }
@@ -1287,22 +1590,23 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             // Jesus sitter i båten bara när scenen ska ut på sjön (Mark 4:35–36); annars står han på stranden
             r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, if seglar { v3(0.0, 0.0, -8.0) } else { v3(-1.5, 0.0, -1.0) });
             if seglar { v.aktorer[r.jesus].ombord = Some((r.bat, v.bat_plats(r.bat, 0))); }
-            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            visa_huvudpersonen(v, &r, roller);
             if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-3.0 + i as f32 * 1.4, 0.0, -2.5 - (i % 2) as f32)); r.larj.push(a); } }
             let folk = ["#9a6a4a", "#7a8a5a", "#b89a6a", "#6a5a7a", "#a87a4a", "#8a5a3a", "#5a6a7a"];
-            for (i, t) in folk.iter().enumerate() {
+            if HAND.with(|h| h.get()) { if roller.contains(&Roll::Folket) { r.folket = stall_ut_folket(v, false); } }
+            else { for (i, t) in folk.iter().enumerate() {
                 let fr = [Frisyr::Kort, Frisyr::Lockig, Frisyr::Lang][i % 3];
                 let a = v.ny_aktor("Folket", Slag::Person, ut(["#c99a72", "#e0b48a", "#b98a62"][i % 3], ["#2a1e14", "#5a3a22", "#7a7a72"][i % 3], fr, i % 2 == 0, t, None, "#3a2a1e"), v3(-9.0 + i as f32 * 2.6, 0.0, 2.0 + (i % 3) as f32 * 1.2));
                 r.folket.push(a);
-            }
+            } }
         }
         // ute på sjön: båten ligger still mitt i bild, Jesus och lärjungarna ombord
         Plats::Sjo => {
             v.kvall = 0.3;
             r.bat = v.ny_bat(v3(0.0, 0.0, -6.0), false);
             r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(0.0, 0.0, -6.0));
-            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
-            for u in larj_ut.iter() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(0.0, 0.0, -6.0)); r.larj.push(a); }
+            visa_huvudpersonen(v, &r, roller);
+            for u in larj_ut.iter().filter(|_| !HAND.with(|h| h.get()) || roller.contains(&Roll::Larjungar)) { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(0.0, 0.0, -6.0)); r.larj.push(a); }
             let mut alla = vec![r.jesus]; alla.extend(r.larj.iter());
             for (n, a) in alla.iter().enumerate() { let p = v.bat_plats(r.bat, if n == 0 { 0 } else { n + 1 }); v.aktorer[*a].ombord = Some((r.bat, p)); }
         }
@@ -1314,7 +1618,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-34.0, 0.0, 0.0)); r.larj.push(a); }
             let mut alla = vec![r.jesus]; alla.extend(r.larj.iter());
             for (n, a) in alla.iter().enumerate() { let p = v.bat_plats(r.bat, if n == 0 { 0 } else { n + 1 }); v.aktorer[*a].ombord = Some((r.bat, p)); }
-            let mut man = Utseende { hud: "#b39278", har: "#1e1812", frisyr: Frisyr::Vild, skagg: true, tunika: "#6a5a48", mantel: None, balte: "#2e241a", trasor: true, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false };
+            let mut man = Utseende { hud: "#b39278", har: "#1e1812", frisyr: Frisyr::Vild, skagg: true, tunika: "#6a5a48", mantel: None, balte: "#2e241a", trasor: true, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false, docka: Default::default(), storlek: 1.0 };
             man.alder = 0.0;
             let m = v.ny_aktor("Mannen", Slag::Person, man, v3(13.5, 0.0, -1.2));
             v.aktorer[m].besatt = 1.0; v.aktorer[m].synlig = false; v.aktorer[m].vand = -1.0;
@@ -1345,6 +1649,19 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
 
 /// Alla roller med kropp som inte är någon av de sex fasta: personer en och en till höger om mitten, grupper
 /// som en flock bakom dem. Utseendet kommer ur rollistan (utseende_ur), samma person ser alltid likadan ut.
+/// Folket: män, kvinnor och barn i en båge bakom dem det händer kring, vända mot mitten (2026-12-22: "kvinnor och barn och män") –
+/// 13 ute, 7 inne. Förut sju män på rad åt höger, vända bort.
+fn stall_ut_folket(v: &mut Varld, inne: bool) -> Vec<usize> {
+    const MITT: f32 = 0.8;
+    (0..if inne { 7 } else { 13 }).map(|i| {
+        let besk = match i % 5 { 0 => "man, skägg", 1 | 3 => "kvinna", 2 => "man", _ => "man, barn" };
+        let u = crate::utseende::utseende_ur(besk, &format!("Folket#{i}")).unwrap();
+        // turvis höger och vänster, tre rader djupt; barnen ett steg framför
+        let (sida, j) = (if i % 2 == 0 { 1.0 } else { -1.0 }, (i / 2) as f32);
+        let p = v3(MITT + sida * (1.9 + j * 0.62), 0.0, -1.9 - (i / 2 % 3) as f32 * 0.8 + if i % 5 == 4 { 0.7 } else { 0.0 });
+        let a = v.ny_aktor("Folket", Slag::Person, u, p); v.aktorer[a].vand = -sida; v.aktorer[a].vand_vis = -sida; a
+    }).collect()
+}
 fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll], kap: u32, vers: u32) {
     let (mut np, mut ng) = (0usize, 0usize);
     // gruppernas medlemmar i ett block bakom de namngivna (rader om sex), inte en lång rad per grupp
@@ -1354,13 +1671,13 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll], kap: u32, v
     let kol = 6usize.max((tot_g + 3) / 4).min(10);
     // de fasta rollerna som platsens egen byggare inte har (en besatt man vid stranden i Mark 3:11, folk i båten …)
     if roller.contains(&Roll::Mannen) && r.mannen.is_none() { let u = crate::utseende::utseende_ur("man, skägg", "Mannen").unwrap(); let m = v.ny_aktor("Mannen", Slag::Person, u, v3(1.6, 0.0, 0.4)); v.aktorer[m].vand = -1.0; r.mannen = Some(m); np += 1; }
-    if roller.contains(&Roll::Folket) && r.folket.is_empty() { for i in 0..6 { let u = crate::utseende::utseende_ur("man", &format!("Folket#{i}")).unwrap(); let a = v.ny_aktor("Folket", Slag::Person, u, v3(3.0 + i as f32 * 1.4, 0.0, -2.6 - (i % 3) as f32 * 1.1)); r.folket.push(a); } ng += 1; }
+    if roller.contains(&Roll::Folket) && r.folket.is_empty() { r.folket = stall_ut_folket(v, true); ng += 1; }
     if roller.contains(&Roll::Herdar) && r.herdar.is_empty() { for i in 0..3 { let u = crate::utseende::utseende_ur("man, skägg, mantel", &format!("Herdarna#{i}")).unwrap(); let a = v.ny_aktor("Herdarna", Slag::Person, u, v3(6.0 + i as f32 * 1.3, 0.0, -2.0 - (i % 2) as f32 * 1.2)); r.herdar.push(a); } }
     if roller.contains(&Roll::Larjungar) && r.larj.is_empty() { for i in 0..GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == Roll::Larjungar).map(|x| x.1)).unwrap_or(4) { let u = crate::utseende::utseende_ur("man, skägg", &format!("Lärjungarna#{i}")).unwrap(); let a = v.ny_aktor("Lärjungarna", Slag::Person, u, v3(-4.0 - i as f32 * 1.3, 0.0, -1.2 + (i % 2) as f32 * 1.4)); r.larj.push(a); } }
     for &roll in roller {
         if roll.0 < 6 || r.ovriga.iter().any(|o| o.0 == roll) { continue; }
         let info = roll.info();
-        let medlemmar = match info.slag { RollSlag::Person => 1, RollSlag::Grupp => GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == roll).map(|x| x.1)).unwrap_or(4), _ => 0 };
+        let medlemmar = match info.slag { RollSlag::Person => GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == roll).map(|x| x.1)).unwrap_or(1), RollSlag::Grupp => GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == roll).map(|x| x.1)).unwrap_or(4), _ => 0 };
         if medlemmar == 0 { continue; }
         if std::env::var("REGI_SPAR").is_ok() { eprintln!("  ställer ut {} ({medlemmar})", info.namn); }
         let mut aktorer = vec![];

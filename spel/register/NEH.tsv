@@ -16,392 +16,392 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	4	2									Männen						ort_saknas
 2	5	2									Nehemja						ort_saknas
 2	6	2									Männen						ort_saknas
-2	7	3	äng	P planens platssort byts		-	dag	P	Nehemja	P	Nehemja						ort_saknas
-2	8	4	templet	P planens platssort byts		-	dag	P	Nehemja	P	Nehemja						ort_saknas
-2	9	5	flod	T texten: någon går dit		-	dag	P	Kungen,Israels barn,Sanballat,Tobia	P		brev*1		Vand(Kungen,Nehemja)	T0 P0 D0 G1		ort_saknas
-2	10	5												Vand(Sanballat,Nehemja)	T0 P0 D0 G1		ort_saknas
-2	11	6	stad	T texten: någon går dit	Jerusalem	P	dag	P		P							
-2	12	6					kväll/natt	T				oxe*1,tacka*1,get*1,åsna*1		Sova(Nehemja,false) Over(Nehemja,None)			subjekt_rattat
-2	13	6												GaTill(Nehemja,Folket,2.5,false)			subjekt_rattat
-2	14	6										oxe*1,tacka*1,get*1,åsna*1		GaTill(Folket,Nehemja,2.5,false)	T0 P0 D0 G1		
-2	15	7	dal	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Nehemja,Judarna,Prästerna,Ämbetsmännen,Sanballat,Tobia,Männen,Judarna och Prästerna och Ämbetsmännen,Sanballat och Tobia och Gesem	P				Vand(Nehemja,Folket) GaTill(Nehemja,Folket,1.8,false)		Sanballat:nämnd,Tobia:nämnd	subjekt_rattat,forslag
-2	16	7														Sanballat:nämnd,Tobia:nämnd	forslag
-2	17	7									Nehemja					Sanballat:nämnd,Tobia:nämnd	forslag
-2	18	7									Judarna och Prästerna och Ämbetsmännen			Vand(Prästerna,Nehemja) Over(Prästerna,None) Over(Prästerna,Some(Bara)) Over(Prästerna,Some(Ta))	T0 P0 D0 G4	Sanballat:nämnd,Tobia:nämnd	forslag
-2	19	7									Sanballat och Tobia och Gesem					Sanballat:nämnd,Tobia:nämnd	forslag
-2	20	7									Nehemja					Sanballat:nämnd,Tobia:nämnd	forslag
-3	1	8	äng	P planens platssort byts	Jerusalem	P	dag	P	Prästerna,Hananja,Harims,Nehemja,Leviterna,Baruk,Asarja,Semaja,Köpmännen,Männen	P				Over(Prästerna,Some(Bara)) Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
-3	2	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G2		
-3	3	8												Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
-3	4	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G3		
-3	5	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
-3	6	8												Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
-3	7	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
-3	8	8												Over(Prästerna,Some(Bara)) Over(Hananja,Some(Bara)) GaTill(Prästerna,Nehemja,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G3		
-3	9	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
-3	10	8												Over(Prästerna,Some(Bara))	T0 P0 D0 G2		
-3	11	8												Over(Harims,Some(Bara))	T0 P0 D0 G1		
-3	12	8												Over(Harims,Some(Bara))	T0 P0 D0 G1		
-3	13	8												Over(Prästerna,Some(Bara)) Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
-3	14	8												Over(Harims,Some(Bara)) Over(Harims,Some(SittaMark))	T0 P0 D0 G2		
-3	15	8												Over(Harims,Some(Bara)) GaTill(Harims,Nehemja,0.8,false) Over(Harims,Some(Rora)) Over(Harims,Some(SittaMark)) Over(Harims,Some(Bara))	T0 P0 D0 G4		
-3	16	8												Over(Nehemja,Some(Bara))	T0 P0 D0 G1		
-3	17	8												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
-3	18	8												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
-3	19	8												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
-3	20	8												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
-3	21	8												Over(Baruk,Some(Bara))	T0 P0 D0 G1		
-3	22	8															
-3	23	8												Over(Prästerna,Some(Bara)) Over(Asarja,Some(Bara))	T0 P0 D0 G2		
-3	24	8												Over(Asarja,Some(Bara))	T0 P0 D0 G1		
-3	25	8										torn*1		Over(Asarja,Some(Bara))	T0 P0 D0 G2		
-3	26	8										torn*1					
-3	27	8										torn*1					
-3	28	8															
-3	29	8												Over(Prästerna,Some(Bara)) Over(Semaja,Some(Bara))	T0 P0 D0 G2		
-3	30	8												Over(Hananja,Some(Bara))	T0 P0 D0 G2		
-3	31	8												Over(Hananja,Some(Bara))	T0 P0 D0 G1		
-3	32	8															
-4	1	9	stad	P planens platssort byts	Jerusalem	P	dag	P	Judarna,Sanballat,Tobia,Nehemja,Ammoniterna,Juda,Ledarna,Mannen,Folket,Männen	P				Vand(Sanballat,Nehemja) Over(Sanballat,Some(Bara)) GaTill(Sanballat,Judarna,0.9,false) Over(Sanballat,Some(Befalla))	T1 P0 D0 G2		
-4	2	9									Sanballat			Vand(Sanballat,Nehemja)	T0 P0 D2 G0		
-4	3	9									Tobia			Over(Tobia,None) Vand(Tobia,Nehemja)	T0 P0 D2 G0		
-4	4	9									Nehemja						
-4	5	9									Nehemja						
-4	6	9												Over(Tobia,Some(Bara)) GaTill(Tobia,Nehemja,0.8,false) Over(Tobia,Some(Rora))	T0 P0 D0 G2		
-4	7	9												Over(Ammoniterna,Some(Bara))	T0 P0 D0 G1		
-4	8	9															
-4	9	9					kväll/natt	P						Over(Gud,Some(Be)) Over(Gud,Some(SittaMark))	T0 P0 D0 G1		
-4	10	9					dag	P			Juda			Vand(Juda,Nehemja)	T0 P0 D1 G0		
-4	11	9									Sanballat						
-4	12	9									Judarna						
-4	13	9										svärd*1,spjut*1		GaTill(Juda,Nehemja,0.9,false) Over(Juda,Some(Ge))	T0 P0 D0 G1		
-4	14	9									Nehemja						
-4	15	9												Vand(Gud,Nehemja)	T0 P0 D0 G3		
-4	16	9										spjut*1,sköld*1		Over(Gud,Some(Bara))	T0 P0 D0 G1		
-4	17	9												Over(Ledarna,Some(Bara))	T0 P0 D0 G1		
-4	18	9										svärd*1,basun*1		Over(Ledarna,Some(Bara))	T0 P0 D0 G1		
-4	19	9									Nehemja						
-4	20	9									Nehemja						
-4	21	9										spjut*1		Over(Gud,Some(Ta))	T0 P0 D0 G1		
-4	22	9					kväll/natt	P			Nehemja						
-4	23	9					dag	P						Over(Gud,Some(Ta)) Over(Mannen,Some(Ta))	T0 P0 D0 G2		
-5	1	10	äng	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Männen,Nehemja,Ämbetsmännen,Folket,Juda	P				Sova(Mannen,false) Over(Mannen,None)	T0 P0 D0 G1		
-5	2	10									Männen			Vand(Männen,Nehemja)	T0 P0 D1 G0		
-5	3	10									Männen			Vand(Männen,Nehemja)	T0 P0 D1 G0		
-5	4	10									Männen			Vand(Männen,Nehemja)	T0 P0 D1 G0		
-5	5	10									Männen						
-5	6	10												Vand(Männen,Nehemja)	T0 P0 D0 G1		
-5	7	10									Nehemja						
-5	8	10									Nehemja						
-5	9	10									Nehemja						
-5	10	10									Nehemja						
-5	11	10									Nehemja						
-5	12	10									Ämbetsmännen			Vand(Ämbetsmännen,Nehemja)	T0 P0 D1 G0		
-5	13	10									Folket,Nehemja						
-5	14	10												Vand(Nehemja,Juda)			subjekt_rattat
-5	15	10										amfora*1,pengar*12		Over(Juda,Some(Ta))	T0 P0 D0 G1		
-5	16	10												Over(Gud,Some(Bara))	T0 P0 D0 G2		
-5	17	10										bord*1					
-5	18	10										oxe*1,duva*3,örn*3,amfora*1					
-5	19	10												Vand(Gud,Nehemja) Over(Gud,Some(Peka))	T0 P0 D0 G1		
-6	1	11	stad	P planens platssort byts	Jerusalem	P	dag	P	Sanballat,Tobia,Nehemja,Folket,Judarna	P							
-6	2	11									Sanballat och Gesem						
-6	3	11									Nehemja						
-6	4	11												Vand(Folket,Nehemja) Vand(Sanballat,Nehemja)	T0 P0 D0 G1 Folket→Sanballat		subjekt_rattat
-6	5	11										brev*1		Vand(Sanballat,Nehemja)	T1 P0 D0 G0		
-6	6	11									Sanballat						
-6	7	11									Sanballat						
-6	8	11									Nehemja						
-6	9	11									Nehemja						
-6	10	12	templet	P planens platssort byts	Jerusalem	P	kväll/natt	P	Semaja,Nehemja,Sanballat,Tobia,Profeterna,Juda,Johanan,Sekanja,Folket,Männen	P	Semaja						
-6	11	12					dag	P			Nehemja						
-6	12	12															
-6	13	12															
-6	14	12															
-6	15	12															
-6	16	12												Vand(Profeterna,Nehemja)	T0 P0 D0 G3		
-6	17	12										brev*1		GaTill(Profeterna,Nehemja,1.8,false)	T0 P0 D0 G1		
-6	18	12															
-6	19	12										brev*1		Vand(Folket,Nehemja) Vand(Tobia,Nehemja) GaTill(Folket,Nehemja,2.5,false) Vand(Tobia,Nehemja)	T1 P0 D0 G2 Folket→Tobia		subjekt_rattat
-7	1	13	stad	P planens platssort byts	Jerusalem	P	dag	P	Befälhavaren,Hanani,Hananja,Tobia,Nehemja,Folket	P							
-7	2	13												GaTill(Tobia,Nehemja,0.9,false) Over(Tobia,Some(Ge)) Over(Tobia,Some(AtaSta)) Over(Befälhavaren,Some(Rad)) Min(Befälhavaren,-1)	T0 P0 D0 G3		
-7	3	13									Nehemja						
-7	4	14	hus	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen	P							
-7	5	14												Over(Gud,None)	T0 P0 D0 G4		
-7	6	15	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Asarja,Nehemja,Serubbabel,Hiskia,Betel,Harims,Prästerna,Leviterna,Sångarna,Israel,Mannen,Familjeöverhuvudena,Folket,Israels barn,Esra,Mose,Prästen,Hilkia,Sakarja,Uria,Männen	P							
-7	7	15															
-7	8	15															
-7	9	15															
-7	10	15															
-7	11	15															
-7	12	15															
-7	13	15															
-7	14	15															
-7	15	15															
-7	16	15															
-7	17	15															
-7	18	15															
-7	19	15															
-7	20	15															
-7	21	15															
-7	22	15															
-7	23	15															
-7	24	15															
-7	25	15															
-7	26	15															
-7	27	15															
-7	28	15															
-7	29	15															
-7	30	15															
-7	31	15															
-7	32	15															
-7	33	15															
-7	34	15															
-7	35	15															
-7	36	15															
-7	37	15															
-7	38	15															
-7	39	15															
-7	40	15															
-7	41	15															
-7	42	15															
-7	43	15															
-7	44	15															
-7	45	15															
-7	46	15															
-7	47	15															
-7	48	15															
-7	49	15															
-7	50	15															
-7	51	15															
-7	52	15															
-7	53	15															
-7	54	15															
-7	55	15															
-7	56	15															
-7	57	15															
-7	58	15															
-7	59	15															
-7	60	15															
-7	61	15															
-7	62	15															
-7	63	15															
-7	64	15												GaTill(Mannen,Nehemja,1.8,false)	T0 P0 D0 G1		
-7	65	15												GaTill(Prästerna,Nehemja,1.8,false)	T0 P0 D0 G1		
-7	66	15															
-7	67	15															
-7	68	15										häst*1					
-7	69	15										kamel*1,åsna*1					
-7	70	15										pengar*1,skål*1					
-7	71	15										pengar*1					
-7	72	15										pengar*1		GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
-7	73	15												Over(Israel,Some(SittaMark))	T0 P0 D0 G1		
-8	1	15												Over(Mannen,Some(Be)) GaTill(Esra,Mose,2.5,false)			subjekt_rattat
-8	2	15												GaTill(Prästen,Esra,2.5,false) Vand(Folket,Nehemja)	T0 P0 D0 G3		
-8	3	15												Over(Esra,Some(Bara)) Vand(Esra,Nehemja)			subjekt_rattat
-8	4	15												Sova(Mannen,false) Over(Mannen,None)	T0 P0 D0 G1		
-8	5	15										rulle*1		Over(Esra,None) GaTill(Esra,Nehemja,0.8,false) Over(Esra,Some(Rora))	T0 P0 D0 G1 Sakarja→Esra		subjekt_rattat
-8	6	15									Folket			Vand(Folket,Nehemja) Over(Folket,Some(Bara))	T0 P0 D2 G0		
-8	7	15												Vand(Leviterna,Nehemja) Over(Folket,None)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
-8	8	15												Over(Folket,Some(Bara)) Vand(Folket,Nehemja)	T0 P0 D0 G3		
-8	9	15									Nehemja			Vand(Nehemja,Esra) Over(Nehemja,Some(Tala)) Vand(Nehemja,Esra)	T0 P0 D2 G0		
-8	10	15									Nehemja			Vand(Nehemja,Folket)	T0 P0 D1 G0		
-8	11	15									Leviterna			Vand(Leviterna,Nehemja)	T0 P0 D1 G0		
-8	12	15												GaTill(Leviterna,Nehemja,2.5,false) Over(Leviterna,Some(AtaSta))	T0 P0 D0 G3		
-8	13	15												GaTill(Esra,Nehemja,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
-8	14	15												GaTill(Prästerna,Mose,1.8,false)	T0 P0 D0 G1		
-8	15	15									Männen och Prästerna och Leviterna			Vand(Männen,Nehemja)	T0 P0 D1 G0		
-8	16	16	palats	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen,Israels barn,Esra	P		hydda*1		GaTill(Folket,Nehemja,2.5,false) GaTill(Männen,Nehemja,2.5,false)	T1 P0 D0 G1 Männen→Folket		subjekt_rattat
-8	17	16										hydda*1		Over(Männen,Some(SittaMark))	T0 P0 D0 G1		
-8	18	16												Over(Esra,Some(Bara))	T0 P0 D0 G1		
-9	1	17	havet	P planens platssort byts	Jerusalem	P	dag	P	Israels barn,Mannen,Leviterna,Ledarna,Prästerna,Folket	P				Kom(Israelsbarn) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G2		
-9	2	17												GaTill(Israelsbarn,Nehemja,1.8,false) Vand(Israelsbarn,Nehemja)	T0 P0 D0 G2		
-9	3	17												GaTill(Israelsbarn,Nehemja,2.5,false) Over(Israelsbarn,Some(Bara)) GaTill(Israelsbarn,Nehemja,1.2,false) Over(Israelsbarn,Some(Knaboja))	T0 P0 D0 G3		
-9	4	17												Over(Gud,Some(Ge)) Over(Gud,Some(Skrika))	T0 P0 D0 G2		
-9	5	17									Leviterna						
-9	6	17									Leviterna						
-9	7	17									Leviterna						
-9	8	17									Leviterna						
-9	9	17									Leviterna						
-9	10	17									Leviterna						
-9	11	17									Leviterna						
-9	12	17									Leviterna						
-9	13	17									Leviterna						
-9	14	17									Leviterna						
-9	15	17									Leviterna						
-9	16	17									Leviterna						
-9	17	17									Leviterna						
-9	18	17									Leviterna	oxe*1		Vand(Leviterna,Nehemja)	T0 P0 D1 G0		
-9	19	17									Leviterna						
-9	20	17									Leviterna						
-9	21	17									Leviterna						
-9	22	17									Leviterna						
-9	23	17									Leviterna						
-9	24	17									Leviterna						
-9	25	17									Leviterna						
-9	26	17									Leviterna						
-9	27	17									Leviterna						
-9	28	17									Leviterna						
-9	29	17									Leviterna						
-9	30	17									Leviterna						
-9	31	17									Leviterna						
-9	32	17									Leviterna						
-9	33	17									Leviterna						
-9	34	17									Leviterna						
-9	35	17									Leviterna						
-9	36	17									Leviterna						
-9	37	17									Leviterna						
-9	38	17									Ledarna och Leviterna och Prästerna						
-10	1	18	äng	P planens platssort byts	Jerusalem	P	dag	P	Nehemja,Sidkia,Asarja,Jeremia,Seraja,Obadja,Baruk,Daniel,Abia,Prästerna,Semaja,Leviterna,Mika,Adonia,Hiskia,Hananja,Hosea,Ahia,Folken,Sångarna,Mose,Israel,Folket	P		sigill*1					
-10	2	18															
-10	3	18															
-10	4	18															
-10	5	18															
-10	6	18															
-10	7	18															
-10	8	18															
-10	9	18															
-10	10	18															
-10	11	18															
-10	12	18															
-10	13	18															
-10	14	18															
-10	15	18															
-10	16	18															
-10	17	18															
-10	18	18															
-10	19	18															
-10	20	18															
-10	21	18															
-10	22	18															
-10	23	18															
-10	24	18															
-10	25	18															
-10	26	18															
-10	27	18															
-10	28	18															
-10	29	18												Vand(Sångarna,Nehemja) GaTill(Sångarna,Nehemja,2.5,false) Over(Mose,Some(Bara))	T0 P0 D0 G3		
-10	30	18															
-10	31	18												GaBort(Mose)	T0 P0 D0 G1		
-10	32	18										pengar*1					
-10	33	18															
-10	34	19	hus	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästerna,Prästen,Israels barn,Sångarna,Folket	P		lott*1,altare*1					
-10	35	19										frukt*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
-10	36	19										oxe*2,tacka*2,get*2					
-10	37	19										skål*1,säd*1,frukt*1,amfora*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
-10	38	19												GaTill(Leviterna,Nehemja,2.5,false)	T0 P0 D0 G1		
-10	39	19										skål*1,säd*1,amfora*1,kruka*1		GaTill(Israelsbarn,Nehemja,1.8,false)	T0 P0 D0 G1		
-11	1	20	stad	T texten: någon går dit	Jerusalem	P	dag	P	Sångarna,Folket,Juda,Sakarja,Baruk,Jesaja,Befälhavaren,Joel,Prästerna	P		lott*1		Over(Sångarna,Some(SittaMark))	T0 P0 D0 G1		
-11	2	20												Over(Folket,Some(Befalla))	T1 P0 D0 G0 Sångarna→Folket		subjekt_rattat
-11	3	20												Over(Sångarna,None)	T0 P0 D0 G1		
-11	4	20															
-11	5	20															
-11	6	20															
-11	7	20															
-11	8	20															
-11	9	20															
-11	10	20															
-11	11	21	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hilkia,Seraja,Sakarja,Leviterna,Semaja,Mika,Männen,Folket	P							
-11	12	21															
-11	13	21															
-11	14	21															
-11	15	21															
-11	16	21															
-11	17	21															
-11	18	22	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mika,Israel,Juda,Leviterna,Prästerna,Sångarna,Kungen,Folket,Betel,Benjaminiterna,Esra,Jeremia,Seraja,Serubbabel,Sekanja,Abia,Semaja,Hilkia,Jonatan,Hananja,Johanan,Josef,Sakarja,David,Gudsmannen,Obadja,Prästen,Ledarna,Asarja,Hanani	P							
-11	19	22												Over(Mika,Some(Bara))	T0 P0 D0 G1		
-11	20	22															
-11	21	22															
-11	22	22												GaTill(Sångarna,Nehemja,0.9,false) Over(Sångarna,Some(Ge))			
-11	23	22															
-11	24	22															
-11	25	22												Over(Folket,None)	T0 P0 D0 G1		
-11	26	22															
-11	27	22															
-11	28	22															
-11	29	22															
-11	30	22												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
-11	31	22			Betel	P								Over(Benjaminiterna,None)	T0 P0 D0 G1		
-11	32	22															
-11	33	22															
-11	34	22															
-11	35	22															
-11	36	22															
-12	1	22															
-12	2	22															
-12	3	22															
-12	4	22															
-12	5	22															
-12	6	22															
-12	7	22															
-12	8	22												GaTill(Juda,Nehemja,2.5,false)	T0 P0 D0 G1		
-12	9	22												Over(Juda,None)	T0 P0 D0 G1		
-12	10	22															
-12	11	22															
-12	12	22															
-12	13	22															
-12	14	22															
-12	15	22															
-12	16	22															
-12	17	22															
-12	18	22															
-12	19	22															
-12	20	22															
-12	21	22															
-12	22	22															
-12	23	22															
-12	24	22												Over(Johanan,Some(Befalla))	T0 P0 D0 G1		
-12	25	22												Over(Obadja,Some(Bara))	T0 P0 D0 G1		
-12	26	22															
-12	27	22			Jerusalem	P						cymbal*1,harpa*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
-12	28	22												Kom(Prästerna)	T0 P0 D0 G1		
-12	29	22															
-12	30	22												GaTill(Leviterna,Nehemja,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G1		
-12	31	22												GaTill(Ledarna,Nehemja,0.9,false) Over(Ledarna,Some(Ge)) GaTill(Ledarna,Nehemja,2.5,false)	T0 P0 D0 G2		
-12	32	22												GaTill(Ledarna,Nehemja,1.8,false)	T0 P0 D0 G1		
-12	33	22															
-12	34	22															
-12	35	22										trumpet*1					
-12	36	22												GaTill(Esra,Nehemja,2.5,false)	T0 P0 D0 G1		
-12	37	22												GaTill(Folket,Nehemja,2.5,false)	T0 P0 D0 G1		
-12	38	22												GaTill(Folket,Nehemja,2.5,false) GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
-12	39	22															
-12	40	23	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hananja,Prästerna,Sakarja,Johanan,Semaja,Sångarna,Juda,Leviterna,Folket,Israel	P							
-12	41	23										trumpet*1					
-12	42	23															
-12	43	23												Min(Sångarna,2) Min(Gud,2)	T0 P0 D0 G2		
-12	44	23										skål*1,säd*1		Kom(Folket) Min(Leviterna,2) GaTill(Leviterna,Nehemja,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G2		
-12	45	23															
-12	46	23															
-12	47	23												GaTill(Israel,Nehemja,0.9,false) Over(Israel,Some(Ge)) GaTill(Sångarna,Leviterna,0.9,false) Over(Sångarna,Some(Ge))	T0 P0 D0 G2		
-13	1	24	stad	P planens platssort byts	Jerusalem	P	dag	P	Folket,Leviterna,Bileam,Israels barn,Israel,Prästen,Tobia,Prästerna,Sångarna,Kungen	P		rulle*1		Vand(Folket,Nehemja) GaTill(Leviterna,Nehemja,1.8,false)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
-13	2	24										bröd*1					
-13	3	24															
-13	4	24															
+2	7	2									Nehemja						ort_saknas
+2	8	2									Nehemja						ort_saknas
+2	9	3	flod	T texten: någon går dit		-	dag	P	Kungen,Israels barn,Sanballat,Tobia	P		brev*1		Vand(Kungen,Nehemja)	T0 P0 D0 G1		ort_saknas
+2	10	3												Vand(Sanballat,Nehemja)	T0 P0 D0 G1		ort_saknas
+2	11	4	stad	T texten: någon går dit	Jerusalem	P	dag	P		P							
+2	12	4					kväll/natt	T				oxe*1,tacka*1,get*1,åsna*1		Sova(Nehemja,false) Over(Nehemja,None)			subjekt_rattat
+2	13	4												GaTill(Nehemja,Folket,2.5,false)			subjekt_rattat
+2	14	4										oxe*1,tacka*1,get*1,åsna*1		GaTill(Folket,Nehemja,2.5,false)	T0 P0 D0 G1		
+2	15	5	dal	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Nehemja,Judarna,Prästerna,Ämbetsmännen,Sanballat,Tobia,Männen,Judarna och Prästerna och Ämbetsmännen,Sanballat och Tobia och Gesem	P				Vand(Nehemja,Folket) GaTill(Nehemja,Folket,1.8,false)		Sanballat:nämnd,Tobia:nämnd	subjekt_rattat,forslag
+2	16	5														Sanballat:nämnd,Tobia:nämnd	forslag
+2	17	5									Nehemja					Sanballat:nämnd,Tobia:nämnd	forslag
+2	18	5									Judarna och Prästerna och Ämbetsmännen			Vand(Prästerna,Nehemja) Over(Prästerna,None) Over(Prästerna,Some(Bara)) Over(Prästerna,Some(Ta))	T0 P0 D0 G4	Sanballat:nämnd,Tobia:nämnd	forslag
+2	19	5									Sanballat och Tobia och Gesem					Sanballat:nämnd,Tobia:nämnd	forslag
+2	20	5									Nehemja					Sanballat:nämnd,Tobia:nämnd	forslag
+3	1	6	äng	P planens platssort byts	Jerusalem	P	dag	P	Prästerna,Hananja,Harims,Nehemja,Leviterna,Baruk,Asarja,Semaja,Köpmännen,Männen	P				Over(Prästerna,Some(Bara)) Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
+3	2	6												Over(Prästerna,Some(Bara))	T0 P0 D0 G2		
+3	3	6												Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
+3	4	6												Over(Prästerna,Some(Bara))	T0 P0 D0 G3		
+3	5	6												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
+3	6	6												Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
+3	7	6												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
+3	8	6												Over(Prästerna,Some(Bara)) Over(Hananja,Some(Bara)) GaTill(Prästerna,Nehemja,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G3		
+3	9	6												Over(Prästerna,Some(Bara))	T0 P0 D0 G1		
+3	10	6												Over(Prästerna,Some(Bara))	T0 P0 D0 G2		
+3	11	6												Over(Harims,Some(Bara))	T0 P0 D0 G1		
+3	12	6												Over(Harims,Some(Bara))	T0 P0 D0 G1		
+3	13	6												Over(Prästerna,Some(Bara)) Over(Prästerna,Some(SittaMark))	T0 P0 D0 G2		
+3	14	6												Over(Harims,Some(Bara)) Over(Harims,Some(SittaMark))	T0 P0 D0 G2		
+3	15	6												Over(Harims,Some(Bara)) GaTill(Harims,Nehemja,0.8,false) Over(Harims,Some(Rora)) Over(Harims,Some(SittaMark)) Over(Harims,Some(Bara))	T0 P0 D0 G4		
+3	16	6												Over(Nehemja,Some(Bara))	T0 P0 D0 G1		
+3	17	6												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
+3	18	6												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
+3	19	6												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
+3	20	6												Over(Leviterna,Some(Bara))	T0 P0 D0 G1		
+3	21	6												Over(Baruk,Some(Bara))	T0 P0 D0 G1		
+3	22	6															
+3	23	6												Over(Prästerna,Some(Bara)) Over(Asarja,Some(Bara))	T0 P0 D0 G2		
+3	24	6												Over(Asarja,Some(Bara))	T0 P0 D0 G1		
+3	25	6										torn*1		Over(Asarja,Some(Bara))	T0 P0 D0 G2		
+3	26	6										torn*1					
+3	27	6										torn*1					
+3	28	6															
+3	29	6												Over(Prästerna,Some(Bara)) Over(Semaja,Some(Bara))	T0 P0 D0 G2		
+3	30	6												Over(Hananja,Some(Bara))	T0 P0 D0 G2		
+3	31	6												Over(Hananja,Some(Bara))	T0 P0 D0 G1		
+3	32	6															
+4	1	7	stad	P planens platssort byts	Jerusalem	P	dag	P	Judarna,Sanballat,Tobia,Nehemja,Ammoniterna,Juda,Ledarna,Mannen,Folket,Männen	P				Vand(Sanballat,Nehemja) Over(Sanballat,Some(Bara)) GaTill(Sanballat,Judarna,0.9,false) Over(Sanballat,Some(Befalla))	T1 P0 D0 G2		
+4	2	7									Sanballat			Vand(Sanballat,Nehemja)	T0 P0 D2 G0		
+4	3	7									Tobia			Over(Tobia,None) Vand(Tobia,Nehemja)	T0 P0 D2 G0		
+4	4	7									Nehemja						
+4	5	7									Nehemja						
+4	6	7												Over(Tobia,Some(Bara)) GaTill(Tobia,Nehemja,0.8,false) Over(Tobia,Some(Rora))	T0 P0 D0 G2		
+4	7	7												Over(Ammoniterna,Some(Bara))	T0 P0 D0 G1		
+4	8	7															
+4	9	7					kväll/natt	P						Over(Gud,Some(Be)) Over(Gud,Some(SittaMark))	T0 P0 D0 G1		
+4	10	7					dag	P			Juda			Vand(Juda,Nehemja)	T0 P0 D1 G0		
+4	11	7									Sanballat						
+4	12	7									Judarna						
+4	13	7										svärd*1,spjut*1		GaTill(Juda,Nehemja,0.9,false) Over(Juda,Some(Ge))	T0 P0 D0 G1		
+4	14	7									Nehemja						
+4	15	7												Vand(Gud,Nehemja)	T0 P0 D0 G3		
+4	16	7										spjut*1,sköld*1		Over(Gud,Some(Bara))	T0 P0 D0 G1		
+4	17	7												Over(Ledarna,Some(Bara))	T0 P0 D0 G1		
+4	18	7										svärd*1,basun*1		Over(Ledarna,Some(Bara))	T0 P0 D0 G1		
+4	19	7									Nehemja						
+4	20	7									Nehemja						
+4	21	7										spjut*1		Over(Gud,Some(Ta))	T0 P0 D0 G1		
+4	22	7					kväll/natt	P			Nehemja						
+4	23	7					dag	P						Over(Gud,Some(Ta)) Over(Mannen,Some(Ta))	T0 P0 D0 G2		
+5	1	8	äng	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Männen,Nehemja,Ämbetsmännen,Folket,Juda	P				Sova(Mannen,false) Over(Mannen,None)	T0 P0 D0 G1		
+5	2	8									Männen			Vand(Männen,Nehemja)	T0 P0 D1 G0		
+5	3	8									Männen			Vand(Männen,Nehemja)	T0 P0 D1 G0		
+5	4	8									Männen			Vand(Männen,Nehemja)	T0 P0 D1 G0		
+5	5	8									Männen						
+5	6	8												Vand(Männen,Nehemja)	T0 P0 D0 G1		
+5	7	8									Nehemja						
+5	8	8									Nehemja						
+5	9	8									Nehemja						
+5	10	8									Nehemja						
+5	11	8									Nehemja						
+5	12	8									Ämbetsmännen			Vand(Ämbetsmännen,Nehemja)	T0 P0 D1 G0		
+5	13	8									Folket,Nehemja						
+5	14	8												Vand(Nehemja,Juda)			subjekt_rattat
+5	15	8										amfora*1,pengar*12		Over(Juda,Some(Ta))	T0 P0 D0 G1		
+5	16	8												Over(Gud,Some(Bara))	T0 P0 D0 G2		
+5	17	8										bord*1					
+5	18	8										oxe*1,duva*3,örn*3,amfora*1					
+5	19	8												Vand(Gud,Nehemja) Over(Gud,Some(Peka))	T0 P0 D0 G1		
+6	1	9	stad	P planens platssort byts	Jerusalem	P	dag	P	Sanballat,Tobia,Nehemja,Folket,Semaja,Judarna	P							
+6	2	9									Sanballat och Gesem						
+6	3	9									Nehemja						
+6	4	9												Vand(Folket,Nehemja) Vand(Sanballat,Nehemja)	T0 P0 D0 G1 Folket→Sanballat		subjekt_rattat
+6	5	9										brev*1		Vand(Sanballat,Nehemja)	T1 P0 D0 G0		
+6	6	9									Sanballat						
+6	7	9									Sanballat						
+6	8	9									Nehemja						
+6	9	9									Nehemja						
+6	10	9					kväll/natt	P			Semaja						
+6	11	9					dag	P			Nehemja						
+6	12	10	templet	P planens platssort byts	Jerusalem	P	dag	P	Sanballat,Tobia,Profeterna,Juda,Johanan,Sekanja,Folket,Männen	P							
+6	13	10															
+6	14	10															
+6	15	10															
+6	16	10												Vand(Profeterna,Nehemja)	T0 P0 D0 G3		
+6	17	10										brev*1		GaTill(Profeterna,Nehemja,1.8,false)	T0 P0 D0 G1		
+6	18	10															
+6	19	10										brev*1		Vand(Folket,Nehemja) Vand(Tobia,Nehemja) GaTill(Folket,Nehemja,2.5,false) Vand(Tobia,Nehemja)	T1 P0 D0 G2 Folket→Tobia		subjekt_rattat
+7	1	11	stad	P planens platssort byts	Jerusalem	P	dag	P	Befälhavaren,Hanani,Hananja,Tobia,Nehemja,Folket	P							
+7	2	11												GaTill(Tobia,Nehemja,0.9,false) Over(Tobia,Some(Ge)) Over(Tobia,Some(AtaSta)) Over(Befälhavaren,Some(Rad)) Min(Befälhavaren,-1)	T0 P0 D0 G3		
+7	3	11									Nehemja						
+7	4	12	hus	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen	P							
+7	5	12												Over(Gud,None)	T0 P0 D0 G4		
+7	6	13	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Asarja,Nehemja,Serubbabel,Hiskia,Betel,Harims,Prästerna,Leviterna,Sångarna,Israel,Mannen,Familjeöverhuvudena,Folket,Israels barn,Männen	P							
+7	7	13															
+7	8	13															
+7	9	13															
+7	10	13															
+7	11	13															
+7	12	13															
+7	13	13															
+7	14	13															
+7	15	13															
+7	16	13															
+7	17	13															
+7	18	13															
+7	19	13															
+7	20	13															
+7	21	13															
+7	22	13															
+7	23	13															
+7	24	13															
+7	25	13															
+7	26	13															
+7	27	13															
+7	28	13															
+7	29	13															
+7	30	13															
+7	31	13															
+7	32	13															
+7	33	13															
+7	34	13															
+7	35	13															
+7	36	13															
+7	37	13															
+7	38	13															
+7	39	13															
+7	40	13															
+7	41	13															
+7	42	13															
+7	43	13															
+7	44	13															
+7	45	13															
+7	46	13															
+7	47	13															
+7	48	13															
+7	49	13															
+7	50	13															
+7	51	13															
+7	52	13															
+7	53	13															
+7	54	13															
+7	55	13															
+7	56	13															
+7	57	13															
+7	58	13															
+7	59	13															
+7	60	13															
+7	61	13															
+7	62	13															
+7	63	13															
+7	64	13												GaTill(Mannen,Nehemja,1.8,false)	T0 P0 D0 G1		
+7	65	13												GaTill(Prästerna,Nehemja,1.8,false)	T0 P0 D0 G1		
+7	66	13															
+7	67	13															
+7	68	13										häst*1					
+7	69	13										kamel*1,åsna*1					
+7	70	13										pengar*1,skål*1					
+7	71	13										pengar*1					
+7	72	13										pengar*1		GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
+7	73	13												Over(Israel,Some(SittaMark))	T0 P0 D0 G1		
+8	1	14	stad	D ny händelse med andra personer	Jerusalem	P	dag	P	Esra,Mose,Mannen,Prästen,Folket,Hilkia,Sakarja,Uria,Asarja,Leviterna,Nehemja,Prästerna,Israels barn,Männen	P				Over(Mannen,Some(Be)) GaTill(Esra,Mose,2.5,false)			subjekt_rattat
+8	2	14												GaTill(Prästen,Esra,2.5,false) Vand(Folket,Nehemja)	T0 P0 D0 G3		
+8	3	14												Over(Esra,Some(Bara)) Vand(Esra,Nehemja)			subjekt_rattat
+8	4	14												Sova(Mannen,false) Over(Mannen,None)	T0 P0 D0 G1		
+8	5	14										rulle*1		Over(Esra,None) GaTill(Esra,Nehemja,0.8,false) Over(Esra,Some(Rora))	T0 P0 D0 G1 Sakarja→Esra		subjekt_rattat
+8	6	14									Folket			Vand(Folket,Nehemja) Over(Folket,Some(Bara))	T0 P0 D2 G0		
+8	7	14												Vand(Leviterna,Nehemja) Over(Folket,None)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
+8	8	14												Over(Folket,Some(Bara)) Vand(Folket,Nehemja)	T0 P0 D0 G3		
+8	9	14									Nehemja			Vand(Nehemja,Esra) Over(Nehemja,Some(Tala)) Vand(Nehemja,Esra)	T0 P0 D2 G0		
+8	10	14									Nehemja			Vand(Nehemja,Folket)	T0 P0 D1 G0		
+8	11	14									Leviterna			Vand(Leviterna,Nehemja)	T0 P0 D1 G0		
+8	12	14												GaTill(Leviterna,Nehemja,2.5,false) Over(Leviterna,Some(AtaSta))	T0 P0 D0 G3		
+8	13	14												GaTill(Esra,Nehemja,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
+8	14	14												GaTill(Prästerna,Mose,1.8,false)	T0 P0 D0 G1		
+8	15	14									Männen och Prästerna och Leviterna			Vand(Männen,Nehemja)	T0 P0 D1 G0		
+8	16	15	palats	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen,Israels barn,Esra	P		hydda*1		GaTill(Folket,Nehemja,2.5,false) GaTill(Männen,Nehemja,2.5,false)	T1 P0 D0 G1 Männen→Folket		subjekt_rattat
+8	17	15										hydda*1		Over(Männen,Some(SittaMark))	T0 P0 D0 G1		
+8	18	15												Over(Esra,Some(Bara))	T0 P0 D0 G1		
+9	1	16	havet	P planens platssort byts	Jerusalem	P	dag	P	Israels barn,Leviterna,Ledarna,Prästerna,Folket	P				Kom(Israelsbarn)	T0 P0 D0 G2		
+9	2	16												GaTill(Israelsbarn,Nehemja,1.8,false) Vand(Israelsbarn,Nehemja)	T0 P0 D0 G2		
+9	3	16												GaTill(Israelsbarn,Nehemja,2.5,false) Over(Israelsbarn,Some(Bara)) GaTill(Israelsbarn,Nehemja,1.2,false) Over(Israelsbarn,Some(Knaboja))	T0 P0 D0 G3		
+9	4	16												Over(Gud,Some(Ge)) Over(Gud,Some(Skrika))	T0 P0 D0 G2		
+9	5	16									Leviterna						
+9	6	16									Leviterna						
+9	7	16									Leviterna						
+9	8	16									Leviterna						
+9	9	16									Leviterna						
+9	10	16									Leviterna						
+9	11	16									Leviterna						
+9	12	16									Leviterna						
+9	13	16									Leviterna						
+9	14	16									Leviterna						
+9	15	16									Leviterna						
+9	16	16									Leviterna						
+9	17	16									Leviterna						
+9	18	16									Leviterna	oxe*1		Vand(Leviterna,Nehemja)	T0 P0 D1 G0		
+9	19	16									Leviterna						
+9	20	16									Leviterna						
+9	21	16									Leviterna						
+9	22	16									Leviterna						
+9	23	16									Leviterna						
+9	24	16									Leviterna						
+9	25	16									Leviterna						
+9	26	16									Leviterna						
+9	27	16									Leviterna						
+9	28	16									Leviterna						
+9	29	16									Leviterna						
+9	30	16									Leviterna						
+9	31	16									Leviterna						
+9	32	16									Leviterna						
+9	33	16									Leviterna						
+9	34	16									Leviterna						
+9	35	16									Leviterna						
+9	36	16									Leviterna						
+9	37	16									Leviterna						
+9	38	16									Ledarna och Leviterna och Prästerna						
+10	1	17	äng	P planens platssort byts	Jerusalem	P	dag	P	Nehemja,Sidkia,Asarja,Jeremia,Seraja,Obadja,Baruk,Daniel,Abia,Prästerna,Semaja,Leviterna,Mika,Adonia,Hiskia,Hananja,Hosea,Ahia,Folken,Sångarna,Mose,Israel,Folket	P		sigill*1					
+10	2	17															
+10	3	17															
+10	4	17															
+10	5	17															
+10	6	17															
+10	7	17															
+10	8	17															
+10	9	17															
+10	10	17															
+10	11	17															
+10	12	17															
+10	13	17															
+10	14	17															
+10	15	17															
+10	16	17															
+10	17	17															
+10	18	17															
+10	19	17															
+10	20	17															
+10	21	17															
+10	22	17															
+10	23	17															
+10	24	17															
+10	25	17															
+10	26	17															
+10	27	17															
+10	28	17															
+10	29	17												Vand(Sångarna,Nehemja) GaTill(Sångarna,Nehemja,2.5,false) Over(Mose,Some(Bara))	T0 P0 D0 G3		
+10	30	17															
+10	31	17												GaBort(Mose)	T0 P0 D0 G1		
+10	32	17										pengar*1					
+10	33	17															
+10	34	18	hus	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästerna,Prästen,Israels barn,Sångarna,Folket	P		lott*1,altare*1					
+10	35	18										frukt*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
+10	36	18										oxe*2,tacka*2,get*2					
+10	37	18										skål*1,säd*1,frukt*1,amfora*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
+10	38	18												GaTill(Leviterna,Nehemja,2.5,false)	T0 P0 D0 G1		
+10	39	18										skål*1,säd*1,amfora*1,kruka*1		GaTill(Israelsbarn,Nehemja,1.8,false)	T0 P0 D0 G1		
+11	1	19	stad	T texten: någon går dit	Jerusalem	P	dag	P	Sångarna,Folket,Juda,Sakarja,Baruk,Jesaja,Befälhavaren,Joel,Prästerna	P		lott*1		Over(Sångarna,Some(SittaMark))	T0 P0 D0 G1		
+11	2	19												Over(Folket,Some(Befalla))	T1 P0 D0 G0 Sångarna→Folket		subjekt_rattat
+11	3	19												Over(Sångarna,None)	T0 P0 D0 G1		
+11	4	19															
+11	5	19															
+11	6	19															
+11	7	19															
+11	8	19															
+11	9	19															
+11	10	19															
+11	11	20	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hilkia,Seraja,Sakarja,Leviterna,Semaja,Mika,Männen,Folket	P							
+11	12	20															
+11	13	20															
+11	14	20															
+11	15	20															
+11	16	20															
+11	17	20															
+11	18	21	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mika,Israel,Juda,Leviterna,Prästerna,Sångarna,Kungen,Folket,Betel,Benjaminiterna,Esra,Jeremia,Seraja,Serubbabel,Sekanja,Abia,Semaja,Hilkia,Jonatan,Hananja,Johanan,Josef,Sakarja,David,Gudsmannen,Obadja,Prästen,Ledarna,Asarja,Hanani	P							
+11	19	21												Over(Mika,Some(Bara))	T0 P0 D0 G1		
+11	20	21															
+11	21	21															
+11	22	21												GaTill(Sångarna,Nehemja,0.9,false) Over(Sångarna,Some(Ge))			
+11	23	21															
+11	24	21															
+11	25	21												Over(Folket,None)	T0 P0 D0 G1		
+11	26	21															
+11	27	21															
+11	28	21															
+11	29	21															
+11	30	21												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
+11	31	21			Betel	P								Over(Benjaminiterna,None)	T0 P0 D0 G1		
+11	32	21															
+11	33	21															
+11	34	21															
+11	35	21															
+11	36	21															
+12	1	21															
+12	2	21															
+12	3	21															
+12	4	21															
+12	5	21															
+12	6	21															
+12	7	21															
+12	8	21												GaTill(Juda,Nehemja,2.5,false)	T0 P0 D0 G1		
+12	9	21												Over(Juda,None)	T0 P0 D0 G1		
+12	10	21															
+12	11	21															
+12	12	21															
+12	13	21															
+12	14	21															
+12	15	21															
+12	16	21															
+12	17	21															
+12	18	21															
+12	19	21															
+12	20	21															
+12	21	21															
+12	22	21															
+12	23	21															
+12	24	21												Over(Johanan,Some(Befalla))	T0 P0 D0 G1		
+12	25	21												Over(Obadja,Some(Bara))	T0 P0 D0 G1		
+12	26	21															
+12	27	21			Jerusalem	P						cymbal*1,harpa*1		GaTill(Prästerna,Nehemja,2.5,false)	T0 P0 D0 G1		
+12	28	21												Kom(Prästerna)	T0 P0 D0 G1		
+12	29	21															
+12	30	21												GaTill(Leviterna,Nehemja,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G1		
+12	31	21												GaTill(Ledarna,Nehemja,0.9,false) Over(Ledarna,Some(Ge)) GaTill(Ledarna,Nehemja,2.5,false)	T0 P0 D0 G2		
+12	32	21												GaTill(Ledarna,Nehemja,1.8,false)	T0 P0 D0 G1		
+12	33	21															
+12	34	21															
+12	35	21										trumpet*1					
+12	36	21												GaTill(Esra,Nehemja,2.5,false)	T0 P0 D0 G1		
+12	37	21												GaTill(Folket,Nehemja,2.5,false)	T0 P0 D0 G1		
+12	38	21												GaTill(Folket,Nehemja,2.5,false) GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
+12	39	21															
+12	40	22	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hananja,Prästerna,Sakarja,Johanan,Semaja,Sångarna,Juda,Leviterna,Folket,Israel	P							
+12	41	22										trumpet*1					
+12	42	22															
+12	43	22												Min(Sångarna,2) Min(Gud,2)	T0 P0 D0 G2		
+12	44	22										skål*1,säd*1		Kom(Folket) Min(Leviterna,2) GaTill(Leviterna,Nehemja,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G2		
+12	45	22															
+12	46	22															
+12	47	22												GaTill(Israel,Nehemja,0.9,false) Over(Israel,Some(Ge)) GaTill(Sångarna,Leviterna,0.9,false) Over(Sångarna,Some(Ge))	T0 P0 D0 G2		
+13	1	23	stad	P planens platssort byts	Jerusalem	P	dag	P	Folket,Leviterna,Bileam,Israels barn,Israel	P		rulle*1		Vand(Folket,Nehemja) GaTill(Leviterna,Nehemja,1.8,false)	T1 P0 D0 G1 Leviterna→Folket		subjekt_rattat
+13	2	23										bröd*1					
+13	3	23															
+13	4	24	stad	D ny händelse med andra personer	Jerusalem	P	dag	P	Prästen,Tobia,Leviterna,Prästerna,Sångarna,Kungen,Folket	P							
 13	5	24										rökelsekar*1,kruka*1,amfora*1,skål*1,säd*1					
 13	6	24															
 13	7	24															
-13	8	24												GaTill(Kungen,Nehemja,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
-13	9	25	hus	T texten: någon går dit	Jerusalem	P	dag	P	Kungen,Folket	P		kruka*1,amfora*1,rökelsekar*1		Over(Kungen,Some(Befalla)) Min(Kungen,1)			
-13	10	26	åker	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Sångarna,Nehemja,Juda,Prästen,Folket	P				GaTill(Leviterna,Nehemja,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
-13	11	26									Nehemja						
-13	12	26										amfora*1		GaTill(Leviterna,Nehemja,2.5,false)	T0 P0 D0 G1		
-13	13	26												Over(Leviterna,Some(Ta))	T0 P0 D0 G1		
-13	14	26															
-13	15	27	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Folket,Judarna,Nehemja,Sanballat,Leviterna,Prästerna,Männen	P		vinpress*1,säd*3,åsna*1,amfora*1,frukt*2,fikon*1		Vand(Folket,Nehemja) Over(Folket,Some(Bara)) Vand(Folket,Nehemja) GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G4		
-13	16	27										fisk*2					
-13	17	27									Nehemja						
-13	18	27									Nehemja						
-13	19	27												Over(Judarna,Some(Befalla)) Min(Judarna,1)			
-13	20	27															
-13	21	27									Nehemja						
-13	22	27									Nehemja						
-13	23	27															
-13	24	27												Vand(Folket,Nehemja)	T0 P0 D0 G1		
-13	25	27									Nehemja						
-13	26	27									Nehemja						
-13	27	27									Nehemja						
-13	28	27												Over(Sanballat,Some(Befalla)) Min(Sanballat,1)	T0 P0 D0 G1		
-13	29	27												GaTill(Sanballat,Nehemja,1.8,false)	T0 P0 D0 G1		
-13	30	27												GaTill(Prästerna,Nehemja,0.8,false) Over(Prästerna,Some(Rora))	T0 P0 D0 G1		
-13	31	27															
+13	8	25	stad	D ny händelse med andra personer	Jerusalem	P	dag	P	Kungen,Folket	P				GaTill(Kungen,Nehemja,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
+13	9	26	hus	T texten: någon går dit	Jerusalem	P	dag	P	Kungen,Folket	P		kruka*1,amfora*1,rökelsekar*1		Over(Kungen,Some(Befalla)) Min(Kungen,1)			
+13	10	27	åker	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Sångarna,Nehemja,Juda,Prästen,Folket	P				GaTill(Leviterna,Nehemja,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
+13	11	27									Nehemja						
+13	12	27										amfora*1		GaTill(Leviterna,Nehemja,2.5,false)	T0 P0 D0 G1		
+13	13	27												Over(Leviterna,Some(Ta))	T0 P0 D0 G1		
+13	14	27															
+13	15	28	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Folket,Judarna,Nehemja,Sanballat,Leviterna,Prästerna,Männen	P		vinpress*1,säd*3,åsna*1,amfora*1,frukt*2,fikon*1		Vand(Folket,Nehemja) Over(Folket,Some(Bara)) Vand(Folket,Nehemja) GaTill(Folket,Nehemja,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G4		
+13	16	28										fisk*2					
+13	17	28									Nehemja						
+13	18	28									Nehemja						
+13	19	28												Over(Judarna,Some(Befalla)) Min(Judarna,1)			
+13	20	28															
+13	21	28									Nehemja						
+13	22	28									Nehemja						
+13	23	28															
+13	24	28												Vand(Folket,Nehemja)	T0 P0 D0 G1		
+13	25	28									Nehemja						
+13	26	28									Nehemja						
+13	27	28									Nehemja						
+13	28	28												Over(Sanballat,Some(Befalla)) Min(Sanballat,1)	T0 P0 D0 G1		
+13	29	28												GaTill(Sanballat,Nehemja,1.8,false)	T0 P0 D0 G1		
+13	30	28												GaTill(Prästerna,Nehemja,0.8,false) Over(Prästerna,Some(Rora))	T0 P0 D0 G1		
+13	31	28															

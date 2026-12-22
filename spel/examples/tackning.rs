@@ -17,7 +17,8 @@ fn stapel(andel: f32) -> String {
 
 fn namn(h: &H) -> &'static str {
     match h {
-        H::Upptas(_) => "tas upp",
+        H::Undan(_) => "en sak tas bort", H::Avmarke(..) => "ett märke tas bort", H::Hojd(..) => "står högt uppe", H::Faller(_) => "faller", H::Himmelsljus(_) => "ljus från himlen", H::Vind(_) => "stormvind", H::Stenar(..) => "kastar sten", H::Skepp(_) => "ett skepp", H::Simmar(_) => "simmar i land", H::Duk(_) => "linneduken", H::Boja(_) => "kedjor", H::Marke(..) => "törnekronan, sidan", H::BarKors(..) => "bär korset", H::Barn(_) => "som barn", H::Uppe(_) => "uppe i trädet", H::Lagg(..) => "en sak läggs ut",
+        H::Upptas(_) => "tas upp", H::Dop(..) => "dop", H::Duva(_) => "duvan", H::Stall(..) => "ställer sig", H::PaVattnet(_) => "på vattnet", H::Goms(_) => "göms", H::Ljus(_) => "ljuset", H::Vanta(_) | H::Paus(_) => "väntar", H::Firas(_) => "firas ner", H::Famn(..) => "famn", H::Stjarna(_) => "stjärnan", H::Skaka(_) => "jorden skakar", H::UtPaVattnet(_) => "ut på vattnet", H::Sjunk(..) => "sjunker",
         H::Anlander(_) => "kommer gående (resa)",
         H::Plats(_) => "Plats", H::KlivI(_) => "KlivI", H::KlivUr(_) => "KlivUr", H::Fard(_) => "Fard", H::Storm(_) => "Storm",
         H::Over(..) => "Over", H::Sova(..) => "Sova", H::Min(..) => "Min", H::GaTill(..) => "GaTill", H::Kom(_) => "Kom",

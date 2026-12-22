@@ -25,6 +25,9 @@ pub fn fro(s: &str) -> u64 { s.bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b
 /// djur utan egen ritning (ormen i 1 Mos 3) får ingen kropp än – hellre ingen figur än en människa i dess ställe
 pub fn har_kropp(besk: &str) -> bool { !matches!(besk.split(',').next().unwrap_or("").trim(), "gudsljus" | "röst" | "ande" | "sak" | "orm") }
 
+/// figurens längd mot en vuxen
+pub fn langd(u: &Utseende) -> f32 { if let Some(l) = crate::docka::langd(u) { return l; } if (0.01..0.1).contains(&u.alder) { 0.62 } else { 1.0 } }
+
 pub fn utseende_ur(besk: &str, namn: &str) -> Option<Utseende> {
     if !har_kropp(besk) { return None; }
     let f = fro(namn);
@@ -34,6 +37,7 @@ pub fn utseende_ur(besk: &str, namn: &str) -> Option<Utseende> {
     let kvinna = har_ord("kvinna") || har_ord("drottning");
     let gammal = har_ord("gammal");
     let mut u = Utseende {
+        docka: Default::default(), storlek: 1.0,
         hud: HUD[valj(HUD.len(), 1)], har: if gammal { GRATT } else { HAR[valj(HAR.len(), 2)] },
         frisyr: if kvinna { Frisyr::Lang } else { [Frisyr::Kort, Frisyr::Lockig, Frisyr::Kort][valj(3, 3)] },
         skagg: false, tunika: TUNIKA[valj(TUNIKA.len(), 4)], mantel: None, balte: BALTE[valj(BALTE.len(), 5)],
@@ -45,6 +49,8 @@ pub fn utseende_ur(besk: &str, namn: &str) -> Option<Utseende> {
             ["skägg"] => u.skagg = true,
             // "ung": en pojke eller ung man (Isak i 1 Mos 22) – yngre ansikte
             ["ung"] => u.alder = 0.12,
+            // ett barn: samma skelett, kortare (langd)
+            ["barn"] => u.alder = 0.05,
             ["långt", "hår"] => u.frisyr = Frisyr::Lang,
             ["lockigt", "hår"] => u.frisyr = Frisyr::Lockig,
             ["vilt", "hår"] => u.frisyr = Frisyr::Vild,

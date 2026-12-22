@@ -115,167 +115,167 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	20	5									Männen						
 4	21	5									Männen						
 4	22	5									Männen						
-4	23	6	stad	T texten: någon går dit	Jerusalem	P	dag	P	Judarna,Haggai,Juda,Profeterna,Sakarja,Serubbabel,Tattenai och Setar-Bosenai och Ämbetsmännen	P		brev*1					
+4	23	6	stad	T texten: någon går dit	Jerusalem	P	dag	P	Judarna,Haggai,Juda,Profeterna,Sakarja,Serubbabel,Tattenai och Setar-Bosenai och Ämbetsmännen,Ämbetsmännen	P		brev*1					
 4	24	6															
 5	1	6												Vand(Judarna,RehumochSimsai)	T0 P0 D0 G1		
 5	2	6												Over(Serubbabel,None) Over(Serubbabel,Some(Bara)) GaTill(Serubbabel,RehumochSimsai,0.8,false) Over(Serubbabel,Some(Rora))	T1 P0 D0 G2		
-5	3	7	äng	P planens platssort byts	Jerusalem	P	dag	P	Tattenai och Setar-Bosenai och Ämbetsmännen,Ämbetsmännen	P	Tattenai och Setar-Bosenai och Ämbetsmännen			GaTill(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai,1.8,false) Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai)	T0 P0 D2 G0		
-5	4	7												Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai)	T0 P0 D0 G1		
-5	5	7															
-5	6	8	flod	T texten: någon går dit	Jerusalem	P	dag	P	Tattenai och Setar-Bosenai och Ämbetsmännen,Ämbetsmännen	P		brev*1		Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,Serubbabel)	T0 P0 D0 G1		
-5	7	8										brev*1		Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,Serubbabel)	T0 P0 D0 G1		
-5	8	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	9	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	10	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	11	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	12	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	13	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	14	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	15	8									Tattenai och Setar-Bosenai och Ämbetsmännen			Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,Serubbabel)	T0 P0 D1 G0		
-5	16	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-5	17	8									Tattenai och Setar-Bosenai och Ämbetsmännen						
-6	1	9	stad	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Kores,Nebukadnessar,Harims,Profeten,Judarna,Israels barn,Leviterna,Prästerna,Israel,Asarja,Esra,Hilkia,Kungen,Seraja,Aron,Mose,Sångarna,Prästen,Männen,Folket	P				Over(Mannen,Some(Befalla)) Min(Mannen,1)			
-6	2	9										rulle*1					
-6	3	9												Over(Kores,Some(Befalla)) Min(Kores,1)			
-6	4	9															
-6	5	9												GaTill(Nebukadnessar,Mannen,2.5,false)			subjekt_rattat
-6	6	9									Harims						
-6	7	9									Harims						
-6	8	9									Harims						
-6	9	9									Harims						
-6	10	9									Harims						
-6	11	9									Harims						
-6	12	9									Harims						
-6	13	9															
-6	14	9												Over(Judarna,Some(Bara))	T0 P0 D0 G2		
-6	15	9															
-6	16	9															
-6	17	9										oxe*1,tacka*1,get*1		GaTill(Mannen,Harims,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G1		
-6	18	9										rulle*1					
-6	19	9															
-6	20	9										tacka*1		Over(Leviterna,Some(Ta))	T0 P0 D0 G1		
-6	21	9												GaTill(Prästerna,Harims,2.5,false)	T0 P0 D0 G1		
-6	22	9										bröd*1					
-7	1	9												GaTill(Esra,Harims,1.8,false)	T0 P0 D0 G1		
-7	2	9															
-7	3	9															
-7	4	9															
-7	5	9															
-7	6	9												GaTill(Esra,Harims,1.8,false)	T0 P0 D0 G1		
-7	7	9															
-7	8	9															
-7	9	9															
-7	10	9												Vand(Esra,Männen) Over(Esra,Some(Tala))			subjekt_rattat
-7	11	9										brev*1		GaTill(Esra,Männen,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
-7	12	9									Männen						
-7	13	9									Männen						
-7	14	9									Männen						
-7	15	9									Männen						
-7	16	9									Männen						
-7	17	9									Männen						
-7	18	9									Männen						
-7	19	9									Männen						
-7	20	9									Männen						
-7	21	9									Männen						
-7	22	9									Männen						
-7	23	9									Männen						
-7	24	9									Männen						
-7	25	9									Männen						
-7	26	9									Männen						
-7	27	9															
-7	28	9												GaTill(Kungen,Männen,1.8,false) Kom(Männen)	T0 P0 D0 G2		
-8	1	10	äng	P planens platssort byts	Jerusalem	P	dag	P	Männen,Daniel,Sakarja,Jesaja,Obadja,Johanan,Semaja,Folket,Prästerna	P				Over(Männen,Some(Ge))	T0 P0 D0 G1		
-8	2	10															
-8	3	10															
-8	4	10															
-8	5	10															
-8	6	10															
-8	7	10															
-8	8	10															
-8	9	10															
-8	10	10															
-8	11	10															
-8	12	10															
-8	13	10															
-8	14	10															
-8	15	11	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,Kungen,Esra,Israels barn,Leviterna,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
-8	16	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
-8	17	11												Vand(Sakarja,Männen) Vand(Prästerna,Männen) Over(Prästerna,Some(Ta))	T0 P0 D0 G4		
-8	18	11												Vand(Prästerna,Männen)	T0 P0 D0 G1		
-8	19	11												GaTill(Jesaja,Männen,1.8,false)	T0 P0 D0 G1		
-8	20	11															
-8	21	11												Over(Gud,Some(Be))			subjekt_rattat
-8	22	11												Over(Esra,Some(BeLyft))			subjekt_rattat
-8	23	11												Over(Gud,Some(Be))			
-8	24	11															
-8	25	11										pengar*1,skål*1,säd*1		Over(Prästerna,Some(Ta))	T0 P0 D0 G1		
-8	26	11										pengar*1		Over(Israelsbarn,Some(Ta))	T0 P0 D0 G1		
-8	27	11										skål*1,pengar*1,kruka*1,amfora*1					
-8	28	11										kruka*1,amfora*1,pengar*1		Vand(Israelsbarn,Männen) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G2		
-8	29	11															
-8	30	11										pengar*1,kruka*1,amfora*1		GaTill(Prästerna,Männen,2.5,false)	T0 P0 D0 G1		
-8	31	12	väg	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna	P							
-8	32	13	stad	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästen,Barnen,Israel,Ledarna,Esra,Folket,Prästerna,Egyptierna	P							
-8	33	13										pengar*1,kruka*1,amfora*1					
-8	34	13															
-8	35	13										oxe*1,tacka*1,get*1					
-8	36	13												GaTill(Leviterna,Männen,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
-9	1	13									Ledarna						
-9	2	13									Ledarna						
-9	3	13												Vand(Esra,Männen) Over(Esra,Some(Ge))			subjekt_rattat
-9	4	13												Kom(Esra) Over(Esra,Some(SittaMark))			subjekt_rattat
-9	5	13												GaTill(Leviterna,Männen,1.2,false) Over(Leviterna,Some(Knaboja)) GaTill(Leviterna,Männen,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G2		
-9	6	13									Esra			Vand(Esra,Männen)	T0 P0 D1 G0		
-9	7	13									Esra						
-9	8	13									Esra						
-9	9	13									Esra						
-9	10	13									Esra						
-9	11	13									Esra						
-9	12	13									Esra						
-9	13	13									Esra						
-9	14	13									Esra						
-9	15	13									Esra						
-10	1	14	hus	T texten: någon går dit	Jerusalem	P	dag	P	Esra,Sekanja,Israel,Leviterna,Prästerna,Folket,Juda,Prästen,Jonatan,Leviten,Gedalja,Sönerna,Hanani,Elia,Harims,Semaja,Ismael,Simei,Sångarna,Benaja,Sakarja,Hananja,Johanan,Simeon,Natan,Sara,Josef,Joel	P				Over(Esra,Some(Be)) Min(Esra,-1)	T0 P0 D0 G1		
-10	2	14									Sekanja			Over(Sekanja,Some(Ta)) Vand(Sekanja,Esra)	T0 P0 D2 G0		
-10	3	14									Sekanja						
-10	4	14									Sekanja						
-10	5	14												Over(Esra,None) Vand(Esra,Sekanja) Vand(Folket,Sekanja)	T1 P0 D0 G2		
-10	6	14										bröd*1		GaTill(Esra,Sekanja,1.8,false) Over(Esra,Some(AtaSta)) Min(Esra,-1)	T0 P0 D0 G3		
-10	7	14												Over(Esra,Some(Skrika))			subjekt_rattat
-10	8	14															
-10	9	14															
-10	10	14									Esra			Sova(Esra,false) Over(Esra,None)			
-10	11	14									Esra						
-10	12	14									Folket			Vand(Folket,Esra)	T0 P0 D2 G0		
-10	13	14									Folket						
-10	14	14									Folket						
-10	15	14															
-10	16	14															
-10	17	14															
-10	18	14															
-10	19	14										tacka*1		GaTill(Sönerna,Esra,0.9,false) Over(Sönerna,Some(Ge)) Vand(Sönerna,Esra)	T0 P0 D0 G2		
-10	20	14															
-10	21	14															
-10	22	14															
-10	23	14															
-10	24	14															
-10	25	14															
-10	26	14															
-10	27	14															
-10	28	14															
-10	29	14															
-10	30	14															
-10	31	14															
-10	32	14															
-10	33	14															
-10	34	14															
-10	35	14															
-10	36	14															
-10	37	14															
-10	38	14															
-10	39	14															
-10	40	14															
-10	41	14															
-10	42	14															
-10	43	14															
-10	44	14															
+5	3	6									Tattenai och Setar-Bosenai och Ämbetsmännen			GaTill(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai,1.8,false) Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai)	T0 P0 D2 G0		
+5	4	6												Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,RehumochSimsai)	T0 P0 D0 G1		
+5	5	6															
+5	6	7	flod	T texten: någon går dit	Jerusalem	P	dag	P	Tattenai och Setar-Bosenai och Ämbetsmännen,Ämbetsmännen	P		brev*1		Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,Serubbabel)	T0 P0 D0 G1		
+5	7	7										brev*1		Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,Serubbabel)	T0 P0 D0 G1		
+5	8	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	9	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	10	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	11	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	12	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	13	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	14	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	15	7									Tattenai och Setar-Bosenai och Ämbetsmännen			Vand(TattenaiochSetar-BosenaiochÄmbetsmännen,Serubbabel)	T0 P0 D1 G0		
+5	16	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+5	17	7									Tattenai och Setar-Bosenai och Ämbetsmännen						
+6	1	8	stad	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Kores,Nebukadnessar,Harims,Profeten,Judarna,Israels barn,Leviterna,Prästerna,Israel,Asarja,Esra,Hilkia,Kungen,Seraja,Aron,Mose,Sångarna,Prästen,Männen,Folket	P				Over(Mannen,Some(Befalla)) Min(Mannen,1)			
+6	2	8										rulle*1					
+6	3	8												Over(Kores,Some(Befalla)) Min(Kores,1)			
+6	4	8															
+6	5	8												GaTill(Nebukadnessar,Mannen,2.5,false)			subjekt_rattat
+6	6	8									Harims						
+6	7	8									Harims						
+6	8	8									Harims						
+6	9	8									Harims						
+6	10	8									Harims						
+6	11	8									Harims						
+6	12	8									Harims						
+6	13	8															
+6	14	8												Over(Judarna,Some(Bara))	T0 P0 D0 G2		
+6	15	8															
+6	16	8															
+6	17	8										oxe*1,tacka*1,get*1		GaTill(Mannen,Harims,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G1		
+6	18	8										rulle*1					
+6	19	8															
+6	20	8										tacka*1		Over(Leviterna,Some(Ta))	T0 P0 D0 G1		
+6	21	8												GaTill(Prästerna,Harims,2.5,false)	T0 P0 D0 G1		
+6	22	8										bröd*1					
+7	1	8												GaTill(Esra,Harims,1.8,false)	T0 P0 D0 G1		
+7	2	8															
+7	3	8															
+7	4	8															
+7	5	8															
+7	6	8												GaTill(Esra,Harims,1.8,false)	T0 P0 D0 G1		
+7	7	8															
+7	8	8															
+7	9	8															
+7	10	8												Vand(Esra,Männen) Over(Esra,Some(Tala))			subjekt_rattat
+7	11	8										brev*1		GaTill(Esra,Männen,0.9,false) Over(Esra,Some(Ge))	T0 P0 D0 G1		
+7	12	8									Männen						
+7	13	8									Männen						
+7	14	8									Männen						
+7	15	8									Männen						
+7	16	8									Männen						
+7	17	8									Männen						
+7	18	8									Männen						
+7	19	8									Männen						
+7	20	8									Männen						
+7	21	8									Männen						
+7	22	8									Männen						
+7	23	8									Männen						
+7	24	8									Männen						
+7	25	8									Männen						
+7	26	8									Männen						
+7	27	8															
+7	28	8												GaTill(Kungen,Männen,1.8,false) Kom(Männen)	T0 P0 D0 G2		
+8	1	9	äng	P planens platssort byts	Jerusalem	P	dag	P	Männen,Daniel,Sakarja,Jesaja,Obadja,Johanan,Semaja,Folket,Prästerna	P				Over(Männen,Some(Ge))	T0 P0 D0 G1		
+8	2	9															
+8	3	9															
+8	4	9															
+8	5	9															
+8	6	9															
+8	7	9															
+8	8	9															
+8	9	9															
+8	10	9															
+8	11	9															
+8	12	9															
+8	13	9															
+8	14	9															
+8	15	10	flod	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Semaja,Natan,Sakarja,Israel,Matteus,Jesaja,Kungen,Esra,Israels barn,Leviterna,Folket,Soldaterna	P				Over(Semaja,Some(SittaMark)) GaTill(Prästerna,Männen,0.9,false) Over(Prästerna,Some(Ge))	T0 P0 D0 G2		
+8	16	10												Vand(Prästerna,Männen)	T0 P0 D0 G1		
+8	17	10												Vand(Sakarja,Männen) Vand(Prästerna,Männen) Over(Prästerna,Some(Ta))	T0 P0 D0 G4		
+8	18	10												Vand(Prästerna,Männen)	T0 P0 D0 G1		
+8	19	10												GaTill(Jesaja,Männen,1.8,false)	T0 P0 D0 G1		
+8	20	10															
+8	21	10												Over(Gud,Some(Be))			subjekt_rattat
+8	22	10												Over(Esra,Some(BeLyft))			subjekt_rattat
+8	23	10												Over(Gud,Some(Be))			
+8	24	10															
+8	25	10										pengar*1,skål*1,säd*1		Over(Prästerna,Some(Ta))	T0 P0 D0 G1		
+8	26	10										pengar*1		Over(Israelsbarn,Some(Ta))	T0 P0 D0 G1		
+8	27	10										skål*1,pengar*1,kruka*1,amfora*1					
+8	28	10										kruka*1,amfora*1,pengar*1		Vand(Israelsbarn,Männen) GaTill(Israelsbarn,Männen,0.9,false) Over(Israelsbarn,Some(Ge))	T0 P0 D0 G2		
+8	29	10															
+8	30	10										pengar*1,kruka*1,amfora*1		GaTill(Prästerna,Männen,2.5,false)	T0 P0 D0 G1		
+8	31	11	väg	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna	P							
+8	32	12	stad	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästen,Barnen,Israel,Ledarna,Esra,Folket,Prästerna,Egyptierna	P							
+8	33	12										pengar*1,kruka*1,amfora*1					
+8	34	12															
+8	35	12										oxe*1,tacka*1,get*1					
+8	36	12												GaTill(Leviterna,Männen,0.9,false) Over(Leviterna,Some(Ge))	T0 P0 D0 G1		
+9	1	12									Ledarna						
+9	2	12									Ledarna						
+9	3	12												Vand(Esra,Männen) Over(Esra,Some(Ge))			subjekt_rattat
+9	4	12												Kom(Esra) Over(Esra,Some(SittaMark))			subjekt_rattat
+9	5	12												GaTill(Leviterna,Männen,1.2,false) Over(Leviterna,Some(Knaboja)) GaTill(Leviterna,Männen,0.8,false) Over(Leviterna,Some(Rora))	T0 P0 D0 G2		
+9	6	12									Esra			Vand(Esra,Männen)	T0 P0 D1 G0		
+9	7	12									Esra						
+9	8	12									Esra						
+9	9	12									Esra						
+9	10	12									Esra						
+9	11	12									Esra						
+9	12	12									Esra						
+9	13	12									Esra						
+9	14	12									Esra						
+9	15	12									Esra						
+10	1	13	hus	T texten: någon går dit	Jerusalem	P	dag	P	Esra,Sekanja,Israel,Leviterna,Prästerna,Folket,Juda,Prästen,Jonatan,Leviten,Gedalja,Sönerna,Hanani,Elia,Harims,Semaja,Ismael,Simei,Sångarna,Benaja,Sakarja,Hananja,Johanan,Simeon,Natan,Sara,Josef,Joel	P				Over(Esra,Some(Be)) Min(Esra,-1)	T0 P0 D0 G1		
+10	2	13									Sekanja			Over(Sekanja,Some(Ta)) Vand(Sekanja,Esra)	T0 P0 D2 G0		
+10	3	13									Sekanja						
+10	4	13									Sekanja						
+10	5	13												Over(Esra,None) Vand(Esra,Sekanja) Vand(Folket,Sekanja)	T1 P0 D0 G2		
+10	6	13										bröd*1		GaTill(Esra,Sekanja,1.8,false) Over(Esra,Some(AtaSta)) Min(Esra,-1)	T0 P0 D0 G3		
+10	7	13												Over(Esra,Some(Skrika))			subjekt_rattat
+10	8	13															
+10	9	13															
+10	10	13									Esra			Sova(Esra,false) Over(Esra,None)			
+10	11	13									Esra						
+10	12	13									Folket			Vand(Folket,Esra)	T0 P0 D2 G0		
+10	13	13									Folket						
+10	14	13									Folket						
+10	15	13															
+10	16	13															
+10	17	13															
+10	18	13															
+10	19	13										tacka*1		GaTill(Sönerna,Esra,0.9,false) Over(Sönerna,Some(Ge)) Vand(Sönerna,Esra)	T0 P0 D0 G2		
+10	20	13															
+10	21	13															
+10	22	13															
+10	23	13															
+10	24	13															
+10	25	13															
+10	26	13															
+10	27	13															
+10	28	13															
+10	29	13															
+10	30	13															
+10	31	13															
+10	32	13															
+10	33	13															
+10	34	13															
+10	35	13															
+10	36	13															
+10	37	13															
+10	38	13															
+10	39	13															
+10	40	13															
+10	41	13															
+10	42	13															
+10	43	13															
+10	44	13															

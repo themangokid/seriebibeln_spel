@@ -11,13 +11,28 @@ pub const DATA: &str = "../../bibel/data";
 /// en rad per vers: (kapitel, vers, delar = (\"ber\"|\"tal\", talare, text))
 pub use crate::manus::Rad;
 
+/// Bibeltexten och talarna läses en gång per körning, inte en gång per bok (2026-12-22): de ändras aldrig medan ett program kör
+fn text() -> Result<&'static str, String> {
+    static T: std::sync::OnceLock<Result<String, String>> = std::sync::OnceLock::new();
+    T.get_or_init(|| std::fs::read_to_string(format!("{DATA}/verser.tsv")).map_err(|e| format!("verser.tsv: {e}"))).as_deref().map_err(|e| e.clone())
+}
+/// bokens rader i verser.tsv, i ordning
+fn bokens(bok: &str) -> Result<&'static [&'static str], String> {
+    static T: std::sync::OnceLock<std::collections::HashMap<&'static str, Vec<&'static str>>> = std::sync::OnceLock::new();
+    let t = text()?;
+    Ok(T.get_or_init(|| { let mut m: std::collections::HashMap<&'static str, Vec<&'static str>> = Default::default(); for l in t.lines() { m.entry(l.split('\t').next().unwrap_or("")).or_default().push(l); } m }).get(bok).map(|v| v.as_slice()).unwrap_or(&[]))
+}
+type Talare = std::collections::HashMap<(String, u32, u32), Vec<String>>;
+fn talarna() -> Result<&'static Talare, String> {
+    static T: std::sync::OnceLock<Result<Talare, String>> = std::sync::OnceLock::new();
+    T.get_or_init(|| delning::las_talare(DATA, "lib").map(|t| delning::talare_per_vers(&t))).as_ref().map_err(|e| e.clone())
+}
+
 /// verserna i [fran, till] ur boken. Läser från bokens början så att repliker som fortsätter över versgränser delas rätt.
 pub fn rader(bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Vec<Rad>, String> {
-    let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).map_err(|e| format!("verser.tsv: {e}"))?;
-    let talare = delning::las_talare(DATA, "lib")?;
-    let tal = delning::talare_per_vers(&talare);
+    let (verser, tal) = (bokens(bok)?, talarna()?);
     let (mut ut, mut fort) = (vec![], None::<String>);
-    for l in verser.lines() {
+    for l in verser {
         let c: Vec<&str> = l.split('\t').collect();
         if c.len() < 4 || c[0] != bok { continue; }
         let (k, v): (u32, u32) = (c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0));
@@ -54,8 +69,8 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
     let rader_nb: Vec<_> = crate::namnbyten::i_bok(bok).collect();
     if !rader_nb.is_empty() {
         let mut roller: Vec<&str> = rader_nb.iter().map(|r| r.roll).collect(); roller.sort(); roller.dedup();
-        let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
-        for l in verser.lines() {
+        let verser = bokens(bok).unwrap_or(&[]);
+        for l in verser {
             let c: Vec<&str> = l.split('\t').collect();
             if c.len() < 4 || c[0] != bok { continue; }
             let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
@@ -115,8 +130,8 @@ pub fn plan(bok: &str) -> std::collections::HashMap<(u32, u32), crate::manus::Pl
         }
     }
     // namnen i texten → personens roll (en figur per person, också för namn som regissören läser ur texten)
-    let verser = std::fs::read_to_string(format!("{DATA}/verser.tsv")).unwrap_or_default();
-    for l in verser.lines() {
+    let verser = bokens(bok).unwrap_or(&[]);
+    for l in verser {
         let c: Vec<&str> = l.split('\t').collect();
         if c.len() < 4 || c[0] != bok { continue; }
         let (Ok(k), Ok(v)) = (c[1].parse::<u32>(), c[2].parse::<u32>()) else { continue };
@@ -175,10 +190,11 @@ pub fn person(bok: &str, k: u32, v: u32, namn: &str) -> String { person_i(tabell
 /// namnen i versens text som persontabellen gör till en annan roll: (namnet, rollnamnet). Namnet räknas som ord
 /// ("Johannes" men inte "Johannesbrevet"); ett längre namn som står i texten ("Johannes döparen") går före.
 pub fn namn_i(bok: &str, k: u32, v: u32, text: &str) -> Vec<(String, String)> {
+    static PER_BOK: std::sync::OnceLock<std::collections::HashMap<String, Vec<String>>> = std::sync::OnceLock::new();
+    let per_bok = PER_BOK.get_or_init(|| { let mut m: std::collections::HashMap<String, Vec<String>> = Default::default(); for (b, n) in tabell().keys() { m.entry(b.clone()).or_default().push(n.clone()); } m });
     let ord: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     let mut ut = vec![];
-    for (b, namn) in tabell().keys() {
-        if b != bok { continue; }
+    for namn in per_bok.get(bok).into_iter().flatten() {
         let nw: Vec<&str> = namn.split_whitespace().collect();
         if !ord.windows(nw.len()).any(|w| w == nw.as_slice()) { continue; }
         let r = person(bok, k, v, namn);

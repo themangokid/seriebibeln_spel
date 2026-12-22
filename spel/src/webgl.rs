@@ -37,7 +37,7 @@ impl Gl {
     /// ändrats (figurer i rörelse, block nära kameran) läses och styckas. Förut lästes hela bilden varje bildruta.
     pub fn bygg(&mut self, bild: &str) {
         self.horn.clear(); self.index.clear();
-        self.tid_nya = 0.0; self.nya = 0; self.bild_nr += 1;
+        self.tid_nya = 0.0; self.nya = 0; self.bild_nr += 1; VANTAR.store(0, std::sync::atomic::Ordering::Relaxed);
         #[cfg(not(target_arch = "wasm32"))] let t0 = std::time::Instant::now();
         // (2026-12-09) bilden delas i ett svep över '<' (memchr), och samtidigt märks delarna med definitioner: förut
         // söktes hela texten (500 kB) igenom sex gånger med strängsökning, 9 % av tiden
@@ -90,7 +90,7 @@ impl Gl {
                 let (a, b) = (it.next().unwrap_or(0), it.next().unwrap_or(0));
                 for p in poster.get(a..b).unwrap_or(&[]) {
                     let mat = mul6(&fl, &p.mat);
-                    if !self.rita_kand(p.nyckel, &mat, n) {
+                    if !self.rita_kand(p.nyckel, &mat, n) && self.far_skapa() {
                         if let Some((st, farg, bredd)) = &p.streck { self.skapa_streck(p.nyckel, st, *farg, *bredd, &mat, n); }
                         else if let Some(text) = &p.text { self.skapa(p.nyckel, text, &mat, skala_av(&mat), n); }
                     }
@@ -113,7 +113,7 @@ impl Gl {
                 self.minne.insert(hd, (nyckel, t, skala)); (nyckel, t, skala) } };
             let mat = mul6(&fl, &t);
             if fl == [0.0; 6] { if self.fast_bild != n { self.fast_bild = n; self.fast.clear(); } self.fast.insert(nyckel); }
-            if !self.rita_kand(nyckel, &mat, n) {
+            if !self.rita_kand(nyckel, &mat, n) && self.far_skapa() {
                 let utan: std::borrow::Cow<str> = match egen_transform(d).map(|x| x.1) { Some((b0, b1)) => format!("{b0}{b1}").into(), None => d.into() };
                 self.skapa(nyckel, &utan, &mat, skala, n);
             }
@@ -370,6 +370,21 @@ impl Arena {
     }
 }
 #[test] fn arena_prov() { let mut a = Arena::ny(10); let x = a.ta(4); let y = a.ta(4); let z = a.ta(5); assert_eq!((x, y, z), (0, 4, 8)); assert_eq!(a.kap, 20); a.ge(4, 4); a.ge(0, 4); assert_eq!(a.fri, vec![(0, 8), (13, 7)]); a.ge(8, 5); assert_eq!(a.fri, vec![(0, 20)]); }
+/// Mjukt scenbyte (2026-12-22): scenen byts när bilden är helt svart. Då läggs den nya platsens former in några i taget i stället för
+/// 100–190 (900 kB) i en enda bildruta, och intoningen börjar när alla är på plats (Spel::steg). Inget som syns hoppas över: det är svart.
+pub static SVART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub static VANTAR: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+const PER_BILD: usize = 14; const HORN_PER_BILD: usize = 60_000 / 20;
+impl Gl {
+    /// får en ny form göras i den här bilden? (i svart: högst PER_BILD former och ungefär 60 kB)
+    fn far_skapa(&self) -> bool {
+        use std::sync::atomic::Ordering::Relaxed;
+        if !SVART.load(Relaxed) { return true; }
+        let horn: usize = self.nya_delar.iter().filter_map(|k| self.delnat.get(k)).map(|d| d.0.horn.len() / 5).sum();
+        if self.nya_delar.len() < PER_BILD && horn < HORN_PER_BILD { return true; }
+        VANTAR.fetch_add(1, Relaxed); false
+    }
+}
 impl Gl { /** hur många formers trianglar som är sparade (prov) */ pub fn antal_former(&self) -> usize { self.nat.len() } }
 
 /// en sluten, konvex form med en enda delbana → solfjäder av trianglar i `p` och `idx` (false: lyon får göra det)

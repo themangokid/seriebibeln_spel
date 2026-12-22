@@ -39,10 +39,12 @@ impl Pose {
 /// Rörelser som tidsfunktioner (t i sekunder, fas 0..1 för cykler)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora, AtaSta, LiggaTillBords, BeLyft, Prostrera, BaraAxel, BaraHuvud,
-    Huka, HukaGa, Krypa, LiggaMage, Sova, Bunden, Stota, Vinka, Simma, Falla, Kasta, Landa, Lyfta }
+    Huka, HukaGa, Krypa, LiggaMage, Sova, Bunden, Stota, Vinka, Simma, Falla, Kasta, Landa, Lyfta,
+    /// på korset: armarna rakt ut åt båda hållen, huvudet sänkt. Korset och blodet ritas av docka::rita
+    Korsfast }
 /// alla rörelser (kontaktarket `verk led`)
-pub const ALLA_KLIPP: [Klipp; 39] = [Klipp::Sta, Klipp::Ga, Klipp::Springa, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Ligga, Klipp::Befalla, Klipp::Tala, Klipp::Be, Klipp::Rad, Klipp::Skrika, Klipp::Vacka, Klipp::Hoppa, Klipp::Peka, Klipp::Ge, Klipp::Ta, Klipp::Bara, Klipp::Ata, Klipp::Rora, Klipp::AtaSta, Klipp::LiggaTillBords, Klipp::BeLyft, Klipp::Prostrera, Klipp::BaraAxel, Klipp::BaraHuvud,
-    Klipp::Huka, Klipp::HukaGa, Klipp::Krypa, Klipp::LiggaMage, Klipp::Sova, Klipp::Bunden, Klipp::Stota, Klipp::Vinka, Klipp::Simma, Klipp::Falla, Klipp::Kasta, Klipp::Landa, Klipp::Lyfta];
+pub const ALLA_KLIPP: [Klipp; 40] = [Klipp::Sta, Klipp::Ga, Klipp::Springa, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Ligga, Klipp::Befalla, Klipp::Tala, Klipp::Be, Klipp::Rad, Klipp::Skrika, Klipp::Vacka, Klipp::Hoppa, Klipp::Peka, Klipp::Ge, Klipp::Ta, Klipp::Bara, Klipp::Ata, Klipp::Rora, Klipp::AtaSta, Klipp::LiggaTillBords, Klipp::BeLyft, Klipp::Prostrera, Klipp::BaraAxel, Klipp::BaraHuvud,
+    Klipp::Huka, Klipp::HukaGa, Klipp::Krypa, Klipp::LiggaMage, Klipp::Sova, Klipp::Bunden, Klipp::Stota, Klipp::Vinka, Klipp::Simma, Klipp::Falla, Klipp::Kasta, Klipp::Landa, Klipp::Lyfta, Klipp::Korsfast];
 
 fn p(arm: [[f32; 3]; 2], ben: [[f32; 3]; 2], kropp: f32, hy: f32) -> Pose { Pose { arm, ben, kropp, hy, planta: true, ..Default::default() } }
 
@@ -96,6 +98,7 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         // (i bild från sidan: sitter på marken/bädden, överkroppen lutad bakåt, bakre armen stöder mot underlaget)
         Klipp::LiggaTillBords => { let mut q = p([[30.0 + (t * 2.0).sin().max(0.0) * 25.0, -115.0, 0.0], [-35.0, 5.0, 0.0]], [[85.0, 15.0, 0.0], [80.0, 25.0, 0.0]], -32.0, -84.0); q.hals = 30.0; q.planta = false; q }
         // be stående med lyfta händer och blicken uppåt (1 Tim 2:8, Joh 17:1)
+        Klipp::Korsfast => { let mut q = p([[102.0, 0.0, 0.0], [-102.0, 0.0, 0.0]], [[7.0, 14.0, 42.0], [3.0, 12.0, 42.0]], 0.0, andas * 0.4); q.hals = 26.0 + andas; q.planta = false; q }
         Klipp::BeLyft => { let mut q = p([[155.0, -20.0, 0.0], [125.0, -30.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], -5.0, 0.0); q.hals = -18.0; q }
         // falla ner på sitt ansikte: på knä, överkroppen ner mot marken, armarna framåt på marken
         // (sitter på hälarna, böjer sig fram tills pannan nästan når marken, händerna i marken framför)
@@ -218,6 +221,8 @@ pub struct Utseende {
     pub hud: &'static str, pub har: &'static str, pub frisyr: Frisyr, pub skagg: bool,
     pub tunika: &'static str, pub mantel: Option<&'static str>, pub balte: &'static str, pub trasor: bool, pub alder: f32,
     pub huvud: Huvud, pub kvinna: bool,
+    /// en av KLAD målad docka i stället för figuren ur delarna ovan (src/docka.rs), och hennes storlek mot verkligheten
+    pub docka: crate::docka::Docka, pub storlek: f32,
 }
 /// Huvudbonad: huvudduk (män), slöja (kvinnor), krona (kungar, drottningar), hjälm (soldater)
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -332,6 +337,7 @@ fn morkare(c: &str, k: f32) -> String {
 
 /// Ritar en person. `x, y` = fötternas skärmläge, `k` = px per cm, `vand` = ±1. `mantel_slap` = mantelns eftersläpning (cm).
 pub fn rita_person(s: &mut String, u: &Utseende, pose: &Pose, x: f32, y: f32, k: f32, vand: f32, a: &Ansikte, mantel_slap: f32, lw: f32) {
+    if crate::docka::rita_om(s, u, pose, x, y, k, vand, a, mantel_slap, lw) { return; }
     let l = leder(pose);
     let sk = |q: (f32, f32)| (x + q.0 * k * vand, y - q.1 * k);
     let hud_b = morkare(u.hud, 0.86);
@@ -501,6 +507,12 @@ pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f3
         Huvud::Krona => { s.push_str(r##"<path d="M-9 -10L-9 -17L-5 -13L-1 -19L3 -13L7 -17L7 -9Q0 -12 -9 -10Z" fill="#e0b23a"/>"##); }
         Huvud::Hjalm => { s.push_str(r##"<path d="M-11 0Q-12 -15 0 -15Q11 -15 11 -3L7 -4Q0 -7 -6 -2L-7 4Z" fill="#8a8a86"/><path d="M-8 -14Q0 -22 8 -14" fill="none" stroke="#a8322a" stroke-width="3"/>"##); }
     }
+    rita_ansikte(s, har, a, lwl);
+    s.push_str("</g>");
+}
+
+/// det levande i ansiktet: öga, ögonbryn och mun, i huvudets koordinater (också dockornas, src/docka.rs)
+pub fn rita_ansikte(s: &mut String, har: &str, a: &Ansikte, lwl: f32) {
     // öga, ögonbryn
     if a.blink || a.sover { w!(s, r#"<path d="M4 -2Q6 -0.5 8 -2" fill="none"/>"#); }
     else {
@@ -521,7 +533,6 @@ pub fn rita_huvud(s: &mut String, u: &Utseende, x: f32, y: f32, k: f32, vand: f3
         _ => if a.min < 0 { r#"<path d="M5.6 8.2Q7.5 7 9.4 8.2" fill="none"/>"# } else { r#"<path d="M5.6 7.6Q7.5 8.6 9.4 7.4" fill="none"/>"# },
     };
     s.push_str(mun);
-    s.push_str("</g>");
 }
 
 /// Ett svin: kropp, huvud med tryne, fyra ben i trav (diagonala par), knorr.
@@ -558,7 +569,7 @@ mod lagertest {
     /// underbenen syns; den närmre armen ritas efter huvudet.
     #[test]
     fn ben_under_tunikan_arm_framfor() {
-        let u = Utseende { hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
+        let u = Utseende { docka: Default::default(), storlek: 1.0, hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
         let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
         for k in [Klipp::Sta, Klipp::Ga, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Prostrera, Klipp::LiggaTillBords] {
             let mut s = String::new();
@@ -575,7 +586,7 @@ mod lagertest {
     /// Huvudets skala avrundas inte till en decimal (då ändrade huvudet storlek i hopp när kameran zoomade)
     #[test]
     fn huvudet_foljer_zoomen_mjukt() {
-        let u = Utseende { hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
+        let u = Utseende { docka: Default::default(), storlek: 1.0, hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
         let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
         let mut s = String::new();
         rita_huvud(&mut s, &u, 0.0, 0.0, 0.437, 1.0, 0.0, &a, 1.0);

@@ -32,6 +32,59 @@ pub fn meningar(t: &str) -> Vec<String> {
 /// är en del av repliken, inte en berättande inledning.
 pub fn tilltal(m: &str) -> bool { m.split(|c: char| !c.is_alphanumeric()).any(|w| PRON.contains(&w.to_lowercase().as_str())) }
 
+/// Den som inledningen säger talar ("Då sa Samuel:", "ropade HERRENS ängel till honom … och sa:"), om det är en av versens talare.
+/// Aldrig den som talet riktas till ("frågade Jesus" efter "de" eller "och", "sa till Petrus").
+pub fn inledd<'a>(m: &str, tal: &'a [String]) -> Option<&'a String> {
+    const TAL: &[&str] = &["sa", "sade", "säger", "svarade", "ropade", "frågade", "talade", "bad", "befallde", "genmälde", "utropade"];
+    const EJ: &[&str] = &["till", "åt", "för", "mot", "med", "om", "på", "hos", "av", "från", "efter", "att", "honom", "henne", "dem"];
+    const LEDER: &[&str] = &["då", "och", "men", "sedan", "så", "därefter", "nu", "därför"];
+    let l = m.to_lowercase(); let o: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    // talarens namn på plats j: hela namnet ("de skriftlärda" räcker med sista ordet) eller obestämd form ("ängel" för Ängeln)
+    let ar = |j: usize| -> Option<&'a String> { let w = *o.get(j)?; if w.chars().count() < 3 { return None; } tal.iter().find(|t| { let n = t.to_lowercase();
+        n.split(|c: char| !c.is_alphanumeric()).filter(|x| x.chars().count() > 2 && !matches!(*x, "och" | "den" | "män" | "kung" | "gud")).any(|x| x == w || (w.chars().count() > 4 && x.strip_prefix(w).map_or(false, |r| matches!(r, "n" | "en" | "et" | "na" | "a")))) || (n == "jesus" && w == "herren" && !tal.iter().any(|x| x == "Gud")) || (n == "gud" && matches!(w, "herren" | "gud") && !o.get(j + 1).map_or(false, |x| x.starts_with("ängel"))) }) };
+    let verb: Vec<usize> = (0..o.len()).filter(|&i| TAL.contains(&o[i])).collect();
+    for &v in verb.iter().rev() {
+        // "Samuel sa", "Jesus svarade"
+        if v > 0 { if let Some(t) = ar(v - 1) { if v < 2 || !EJ.contains(&o[v - 2]) && !(v > 2 && TAL.contains(&o[v - 2])) { return Some(t); } } }
+        // "sa Samuel", "svarade översteprästerna", "ropade HERRENS ängel" – men inte "de frågade Jesus", "kom fram och frågade Jesus"
+        let fore = if v > 0 { o[v - 1] } else { "" };
+        if matches!(fore, "han" | "hon" | "de" | "som" | "jag") || (fore == "och" && matches!(o[v], "frågade" | "bad" | "befallde" | "svarade")) { continue; }
+        for j in v + 1..(v + 3).min(o.len()) { if EJ.contains(&o[j]) || matches!(o[j], "han" | "hon" | "de") { break; } if let Some(t) = ar(j) { return Some(t); } }
+    }
+    // "Men Petrus tog honom avsides och sa:", "Då gick Petrus fram och sa:": namnet först i meningen eller direkt efter dess första verb
+    let j0 = o.iter().take_while(|w| LEDER.contains(w)).count();
+    if verb.is_empty() { return None; }
+    if let Some(t) = ar(j0) { return Some(t); }
+    if j0 > 0 && o.get(j0).map_or(false, |w| !matches!(*w, "han" | "hon" | "de" | "den" | "det" | "när" | "att" | "i" | "på") && !EJ.contains(w)) { if let Some(t) = ar(j0 + 1) { return Some(t); } }
+    None
+}
+/// Talarna i textens ordning (2026-12-22, 1 Mos 22:11: talardatan följer den engelska textens ordning, 75 av 187 prövbara repliker satt
+/// på fel person): den som inledningen nämner får repliken, de andra talarna i versen får resten i datans ordning.
+fn i_textens_ordning(delar: &mut [(String, String, String)], tal: &[String], fortsatter: Option<&str>) {
+    if tal.iter().all(|t| *t == tal[0]) { return; }
+    let nr: Vec<usize> = (0..delar.len()).filter(|&i| delar[i].0 == "tal").collect();
+    // en enda replik utan inledning (profeterna): datans talare gäller, utom när repliken själv säger det ("säger HERREN": Gud;
+    // "Så säger HERREN": den som bär fram det) eller Gud redan talar sedan versen före
+    if nr.len() == 1 && nr[0] == 0 {
+        let l = delar[0].2.to_lowercase(); let gud = tal.iter().find(|t| *t == "Gud"); let annan = tal.iter().find(|t| *t != "Gud");
+        let vem = if l.trim_start().starts_with("så säger h") { annan } else if l.contains("säger herren") || fortsatter == Some("Gud") { gud } else { None };
+        if let Some(v) = vem { delar[0].1 = v.clone(); }
+        return;
+    }
+    let sagt: Vec<Option<String>> = nr.iter().map(|&i| if i == 0 { fortsatter.filter(|f| tal.iter().any(|t| t == f)).map(String::from) } else { meningar(&delar[i - 1].2).last().and_then(|m| inledd(m, tal)).cloned() }).collect();
+    if sagt.iter().all(|s| s.is_none()) { return; }
+    let mut pool: Vec<String> = tal.to_vec();
+    for s in sagt.iter().flatten() { if let Some(p) = pool.iter().position(|t| t == s) { pool.remove(p); } }
+    let mut forra: Option<String> = None;
+    for (n, &i) in nr.iter().enumerate() {
+        let vem = match &sagt[n] { Some(s) => s.clone(), None => {
+            let nasta = sagt.get(n + 1).cloned().flatten();
+            let p = pool.iter().position(|t| Some(t) != forra.as_ref() && Some(t) != nasta.as_ref()).or(if pool.is_empty() { None } else { Some(0) });
+            match p { Some(p) => pool.remove(p), None => tal.iter().find(|t| Some(*t) != forra.as_ref()).cloned().unwrap_or_else(|| delar[i].1.clone()) } } };
+        delar[i].1 = vem.clone(); forra = Some(vem);
+    }
+}
+
 /// (delar, talare som fortsätter in i nästa vers). `tal` = versens talare i ordning.
 /// `nasta_samma`: nästa vers har samma talare – då är en lång replik (t.ex. en liknelse i dåtid) inte slut i den här versen.
 pub fn dela(text: &str, tal: &[String], fortsatter: Option<&str>, nasta_samma: bool) -> (Vec<(String, String, String)>, Option<String>) {
@@ -60,8 +113,11 @@ pub fn dela(text: &str, tal: &[String], fortsatter: Option<&str>, nasta_samma: b
         }
         i_tal = None;
         if let Some(d) = delar.last_mut().filter(|d| d.0 == "ber") { d.2.push_str(&m); } else { delar.push(("ber".into(), String::new(), m.clone())); }
-        if mt.ends_with(':') { if let Some(vem) = kvar.pop() { i_tal = Some(vem); } }
+        if mt.ends_with(':') { if let Some(vem) = kvar.pop() { i_tal = Some(vem); } else if let (true, Some(vem)) = (tal.len() > 1, inledd(mt, tal)) { i_tal = Some(vem.clone()); } }
     }
+    i_textens_ordning(&mut delar, tal, fortsatter);
+    // den som fortsätter i nästa vers är den som talade sist, inte den som stod sist i datan
+    if i_tal.is_some() { if let Some(d) = delar.last().filter(|d| d.0 == "tal") { i_tal = Some(d.1.clone()); } }
     (delar, i_tal)
 }
 

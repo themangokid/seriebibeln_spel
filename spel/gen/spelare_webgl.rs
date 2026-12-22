@@ -75,7 +75,8 @@ function glRita() {
     // viewBox 1280 × 720 mitt i rutan (som SVG:n), skarpt på skärmar med högre upplösning
     var k = Math.min(r.width / 1280, r.height / 720); var bw = 1280 * k, bh = 720 * k;
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
-    var dpr = (window.devicePixelRatio || 1) * glSkala; var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
+    // 2026-12-22: aldrig fler bildpunkter än i 144-versionen (17e5700), där bilden var högst 1280 bred; större fönster sträcker bilden
+    var dpr = (window.devicePixelRatio || 1) * glSkala * Math.min(1, 1280 / bw); var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; if (glEx.gl_pixlar) glEx.gl_pixlar(W / 1280); }
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
@@ -148,16 +149,28 @@ function provSkylt(text) {
 // (2026-12-10) upplösningen följer grafikkortet: blir för många bilder sena (grafikkortet hinner inte) ritas duken med
 // färre bildpunkter, ner till sidans egna (CSS-)bildpunkter och sedan högst till 75 %; finns det marginal går den upp igen.
 // Allt ritas fortfarande – bara skärpan ändras. Mätprovet kör alltid i full upplösning.
-var glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0;
+// (2026-12-22) sent räknas mot SKÄRMENS takt: den snabbaste som setts. Förut mot takten just nu – kom varannan bild för sent
+// (144 → 72) såg 72 ut som skärmens egen takt, inget var sent och bildtakten satt fast på 60–70. Hjälper inte lägre skärpa
+// är det skärmen som bytt takt (60 Hz, strömspar) eller processorn: då gäller den nya takten, i full skärpa.
+var glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0, glSkTakt = 0, glSkBotten = 0, glSkVanta = 6, glSkHojd = false;
 function glSkalaBild(t) {
-  if (glSkT) { glSkPer.push(t - glSkT); } glSkT = t;
+  if (glSkT && t - glSkT < 250) { glSkPer.push(t - glSkT); } glSkT = t;
   if (glSkPer.length < 72) { return; }
-  var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.2)];
-  var sena = glSkPer.filter(function (d) { return d > takt * 1.6; }).length / glSkPer.length; glSkPer = [];
+  var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.5)];
+  if (!glSkTakt || takt < glSkTakt) { glSkTakt = takt; }
+  var sena = glSkPer.filter(function (d) { return d > glSkTakt * 1.6; }).length / glSkPer.length; glSkPer = [];
   var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1 / dpr); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
   if (glEx && typeof glEx.prov_steg === "function" && glEx.prov_steg() >= -2) { glSkala = 1; return; }
-  if (sena > 0.08 && glSkala > golv) { glSkala = Math.max(golv, glSkala * 0.85); glSkVila = 0; }
-  else if (sena < 0.01) { glSkVila += 1; if (glSkVila >= 6 && glSkala < 1) { glSkala = Math.min(1, glSkala * 1.1); glSkVila = 0; } }
+  if (sena > 0.08) {
+    glSkVila = 0;
+    // blev det sent direkt efter en höjning: vänta dubbelt så länge till nästa försök, så att skärpan inte går upp och ner
+    if (glSkHojd) { glSkVanta = Math.min(240, glSkVanta * 2); glSkHojd = false; }
+    if (glSkala > golv) { glSkala = Math.max(golv, glSkala * 0.85); glSkBotten = 0; }
+    else { glSkBotten += 1; if (glSkBotten >= 8 && takt > glSkTakt * 1.3) { glSkTakt = takt; glSkBotten = 0; glSkala = 1; } }
+  } else if (sena < 0.01) {
+    glSkVila += 1; glSkBotten = 0; if (glSkVila >= 2) { glSkHojd = false; }
+    if (glSkVila >= glSkVanta && glSkala < 1) { glSkala = Math.min(1, glSkala * 1.1); glSkVila = 0; glSkHojd = true; }
+  }
 }
 function glProvBild(t, wasm, rit) {
   glLoggBild(t, wasm, rit); glSkalaBild(t);
@@ -256,7 +269,7 @@ let krokar = [
     ("var ex = r.instance.exports;", "var ex = r.instance.exports; glStart(ex);"),
     // WebGL läser bildens text direkt i wasm-minnet: sidan gör ingen JS-sträng av den (470 kB per bild i stressbanan, skräp)
     ("var s = text(); var t1 = performance.now();", "var s = glPa ? \"\" : text(); var t1 = performance.now();"),
-    ("var delar = s.split(\"<!--lager-->\");", "if (glPa) { glRita(); } else { var delar = s.split(\"<!--lager-->\");"),
+    ("var delar = s.split(\"<!--lager-->\");", "if (glPa) { if (!titel_tacker()) { glRita(); } } else { var delar = s.split(\"<!--lager-->\");"),
     ("matt.per[li] = matt.per[li] + 1; } }", "matt.per[li] = matt.per[li] + 1; } } }"),
     ("button id=\"ovning\"", "button id=\"matprov\">Mätprov (fps, ca 2,5 min)</button><button id=\"ovning\""),
     ("document.getElementById(\"ovning\").addEventListener(", "document.getElementById(\"matprov\").addEventListener(\"click\", function () { meny.style.display = \"none\"; ex.prov_start(); fyll_kapitel(); spela(false); bana = true; }); document.getElementById(\"ovning\").addEventListener("),

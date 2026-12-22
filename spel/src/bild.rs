@@ -51,6 +51,7 @@ pub const DEL: &str = "<!--del-->";
 fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
+    if v.dockscen.is_some() { return rita_dockscen(v, k, bubblor, tona); }
     let mut s = String::with_capacity(120_000);
     cache_ny_bild(); poster_ny_bild();
     let mut t_m = Matt::ny();
@@ -66,6 +67,9 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // rört sig byts (förut ett enda stycke som skrevs om varje bild när molnen drev)
     s.push_str(DEL);
     if kv > 0.3 && storm < 0.5 { if let Some((x, y, _)) = k.proj(v3(k.pos.x - 60.0, 14.0, -300.0)) { w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#ffd38a" opacity=".9"/>"##, N(x), N(y), N(w_ * 0.035)); } }
+    // stjärnan över Betlehem (Matt 2:2–10)
+    if v.stjarna { if let Some((x, y, _)) = k.proj(v3(k.pos.x + 48.0, 62.0, -300.0)) { let r = w_ * 0.03; let mut d = String::new(); for i in 0..16 { let a = i as f32 * std::f32::consts::PI / 8.0; let l = if i % 2 == 1 { 0.16 } else if i % 4 == 0 { 1.0 } else { 0.45 }; let l = if i == 8 { 2.1 } else { l }; w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(x + a.sin() * r * l), N(y - a.cos() * r * l)); } w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#fff3c0" opacity=".28"/><path d="{d}Z" fill="#fff8dc"/>"##, N(x), N(y), N(r * 0.9)); } }
+    s.push_str(DEL);
     // moln: förankrade i världen och drivande med vinden (forankrat::moln) – projektionen ger parallaxen, längst bort först
     let mut molnen = crate::forankrat::moln(k, tq, storm); molnen.sort_by(|a, b| a.1.z.total_cmp(&b.1.z));
     for (i, p, bx, by) in molnen {
@@ -100,7 +104,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // ---- sjön: band av Gerstnervågor, längst bort först ----
     let n_rad = if matches!(v.plats, Plats::Typ(t) if !crate::plats::PLATSER[t as usize].vatten) { 0 } else { 26 };
     // raderna ligger fast i världens z och punkterna i ett fast rutnät i x (förut följde båda kameran)
-    let zn = 11.2;
+    // kring ett handelsskepp står kameran längre bort: havet går då längre fram
+    let zn = if v.plats == Plats::Sjo && v.batar.iter().any(|b| b.skepp > 0) { 34.0 } else { 11.2 };
     let rader: Vec<f32> = (0..=n_rad).map(|i| { let t = i as f32 / n_rad as f32; -260.0 + (zn + 260.0) * (1.0 - (1.0 - t).powf(2.6)) }).collect();
     let vatten_hog = blanda_farg(blanda_rgb((0x3f, 0x7f, 0xb8), (0x5a, 0x5a, 0x8a), kv), (0x2a, 0x3a, 0x44), storm);
     let vatten_lag = blanda_farg(blanda_rgb((0x2c, 0x5f, 0x96), (0x3a, 0x3a, 0x6a), kv), (0x1a, 0x26, 0x2e), storm);
@@ -189,21 +194,22 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         }
     }
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
+    enum D { Ljus, Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
     mat(1, &mut t_m);
     let mut lista: Vec<(f32, D)> = vec![];
     // figurer utanför bilden i sidled ritas inte (IMPROV-Test har 162 personer längs 140 m; 2026-12-10)
     let i_bild = |p: V3| k.proj(p).map(|(sx, _, sc)| { let m = 3.0 * sc + k.w * 0.2 + 40.0; !KULLA.load(std::sync::atomic::Ordering::Relaxed) || (sx > -m && sx < k.w + m) }).unwrap_or(false);
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig && i_bild(a.pos) { lista.push((k.djup(a.pos), D::Aktor(i))); } }
     for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
+    if let Some((i, _, _)) = v.himmel { lista.push((k.djup(v.aktorer[i].pos) + 0.4, D::Ljus)); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
-    for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
-    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    for (i, f) in v.foremal.iter().enumerate() { if crate::docka::i_handen(v, i) { continue; } lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
+    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
     for &(sort, x, z, st) in &v.textsaker { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
-    { let _ = (); for &(sort, x, z, st) in &v.kuliss { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    { let _ = (); for &(sort, x, z, st) in &v.kuliss { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
@@ -223,7 +229,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     ordna(&mut lista, k, |d| lada(d), |d| matches!(d, D::Block(_)));
     mat(2, &mut t_m);
     // det som står längre bort än allt rörligt hör till marklagret
-    let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_));
+    let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_) | D::Ljus);
     let mut skilt = false;
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
@@ -237,6 +243,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             // figurerna: ritas med förra kameran och jämförs; står de still flyttas de bara med kameran
             D::Aktor(i) if gl_lage_pa() && rita_aktor_gl(&mut s, v, k, *i) => {}
             D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)) }
+            D::Ljus => rita_himmelsljus(&mut s, v, k, 1.6),
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
             D::BatFram(i) => rita_bat(&mut s, v, k, *i, 2),
@@ -270,17 +277,29 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     if !skilt { s.push_str(LAGER); }
     s.push_str(DEL);
+    // ringar på vattnet kring den som vadar eller döps
+    for (i, a) in v.aktorer.iter().enumerate().filter(|(_, a)| a.synlig && crate::dop::djup(a) > 0.05) { if let Some((x, y, sc)) = k.proj(a.pos) { let q = (tq * 0.7 + i as f32 * 0.4).fract(); let b = 0.34 + a.dopp * 0.25;
+        w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#e8f4fa" stroke-width="{}" opacity=".8"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#e8f4fa" stroke-width="{}" opacity="{}"/>"##, N(x), N(y), N(b * sc), N(b * 0.2 * sc), N((0.025 * sc).clamp(1.0, 3.0)), N(x), N(y), N((b + q * 0.5) * sc), N((b + q * 0.5) * 0.2 * sc), N((0.018 * sc).clamp(0.8, 2.0)), N4((1.0 - q) * 0.55)); } }
+    s.push_str(DEL);
     // ---- markör över Jesus: en liten gyllene pil ovanför huvudet, så att man alltid ser vem han är ----
     mat(3, &mut t_m);
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.namn == "Jesus" && a.sjunker == 0.0) {
-        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02, a.pos.z)) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02 - crate::dop::djup(a), a.pos.z)) {
             let r = (0.16 * sc).clamp(5.0, 20.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(1.0, 2.5)));
         }
     }
+    // ---- gissade personer: en liten, svag ring bredvid pilen (hans ord 2026-12-22: "någon form av symbol … inte så påfrestande") ----
+    for a in v.aktorer.iter().filter(|a| a.gissad && a.synlig && a.sjunker == 0.0) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98 * crate::utseende::langd(&a.ut), a.pos.z)) {
+            let r = (0.05 * sc).clamp(2.2, 6.0); let kant = if a.namn == "Jesus" { (0.16 * sc).clamp(5.0, 20.0) } else if crate::regi::kand_person(&a.namn) { (0.09 * sc).clamp(3.0, 11.0) } else { -r };
+            w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="none" stroke="#fffaf0" stroke-width="{}" opacity=".85"/>"##, N(x + kant + r * if kant < 0.0 { 1.0 } else { 1.6 }), N(y - r * 1.4), N(r), N((r * 0.38).clamp(1.0, 2.0)));
+        }
+    }
+    rita_hander(&mut s, v, k);
     // ---- kända personer: en mindre, ljus pil och namnet ovanför (Jesu pil är större och gyllene) ----
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn)) {
-        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98, a.pos.z)) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y - crate::dop::djup(a) + 1.98 * crate::utseende::langd(&a.ut).max(1.0), a.pos.z)) {
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
             let fs = (0.12 * sc).clamp(9.0, 15.0);
@@ -316,10 +335,12 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     s.push_str(DEL);
     // ---- partiklar ----
-    let (mut regn, mut skum_d, mut mork, mut stank) = (String::new(), String::new(), String::new(), String::new());
+    let (mut vind, mut sten) = (String::new(), String::new()); let (mut regn, mut skum_d, mut mork, mut stank) = (String::new(), String::new(), String::new(), String::new());
     for p in &v.partiklar {
         let Some((x, y, sc)) = k.proj(p.pos) else { continue };
         match p.typ {
+            VIND => { if let Some((x2, y2, _)) = k.proj(p.pos - p.vel * 0.11) { w!(vind, "M{} {}L{} {}", N(x), N(y), N(x2), N(y2)); } }
+            KASTAD => { let r = (p.r * sc).max(1.5); w!(sten, "M{} {}l{r:.1} -{r:.1}l{r:.1} {:.1}l-{:.1} {r:.1}Z", N(x - r), N(y), r * 0.8, r * 0.6); }
             REGN => { if let Some((x2, y2, _)) = k.proj(p.pos - p.vel * 0.035) { w!(regn, "M{} {}L{} {}", N(x), N(y), N(x2), N(y2)); } }
             SKUM => { let r = (p.r * sc).max(1.0); w!(skum_d, "M{} {}a{r:.1} {r:.1} 0 1 0 .1 0", N(x - r), N(y)); }
             STANK => { let r = (p.r * sc).max(1.0); w!(stank, "M{} {}a{r:.1} {r:.1} 0 1 0 .1 0", N(x - r), N(y)); }
@@ -329,6 +350,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     s.push_str(&mork);
     if !skum_d.is_empty() { w!(s, r##"<path d="{skum_d}" fill="#f0f6f6" opacity=".85"/>"##); }
     if !stank.is_empty() { w!(s, r##"<path d="{stank}" fill="#dcebf2" stroke="#5a8aa8" stroke-width=".8"/>"##); }
+    if !vind.is_empty() { w!(s, r##"<path d="{vind}" stroke="#f6f2e4" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>"##); }
+    if !sten.is_empty() { w!(s, r##"<path d="{sten}" fill="#8a8378" stroke="{KONTUR}" stroke-width="1" stroke-linejoin="round"/>"##); }
     if !regn.is_empty() { w!(s, r##"<path d="{regn}" stroke="#c8d4dc" stroke-width="1.2" opacity=".55"/>"##); }
     if v.blixt > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#f4f8ff" opacity="{}"/>"##, N(w_), N(h_), N(v.blixt * 0.55)); }
     s.push_str(LAGER);
@@ -337,8 +360,30 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if let Some(r) = ruta { if let Some(b) = rita_textruta(&mut s, r, w_, h_) { upptaget.push(b); } }
     if v.led_namn.len() > 1 { rita_ledband(&mut s, &v.led_namn, w_, h_); }
     for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
+    crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed);
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     mat(4, &mut t_m);
+    s
+}
+/// en dockscen: KLAD:s kuliss, figurerna och sakerna efter djup, och det som står framför
+fn rita_dockscen(v: &Varld, k: &Kamera, bubblor: &[Bubbla], tona: f32) -> String {
+    let mut s = String::with_capacity(120_000); cache_ny_bild(); poster_ny_bild(); let dl = v.dockscen.as_ref().unwrap(); let (w_, h_) = (k.w, k.h);
+    let u = k.f / (crate::docka::PXM * crate::docka::DJUP); let (ox, oy) = (w_ / 2.0 - 800.0 * u + k.skak.0, k.hor - crate::docka::HZ * u + k.skak.1); let e = u / crate::docka::SCEN_E;
+    w!(s, r##"<rect width="{}" height="{}" fill="#1b1613"/>"##, N(w_), N(h_)); s.push_str(DEL);
+    w!(s, r##"<g transform="matrix({e:.5} 0 0 {e:.5} {} {})">{}</g>"##, N(ox), N(oy), dl.bak); s.push_str(LAGER);
+    enum D { A(usize), F(usize), S(usize) } let mut l: Vec<(f32, D)> = vec![];
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { l.push((k.djup(a.pos), D::A(i))); } } for (i, f) in v.foremal.iter().enumerate() { if !crate::docka::i_handen(v, i) { l.push((k.djup(f.0), D::F(i))); } } for (i, f) in dl.saker.iter().enumerate() { l.push((k.djup(f.0) + 0.001, D::S(i))); }
+    l.sort_by(|a, b| b.0.total_cmp(&a.0));
+    for (_, d) in &l { s.push_str(DEL); match d {
+        D::A(i) => { if !(gl_lage_pa() && rita_aktor_gl(&mut s, v, k, *i)) { rita_aktor(&mut s, v, k, *i); } }
+        D::F(i) => { let f = &v.foremal[*i]; if let Some((x, y, sc)) = k.proj(f.0) { crate::docka::rita_foremal(&mut s, f.1, x, y, sc); } }
+        D::S(i) => { let f = &dl.saker[*i]; if let Some((x, y, sc)) = k.proj(f.0) { crate::docka::rita_sak(&mut s, &crate::docka::SAKER[f.1], x, y, sc / 100.0 * f.2, if f.3 { -1.0 } else { 1.0 }, f.4); } }
+    } }
+    s.push_str(DEL); if !dl.fram.is_empty() { w!(s, r##"<g transform="matrix({e:.5} 0 0 {e:.5} {} {})">{}</g>"##, N(ox), N(oy), dl.fram); } s.push_str(DEL);
+    // den man styr: en liten pil över huvudet
+    if let Some((x, y, sc)) = v.aktorer.iter().find(|a| a.namn == "Jesus" && a.synlig).and_then(|a| k.proj(v3(a.pos.x, a.pos.y + 2.05 * crate::utseende::langd(&a.ut), a.pos.z))) { let r = (0.13 * sc).clamp(4.0, 16.0); w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="1.5" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y)); }
+    s.push_str(LAGER); for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
+    crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed); if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     s
 }
 fn blanda_rgb(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (f32, f32, f32) { (lerp(a.0 as f32, b.0 as f32, t), lerp(a.1 as f32, b.1 as f32, t), lerp(a.2 as f32, b.2 as f32, t)) }
@@ -349,9 +394,10 @@ pub fn kontur(sc: f32) -> f32 { (0.9 + sc.sqrt() * 0.16).clamp(1.0, 3.4) }
 pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     let a = &v.aktorer[i];
     let Some((x, y, sc)) = k.proj(a.pos) else { return };
-    let lw = kontur(sc);
+    let y = y + crate::dop::djup(a) * sc;
+    let lw = kontur(sc); crate::docka::satt_lage(v, i);
     // skugga på marken (ljuset från vänster: skuggan åt höger)
-    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 {
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 && !a.svavar {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         // (2026-12-09) en egen del kring (0, 0), flyttad: samma skugga när figuren eller kameran rör sig (WebGL sparar formen)
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(0.5 * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
@@ -362,12 +408,12 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
         Slag::Svin => rigg::rita_svin(s, x, y, sc / 100.0, a.vand, a.fas * 2.0, a.vel.plan().len(), lw, a.ut.tunika),
         Slag::Person => {
             let pose = v.pose(i);
-            let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
+            let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover || a.marke & 32 > 0 };
             // under vändningen: smal men aldrig platt (minst 12 % bredd), sedan åt andra hållet
             let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
             // ritad kring (0, 0) och flyttad del för del: tunikan, manteln och huvudet blir samma form var figuren än står
             let mut t = String::new();
-            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc / 100.0, vv, &ans, slap_steg(a.slap), lw);
+            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc * crate::utseende::langd(&a.ut) / 100.0, vv, &ans, slap_steg(a.slap), lw);
             flytta_delar(s, &t, x, y);
         }
     }
@@ -381,9 +427,42 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     }
 }
 
+/// ljuset från himlen: starkt bakom den det lyser på, svagt framför, så att figuren syns
+fn rita_himmelsljus(s: &mut String, v: &Varld, k: &Kamera, mangd: f32) {
+    if let Some((i, st, _)) = v.himmel { let a = &v.aktorer[i]; if let Some((x, y, sc)) = k.proj(a.pos) { s.push_str(DEL);
+        for (b, o) in [(1.5f32, 0.16f32), (1.0, 0.2), (0.55, 0.24)] { w!(s, r##"<path d="M{} -20L{} -20L{} {}Q{} {} {} {}Z" fill="#fff6cf" opacity="{}"/>"##, N(x - b * sc * 0.45 + sc * 0.5), N(x + b * sc * 0.45 + sc * 0.5), N(x + b * sc), N(y), N(x), N(y + 0.3 * sc), N(x - b * sc), N(y), N4(o * st * mangd)); }
+        s.push_str(DEL); } }
+}
+/// Det som texten i en handläst scen lägger till ovanpå figurerna: ljuset från himlen, tungorna av eld, korgen vid muren, plankan i vattnet, linneduken
+fn rita_hander(s: &mut String, v: &Varld, k: &Kamera) {
+    rita_himmelsljus(s, v, k, 0.3);
+    for (i, a) in v.aktorer.iter().enumerate().filter(|(_, a)| a.synlig && a.marke & (4 | 16 | 64) > 0) {
+        let lang = crate::utseende::langd(&a.ut); let Some((x, y, sc)) = k.proj(a.pos) else { continue }; let lw = kontur(sc); s.push_str(DEL);
+        if a.marke & 4 > 0 { // en liten låga som fladdrar strax över huvudet
+            let t = (v.tid * 10.0).floor() / 10.0 + i as f32 * 1.7; let topp = y - 1.86 * lang * sc * if matches!(a.klipp, crate::rigg::Klipp::SittaMark) { 0.62 } else if matches!(a.klipp, crate::rigg::Klipp::Knaboja) { 0.78 } else { 1.0 }; let (b, h, d) = (0.075 * sc, (0.26 + 0.05 * (t * 5.0).sin()) * sc, 0.03 * sc * (t * 7.0).sin());
+            for (f, m) in [("#f08a24", 1.0f32), ("#ffd75e", 0.62), ("#fff6d8", 0.3)] { w!(s, r##"<path d="M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}Z" fill="{f}"/>"##, N(x), N(topp), N(x - b * 1.7 * m), N(topp - h * 0.1 * m), N(x - b * 0.8 * m), N(topp - h * 0.55 * m), N(x + d * m), N(topp - h * m), N(x + b * 0.9 * m), N(topp - h * 0.5 * m), N(x + b * 1.7 * m), N(topp - h * 0.1 * m), N(x), N(topp)); } }
+        if a.marke & 16 > 0 { // korgen till midjan och repen upp över muren
+            let (b, h) = (0.42 * sc, 0.8 * sc); for r in [-0.92f32, 0.92] { w!(s, r##"<path d="M{} {}L{} -20" stroke="#6a5232" stroke-width="{}" fill="none"/>"##, N(x + b * r), N(y - h), N(x + b * r * 0.5), N(0.035 * sc)); }
+            w!(s, r##"<path d="M{} {}L{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="#b98a4c" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - b), N(y - h), N(x - b * 0.8), N(y), N(x), N(y + 0.1 * sc), N(x + b * 0.8), N(y), N(x + b), N(y - h), N(x), N(y - h + 0.12 * sc), N(x - b), N(y - h), N(lw));
+            let mut d = String::new(); for j in 1..5 { let f = j as f32 / 5.0; let q = b * (1.0 - 0.2 * f); let yy = y - h * (1.0 - f); w!(d, "M{} {}Q{} {} {} {}", N(x - q), N(yy), N(x), N(yy + 0.11 * sc), N(x + q), N(yy)); } for j in -3i32..=3 { let q = j as f32 / 3.6; w!(d, "M{} {}L{} {}", N(x + b * q), N(y - h + 0.06 * sc), N(x + b * 0.8 * q), N(y + 0.05 * sc)); }
+            w!(s, r##"<path d="{d}" stroke="#7e5a2c" stroke-width="{}" fill="none"/>"##, N(lw * 0.8)); }
+        if a.marke & 64 > 0 && a.under > 0.3 { w!(s, r##"<path d="M{} {}L{} {}L{} {}L{} {}Z" fill="#9a6e40" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - 0.8 * sc), N(y - 0.06 * sc), N(x + 0.8 * sc), N(y - 0.12 * sc), N(x + 0.84 * sc), N(y), N(x - 0.76 * sc), N(y + 0.06 * sc), N(lw)); }
+        s.push_str(DEL);
+    }
+    if let Some((t, ned, p)) = v.duk { let u = (t / 4.0).min(1.0); let u = u * u * (3.0 - 2.0 * u); let hojd = 1.0 + 9.0 * if ned { 1.0 - u } else { u };
+        if let Some((x, y, sc)) = k.proj(v3(p.x, hojd, p.z)) { let (b, lw) = (1.55 * sc, kontur(sc)); s.push_str(DEL);
+            // repen från himlen till de fyra hörnen, dukens bakre kant, djuren, den främre kanten
+            for r in [-1.0f32, -0.62, 0.62, 1.0] { w!(s, r##"<path d="M{} {}L{} -20" stroke="#cfc6ae" stroke-width="{}" fill="none"/>"##, N(x + b * r), N(y - if r.abs() < 0.9 { 0.95 } else { 0.7 } * sc), N(x + b * r * 0.35), N(0.03 * sc)); }
+            w!(s, r##"<path d="M{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="#d9d0ba" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - b * 0.62), N(y - 0.95 * sc), N(x), N(y - 0.45 * sc), N(x + b * 0.62), N(y - 0.95 * sc), N(x + b), N(y - 0.7 * sc), N(x), N(y + 0.3 * sc), N(x - b), N(y - 0.7 * sc), N(lw));
+            s.push_str(DEL);
+            for (id, dx, dy, st, vd) in [("camel", -0.35f32, 0.0f32, 0.62f32, 1.0f32), ("pig", 0.5, -0.02, 0.75, -1.0), ("lion", 0.12, 0.1, 0.62, 1.0), ("hare", -0.62, -0.28, 0.9, 1.0), ("eagle", 0.8, -0.42, 0.8, -1.0), ("serpent", 0.3, 0.02, 0.9, -1.0), ("lizard", -0.12, 0.02, 0.9, 1.0), ("raven", -0.8, -0.55, 0.9, 1.0)] { crate::docka::rita_djur_still(s, id, x + dx * b, y - (0.12 - dy * 0.6) * sc, sc / 100.0 * st * 0.62, vd, v.tid); }
+            s.push_str(DEL);
+            w!(s, r##"<path d="M{} {}Q{} {} {} {}Q{} {} {} {}Z" fill="#f3eddc" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - b), N(y - 0.7 * sc), N(x), N(y + 0.28 * sc), N(x + b), N(y - 0.7 * sc), N(x), N(y + 1.15 * sc), N(x - b), N(y - 0.7 * sc), N(lw)); s.push_str(DEL); } }
+}
+
 /// Båten i tre delar så att de ombord sitter i den: 0 = insidan, 1 = mast, 2 = sidan närmast kameran
 pub fn rita_bat(s: &mut String, v: &Varld, k: &Kamera, i: usize, del: u8) {
-    let b = &v.batar[i];
+    let b = &v.batar[i]; if b.skepp > 0 { return rita_skepp(s, k, b, del); }
     let (sn, cs) = b.roll.to_radians().sin_cos();
     let p = |u: f32, y: f32, zz: f32| -> V3 { v3(b.pos.x + u * cs - y * sn, b.pos.y + y * cs + u * sn, b.pos.z + zz) };
     let n = 12;
@@ -433,6 +512,47 @@ pub fn rita_bat(s: &mut String, v: &Varld, k: &Kamera, i: usize, del: u8) {
         }
     }
 }
+
+/// Handelsskeppet (Apg 27): högt skrov med däck, akterns svanhals till vänster, mast med råsegel och ett litet försegel. Samma tre delar som båten.
+fn rita_skepp(s: &mut String, k: &Kamera, b: &Bat, del: u8) {
+    let (sn, cs) = b.roll.to_radians().sin_cos(); let p = |u: f32, y: f32, zz: f32| -> V3 { v3(b.pos.x + u * cs - y * sn, b.pos.y + y * cs + u * sn, b.pos.z + zz) };
+    let lw = k.proj(b.pos).map(|q| kontur(q.2)).unwrap_or(1.5); let l = b.langd; let u0 = if b.skepp == 3 { -l * 0.2 } else { -l / 2.0 };
+    let reling = |u: f32| { let t = 2.0 * u / l; 2.15 + 0.95 * t * t * t.abs() }; let smal = |u: f32| { let t = 2.0 * u / l; (1.0 - t.powi(4)).max(0.0).sqrt() };
+    let n = 18; let linje = |f: &dyn Fn(f32) -> V3, bak: bool, forst: bool| -> String { let mut d = String::new(); for j in 0..=n { let jj = if bak { n - j } else { j }; let u = u0 + (l / 2.0 - u0) * jj as f32 / n as f32; if let Some((x, y, _)) = k.proj(f(u)) { w!(d, "{}{} {}", if d.is_empty() && forst { 'M' } else { 'L' }, N(x), N(y)); } } d };
+    let punkt = |q: V3| k.proj(q).map(|t| (N(t.0), N(t.1))); let yta = |s: &mut String, pts: &[V3], f: &str, kant: f32| { let mut d = String::new(); for q in pts { if let Some((x, y)) = punkt(*q) { w!(d, "{}{} {}", if d.is_empty() { 'M' } else { 'L' }, x, y); } } w!(s, r##"<path d="{d}Z" fill="{f}" stroke="{}" stroke-width="{}" stroke-linejoin="round"/>"##, if kant > 0.0 { KONTUR } else { f }, N(kant.max(0.3))); };
+    match del {
+        0 => {
+            if b.skepp != 3 { let h = [(-0.47, 2.9), (-0.535, 4.0), (-0.53, 4.9), (-0.49, 5.2), (-0.47, 5.0), (-0.495, 4.75), (-0.5, 4.0), (-0.43, 2.7)]; yta(s, &h.map(|(u, y)| p(u * l, y, 0.0)), "#7a4e2c", lw); }
+            let (a, c) = (linje(&|u| p(u, reling(u), -b.bredd / 2.0 * smal(u)), false, true), linje(&|u| p(u, 1.45, -b.bredd / 2.0 * smal(u)), true, false)); w!(s, r##"<path d="{a}{c}Z" fill="#5a3a22" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(lw));
+            let (a, c) = (linje(&|u| p(u, 1.45, -b.bredd / 2.0 * smal(u)), false, true), linje(&|u| p(u, 1.45, b.bredd / 2.0 * smal(u)), true, false)); w!(s, r##"<path d="{a}{c}Z" fill="#94683e"/>"##);
+            let mut d = String::new(); for f in [-0.6f32, -0.2, 0.2, 0.6] { d.push_str(&linje(&|u| p(u, 1.46, b.bredd / 2.0 * smal(u) * f), false, true)); } w!(s, r##"<path d="{d}" stroke="#6e4a2a" stroke-width="{}" fill="none"/>"##, N(lw * 0.7));
+        }
+        1 => {
+            let m = l * 0.13; let (fot, topp, ra) = (1.45, 11.5, 10.4);
+            yta(s, &[p(m - 0.16, fot, -0.5), p(m + 0.16, fot, -0.5), p(m + 0.1, topp, -0.5), p(m - 0.1, topp, -0.5)], "#5e4026", lw);
+            let mut d = String::new(); for u in [-0.42 * l, 0.44 * l] { if u < u0 { continue; } if let (Some(a), Some(c)) = (punkt(p(m, topp - 0.2, -0.5)), punkt(p(u, reling(u), -0.4))) { w!(d, "M{} {}L{} {}", a.0, a.1, c.0, c.1); } } w!(s, r##"<path d="{d}" stroke="#4a3a2a" stroke-width="{}" fill="none"/>"##, N(lw * 0.8));
+            let bred = 5.6; if b.skepp == 1 { // det stora råseglet buktar för vinden, bakom dem på däcket
+                let mut q = vec![p(m - bred, ra, -0.6)]; for j in 0..=8 { let t = j as f32 / 8.0; q.push(p(m - bred + 2.0 * bred * t, ra, -0.6)); } for j in (0..=8).rev() { let t = j as f32 / 8.0; q.push(p(m - bred * 0.94 + 1.88 * bred * t + 0.5, 5.0 - (t * 3.14).sin() * 0.55, -0.6)); } yta(s, &q, "#e9dfc4", lw);
+                for j in 1..5 { let x = m - bred + 2.0 * bred * j as f32 / 5.0; yta(s, &[p(x - 0.03, ra, -0.6), p(x + 0.03, ra, -0.6), p(x * 0.97 + 0.5, 4.75, -0.6)], "#c6b996", 0.0); }
+            } else { let y = if b.skepp == 2 { 2.4 } else { ra }; let mut q = vec![]; for j in 0..=8 { let t = j as f32 / 8.0; q.push(p(m - bred + 2.0 * bred * t, y + 0.12, -0.6)); } for j in (0..=8).rev() { let t = j as f32 / 8.0; q.push(p(m - bred + 2.0 * bred * t, y - 0.35 - 0.12 * (t * 25.0).sin().abs(), -0.6)); } yta(s, &q, "#e0d5b8", lw); }
+            let y = if b.skepp == 2 { 2.6 } else { ra + 0.1 }; yta(s, &[p(m - bred - 0.3, y, -0.6), p(m + bred + 0.3, y, -0.6), p(m + bred + 0.3, y + 0.16, -0.6), p(m - bred - 0.3, y + 0.16, -0.6)], "#5e4026", lw * 0.8);
+            // förmasten med det lilla seglet, det enda som sätts i 27:40
+            yta(s, &[p(l * 0.41, 2.4, 0.0), p(l * 0.425, 2.4, 0.0), p(l * 0.52, 5.6, 0.0), p(l * 0.51, 5.6, 0.0)], "#5e4026", lw * 0.8); if b.skepp != 2 { yta(s, &[p(l * 0.43, 5.3, 0.1), p(l * 0.56, 5.2, 0.1), p(l * 0.55, 3.5, 0.1), p(l * 0.45, 3.4, 0.1)], "#e9dfc4", lw); }
+        }
+        _ => {
+            let (a, c) = (linje(&|u| p(u, reling(u), b.bredd / 2.0 * smal(u)), false, true), linje(&|u| p(u * 0.93, -0.3, b.bredd / 2.0 * smal(u) * 0.8), true, false));
+            // den brutna aktern: splittrade bordläggningsplankor
+            let brott = if b.skepp == 3 { let mut d = String::new(); for (j, y) in [-0.2f32, 0.4, 0.8, 1.2, 1.6, 2.0].iter().enumerate() { if let Some((x, y)) = punkt(p(u0 + if j % 2 == 0 { -1.3 } else { 0.5 }, *y, b.bredd / 2.0)) { w!(d, "L{} {}", x, y); } } d } else { String::new() };
+            w!(s, r##"<path d="{a}{c}{brott}Z" fill="#8a5a34" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(lw * 1.2));
+            let (m, e) = (linje(&|u| p(u, reling(u) * 0.45, b.bredd / 2.0 * smal(u) * 0.95), false, true), linje(&|u| p(u * 0.93, -0.3, b.bredd / 2.0 * smal(u) * 0.8), true, false)); w!(s, r##"<path d="{m}{e}Z" fill="#6a4226"/>"##);
+            let mut d = String::new(); for f in [0.88f32, 0.74, 0.6, 0.45, 0.3] { d.push_str(&linje(&|u| p(u, reling(u) * f, b.bredd / 2.0 * smal(u) * (0.9 + f * 0.1)), false, true)); } w!(s, r##"<path d="{d}" stroke="#4e321c" stroke-width="{}" fill="none"/>"##, N(lw * 0.8));
+            let list = linje(&|u| p(u, reling(u) - 0.05, b.bredd / 2.0 * smal(u)), false, true); w!(s, r##"<path d="{list}" stroke="#b98452" stroke-width="{}" fill="none"/>"##, N(lw * 2.2));
+            // styråran
+            if b.skepp != 3 { yta(s, &[p(-l * 0.40, 2.7, b.bredd * 0.4), p(-l * 0.39, 2.7, b.bredd * 0.4), p(-l * 0.425, 0.3, b.bredd * 0.5), p(-l * 0.43, -0.6, b.bredd * 0.5), p(-l * 0.47, -0.6, b.bredd * 0.5), p(-l * 0.445, 0.4, b.bredd * 0.5)], "#6e4a2a", lw); }
+        }
+    }
+}
+
 
 // ---------------- text (bibeltexten: bokstavskonturer, ryms alltid) ----------------
 /// textstorleken (2026-12-15, C4: "när det passar hade det varit bra om texten kunde vara större … en inställning"):
@@ -600,6 +720,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     // utanför bilden i sidled: inget att rita – men bara det som helt säkert ligger utanför (sak_i_bild)
     if !sak_i_bild(k, sort, x, z, st) { return; }
+    if sort.starts_with("krubba") { crate::docka::rita_krubba(s, sx, sy, sc / 100.0 * st, sort != "krubba", (sc * 0.012).clamp(0.5, 2.0)); return; }
     // KLAD:s målade motiv (vektorer, lib/klad_egypten.bin): fyra varianter efter platsen
     if let Some(namn) = sort.strip_prefix("klad:") {
         let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;
@@ -1036,7 +1157,7 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     let a = &v.aktorer[i];
     let mut h = Fx(0);
     let b = |x: f32| x.to_bits();
-    i.hash(&mut h);
+    i.hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h);
     if a.slag == Slag::Person {
         let p = v.pose(i);
         for x in [p.hx, p.hy, p.kropp, p.hals, p.rot, p.gang] { b(x).hash(&mut h); }
@@ -1048,7 +1169,7 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 333.0).round() as i32).hash(&mut h); }
     for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, slap_steg(a.slap)] { b(x).hash(&mut h); }
     (a.mun, a.min).hash(&mut h);
-    (a.blink < 0.0, a.sover, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
+    (a.blink < 0.0, a.sover, a.marke, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
     h.finish()
 }
 
@@ -1150,13 +1271,15 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let a = &v.aktorer[i];
     if a.slag != Slag::Person || a.besatt > 0.05 || a.sjunker > 0.0 || a.stiger > 1.2 { return false; }
     let Some((x, y, sc)) = k.proj(a.pos) else { return true };
+    let y = y + crate::dop::djup(a) * sc;
+    let sc = sc * crate::utseende::langd(&a.ut);
     let start = poster_mut().len();
     // (2026-12-09) skalan i steg om 6 % (förut 0,5 %): figuren är exakt likformig i skalan, så matrisen tar resten (bara
     // konturens bredd blir högst 3 % fel). När kameran gled i djupled gav 0,5 %-stegen nya former för alla figurer.
     let sc_q = 1.06f32.powf((sc.ln() / 1.06f32.ln()).round());
     let f = sc / sc_q;
     // skuggan (i samma steg; resten i matrisen)
-    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) {
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && !a.svavar {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) {
             let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc_q), N(0.13 * sc_q));
@@ -1167,11 +1290,11 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     }
     let lw = kontur(sc_q);
     let pose = v.pose(i);
-    let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover };
+    let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover || a.marke & 32 > 0 };
     let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
     let slap = slap_steg(a.slap);
     let mut h = Fx(0);
-    i.hash(&mut h); pose_nyckel(&pose, &mut h);
+    i.hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h); pose_nyckel(&pose, &mut h);
     for x in [sc_q, vv, slap] { x.to_bits().hash(&mut h); }
     (a.mun, a.min, a.blink < 0.0, a.sover).hash(&mut h);
     let fnyckel = h.finish();

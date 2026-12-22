@@ -48,14 +48,11 @@ fn kvinna(r: Roll) -> bool { r.info().besk.starts_with("kvinna") }
 fn person(r: &spel::regi::RollInfo) -> bool { matches!(r.slag, RollSlag::Person) && spel::utseende::har_kropp(r.besk) && !ALLMANNA.contains(&r.namn) }
 /// personerna som nämns i en sats, med ordindex – samma alias som regissören, genom versens namnlista
 fn namnda(o: &[String], namn: &[(String, String)]) -> Vec<(usize, Roll)> {
-    let mut ut = vec![];
-    for (ri, r) in ROLLER.iter().enumerate() {
-        if !person(r) { continue; }
-        for a in r.alias.iter().filter(|a| eget_alias(r, a) && !matches!(**a, "herren" | "herre" | "jesu")) {
-            let aw: Vec<&str> = a.split_whitespace().collect();
-            if let Some(i) = o.windows(aw.len()).position(|w| w.iter().zip(&aw).all(|(x, y)| x == y)) { ut.push((i, genom_namn(Roll(ri as u16), namn))); break; }
-        }
-    }
+    static INDEX: std::sync::OnceLock<spel::regi::AliasIndex> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| spel::regi::alias_index(person, |r, a| eget_alias(r, a) && !matches!(a, "herren" | "herre" | "jesu")));
+    let o: Vec<&str> = o.iter().map(|w| w.as_str()).collect();
+    let mut ut: Vec<(usize, Roll)> = vec![]; let mut forra: Option<Roll> = None;
+    for (_, i, _, r) in spel::regi::alias_traffar(index, &o, |_| true) { if forra != Some(r) { forra = Some(r); ut.push((i, genom_namn(r, namn))); } }
     ut.sort_by_key(|x| x.0);
     ut
 }
