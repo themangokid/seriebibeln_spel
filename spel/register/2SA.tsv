@@ -560,27 +560,27 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	1	52	berg	P planens platssort byts	Jerusalem	P	dag	P	David,Israels barn,Juda,Kungen,Saul,Männen,Jonatan,Mefiboset,Sönerna,Filisteerna,Gilead,Invånarna,Jabes	P	Gud			Sova(David,false) Over(David,None) GaTill(David,Kvinnan,2.5,false)	T1 P0 D0 G1		
 21	2	52												Vand(Saul,Kvinnan)			subjekt_rattat
 21	3	52									David			Vand(David,Saul)	T0 P0 D1 G0		
-21	4	52									Männen,David			Vand(David,Männen)	T0 P0 D1 G0		
-21	5	52									Männen			Vand(Männen,Saul)	T0 P0 D1 G0		
+21	4	52									Männen,David			Vand(David,Saul)	T0 P0 D1 G0		
+21	5	52									Männen			Vand(Männen,David)	T0 P0 D1 G0		
 21	6	52									Männen						
 21	7	52															
 21	8	52															
-21	9	52												GaTill(Saul,Männen,0.9,false) Over(Saul,Some(Ge)) Over(Männen,Some(Ge)) GaTill(Männen,Kungen,1.2,false) Over(Männen,Some(Knaboja))	T0 P0 D0 G3		
-21	10	52					kväll/natt	T				duva*3,örn*3,oxe*1,tacka*1,get*1,åsna*1		Over(Männen,Some(Ta)) GaTill(Männen,Kungen,0.9,false) Over(Männen,Some(Ge))	T0 P0 D0 G2		
+21	9	52												GaTill(Saul,David,0.9,false) Over(Saul,Some(Ge)) GaTill(Männen,David,0.9,false) Over(Männen,Some(Ge)) GaTill(Männen,David,1.2,false) Over(Männen,Some(Knaboja))	T0 P0 D0 G3		
+21	10	52					kväll/natt	T				duva*3,örn*3,oxe*1,tacka*1,get*1,åsna*1		Over(Männen,Some(Ta)) GaTill(Männen,David,0.9,false) Over(Männen,Some(Ge))	T0 P0 D0 G2		
 21	11	52															
 21	12	52			Gilead	P								GaTill(David,Jabes,0.9,false) Over(David,Some(Ge)) GaTill(David,Jabes,2.5,false)	T1 P0 D0 G1		
-21	13	52												GaTill(David,Männen,2.5,false) Kom(Filisteerna)	T0 P1 D0 G1		
-21	14	53	grav	P planens platssort byts	Gilead	P	dag	P	Kis,Kungen,Mannen,Filisteerna,David,Israel,Davids män,Abisai,Männen,Jonatan	P				Over(Mannen,Some(Bara)) Over(Filisteerna,Some(Befalla)) Min(Filisteerna,1) Vand(Gud,Männen)	T0 P0 D0 G2		
-21	15	53											David	Anlander(David) GaTill(David,Männen,2.5,false) GaTill(David,Filisteerna,0.9,false) Over(David,Some(Befalla))	T1 P0 D0 G0		
-21	16	53										lans*1,pengar*1,svärd*1		Vand(David,Männen)	T0 P0 D0 G1		
-21	17	53									Davids män			GaTill(Abisai,Männen,1.8,false) GaTill(Abisai,Männen,0.9,false) Over(Abisai,Some(Befalla)) Over(Männen,Some(Ligga)) Vand(Davidsmän,Männen)	T0 P0 D2 G3		
+21	13	52												GaTill(David,Saul,2.5,false) Kom(Filisteerna)	T0 P1 D0 G0 Saul→David		subjekt_rattat
+21	14	53	grav	P planens platssort byts	Gilead	P	dag	P	Kis,Kungen,Mannen,Filisteerna,David,Israel,Davids män,Abisai,Jonatan	P				Over(Mannen,Some(Bara)) Over(Filisteerna,Some(Befalla)) Min(Filisteerna,1)	T0 P0 D0 G2		
+21	15	53											David	Anlander(David) GaTill(David,Kis,2.5,false) GaTill(David,Filisteerna,0.9,false) Over(David,Some(Befalla))	T1 P0 D0 G0		
+21	16	53										lans*1,pengar*1,svärd*1		Vand(David,Kis)	T0 P0 D0 G1		
+21	17	53									Davids män			GaTill(Abisai,David,1.8,false) GaTill(Abisai,David,0.9,false) Over(Abisai,Some(Befalla)) Over(David,Some(Ligga)) Vand(Davidsmän,David)	T0 P0 D2 G3		
 21	18	53												Over(Filisteerna,Some(Befalla))	T0 P0 D0 G1		
 21	19	53															
 21	20	53			Gat	P											
 21	21	53												GaTill(Mannen,Israel,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G1		
-21	22	53												GaTill(Filisteerna,Männen,1.2,false) Over(Filisteerna,Some(Knaboja))	T0 P0 D0 G1		
+21	22	53												GaTill(Filisteerna,David,1.2,false) Over(Filisteerna,Some(Knaboja))	T0 P0 D0 G1		
 22	1	54	äng	P planens platssort byts	Hebron	D	dag	P	David,Folket	P							ort_hopp
-22	2	54									David			Vand(David,Männen)	T0 P0 D1 G0		
+22	2	54									David			Vand(David,Mannen)	T0 P0 D1 G0		
 22	3	54			Jerusalem	D					David						ort_hopp
 22	4	54			Hebron	D					David						ort_hopp
 22	5	54									David						
@@ -630,7 +630,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 22	49	54			Jerusalem	D					David						ort_hopp
 22	50	54									David						
 22	51	54									David						
-23	1	55	åker	P planens platssort byts	Hebron	D	dag	P	David,Mannen,Filisteerna,Israels barn,Folket,Männen	P				Vand(David,Männen) Vand(Mannen,Männen) GaTill(Mannen,Männen,0.8,false) Over(Mannen,Some(Rora))	T1 P0 D0 G2		ort_hopp
+23	1	55	åker	P planens platssort byts	Hebron	D	dag	P	David,Mannen,Filisteerna,Israels barn,Folket,Männen	P				Vand(David,Mannen) Vand(Mannen,David) GaTill(Mannen,David,0.8,false) Over(Mannen,Some(Rora))	T1 P0 D0 G2		ort_hopp
 23	2	55			Jerusalem	D					David						ort_hopp
 23	3	55			Hebron	D					David						ort_hopp
 23	4	55			Gat	P					David						ort_hopp
@@ -638,10 +638,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	6	55									David						
 23	7	55									David						
 23	8	55			Hebron	D						spjut*1		Over(Mannen,Some(Bara))	T0 P0 D0 G1		ort_hopp
-23	9	55			Jerusalem	D								GaTill(Mannen,Männen,1.8,false) Kom(Filisteerna)	T0 P0 D0 G2		
-23	10	55										svärd*1		Over(Mannen,Some(Bara)) GaTill(Mannen,Filisteerna,0.9,false) Over(Mannen,Some(Befalla)) Vand(Folket,Männen)	T1 P0 D0 G2 Mannen→Folket		subjekt_rattat
-23	11	55												GaTill(Mannen,Männen,1.8,false) Fly(Folket)	T1 P0 D0 G1 Filisteerna→Folket		subjekt_rattat
-23	12	55												GaTill(Mannen,Männen,0.9,false) Over(Mannen,Some(Ge)) GaTill(Mannen,Filisteerna,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
+23	9	55			Jerusalem	D								GaTill(Mannen,David,1.8,false) Kom(Filisteerna)	T0 P0 D0 G2		
+23	10	55										svärd*1		Over(Mannen,Some(Bara)) GaTill(Mannen,Filisteerna,0.9,false) Over(Mannen,Some(Befalla)) Vand(Folket,David)	T1 P0 D0 G2 Mannen→Folket		subjekt_rattat
+23	11	55												GaTill(Mannen,David,1.8,false) Fly(Folket)	T1 P0 D0 G1 Filisteerna→Folket		subjekt_rattat
+23	12	55												GaTill(Mannen,David,0.9,false) Over(Mannen,Some(Ge)) GaTill(Mannen,Filisteerna,0.9,false) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
 23	13	55			Hebron	D								GaTill(Folket,David,1.8,false)	T0 P0 D0 G1		
 23	14	56	stad	T texten: någon går dit	Betlehem	P	dag	P	David,Abisai,Joab,Folket,Benaja,Asael,Ittai,Jonatan,Uria	P						Uria:död	forslag
 23	15	56									David			Vand(David,Mannen)	T0 P0 D1 G0	Uria:död	forslag

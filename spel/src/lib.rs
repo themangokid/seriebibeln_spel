@@ -334,7 +334,7 @@ impl Spel {
             H::Fard(dx) => { for b in std::iter::once(self.r.bat).chain(self.r.smabatar.clone()) { let p = self.v.batar[b].pos; self.v.batar[b].mal_x = Some((p.x + dx * 0.35, p.z - 48.0)); } }
             H::Storm(x) => self.v.storm_mal = x,
             H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
-            H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; },
+            H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; if b && self.v.hand { self.v.aktorer[a].mal = Mal::Ingen; } },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
             H::GaTill(r, t, d, spring) => { let Some(&mal) = self.roller(t).first() else { return };
                 // den som inte har kommit än går ingen till
@@ -353,7 +353,7 @@ impl Spel {
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
             // scener lästa för hand (src/hand.rs)
             H::Stall(r, x, z) => { let forsta = matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_))); for (n, a) in self.roller(r).into_iter().enumerate() { let p = regi::grupp_punkt(x, z, n); let ak = &mut self.v.aktorer[a]; if ak.ombord.is_some() || forsta && (ak.pos - p).plan().len() < 0.6 { continue; } ak.synlig = true; ak.over = None; ak.mal = Mal::Punkt(p); ak.framme = false; } }
-            H::PaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 8.5, 0.0, b.z + 1.3)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 3.4, 0.0, b.z + 1.3)); ak.framme = false; ak.over = None; } }
+            H::PaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 8.5, 0.0, b.z + 1.3)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 4.8, 0.0, b.z + 1.3)); ak.framme = false; ak.over = None; } }
             H::Goms(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = false; },
             H::Vanta(_) => {}
             H::Paus(t) => self.vanta = t,
@@ -397,6 +397,8 @@ impl Spel {
         self.tt += dt;
         self.dock_steg(dt);
         self.dop_steg(dt);
+        // läst för hand: den som är framme hos någon som står still stannar där, och ingen följer efter den som flyr eller går sin väg (Mark 14:50)
+        if self.v.hand { for i in 0..self.v.aktorer.len() { if let Mal::Aktor(m, _) = self.v.aktorer[i].mal { let t = &self.v.aktorer[m]; let (still, flyr) = (t.vel.plan().len() < 0.15 && matches!(t.mal, Mal::Ingen), matches!(t.mal, Mal::Riktning(_)) && m != self.valt); if flyr || still && self.v.aktorer[i].framme { self.v.aktorer[i].mal = Mal::Ingen; } } } }
         for a in self.v.aktorer.iter_mut().filter(|a| a.firas > 0.0) { a.firas -= dt * 0.8; a.pos.y = a.firas.max(0.0); if a.firas <= 0.0 { a.svavar = false; } }
         if let Some(m) = self.v.kvall_mal { let d = m - self.v.kvall; let s = (dt * 0.4).min(d.abs()); self.v.kvall += s * d.signum(); if (m - self.v.kvall).abs() < 1e-3 { self.v.kvall = m; self.v.kvall_mal = None; } }
         // platsbyte: tona ut, bygg den nya platsen, tona in

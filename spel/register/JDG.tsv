@@ -462,18 +462,18 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	21	36												GaTill(Simson,Filistéerna,0.9,false) Over(Simson,Some(Befalla))			subjekt_rattat
 16	22	36															
 16	23	37	grav	P planens platssort byts	Gaza	P	dag	P	Filisteerna,Simson,Israel,Folket	P	Filisteerna			Over(Gud,Some(Bara)) Vand(Filisteerna,Filistéerna)	T0 P0 D1 G2		
-16	24	37									Filistéerna			Vand(Filistéerna,Filisteerna)	T0 P0 D2 G0		
-16	25	37									Filistéerna			Vand(Filistéerna,Filisteerna) GaTill(Filistéerna,Filisteerna,0.9,false) Over(Filistéerna,Some(Ge))	T0 P0 D1 G1		
-16	26	37									Simson			Vand(Simson,Filisteerna) Over(Simson,Some(Bara))	T0 P0 D2 G0		
-16	27	37												Vand(Simson,Filisteerna)	T0 P0 D0 G1		
-16	28	37									Simson			Over(Simson,Some(Skrika)) Vand(Simson,Filisteerna)	T0 P0 D2 G0		
+16	24	37									Filistéerna				T0 P0 D2 G0		
+16	25	37									Filistéerna			Over(Filistéerna,Some(Ge))	T0 P0 D1 G1		
+16	26	37									Simson			Vand(Simson,Filistéerna) Over(Simson,Some(Bara))	T0 P0 D2 G0		
+16	27	37												Vand(Simson,Filistéerna)	T0 P0 D0 G1		
+16	28	37									Simson			Over(Simson,Some(Skrika)) Vand(Simson,Filistéerna)	T0 P0 D2 G0		
 16	29	37												Over(Simson,Some(Ta))	T0 P0 D0 G1		
-16	30	37									Simson			Vand(Simson,Filisteerna)	T0 P0 D1 G0		
-16	31	37												GaTill(Simson,Filisteerna,1.8,false) Over(Simson,Some(Ta)) Over(Simson,Some(Bara))	T0 P0 D0 G3		
+16	30	37									Simson			Vand(Simson,Filistéerna)	T0 P0 D1 G0		
+16	31	37												GaTill(Simson,Filistéerna,1.8,false) Over(Simson,Some(Ta)) Over(Simson,Some(Bara))	T0 P0 D0 G3		
 17	1	38	äng	P planens platssort byts	Gaza	P	dag	P	Mika,Mikas mor,Israel	P							
-17	2	38									Mika,Mikas mor			Vand(Mika,Filisteerna) Vand(Mikasmor,Filisteerna)	T0 P0 D2 G0		
-17	3	38									Mikas mor	pengar*1		Vand(Mikasmor,Filisteerna)	T0 P0 D1 G0		
-17	4	38										pengar*1,gudabild*1		GaBort(Mika) Over(Mika,Some(Ta)) GaTill(Mika,Filisteerna,0.9,false) Over(Mika,Some(Ge))	T0 P1 D0 G2		
+17	2	38									Mika,Mikas mor			Vand(Mika,Filistéerna) Vand(Mikasmor,Filistéerna)	T0 P0 D2 G0		
+17	3	38									Mikas mor	pengar*1		Vand(Mikasmor,Filistéerna)	T0 P0 D1 G0		
+17	4	38										pengar*1,gudabild*1		GaBort(Mika) Over(Mika,Some(Ta)) GaTill(Mika,Filistéerna,0.9,false) Over(Mika,Some(Ge))	T0 P1 D0 G2		
 17	5	38															
 17	6	38															
 17	7	39	stad	T texten: någon går dit	Betlehem	P	dag	P	Juda	P							
@@ -506,9 +506,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	21	43										oxe*2,tacka*2,get*2		Vand(Folket,Leviten) GaTill(Folket,Leviten,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G2		
 18	22	43															
 18	23	43									Männen			Over(Folket,Some(Skrika)) Vand(Männen,Mika)	T0 P0 D2 G1		
-18	24	43									Mika			Vand(Mika,Prästen)	T0 P0 D1 G0		
-18	25	43									warriors (eng)			Vand(warriors(eng),Mika)	T0 P0 D1 G0		
-18	26	43												Vand(Mika,warriors(eng))	T1 P1 D0 G0 warriors (eng)→Mika		subjekt_rattat
+18	24	43									Mika			Vand(Mika,Leviten)	T0 P0 D1 G0		
+18	25	43									warriors (eng)			Vand(warriors(eng),Leviten)	T0 P0 D1 G0		
+18	26	43												Vand(Mika,Leviten)	T1 P1 D0 G0		
 18	27	43			Lais	D						eld*1		Over(Folket,Some(Ta)) GaTill(Folket,Mika,1.8,false) Over(Folket,Some(Befalla))	T0 P0 D0 G3		
 18	28	43			Sidon	D								Over(Folket,Some(Bara)) Over(Folket,Some(SittaMark))	T0 P0 D0 G2		
 18	29	43			Lais	D											

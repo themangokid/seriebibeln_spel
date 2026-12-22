@@ -667,19 +667,19 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 31	7	50												GaTill(Israelsbarn,Hiskia,0.8,false) Over(Israelsbarn,Some(Rora))	T0 P0 D0 G1		
 31	8	50												Vand(Hiskia,Efraim) Over(Furstarna,Some(Befalla))	T0 P0 D0 G2		
 31	9	50												Vand(Hiskia,Efraim)	T1 P0 D0 G0		
-31	10	50									Prästen			Vand(Prästen,Gud)	T0 P0 D2 G0		
+31	10	50									Prästen			Vand(Prästen,Hiskia)	T0 P0 D2 G0		
 31	11	50												Over(Hiskia,Some(Befalla)) Min(Hiskia,1)			
-31	12	50										skål*1,säd*1		GaTill(Furstarna,Prästen,2.5,false)	T0 P0 D0 G1		
+31	12	50										skål*1,säd*1		GaTill(Furstarna,Hiskia,2.5,false)	T0 P0 D0 G1		
 31	13	50															
 31	14	50										skål*1,säd*1					
-31	15	51	örtagård	T texten: någon går dit	Jerusalem	P	dag	P	Sekanja,Semaja	P				GaTill(Sekanja,Prästen,0.9,false) Over(Sekanja,Some(Ge))			subjekt_rattat
+31	15	51	örtagård	T texten: någon går dit	Jerusalem	P	dag	P	Sekanja,Semaja	P				GaTill(Sekanja,Hiskia,0.9,false) Over(Sekanja,Some(Ge))			subjekt_rattat
 31	16	52	hus	T texten: någon går dit	Jerusalem	P	dag	P	Leviterna,Prästerna,Hiskia,Juda	P							
 31	17	52															
 31	18	52															
 31	19	52												Over(Prästerna,None)	T0 P0 D0 G1		
 31	20	52															
 31	21	52															
-32	1	53	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda,Kungen,Sanherib,Hiskia,Prästerna,Männen,Rabsake,Folket,Amos,Jesaja,Profeten	P				GaTill(Sanherib,Prästen,2.5,false) Over(Gud,Some(Befalla)) Vand(Sanherib,Prästen)	T0 P0 D0 G1 Gud→Sanherib Gud→Sanherib		subjekt_rattat
+32	1	53	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda,Kungen,Sanherib,Hiskia,Prästerna,Männen,Rabsake,Folket,Amos,Jesaja,Profeten	P				GaTill(Sanherib,Hiskia,2.5,false) Over(Gud,Some(Befalla)) Vand(Sanherib,Hiskia)	T0 P0 D0 G1 Gud→Sanherib Gud→Sanherib		subjekt_rattat
 32	2	53												Vand(Hiskia,Sanherib) GaTill(Sanherib,Hiskia,1.8,false) GaTill(Sanherib,Hiskia,0.9,false) Over(Sanherib,Some(Befalla))	T2 P0 D0 G0 Hiskia→Sanherib Hiskia→Sanherib		subjekt_rattat
 32	3	53												GaTill(Prästerna,Hiskia,0.8,false) Over(Prästerna,Some(Rora))	T0 P0 D0 G1		
 32	4	53									Männen						
@@ -687,7 +687,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 32	6	53															
 32	7	53									Hiskia						
 32	8	53									Hiskia						
-32	9	53												Vand(Kungen,Sanherib) Over(Kungen,Some(Ligga))	T0 P0 D0 G3		
+32	9	53												Vand(Kungen,Sanherib) Over(Kungen,Some(Ligga)) Vand(Hiskia,Gud)	T0 P0 D0 G3		
 32	10	53									Rabsake			Vand(Rabsake,Sanherib)	T0 P0 D1 G0		
 32	11	53									Rabsake						
 32	12	53									Rabsake	altare*1		Over(Rabsake,Some(Befalla)) Min(Rabsake,1) Vand(Rabsake,Hiskia)	T0 P0 D2 G0		

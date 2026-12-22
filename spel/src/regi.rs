@@ -1468,6 +1468,7 @@ pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Roll
     // Jesus går på vattnet i scenen: han är inte i båten från början
     for (j, t) in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))) { let _ = j; for h in &t.handlingar { if let H::PaVattnet(x) = h { for a in r.alla(*x) { v.aktorer[a].ombord = None; v.aktorer[a].synlig = false; } } } }
     // de som har en plats i scenens första vers står där från början
+    v.hand = hand.is_some();
     if hand.is_some() { for h in &takter[k].handlingar { if let H::Stall(x, px, pz) = h { stall_vid(v, &r.alla(*x), *px, *pz); } } }
     let r = { let _ = &mut r; r };
     // den som kommer längre fram i scenen syns inte än (ankomster)

@@ -883,7 +883,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 30	31	6															ort_saknas
 30	32	6															ort_saknas
 30	33	6															ort_saknas
-31	1	6												Vand(Folket,Kvinnan)	T0 P0 D0 G1		ort_saknas
+31	1	6												Vand(Folket,Drinkaren)	T0 P0 D0 G1		ort_saknas
 31	2	6									Kungen						ort_saknas
 31	3	6									Kungen						ort_saknas
 31	4	6									Kungen						ort_saknas
@@ -897,20 +897,20 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 31	12	6															ort_saknas
 31	13	6															ort_saknas
 31	14	6															ort_saknas
-31	15	6												GaTill(Kvinnan,Mannen,2.5,false) GaTill(Kvinnan,Mannen,0.9,false) Over(Kvinnan,Some(Ge))	T0 P0 D0 G2		ort_saknas
-31	16	6												Vand(Kvinnan,Mannen)	T0 P0 D0 G1		ort_saknas
-31	17	6												GaTill(Kvinnan,Mannen,2.5,false)	T0 P0 D0 G1		ort_saknas
-31	18	6					kväll/natt	T						GaTill(Kvinnan,Mannen,2.5,false)	T0 P0 D0 G1		ort_saknas
+31	15	6												GaTill(Kvinnan,Drinkaren,2.5,false) GaTill(Kvinnan,Drinkaren,0.9,false) Over(Kvinnan,Some(Ge))	T0 P0 D0 G2		ort_saknas
+31	16	6												Vand(Kvinnan,Drinkaren)	T0 P0 D0 G1		ort_saknas
+31	17	6												GaTill(Kvinnan,Drinkaren,2.5,false)	T0 P0 D0 G1		ort_saknas
+31	18	6					kväll/natt	T						GaTill(Kvinnan,Drinkaren,2.5,false)	T0 P0 D0 G1		ort_saknas
 31	19	6												Over(Kvinnan,Some(Befalla))	T0 P0 D0 G1		ort_saknas
-31	20	6												GaTill(Kvinnan,Mannen,0.8,false) Over(Kvinnan,Some(Rora))	T0 P0 D0 G1		ort_saknas
+31	20	6												GaTill(Kvinnan,Drinkaren,0.8,false) Over(Kvinnan,Some(Rora))	T0 P0 D0 G1		ort_saknas
 31	21	6															ort_saknas
 31	22	6															ort_saknas
 31	23	6												Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		ort_saknas
 31	24	6															ort_saknas
 31	25	6															ort_saknas
-31	26	6												Vand(Kvinnan,Tjänaren)	T0 P0 D0 G1		ort_saknas
+31	26	6												Vand(Kvinnan,Drinkaren)	T0 P0 D0 G1		ort_saknas
 31	27	6															ort_saknas
 31	28	6												Over(Kvinnan,None) Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		ort_saknas
 31	29	6									Mannen						ort_saknas
 31	30	6															ort_saknas
-31	31	6												GaTill(Kvinnan,Tjänaren,0.9,false) Over(Kvinnan,Some(Ge)) Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		ort_saknas
+31	31	6												GaTill(Kvinnan,Drinkaren,0.9,false) Over(Kvinnan,Some(Ge)) Over(Kvinnan,Some(Befalla))	T0 P0 D0 G2		ort_saknas

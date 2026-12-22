@@ -171,35 +171,35 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 6	2	6															
 6	3	6												Over(Kungen,Some(SittaMark))	T0 P0 D0 G1		
 6	4	6															
-6	5	6									Männen			Vand(Männen,Daniel)	T0 P0 D1 G0		
-6	6	6									Männen			Kom(Männen) Vand(Männen,Daniel)	T0 P0 D2 G0		
+6	5	6									Männen			Vand(Männen,Belsassar)	T0 P0 D1 G0		
+6	6	6									Männen			Kom(Männen) Vand(Männen,Belsassar)	T0 P0 D2 G0		
 6	7	6									Männen						
 6	8	6									Männen						
 6	9	6															
-6	10	7	hus	T texten: någon går dit	Jerusalem	P	dag	P	Daniel,Kungen,Männen,Mannen,Kores	P		fönster*1		Vand(Daniel,Belsassar) Over(Kungen,Some(Be))	T0 P0 D0 G1		
-6	11	7												GaTill(Daniel,Belsassar,2.5,false) GaTill(Daniel,Belsassar,1.8,false) Over(Daniel,Some(BeLyft))	T1 P0 D0 G2		
-6	12	7									Männen			GaTill(Männen,Daniel,2.5,false) Vand(Männen,Daniel)	T0 P0 D3 G0		
-6	13	7									Männen			Vand(Männen,Daniel)	T0 P0 D2 G0		
+6	10	7	hus	T texten: någon går dit	Jerusalem	P	dag	P	Daniel,Männen,Kungen,Mannen,Kores	P		fönster*1		Vand(Daniel,Männen) Over(Daniel,Some(Be))	T0 P0 D0 G1		
+6	11	7												Over(Daniel,Some(Be))			
+6	12	7									Männen				T0 P0 D3 G0		
+6	13	7									Männen				T0 P0 D2 G0		
 6	14	7															
 6	15	7									Männen			GaTill(Männen,Daniel,2.5,false) Vand(Männen,Daniel)	T0 P0 D2 G0		
 6	16	7									Männen			Over(Kungen,Some(Befalla)) Min(Kungen,1) Vand(Männen,Daniel)	T0 P0 D1 G0		
 6	17	7										sigill*1					
 6	18	7					kväll/natt	P						Over(Kungen,Some(Ligga))	T0 P0 D0 G1		
-6	19	7					morgon	T						GaTill(Kungen,Daniel,1.3,true)	T0 P0 D0 G1		
+6	19	7					morgon	T						GaTill(Kungen,Männen,1.3,true)	T0 P0 D0 G1		
 6	20	7									Männen			GaTill(Männen,Daniel,1.8,false) Over(Männen,Some(Skrika)) Vand(Männen,Daniel)	T0 P0 D3 G0		
-6	21	7									Daniel			Vand(Daniel,Kungen)	T0 P0 D1 G0		
+6	21	7									Daniel			Vand(Daniel,Männen)	T0 P0 D1 G0		
 6	22	7									Daniel						
 6	23	7												Over(Kungen,Some(Befalla)) Min(Kungen,1)			
-6	24	7										lejon*1		GaTill(Mannen,Daniel,2.5,false) GaTill(Männen,Daniel,0.9,false) Over(Männen,Some(Befalla))	T0 P0 D0 G3		
+6	24	7										lejon*1		GaTill(Mannen,Daniel,2.5,false) Over(Männen,Some(Befalla))	T0 P0 D0 G3		
 6	25	7									Männen			Over(Männen,Some(Ta))	T0 P0 D1 G0		
 6	26	7									Männen						
 6	27	7									Männen						
 6	28	7															
-7	1	8	havet	P planens platssort byts	Babylon	P	dag	P	Daniel,Folket	P		bädd*1		Vand(Daniel,Kungen) Over(Daniel,Some(Ligga)) Over(Daniel,Some(Ta)) Vand(Daniel,Mannen)	T0 P0 D0 G2 Mannen→Daniel Mannen→Daniel		subjekt_rattat
-7	2	8									Daniel			Over(Daniel,Some(Ta)) Vand(Daniel,Mannen)	T0 P0 D2 G0		
+7	1	8	havet	P planens platssort byts	Babylon	P	dag	P	Daniel,Folket	P		bädd*1		Vand(Daniel,Männen) Over(Daniel,Some(Ligga)) Over(Daniel,Some(Ta)) Vand(Daniel,Männen)	T0 P0 D0 G4		
+7	2	8									Daniel			Over(Daniel,Some(Ta)) Vand(Daniel,Männen)	T0 P0 D2 G0		
 7	3	8									Daniel						
 7	4	8									Daniel						
-7	5	8									Daniel	oxe*1,tacka*1,get*1,åsna*1,björn*1		GaTill(Daniel,Mannen,2.5,false) Vand(Daniel,Mannen)	T0 P0 D2 G0		
+7	5	8									Daniel	oxe*1,tacka*1,get*1,åsna*1,björn*1		GaTill(Daniel,Männen,2.5,false) Vand(Daniel,Männen)	T0 P0 D2 G0		
 7	6	8									Daniel						
 7	7	8									Daniel						
 7	8	8									Daniel						
@@ -217,31 +217,31 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	20	8									Daniel						
 7	21	8									Daniel						
 7	22	8									Daniel						
-7	23	8									Daniel			Vand(Daniel,Mannen)	T0 P0 D1 G0		
+7	23	8									Daniel			Vand(Daniel,Männen)	T0 P0 D1 G0		
 7	24	8									Daniel						
 7	25	8									Daniel						
 7	26	8									Daniel						
 7	27	8									Daniel						
 7	28	8									Daniel						
 8	1	9	äng	P planens platssort byts	Babylon	P	dag	P	Daniel	P							
-8	2	10	flod	T texten: någon går dit	Susans	D	dag	P	Daniel,Hären,Folket,Mannen,Gabriel,Kungen,Ahasveros,Profeterna,Israel,Juda,Egyptens,Kores,Soldaterna	P				Vand(Daniel,Mannen)	T0 P0 D0 G2		
-8	3	10			Susans	A						tacka*1		Over(Daniel,Some(Bara)) Vand(Daniel,Mannen) GaTill(Daniel,Mannen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G3		
-8	4	10										tacka*1,oxe*1,get*1,åsna*1		Vand(Daniel,Mannen)	T0 P0 D0 G1		
-8	5	10			Babylon	P						get*1		Vand(Daniel,Mannen) GaTill(Daniel,Mannen,1.8,false) GaTill(Daniel,Mannen,0.8,false) Over(Daniel,Some(Rora))	T0 P0 D0 G3		
-8	6	10										tacka*1		GaTill(Daniel,Mannen,1.8,false) Over(Daniel,None) GaTill(Daniel,Mannen,1.3,true)	T0 P0 D0 G3		
-8	7	10										tacka*1		Vand(Daniel,Mannen) Over(Daniel,Some(Befalla)) GaTill(Daniel,Mannen,0.9,false) Over(Daniel,Some(Befalla)) GaTill(Daniel,Mannen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G4		
-8	8	10										get*1		GaTill(Daniel,Mannen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G1		
+8	2	10	flod	T texten: någon går dit	Susans	D	dag	P	Daniel,Hären,Folket,Mannen,Gabriel,Kungen,Ahasveros,Profeterna,Israel,Juda,Egyptens,Kores,Soldaterna	P				Vand(Daniel,Männen)	T0 P0 D0 G2		
+8	3	10			Susans	A						tacka*1		Over(Daniel,Some(Bara)) Vand(Daniel,Männen) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G3		
+8	4	10										tacka*1,oxe*1,get*1,åsna*1		Vand(Daniel,Männen)	T0 P0 D0 G1		
+8	5	10			Babylon	P						get*1		Vand(Daniel,Männen) GaTill(Daniel,Männen,1.8,false) GaTill(Daniel,Männen,0.8,false) Over(Daniel,Some(Rora))	T0 P0 D0 G3		
+8	6	10										tacka*1		GaTill(Daniel,Männen,1.8,false) Over(Daniel,None) GaTill(Daniel,Männen,1.3,true)	T0 P0 D0 G3		
+8	7	10										tacka*1		Vand(Daniel,Männen) Over(Daniel,Some(Befalla)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G4		
+8	8	10										get*1		GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Befalla))	T0 P0 D0 G1		
 8	9	10															
-8	10	10												GaTill(Folket,Daniel,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+8	10	10												GaTill(Folket,Männen,0.9,false) Over(Folket,Some(Befalla))	T0 P0 D0 G1		
 8	11	10															
 8	12	10															
 8	13	10									Någon						
 8	14	10									Någon						
-8	15	10												Vand(Daniel,Mannen) Over(Mannen,None)	T0 P0 D0 G2		
+8	15	10												Vand(Daniel,Männen) Over(Mannen,None)	T0 P0 D0 G2		
 8	16	10			Susans	D					Rösten						ort_hopp
 8	17	10			Susans	A					Gabriel						
-8	18	10			Babylon	P								Vand(Gabriel,Daniel) Over(Gabriel,Some(Ligga)) GaTill(Gabriel,Daniel,0.8,false) Over(Gabriel,Some(Rora)) GaTill(Gabriel,Daniel,2.5,false)			subjekt_rattat
-8	19	10									Gabriel			Vand(Gabriel,Daniel)	T0 P0 D1 G0		
+8	18	10			Babylon	P								Vand(Gabriel,Männen) Over(Gabriel,Some(Ligga)) GaTill(Gabriel,Männen,0.8,false) Over(Gabriel,Some(Rora)) GaTill(Gabriel,Männen,2.5,false)			subjekt_rattat
+8	19	10									Gabriel			Vand(Gabriel,Männen)	T0 P0 D1 G0		
 8	20	10			?Babylon	?					Gabriel						ort_osaker
 8	21	10									Gabriel						ort_osaker
 8	22	10			Babylon	P					Gabriel						
@@ -251,50 +251,50 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	26	10									Gabriel						
 8	27	10												Over(Daniel,Some(Ligga)) Sova(Kungen,false) Over(Kungen,None)	T0 P0 D0 G2		
 9	1	10															
-9	2	10			Jerusalem	D								Vand(Ahasveros,Daniel) Over(Daniel,Some(Ligga))	T0 P0 D0 G2		
-9	3	10			Babylon	P						säck*1		Vand(Daniel,Gud)			subjekt_rattat
-9	4	10												Over(Gud,Some(Be)) Vand(Gud,Daniel) Over(Gud,Some(Bara))	T0 P0 D0 G3		
+9	2	10			Jerusalem	D								Vand(Ahasveros,Männen) Over(Daniel,Some(Ligga))	T0 P0 D0 G2		
+9	3	10			Babylon	P						säck*1		Vand(Daniel,Männen) GaTill(Daniel,Männen,2.5,false)			subjekt_rattat
+9	4	10												Over(Gud,Some(Be)) Vand(Gud,Männen) Over(Gud,Some(Bara))	T0 P0 D0 G3		
 9	5	10															
-9	6	10												Vand(Profeterna,Daniel)	T0 P0 D0 G1		
+9	6	10												Vand(Profeterna,Männen)	T0 P0 D0 G1		
 9	7	10			Jerusalem	D											
 9	8	10			Jerusalem	A											
 9	9	10															
 9	10	10			Babylon	P									T0 P0 D0 G1		
 9	11	10															
-9	12	10			Jerusalem	D								GaTill(Israel,Daniel,1.8,false)	T0 P0 D0 G1		
-9	13	10			Babylon	P								GaTill(Daniel,Israel,1.8,false) Over(Israel,Some(Be)) Over(Daniel,Some(Ge))			subjekt_rattat
+9	12	10			Jerusalem	D								GaTill(Israel,Männen,1.8,false)	T0 P0 D0 G1		
+9	13	10			Babylon	P								GaTill(Daniel,Männen,1.8,false) Over(Israel,Some(Be)) GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Ge))			subjekt_rattat
 9	14	10															
 9	15	10			?Babylon	?											ort_osaker
 9	16	10			Jerusalem	D								Over(Egyptens,Some(BeLyft))	T0 P0 D0 G1		
-9	17	10			Jerusalem	A								Vand(Gud,Daniel)	T0 P0 D0 G1		
-9	18	10												Vand(Gud,Daniel)	T0 P0 D0 G1		
-9	19	10												Vand(Gud,Daniel) Over(Gud,Some(Ge))	T0 P0 D0 G2		
+9	17	10			Jerusalem	A								Vand(Gud,Männen)	T0 P0 D0 G1		
+9	18	10												Vand(Gud,Männen)	T0 P0 D0 G1		
+9	19	10												Vand(Gud,Männen) Over(Gud,Some(Ge))	T0 P0 D0 G2		
 9	20	10												Over(Gud,Some(Be))			
-9	21	10			Babylon	P								Over(Gud,Some(Be)) GaTill(Gabriel,Daniel,1.8,false) GaTill(Mannen,Daniel,0.8,false) Over(Mannen,Some(Rora))	T0 P0 D0 G2		
+9	21	10			Babylon	P								Over(Gud,Some(Be)) GaTill(Gabriel,Männen,1.8,false) GaTill(Mannen,Männen,0.8,false) Over(Mannen,Some(Rora))	T0 P0 D0 G2		
 9	22	10									Gabriel						
 9	23	10									Gabriel						
 9	24	10									Gabriel						
 9	25	10									Gabriel						
 9	26	10									Gabriel						
 9	27	10									Gabriel						
-10	1	10			?Babylon	?								GaTill(Daniel,Kores,0.9,false) Over(Daniel,Some(Ge)) Vand(Daniel,Kores)			ort_osaker,subjekt_rattat
+10	1	10			?Babylon	?								GaTill(Daniel,Männen,0.9,false) Over(Daniel,Some(Ge)) Vand(Daniel,Männen)			ort_osaker,subjekt_rattat
 10	2	10			Babylon	P											
 10	3	10										amfora*1					
 10	4	11	sjöstrand	T texten: någon går dit	?Babylon	?	dag	P	Mannen,Daniel,Egyptens	P							ort_osaker
 10	5	11										pengar*1		Over(Mannen,Some(Bara)) Vand(Mannen,Daniel)	T0 P0 D0 G2		ort_osaker
 10	6	11			Babylon	P								Vand(Mannen,Daniel)	T0 P0 D0 G1		
-10	7	11												GaTill(Egyptens,Daniel,1.2,false) Over(Egyptens,Some(Knaboja)) Fly(Egyptens) Over(Egyptens,Some(Ta))	T0 P0 D0 G3		
-10	8	11												Vand(Egyptens,Daniel)	T0 P0 D0 G1		
-10	9	11												Vand(Egyptens,Daniel) Over(Egyptens,Some(Ligga))	T0 P0 D0 G3		
-10	10	11												GaTill(Egyptens,Daniel,0.8,false) Over(Egyptens,Some(Rora))	T0 P0 D0 G1		
+10	7	11												GaTill(Egyptens,Mannen,1.2,false) Over(Egyptens,Some(Knaboja)) Fly(Egyptens) Over(Egyptens,Some(Ta))	T0 P0 D0 G3		
+10	8	11												Vand(Egyptens,Mannen)	T0 P0 D0 G1		
+10	9	11												Vand(Egyptens,Mannen) Over(Egyptens,Some(Ligga))	T0 P0 D0 G3		
+10	10	11												GaTill(Egyptens,Mannen,0.8,false) Over(Egyptens,Some(Rora))	T0 P0 D0 G1		
 10	11	11									Mannen						
 10	12	11									Mannen						
 10	13	11			?Babylon	?					Mannen						ort_osaker
 10	14	11			Babylon	P					Mannen						
-10	15	11												Vand(Mannen,Daniel)	T0 P0 D0 G1		
+10	15	11												Vand(Daniel,Mannen)	T0 P0 D0 G1		
 10	16	11									Daniel						
 10	17	11									Daniel						
-10	18	11												GaTill(Mannen,Daniel,1.8,false) GaTill(Mannen,Daniel,0.8,false) Over(Mannen,Some(Rora)) GaTill(Mannen,Daniel,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G3		
+10	18	11												GaTill(Daniel,Mannen,1.8,false) GaTill(Daniel,Mannen,0.8,false) Over(Daniel,Some(Rora)) GaTill(Daniel,Mannen,0.9,false) Over(Daniel,Some(Ge))	T0 P0 D0 G3		
 10	19	11									Daniel			Vand(Daniel,Mannen)	T0 P0 D1 G0		
 10	20	11			?Babylon	?					Mannen			Vand(Mannen,Daniel)	T0 P0 D1 G0		ort_osaker
 10	21	11			Babylon	P					Mannen						
@@ -348,10 +348,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	3	13									Mannen						
 12	4	13									Mannen						
 12	5	13									Daniel						
-12	6	13									Någon			Vand(Någon,Daniel)	T0 P0 D1 G0		
+12	6	13									Någon			Vand(Någon,Mannen)	T0 P0 D1 G0		
 12	7	13									Daniel						
 12	8	13									Daniel						
-12	9	13									Mannen			Vand(Mannen,Daniel)	T0 P0 D1 G0		
+12	9	13									Mannen			Vand(Mannen,Någon)	T0 P0 D1 G0		
 12	10	13									Mannen						
 12	11	13									Mannen						
 12	12	13									Mannen						

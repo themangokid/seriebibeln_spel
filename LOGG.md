@@ -275,6 +275,7 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - 2026-12-21: "Ja, gör det." (punkt 1 och 2 i genomgången) → gren fix/en-fil-och-menyer: alla 66 böcker i spelet.html, "Spela av sig själv: av" och bildtaktsvalet gäller och sparas, tangenterna når inte spelet bakom titeln/menyn, nytt prov dev/titel.rs i kedjan.
 
 ## 2026-12-22
+- "Ja." → funktion/markus-for-hand: låsta scener i spelet, Markus läst för hand (97 scener, 678 verser, 51 verser med rättad talare), dev/andra.rs ändrar en rad. Regissören: bokens huvudperson kommer tillbaka när han talar (förut vände sig alla mot fel person från Mark 6).
 - "Gör dopet men, kan du sedan köra igenom hela bibeln manuellt en gång, sätta upp varje scen osv? … går detta? Tänk först" → funktion/dopet: 16 dop ur design/dop.rs, en i taget ut i vattnet, duvan över Jesus; prov dop_prov 0 fel. Versregistret räknat om. Hela Bibeln: bara förslag i svaret, inte påbörjat.
 - Han sa ja: `funktion/klad-dockor` ihopslagen med `kandidat-till-main`; filmen behåller KLAD-figurerna. Kontrollen `markusfritt` grön igen (tre lika rader blev en funktion, taket orört).
 
