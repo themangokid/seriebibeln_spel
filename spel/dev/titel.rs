@@ -21,14 +21,20 @@ fn las(f: &mut Flik, id: &str) -> Result<String> {
 fn klick(f: &mut Flik, val: &str) -> Result<()> {
     let q: js::Tokens = quote! { (function () { var b = document.querySelector($(quoted(val))); if (!b) { return false; } b.click(); return true; })() };
     check!(f.varde(&js_text(&q)?).map_err(Error::msg)?.as_bool() == Some(true), "knappen {val} finns inte");
-    sov(150);
+    rutor(f, 3)?;
+    Ok(())
+}
+/// vänta tills sidan ritat n bildrutor – inte en tid: på en dator med mycket att göra kommer bilderna sent (statusraden skrivs var tionde)
+fn rutor(f: &mut Flik, n: u32) -> Result<()> {
+    let q: js::Tokens = quote! { new Promise(function (klar) { var n = $(n); function en() { n = n - 1; if (n <= 0) { klar(true); } else { requestAnimationFrame(en); } } requestAnimationFrame(en); }) };
+    f.varde(&js_text(&q)?).map_err(Error::msg)?;
     Ok(())
 }
 // riktiga tangenttryck genom Chrome (inte påhittade händelser): fokus och knappar fungerar som för en spelare
 fn tangent(f: &mut Flik, kod: &str, vk: u32, text: &str) -> Result<()> {
     f.anrop("Input.dispatchKeyEvent", serde_json::json!({ "type": "keyDown", "code": kod, "key": kod, "windowsVirtualKeyCode": vk, "text": text })).map_err(Error::msg)?;
     f.anrop("Input.dispatchKeyEvent", serde_json::json!({ "type": "keyUp", "code": kod, "key": kod, "windowsVirtualKeyCode": vk })).map_err(Error::msg)?;
-    sov(500);
+    rutor(f, 25)?;
     Ok(())
 }
 fn takt(f: &mut Flik) -> Result<String> { Ok(las(f, "status")?.split("  ·  klar").next().unwrap_or("").to_string()) }
@@ -73,6 +79,18 @@ let panel: js::Tokens = quote! { document.getElementById("panel").classList.cont
 tangent(&mut f, "Escape", 27, "")?;
 check!(f.varde(&js_text(&panel)?).map_err(Error::msg)?.as_bool() == Some(false), "Esc stänger inte panelen");
 
+// nästa gång filen öppnas är inställningarna kvar (direkt efter att de sparats: Chrome i provmiljön tappade
+// lagringen när 66 böcker öppnades emellan på en hårt belastad dator, 2026-12-22)
+let marke: js::Tokens = quote! { window.gammal = true };
+f.varde(&js_text(&marke)?).map_err(Error::msg)?;
+f.anrop("Page.reload", serde_json::json!({})).map_err(Error::msg)?;
+let ny: js::Tokens = quote! { !window.gammal && $(redo.clone()) };
+check!(f.vanta(&js_text(&ny)?, 40.0).map_err(Error::msg)?, "titelskärmen blev inte klar efter omladdning");
+klick(&mut f, "#t_install")?;
+check_eq!([las(&mut f, "i_text")?, las(&mut f, "i_auto")?, las(&mut f, "i_pek")?, las(&mut f, "i_fps")?].join(" "), format!("störst av {pek} {fps}"), "inställningarna sparas inte");
+f.skarmbild("/tmp/titel-installningar.png").map_err(Error::msg)?;
+klick(&mut f, "#panel [data-stang]")?;
+
 // alla böcker, ur filen ensam, och ingen spelar av sig själv när det är avstängt
 klick(&mut f, "#t_bok")?;
 let namn_tsv = read("../../bibel/data/bocker.tsv")?;
@@ -102,15 +120,11 @@ tangent(&mut f, "Escape", 27, "")?;
 tangent(&mut f, "ArrowRight", 39, "")?;
 check!(takt(&mut f)? != andra, "spelet får inga tangenter efter att menyn stängts med Esc");
 
-// nästa gång filen öppnas är inställningarna kvar, och "på" spelar igen
-f.anrop("Page.reload", serde_json::json!({})).map_err(Error::msg)?;
-sov(1500);
-check!(f.vanta(&js_text(&redo)?, 40.0).map_err(Error::msg)?, "titelskärmen blev inte klar efter omladdning");
-klick(&mut f, "#t_install")?;
-check_eq!([las(&mut f, "i_text")?, las(&mut f, "i_auto")?, las(&mut f, "i_pek")?, las(&mut f, "i_fps")?].join(" "), format!("störst av {pek} {fps}"), "inställningarna sparas inte");
-f.skarmbild("/tmp/titel-installningar.png").map_err(Error::msg)?;
+// "på" spelar igen
+klick(&mut f, "#mer_install")?;
 klick(&mut f, "#i_auto")?;
 klick(&mut f, "#panel [data-stang]")?;
+klick(&mut f, "#m_titel")?;
 klick(&mut f, "#t_borja")?;
 let spelar: js::Tokens = quote! { document.getElementById("spela").textContent.indexOf("Pausa") >= 0 && document.getElementById("status").textContent.indexOf("Markus") == 0 };
 check!(f.vanta(&js_text(&spelar)?, 20.0).map_err(Error::msg)?, "Börja med Markus spelar inte av sig själv fast det är påslaget");

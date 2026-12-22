@@ -1,5 +1,5 @@
 //! Internt verktyg: en sak per underkommando, delar byggcache med spelet (startar på millisekunder när inget ändrats).
-//!   verk scen K:V-K:V [VAR]     rendera var VAR:e bild av ett avsnitt till /tmp/scen-NNN.svg (+ plats per bild)
+//!   verk scen K:V-K:V [VAR] [text]  rendera var VAR:e bild av ett avsnitt till /tmp/scen-NNN.svg (+ plats per bild); text: bara raderna, inga bilder
 //!   verk led                    närbild av en figur i alla rörelser → /tmp/led.svg, och lagerkontroll
 //!   verk takt K:V-K:V [REF]     regissörens handlingar per vers; med REF: diff mot en sparad referens (fel → exit 1)
 //!                               REGI_SPAR=1 skriver varje sats med subjekt, fokus, grupp och huvudperson (felsökning)
@@ -75,13 +75,15 @@ fn main() {
         Some("scen") => {
             let (f, t) = omrade(&a[1]);
             let var: usize = a.get(2).and_then(|s| s.parse().ok()).unwrap_or(300);
+            // `text`: bara raderna, inga bilder ritas (proven som läser plats, saker och namn; 39 s → under 1 s)
+            let bara_text = a.iter().any(|x| x == "text");
             let mut s = ny_spel(&bok, f, t);
-            let defs = spel::Spel::defs();
+            let defs = if bara_text { String::new() } else { spel::Spel::defs().to_string() };
             let mut n = 0;
             loop {
                 s.tick(spel::DT, false);
-                let b = s.rita_platt(spel::DT);
-                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}{}{}{}", n / var, s.rubrik(), s.v.plats, { let mut k: Vec<String> = s.v.skyltar.iter().map(|(r, x)| format!("{r}={}{}", x.visa, x.tillagg.as_ref().map(|g| format!(" ({g})")).unwrap_or_default())).collect(); k.sort(); if k.is_empty() { String::new() } else { format!(" | {}", k.join("; ")) } }, { let mut m: std::collections::BTreeMap<&str, usize> = Default::default(); for t in &s.v.textsaker { *m.entry(t.0).or_default() += 1; } if m.is_empty() { String::new() } else { format!(" || {}", m.iter().map(|(s, n)| format!("{s}×{n}")).collect::<Vec<_>>().join(" ")) } }, if std::env::var("FIGURER").is_err() { String::new() } else { let mut f: Vec<&str> = s.v.aktorer.iter().filter(|a| a.synlig && a.slag == spel::varld::Slag::Person).map(|a| a.namn.as_str()).collect(); f.sort(); f.dedup(); format!(" ## {}", f.join(", ")) }); }
+                let b = if bara_text { String::new() } else { s.rita_platt(spel::DT) };
+                if n % var == 0 { if !bara_text { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); } println!("{:03} {} {:?}{}{}{}", n / var, s.rubrik(), s.v.plats, { let mut k: Vec<String> = s.v.skyltar.iter().map(|(r, x)| format!("{r}={}{}", x.visa, x.tillagg.as_ref().map(|g| format!(" ({g})")).unwrap_or_default())).collect(); k.sort(); if k.is_empty() { String::new() } else { format!(" | {}", k.join("; ")) } }, { let mut m: std::collections::BTreeMap<&str, usize> = Default::default(); for t in &s.v.textsaker { *m.entry(t.0).or_default() += 1; } if m.is_empty() { String::new() } else { format!(" || {}", m.iter().map(|(s, n)| format!("{s}×{n}")).collect::<Vec<_>>().join(" ")) } }, if std::env::var("FIGURER").is_err() { String::new() } else { let mut f: Vec<&str> = s.v.aktorer.iter().filter(|a| a.synlig && a.slag == spel::varld::Slag::Person).map(|a| a.namn.as_str()).collect(); f.sort(); f.dedup(); format!(" ## {}", f.join(", ")) }); }
                 n += 1;
                 if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
                 if n > 60 * 600 { break; }

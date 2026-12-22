@@ -10,7 +10,7 @@
 need_file("target/snabb/verk")?;
 // "Paulus=Paulus (Saulus)" per vers ur verk scen (sista bildrutan per vers räcker: skylten sätts när takten börjar)
 let skyltar = |bok: &str, omr: &str| -> Result<BTreeMap<String, String>> {
-    let (k, ut, e) = sh_full(&format!("./target/snabb/verk scen {bok} {omr} 60"))?;
+    let (k, ut, e) = sh_full(&format!("./target/snabb/verk scen {bok} {omr} 60 text"))?;
     check!(k == 0, "verk scen {bok} {omr}:\n{e}");
     let mut m = BTreeMap::new();
     for l in ut.lines() {
