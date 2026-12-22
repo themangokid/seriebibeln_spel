@@ -20,14 +20,14 @@ pub const RADER: &[Rad] = &[
     // plågorna, öknen
     ("EXO", (4, 3), (4, 3), StavOrm, "Mose", "orm"), ("EXO", (4, 4), (4, 4), OrmStav, "Mose", "stav"), ("EXO", (7, 10), (7, 12), StavOrm, "Aron", "orm"), ("EXO", (8, 24), (8, 24), Flugor, "", "flug"), ("EXO", (10, 13), (10, 15), Grashoppor, "", "gräshopp"),
     ("EXO", (10, 22), (10, 23), Morker, "", "mörker"), ("EXO", (16, 13), (16, 13), Faglar, "", "vaktl"), ("NUM", (11, 31), (11, 32), Faglar, "", "vaktl"), ("EXO", (23, 28), (23, 28), Getingar, "", "geting"), ("JOS", (24, 12), (24, 12), Getingar, "", "geting"),
-    ("EXO", (14, 21), (14, 21), Hav, "", "havet"), ("EXO", (14, 22), (14, 23), HavGang, "", "vattnet"), ("EXO", (14, 27), (14, 28), HavStangs, "", "havet"), ("EXO", (17, 6), (17, 6), Klippa, "Mose", "vatten"), ("NUM", (20, 11), (20, 11), Klippa, "Mose", "vatten"),
-    ("NUM", (16, 31), (16, 34), Spricka, "", "marken"),
+    ("EXO", (14, 21), (14, 21), Hav, "", "havet"), ("EXO", (14, 22), (14, 25), HavGang, "", "vattnet"), ("EXO", (14, 26), (14, 26), Hav, "öppet", "havet"), ("EXO", (14, 27), (14, 28), HavStangs, "", "havet"), ("EXO", (17, 6), (17, 7), Klippa, "Mose", "vatten"), ("NUM", (20, 11), (20, 11), Klippa, "Mose", "vatten"),
+    ("NUM", (16, 31), (16, 34), Spricka, "Datan och Abiram", "marken"),
     // elden från himlen
     ("GEN", (19, 24), (19, 26), Eldregn, "", "svavel"), ("GEN", (19, 27), (19, 28), Rokpelare, "", "morgonen"), ("GEN", (19, 26), (19, 26), Saltstod, "Lots hustru", "saltstod"), ("1KI", (18, 38), (18, 39), EldNer, "altare", "eld"), ("2KI", (1, 10), (1, 10), EldNer, "", "eld"), ("2KI", (1, 12), (1, 12), EldNer, "", "eld"), ("1CH", (21, 26), (21, 26), EldNer, "altare", "eld"), ("JOB", (1, 16), (1, 16), EldNer, "", "eld"),
     // ljuset från ovan
     ("GEN", (21, 17), (21, 18), Ljus, "Hagar", "himlen"), ("GEN", (22, 11), (22, 12), Ljus, "Abraham", "himlen"), ("GEN", (22, 15), (22, 18), Ljus, "Abraham", "himlen"), ("GEN", (28, 12), (28, 15), Ljus, "Jakob", "himlen"), ("NUM", (22, 31), (22, 35), Ljus, "", "ängel"),
     ("JDG", (6, 21), (6, 21), Buske, "", "eld"), ("JDG", (13, 20), (13, 20), Ljus, "", "ängel"), ("1KI", (19, 5), (19, 7), Ljus, "Elia", "ängel"), ("DAN", (4, 28), (4, 29), Ljus, "", "himlen"), ("EZK", (1, 1), (1, 1), Ljus, "", "himlen"),
-    ("MAT", (3, 16), (3, 17), Ljus, "Jesus", "himlarna"), ("MAT", (17, 2), (17, 5), Ljus, "Jesus", "ansikte"), ("MRK", (1, 10), (1, 11), Ljus, "Jesus", "himlarna"), ("MRK", (9, 3), (9, 7), Ljus, "Jesus", "kläder"), ("LUK", (2, 9), (2, 14), Ljus, "", "härlighet"),
+    ("MAT", (3, 16), (3, 17), Ljus, "Jesus", "himlarna"), ("MAT", (17, 2), (17, 5), Ljus, "Jesus", "ansikte"), ("MRK", (1, 10), (1, 11), Ljus, "Jesus", "himlarna"), ("MRK", (9, 3), (9, 7), Ljus, "Jesus", "kläder"), ("LUK", (2, 9), (2, 14), Ljus, "Ängeln", "härlighet"),
     ("LUK", (3, 21), (3, 22), Ljus, "Jesus", "himlen"), ("LUK", (9, 29), (9, 35), Ljus, "Jesus", "ansikte"), ("LUK", (22, 43), (22, 43), Ljus, "Jesus", "ängel"), ("JHN", (1, 32), (1, 33), Ljus, "Jesus", "himlen"), ("JHN", (12, 28), (12, 30), Ljus, "Jesus", "himlen"),
     ("ACT", (1, 9), (1, 11), Ljus, "Jesus", "sky"), ("ACT", (10, 11), (10, 16), Ljus, "Petrus", "himlen"), ("ACT", (12, 7), (12, 10), Ljus, "Petrus", "ljus"), ("ACT", (22, 6), (22, 11), Ljus, "Paulus", "ljus"),
     // natt, mörker, skalv

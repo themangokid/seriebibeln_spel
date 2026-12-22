@@ -59,4 +59,6 @@ pub const PLATSER: &[PlatsTyp] = &[
     p!("dal", ["dalen", "dalgången", "dalarna", "dalar"], false, false, (95.0, 140.0), "#a89c66", 26, ["buske", "tuva", "sten", "träd"], ""),
     p!("bergsbygd", ["bergsbygden", "bergsbygd", "bergstrakterna", "bergstrakten"], false, false, (80.0, 170.0), "#a6966a", 27, ["sten", "buske", "olivträd", "tuva"], ""),
     p!("offerhöjd", ["offerhöjden", "offerhöjderna", "offerhöjder", "offerkullen"], false, false, (60.0, 160.0), "#a8946a", 28, ["altare", "sten", "träd"], ""),
+    // Jordanslätten (1 Mos 19): Sodom långt bort till vänster, Soar till höger dit de flyr; inga ord i texten väljer den, bara läst för hand
+    p!("slätten", [], false, false, (30.0, 220.0), "#a8a066", 29, ["träd", "buske"], ""),
 ];

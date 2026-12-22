@@ -44,6 +44,8 @@ pub enum H {
     Duva(Roll),
     /// ställer sig på en punkt (src/hand.rs): i scenens första vers står hen där redan, annars går hen dit
     Stall(Roll, f32, f32),
+    /// springer till punkten (1 Mos 19:22): framme på riktigt, inte ut ur bilden
+    Lop(Roll, f32, f32),
     /// går på vattnet mot båten (Mark 6:48)
     PaVattnet(Roll),
     /// syns inte längre ("såg de ingen annan", Mark 9:8)
@@ -82,7 +84,7 @@ impl H {
     /// varje roll i handlingen genom `f`
     pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
         match self {
-            H::Himmelsljus(Some(a)) | H::Avmarke(a, _) | H::Hojd(a, _) | H::Faller(a) | H::Simmar(a) | H::Boja(a) | H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
+            H::Himmelsljus(Some(a)) | H::Avmarke(a, _) | H::Hojd(a, _) | H::Faller(a) | H::Simmar(a) | H::Boja(a) | H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::Lop(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
             H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) | H::Stenar(a, b) => { *a = f(*a); *b = f(*b); }
             H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) | H::Undan(_) | H::Himmelsljus(None) | H::Vind(_) | H::Skepp(_) | H::Duk(_) => {}
         }

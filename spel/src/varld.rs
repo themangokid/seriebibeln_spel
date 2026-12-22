@@ -121,6 +121,8 @@ pub struct Varld {
     pub fx: crate::effekt::Minne,
     /// scenens text nämner ett skepp: bara då ligger det ett vid platsen "havet"
     pub skeppstext: bool,
+    /// Noa och Mose: inga fiskebåtar vid stranden (arken är inte ritad än)
+    pub utan_batar: bool,
     pub dop: Option<crate::dop::Dop>, pub duva: Option<(usize, usize)>,
 }
 
@@ -155,7 +157,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fx: Default::default(), skeppstext: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fx: Default::default(), skeppstext: false, utan_batar: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -355,7 +357,7 @@ impl Varld {
             // gränserna räknas en gång per scen ur där människorna står: 45 m åt sidorna, 25 m bakåt, 14 m framåt
             if self.granser.is_none() {
                 let ps: Vec<V3> = self.aktorer.iter().filter(|a| a.slag == Slag::Person && a.synlig).map(|a| a.pos).collect();
-                if !ps.is_empty() { let (x0, x1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.x), a.1.max(p.x))); let (z0, z1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.z), a.1.max(p.z))); self.granser = Some([x0 - 45.0, x1 + 45.0, z0 - 25.0, z1 + 14.0]); }
+                if !ps.is_empty() { let (x0, x1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.x), a.1.max(p.x))); let (z0, z1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.z), a.1.max(p.z))); self.granser = Some([x0 - 130.0, x1 + 130.0, z0 - 25.0, z1 + 14.0]) /* var 45: det tog slut när man sprang ut ur Sodom (2026-12-22) */; }
             }
             if let (Some([gx0, gx1, gz0, gz1]), Slag::Person) = (self.granser, self.aktorer[i].slag) {
                 let a = &mut self.aktorer[i];

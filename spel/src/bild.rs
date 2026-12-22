@@ -207,7 +207,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // figurer utanför bilden i sidled ritas inte (IMPROV-Test har 162 personer längs 140 m; 2026-12-10)
     let i_bild = |p: V3| k.proj(p).map(|(sx, _, sc)| { let m = 3.0 * sc + k.w * 0.2 + 40.0; !KULLA.load(std::sync::atomic::Ordering::Relaxed) || (sx > -m && sx < k.w + m) }).unwrap_or(false);
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig && i_bild(a.pos) { lista.push((k.djup(a.pos), D::Aktor(i))); } }
-    for (i, b) in v.batar.iter().enumerate() { if effekt::hav(v) { continue; } lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
+    for (i, b) in v.batar.iter().enumerate() { if effekt::hav(v) || v.utan_batar { continue; } lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if let Some((i, _, _)) = v.himmel { lista.push((k.djup(v.aktorer[i].pos) + 0.4, D::Ljus)); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }

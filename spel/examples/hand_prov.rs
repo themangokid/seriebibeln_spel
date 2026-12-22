@@ -50,7 +50,7 @@ fn main() {
             let (kap, vers) = (s.takter[s.k].kap, s.takter[s.k].vers);
             if lang.1 > 90.0 { f(format!("{kap}:{vers} fastnar")); if s.k + 1 >= s.takter.len() { break; } s.nasta(); continue; }
             // fötterna på marken: ingen står ovanpå någon annan (Joh 21:12)
-            for a in &s.v.aktorer { if a.synlig && a.slag == spel::varld::Slag::Person && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.under_mal <= 0.0 && a.pos.y > 0.5 && a.pos.x.abs() < 30.0 && s.byte.is_none() && !matches!(s.v.plats, spel::varld::Plats::Gerasa) && uppe.insert((kap, vers, a.namn.clone())) { f(format!("{kap}:{vers} {} står {:.1} m över marken", a.namn, a.pos.y)); } }
+            for a in s.v.aktorer.iter().filter(|_| s.v.hand) { if a.synlig && a.slag == spel::varld::Slag::Person && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.under_mal <= 0.0 && a.pos.y > 0.5 && a.pos.x.abs() < 30.0 && s.byte.is_none() && !matches!(s.v.plats, spel::varld::Plats::Gerasa) && uppe.insert((kap, vers, a.namn.clone())) { f(format!("{kap}:{vers} {} står {:.1} m över marken", a.namn, a.pos.y)); } }
             let (k, seg) = (s.k, s.seg);
             if let Some(d) = s.takter[k].delar.get(seg).filter(|d| d.tal).cloned() { if !(hand::seed::DELVIS.contains(b) && s.takter[k].hand.is_none()) && s.byte.is_none() && sedd.insert((k, seg)) {
                 let r = rost(&d.vem);

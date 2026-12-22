@@ -8,10 +8,12 @@ s(19,4, "stad", "natt", "Sodoms män*9, Lot, Änglarna*2", &[(19,4,"ställ Sodom
 s(19,12, "hus", "natt", "Lot, Änglarna*2, Lots hustru, Döttrarna*2", &[(19,12,"ställ Lot -1,0.2; ställ Änglarna 1.4,0; ställ Lots hustru -3.6,-0.6; ställ Döttrarna 4.6,-0.8; mot Änglarna>Lot; mot Lot>Änglarna; talare Männen>Änglarna"),(19,13,"befalla Änglarna; rädd Lot; talare Männen>Änglarna")]),
 s(19,14, "stad", "natt", "Lot, ~Männen*2", &[(19,14,"ställ Lot 0,0.2; ställ Männen 2.4,0; mot Lot>Männen; mot Männen>Lot; peka Lot; glad Männen")]),
 s(19,15, "hus", "morgon", "Lot, Änglarna*2, Lots hustru, Döttrarna*2", &[(19,15,"ställ Lot 0,0.2; ställ Änglarna -2.2,0; ställ Lots hustru 2.2,-0.2; ställ Döttrarna 4,-0.6; mot Änglarna>Lot; peka Änglarna")]),
-s(19,16, "väg", "morgon", "Lot, Änglarna*2, Lots hustru, Döttrarna*2", &[(19,16,"ställ Änglarna -2.4,0.2; ställ Lot 0,0.2; ställ Lots hustru 2,-0.2; ställ Döttrarna 3.8,-0.4; mot Änglarna>Lot; peka Änglarna; rädd Lot"),(19,17,"fri Änglarna; mot Änglarna>Lot; peka Änglarna; mot Lot>Änglarna"),(19,18,"be Lot; mot Lot>Änglarna"),(19,19,"rora Lot"),(19,20,"peka Lot"),(19,21,"fri Lot; mot Änglarna>Lot; rora Änglarna"),(19,22,"befalla Änglarna; paus 2; fri Änglarna; flyr Lot; flyr Lots hustru; flyr Döttrarna; göms Änglarna")]),
-s(19,23, "stad", "morgon", "Lot, Döttrarna*2", &[(19,23,"göms Lot; göms Döttrarna; kommer Lot; kommer Döttrarna; rädd Lot; rädd Döttrarna")]),
-s(19,24, "stad", "morgon", "Sodoms män*5", &[(19,24,"ställ Sodoms män -1,0; rädd Sodoms män; flyr Sodoms män"),(19,25,"")]),
-s(19,26, "väg", "morgon", "Lot, Lots hustru, Döttrarna*2", &[(19,26,"ställ Lots hustru -1,0.2; ställ Lot 5,0; ställ Döttrarna 3,-0.4; rädd Lot; rädd Döttrarna")]),
+// flykten är en enda scen på slätten: Sodom 50 m bort till vänster, Soar till höger. De är framme (19:23) innan elden faller (19:24),
+// och Lot ser sig inte om; hans hustru är redan i säkerhet när hon vänder sig (hans ord 2026-12-22: "hon var inte i fara")
+s(19,16, "slätten", "morgon", "Lot, Änglarna*2, Lots hustru, Döttrarna*2", &[(19,16,"ställ Änglarna -3,0.2; ställ Lot 0,0.2; ställ Lots hustru 2,-0.2; ställ Döttrarna 4,-0.4; mot Änglarna>Lot; peka Änglarna; rädd Lot"),(19,17,"mot Änglarna>Lot; befalla Änglarna; mot Lot>Änglarna"),(19,18,"be Lot; mot Lot>Änglarna"),(19,19,"rora Lot"),(19,20,"peka Lot"),(19,21,"fri Lot; mot Änglarna>Lot; rora Änglarna"),(19,22,"befalla Änglarna; mot Lot>Änglarna"),(19,23,"löper Döttrarna 45.5,-0.4; löper Lot 43,0.2; löper Lots hustru 38.5,0; göms Änglarna; vänta Lot; vänta Lots hustru; lugn Lot"),(19,24,"")]),
+// staden på nära håll, tom på dem som lydde: husen faller
+s(19,25, "stad", "morgon", "~Sodoms män*1", &[(19,25,"göms Sodoms män; paus 9")]),
+s(19,26, "slätten", "morgon", "Lot, Lots hustru, Döttrarna*2", &[(19,26,"ställ Döttrarna 45.5,-0.4; ställ Lot 43,0.2; ställ Lots hustru 38.5,0; paus 1; ställ Lots hustru 37.9,0")]),
 s(19,27, "berg", "morgon", "Abraham", &[(19,27,"ställ Abraham 0,0.2"),(19,28,"rädd Abraham"),(19,29,"fri Abraham")]),
 s(19,30, "berg", "dag", "", &[]),
 ];

@@ -214,11 +214,22 @@ impl Spel {
     }
     /// Föremålen texten nämner vid takt `k` (Takt::saker) ställs ut nära dem som är i bild och står kvar resten av scenen;
     /// samma sort läggs bara till upp till det största antalet texten nämnt. Platsen ur sortens och ordningens frö.
-    fn satt_saker(&mut self, k: usize) {
+    fn satt_saker(&mut self, k: usize) { self.satt_saker_(k);
+        // ingen står i elden eller altaret (hans fil, 2026-12-22): det som brinner flyttas dit det är fritt
+        let folk: Vec<V3> = self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos).collect();
+        for t in self.v.textsaker.iter_mut().filter(|t| matches!(t.0, "eld" | "altare" | "ugn")) { let r = if t.0 == "eld" { 1.5 } else { 2.0 }; let x0 = t.1;
+            for i in 0..24 { let x = x0 + ((i + 1) / 2) as f32 * 0.7 * if i % 2 == 0 { 1.0 } else { -1.0 }; if folk.iter().all(|p| (p.x - x).abs() > r || (p.z - t.2).abs() > 3.0) { t.1 = x; break; } } }
+    }
+    /// säger berättaren i versen att någon går, kommer, springer …? Bara då går folk (hans ord 2026-12-22: "de får gå men det ska vara med i manuset")
+    fn gang_i_texten(&self) -> bool {
+        const ORD: &[&str] = &["gick", "går", "gå", "kom", "kommer", "sprang", "springer", "skyndade", "närmade", "vandrade", "drog", "steg", "sprungit", "gått", "kommit", "återvände", "vände", "flydde", "förde", "ledde", "följde", "trädde", "rusade", "begav", "reste", "hämtade", "mötes", "möta"];
+        self.takter.get(self.k).map_or(false, |t| t.delar.iter().filter(|d| !d.tal).any(|d| d.text.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|o| ORD.contains(&o))))
+    }
+    fn satt_saker_(&mut self, k: usize) {
         // aldrig på öppet vatten (sjön): där flyter de; platsen kan vara fel i planen (Mark 6:39 "i det gröna gräset" står på sjön)
         if self.bana || self.v.plats == varld::Plats::Sjo { return; }
         let Some(t) = self.takter.get(k) else { return };
-        if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
+        self.v.utan_batar = matches!(self.bok.as_str(), "GEN" | "EXO"); if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
         if t.delar.iter().any(|d| { let x = d.text.to_lowercase(); ["offrade", "brännoffer", "offereld"].iter().any(|o| x.contains(o)) }) { self.v.fx.offer = true; }
         let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
         let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
@@ -356,7 +367,7 @@ impl Spel {
                 if let Mal::Aktor(m, _) = self.v.aktorer[mal].mal { if subj.contains(&m) { self.v.aktorer[mal].mal = Mal::Ingen; } } for (n, a) in self.roller(r).into_iter().enumerate() { if a == mal || self.v.aktorer[a].ombord.is_some() || self.v.aktorer[mal].ombord.is_some() && self.v.aktorer[a].ombord.is_none() { continue; }
                     // (2026-12-22: "ibland går gubbar runt utan anledning") regin räknar ut "går till" ur verben, ofta mellan två som redan står
                     // tillsammans: då vänder de sig bara mot varandra. Bara den som är en bit bort går. Scener lästa för hand gör som det står
-                    if !self.v.hand && !self.bana && self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - self.v.aktorer[mal].pos).plan().len() < 9.0 { self.v.aktorer[a].titta = Some(mal); self.v.aktorer[a].mal = Mal::Ingen; continue; }
+                    if !self.v.hand && !self.bana && !self.gang_i_texten() && self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - self.v.aktorer[mal].pos).plan().len() < 9.0 { self.v.aktorer[a].titta = Some(mal); self.v.aktorer[a].mal = Mal::Ingen; continue; }
                     let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
             H::Kom(r) => { let j = self.r.jesus; for (n, a) in self.roller(r).into_iter().enumerate() { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(j, 3.4 + n as f32 * 0.55); ak.framme = false; } }
             H::Fly(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.springer = true; ak.mal = Mal::Riktning(v3(1.0, 0.0, -0.15)); },
@@ -367,10 +378,11 @@ impl Spel {
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
             H::Vand(r, t) => { if let Some(&m) = self.roller(t).first().filter(|&&m| self.v.aktorer[m].synlig) { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             // en folkmassa går bara när scenen är läst för hand: ur verben blev det folk som gick runt utan anledning (2 Mos 16:20)
-            H::GaBort(r) if !self.v.hand && r.grupp() => {}
+            H::GaBort(r) if !self.v.hand && r.grupp() && !self.gang_i_texten() => {}
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
             // scener lästa för hand (src/hand.rs)
             H::Stall(r, x, z) => { let forsta = matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_))); for (n, a) in self.roller(r).into_iter().enumerate() { let p = regi::grupp_punkt(x, z, n); let ak = &mut self.v.aktorer[a]; ak.hem = Some(p); if ak.ombord.is_some() || forsta && (ak.pos - p).plan().len() < 0.6 { continue; } ak.synlig = true; ak.over = None; ak.mal = Mal::Punkt(p); ak.framme = false; } }
+            H::Lop(r, x, z) => for (n, a) in self.roller(r).into_iter().enumerate() { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.over = None; ak.springer = true; ak.mal = Mal::Punkt(regi::grupp_punkt(x, z, n)); ak.framme = false; },
             H::PaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 8.5, 0.0, b.z + 1.3)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 4.8, 0.0, b.z + 1.3)); ak.framme = false; ak.over = None; } }
             H::Goms(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = false; },
             H::Vanta(_) => {}
@@ -603,6 +615,7 @@ impl Spel {
         let mut pts: Vec<V3> = intressanta.iter().map(|&a| self.v.aktorer[a].pos).collect();
         // linneduken (Apg 10:11) är med i bilden medan den är nere
         if let Some((t, ned, p)) = self.v.duk { if ned || t < 4.0 { pts.push(v3(p.x + 1.6, 1.2, p.z)); } }
+        pts.extend(effekt::med_i_bild(&self.v));
         if pts.is_empty() { return; }
         let (mut x0, mut x1, mut y1, mut zs) = (f32::MAX, f32::MIN, 0.0f32, 0.0);
         for p in &pts { x0 = x0.min(p.x); x1 = x1.max(p.x); y1 = y1.max(p.y); zs += p.z; }
