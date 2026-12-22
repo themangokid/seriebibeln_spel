@@ -38,6 +38,10 @@ pub enum H {
     /// kommer gående in i en ny scen från vänster (texten: "Abram drog ner till Egypten", "Så kom Jesus in i Jerusalem");
     /// resan spelas och kameran följer den som går (Tid och rörelse, 2026-12-16)
     Anlander(Roll),
+    /// den första döper de andra, en i taget; sant = ute i vattnet (src/dop.rs, design/dop.rs)
+    Dop(Roll, Roll, bool),
+    /// Anden kommer ner såsom en duva över någon
+    Duva(Roll),
 }
 
 /// ett alias som är en annan rolls eget namn hör till den rollen ("abraham" står bland Abrams alias, men "Gud sa till
@@ -55,8 +59,8 @@ impl H {
     /// varje roll i handlingen genom `f`
     pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
         match self {
-            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) => *a = f(*a),
-            H::GaTill(a, b, _, _) | H::Vand(a, b) => { *a = f(*a); *b = f(*b); }
+            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) => *a = f(*a),
+            H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) => { *a = f(*a); *b = f(*b); }
             H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande => {}
         }
     }
@@ -1117,6 +1121,8 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
     nya_handelser(bok, &mut ut);
     en_angel(&mut ut);
     ankomster(&mut ut);
+    crate::dop::i_regin(bok, &mut ut);
+    mal_som_kommit(&mut ut);
     ut
 }
 
@@ -1136,6 +1142,19 @@ fn nya_handelser(bok: &str, takter: &mut [Takt]) {
             if let (Some(p), true) = (plats, !nya.is_empty() && !nya.iter().any(|r| sedda.contains(r))) { takter[j].handlingar.insert(0, H::Plats(p)); if takter[j].plats_kvitto.is_none() { takter[j].plats_kvitto = Some(('D', "ny händelse med andra personer")); } sedda.clear(); }
         }
         let v = personer(&takter[j]); sedda.extend(v);
+    }
+}
+/// Den som kommer längre fram i scenen (H::Anlander) kan ingen gå till eller vända sig mot än: då menar texten den som redan handlar
+/// ("de gick ut till honom", Mark 1:5: Johannes, inte Jesus som kommer i 1:9; 2026-12-22).
+fn mal_som_kommit(takter: &mut [Takt]) {
+    let mut a = 0;
+    while a < takter.len() {
+        let e = (a + 1..takter.len()).find(|&j| matches!(takter[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(takter.len());
+        let kommer: Vec<(usize, Roll)> = (a..e).flat_map(|j| takter[j].handlingar.iter().filter_map(move |h| match h { H::Anlander(r) => Some((j, *r)), _ => None })).collect();
+        for (j2, r) in kommer { let mut nu: Option<Roll> = takter[..a].iter().rev().take(3).flat_map(|t| t.namn.iter().rev()).filter_map(|n| Roll::ur_namn(&n.1)).find(|x| !x.grupp() && *x != r);
+            for t in &mut takter[a..j2] { if let Some(x) = t.namn.iter().filter_map(|n| Roll::ur_namn(&n.1)).find(|x| !x.grupp() && *x != r) { nu = Some(x); }
+                t.handlingar.retain_mut(|h| match h { H::GaTill(s, m, ..) | H::Vand(s, m) if *m == r => match nu { Some(x) if x != *s => { *m = x; true } _ => false }, _ => true }); } }
+        a = e;
     }
 }
 /// "ängeln" är Gabriel (eller Mikael) när texten namnger honom i scenen: en figur, inte två (Luk 1; 2026-12-22)
@@ -1233,6 +1252,8 @@ pub fn tyst_folk(r: &RollInfo) -> bool { matches!(r.slag, RollSlag::Grupp) && r.
 pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
     let mut ut = namnda_roller(takter, k);
     representera(takter, k, &mut ut);
+    // dopen är bestämda för hand: de som är med i dem är med i scenen
+    for t in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1) { for h in &t.handlingar { if let H::Dop(a, b, _) = h { for r in [a, b] { if !ut.contains(r) { ut.push(*r); } } } } }
     let (kap, vers) = takter.get(k).map(|t| (t.kap, t.vers)).unwrap_or((0, 0));
     BOK_NU.with(|b| { let b = b.borrow(); ut.retain(|r| !syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == r.info().namn)); });
     // samma folk med två stavningar (Filisteerna, Filistéerna): en grupp
@@ -1424,6 +1445,7 @@ pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Roll
     for (j, t) in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))) { for h in &t.handlingar { match h {
         H::Anlander(x) | H::Visa(x) if j > k && !handlat.contains(x) => { for &a in &r.alla(*x) { v.aktorer[a].synlig = false; } handlat.push(*x); }
         H::GaTill(x, ..) | H::Over(x, _) | H::Kom(x) | H::Fly(x) => handlat.push(*x), _ => {} } } }
+    crate::dop::stall_ut(v, takter, k, &|x| r.alla(x));
     // gissade: en ring över personen; över en grupp bara över den första
     for g in gissade_roller(takter, k) { if let Some(&a) = r.alla(g).first() { v.aktorer[a].gissad = true; } }
     GRUPPSTORLEK.with(|g| g.borrow_mut().clear());

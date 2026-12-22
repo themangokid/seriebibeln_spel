@@ -84,7 +84,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	6	5									Ahasveros	amfora*1		Vand(Ahasveros,Ester)	T0 P0 D1 G0		ort_saknas
 5	7	5									Ester			Vand(Ester,Ahasveros)	T0 P0 D2 G0		ort_saknas
 5	8	5									Ester						ort_saknas
-5	9	5												GaTill(Mordokaj,Ahasveros,0.8,false) Over(Mordokaj,Some(Rora))			ort_saknas,subjekt_rattat
+5	9	5											Haman	Anlander(Haman) GaTill(Mordokaj,Ahasveros,0.8,false) Over(Mordokaj,Some(Rora))			ort_saknas,subjekt_rattat
 5	10	5												GaTill(Haman,Ahasveros,1.8,false) Vand(Haman,Ahasveros)	T0 P0 D0 G3		ort_saknas
 5	11	5												Vand(Haman,Ahasveros)	T0 P0 D0 G1		ort_saknas
 5	12	5									Haman			Vand(Haman,Ahasveros)	T0 P0 D1 G0		ort_saknas
@@ -155,7 +155,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	22	9												Vand(Judarna,Haman) GaTill(Judarna,Haman,0.9,false) Over(Judarna,Some(Ge))	T0 P0 D0 G2		ort_saknas
 9	23	9															ort_saknas
 9	24	9										lott*1		GaTill(Haman,Judarna,0.9,false) Over(Haman,Some(Befalla)) Vand(Haman,Judarna)			ort_saknas,subjekt_rattat
-9	25	9												GaTill(Ester,Haman,1.8,false) Over(Mordokaj,Some(Befalla)) Min(Mordokaj,1)	T1 P0 D0 G0		ort_saknas
+9	25	9											Ester	Anlander(Ester) GaTill(Ester,Haman,1.8,false) Over(Mordokaj,Some(Befalla)) Min(Mordokaj,1)	T1 P0 D0 G0		ort_saknas
 9	26	9										brev*1		Vand(Judarna,Haman)	T0 P0 D0 G2		ort_saknas
 9	27	9															ort_saknas
 9	28	9															ort_saknas
