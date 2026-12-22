@@ -65,6 +65,8 @@ pub struct Spel {
     pub kam_mal: V3, pub i_fokus: Vec<usize>,
     pub valt: usize, pub slappt: bool, pub rattelser: Vec<String>, pub serie: Vec<Option<String>>, pub ut: String, pub mun_t: f32,
     pub forsta_bild: bool,
+    /// steg kvar att vänta i svart på den nya platsens former
+    pub varma: u32,
     /// sekunder kvar som kameran följer den figur spelaren styr; E-tangentens förra läge
     pub styr_t: f32, pub e_nere: bool,
     /// en bana (övning, senare spelbara stunder): ingen text, en egen figur som spelaren styr
@@ -108,7 +110,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
@@ -389,9 +391,12 @@ impl Spel {
                 self.v.forbered();
                 self.ombord_vantar.clear();
                 self.byte = None; self.forsta_bild = true;
+                // den nya platsens former hinner in i grafikkortet medan det är svart (webgl::far_skapa), högst 0,6 s
+                self.varma = if snabb || !bild::gl_lage_pa() { 0 } else { 36 }; webgl::VANTAR.store(1, std::sync::atomic::Ordering::Relaxed);
             }
             return;
         }
+        if self.varma > 0 { if webgl::VANTAR.load(std::sync::atomic::Ordering::Relaxed) > 0 && !snabb { self.varma -= 1; self.tt -= dt; return; } self.varma = 0; }
         if self.tona > 0.0 { self.tona = (self.tona - dt / 0.6).max(0.0); }
         self.vanta = (self.vanta - dt).max(0.0);
         // kön: en handling som väntar längre än 6 s körs ändå (robust: en takt fastnar aldrig)
@@ -878,7 +883,7 @@ impl Spel {
         let m = &nivaer::MALLAR[mall];
         // nivån utomhus på en annan plats: världen byggs om med takten (samma roller), och platsen tas tillbaka efteråt
         let mut forra_plats = None;
-        if !m.plats.is_empty() { if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == m.plats) { let p = Plats::Typ(t as u8); if self.v.plats != p { forra_plats = Some(self.v.plats); self.v = Varld::ny(p, "niva"); self.r = bygg_scen(&mut self.v, &self.takter, self.k, p); self.v.forbered(); self.forsta_bild = true; } } }
+        if !m.plats.is_empty() { if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == m.plats) { let p = Plats::Typ(t as u8); if self.v.plats != p { forra_plats = Some(self.v.plats); self.v = Varld::ny(p, "niva"); self.r = bygg_scen(&mut self.v, &self.takter, self.k, p); self.v.forbered(); self.forsta_bild = true; if bild::gl_lage_pa() { self.tona = 1.0; self.varma = 36; webgl::VANTAR.store(1, std::sync::atomic::Ordering::Relaxed); } } } }
         let x0 = self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos.x).fold(f32::MAX, f32::min);
         let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - 5.0;
         let start = v3(x0, 0.0, -1.0);
