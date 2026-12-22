@@ -1073,7 +1073,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	30	165									Jesus			Over(Jesus,Some(Peka))			
 23	31	165									Jesus						
 23	32	165											Förbrytaren	Anlander(Förbrytaren) Over(Förbrytaren,Some(Bunden))			
-23	33	166	golgata	F läst för hand	Jerusalem	P	dag	F	Jesus,Förbrytaren,Mannen,Soldaterna,Hövitsmannen,Översteprästerna,De äldste,Folket,Maria Magdalena,Maria,Kvinnorna	P				Stall(Jesus,0.0,-1.0) Stall(Förbrytaren,-3.0,-1.4) Stall(Mannen,3.0,-1.4) Stall(Soldaterna,6.5,0.4) Stall(Hövitsmannen,5.0,1.0) Stall(Översteprästerna,11.0,-0.4) Stall(Deäldste,14.0,-0.8) Stall(Folket,-7.0,-1.2) Stall(MariaMagdalena,-11.0,-1.0) Stall(Maria,-12.2,-1.4) Stall(Kvinnorna,-14.0,-1.6) Paus(1.5) Over(Jesus,Some(Korsfast)) Over(Förbrytaren,Some(Korsfast)) Over(Mannen,Some(Korsfast))			
+23	33	166	golgata	F läst för hand	Jerusalem	P	dag	F	Jesus,Förbrytaren,Mannen,Soldaterna,Hövitsmannen,Översteprästerna,De äldste,Folket,Maria Magdalena,Maria,Kvinnorna	P				Stall(Jesus,0.0,-1.0) Stall(Förbrytaren,-3.0,-1.4) Stall(Mannen,3.0,-1.4) Stall(Soldaterna,6.5,0.4) Stall(Hövitsmannen,5.0,1.0) Stall(Översteprästerna,11.0,-0.4) Stall(Deäldste,14.0,-0.8) Stall(Folket,-11.0,-1.2) Stall(MariaMagdalena,-18.4,-1.0) Stall(Maria,-19.6,-1.4) Stall(Kvinnorna,-21.4,-1.6) Paus(1.5) Over(Jesus,Some(Korsfast)) Over(Förbrytaren,Some(Korsfast)) Over(Mannen,Some(Korsfast))			
 23	34	166									Jesus	lott*2		Over(Soldaterna,Some(Huka))			
 23	35	166									Översteprästerna			Vand(Folket,Jesus) Vand(Översteprästerna,Jesus) Over(Översteprästerna,Some(Peka))			
 23	36	166										kruka*1		Over(Soldaterna,None) Stall(Soldaterna,3.0,-2.4) Vanta(Soldaterna) Over(Soldaterna,Some(Ge))			

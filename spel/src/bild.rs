@@ -251,7 +251,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
             // figurerna: ritas med förra kameran och jämförs; står de still flyttas de bara med kameran
             D::Aktor(i) if gl_lage_pa() && rita_aktor_gl(&mut s, v, k, *i) => {}
-            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)); if gl_lage_pa() && v.aktorer[*i].stiger > 1.2 { let a = &v.aktorer[*i]; if let Some((x, y, sc)) = k.proj(a.pos) { effekt::upptas_moln(&mut s, x, y, sc, v.tid, a.stiger); } } }
+            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)); if gl_lage_pa() && v.aktorer[*i].stiger > 1.2 { let a = &v.aktorer[*i]; if let Some((x, y, sc)) = k.proj(a.pos) { if a.namn == "Jesus" { effekt::upptas_moln(&mut s, x, y, sc, v.tid, a.stiger); } else { effekt::far_upp(&mut s, x, y, sc, v.tid, a.stiger); } } } }
             D::Ljus if gl_lage_pa() => if let Some((i, st, _)) = v.himmel { effekt::ljus(&mut s, v, k, v.aktorer[i].pos, st) },
             D::Ljus => rita_himmelsljus(&mut s, v, k, 1.6),
             D::Fx(i) => { if let Some((sort, x, z, st)) = effekt::sak(v, *i) { rita_sak(&mut s, k, sort, x, z, st, 0.0); s.push_str(DEL); } effekt::rita_i_djup(&mut s, v, k, *i) }
@@ -434,7 +434,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     }
     if klipp { s.push_str("</g>"); }
     // tas upp (Apg 1:9 "en molnsky tog honom ur deras åsyn"): ett moln växer fram framför honom och täcker honom
-    if a.stiger > 1.2 && !gl_lage_pa() {
+    if a.stiger > 1.2 && a.namn == "Jesus" && !gl_lage_pa() {
         let tack = ((a.stiger - 1.2) / 2.5).min(1.0);
         let skala = 2.8 * sc / 400.0 * (0.6 + 0.4 * tack);
         let niva = niva_stabil(0xD0 << 32 | i as u64, 400.0 * skala);

@@ -328,8 +328,9 @@ impl Varld {
             if self.aktorer[i].stiger > 0.0 {
                 let a = &mut self.aktorer[i];
                 // långsamt i början, sedan fortare: 0,25 → 1,2 m/s
-                a.stiger += dt; a.pos.y += dt * (0.25 + 0.15 * a.stiger).min(1.2); a.vel = V3::default(); a.vy = 0.0; a.mal = Mal::Ingen;
-                if a.stiger > 7.0 { a.synlig = false; }
+                a.stiger += dt; // molnet är Jesu himmelsfärd (Apg 1:9); änglarna far upp i ljus och är snart ur bild (Luk 2:15)
+                let jesus = a.namn == "Jesus"; a.pos.y += dt * if jesus { (0.25 + 0.15 * a.stiger).min(1.2) } else { (0.3 + 1.1 * a.stiger).min(6.0) }; a.vel = V3::default(); a.vy = 0.0; a.mal = Mal::Ingen;
+                if a.stiger > if jesus { 7.0 } else { 5.0 } { a.synlig = false; }
                 if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(a.pos.x, a.pos.y + 0.83, a.pos.z)); }
                 continue;
             }

@@ -369,7 +369,8 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             tusch(&mut d, &mut r, &skiva, 2.0, tuschfarg);
             for bn in &ben { tusch(&mut d, &mut r, bn, 1.6, tuschfarg); }
         }
-        "grav" => {
+        // grottan (1 Kung 19:9) är graven utan den rullade stenen
+        "grav" | "grotta" => { let sten = sort == "grav";
             let (v, stenv) = (valorer(f(0)), valorer(f(0)));
             let (b, h) = (r.m(420.0, 520.0), r.m(280.0, 340.0));
             let mut klippa = klump(&mut r, (0.0, -h * 0.5), b / 2.0, h * 0.55, 22, 0.1); for q in klippa.iter_mut() { q.1 = q.1.min(2.0); }
@@ -385,9 +386,9 @@ pub fn mala_med(sort: &str, farger: &[&str], fro: u64, ljus: P, reg: Reglage) ->
             d.yta(port.clone(), lab("#1e1712"));
             let sc = (dx + 120.0, -62.0);
             let skiva = klump(&mut r, sc, 64.0, 64.0, 18, 0.03);
-            d.yta(skiva.clone(), stenv.skugga); d.yta(krymp(&skiva, 0.8, (l.0 * 8.0, l.1 * 8.0)), stenv.mitt); d.yta(krymp(&skiva, 0.35, (l.0 * 18.0, l.1 * 18.0)), mix(stenv.mitt, stenv.ljus, 0.5));
+            if sten { d.yta(skiva.clone(), stenv.skugga); d.yta(krymp(&skiva, 0.8, (l.0 * 8.0, l.1 * 8.0)), stenv.mitt); d.yta(krymp(&skiva, 0.35, (l.0 * 18.0, l.1 * 18.0)), mix(stenv.mitt, stenv.ljus, 0.5)); }
             { let mut r = r.gren(); if d.reg.detalj == 0 { for _ in 0..3 { let x = r.s() * b * 0.3; let y = -h * r.m(0.3, 0.7); d.band(vec![(x, y, 0.2), (x + r.s() * 14.0, y + 10.0, 1.2), (x + r.s() * 20.0, y + 22.0, 0.2)], v.skugga); } } }
-            tusch(&mut d, &mut r, &klippa, 3.0, tuschfarg); tusch(&mut d, &mut r, &port, 2.2, tuschfarg); tusch(&mut d, &mut r, &skiva, 2.4, tuschfarg);
+            tusch(&mut d, &mut r, &klippa, 3.0, tuschfarg); tusch(&mut d, &mut r, &port, 2.2, tuschfarg); if sten { tusch(&mut d, &mut r, &skiva, 2.4, tuschfarg); }
             gras(&mut d, &mut r, b * 0.5, 12.0, 10, &marken, 6.0);
         }
         "eld" => {

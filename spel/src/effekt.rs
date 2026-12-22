@@ -182,7 +182,8 @@ pub fn rita_i_djup(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
             korn_vid(s, k, f.p + v3(0.0, 1.5, 0.0), t, k::ROK, (70.0 * br) as u32, &[1.0, 0.62, 0.6, 0.58, 0.5, f.st]); korn_vid(s, k, f.p + v3(0.0, 0.1, 0.0), t, k::ELD, (antal::ELD as f32 * br) as u32, &[if f.namn == "altare" { 0.55 } else { 0.72 }, 0.0, f.st]); if las < 1.0 { let topp = (k.h) / e; let mal = (k.h - y) / e; anrop(s, YTA, y::PELARE, 1, &hel(k, t, &[x / e, topp + (mal - topp) * ner, f.st, las, sc / e])); } }
         E::Buske => { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { ruta(x, y - 0.6 * sc, 5.0 * sc, 3.6 * sc, 0.0, hex(0xffa040), 0.45 * f.st, true, GLOD); for i in 0..26u32 { let (a, b) = (h(i, 1) * 2.0 - 1.0, h(i, 2)); ruta(x + a * 0.62 * sc * (1.0 - b * 0.4), y - (0.12 + b * 0.95) * sc, 0.42 * sc, 0.34 * sc, 0.0, bl(hex(0x3f5a2a), hex(0x7c9a48), h(i, 3)), f.st, false, PUFF); } } rutor(s, f0); korn_vid(s, k, f.p + v3(0.0, 0.12, 0.05), t, k::ELD, 150, &[0.5, 0.0, f.st]); }
         E::Klippa => { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { ruta(x - 0.62 * sc, y - 1.0 * sc, 0.2 * sc, 0.3 * sc, 0.2, hex(0x2a1c14), f.st, false, PRICK); } rutor(s, f0); let q = mj(0.6, 8.0, sd); let n = antal::VATTEN.0 * (antal::VATTEN.1 / antal::VATTEN.0).powf(q); if sd > 0.6 { korn_vid(s, k, f.p + v3(-0.66, 0.0, 0.1), t, k::STRALE, n as u32, &[1.0, 0.25 + 0.75 * q, -0.85, f.st]); } }
-        E::Ljus | E::Uppstandelse => ljus(s, v, k, f.p, if f.e == E::Uppstandelse { 0.8 * f.st } else { f.st }),
+        // Petrus och duken (Apg 10:11): det är duken man ska se, inte strålarna
+        E::Ljus | E::Uppstandelse => ljus(s, v, k, f.p, f.st * if f.e == E::Uppstandelse { 0.8 } else if v.duk.is_some() { 0.38 } else { 1.0 }),
         E::Saltstod => saltstod(s, k, f.pa.and_then(|a| v.aktorer.get(a)).map_or(f.p, |a| a.pos), sd, f.st),
         E::StavOrm | E::OrmStav => { let m = mj(0.4, 1.8, sd); orm(s, k, f.p, if f.e == E::StavOrm { m } else { 1.0 - m }, t, f.st); }
         _ => {} }
@@ -251,6 +252,9 @@ pub fn brinner(s: &mut String, v: &Varld, k: &Kamera, sort: &str, x: f32, z: f32
 pub fn tunga(s: &mut String, v: &Varld, k: &Kamera, x: f32, y: f32, sc: f32, i: usize) { let _ = k; anrop(s, KORN, k::ELD, 12, &[sc, x, y, v.tid + i as f32 * 1.7, 0.11, 0.0, 1.0]); }
 /// molnet som tar honom ur deras åsyn (Apg 1:9): puffar runt om, och framför när det täcker
 pub fn upptas_moln(s: &mut String, x: f32, y: f32, sc: f32, t: f32, stiger: f32) { let tack = ((stiger - 1.2) / 2.5).clamp(0.0, 1.0); let f0 = forsta(); for i in 0..30u32 { let a = h(i, 5) * 2.0 - 1.0; let b = h(i, 6) * 1.7 - 0.7; let r = (0.9 + 0.8 * h(i, 7)) * (0.55 + 0.45 * tack) * (1.0 + 0.05 * (t * 0.8 + h(i, 8) * 6.0).sin()); ruta(x + a * 1.7 * sc * (0.5 + 0.5 * tack) * (1.0 - b.abs() * 0.25), y - (0.9 + b * 0.95) * sc, r * 1.5 * sc, r * 1.15 * sc, 0.0, bl(hex(0xd8e0ea), hex(0xffffff), (0.45 + b * 0.6).clamp(0.0, 1.0)), 0.97 * mj(0.0, 1.0, tack * 1.6 - h(i, 9) * 0.6), false, PUFF); } rutor(s, f0); }
+/// den som far upp till himlen utan moln: ett varmt sken som växer, och en svans av gnistor under
+pub fn far_upp(s: &mut String, x: f32, y: f32, sc: f32, t: f32, stiger: f32) { let q = mj(0.8, 3.2, stiger); let f0 = forsta(); ruta(x, y - 0.95 * sc, (1.7 + 1.0 * q) * sc, (2.5 + 1.4 * q) * sc, 0.0, hex(0xfff0c0), 0.16 + 0.34 * q, true, GLOD);
+    for i in 0..12u32 { let u = (t * (0.5 + 0.4 * h(i, 41)) + h(i, 42)).fract(); let w = (0.1 + 0.09 * h(i, 43)) * (1.0 - u) * sc; ruta(x + (h(i, 44) - 0.5) * 0.9 * sc, y + u * (0.8 + 1.8 * q) * sc, w, w, 0.0, hex(0xfff3c8), q * (1.0 - u), true, GLOD); } rutor(s, f0); }
 /// framför figurerna: dammet, regnet, haglet, svärmarna, mörkret
 pub fn framfor(s: &mut String, v: &Varld, k: &Kamera, lampor: &[(f32, f32, f32)]) {
     if !crate::bild::gl_lage_pa() { return; } let t = v.tid; let ut = ute(v); let tat = (k.pos.z / 13.0).clamp(1.0, 2.0); /* vidbilden ser fler av lådorna: fler droppar */

@@ -18,7 +18,7 @@ pub const RECEPT: &[(&str, usize, &[&str])] = &[
     ("pelare", 2, &["#e8dcc0"]),
     ("bord", 2, &["#8a6a44"]),
     ("bank", 2, &["#8a6a44"]),
-    ("grav", 2, &["#b8a07c"]),
+    ("grav", 2, &["#b8a07c"]), ("grotta", 2, &["#b8a07c"]),
     ("eld", 2, &["#e8902a", "#6b4a2b"]),
     ("trappa", 2, &["#d8cbb0"]),
     ("kors", 1, &["#7a5a3a"]),
@@ -71,7 +71,7 @@ pub const MAX_MALA_MS: f64 = 200.0;
 /// sakens namn i texten/mängdtabellen → penselns motiv
 pub fn motiv_for(sort: &str) -> Option<&'static str> {
     Some(match sort { "buske" => "busk", "vass" => "vass", "träd" => "trad", "olivträd" => "oliv", "palm" => "palm", "tuva" => "tuva", "sten" => "sten", "klippa" => "klippa", "hus" => "hus",
-        "mur" => "mur", "pelare" => "pelare", "bord" => "bord", "bänk" => "bank", "grav" => "grav", "eld" => "eld", "trappa" => "trappa", "kors" => "kors", "kedja" => "kedja", "lampa" => "lampa",
+        "mur" => "mur", "pelare" => "pelare", "bord" => "bord", "bänk" => "bank", "grav" => "grav", "grotta" => "grotta", "eld" => "eld", "trappa" => "trappa", "kors" => "kors", "kedja" => "kedja", "lampa" => "lampa",
         "skriftrulle" => "skriftrulle", "tron" => "tron", "kruka" => "kruka", "korg" => "korg", "bröd" => "brod",
         "port" | "portar" | "stadsport" => "port", "dörr" | "dörrar" => "dorr", "skepp" | "skeppet" => "skepp", "altare" | "altaret" => "altare", "svärd" | "svärdet" => "svard",
         "pengar" | "mynt" | "silvermynt" | "pung" => "pengar", "brev" | "brevet" => "brev", "bojor" | "fotbojor" | "stock" => "bojor", "frukt" | "druvor" | "fikon" | "granatäpple" => "frukt",
@@ -97,7 +97,7 @@ pub fn motiv_for(sort: &str) -> Option<&'static str> {
 /// kontaktskuggans halva bredd i cm (ungefär motivets halva bredd)
 pub fn bredd(motiv: &str) -> f32 {
     match motiv { "busk" => 110.0, "trad" => 120.0, "oliv" => 140.0, "palm" => 90.0, "vass" => 70.0, "tuva" => 40.0, "sten" => 70.0, "klippa" => 220.0, "hus" => 330.0, "mur" => 280.0,
-        "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0,
+        "pelare" => 45.0, "bord" => 125.0, "bank" => 105.0, "grav" | "grotta" => 240.0, "eld" => 50.0, "trappa" => 320.0, "kors" => 95.0, "kedja" => 15.0, "lampa" => 20.0, "skriftrulle" => 30.0, "tron" => 130.0, "kruka" => 16.0, "korg" => 24.0, "brod" => 15.0,
         "vagn" => 120.0, "brunn" => 90.0, "bagare" => 7.0, "skal" => 18.0, "rokelsekar" => 25.0, "lott" => 10.0, "basun" => 30.0, "oljehorn" => 12.0, "spjut" => 20.0, "stav" => 10.0, "lyra" => 20.0, "cymbal" => 22.0, "ok" => 80.0, "sigill" => 6.0, "ugn" => 55.0, "gren" => 25.0, "blomma" => 25.0, "stentavlor" => 26.0, "lejon" => 100.0, "varg" => 70.0, "bjorn" => 90.0, "rav" => 40.0, "kvarnsten" => 40.0, "skara" => 16.0, "yxa" => 22.0, "vinpress" => 90.0, "kista" => 32.0, "tyg" => 30.0, "hydda" => 90.0, "alabaster" => 5.0, "skold" => 34.0, "sack" => 26.0, "krona" => 11.0, "bage" => 12.0, "torn" => 70.0, "sad" => 30.0, "avgud" => 22.0, "tamburin" => 16.0, "grashoppa" => 6.0,
         "pylon" => 1200.0, "obelisk" => 110.0, "lerhus" => 300.0, "papyrus" => 80.0, "papyrustopp" => 30.0, "motstrand" => 1600.0, "villa" => 500.0, "silo" => 420.0, "stand" => 200.0, "pyramid" => 1150.0, "papyrskorg" => 45.0, "port" => 400.0, "dorr" => 70.0, "skepp" => 1300.0, "altare" => 75.0, "svard" => 40.0, "pengar" => 15.0, "brev" => 13.0, "bojor" => 40.0, "frukt" => 15.0, "sang" => 95.0, "talt" => 330.0, "sandal" => 18.0, "stol" => 28.0, "ankare" => 50.0, "orm" => 40.0, "fonster" => 45.0, "fackla" => 12.0, _ => svg::halv_bredd(motiv).unwrap_or(100.0) }
 }
@@ -112,6 +112,6 @@ pub const MIN_PX: f32 = 8.0;
 pub fn niva(px: f32) -> usize { if px < 45.0 { 2 } else if px < 130.0 { 1 } else { 0 } }
 /// ungefärliga SVG-element per motiv och nivå (gen/mala.rs och verk ark mäter; används för budgeten)
 pub fn element(motiv: &str, niva: usize) -> usize {
-    let nara = match motiv { "busk" => 17, "trad" => 24, "oliv" => 27, "palm" => 17, "vass" => 12, "sten" | "klippa" => 10, "hus" => 26, "tuva" => 5, "mur" => 12, "grav" => 14, "eld" => 9, _ => 8 };
+    let nara = match motiv { "busk" => 17, "trad" => 24, "oliv" => 27, "palm" => 17, "vass" => 12, "sten" | "klippa" => 10, "hus" => 26, "tuva" => 5, "mur" => 12, "grav" | "grotta" => 14, "eld" => 9, _ => 8 };
     [nara, nara * 3 / 4, (nara / 4).max(3)][niva.min(2)]
 }

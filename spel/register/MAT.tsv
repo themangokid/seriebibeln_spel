@@ -1016,7 +1016,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 27	30	131												Over(Soldaterna,None) Over(Soldaterna,Some(Stota))			
 27	31	131												GaBort(Jesus) GaBort(Soldaterna)			
 27	32	132	väg	F läst för hand	Cyrene	D	dag	F	Jesus,Soldaterna,Mannen	P			Jesus,Soldaterna	Stall(Mannen,5.0,0.3) Stall(Soldaterna,-3.4,-0.6) Anlander(Jesus) Anlander(Soldaterna) GaTill(Soldaterna,Mannen,1.8,false) Over(Soldaterna,Some(Ta)) Paus(1.0) BarKors(Mannen,true) Paus(1.5) Stall(Mannen,-1.6,0.3)			
-27	33	133	golgata	F läst för hand	Golgata	P	dag	F	Jesus,Förbrytaren,Soldaterna,Hövitsmannen,De som gick förbi,Översteprästerna,De äldste,Mannen,Maria Magdalena,Maria,Kvinnorna,Folket	P				Stall(Jesus,0.0,-1.0) Stall(Soldaterna,6.5,0.4) Stall(Hövitsmannen,5.0,1.0) Stall(Desomgickförbi,-8.0,0.8) Stall(Översteprästerna,11.0,-0.4) Stall(Deäldste,14.0,-0.8) Stall(Mannen,4.0,1.2) Stall(Folket,-7.0,-1.2) Stall(MariaMagdalena,-11.0,-1.0) Stall(Maria,-12.2,-1.4) Stall(Kvinnorna,-14.0,-1.6)			
+27	33	133	golgata	F läst för hand	Golgata	P	dag	F	Jesus,Förbrytaren,Soldaterna,Hövitsmannen,De som gick förbi,Översteprästerna,De äldste,Mannen,Maria Magdalena,Maria,Kvinnorna,Folket	P				Stall(Jesus,0.0,-1.0) Stall(Soldaterna,6.5,0.4) Stall(Hövitsmannen,5.0,1.0) Stall(Desomgickförbi,-8.0,0.8) Stall(Översteprästerna,11.0,-0.4) Stall(Deäldste,14.0,-0.8) Stall(Mannen,4.0,1.2) Stall(Folket,-11.0,-1.2) Stall(MariaMagdalena,-18.4,-1.0) Stall(Maria,-19.6,-1.4) Stall(Kvinnorna,-21.4,-1.6)			
 27	34	133										kruka*1		GaTill(Mannen,Jesus,0.8,false) Over(Mannen,Some(Ge))			
 27	35	133										lott*2		Over(Jesus,Some(Korsfast)) Stall(Mannen,5.0,1.4) Over(Soldaterna,Some(Huka))			
 27	36	133												Over(Soldaterna,Some(SittaMark))			

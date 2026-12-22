@@ -89,7 +89,7 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
     Ok(v)
 }
 /// sakerna som kan läggas ut: textens, och krubban (tom eller med barnet)
-fn sort(n: &str) -> Option<&'static str> { ["krubba", "krubba med barnet", "grav", "sten", "dorr", "port", "talt"].into_iter().chain(crate::gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter().copied())).find(|s| *s == n) }
+fn sort(n: &str) -> Option<&'static str> { ["krubba", "krubba med barnet", "grav", "sten", "dorr", "port", "talt", "grotta", "buske"].into_iter().chain(crate::gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter().copied())).find(|s| *s == n) }
 pub fn pose(n: &str) -> Option<Klipp> { ALLA_KLIPP.iter().copied().find(|k| format!("{k:?}").to_lowercase() == n) }
 /// versens ord delas om mellan berättaren och dem som talar; texten är densamma bokstav för bokstav
 fn dela_om(delar: &[Del], tal: &[(Option<String>, Option<i32>)]) -> Vec<Del> {

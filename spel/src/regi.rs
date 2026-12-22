@@ -1697,6 +1697,8 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll], kap: u32, v
             let besk = crate::region::drakt(info.namn, besk_i(info.namn, info.besk, kap, vers));
             let Some(u) = crate::utseende::utseende_ur(&besk, &if m == 0 { info.namn.to_string() } else { format!("{}#{m}", info.namn) }) else { continue };
             let pos = if medlemmar == 1 { let p = v3(2.2 + (np % 5) as f32 * 1.5 + (np / 5 % 2) as f32 * 0.75, 0.0, 0.6 - (np / 5) as f32 * 1.3 - (np % 2) as f32 * 0.3); p } else { let p = v3(4.0 + (gm % kol) as f32 * 1.45 + (gm / kol % 2) as f32 * 0.7, 0.0, -3.0 - (gm / kol) as f32 * 1.35 - (gm % 2) as f32 * 0.25); gm += 1; let _ = (ng, m); p };
+            let mut u = u; // de två på korsen är två olika män (2026-12-23)
+            if info.namn == "Förbrytaren" { if let Some(i) = crate::docka::PERSONER.iter().position(|p| p.id == ["disciple", "cain"][m % 2]) { u.docka = crate::docka::Docka::Film(i as u16); } }
             let a = v.ny_aktor(info.namn, Slag::Person, u, pos);
             v.aktorer[a].vand = -1.0;
             aktorer.push(a);
