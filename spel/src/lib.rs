@@ -32,7 +32,7 @@ pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; pub mod gt_i_nt; pub mod handelser; }
 pub mod karta;
 
 use bild::{Bubbla, Textruta};
@@ -330,6 +330,8 @@ impl Spel {
             H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
             H::GaTill(r, t, d, spring) => { let Some(&mal) = self.roller(t).first() else { return };
+                // den som inte har kommit än går ingen till
+                if !self.v.aktorer[mal].synlig && self.v.aktorer[mal].slag == Slag::Person { return; }
                 // två som går mot varandra jagar varandra över hela kartan: den som redan är på väg mot den andra stannar
                 let subj = self.roller(r);
                 if let Mal::Aktor(m, _) = self.v.aktorer[mal].mal { if subj.contains(&m) { self.v.aktorer[mal].mal = Mal::Ingen; } } for (n, a) in self.roller(r).into_iter().enumerate() { if a == mal || self.v.aktorer[a].ombord.is_some() || self.v.aktorer[mal].ombord.is_some() && self.v.aktorer[a].ombord.is_none() { continue; } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
@@ -340,7 +342,7 @@ impl Spel {
             H::Kla(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.ut.trasor = false; ak.ut.tunika = "#d8cdb0"; ak.ut.frisyr = rigg::Frisyr::Lang; ak.besatt = 0.0; ak.min = 0; },
             H::Bryt(r) => for a in self.roller(r) { self.v.bryt_kedjor(a); },
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
-            H::Vand(r, t) => { if let Some(&m) = self.roller(t).first() { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
+            H::Vand(r, t) => { if let Some(&m) = self.roller(t).first().filter(|&&m| self.v.aktorer[m].synlig) { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
             // resan ("Abram drog ner till Egypten"): den som reser kommer gående in från vänster till sin plats i den nya
@@ -420,9 +422,9 @@ impl Spel {
             if self.seg_t == 0.0 {
                 if d.tal {
                     let mut vem = self.rost_aktor(&d.vem);
-                    if vem.is_none() { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
+                    if vem.is_none() && !regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers) { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
                     let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
-                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && d.vem == "Gud", ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
+                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && (d.vem == "Gud" || regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers)), ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
                     if let Some(v) = vem { self.iscensatt(v); }
                     if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
                 } else {
@@ -483,8 +485,20 @@ impl Spel {
         for &a in &talare_i_takten { if !intressanta.contains(&a) { intressanta.push(a); } }
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
         let mut roller: Vec<Roll> = vec![];
-        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => roller.push(*r), H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
-        if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); } }
+        for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => { roller.push(*r); if let H::GaTill(_, b, _, _) = h { roller.push(*b); } } H::Vand(a, b) => { roller.push(*a); roller.push(*b); } H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
+        if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); }
+            // berättaren talar: alla som versen nämner, och i scenens första vers alla som är med, ska synas (hans ord 2026-12-22: alla är
+            // med i bild) – så långt som de står i närheten av det som händer
+            intressanta.retain(|&a| self.v.aktorer[a].synlig);
+            let forsta = self.k == 0 || matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_)));
+            let text: String = self.takter[self.k].delar.iter().filter(|d| !d.tal).map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" ");
+            let ord: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).collect();
+            let kring: Option<f32> = if intressanta.is_empty() { None } else { Some(intressanta.iter().map(|&a| self.v.aktorer[a].pos.x).sum::<f32>() / intressanta.len() as f32) };
+            for (i, a) in self.v.aktorer.iter().enumerate() {
+                if !a.synlig || a.slag != Slag::Person || a.ombord.is_some() || intressanta.contains(&i) || (a.pos.x - kring.unwrap_or(a.pos.x)).abs() > 9.0 { continue; }
+                if forsta || Roll::ur_namn(&a.namn).map(|r| !r.grupp() && r.info().alias.iter().any(|x| ord.contains(x))).unwrap_or(false) { intressanta.push(i); }
+            }
+        }
         // ingen talar och ingen handlar: Jesus och lärjungarna när han är med (evangelierna), annars alla i scenen (Apg 1:13–14)
         let jesus_med = self.v.aktorer.get(self.r.jesus).map(|a| a.namn == "Jesus" && a.synlig).unwrap_or(false);
         if intressanta.is_empty() && jesus_med { intressanta.push(self.r.jesus); intressanta.extend(self.r.larj.iter()); }
@@ -501,8 +515,9 @@ impl Spel {
         if let (true, Some(bat)) = (pa_sjon, bat) { x0 = x0.min(bat.pos.x - bat.langd * 0.6); x1 = x1.max(bat.pos.x + bat.langd * 0.6); }
         let bredd = (x1 - x0) + 2.2;
         // samma inramning hela takten: beror på vilka som talar i takten, inte på om en bubbla syns just nu
+        let till_folket = talare_i_takten.iter().any(|&t| self.r.folket.iter().any(|&a| self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - self.v.aktorer[t].pos).len() < 6.0));
         let ensam_talare = intressanta.len() <= 2 && talare_i_takten.len() == 1 && !pa_sjon;
-        let mut d = (bredd * self.kam.f / (self.kam.w * 0.72)).clamp(if ensam_talare { 4.6 } else { 6.5 }, 48.0);
+        let mut d = (bredd * self.kam.f / (self.kam.w * 0.72)).clamp(if till_folket { 8.0 } else if ensam_talare { 4.6 } else { 6.5 }, 48.0);
         let talar = !talare_i_takten.is_empty();
         if pa_sjon { d = d.max(if talar { 8.5 } else { 13.0 + self.v.storm * 4.0 }); }
         // den man styr: kameran följer upp på taket (fötternas höjd), annars som förr
@@ -532,7 +547,9 @@ impl Spel {
         if !foljer && !self.forsta_bild && !self.kam_glider[0] && !self.kam_glider[1] {
             let (w_, h_) = (self.kam.w, self.kam.h);
             let syns = |p: V3| self.kam.proj(p).map(|(x, y, _)| x > w_ * 0.1 && x < w_ * 0.9 && y > h_ * 0.06 && y < h_ * 0.97).unwrap_or(false);
-            if !pts.is_empty() && pts.iter().all(|p| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z))) { mal = self.kam.pos; }
+            // men inte på dubbla avståndet: när en eller två talar efter en vidbild går kameran närmare
+            let nu = self.kam.pos.z - fokus.z;
+            if !pts.is_empty() && d > nu * 0.6 && pts.iter().all(|p| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z))) { mal = self.kam.pos; }
         }
         self.kam_mal = mal; self.i_fokus = intressanta.clone();
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter

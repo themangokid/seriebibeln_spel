@@ -20,6 +20,8 @@ use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 /// målet står sist), vid samma ställe det längsta nyckelordet. Hela ord, ordbörjan räcker för böjningar.
 /// None om texten inte nämner någon plats – då gäller den förra.
 pub fn plats_i(text: &str) -> Option<usize> {
+    // ord som bara liknar en böjning av ett platsord (mätt mot hela bibelns ordlista 2026-12-22: "sjöng" är ingen sjö, Kanaan inte Kana)
+    const INTE: &[&str] = &["sjönk", "sjöng", "kanaan", "kanané", "husam", "husim", "husot", "husai", "salem", "salva", "salt", "salu", "salka", "salma", "sallu", "saliv", "salig", "salal", "salta", "salim", "vägra", "vägde", "väga", "vägda", "vägg", "vägts", "vägd", "väger", "vägas", "vägt", "förvara", "förvaras", "överge", "övergå", "överta"];
     let l = text.to_lowercase();
     let ord: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     let mut bast: Option<(usize, usize, usize)> = None; // (typ, slutposition, längd)
@@ -28,8 +30,8 @@ pub fn plats_i(text: &str) -> Option<usize> {
             let nw: Vec<&str> = n.split_whitespace().collect();
             // en plats är där något händer: en lägespreposition står strax före ("i synagogan", "upp på berget", "utmed sjön").
             // "från andra sidan Jordan" och "berättade om vägen" byter inte plats.
-            const LAGE: &[&str] = &["i", "in", "till", "på", "vid", "utmed", "längs", "upp", "ner", "ut", "över", "genom", "utanför", "framför", "inne", "heter", "kallas"];
-            let traff = ord.windows(nw.len()).enumerate().filter(|&(s, w)| w.iter().zip(&nw).enumerate().all(|(j, (a, b))| if j + 1 == nw.len() { a.starts_with(b) && a.len() <= b.len() + 2 } else { a == b })
+            const LAGE: &[&str] = &["i", "in", "till", "på", "vid", "utmed", "längs", "upp", "ner", "ut", "över", "genom", "utanför", "framför", "inne", "fyllde", "heter", "kallas"];
+            let traff = ord.windows(nw.len()).enumerate().filter(|&(s, w)| w.iter().zip(&nw).enumerate().all(|(j, (a, b))| if j + 1 == nw.len() { a.starts_with(b) && a.len() <= b.len() + 2 && !INTE.contains(a) } else { a == b })
                 && { let fore = &ord[s.saturating_sub(3)..s]; LAGE.contains(&nw[0]) || fore.iter().any(|f| LAGE.contains(f)) && !fore.last().map(|f| matches!(*f, "från" | "ur" | "om")).unwrap_or(false) }).map(|(s, _)| s + nw.len()).max();
             if let Some(slut) = traff { if bast.map(|b| (slut, n.len()) > (b.1, b.2)).unwrap_or(true) { bast = Some((i, slut, n.len())); } }
         }

@@ -50,6 +50,8 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
     ("spel: MACULA-vittnet (vem gör verben i NT)", "cd spel && rsk gen/macula_subjekt.rs | tail -1".into(), s(&["spel/gen/macula_subjekt.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/talare_ext.tsv", "../bibel/kalla/oppna/macula-hebrew-tsv/macula-hebrew.tsv"]), true),
     ("spel: egennamnen (regissören: vem är ett namn)", "cd spel && rx gen/egennamn.rs | tail -1".into(), s(&["spel/gen/egennamn.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/verser.tsv"]), true),
+    ("spel: GT-personer i NT (syns inte när de bara nämns)", "cd spel && rsk gen/gt_i_nt.rs | tail -1".into(), s(&["spel/gen/gt_i_nt.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/verser.tsv"]), false),
+    ("spel: händelserna (gen/handelser.rs)", "cd spel && rx gen/handelser.rs | tail -1".into(), s(&["spel/gen/handelser.rs", "spel/lib/bibeldata.sqlite"]), false),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
     ("spel: föremålsregistret (gen/foremal.rs)", "cd spel && rsk gen/foremal.rs | tail -1".into(), s(&["spel/gen/foremal.rs", "spel/design/recept.rs", "spel/design/recept_svg.rs", "design/foremal.rs", "design/textslag.rs", "design/bibelord.rs", "design/ordlista.rs"]), false),
@@ -82,6 +84,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: kameran i filmen (still, få hopp)", "cd spel && ./target/snabb/examples/kamera_prov | tail -1".into(), s(&[]), true),
     ("GitHub Actions (workflowet ur dev/actions.rs)", "rx dev/actions.rs | tail -1".into(), s(&["dev/actions.rs"]), true),
     ("översikten (hela projektet på en sida)", "rx gen/oversikt.rs | tail -1".into(), s(&[]), true),
+    ("spel: talarna i textens ordning", "cd spel && ./target/snabb/examples/talare_ordning | tail -1".into(), s(&[]), true),
     ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: referenser (granskade avsnitt, alla böcker)", "cd spel && rx dev/referenser.rs".into(), s(&["spel/ut/ref/*.txt"]), true),

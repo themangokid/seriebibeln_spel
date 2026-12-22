@@ -27,7 +27,7 @@ fn main() {
                 if i.slag != RollSlag::Person || !i.namn.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) || i.alias.iter().all(|a| a.starts_with(char::is_lowercase) && !spel::gen::egennamn::ar_namn(a)) || sett.contains(&r) { continue; }
                 sett.push(r);
                 bt += 1;
-                let ok = m.iter().flat_map(|n| n.split('|')).any(|n| i.namn == n || i.namn.starts_with(&format!("{n} ")) || i.alias.iter().any(|a| *a == n.to_lowercase()));
+                let ok = m.iter().flat_map(|n| n.split('|')).any(|n| i.namn == n || (i.namn == "Paulus" && n == "Saul") || i.namn.starts_with(&format!("{n} ")) || i.alias.iter().any(|a| *a == n.to_lowercase()));
                 if ok { br += 1; } else if fel.len() < 300 { fel.push(format!("| {bok} {}:{} | {} | {} |", t.kap, t.vers, i.namn, m.join(", "))); }
             }
         }

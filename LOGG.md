@@ -275,6 +275,16 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - 2026-12-21: "Ja, gör det." (punkt 1 och 2 i genomgången) → gren fix/en-fil-och-menyer: alla 66 böcker i spelet.html, "Spela av sig själv: av" och bildtaktsvalet gäller och sparas, tangenterna når inte spelet bakom titeln/menyn, nytt prov dev/titel.rs i kedjan.
 
 ## 2026-12-22
+
+- Hela Bibeln, steg 2–4 och rätt talare (gren `funktion/ratt-personer`): repliker där texten nämner en annan talare 75 → 4 av 188 prövbara
+  (talardatan följer den engelska textens ordning; nu avgör textens inledning, `gen/delning.rs`), 315 verser fick en annan talare.
+- Personerna ur datan (MACULA + ett vittne till), citerade och döda syns inte, gissade får en liten ring; den som kommer mitt i en scen
+  går in då; Saul är Paulus, Gabriel och ängeln är en, Jesus är bara en röst efter himmelsfärden (`design/syftar.rs`).
+- Folket: män, kvinnor och barn i en båge (13 ute, 7 inne) i stället för sju lika män på rad.
+- Platserna: seriens plan byter inte plats mitt i en händelse (`gen/handelser.rs`, Theographic); "sjöng" är ingen sjö, "Kanaan" inte Kana,
+  "stormän" inget oväder. Kameran visar alla som versen nämner och rör sig 21 % av tiden.
+- Prov: dubbel 0, Jesus i GT 0, 0 krascher, MACULA NT 92,7 % GT 88,5 %. Hela kedjan inte körd. Delar per bild i Markus 1: 299 → 480.
+- Kvar: steg 5 (dopet, havet som delar sig), steg 6 (spelet mellan filmerna), "saknas" 208 och "utan stöd" 329 i FIGURER.md.
 - 2026-12-22: "Optimera så att det inte tar så lång tid att köra "kedjan"! Det tog ca 40 minuter." → experiment/snabb-kedja.
 - 2026-12-22: "Det senaste du gav mig hade mellan 60-70 fps … backa, se över historiken … fixa till så att FPSen funkar igen" → kedjearbetet sparat som experiment/snabb-kedja (inte sammanslaget); gren fix/bildtakten: titelskärmen tas bort helt när den tonat bort, spelet ritas inte bakom den, upplösningsregleraren räknar mot skärmens takt. Spelets Rust-kod orörd. Väntar på hans mätning.
 - 2026-12-22: "gör en ny bransch där du kopierar det som är från den branschen som funkar … slurra ihop det med det du har gjort nu" → version/144: 17e5700 + allt sedan dess + fix/bildtakten, och duken ritar aldrig fler bildpunkter än i 144-versionen. "Du får fråga mig mer", små ändringar.
