@@ -417,7 +417,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	32	3									Mose						ort_saknas
 10	33	3												Over(Israelsbarn,Some(Ge)) GaTill(Israelsbarn,Hobab,2.5,false)	T0 P0 D0 G3		ort_saknas
 10	34	3												Over(Israelsbarn,Some(Ge))	T0 P0 D0 G1		ort_saknas
-10	35	4	äng	P planens platssort byts		-	dag	P	Mose	P	Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		ort_saknas
+10	35	4	äng	P planens platssort byts		-	dag	P	Mose,Folket	P	Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		ort_saknas
 10	36	4									Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		ort_saknas
 11	1	5	templet	P planens platssort byts		-	dag	P	Folket,Mose,Israels barn	P		eld*1		Min(Folket,-1)	T1 P0 D0 G0 Mose→Folket		ort_saknas,subjekt_rattat
 11	2	5										eld*1		Over(Folket,Some(Be))			ort_saknas
@@ -440,11 +440,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	19	5									Gud						ort_saknas
 11	20	5									Gud						ort_saknas
 11	21	5									Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		ort_saknas
-11	22	6	havet	P planens platssort byts		-	dag	P	Mose,Folket,Mannen	P	Mose						ort_saknas
+11	22	6	havet	P planens platssort byts		-	dag	P	Mose,Folket	P	Mose						ort_saknas
 11	23	6									Gud						ort_saknas
 11	24	6												GaTill(Mose,Israelsbarn,2.5,false) Vand(Mose,Israelsbarn) Kom(Mose) GaTill(Mose,Israelsbarn,0.9,false) Over(Mose,Some(Ge))	T1 P0 D0 G2		ort_saknas
-11	25	6												Vand(Folket,Israelsbarn) Over(Folket,Some(Ta)) GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Ge)) Over(Mannen,Some(SittaMark)) Vand(Mannen,Israelsbarn)	T0 P0 D0 G5		ort_saknas
-11	26	7	äng	P planens platssort byts		-	dag	P	Mannen,Folket,Mose,Josua	P				Over(Mannen,Some(SittaMark)) Vand(Folket,Israelsbarn)	T0 P0 D0 G2		ort_saknas
+11	25	6												Vand(Folket,Israelsbarn) Over(Folket,Some(Ta)) GaTill(Folket,Israelsbarn,0.9,false) Over(Folket,Some(Ge)) Over(Folket,Some(SittaMark)) Vand(Folket,Israelsbarn)	T0 P0 D0 G5		ort_saknas
+11	26	7	äng	P planens platssort byts		-	dag	P	Folket,Mannen,Mose,Josua	P				Over(Folket,Some(SittaMark)) Vand(Folket,Israelsbarn)	T0 P0 D0 G2		ort_saknas
 11	27	7									Mannen			GaTill(Mannen,Mose,1.3,true) Vand(Mannen,Mose)	T0 P0 D3 G0		ort_saknas
 11	28	7									Josua			Vand(Josua,Israelsbarn)	T0 P0 D2 G0		ort_saknas
 11	29	7									Mose			Vand(Mose,Israelsbarn)	T0 P0 D1 G0		ort_saknas

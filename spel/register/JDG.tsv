@@ -514,7 +514,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	29	40			Lais	D											
 18	30	40			Betlehem	P						gudabild*1					
 18	31	40			Silo	P						gudabild*1					
-19	1	41	stad	P planens platssort byts	Silo	P	dag	P		P				Over(Israel,Some(Ta))	T0 P0 D0 G1		
+19	1	41	stad	P planens platssort byts	Silo	P	dag	P	Mika	P				Over(Israel,Some(Ta))	T0 P0 D0 G1		
 19	2	42	stad	T texten: ny ort, samma sort	Betlehem	P	dag	P	Juda,Mikas mor,Mannen,Folket,Fadern,Tjänaren	P				Over(Mikasmor,None)	T0 P0 D0 G1		
 19	3	42										åsna*1		GaTill(Mannen,Fadern,2.5,false) GaTill(Mannen,Fadern,1.8,false) GaTill(Mikasmor,Fadern,0.9,false) Over(Mikasmor,Some(Ge)) Vand(Mannen,Fadern)	T0 P0 D0 G4		
 19	4	42												Over(Mannen,Some(Bara)) Over(Folket,Some(AtaSta))	T0 P0 D0 G3		

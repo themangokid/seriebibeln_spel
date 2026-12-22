@@ -66,7 +66,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	22	9												Sova(Moabiterna,false) Over(Moabiterna,None)	T0 P0 D0 G1		
 3	23	9									Männen			Vand(Männen,Joram)	T0 P0 D1 G0		
 3	24	9												GaTill(Männen,Joram,1.8,false) GaTill(Israelsbarn,Moabiterna,0.9,false) Over(Israelsbarn,Some(Befalla)) Fly(Israelsbarn) GaTill(Israelsbarn,Männen,2.5,false) GaTill(Israelsbarn,Moabiterna,0.9,false) Over(Israelsbarn,Some(Befalla))	T0 P0 D0 G5		
-3	25	10	åker	T texten: någon går dit	Moab	P	dag	P		P				Over(Israelsbarn,Some(Befalla)) GaTill(Israelsbarn,Männen,2.5,false)	T0 P0 D0 G2		
+3	25	10	åker	T texten: någon går dit	Moab	P	dag	P	Elisa	P				Over(Israelsbarn,Some(Befalla)) GaTill(Israelsbarn,Männen,2.5,false)	T0 P0 D0 G2		
 3	26	10										svärd*1		Over(Elisa,Some(Ta)) Over(Elisa,Some(Befalla))	T0 P0 D0 G3		
 3	27	10												Over(Elisa,Some(Ta)) GaTill(Elisa,Männen,0.9,false) Over(Elisa,Some(Ge)) Sova(Israel,false) Over(Israel,None) GaBort(Israelsbarn) GaTill(Israelsbarn,Männen,1.8,false)	T0 P0 D0 G5		
 4	1	11	berg	P planens platssort byts	Moab	P	dag	P	Änkan,Elisa,Männen,Sonen,Gudsmannen,Kvinnan	P	Änkan			Over(Änkan,Some(Skrika)) Vand(Änkan,Elisa)	T0 P0 D2 G0		
@@ -527,8 +527,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	35	43									Rabsake						
 18	36	43									Hiskia			Vand(Hiskia,Rabsake)	T0 P0 D1 G0		
 18	37	43												Vand(Rabsake,Hiskia)	T0 P0 D0 G1		
-19	1	44	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Amos,De äldste,Jesaja,Profeten,Prästerna,Rabsake,Mannen,Eljakim och Sebna och Översteprästerna,Översteprästerna,Kungen,Sanherib,Folket	P					T0 P0 D0 G1		
-19	2	44												Vand(Rabsake,Hiskia) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		
+19	1	44	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Amos,De äldste,Jesaja,Profeten,Prästerna,Rabsake,Eljakim och Sebna och Översteprästerna,Översteprästerna,Kungen,Sanherib,Folket	P					T0 P0 D0 G1		
+19	2	44												Vand(Rabsake,Hiskia)	T0 P0 D0 G1		
 19	3	44									Eljakim och Sebna och Översteprästerna						
 19	4	44									Eljakim och Sebna och Översteprästerna						
 19	5	44												GaTill(Jesaja,Hiskia,1.8,false)	T0 P0 D0 G1		
@@ -636,7 +636,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 23	3	48										rulle*1		GaTill(Kungen,Hulda,2.5,false) Over(Kungen,Some(Bara)) GaTill(Kungen,Hulda,1.8,false)	T0 P0 D0 G3		
 23	4	48			Betel	P								Over(Kungen,Some(Befalla)) Min(Kungen,1) GaTill(Hilkia,Hulda,2.5,false) Over(Hilkia,Some(LiggaTillBords)) GaTill(Hilkia,Hulda,2.5,false)			subjekt_rattat
 23	5	48												GaTill(Kungen,Hulda,0.9,false) Over(Kungen,Some(Ge)) Over(Kungen,Some(LiggaTillBords))	T0 P0 D0 G2		
-23	6	49	stad	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Kvinnorna	P							
+23	6	49	stad	T texten: någon går dit	Jerusalem	P	dag	P	Prästerna,Kvinnorna,Kungen	P							
 23	7	50	hus	T texten: någon går dit	Jerusalem	P	dag	P	Kvinnorna,Prästerna	P		tyg*1					
 23	8	51	offerhöjd	T texten: någon går dit	Beer-Seba	P	dag	P	Juda,Prästerna,Seba,Josia,Mannen,Hovmannen,Ahas,Kungen	P				GaTill(Josia,Kungen,2.5,false) GaTill(Mannen,Josia,2.5,false)	T0 P0 D0 G2		
 23	9	51			Jerusalem	P						altare*1,bröd*1		Over(Prästerna,Some(AtaSta))	T0 P1 D0 G0		

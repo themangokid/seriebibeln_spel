@@ -1,5 +1,5 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	flod	T texten: någon går dit		-	dag	P	Hesekiel,Prästen,Gestalten,Mannen,Israels barn	P							ort_saknas
+1	1	1	flod	T texten: någon går dit		-	dag	P	Hesekiel,Prästen,Gestalten,Israels barn	P							ort_saknas
 1	2	1															ort_saknas
 1	3	1													T0 P0 D0 G1		ort_saknas
 1	4	1												Storm(1.0) Over(Hesekiel,Some(Ge))	T0 P0 D0 G2		ort_saknas
@@ -10,7 +10,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	9	1												GaTill(Gestalten,Hesekiel,2.5,false)	T0 P0 D0 G1		ort_saknas
 1	10	1															ort_saknas
 1	11	1												GaTill(Gestalten,Hesekiel,0.9,false) Over(Gestalten,Some(Ge))	T0 P0 D0 G1		ort_saknas
-1	12	1												GaTill(Gestalten,Hesekiel,2.5,false) GaTill(Mannen,Hesekiel,2.5,false) GaTill(Gestalten,Hesekiel,2.5,false)	T0 P0 D0 G3		ort_saknas
+1	12	1												GaTill(Gestalten,Hesekiel,2.5,false)	T0 P0 D0 G3		ort_saknas
 1	13	1															ort_saknas
 1	14	1															ort_saknas
 1	15	1												Vand(Gestalten,Hesekiel) Over(Gestalten,None)	T0 P0 D0 G2		ort_saknas
@@ -18,7 +18,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	17	1												GaTill(Gestalten,Hesekiel,2.5,false)	T0 P0 D0 G2		ort_saknas
 1	18	1															ort_saknas
 1	19	1												GaTill(Gestalten,Hesekiel,2.5,false) Over(Gestalten,Some(Bara))	T0 P0 D0 G2		ort_saknas
-1	20	1												GaTill(Mannen,Hesekiel,2.5,false) GaTill(Gestalten,Hesekiel,2.5,false)	T0 P0 D0 G3		ort_saknas
+1	20	1												GaTill(Gestalten,Hesekiel,2.5,false)	T0 P0 D0 G3		ort_saknas
 1	21	1												GaTill(Gestalten,Hesekiel,2.5,false) Over(Gestalten,None) Over(Gestalten,Some(Bara))	T0 P0 D0 G4		ort_saknas
 1	22	1															ort_saknas
 1	23	1															ort_saknas
@@ -48,18 +48,18 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	9	1									Gud						ort_saknas
 3	10	1									Gud						ort_saknas
 3	11	1									Gud						ort_saknas
-3	12	1												Over(Mannen,Some(Bara)) Vand(Mannen,Hesekiel)	T0 P0 D0 G3		ort_saknas
-3	13	1												Vand(Mannen,Hesekiel)	T0 P0 D0 G1		ort_saknas
-3	14	1												Over(Mannen,Some(Bara)) Over(Mannen,Some(Ta))	T0 P0 D0 G2		ort_saknas
+3	12	1												Over(Gestalten,Some(Bara)) Vand(Gestalten,Hesekiel)	T0 P0 D0 G3		ort_saknas
+3	13	1												Vand(Gestalten,Hesekiel)	T0 P0 D0 G1		ort_saknas
+3	14	1												Over(Gestalten,Some(Bara)) Over(Gestalten,Some(Ta))	T0 P0 D0 G2		ort_saknas
 3	15	1												Over(Gestalten,Some(Befalla)) Over(Gestalten,Some(SittaMark)) Over(Gestalten,None)	T0 P0 D0 G3		ort_saknas
-3	16	1												GaTill(Gestalten,Mannen,1.8,false) Vand(Gestalten,Mannen)	T0 P0 D0 G2		ort_saknas
+3	16	1												Vand(Gestalten,Rösten)	T0 P0 D0 G2		ort_saknas
 3	17	1									Gud						ort_saknas
 3	18	1									Gud						ort_saknas
 3	19	1									Gud						ort_saknas
 3	20	1									Gud						ort_saknas
 3	21	1									Gud						ort_saknas
 3	22	1									Gud						ort_saknas
-3	23	1												GaTill(Gestalten,Mannen,2.5,false) Over(Gestalten,None) Over(Gestalten,Some(Knaboja))	T0 P0 D0 G3		ort_saknas
+3	23	1												Over(Gestalten,None) Over(Gestalten,Some(Knaboja))	T0 P0 D0 G3		ort_saknas
 3	24	1									Gud						ort_saknas
 3	25	1									den helige Ande						ort_saknas
 3	26	1									den helige Ande						ort_saknas
@@ -141,7 +141,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	27	4									Gud						
 8	1	5	hus	T texten: någon går dit	Jerusalem	P	dag	P	De äldste,Juda	P				GaTill(Deäldste,Gestalten,1.8,false)	T0 P0 D0 G1		
 8	2	5												Vand(Deäldste,Gestalten)	T0 P0 D0 G1		
-8	3	6	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mannen,Gestalten,De äldste	P				Over(Gud,Some(Rora)) Over(Gud,Some(Ta)) Over(Mannen,Some(Bara))	T0 P0 D0 G3		
+8	3	6	stad	T texten: någon går dit	Jerusalem	P	dag	P	Gestalten,De äldste	P				Over(Gud,Some(Rora)) Over(Gud,Some(Ta)) Over(Gud,Some(Bara))	T0 P0 D0 G3		
 8	4	6															
 8	5	6									Gestalten						
 8	6	6									Gestalten						
@@ -157,9 +157,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	16	7												Over(Gud,None) Vand(Gud,Gestalten) GaTill(Deäldste,Gestalten,1.2,false) Over(Deäldste,Some(Knaboja))	T0 P0 D0 G4		
 8	17	7									Gestalten						
 8	18	7									Gud						
-9	1	8	stad	P planens platssort byts	Jerusalem	P	dag	P	Gestalten,Mannen,De äldste,Israel,Folket	P	Gestalten						
-9	2	8												Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Deäldste,Mannen,2.5,false) GaTill(Deäldste,Mannen,0.9,false) Over(Deäldste,Some(Ge))	T0 P0 D0 G2		
-9	3	8												Kla(Mannen) Over(Mannen,Some(SittaMark))			
+9	1	8	stad	P planens platssort byts	Jerusalem	P	dag	P	Gestalten,De äldste,Israel,Folket,Mannen	P	Gestalten						
+9	2	8												GaTill(Deäldste,Mannen,2.5,false) GaTill(Deäldste,Mannen,0.9,false) Over(Deäldste,Some(Ge))	T0 P0 D0 G2		
+9	3	8												Over(Gud,Some(Skrika))	T0 P0 D0 G1		
 9	4	8									Gud						
 9	5	8									Gud						
 9	6	8									Gud						
@@ -167,14 +167,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	8	8												Over(Folket,Some(Befalla)) Over(Folket,Some(Knaboja))	T0 P0 D0 G1		
 9	9	8									Gud						
 9	10	8									Gud						
-9	11	8									Mannen			Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Mannen,Israel,1.8,false) Vand(Mannen,Israel)	T0 P0 D3 G0		
+9	11	8									Mannen			GaTill(Mannen,Israel,1.8,false) Vand(Mannen,Israel)	T0 P0 D3 G0		
 10	1	9	hus	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Folket	P				Vand(Mannen,Israel) Vand(Mannen,Folket) Over(Mannen,Some(Peka))	T0 P0 D0 G2		
-10	2	9									Gud			Kla(Mannen) Over(Mannen,Some(SittaMark))			
+10	2	9									Gud			Vand(Gud,Mannen)	T0 P0 D2 G0		
 10	3	9													T0 P0 D0 G1		
 10	4	9															
 10	5	9												Vand(Gud,Mannen)	T0 P0 D0 G1		
-10	6	9									Gud			Kla(Mannen) Over(Mannen,Some(SittaMark)) Vand(Gud,Mannen)	T0 P0 D1 G0		
-10	7	9												Over(Gud,Some(Rora)) Kla(Mannen) Over(Mannen,Some(SittaMark)) Over(Mannen,Some(Ta))	T0 P0 D0 G3		
+10	6	9									Gud			Vand(Gud,Mannen)	T0 P0 D1 G0		
+10	7	9												Over(Gud,Some(Rora)) Over(Mannen,Some(Ta)) Over(Mannen,Some(Rora)) Over(Mannen,Some(Ta))	T0 P0 D0 G5		
 10	8	9															
 10	9	9												Vand(Folket,Mannen)	T0 P0 D0 G1		
 10	10	9												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
@@ -190,7 +190,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	20	10	flod	T texten: någon går dit	?Jerusalem	?	dag	P	Folket	P							ort_osaker
 10	21	10			Jerusalem	P											
 10	22	10			?Jerusalem	?								GaTill(Folket,Mannen,2.5,false)	T0 P0 D0 G1		ort_osaker
-11	1	11	stad	T texten: någon går dit	Jerusalem	P	dag	P	Mannen,Israel,Folket	P				Vand(Mannen,Israel)	T0 P0 D0 G1		
+11	1	11	stad	T texten: någon går dit	Jerusalem	P	dag	P	Israel,Folket	P				Vand(Israel,Folket)	T0 P0 D0 G1		
 11	2	11									Gud						
 11	3	11									Gud			Vand(Gud,Israel)	T0 P0 D1 G0		
 11	4	11									Gud						
@@ -212,16 +212,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	20	11									Gud						
 11	21	11									Gud						
 11	22	11															
-11	23	12	berg	T texten: någon går dit	Jerusalem	P	dag	P	Mannen	P							
-11	24	12												Over(Mannen,Some(Bara)) GaTill(Mannen,Israel,2.5,false) GaBort(Mannen)	T0 P0 D0 G3		
-11	25	12												Vand(Mannen,Israel)	T0 P0 D0 G1		
-12	1	13	äng	P planens platssort byts	Jerusalem	P	dag	P	Mannen,Folket	P				GaTill(Mannen,Israel,1.8,false) Vand(Mannen,Israel)	T0 P0 D0 G2		
+11	23	12	berg	T texten: någon går dit	Jerusalem	P	dag	P		P							
+11	24	12												Over(Gud,Some(Bara))	T0 P0 D0 G3		
+11	25	12												Vand(Gud,Israel)	T0 P0 D0 G1		
+12	1	13	äng	P planens platssort byts	Jerusalem	P	dag	P	Folket	P				Vand(Gud,Israel)	T0 P0 D0 G2		
 12	2	13									Gud						
 12	3	13									Gud						
 12	4	13									Gud						
 12	5	13									Gud						
 12	6	13									Gud						
-12	7	13					kväll/natt	T						Over(Mannen,Some(Bara)) Vand(Folket,Israel)	T0 P0 D0 G2		
+12	7	13					kväll/natt	T						Over(Gud,Some(Bara)) Vand(Folket,Israel)	T0 P0 D0 G2		
 12	8	13					morgon	T						Vand(Folket,Israel)	T0 P0 D0 G1		
 12	9	13									Gud						
 12	10	14	stad	P planens platssort byts	Jerusalem	P	dag	P	Hesekiel,Folket	P	Hesekiel						

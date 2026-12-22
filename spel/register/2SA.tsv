@@ -436,7 +436,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 17	8	36									Husai			Vand(Husai,Absalom)	T0 P0 D1 G0		
 17	9	36									Husai			Vand(Husai,Absalom)	T0 P0 D1 G0		
 17	10	36									Husai						
-17	11	37	havet	P planens platssort byts	Jerusalem	A	dag	P	Husai	P	Husai						
+17	11	37	havet	P planens platssort byts	Jerusalem	A	dag	P	Husai,Folket	P	Husai						
 17	12	38	äng	P planens platssort byts	Jerusalem	A	dag	P	Husai,Absalom,Israel,Israels barn,Prästerna,David	P	Husai						
 17	13	38									Husai						
 17	14	38									Absalom och Israel			Vand(Absalom,Husai)	T0 P0 D1 G0		
@@ -533,12 +533,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 19	43	48									Israel			Vand(Israel,Juda)	T0 P0 D2 G0		
 20	1	48			Jerusalem	D					Seba	basun*1		Over(Israel,Some(Skrika)) Vand(Israel,Juda)	T0 P0 D0 G2		
 20	2	48			Jerusalem	P								GaBort(Israelsbarn) GaTill(Israelsbarn,Seba,1.8,false) Over(Juda,Some(Bara))	T0 P0 D0 G3		
-20	3	49	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Kvinnorna,Juda,Abisai,Joabs män,Seba,Joab,Mannen,Folket	P			David	Anlander(David)			
+20	3	49	hus	T texten: någon går dit	Jerusalem	P	dag	P	David,Kungen,Kvinnorna,Juda,Abisai,Joabs män,Seba,Joab,Folket	P			David	Anlander(David)			
 20	4	49									David						
 20	5	49												GaTill(Juda,Joabsmän,0.9,false) Over(Juda,Some(Ge)) Vand(Juda,Joabsmän) Over(Juda,None)	T0 P0 D0 G3		
 20	6	49									David			Vand(David,Abisai)	T0 P0 D1 G0		
 20	7	49												GaTill(Joabsmän,Juda,2.5,false) GaTill(Joabsmän,Seba,2.5,false) Over(Abisai,Some(SittaMark))	T1 P0 D0 G1 Joabs män→Abisai		subjekt_rattat
-20	8	49										svärd*1		Kla(Mannen) Over(Mannen,Some(SittaMark)) GaTill(Joab,Joabsmän,2.5,false) GaTill(Joab,Joabsmän,1.2,false) Over(Joab,Some(Knaboja))	T0 P0 D0 G3		
+20	8	49										svärd*1		GaTill(Joab,Joabsmän,2.5,false) GaTill(Joab,Joabsmän,1.2,false) Over(Joab,Some(Knaboja))	T0 P0 D0 G3		
 20	9	49									Joab			Vand(Joab,Joabsmän)	T0 P0 D1 G0		
 20	10	49										svärd*1		GaTill(Joab,Joabsmän,0.9,false) Over(Joab,Some(Befalla)) Over(Joab,Some(Ligga)) GaTill(Joab,Joabsmän,0.9,false) Over(Joab,Some(Ge)) GaTill(Joab,Joabsmän,0.9,false) Over(Joab,Some(Ge)) GaTill(Joab,Joabsmän,1.3,true)	T0 P0 D0 G5		
 20	11	49									Joabs män			Over(Joabsmän,None) Vand(Joabsmän,David)	T0 P0 D2 G0		

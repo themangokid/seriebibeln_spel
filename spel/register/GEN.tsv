@@ -75,7 +75,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	18	11									Gud						ort_saknas
 3	19	11									Gud						ort_saknas
 3	20	11												GaTill(Adam,Eva,0.9,false) Over(Adam,Some(Ge))	T1 P0 D0 G0		ort_saknas
-3	21	11												Kla(Mannen) Over(Mannen,Some(SittaMark))			ort_saknas
+3	21	11															ort_saknas
 3	22	11									Gud						ort_saknas
 3	23	11															ort_saknas
 3	24	11										svärd*1		Over(Gud,Some(Befalla)) Min(Gud,1) Over(Gud,Some(SittaMark))	T0 P0 D0 G2		ort_saknas
@@ -1195,7 +1195,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 40	21	85										bägare*1		Over(Josef,Some(SittaMark)) GaTill(Josef,Överbagaren,0.9,false) Over(Josef,Some(Ge))	T0 P0 D0 G2		
 40	22	85												GaTill(Josef,Överbagaren,0.9,false) Over(Josef,Some(Ge))	T0 P0 D0 G1		
 40	23	85															
-41	1	86	nilstrand	T texten, regional variant	Egypten	P	dag	P	Farao,Folket,Egypten,Överste munskänken,Josef,Mannen,Pharaoh (2nd)s män,Egyptens,Prästen,Kungen	P							
+41	1	86	nilstrand	T texten, regional variant	Egypten	P	dag	P	Farao,Folket,Egypten,Överste munskänken,Josef,Pharaoh (2nd)s män,Egyptens,Prästen,Kungen	P							
 41	2	86										oxe*7					
 41	3	86										oxe*3		GaTill(Folket,Överstemunskänken,0.9,false) Over(Folket,Some(Ge))	T0 P0 D0 G1		
 41	4	86										oxe*3		Sova(Farao,false)	T0 P0 D0 G1		
@@ -1236,7 +1236,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 41	39	86									Farao			Vand(Farao,Josef)	T0 P0 D1 G0		
 41	40	86									Farao						
 41	41	86									Farao			Vand(Farao,Josef)	T0 P0 D1 G0		
-41	42	86												Kla(Mannen) Over(Mannen,Some(SittaMark))			
+41	42	86												GaTill(Farao,Överstemunskänken,2.5,false) Over(Farao,Some(SittaMark)) GaTill(Farao,Överstemunskänken,0.9,false) Over(Farao,Some(Ge))	T0 P0 D0 G3		
 41	43	86									Pharaoh (2nd)s män	vagn*1		Over(Pharaoh(2nd)smän,Some(Skrika)) Over(Farao,Some(SittaMark))	T0 P0 D1 G0 Överste munskänken→Farao		subjekt_rattat
 41	44	86									Farao			Vand(Farao,Josef)	T0 P0 D1 G0		
 41	45	86												GaTill(Farao,Josef,0.9,false) Over(Farao,Some(Ge)) GaTill(Farao,Överstemunskänken,0.9,false) Over(Farao,Some(Ge)) GaTill(Josef,Överstemunskänken,2.5,false)	T1 P0 D0 G2		

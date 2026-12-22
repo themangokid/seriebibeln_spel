@@ -213,11 +213,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	4	2															
 12	5	2													T0 P0 D0 G2		
 12	6	2															
-12	7	2												Vand(Mannen,Folket)	T0 P0 D0 G1		
+12	7	2												Vand(Gud,Folket)	T0 P0 D0 G1		
 12	8	2															
 12	9	2												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
 12	10	2												Over(Predikaren,Some(Ta))	T0 P0 D0 G1		
 12	11	2															
 12	12	2															
-12	13	2												Vand(Folket,Mannen) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G2		
+12	13	2												Vand(Folket,Gud) Over(Gud,Some(Rad)) Min(Gud,-1)	T0 P0 D0 G2		
 12	14	2												Vand(Gud,Folket)	T0 P0 D0 G1		

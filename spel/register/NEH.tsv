@@ -16,8 +16,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	4	2									Männen						ort_saknas
 2	5	2									Nehemja						ort_saknas
 2	6	2									Männen						ort_saknas
-2	7	3	äng	P planens platssort byts		-	dag	P	Nehemja	P	Nehemja						ort_saknas
-2	8	4	templet	P planens platssort byts		-	dag	P	Nehemja	P	Nehemja						ort_saknas
+2	7	3	äng	P planens platssort byts		-	dag	P	Nehemja,Folket	P	Nehemja						ort_saknas
+2	8	4	templet	P planens platssort byts		-	dag	P	Nehemja,Folket	P	Nehemja						ort_saknas
 2	9	5	flod	T texten: någon går dit		-	dag	P	Kungen,Israels barn,Sanballat,Tobia	P		brev*1		Vand(Kungen,Nehemja)	T0 P0 D0 G1		ort_saknas
 2	10	5												Vand(Sanballat,Nehemja)	T0 P0 D0 G1		ort_saknas
 2	11	6	stad	T texten: någon går dit	Jerusalem	P	dag	P		P							
@@ -214,7 +214,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	16	16	palats	T texten: någon går dit	Jerusalem	P	dag	P	Folket,Männen,Israels barn,Esra	P		hydda*1		GaTill(Folket,Nehemja,2.5,false) GaTill(Männen,Nehemja,2.5,false)	T1 P0 D0 G1 Männen→Folket		subjekt_rattat
 8	17	16										hydda*1		Over(Männen,Some(SittaMark))	T0 P0 D0 G1		
 8	18	16												Over(Esra,Some(Bara))	T0 P0 D0 G1		
-9	1	17	havet	P planens platssort byts	Jerusalem	P	dag	P	Israels barn,Mannen,Leviterna,Ledarna,Prästerna,Folket	P				Kom(Israelsbarn) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G2		
+9	1	17	havet	P planens platssort byts	Jerusalem	P	dag	P	Israels barn,Leviterna,Ledarna,Prästerna,Folket	P				Kom(Israelsbarn)	T0 P0 D0 G2		
 9	2	17												GaTill(Israelsbarn,Nehemja,1.8,false) Vand(Israelsbarn,Nehemja)	T0 P0 D0 G2		
 9	3	17												GaTill(Israelsbarn,Nehemja,2.5,false) Over(Israelsbarn,Some(Bara)) GaTill(Israelsbarn,Nehemja,1.2,false) Over(Israelsbarn,Some(Knaboja))	T0 P0 D0 G3		
 9	4	17												Over(Gud,Some(Ge)) Over(Gud,Some(Skrika))	T0 P0 D0 G2		

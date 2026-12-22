@@ -697,8 +697,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 36	20	51									Rabsake						
 36	21	51									Hiskia			Vand(Hiskia,Bespottarna)	T0 P0 D1 G0		
 36	22	51												GaTill(Hiskia,Bespottarna,2.5,false) Vand(Rabsake,Hiskia)	T0 P0 D0 G2		
-37	1	52	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Mannen,Amos,De äldste,Jesaja,Profeten,Prästerna,Eljakim och Sebna och Översteprästerna,Översteprästerna,Kungen,Rabsake,Sanherib	P				Kla(Mannen) Over(Mannen,Some(SittaMark))			
-37	2	52												Vand(Hiskia,Rabsake) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		
+37	1	52	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hiskia,Amos,De äldste,Jesaja,Profeten,Prästerna,Eljakim och Sebna och Översteprästerna,Översteprästerna,Kungen,Rabsake,Mannen,Sanherib	P							
+37	2	52												Vand(Hiskia,Rabsake)	T0 P0 D0 G1		
 37	3	52									Hiskia			Vand(Hiskia,Amos)	T0 P0 D1 G0		
 37	4	52									Eljakim och Sebna och Översteprästerna						
 37	5	52												GaTill(Jesaja,Hiskia,2.5,false)	T0 P0 D0 G1		
@@ -1161,7 +1161,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 59	14	66												Over(Folket,None)	T0 P0 D0 G1		
 59	15	66															
 59	16	66												Min(Folket,-1) Over(Gud,Some(Rora))	T0 P0 D0 G1		
-59	17	66												Kla(Mannen) Over(Mannen,Some(SittaMark)) Kla(Mannen) Over(Mannen,Some(SittaMark))			
+59	17	66												Over(Gud,Some(SittaMark)) Over(Gud,Some(Ta))	T0 P0 D0 G2		
 59	18	66													T0 P0 D0 G1		
 59	19	66												Over(Folket,Some(Rad)) Min(Folket,-1) Over(Fienden,Some(Befalla)) Min(Fienden,1)	T0 P0 D0 G2		
 59	20	66			?Babylon	?								GaTill(Jakob,Främlingen,1.8,false) Vand(Jakob,Främlingen)	T0 P0 D0 G1		ort_osaker
