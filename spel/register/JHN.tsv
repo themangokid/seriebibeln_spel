@@ -40,16 +40,16 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	39	7									Jesus			Over(Jesus,Some(Vinka)) Paus(2.0) GaBort(Jesus) GaBort(Andreas) GaBort(Lärjungen)			ort_saknas
 1	40	8	stad	F läst för hand		-	dag	F	Andreas,Petrus	P			Andreas	Stall(Andreas,-0.8,0.0) Stall(Petrus,1.0,0.0) Anlander(Andreas)			ort_saknas
 1	41	8									Andreas			Vand(Andreas,Petrus) Vand(Petrus,Andreas) Over(Andreas,Some(Vinka))			ort_saknas
-1	42	9	stad	F läst för hand		-	dag	F	Jesus,Andreas,Petrus	P	Jesus		Andreas,Petrus	Stall(Jesus,1.6,0.0) Stall(Petrus,-0.2,0.0) Stall(Andreas,-1.6,-0.1) Anlander(Andreas) Anlander(Petrus) Vand(Jesus,Petrus)			ort_saknas
+1	42	9	stad	F läst för hand		-	dag	F	Jesus,Andreas,Petrus	P	Jesus		Andreas,Petrus	Stall(Jesus,1.6,0.0) Stall(Petrus,-0.2,0.0) Stall(Andreas,-1.6,-0.1) Anlander(Andreas) Anlander(Petrus) Vand(Jesus,Petrus)		Petrus:nämnd	ort_saknas,forslag
 1	43	10	väg	F läst för hand		-	dag	F	Jesus,Filippus	P	Jesus		Jesus	Stall(Jesus,0.0,0.0) Stall(Filippus,2.0,0.0) Anlander(Jesus) Vand(Filippus,Jesus) Over(Jesus,Some(Vinka))			ort_saknas
 1	44	10												GaTill(Filippus,Jesus,1.8,false)			ort_saknas
 1	45	11	stad	F läst för hand		-	dag	F	Filippus,Natanael	P	Filippus		Filippus	Stall(Natanael,2.4,0.0) Stall(Filippus,0.4,0.0) Lagg("träd",3.4,-0.9) Over(Natanael,Some(SittaMark)) Anlander(Filippus) Vand(Filippus,Natanael) Over(Filippus,Some(Peka))			ort_saknas
 1	46	11									Natanael,Filippus			Over(Natanael,None) Vand(Natanael,Filippus) Over(Filippus,Some(Vinka))			ort_saknas
-1	47	12	väg	F läst för hand		-	dag	F	Jesus,Filippus,Natanael	P	Jesus		Natanael,Filippus	Stall(Jesus,2.0,0.0) Stall(Natanael,0.0,0.0) Stall(Filippus,-1.4,-0.1) Anlander(Natanael) Anlander(Filippus) Vand(Jesus,Natanael) Over(Jesus,Some(Peka))			ort_saknas
-1	48	12									Natanael,Jesus			Vand(Natanael,Jesus)			ort_saknas
-1	49	12									Natanael			Over(Natanael,Some(Knaboja)) Over(Natanael,Some(BeLyft))			ort_saknas
-1	50	12									Jesus			Vand(Jesus,Natanael) Over(Jesus,Some(Rora))			ort_saknas
-1	51	12									Jesus			Over(Jesus,Some(BeLyft))			ort_saknas
+1	47	12	väg	F läst för hand		-	dag	F	Jesus,Filippus,Natanael	P	Jesus		Natanael,Filippus	Stall(Jesus,2.0,0.0) Stall(Natanael,0.0,0.0) Stall(Filippus,-1.4,-0.1) Anlander(Natanael) Anlander(Filippus) Vand(Jesus,Natanael) Over(Jesus,Some(Peka))		Filippus:nämnd	ort_saknas,forslag
+1	48	12									Natanael,Jesus			Vand(Natanael,Jesus)		Filippus:nämnd	ort_saknas,forslag
+1	49	12									Natanael			Over(Natanael,Some(Knaboja)) Over(Natanael,Some(BeLyft))		Filippus:nämnd	ort_saknas,forslag
+1	50	12									Jesus			Vand(Jesus,Natanael) Over(Jesus,Some(Rora))		Filippus:nämnd	ort_saknas,forslag
+1	51	12									Jesus			Over(Jesus,Some(BeLyft))		Filippus:nämnd	ort_saknas,forslag
 2	1	13	hus	F läst för hand	Kana	P	dag	F	Jesus,Maria,Lärjungarna,Mannen,Bruden,Övervärden,Tjänarna,Gästerna	P		bord*2,bröd*2		Stall(Jesus,0.0,0.2) Stall(Maria,1.8,0.1) Stall(Lärjungarna,-5.0,-0.4) Stall(Tjänarna,4.0,0.3) Stall(Övervärden,7.5,0.0) Stall(Mannen,9.4,-0.4) Stall(Bruden,10.8,-0.5) Stall(Gästerna,13.5,-0.8) Over(Gästerna,Some(LiggaTillBords))			
 2	2	13												Over(Lärjungarna,Some(LiggaTillBords))			
 2	3	13									Maria			Vand(Maria,Jesus) Vand(Jesus,Maria)			
@@ -524,13 +524,13 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	44	61									Jesus	tyg*2		Visa(Lasarus) Stall(Lasarus,2.6,0.2) Min(Judarna,-1) Over(Judarna,Some(Vacka)) Vand(Jesus,Judarna) Paus(2.0) Over(Jesus,Some(Ge)) GaTill(Marta,Lasarus,1.8,false) GaTill(Maria,Martassyster,Lasarus,1.8,false) Min(Marta,0) Min(Maria,Martassyster,0)		Lasarus:nämnd	forslag
 11	45	61												Over(Judarna,None) Over(Judarna,Some(BeLyft))		Lasarus:nämnd	forslag
 11	46	61												Min(Judarna,1) GaBort(Judarna)		Lasarus:nämnd	forslag
-11	47	62	palats	F läst för hand	Jerusalem	P	dag	F	Kaifas,Översteprästerna,Fariséerna	P	Översteprästerna			Stall(Kaifas,0.0,0.3) Stall(Översteprästerna,2.4,-0.1) Stall(Fariséerna,5.6,-0.4) Vand(Översteprästerna,Fariséerna) Min(Översteprästerna,-1)		Lasarus:nämnd	forslag
-11	48	62									Översteprästerna			Over(Översteprästerna,Some(Peka))		Lasarus:nämnd	forslag
-11	49	62									Kaifas			Min(Kaifas,1) Vand(Kaifas,Översteprästerna) Over(Kaifas,Some(Befalla)) Vand(Översteprästerna,Kaifas)		Lasarus:nämnd	forslag
-11	50	62									Kaifas			Over(Kaifas,Some(Peka))		Lasarus:nämnd	forslag
-11	51	62														Lasarus:nämnd	forslag
-11	52	62														Lasarus:nämnd	forslag
-11	53	62												Min(Översteprästerna,1) Min(Fariséerna,1) Vand(Fariséerna,Kaifas)		Lasarus:nämnd	forslag
+11	47	62	palats	F läst för hand	Jerusalem	P	dag	F	Kaifas,Översteprästerna,Fariséerna	P	Översteprästerna			Stall(Kaifas,0.0,0.3) Stall(Översteprästerna,2.4,-0.1) Stall(Fariséerna,5.6,-0.4) Vand(Översteprästerna,Fariséerna) Min(Översteprästerna,-1)			
+11	48	62									Översteprästerna			Over(Översteprästerna,Some(Peka))			
+11	49	62									Kaifas			Min(Kaifas,1) Vand(Kaifas,Översteprästerna) Over(Kaifas,Some(Befalla)) Vand(Översteprästerna,Kaifas)			
+11	50	62									Kaifas			Over(Kaifas,Some(Peka))			
+11	51	62															
+11	52	62															
+11	53	62												Min(Översteprästerna,1) Min(Fariséerna,1) Vand(Fariséerna,Kaifas)			
 11	54	63	öken	F läst för hand	Jerusalem	P	dag	F	Jesus,Lärjungarna	P			Jesus,Lärjungarna	Anlander(Jesus) Anlander(Lärjungarna)			
 11	55	64	templet	F läst för hand	Jerusalem	P	dag	F	Judarna,Översteprästerna,Vakterna	P			Judarna	Stall(Judarna,0.0,0.2) Stall(Översteprästerna,5.0,-0.3) Stall(Vakterna,7.6,0.0) Anlander(Judarna)			
 11	56	64									Judarna			Vand(Judarna,Judarna) Over(Judarna,Some(Peka))			

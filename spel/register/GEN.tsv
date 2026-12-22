@@ -1026,8 +1026,8 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 35	13	70														Jakob:ort	forslag
 35	14	70										amfora*1		GaTill(Jakob,Hamor,2.5,false) GaTill(Jakob,Hamor,0.9,false) Over(Jakob,Some(Ge))	T1 P0 D0 G1	Jakob:ort	forslag
 35	15	70												GaTill(Jakob,Hamor,0.9,false) Over(Jakob,Some(Ge))	T1 P0 D0 G0	Jakob:ort	forslag
-35	16	71	grav	D ny händelse med andra personer	Sikem	P	dag	P	Betel,Rakel,Israels barn,Jakob,Barnmorskan	P				Over(Israelsbarn,Some(Ge)) Over(Jakob,Some(Bara))	T0 P0 D0 G1 Rakel→Jakob	Jakob:ort	subjekt_rattat,forslag
-35	17	71									Barnmorskan			Vand(Barnmorskan,Hamor)	T0 P0 D1 G0	Jakob:ort	forslag
+35	16	71	grav	D ny händelse med andra personer	Sikem	P	dag	P	Betel,Rakel,Israels barn,Jakob,Barnmorskan	P				Over(Israelsbarn,Some(Ge)) Over(Jakob,Some(Bara))	T0 P0 D0 G1 Rakel→Jakob		subjekt_rattat
+35	17	71									Barnmorskan			Vand(Barnmorskan,Hamor)	T0 P0 D1 G0		
 35	18	72	väg	T texten: någon går dit	Sikem	P	dag	P	Barnmorskan,Rakel,Jakob,Ruben,Juda,Simeon,Matteus,Josef,Abraham,Isak,Esau	P				Over(Barnmorskan,Some(Ligga)) GaTill(Barnmorskan,Hamor,0.9,false) Over(Barnmorskan,Some(Ge)) Vand(Barnmorskan,Hamor)	T0 P0 D0 G3	Abraham:död	forslag
 35	19	72												Over(Rakel,Some(Ligga))	T1 P0 D0 G0	Abraham:död	forslag
 35	20	72											Jakob	Anlander(Jakob) GaTill(Jakob,Hamor,2.5,false)	T1 P0 D0 G0	Abraham:död	forslag

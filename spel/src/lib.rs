@@ -990,7 +990,7 @@ impl Spel {
         let mut forra_plats = None;
         if !m.plats.is_empty() { if let Some(t) = crate::plats::PLATSER.iter().position(|p| p.namn == m.plats) { let p = Plats::Typ(t as u8); if self.v.plats != p { forra_plats = Some(self.v.plats); self.v = Varld::ny(p, "niva"); self.r = bygg_scen(&mut self.v, &self.takter, self.k, p); self.v.forbered(); self.forsta_bild = true; if bild::gl_lage_pa() { self.tona = 1.0; self.varma = 36; webgl::VANTAR.store(1, std::sync::atomic::Ordering::Relaxed); } } } }
         let x0 = self.v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos.x).fold(f32::MAX, f32::min);
-        let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - 5.0;
+        let x0 = if x0 == f32::MAX { self.kam.pos.x } else { x0 } - if m.bygge { 16.5 } else { 5.0 }; // huset med trappan (13,6 m) står till vänster om scenens folk, annars stänger de trappans fot
         let start = v3(x0, 0.0, -1.0);
         let mut mal = v3(x0 + m.langd, 0.0, -2.5);
         if m.bygge {
