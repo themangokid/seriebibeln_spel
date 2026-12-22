@@ -75,7 +75,8 @@ function glRita() {
     // viewBox 1280 × 720 mitt i rutan (som SVG:n), skarpt på skärmar med högre upplösning
     var k = Math.min(r.width / 1280, r.height / 720); var bw = 1280 * k, bh = 720 * k;
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
-    var dpr = (window.devicePixelRatio || 1) * glSkala; var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
+    // 2026-12-22: aldrig fler bildpunkter än i 144-versionen (17e5700), där bilden var högst 1280 bred; större fönster sträcker bilden
+    var dpr = (window.devicePixelRatio || 1) * glSkala * Math.min(1, 1280 / bw); var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; if (glEx.gl_pixlar) glEx.gl_pixlar(W / 1280); }
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;

@@ -277,3 +277,4 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 ## 2026-12-22
 - 2026-12-22: "Optimera så att det inte tar så lång tid att köra "kedjan"! Det tog ca 40 minuter." → experiment/snabb-kedja.
 - 2026-12-22: "Det senaste du gav mig hade mellan 60-70 fps … backa, se över historiken … fixa till så att FPSen funkar igen" → kedjearbetet sparat som experiment/snabb-kedja (inte sammanslaget); gren fix/bildtakten: titelskärmen tas bort helt när den tonat bort, spelet ritas inte bakom den, upplösningsregleraren räknar mot skärmens takt. Spelets Rust-kod orörd. Väntar på hans mätning.
+- 2026-12-22: "gör en ny bransch där du kopierar det som är från den branschen som funkar … slurra ihop det med det du har gjort nu" → version/144: 17e5700 + allt sedan dess + fix/bildtakten, och duken ritar aldrig fler bildpunkter än i 144-versionen. "Du får fråga mig mer", små ändringar.
