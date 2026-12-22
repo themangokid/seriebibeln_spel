@@ -333,6 +333,8 @@ impl Spel {
             // ut från stranden och över sjön (kameran följer, stranden försvinner bakom kameran)
             H::Fard(dx) => { for b in std::iter::once(self.r.bat).chain(self.r.smabatar.clone()) { let p = self.v.batar[b].pos; self.v.batar[b].mal_x = Some((p.x + dx * 0.35, p.z - 48.0)); } }
             H::Storm(x) => self.v.storm_mal = x,
+            // på korset: Jesus i mitten där han står, de andra en på var sida (Matt 27:38)
+            H::Over(r, Some(Klipp::Korsfast)) => { let j = self.r.jesus; let m = self.v.aktorer[j].pos; for (n, a) in self.roller(r).into_iter().enumerate() { if a != j { let s = if n % 2 == 0 { -1.0 } else { 1.0 }; self.teleport(a, v3(m.x + s * 3.0, 0.0, m.z - 0.4)); } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.over = Some(Klipp::Korsfast); ak.svavar = true; ak.pos.y = 1.0; ak.mal = Mal::Ingen; ak.titta = None; ak.vel = v3(0.0, 0.0, 0.0); } }
             H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
             H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; if b && self.v.hand { self.v.aktorer[a].mal = Mal::Ingen; } },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
@@ -358,6 +360,11 @@ impl Spel {
             H::Vanta(_) => {}
             H::Paus(t) => self.vanta = t,
             H::Firas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.firas = 2.6; ak.pos.y = 2.6; ak.mal = Mal::Ingen; },
+            H::Famn(r, b) => for a in self.roller(r) { self.v.aktorer[a].famn = b; },
+            H::Stjarna(b) => self.v.stjarna = b,
+            H::Skaka(t) => self.v.skalv = t,
+            H::UtPaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 1.6, 0.0, b.z + 1.35)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 3.5, 0.0, b.z + 1.35)); ak.framme = false; ak.over = None; } }
+            H::Sjunk(r, b) => for a in self.roller(r) { self.v.aktorer[a].under_mal = if b { 0.85 } else { 0.0 }; },
             H::Ljus(k) => self.v.kvall_mal = Some(k),
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
             // resan ("Abram drog ner till Egypten"): den som reser kommer gående in från vänster till sin plats i den nya
@@ -399,6 +406,8 @@ impl Spel {
         self.dop_steg(dt);
         // läst för hand: den som är framme hos någon som står still stannar där, och ingen följer efter den som flyr eller går sin väg (Mark 14:50)
         if self.v.hand { for i in 0..self.v.aktorer.len() { if let Mal::Aktor(m, _) = self.v.aktorer[i].mal { let t = &self.v.aktorer[m]; let (still, flyr) = (t.vel.plan().len() < 0.15 && matches!(t.mal, Mal::Ingen), matches!(t.mal, Mal::Riktning(_)) && m != self.valt); if flyr || still && self.v.aktorer[i].framme { self.v.aktorer[i].mal = Mal::Ingen; } } } }
+        self.v.skalv = (self.v.skalv - dt).max(0.0);
+        for a in self.v.aktorer.iter_mut().filter(|a| a.under != a.under_mal) { let d = a.under_mal - a.under; let s = (dt * 0.7).min(d.abs()); a.under += s * d.signum(); if (a.under_mal - a.under).abs() < 1e-3 { a.under = a.under_mal; } }
         for a in self.v.aktorer.iter_mut().filter(|a| a.firas > 0.0) { a.firas -= dt * 0.8; a.pos.y = a.firas.max(0.0); if a.firas <= 0.0 { a.svavar = false; } }
         if let Some(m) = self.v.kvall_mal { let d = m - self.v.kvall; let s = (dt * 0.4).min(d.abs()); self.v.kvall += s * d.signum(); if (m - self.v.kvall).abs() < 1e-3 { self.v.kvall = m; self.v.kvall_mal = None; } }
         // platsbyte: tona ut, bygg den nya platsen, tona in
@@ -616,6 +625,7 @@ impl Spel {
             }
         }
         let sk = self.v.storm * 3.0;
+        let sk = sk + if self.v.skalv > 0.0 { 7.0 * self.v.skalv.min(1.0) } else { 0.0 };
         self.kam.skak = ((self.v.tid * 37.0).sin() * sk, (self.v.tid * 29.0).cos() * sk * 0.6);
     }
     /// Iscensättning: de som står mellan talaren och den som lyssnar (eller skymmer dem för kameran) går åt sidan,

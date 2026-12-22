@@ -13,6 +13,8 @@
 //!   i_båten A · ur_båten A · fard n · storm n · på_vattnet A · duva A · dop A>B · upp A · hjord · ande · klä A · bryt A
 //!   vänta A · paus n · firas A                         tills A är framme · n sekunder · sänks ner uppifrån (Mark 2:4)
 //!   tid dag|morgon|kväll|natt                                ljuset ändras härifrån · sak bröd*5,fisk*2 = föremål i versen
+//!   famn A · ur_famn A · stjärna 1|0 · skaka n         bär lindebarnet · Betlehemsstjärnan · jorden skakar n sekunder
+//!   ut_på_vattnet A · sjunker A · tas_upp A · korsfast A   ur båten ut på sjön · till bröstet · upp igen · på korset (Jesus först, sedan de andra)
 //!   talare A>B                                         repliken som datan ger A är B:s (två rader = de byter plats)
 //!   tal ber 4 | Jesus -3 | ber                         vem som säger vad, i ordning: antal ord; -3 = fram till de tre sista; utan tal = resten
 use crate::{plats, regi::{Del, Roll, Takt, H}, rigg::{Klipp, ALLA_KLIPP}};
@@ -57,6 +59,8 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
             "arg" => H::Min(roll(arg)?, 1), "rädd" => H::Min(roll(arg)?, -1), "lugn" | "glad" => H::Min(roll(arg)?, 0),
             "i_båten" => H::KlivI(roll(arg)?), "ur_båten" => H::KlivUr(roll(arg)?), "fard" => H::Fard(tal(arg)?), "storm" => H::Storm(tal(arg)?),
             "vänta" => H::Vanta(roll(arg)?), "paus" => H::Paus(tal(arg)?), "firas" => H::Firas(roll(arg)?),
+            "famn" => H::Famn(roll(arg)?, true), "ur_famn" => H::Famn(roll(arg)?, false), "stjärna" => H::Stjarna(tal(arg)? > 0.0), "skaka" => H::Skaka(tal(arg)?),
+            "ut_på_vattnet" => H::UtPaVattnet(roll(arg)?), "sjunker" => H::Sjunk(roll(arg)?, true), "tas_upp" => H::Sjunk(roll(arg)?, false),
             "på_vattnet" => H::PaVattnet(roll(arg)?), "duva" => H::Duva(roll(arg)?), "upp" => H::Upptas(roll(arg)?), "hjord" => H::Hjord, "ande" => H::Ande, "klä" => H::Kla(roll(arg)?), "bryt" => H::Bryt(roll(arg)?),
             "tid" => { let l = ljus(arg).ok_or(format!("okänd tid {arg:?}"))?; v.tid = Some(l); H::Ljus(l) }
             "sak" => { for s in arg.split(',') { let (n, a) = s.trim().split_once('*').unwrap_or((s.trim(), "1")); v.saker.push((n.to_string(), a.parse().map_err(|_| format!("fel antal i {del:?}"))?)); } continue }
