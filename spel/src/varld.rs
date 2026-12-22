@@ -48,7 +48,8 @@ pub struct Aktor {
     /// får gå ut i vattnet, och hur nedsänkt den som döps är just nu (0–1)
     pub vadar: bool, pub dopp: f32, pub firas: f32, /// under vattenytan (m), och målet
     pub under: f32, pub under_mal: f32, /// lindebarnet i famnen
-    pub famn: bool,
+    pub famn: bool, /// bär sitt eller en annans kors på axeln (Luk 23:26)
+    pub korset: bool,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -184,7 +185,7 @@ impl Varld {
         let mut ut = ut; if ut.docka == crate::docka::Docka::Ingen { ut.docka = crate::docka::for_namn(namn, &ut); }
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false, svavar: false, vadar: false, dopp: 0.0, firas: 0.0, under: 0.0, under_mal: 0.0, famn: false });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false, svavar: false, vadar: false, dopp: 0.0, firas: 0.0, under: 0.0, under_mal: 0.0, famn: false, korset: false });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -236,6 +237,8 @@ impl Varld {
     fn styr(&mut self, dt: f32) {
         let n = self.aktorer.len();
         let poser: Vec<(V3, Slag, bool)> = self.aktorer.iter().map(|a| (a.pos, a.slag, a.synlig && a.ombord.is_none())).collect();
+        // läst för hand: den som står still knuffas inte undan av den som går förbi (Luk 10:30: berättaren sköts in i liknelsen)
+        let gar: Vec<bool> = self.aktorer.iter().map(|a| self.hand && !matches!(a.mal, Mal::Ingen) && a.vel.plan().len() > 0.3).collect();
         for i in 0..n {
             let a = &self.aktorer[i];
             if a.ombord.is_some() || a.sjunker > 0.0 || a.stiger > 0.0 { continue; }
@@ -258,7 +261,7 @@ impl Varld {
             // separation från grannar
             let mut sep = V3::default();
             for (j, (q, sl, syns)) in poser.iter().enumerate() {
-                if j == i || !*syns || *sl != a.slag && a.slag == Slag::Svin { continue; }
+                if j == i || !*syns || *sl != a.slag && a.slag == Slag::Svin || gar[j] && matches!(a.mal, Mal::Ingen) { continue; }
                 let d = (a.pos - *q).plan(); let l = d.len();
                 let r = if a.slag == Slag::Svin { 1.1 } else { 0.75 };
                 if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * 1.6); }

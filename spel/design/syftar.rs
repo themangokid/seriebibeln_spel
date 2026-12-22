@@ -67,6 +67,8 @@ pub struct UtseendeAvsnitt {
 pub const UTSEENDE: &[UtseendeAvsnitt] = &[
     UtseendeAvsnitt { bok: "GEN", fran: (21, 1), till: (22, 24), roll: "Isak", besk: "man, ung, sand tunika, blå mantel, barhuvad",
         skal: "Isak föds i 1 Mos 21:5 och kallas \"pojken\" i 22:5 och 22:12 – inget skägg förrän han är vuxen (1 Mos 24)." },
+    UtseendeAvsnitt { bok: "LUK", fran: (1, 1), till: (1, 80), roll: "Sakarias", besk: "man, gammal, skägg, vit tunika, blå mantel, vit huvudduk",
+        skal: "Luk 1:7 och 1:18: båda hade nått hög ålder; han är präst (1:5, 1:9)." },
     UtseendeAvsnitt { bok: "1SA", fran: (17, 1), till: (17, 58), roll: "Goljat", besk: "man, skägg, hjälm, brun tunika, orange mantel",
         skal: "1 Sam 17:5–6: kopparhjälm, fjällpansar och skenor av koppar (kopparfärgad mantel) – han ska synas som förkämpen, inte som en av filisteerna." },
 ];

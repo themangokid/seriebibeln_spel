@@ -638,6 +638,7 @@ fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     // utanför bilden i sidled: inget att rita – men bara det som helt säkert ligger utanför (sak_i_bild)
     if !sak_i_bild(k, sort, x, z, st) { return; }
+    if sort.starts_with("krubba") { crate::docka::rita_krubba(s, sx, sy, sc / 100.0 * st, sort != "krubba", (sc * 0.012).clamp(0.5, 2.0)); return; }
     // KLAD:s målade motiv (vektorer, lib/klad_egypten.bin): fyra varianter efter platsen
     if let Some(namn) = sort.strip_prefix("klad:") {
         let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;

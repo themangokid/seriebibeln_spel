@@ -313,7 +313,9 @@ impl Spel {
                 let b = self.r.bat;
                 for (n, a) in self.roller(r).into_iter().enumerate() {
                     if self.v.aktorer[a].ombord.is_some() { continue; }
-                    let plats = if r == Roll::Jesus { 0 } else { n + 2 };
+                    // en ledig plats: förut hamnade Petrus, Jakob och Johannes på samma (Luk 5:4)
+                    let mut plats = if r == Roll::Jesus { 0 } else { n + 2 };
+                    while plats > 0 && plats < 11 && { let l = self.v.bat_plats(b, plats); self.ombord_vantar.iter().any(|o| (o.1, o.2) == (b, plats)) || self.v.aktorer.iter().any(|x| x.ombord.map_or(false, |(c, q)| c == b && (q - l).plan().len() < 0.3)) } { plats += 1; }
                     let lokal = self.v.bat_plats(b, plats);
                     let bat = &self.v.batar[b];
                     let strand = if self.v.plats == Plats::Strand { v3(bat.pos.x + lokal.x, 0.0, -5.6) } else { v3(-1.4, 0.0, bat.pos.z + lokal.z) };
@@ -334,7 +336,7 @@ impl Spel {
             H::Fard(dx) => { for b in std::iter::once(self.r.bat).chain(self.r.smabatar.clone()) { let p = self.v.batar[b].pos; self.v.batar[b].mal_x = Some((p.x + dx * 0.35, p.z - 48.0)); } }
             H::Storm(x) => self.v.storm_mal = x,
             // på korset: Jesus i mitten där han står, de andra en på var sida (Matt 27:38)
-            H::Over(r, Some(Klipp::Korsfast)) => { let j = self.r.jesus; let m = self.v.aktorer[j].pos; for (n, a) in self.roller(r).into_iter().enumerate() { if a != j { let s = if n % 2 == 0 { -1.0 } else { 1.0 }; self.teleport(a, v3(m.x + s * 3.0, 0.0, m.z - 0.4)); } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.over = Some(Klipp::Korsfast); ak.svavar = true; ak.pos.y = 1.0; ak.mal = Mal::Ingen; ak.titta = None; ak.vel = v3(0.0, 0.0, 0.0); } }
+            H::Over(r, Some(Klipp::Korsfast)) => { let j = self.r.jesus; let m = self.v.aktorer[j].pos; let alla = self.roller(r); let ensam = alla.len() == 1; for (n, a) in alla.into_iter().enumerate() { if a != j { let s = if ensam { if self.v.aktorer[a].pos.x < m.x { -1.0 } else { 1.0 } } else if n % 2 == 0 { -1.0 } else { 1.0 }; self.teleport(a, v3(m.x + s * 3.0, 0.0, m.z - 0.4)); } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.over = Some(Klipp::Korsfast); ak.svavar = true; ak.pos.y = 1.0; ak.mal = Mal::Ingen; ak.titta = None; ak.vel = v3(0.0, 0.0, 0.0); } }
             H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; if self.v.hand { continue; } ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
             H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; if b && self.v.hand { self.v.aktorer[a].mal = Mal::Ingen; } },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
@@ -359,7 +361,11 @@ impl Spel {
             H::Goms(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = false; },
             H::Vanta(_) => {}
             H::Paus(t) => self.vanta = t,
-            H::Firas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.firas = 2.6; ak.pos.y = 2.6; ak.mal = Mal::Ingen; },
+            H::Firas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.firas = if ak.pos.y > 0.5 { ak.pos.y } else { 2.6 }; ak.pos.y = ak.firas; ak.mal = Mal::Ingen; },
+            H::Barn(r) => for a in self.roller(r) { self.v.aktorer[a].ut.docka = docka::barn(); },
+            H::BarKors(r, b) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.korset = b; ak.over = if b { Some(Klipp::BaraAxel) } else { None }; },
+            H::Uppe(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.pos.y = 1.9; ak.mal = Mal::Ingen; ak.vel = v3(0.0, 0.0, 0.0); },
+            H::Lagg(st, x, z) => if !self.v.textsaker.iter().any(|t| t.0 == st && t.1 == x && t.2 == z) { self.v.textsaker.push((st, x, z, 1.0)); },
             H::Famn(r, b) => for a in self.roller(r) { self.v.aktorer[a].famn = b; },
             H::Stjarna(b) => self.v.stjarna = b,
             H::Skaka(t) => self.v.skalv = t,
