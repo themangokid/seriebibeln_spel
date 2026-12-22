@@ -45,6 +45,7 @@ impl Gl {
         let mut delar: Vec<([f32; 6], &str)> = Vec::with_capacity(delar_text.len());
         for d in delar_text {
             // förvärmning (bild::forvarm): samma väg som alla delar, men med nollmatris – görs och laddas upp, syns inte
+            if d.starts_with("<!--e ") { delar.push(([0.0; 6], d)); continue; }
             if let Some(r) = d.strip_prefix("<!--v-->") { delar.push(([0.0; 6], r)); continue; }
             // "<!--t dx dy-->": flyttad; "<!--m a b c d e f-->": ett plan som kameran sett från ett nytt håll (bild::cachad_plan)
             if let Some(r) = d.strip_prefix("<!--t ").or_else(|| d.strip_prefix("<!--m ")) { if let Some(e) = r.find("-->") { let tal: Vec<f32> = r[..e].split_whitespace().filter_map(|x| x.parse::<f32>().ok()).collect(); let m = if tal.len() == 6 { [tal[0], tal[1], tal[2], tal[3], tal[4], tal[5]] } else { [1.0, 0.0, 0.0, 1.0, tal.first().copied().unwrap_or(0.0), tal.get(1).copied().unwrap_or(0.0)] }; delar.push((m, &r[e + 3..])); continue; } }
@@ -85,6 +86,8 @@ impl Gl {
         let n = self.bild_nr;
         let poster = crate::bild::poster();
         for (fl, d) in delar {
+            // en effekt (src/effekt.rs): ritas här, mellan delarna före och efter
+            if let Some(r) = d.strip_prefix("<!--e ") { if let Some(o) = r.split('-').next().and_then(|x| x.parse::<usize>().ok()).and_then(|i| crate::effekt::lista().op.get_mut(i)) { o.vid = self.rita_off.len() as u32; } continue; }
             if let Some(r) = d.strip_prefix("<!--p ") {
                 let mut it = r.split(|c: char| c == ' ' || c == '-').filter_map(|x| x.parse::<usize>().ok());
                 let (a, b) = (it.next().unwrap_or(0), it.next().unwrap_or(0));

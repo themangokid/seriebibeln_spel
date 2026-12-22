@@ -13,6 +13,7 @@ pub mod hand;
 pub mod v3;
 pub mod verb;
 pub mod varld;
+pub mod effekt;
 pub mod utseende;
 pub mod plats;
 pub mod pensel;
@@ -213,6 +214,7 @@ impl Spel {
         // aldrig på öppet vatten (sjön): där flyter de; platsen kan vara fel i planen (Mark 6:39 "i det gröna gräset" står på sjön)
         if self.bana || self.v.plats == varld::Plats::Sjo { return; }
         let Some(t) = self.takter.get(k) else { return };
+        if t.delar.iter().any(|d| { let x = d.text.to_lowercase(); ["offrade", "brännoffer", "offereld"].iter().any(|o| x.contains(o)) }) { self.v.fx.offer = true; }
         let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
         let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
         for (sort, n) in t.saker.clone() {
@@ -422,6 +424,7 @@ impl Spel {
         if self.v.hand && !matches!(self.v.plats, Plats::Gerasa) { for i in 0..self.v.aktorer.len() { let a = &self.v.aktorer[i]; if i != self.valt && a.slag == Slag::Person && a.synlig && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.pos.y > 0.12 { let (p, v) = (a.pos, a.vel); self.teleport(i, v3(p.x, 0.0, p.z)); self.v.aktorer[i].vel = v; } } }
         // släktled: de som gått ut åt vänster göms när de lämnat bilden
         if !self.v.led_ut.is_empty() { let ut = std::mem::take(&mut self.v.led_ut); for (a, grans) in ut { if self.v.aktorer[a].pos.x < grans { self.v.aktorer[a].synlig = false; self.v.aktorer[a].mal = Mal::Ingen; } else { self.v.led_ut.push((a, grans)); } } }
+        if self.byte.is_none() && !self.bana { if let Some(t) = self.takter.get(self.k) { let (kap, vers) = (t.kap as u32, t.vers as u32); let bok = self.bok.clone(); effekt::steg(&mut self.v, &bok, kap, vers, dt.min(0.1)); } } else if self.bana { effekt::steg(&mut self.v, "", 0, 1, dt.min(0.1)); }
         if !snabb { self.kamera(dt); }
     }
     fn steg(&mut self, dt: f32, snabb: bool) {
@@ -920,6 +923,8 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn defs() { satt_text(Spel::defs()); }
 #[no_mangle] pub extern "C" fn info() { let s = spel(); let namn = if s.far_styras(s.valt) { let a = &s.v.aktorer[s.valt]; format!("{}{}", a.namn, if a.ombord.is_some() { " (i båten – kliver ur när båten ligger vid land)" } else { "" }) } else { "ingen (Tab väljer)".into() }; satt_text(format!("{}\t{}/{}\t{}\t{}\t{}", s.rubrik(), s.k + 1, s.takter.len(), if s.klar() { "klar" } else { "" }, namn, s.rattelser.join("\n"))); }
 #[no_mangle] pub extern "C" fn kapitel(n: u32) { spel().kapitel(n); }
+/// till en vers (menyn "Effekterna i scenerna", sidans ?vers=K:V); finns inte versen: den närmast före
+#[no_mangle] pub extern "C" fn ga_till(kap: u32, vers: u32) { let s = spel(); if let Some(i) = s.takter.iter().rposition(|t| (t.kap as u32, t.vers as u32) <= (kap, vers)) { s.hoppa(i); } }
 #[no_mangle] pub extern "C" fn kapitel_antal() -> u32 { spel().takter.iter().map(|t| t.kap).max().unwrap_or(1) }
 #[no_mangle] pub extern "C" fn kapitel_nu() -> u32 { let s = spel(); s.takter[s.k].kap }
 // kartan (src/karta.rs): sidan skickar musen, spelet ritar kartan som SVG-text

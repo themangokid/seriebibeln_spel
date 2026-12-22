@@ -98,6 +98,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: spelaren", "cd spel && rx gen/spelare.rs".into(), s(&[]), false),
     // WebGL är standard sedan 2026-12-09: spelet är ut/spelet.html (SVG kvar som reserv i samma sida); ut/spelet_svg.html
     // är bara ett mellanled för proven i webbläsaren
+    ("spel: effekternas ställen mot texten", "cd spel && rx dev/effekt_prov.rs | head -1".into(), s(&["spel/dev/effekt_prov.rs", "spel/design/effekter.rs"]), true),
     ("spel: spelet (WebGL)", "cd spel && rx gen/spelare_webgl.rs".into(), s(&[]), false),
     // spelet på en telefon (2026-12-15): Chrome som telefon med pekskärm – joystick, knappar, tryck, nyp, liggande/stående
     ("spel: telefonen (pekskärm)", "cd spel && rx dev/mobil.rs | tail -1".into(), s(&["spel/dev/mobil.rs", "spel/gen/spelare.rs", "spel/gen/spelare_webgl.rs", "spel/design/kontroller.rs", "spel/dev/webblasare_gl.rs"]), false),

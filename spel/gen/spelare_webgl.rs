@@ -8,11 +8,12 @@
 //! use: js
 
 #[path = "../design/matprov.rs"] mod matprov;
+#[path = "effekt_skuggor.rs"] mod effekt_skuggor; // regn, eld, ljus … mellan bildens delar (src/effekt.rs)
 let sida = read("ut/spelet_svg.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
-var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
+var glPr = null, glBas = null, glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
 // delarna ligger i två stora buffertar (hörn, index) och ritas med ett enda anrop per bildruta (WEBGL_multi_draw):
 // delens matris hämtas ur en textur med anropets nummer (gl_DrawID). Förut: en buffert och VAO per del, fyra anrop per del.
 function glStart(ex) {
@@ -26,14 +27,14 @@ function glStart(ex) {
     if (!gl) { glFel = "webbläsaren gav ingen WebGL2"; return; }
     glMulti = gl.getExtension("WEBGL_multi_draw");
     var id = glMulti ? "#extension GL_ANGLE_multi_draw : require\n#define DID gl_DrawID\n" : "uniform int did;\n#define DID did\n";
-    var vs = "#version 300 es\n" + id + "in vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform highp sampler2D mt; out vec4 v; out vec3 gr;\nvoid main() { int n = DID; ivec2 k = ivec2((n % 1024) * 2, n / 1024); vec4 m = texelFetch(mt, k, 0); vec4 o = texelFetch(mt, k + ivec2(1, 0), 0); v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o.xy; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
+    var vs = "#version 300 es\n" + id + "in vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform int bas; uniform highp sampler2D mt; out vec4 v; out vec3 gr;\nvoid main() { int n = DID + bas; ivec2 k = ivec2((n % 1024) * 2, n / 1024); vec4 m = texelFetch(mt, k, 0); vec4 o = texelFetch(mt, k + ivec2(1, 0), 0); v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o.xy; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
     var fs = "#version 300 es\nprecision highp float; in vec4 v; in vec3 gr; uniform sampler2D t; uniform float rader; out vec4 o;\nvoid main() { if (gr.z > -1.5 && gr.z < -0.5) { o = v; } else { float s = gr.z >= 0.0 ? gr.x : length(gr.xy); float rad = gr.z >= 0.0 ? gr.z : -gr.z - 2.0; o = texture(t, vec2(clamp(s, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, (rad + 0.5) / rader)) * v.a; } }";
     function skugga(typ, kod) { var s = gl.createShader(typ); gl.shaderSource(s, kod); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { glFel = "skuggare: " + gl.getShaderInfoLog(s); } return s; }
     var pr = gl.createProgram(); gl.attachShader(pr, skugga(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, skugga(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "c"); gl.bindAttribLocation(pr, 2, "uv"); gl.bindAttribLocation(pr, 3, "gz"); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glFel = "program: " + gl.getProgramInfoLog(pr); return; }
     gl.useProgram(pr);
-    glU = gl.getUniformLocation(pr, "u"); glDid = gl.getUniformLocation(pr, "did");
+    glU = gl.getUniformLocation(pr, "u"); glDid = gl.getUniformLocation(pr, "did"); glPr = pr; glBas = gl.getUniformLocation(pr, "bas");
     // enhet 0: gradienternas färgtabell; enhet 1: delarnas matriser
     glTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -81,7 +82,7 @@ function glRita() {
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
     if (lage != glLage) { glLage = lage; glDuk.style.left = x0 + "px"; glDuk.style.top = y0 + "px"; glDuk.style.width = bw + "px"; glDuk.style.height = bh + "px"; }
-    var nd = glEx.gl_bygg();
+    var nd = glEx.gl_bygg(), nf = glEx.gl_fx();
     gl.bindVertexArray(glVao);
     // buffertarna växer om delarna inte längre får plats
     var kh = glEx.gl_kap_horn() * 20, ki = glEx.gl_kap_index() * 4;
@@ -135,8 +136,12 @@ function glRita() {
     // bildrutans delar i målarordning
     var off = new Int32Array(mem, glEx.gl_off_ptr(), nd), antal = new Int32Array(mem, glEx.gl_n_ptr(), nd);
     // off = första hörnet, antal = hörn (triangellistor; inget index som webbläsaren måste läsa tillbaka och kontrollera)
-    if (glMulti) { if (nd > 0) { glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, 0, antal, 0, nd); } }
-    else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } }
+    // delarna från a till b; gl_DrawID börjar om på 0 i varje anrop, därför bas
+    function delar_till(a, b) { if (b <= a) { return; } if (glMulti) { gl.uniform1i(glBas, a); glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, a, antal, a, b - a); } else { gl.uniform1i(glBas, 0); for (var i = a; i < b; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } } }
+    // effekterna (src/effekt.rs) ritas på sin plats mellan delarna: anropet delas där
+    var vid = 0;
+    if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5); for (var i = 0; i < nf; i++) { var p = fx[i * 5]; if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } gl.useProgram(glPr); gl.bindVertexArray(glVao); }
+    delar_till(vid, nd);
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
 }
@@ -263,6 +268,7 @@ let steg_js = matprov::STEG.iter().map(|st| format!("[{:?}, {}]", st.namn, st.se
 let vagar_js = matprov::VAGAR.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(", ");
 let minuter = (matprov::FORE + matprov::STEG.iter().map(|s| s.sek).sum::<f32>() * matprov::VAGAR.len() as f32) / 60.0;
 let gl_js = format!("var PROV_STEG = [{steg_js}], PROV_VAGAR = [{vagar_js}], PROV_UPPVARM = {}, PROV_MIN = {:?};\n{gl_js}", matprov::UPPVARM, format!("{:.1}", minuter).replace('.', ","));
+let gl_js = format!("{}\n{gl_js}", effekt_skuggor::js());
 js_check(&gl_js)?;
 // krokarna i den färdiga sidan: wasm startad → glStart; varje bild: WebGL ritar i stället för att SVG-lagren byts
 let krokar = [

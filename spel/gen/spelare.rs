@@ -11,6 +11,7 @@ flate2 = "1"
 #[path = "../design/kontroller.rs"] mod kontroller;
 #[path = "../design/katalog.rs"] mod katalog;
 #[path = "../design/banor.rs"] mod banor;
+#[path = "../design/effekter.rs"] mod effekter;
 #[path = "../design/dockor.rs"] mod dockor;
 // SNABB=1 (dev/spela.rs): wasm utan länktidsoptimering (4–6 s i stället för 17 s efter en ändring) och manus bara om verk ändrats.
 // Det bygget är för att se och prova; bildtakten mäts på det vanliga bygget (kedjan).
@@ -138,7 +139,7 @@ let laddare: js::Tokens = quote! {
         var kapval = document.getElementById("kapitel");
         function fyll_kapitel() { kapval.innerHTML = ""; for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); } }
         fyll_kapitel();
-        var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
+        var till = null; var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
         function packa_upp(bok, data, nr) {
             var bin = atob(data); var b = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) { b[i] = bin.charCodeAt(i); }
@@ -151,7 +152,7 @@ let laddare: js::Tokens = quote! {
                 var n = ex.ladda();
                 if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
                 // inställningen "Spela av sig själv" gäller när boken är laddad, inte när man klickar
-                fyll_kapitel(); kapval.value = 1; spela(auto);
+                fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } spela(auto);
             });
         }
         function ladda_bok(bok) {
@@ -183,8 +184,9 @@ let laddare: js::Tokens = quote! {
         knapp("mer", function () { merl.classList.toggle("visa"); });
         merl.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { merl.classList.remove("visa"); }); });
         var meny = document.getElementById("meny");
-        document.querySelectorAll("#meny button[data-bok]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; ladda_bok(b.getAttribute("data-bok")); }); });
+        document.querySelectorAll("#meny button[data-bok], #meny button[data-effekt]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; var tv = b.getAttribute("data-vers"); if (tv) { till = tv.split(":").map(Number); } ladda_bok(b.getAttribute("data-bok") || b.getAttribute("data-effekt")); }); });
         var fraga = new URLSearchParams(location.search).get("bok");
+        var fv = new URLSearchParams(location.search).get("vers"); if (fv) { till = fv.split(":").map(Number); }
         if (fraga) { meny.style.display = "none"; ladda_bok(fraga); }
         var spelade = false;
         document.getElementById("menyknapp").addEventListener("click", function (e) { spelade = spelar; spela(false); meny.style.display = "flex"; e.target.blur(); });
@@ -211,7 +213,7 @@ let laddare: js::Tokens = quote! {
         document.querySelectorAll(".titelval button").forEach(function (b) { b.disabled = false; });
         document.getElementById("t_laddar").textContent = "Klart att spela";
         knapp("t_borja", function () { oppna_bok("MRK"); });
-        document.querySelectorAll("#meny button[data-bok], #meny button[data-bana], #ovning, #ovning_klattra").forEach(function (b) { b.addEventListener("click", titel_bort); });
+        document.querySelectorAll("#meny button[data-bok], #meny button[data-effekt], #meny button[data-bana], #ovning, #ovning_klattra").forEach(function (b) { b.addEventListener("click", titel_bort); });
         knapp("t_bok", function () { titel_bort(); meny.style.display = "flex"; });
         knapp("m_titel", function () { meny.style.display = "none"; spela(false); titel.classList.remove("borta"); titel.style.display = "flex"; });
         ["t_install", "m_install", "mer_install"].forEach(function (id) { knapp(id, function () { visa_panel("install"); }); });
@@ -669,6 +671,9 @@ let sida = html! {
                 details { summary { "KLAD-scener: 85 scener att spela i" }
                     p class="styr" { "Gå, hoppa och ta upp saker som vanligt. Tab byter figur – också till djuren. Hjulet zoomar in." }
                     div class="ova" { @for (i, (_, namn)) in dockor::SCENER.iter().enumerate() { button data-scen=(i) { (namn) } } } }
+                details { summary { "Effekterna i scenerna" }
+                    p class="styr" { "Går till versen i boken. Därifrån fortsätter filmen som vanligt." }
+                    div class="ova" { @for (namn, bok, k, v) in effekter::VISA { button data-effekt=(bok) data-vers=(format!("{k}:{v}")) { (namn) } } } }
                 details { summary { "Kortkommandon" }
                     p class="styr" { "Spelet går av sig självt; du kan när som helst ta en figur och gå omkring (Jesus kan inte väljas)." }
                     p class="styr" { "En figur är vald från början (aldrig Jesus) · Tab: välj en annan · Esc: släpp figuren · T: textstorlek · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · M: karta" }

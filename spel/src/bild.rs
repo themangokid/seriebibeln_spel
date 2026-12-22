@@ -1,6 +1,7 @@
 //! En bild av världen: himmel, berg, sjö (Gerstnervågor i band), land, klippor, båtar, figurer, partiklar,
 //! pratbubblor och berättarruta. Samma bild används i filmen, i serien och i kontrollerna.
 //! Allt ritas i skärmkoordinater, så linjetjockleken styrs direkt (konstant kontur oavsett zoom).
+use crate::effekt;
 use crate::rigg::{self, Ansikte, KONTUR};
 use crate::v3::*;
 use crate::varld::*;
@@ -53,16 +54,17 @@ fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
     if v.dockscen.is_some() { return rita_dockscen(v, k, bubblor, tona); }
     let mut s = String::with_capacity(120_000);
-    cache_ny_bild(); poster_ny_bild();
+    cache_ny_bild(); poster_ny_bild(); effekt::ny_bild();
     let mut t_m = Matt::ny();
     let tq = steg(v.tid);
     let (w_, h_) = (k.w, k.h);
-    let storm = v.storm; let kv = v.kvall;
+    // himlens och markens färger gråtonas också av hagel, regn och åska i texten (effekt::mulet); vågorna följer bara stormen
+    let storm = v.storm; let mulen = storm.max(effekt::mulet(v)); let kv = v.kvall;
     // ---- himmel ----
-    let topp = blanda_farg(blanda_rgb((0x6f, 0xa8, 0xdc), (0x3a, 0x3f, 0x6e), kv), (0x2c, 0x32, 0x3a), storm);
-    let botten = blanda_farg(blanda_rgb((0xd8, 0xe9, 0xf2), (0xf2, 0xa8, 0x6a), kv), (0x5a, 0x60, 0x66), storm);
+    let topp = blanda_farg(blanda_rgb((0x6f, 0xa8, 0xdc), (0x3a, 0x3f, 0x6e), kv), (0x2c, 0x32, 0x3a), mulen);
+    let botten = blanda_farg(blanda_rgb((0xd8, 0xe9, 0xf2), (0xf2, 0xa8, 0x6a), kv), (0x5a, 0x60, 0x66), mulen);
     w!(s, r#"<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{topp}"/><stop offset="1" stop-color="{botten}"/></linearGradient></defs><rect width="{}" height="{}" fill="url(#himmel)"/>"#, N(w_), N(h_));
-    w!(s, "<style>{}</style>", toner(&topp, &botten, kv, storm));
+    w!(s, "<style>{}</style>", toner(&topp, &botten, kv, mulen));
     // himlens lager i delar (2026-12-08): himlen, solen, varje moln, bergen och diset var för sig, så att bara det som
     // rört sig byts (förut ett enda stycke som skrevs om varje bild när molnen drev)
     s.push_str(DEL);
@@ -72,6 +74,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     s.push_str(DEL);
     // moln: förankrade i världen och drivande med vinden (forankrat::moln) – projektionen ger parallaxen, längst bort först
     let mut molnen = crate::forankrat::moln(k, tq, storm); molnen.sort_by(|a, b| a.1.z.total_cmp(&b.1.z));
+    if gl_lage_pa() && effekt::natt(v) > 0.6 { molnen.clear(); } // stjärnhimlen
     for (i, p, bx, by) in molnen {
         if let Some((x, y, sc)) = k.proj(p) {
             s.push_str(DEL);
@@ -87,7 +90,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for lager in 0..2 {
         let z = -420.0 + lager as f32 * 120.0;
         // konturen i fasta världspunkter (förut flyttades rutnätet var 60:e meter och bergen hoppade)
-        let c0 = blanda_farg(blanda_rgb((0x9a, 0xaa, 0xbc), (0x8a, 0x6a, 0x7a), kv), (0x4a, 0x50, 0x58), storm);
+        let c0 = blanda_farg(blanda_rgb((0x9a, 0xaa, 0xbc), (0x8a, 0x6a, 0x7a), kv), (0x4a, 0x50, 0x58), mulen);
         // längre bort: mer av himlens färg (luftperspektiv), opakt – billigare än genomskinlighet
         let c = if lager == 0 { blanda_farg(c0.as_str(), botten.as_str(), 0.35) } else { c0 };
         // bergen står på ett och samma djup: när kameran går flyttas de bara (bild::cachad), ritade en fjärdedels bild
@@ -95,6 +98,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         s.push_str(DEL);
         cachad(&mut s, k, hash(&(6u8, typ, lager)), Some(hash(&(c.as_str(), (kv * 100.0) as i32))), ([0.0, 0.0, z - 1.0], [0.0, 0.0, z + 1.0]), 0.25, 0.4, |s, kk| { let kb = bredare(kk, 0.25); let pts = crate::forankrat::berg(&kb, z, |x| crate::plats::berg_hojd(&brus, typ, x, lager as u32)); berg_malat(s, &kb, &pts, &c, kv); });
     }
+    effekt::himmel(&mut s, v, k);
     // dis över horisonten: luftperspektiv, ingen hård linje mellan himmel, berg och mark/sjö (färgen = himlens nederkant;
     // en gradient ärver inte currentColor från den som använder den, så den skrivs här med färgen i)
     s.push_str(DEL);
@@ -107,8 +111,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // kring ett handelsskepp står kameran längre bort: havet går då längre fram
     let zn = if v.plats == Plats::Sjo && v.batar.iter().any(|b| b.skepp > 0) { 34.0 } else { 11.2 };
     let rader: Vec<f32> = (0..=n_rad).map(|i| { let t = i as f32 / n_rad as f32; -260.0 + (zn + 260.0) * (1.0 - (1.0 - t).powf(2.6)) }).collect();
-    let vatten_hog = blanda_farg(blanda_rgb((0x3f, 0x7f, 0xb8), (0x5a, 0x5a, 0x8a), kv), (0x2a, 0x3a, 0x44), storm);
-    let vatten_lag = blanda_farg(blanda_rgb((0x2c, 0x5f, 0x96), (0x3a, 0x3a, 0x6a), kv), (0x1a, 0x26, 0x2e), storm);
+    let vatten_hog = blanda_farg(blanda_rgb((0x3f, 0x7f, 0xb8), (0x5a, 0x5a, 0x8a), kv), (0x2a, 0x3a, 0x44), mulen);
+    let vatten_lag = blanda_farg(blanda_rgb((0x2c, 0x5f, 0x96), (0x3a, 0x3a, 0x6a), kv), (0x1a, 0x26, 0x2e), mulen);
     let skum = storm > 0.25;
     for i in 0..n_rad {
         let (z0, z1) = (rader[i], rader[i + 1]);
@@ -133,8 +137,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     s.push_str(DEL);
     // ---- land ----
-    let sand = blanda_farg(blanda_rgb((0xe6, 0xd2, 0xa0), (0xd0, 0x9a, 0x70), kv), (0x8a, 0x80, 0x6a), storm);
-    let gras = blanda_farg(blanda_rgb((0x8a, 0xa8, 0x5a), (0x7a, 0x7a, 0x50), kv), (0x4a, 0x56, 0x3a), storm);
+    let sand = blanda_farg(blanda_rgb((0xe6, 0xd2, 0xa0), (0xd0, 0x9a, 0x70), kv), (0x8a, 0x80, 0x6a), mulen);
+    let gras = blanda_farg(blanda_rgb((0x8a, 0xa8, 0x5a), (0x7a, 0x7a, 0x50), kv), (0x4a, 0x56, 0x3a), mulen);
     let klippa = "#a8957a"; let klippa_m = "#7d6a52";
     match v.plats {
         Plats::Strand => { let (xa, xb) = (k.pos.x - 600.0, k.pos.x + 600.0); let p = [v3(xa, 0.0, -6.0), v3(xb, 0.0, -6.0), v3(xb, 0.0, 80.0), v3(xa, 0.0, 80.0)]; poly(&mut s, k, &p, &sand, ""); markflackar(&mut s, k, -6.0, 9.0, 1, &sand); markdrag(&mut s, k, -6.0, 9.0, 1, "sand", &sand); strandkant(&mut s, k, -6.0); }
@@ -142,7 +146,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         Plats::Typ(t) => {
             let pt = &crate::plats::PLATSER[t as usize];
             let hex = |i: usize| u8::from_str_radix(&pt.mark[i..i + 2], 16).unwrap_or(128);
-            let mark = blanda_farg(blanda_rgb((hex(1), hex(3), hex(5)), (0xc0, 0x8a, 0x68), kv * 0.5), (0x6a, 0x66, 0x5a), storm);
+            let mark = blanda_farg(blanda_rgb((hex(1), hex(3), hex(5)), (0xc0, 0x8a, 0x68), kv * 0.5), (0x6a, 0x66, 0x5a), mulen);
             let z0 = if pt.vatten { -14.0 } else { -400.0 };
             let (xa, xb) = (k.pos.x - 600.0, k.pos.x + 600.0);
             let p = [v3(xa, 0.0, z0), v3(xb, 0.0, z0), v3(xb, 0.0, 80.0), v3(xa, 0.0, 80.0)];
@@ -165,7 +169,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             // inomhus: en bakvägg som täcker himlen, och golvet framför den
             if pt.inne {
                 let (vf, murad, stolpar) = crate::plats::innevagg(pt.namn);
-                let vagg = blanda_farg(blanda_rgb(vf, ((vf.0 as f32 * 0.62) as u8, (vf.1 as f32 * 0.55) as u8, (vf.2 as f32 * 0.55) as u8), kv), (0x5a, 0x50, 0x46), storm);
+                let vagg = blanda_farg(blanda_rgb(vf, ((vf.0 as f32 * 0.62) as u8, (vf.1 as f32 * 0.55) as u8, (vf.2 as f32 * 0.55) as u8), kv), (0x5a, 0x50, 0x46), mulen);
                 poly(&mut s, k, &[v3(-200.0, 0.0, -10.0), v3(200.0, 0.0, -10.0), v3(200.0, 60.0, -10.0), v3(-200.0, 60.0, -10.0)], &vagg, &format!(r#" stroke="{KONTUR}" stroke-width="1.5""#));
                 let halv = k.synligt(k.djup(v3(0.0, 0.0, -10.0))) / 2.0 + 6.0;
                 for x in crate::forankrat::rutnat(k.pos.x - halv, k.pos.x + halv, 6.0) { if let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, -9.97)) { let var = (crate::forankrat::hash(x as i64, 0, 0x7A66) % 4) as usize; let niva = niva_stabil(nyckel(2, x, -9.97), 600.0 * sc / 100.0 / 3.0); w!(s, r##"<use href="#pvagg{var}{niva}" transform="translate({} {}) scale({:.4})"/>"##, N(sx), N(sy), sc / 100.0); } }
@@ -187,30 +191,33 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             let mut d = String::new();
             for _ in 0..22 { let (x, y) = (sr.mellan(-5.0, 21.0), sr.mellan(1.0, 8.5)); if let (Some(a), Some(b)) = (k.proj(v3(x, y, -21.9)), k.proj(v3(x + sr.mellan(1.0, 3.0), y - sr.mellan(0.5, 1.5), -21.9))) { w!(d, "M{} {}L{} {}", N(a.0), N(a.1), N(b.0), N(b.1)); } }
             w!(s, r#"<path d="{d}" stroke="{klippa_m}" stroke-width="1.4" fill="none"/>"#);
-            poly(&mut s, k, &[v3(22.0, 9.0, -22.0), v3(200.0, 9.0, -22.0), v3(200.0, 0.0, -12.0), v3(22.0, 0.0, -12.0)], &blanda_farg((0x9a, 0xa0, 0x62), (0x5a, 0x5e, 0x40), storm), "");
+            poly(&mut s, k, &[v3(22.0, 9.0, -22.0), v3(200.0, 9.0, -22.0), v3(200.0, 0.0, -12.0), v3(22.0, 0.0, -12.0)], &blanda_farg((0x9a, 0xa0, 0x62), (0x5a, 0x5e, 0x40), mulen), "");
             poly(&mut s, k, &[v3(-2.0, 0.0, -8.0), v3(22.0, 0.0, -8.0), v3(22.0, 0.0, -22.0), v3(200.0, 0.0, -22.0), v3(200.0, 0.0, 80.0), v3(-2.0, 0.0, 80.0)], &sand, "");
             // strandkant
             if let (Some(a), Some(b)) = (k.proj(v3(-2.0, 0.0, -8.0)), k.proj(v3(-2.0, 0.0, k.pos.z - 1.0))) { w!(s, r##"<path d="M{} {}L{} {}" stroke="#f4ecd4" stroke-width="3" opacity=".7"/>"##, N(a.0), N(a.1), N(b.0), N(b.1)); }
         }
     }
+    effekt::pa_marken(&mut s, v, k);
     // ---- saker och figurer i djupordning (målarens algoritm, längst bort först) ----
-    enum D { Ljus, Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize) }
+    enum D { Ljus, Flagga, Block(usize), Aktor(usize), BatBak(usize), BatMast(usize), BatFram(usize), Grav(f32, f32, f32), Lank(usize), Sak(&'static str, f32, f32, f32), Foremal(usize), Regn(usize), Fx(usize) }
+    let mut lampor: Vec<(f32, f32, f32)> = vec![]; // det som lyser i mörkret (effekt::framfor)
     mat(1, &mut t_m);
     let mut lista: Vec<(f32, D)> = vec![];
     // figurer utanför bilden i sidled ritas inte (IMPROV-Test har 162 personer längs 140 m; 2026-12-10)
     let i_bild = |p: V3| k.proj(p).map(|(sx, _, sc)| { let m = 3.0 * sc + k.w * 0.2 + 40.0; !KULLA.load(std::sync::atomic::Ordering::Relaxed) || (sx > -m && sx < k.w + m) }).unwrap_or(false);
     for (i, a) in v.aktorer.iter().enumerate() { if a.synlig && i_bild(a.pos) { lista.push((k.djup(a.pos), D::Aktor(i))); } }
-    for (i, b) in v.batar.iter().enumerate() { lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
+    for (i, b) in v.batar.iter().enumerate() { if effekt::hav(v) { continue; } lista.push((k.djup(b.pos) + b.bredd * 0.5, D::BatBak(i))); lista.push((k.djup(b.pos) + 0.05, D::BatMast(i))); lista.push((k.djup(b.pos) - b.bredd * 0.5, D::BatFram(i))); }
     if let Some((i, _, _)) = v.himmel { lista.push((k.djup(v.aktorer[i].pos) + 0.4, D::Ljus)); }
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { if crate::docka::i_handen(v, i) { continue; } lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
-    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if effekt::hav(v) { continue; } if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
-    for &(sort, x, z, st) in &v.textsaker { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
+    for &(sort, x, z, st) in &v.textsaker { if effekt::hav(v) && z < 0.0 { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     { let _ = (); for &(sort, x, z, st) in &v.kuliss { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
-    if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
+    for (dj, i) in effekt::i_djup(v, k) { lista.push((dj, D::Fx(i))); }
+    if v.regn > 0.0 && !gl_lage_pa() { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
     // överlappar i bilden avgör ett skiljande plan vem som ritas sist (kamerans sida); resten följer djupet. Topologisk
@@ -229,7 +236,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     ordna(&mut lista, k, |d| lada(d), |d| matches!(d, D::Block(_)));
     mat(2, &mut t_m);
     // det som står längre bort än allt rörligt hör till marklagret
-    let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_) | D::Ljus);
+    let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_) | D::Ljus | D::Fx(_));
     let mut skilt = false;
     for (_, d) in &lista {
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
@@ -242,8 +249,10 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             D::Flagga => if let Some((p, klar)) = v.malflagga { rita_flagga(&mut s, k, p, klar, v.tid); },
             // figurerna: ritas med förra kameran och jämförs; står de still flyttas de bara med kameran
             D::Aktor(i) if gl_lage_pa() && rita_aktor_gl(&mut s, v, k, *i) => {}
-            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)) }
+            D::Aktor(i) => { let (mn, mx) = lada(d).unwrap(); cachad(&mut s, k, hash(&(5u8, *i)), Some(aktor_nyckel(v, *i)), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_aktor(s, v, kk, *i)); if gl_lage_pa() && v.aktorer[*i].stiger > 1.2 { let a = &v.aktorer[*i]; if let Some((x, y, sc)) = k.proj(a.pos) { effekt::upptas_moln(&mut s, x, y, sc, v.tid, a.stiger); } } }
+            D::Ljus if gl_lage_pa() => if let Some((i, st, _)) = v.himmel { effekt::ljus(&mut s, v, k, v.aktorer[i].pos, st) },
             D::Ljus => rita_himmelsljus(&mut s, v, k, 1.6),
+            D::Fx(i) => { if let Some((sort, x, z, st)) = effekt::sak(v, *i) { rita_sak(&mut s, k, sort, x, z, st, 0.0); s.push_str(DEL); } effekt::rita_i_djup(&mut s, v, k, *i) }
             D::BatBak(i) => rita_bat(&mut s, v, k, *i, 0),
             D::BatMast(i) => rita_bat(&mut s, v, k, *i, 1),
             D::BatFram(i) => rita_bat(&mut s, v, k, *i, 2),
@@ -264,6 +273,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 let id = hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())); let giltig = if svaj { tq.to_bits() as u64 } else { 0 };
                 if gl_lage_pa() { cachad_plan(&mut s, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
                 else { cachad(&mut s, k, id, Some(giltig), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
+                if gl_lage_pa() { effekt::brinner(&mut s, v, k, sort, *x, *z, *st); if let Some(l) = effekt::sken(v, k, sort, *x, *z) { lampor.push(l); } }
             }
             D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else if gl_lage_pa() {
                 // WebGL-läget: föremålet är en platt bild i sitt djup, som saken (cachad_plan med ett lodrätt plan)
@@ -353,7 +363,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if !vind.is_empty() { w!(s, r##"<path d="{vind}" stroke="#f6f2e4" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>"##); }
     if !sten.is_empty() { w!(s, r##"<path d="{sten}" fill="#8a8378" stroke="{KONTUR}" stroke-width="1" stroke-linejoin="round"/>"##); }
     if !regn.is_empty() { w!(s, r##"<path d="{regn}" stroke="#c8d4dc" stroke-width="1.2" opacity=".55"/>"##); }
-    if v.blixt > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#f4f8ff" opacity="{}"/>"##, N(w_), N(h_), N(v.blixt * 0.55)); }
+    effekt::framfor(&mut s, v, k, &lampor);
+    if v.blixt > 0.0 && !gl_lage_pa() { w!(s, r##"<rect width="{}" height="{}" fill="#f4f8ff" opacity="{}"/>"##, N(w_), N(h_), N(v.blixt * 0.55)); }
     s.push_str(LAGER);
     // ---- text ----
     let mut upptaget: Vec<(f32, f32, f32, f32)> = vec![];
@@ -419,7 +430,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     }
     if klipp { s.push_str("</g>"); }
     // tas upp (Apg 1:9 "en molnsky tog honom ur deras åsyn"): ett moln växer fram framför honom och täcker honom
-    if a.stiger > 1.2 {
+    if a.stiger > 1.2 && !gl_lage_pa() {
         let tack = ((a.stiger - 1.2) / 2.5).min(1.0);
         let skala = 2.8 * sc / 400.0 * (0.6 + 0.4 * tack);
         let niva = niva_stabil(0xD0 << 32 | i as u64, 400.0 * skala);
@@ -435,12 +446,12 @@ fn rita_himmelsljus(s: &mut String, v: &Varld, k: &Kamera, mangd: f32) {
 }
 /// Det som texten i en handläst scen lägger till ovanpå figurerna: ljuset från himlen, tungorna av eld, korgen vid muren, plankan i vattnet, linneduken
 fn rita_hander(s: &mut String, v: &Varld, k: &Kamera) {
-    rita_himmelsljus(s, v, k, 0.3);
+    if !gl_lage_pa() { rita_himmelsljus(s, v, k, 0.3); }
     for (i, a) in v.aktorer.iter().enumerate().filter(|(_, a)| a.synlig && a.marke & (4 | 16 | 64) > 0) {
         let lang = crate::utseende::langd(&a.ut); let Some((x, y, sc)) = k.proj(a.pos) else { continue }; let lw = kontur(sc); s.push_str(DEL);
         if a.marke & 4 > 0 { // en liten låga som fladdrar strax över huvudet
             let t = (v.tid * 10.0).floor() / 10.0 + i as f32 * 1.7; let topp = y - 1.86 * lang * sc * if matches!(a.klipp, crate::rigg::Klipp::SittaMark) { 0.62 } else if matches!(a.klipp, crate::rigg::Klipp::Knaboja) { 0.78 } else { 1.0 }; let (b, h, d) = (0.075 * sc, (0.26 + 0.05 * (t * 5.0).sin()) * sc, 0.03 * sc * (t * 7.0).sin());
-            for (f, m) in [("#f08a24", 1.0f32), ("#ffd75e", 0.62), ("#fff6d8", 0.3)] { w!(s, r##"<path d="M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}Z" fill="{f}"/>"##, N(x), N(topp), N(x - b * 1.7 * m), N(topp - h * 0.1 * m), N(x - b * 0.8 * m), N(topp - h * 0.55 * m), N(x + d * m), N(topp - h * m), N(x + b * 0.9 * m), N(topp - h * 0.5 * m), N(x + b * 1.7 * m), N(topp - h * 0.1 * m), N(x), N(topp)); } }
+            if gl_lage_pa() { effekt::tunga(s, v, k, x, topp, sc, i); continue; } for (f, m) in [("#f08a24", 1.0f32), ("#ffd75e", 0.62), ("#fff6d8", 0.3)] { w!(s, r##"<path d="M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}Z" fill="{f}"/>"##, N(x), N(topp), N(x - b * 1.7 * m), N(topp - h * 0.1 * m), N(x - b * 0.8 * m), N(topp - h * 0.55 * m), N(x + d * m), N(topp - h * m), N(x + b * 0.9 * m), N(topp - h * 0.5 * m), N(x + b * 1.7 * m), N(topp - h * 0.1 * m), N(x), N(topp)); } }
         if a.marke & 16 > 0 { // korgen till midjan och repen upp över muren
             let (b, h) = (0.42 * sc, 0.8 * sc); for r in [-0.92f32, 0.92] { w!(s, r##"<path d="M{} {}L{} -20" stroke="#6a5232" stroke-width="{}" fill="none"/>"##, N(x + b * r), N(y - h), N(x + b * r * 0.5), N(0.035 * sc)); }
             w!(s, r##"<path d="M{} {}L{} {}Q{} {} {} {}L{} {}Q{} {} {} {}Z" fill="#b98a4c" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - b), N(y - h), N(x - b * 0.8), N(y), N(x), N(y + 0.1 * sc), N(x + b * 0.8), N(y), N(x + b), N(y - h), N(x), N(y - h + 0.12 * sc), N(x - b), N(y - h), N(lw));

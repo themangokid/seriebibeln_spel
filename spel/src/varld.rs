@@ -118,6 +118,7 @@ pub struct Varld {
     /// en dockscen (docka::SCENER): kulissen målas av KLAD, kameran står still
     pub dockscen: Option<crate::docka::DockLage>,
     /// dopet som pågår (src/dop.rs), och duvan (aktör) med den hon sänker sig över
+    pub fx: crate::effekt::Minne,
     pub dop: Option<crate::dop::Dop>, pub duva: Option<(usize, usize)>,
 }
 
@@ -152,7 +153,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fx: Default::default(), himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -447,7 +448,8 @@ impl Varld {
         let (storm, plats) = (self.storm, self.plats);
         // regn kring kameran (läggs i en låda kring båtarna/aktörerna)
         let mitt = self.batar.first().map(|b| b.pos).or(self.aktorer.first().map(|a| a.pos)).unwrap_or_default();
-        let n_regn = (storm * 900.0 * dt) as usize;
+        // i WebGL-läget räknar grafikkortet regnet (src/effekt.rs)
+        let n_regn = if crate::bild::gl_lage_pa() { 0 } else { (storm * 900.0 * dt) as usize };
         for _ in 0..n_regn { self.partiklar.push(Partikel { pos: mitt + v3(s.mellan(-14.0, 14.0), s.mellan(6.0, 10.0), s.mellan(-10.0, 8.0)), vel: v3(-6.0 * storm, -14.0, 0.0), liv: 0.0, max: 1.2, typ: REGN, r: 0.0 }); }
         // stormvinden i rummet (Apg 2:2): långa ljusa drag åt höger, kring dem som är där
         if self.vind > 0.0 { self.vind -= dt; let n = self.aktorer.iter().filter(|a| a.synlig).count().max(1) as f32; let m = self.aktorer.iter().filter(|a| a.synlig).fold(V3::default(), |s, a| s + a.pos * (1.0 / n));
