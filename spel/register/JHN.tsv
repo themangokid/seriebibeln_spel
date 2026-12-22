@@ -744,9 +744,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	2	77															
 18	3	77										fackla*3,lampa*2	Judas Iskariot,Översteprästens tjänare,Soldaterna,Vakterna	Anlander(JudasIskariot) Anlander(Översteprästenstjänare) Anlander(Soldaterna) Anlander(Vakterna)			
 18	4	77									Jesus			Stall(Jesus,1.6,0.2) Vand(Jesus,Soldaterna)			
-18	5	77			Nasaret	D					Soldaterna,Jesus			Vand(Soldaterna,Jesus) Vand(JudasIskariot,Jesus)			ort_hopp
-18	6	77			Jerusalem	P								Min(Soldaterna,-1) Over(Soldaterna,Some(Vacka)) Paus(0.7) Over(Soldaterna,Some(Ligga)) Over(Vakterna,Some(Ligga))			ort_hopp
-18	7	77			Nasaret	D					Jesus,Soldaterna			Vand(Jesus,Soldaterna) Over(Soldaterna,Some(SittaMark))			ort_hopp
+18	5	77			Nasaret	D					Soldaterna,Jesus			Vand(Soldaterna,Jesus) Vand(JudasIskariot,Jesus)			
+18	6	77			Jerusalem	P								Min(Soldaterna,-1) Over(Soldaterna,Some(Vacka)) Paus(0.7) Over(Soldaterna,Some(Ligga)) Over(Vakterna,Some(Ligga))			
+18	7	77			Nasaret	D					Jesus,Soldaterna			Vand(Jesus,Soldaterna) Over(Soldaterna,Some(SittaMark))			
 18	8	77			Nasaret	A					Jesus			Over(Jesus,Some(Peka)) Over(Soldaterna,None) Over(Vakterna,None)			
 18	9	77															
 18	10	77			Jerusalem	P						svärd*1		GaTill(Petrus,Översteprästenstjänare,0.8,false) Over(Petrus,Some(Stota)) Over(Översteprästenstjänare,Some(Skrika))			

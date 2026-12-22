@@ -28,3 +28,23 @@ pub const REGLER: &[(&[&str], &str, &str)] = &[
     (&["johannes döparen"], "Person", "man, långt hår, svart hår, skägg, brun tunika, barhuvad"),
     (&["kvinnan", "modern", "änkan", "flickan", "tjänsteflickan", "hustru", "dottern", "barnmorskan", "skökan", "drottningen", "bruden", "den kananeiska kvinnan"], "Person", "kvinna"),
 ];
+
+// Namngivna personer som inte talar i texten men handlar i böcker som är lästa för hand (design/hand): (namn, slag, utseende). Läggs sist i
+// rollistan, utan alias: regissören letar aldrig efter dem i texten, bara de lästa raderna ställer ut dem.
+pub const HAND: &[(&str, &str, &str)] = &[
+    ("Silas", "Person", "man, skägg, grön tunika, brun mantel"), ("Timoteus", "Person", "man, ung, blå tunika, barhuvad"), ("Johannes Markus", "Person", "man, ung, brun tunika, vit mantel, barhuvad"),
+    ("Mattias", "Person", "man, skägg, grå tunika, blå mantel"), ("Barsabbas", "Person", "man, skägg, brun tunika"), ("Judas Barsabbas", "Person", "man, skägg, brun tunika, blå mantel"),
+    ("Tabita", "Person", "kvinna, blå tunika, vit huvudduk"), ("Eneas", "Person", "man, skägg, grå tunika"), ("Simon garvaren", "Person", "man, gammal, skägg, brun tunika"),
+    ("Agabus", "Person", "man, gammal, skägg, brun tunika, vit mantel"), ("Elymas", "Person", "man, svart hår, skägg, lila tunika, svart mantel"),
+    ("Jason", "Person", "man, skägg, orange tunika"), ("Akvila", "Person", "man, skägg, brun tunika, vit mantel"), ("Priscilla", "Person", "kvinna, grön tunika, vit huvudduk"),
+    ("Krispus", "Person", "man, gammal, skägg, vit tunika, blå mantel"), ("Sostenes", "Person", "man, skägg, grå tunika, vit mantel"), ("Apollos", "Person", "man, skägg, vit tunika, grön mantel, barhuvad"),
+    ("Gajus", "Person", "man, skägg, brun tunika"), ("Aristarkus", "Person", "man, skägg, blå tunika"), ("Alexander", "Person", "man, skägg, vit tunika, blå mantel"),
+    ("Eutykus", "Person", "man, ung, vit tunika, barhuvad"), ("Dionysius", "Person", "man, gammal, skägg, vit tunika"), ("Damaris", "Person", "kvinna, lila tunika"),
+    ("Drusilla", "Person", "kvinna, lila tunika, vit mantel"), ("Bernice", "Person", "kvinna, röd tunika, vit mantel"), ("Julius", "Person", "man, röd tunika, hjälm"),
+    ("Publius", "Person", "man, vit tunika, röd mantel, barhuvad"), ("Publius far", "Person", "man, gammal, skägg, vit tunika"), ("Kaptenen", "Person", "man, gammal, skägg, blå tunika"),
+    ("Översteprästen", "Person", "man, gammal, skägg, vit tunika, blå mantel, vit huvudduk"), ("Hannas", "Person", "man, gammal, skägg, vit tunika, blå mantel, vit huvudduk"), ("Ananias, Safiras man", "Person", "man, skägg, brun tunika, orange mantel"),
+    ("Jakob Herrens bror", "Person", "man, gammal, skägg, vit tunika, brun mantel"), ("Jakob Alfeus son", "Person", "man, skägg, grå tunika"), ("Simon seloten", "Person", "man, skägg, grön tunika"),
+    ("Maria, Markus mor", "Person", "kvinna, brun tunika, vit huvudduk"), ("Blastus", "Person", "man, vit tunika, blå mantel, barhuvad"), ("Den besatte", "Person", "man, skägg, grå tunika"),
+    ("Domarna", "Grupp", "man, vit tunika, röd mantel, barhuvad"), ("Rättstjänarna", "Grupp", "man, röd tunika"), ("Officerarna", "Grupp", "man, röd tunika, hjälm"),
+    ("Fångarna", "Grupp", "man, skägg, grå tunika"), ("Änkorna", "Grupp", "kvinna, gammal, grå tunika"), ("De sjuka", "Grupp", "man, grå tunika"),
+];

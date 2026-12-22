@@ -91,7 +91,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	25	22												GaTill(Folket,Jesus,1.8,false)			
 5	1	23	berg	F läst för hand	Jerusalem	D	dag	F	Jesus,Lärjungarna,Folket	P			Jesus	Anlander(Jesus) Vanta(Jesus) Over(Jesus,Some(SittaMark)) GaTill(Lärjungarna,Jesus,1.8,false) Vanta(Lärjungarna) Over(Lärjungarna,Some(SittaMark))			
 5	2	23												Over(Folket,Some(SittaMark)) Vand(Folket,Jesus)			
-5	3	23			Kapernaum	P					Jesus						ort_hopp
+5	3	23			Kapernaum	P					Jesus						
 5	4	23									Jesus						
 5	5	23									Jesus						
 5	6	23									Jesus						
@@ -110,7 +110,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	19	23									Jesus						
 5	20	23									Jesus						
 5	21	23									Jesus						
-5	22	23			Jerusalem	D					Jesus						ort_hopp
+5	22	23			Jerusalem	D					Jesus						
 5	23	23									Jesus						
 5	24	23									Jesus						
 5	25	23									Jesus						
@@ -119,7 +119,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	28	23									Jesus						
 5	29	23									Jesus						
 5	30	23									Jesus						
-5	31	23			Kapernaum	P					Jesus						ort_hopp
+5	31	23			Kapernaum	P					Jesus						
 5	32	23									Jesus						
 5	33	23									Jesus						
 5	34	23									Jesus						
@@ -198,7 +198,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	25	23									Jesus						
 7	26	23									Jesus						
 7	27	23									Jesus						
-7	28	23			Jerusalem	D								Over(Folket,None) Min(Folket,-1)			ort_hopp
+7	28	23			Jerusalem	D								Over(Folket,None) Min(Folket,-1)			
 7	29	23												Vand(Folket,Jesus)			
 8	1	24	berg	F läst för hand	Kapernaum	P	dag	F	Jesus,Folket,Den spetälske	P			Jesus	Anlander(Jesus) GaTill(Folket,Jesus,1.8,false)			
 8	2	24									Den spetälske		Den spetälske	Anlander(Denspetälske) GaTill(Denspetälske,Jesus,1.8,false) Over(Denspetälske,Some(Knaboja))			
@@ -511,11 +511,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	21	73	väg	F läst för hand	Tyrus	D	dag	F	Jesus,Den kananeiska kvinnan,Lärjungarna	P			Jesus,Lärjungarna	Anlander(Jesus) Anlander(Lärjungarna)			
 15	22	73									Den kananeiska kvinnan		Den kananeiska kvinnan	Anlander(Denkananeiskakvinnan) Over(Denkananeiskakvinnan,Some(Skrika))			
 15	23	73			Sidon	D					Lärjungarna			GaTill(Lärjungarna,Jesus,1.8,false) Over(Lärjungarna,Some(Peka))			
-15	24	73			Tyrus	D					Jesus			Vand(Jesus,Lärjungarna)			ort_hopp
+15	24	73			Tyrus	D					Jesus			Vand(Jesus,Lärjungarna)			
 15	25	73									Den kananeiska kvinnan			GaTill(Denkananeiskakvinnan,Jesus,1.8,false) Over(Denkananeiskakvinnan,Some(Knaboja))			
 15	26	73									Jesus			Vand(Jesus,Denkananeiskakvinnan)			
-15	27	73			Sidon	D					Den kananeiska kvinnan						ort_hopp
-15	28	73			Tyrus	D					Jesus			Over(Jesus,Some(Rora)) Paus(1.0) Over(Denkananeiskakvinnan,None) Min(Denkananeiskakvinnan,0)			ort_hopp
+15	27	73			Sidon	D					Den kananeiska kvinnan						
+15	28	73			Tyrus	D					Jesus			Over(Jesus,Some(Rora)) Paus(1.0) Over(Denkananeiskakvinnan,None) Min(Denkananeiskakvinnan,0)			
 15	29	74	berg	F läst för hand	Nasaret	P	dag	F	Jesus,Folket,Lärjungarna,Den lame,Den blinde	P			Jesus	Stall(Denlame,2.0,0.7) Stall(Denblinde,3.4,0.5) Anlander(Jesus) Vanta(Jesus) Over(Jesus,Some(SittaMark))			
 15	30	74												Visa(Denlame) Over(Denlame,Some(Ligga)) Visa(Denblinde) GaTill(Folket,Jesus,1.8,false) Over(Jesus,None) GaTill(Jesus,Denlame,0.8,false) Over(Jesus,Some(Rora)) Paus(1.0) Over(Denlame,None) GaTill(Jesus,Denblinde,0.8,false) Over(Jesus,Some(Rora))			
 15	31	74												Min(Denlame,0) Min(Denblinde,0) Over(Folket,Some(BeLyft))			
@@ -540,7 +540,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	11	77									Jesus						ort_osaker
 16	12	77												Min(Lärjungarna,0) Vand(Lärjungarna,Jesus)			ort_osaker
 16	13	78	väg	F läst för hand	Cesarea	D	dag	F	Jesus,Petrus,Lärjungarna	P	Jesus		Jesus,Petrus,Lärjungarna	Anlander(Jesus) Anlander(Petrus) Anlander(Lärjungarna) Vand(Jesus,Lärjungarna)			
-16	14	78			Nasaret	P					Lärjungarna			Vand(Lärjungarna,Jesus)			ort_hopp
+16	14	78			Nasaret	P					Lärjungarna			Vand(Lärjungarna,Jesus)			
 16	15	78									Jesus						
 16	16	78									Petrus			GaTill(Petrus,Jesus,1.8,false)			
 16	17	78									Jesus			Vand(Jesus,Petrus) Over(Jesus,Some(Rora))			

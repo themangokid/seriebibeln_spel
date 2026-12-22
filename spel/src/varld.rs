@@ -49,14 +49,17 @@ pub struct Aktor {
     pub vadar: bool, pub dopp: f32, pub firas: f32, /// under vattenytan (m), och målet
     pub under: f32, pub under_mal: f32, /// lindebarnet i famnen
     pub famn: bool, /// bär sitt eller en annans kors på axeln (Luk 23:26)
-    pub korset: bool, pub marke: u8,
+    pub korset: bool, pub marke: u8, /// firas fort (faller, Apg 20:9)
+    pub fall: bool, /// platsen hen senast ställdes på (läst för hand): dit kommer hen när hen kommer tillbaka
+    pub hem: Option<V3>,
 }
 
-pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
+pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool, /// 0 båt, 1 handelsskepp för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
+    pub skepp: u8 }
 
 #[derive(Clone, Copy)]
 pub struct Partikel { pub pos: V3, pub vel: V3, pub liv: f32, pub max: f32, pub typ: u8, pub r: f32 }
-pub const REGN: u8 = 0; pub const SKUM: u8 = 1; pub const MORKER: u8 = 2; pub const STANK: u8 = 3; pub const DAMM: u8 = 4;
+pub const REGN: u8 = 0; pub const SKUM: u8 = 1; pub const MORKER: u8 = 2; pub const STANK: u8 = 3; pub const DAMM: u8 = 4; pub const VIND: u8 = 5; pub const KASTAD: u8 = 6;
 
 pub struct Bit { pub kropp: RigidBodyHandle, pub agare: usize }
 
@@ -82,6 +85,8 @@ pub struct Varld {
     pub fys: Fysik, pub aktorer: Vec<Aktor>, pub batar: Vec<Bat>, pub partiklar: Vec<Partikel>, pub bitar: Vec<Bit>,
     pub plats: Plats, pub storm: f32, pub storm_mal: f32, pub tid: f32, pub kvall: f32, pub kvall_mal: Option<f32>, pub stjarna: bool, pub skalv: f32, pub hand: bool, pub blixt: f32, pub slump: Slump,
     pub morker_fran: Option<(usize, Vec<usize>, f32)>,
+    /// ljuset från himlen (vem, hur starkt 0–1, på väg till), stormvinden (s), stenarna som kastas (vilka, på vem, s), linneduken (s sedan den började, på väg ner, var)
+    pub himmel: Option<(usize, f32, f32)>, pub vind: f32, pub stenar: Option<(Vec<usize>, usize, f32)>, pub duk: Option<(f32, bool, V3)>,
     /// namnskyltarna för roller som byter namn i boken (design/namnbyten.rs): roll → skylt (Spel::starta sätter dem)
     pub skyltar: std::collections::HashMap<String, Skylt>,
     /// lösa föremål som spelaren kan plocka upp (E): (plats, sort, bärs av aktör)
@@ -147,7 +152,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -185,16 +190,19 @@ impl Varld {
         let mut ut = ut; if ut.docka == crate::docka::Docka::Ingen { ut.docka = crate::docka::for_namn(namn, &ut); }
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false, svavar: false, vadar: false, dopp: 0.0, firas: 0.0, under: 0.0, under_mal: 0.0, famn: false, korset: false, marke: 0 });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false, svavar: false, vadar: false, dopp: 0.0, firas: 0.0, under: 0.0, under_mal: 0.0, famn: false, korset: false, marke: 0, fall: false, hem: None });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
-        self.batar.push(Bat { pos, roll: 0.0, mal_x: None, fart: 0.0, langd: if liten { 5.0 } else { 8.2 }, bredd: if liten { 1.6 } else { 2.3 }, liten });
+        self.batar.push(Bat { pos, roll: 0.0, mal_x: None, fart: 0.0, langd: if liten { 5.0 } else { 8.2 }, bredd: if liten { 1.6 } else { 2.3 }, liten, skepp: 0 });
         self.batar.len() - 1
     }
+    pub fn gor_skepp(&mut self, b: usize, n: u8) { let b = &mut self.batar[b]; b.skepp = n; b.langd = 20.0; b.bredd = 4.6; }
     /// platser ombord: i rader längs båten, aktern (bakre änden) först
     pub fn bat_plats(&self, b: usize, nr: usize) -> V3 {
         let bat = &self.batar[b];
+        // på skeppet: från mitten och utåt, varannan närmare kameran
+        if bat.skepp > 0 { let s = if nr % 2 == 0 { 1.0 } else { -1.0 } * ((nr + 1) / 2) as f32; return v3(s * 0.95 - 1.2, 1.5, if (nr / 2) % 2 == 0 { 0.7 } else { -0.6 }); }
         let rad = (nr / 2) as f32; let sida = if nr % 2 == 0 { 0.35 } else { -0.35 };
         v3(-bat.langd * 0.36 + rad * 1.3, 0.25, sida * bat.bredd)
     }
@@ -289,6 +297,8 @@ impl Varld {
             let h0 = vag(b.pos.x - b.langd * 0.4, b.pos.z, t, s); let h1 = vag(b.pos.x + b.langd * 0.4, b.pos.z, t, s);
             b.pos.y = (h0 + h1) * 0.5;
             b.roll = ((h1 - h0) / (b.langd * 0.8)).atan().to_degrees() * 0.8;
+            // det som gått på grund står snett och stilla
+            if b.skepp == 3 { b.pos.y = 0.15; b.roll = 4.0 + (t * 2.1).sin() * 0.5 * s; }
         }
     }
     fn flytta_aktorer(&mut self, dt: f32) {
@@ -439,6 +449,14 @@ impl Varld {
         let mitt = self.batar.first().map(|b| b.pos).or(self.aktorer.first().map(|a| a.pos)).unwrap_or_default();
         let n_regn = (storm * 900.0 * dt) as usize;
         for _ in 0..n_regn { self.partiklar.push(Partikel { pos: mitt + v3(s.mellan(-14.0, 14.0), s.mellan(6.0, 10.0), s.mellan(-10.0, 8.0)), vel: v3(-6.0 * storm, -14.0, 0.0), liv: 0.0, max: 1.2, typ: REGN, r: 0.0 }); }
+        // stormvinden i rummet (Apg 2:2): långa ljusa drag åt höger, kring dem som är där
+        if self.vind > 0.0 { self.vind -= dt; let n = self.aktorer.iter().filter(|a| a.synlig).count().max(1) as f32; let m = self.aktorer.iter().filter(|a| a.synlig).fold(V3::default(), |s, a| s + a.pos * (1.0 / n));
+            if s.f() < dt * 45.0 { self.partiklar.push(Partikel { pos: m + v3(s.mellan(-13.0, 3.0), s.mellan(0.3, 4.5), s.mellan(-3.0, 1.5)), vel: v3(s.mellan(11.0, 17.0), s.mellan(-0.6, 0.6), 0.0), liv: 0.0, max: s.mellan(0.4, 0.8), typ: VIND, r: 0.0 }); } }
+        // stenarna (Apg 7:58, 14:19): från händerna i en båge mot den de kastas på
+        if let Some((vilka, mal, t)) = self.stenar.as_mut() { *t -= dt; if s.f() < dt * 7.0 && !vilka.is_empty() { let a = self.aktorer[vilka[(s.u() as usize) % vilka.len()]].pos + v3(0.0, 1.6, 0.05); let b = self.aktorer[*mal].pos + v3(s.mellan(-0.5, 0.5), s.mellan(0.0, 0.7), s.mellan(0.0, 0.4)); let fl = 0.6; let d = b - a;
+            self.partiklar.push(Partikel { pos: a, vel: v3(d.x / fl, d.y / fl + 9.8 * fl * 0.5, d.z / fl), liv: 0.0, max: 0.6, typ: KASTAD, r: s.mellan(0.05, 0.09) }); } if *t <= 0.0 { self.stenar = None; } }
+        if let Some((_, k, m)) = self.himmel.as_mut() { let d = *m - *k; *k += d.signum() * (dt * 1.6).min(d.abs()); if *m <= 0.0 && *k <= 0.0 { self.himmel = None; } }
+        if let Some((t, ned, _)) = self.duk.as_mut() { *t += dt; if !*ned && *t > 5.0 { self.duk = None; } }
         // skum på vågtopparna kring båtarna
         for b in &self.batar { if storm > 0.3 && s.f() < dt * 25.0 * storm { let x = b.pos.x + s.mellan(-b.langd, b.langd); self.partiklar.push(Partikel { pos: v3(x, vag(x, b.pos.z + 1.4, self.tid, storm) + 0.2, b.pos.z + b.bredd * 0.6), vel: v3(s.mellan(-2.0, 1.0), s.mellan(1.5, 4.0), s.mellan(0.0, 1.0)), liv: 0.0, max: 0.9, typ: SKUM, r: s.mellan(0.05, 0.14) }); } }
         // mörker kring den besatte; när andarna far ut strömmar mörkret till svinen
@@ -455,7 +473,7 @@ impl Varld {
         let tid = self.tid;
         self.partiklar.retain_mut(|p| {
             p.liv += dt;
-            if p.typ == STANK || p.typ == SKUM { p.vel.y -= 9.8 * dt; }
+            if matches!(p.typ, STANK | SKUM | KASTAD) { p.vel.y -= 9.8 * dt; }
             if p.typ == MORKER { p.vel = p.vel * (1.0 - dt * 0.2); }
             p.pos = p.pos + p.vel * dt;
             let golv = if i_vatten(plats, p.pos.x, p.pos.z) { vag(p.pos.x, p.pos.z, tid, storm) } else { mark_y(plats, p.pos.x, p.pos.z) };
