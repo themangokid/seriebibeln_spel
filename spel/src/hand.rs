@@ -15,6 +15,8 @@
 //!   tid dag|morgon|kväll|natt                                ljuset ändras härifrån · sak bröd*5,fisk*2 = föremål i versen
 //!   famn A · ur_famn A · stjärna 1|0 · skaka n         bär lindebarnet · Betlehemsstjärnan · jorden skakar n sekunder
 //!   barn A · uppe A · lägg sak x,z · bär_korset A      visas som barn (Luk 2:42) · sitter i trädet tills "firas" (19:4) · sak på bestämd plats, även "krubba med barnet" · 23:26
+//!   undan sak                                          det som lades ut försvinner (stenen för graven, Joh 11:41)
+//!   törnekrona A · sidan A                            kronan på huvudet (Joh 19:2) · såret i sidan, bara på korset (19:34)
 //!   ut_på_vattnet A · sjunker A · tas_upp A · korsfast A   ur båten ut på sjön · till bröstet · upp igen · på korset (Jesus först, sedan de andra)
 //!   talare A>B                                         repliken som datan ger A är B:s (två rader = de byter plats)
 //!   tal ber 4 | Jesus -3 | ber                         vem som säger vad, i ordning: antal ord; -3 = fram till de tre sista; utan tal = resten
@@ -60,7 +62,8 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
             "arg" => H::Min(roll(arg)?, 1), "rädd" => H::Min(roll(arg)?, -1), "lugn" | "glad" => H::Min(roll(arg)?, 0),
             "i_båten" => H::KlivI(roll(arg)?), "ur_båten" => H::KlivUr(roll(arg)?), "fard" => H::Fard(tal(arg)?), "storm" => H::Storm(tal(arg)?),
             "vänta" => H::Vanta(roll(arg)?), "paus" => H::Paus(tal(arg)?), "firas" => H::Firas(roll(arg)?),
-            "barn" => H::Barn(roll(arg)?), "uppe" => H::Uppe(roll(arg)?), "bär_korset" => H::BarKors(roll(arg)?, true), "lägger_korset" => H::BarKors(roll(arg)?, false),
+            "barn" => H::Barn(roll(arg)?), "uppe" => H::Uppe(roll(arg)?), "törnekrona" => H::Marke(roll(arg)?, 1), "sidan" => H::Marke(roll(arg)?, 2), "bär_korset" => H::BarKors(roll(arg)?, true), "lägger_korset" => H::BarKors(roll(arg)?, false),
+            "undan" => H::Undan(sort(arg).ok_or(format!("okänd sak i {del:?}"))?),
             "lägg" => { let (n, p) = arg.rsplit_once(' ').ok_or(format!("{del:?} saknar x,z"))?; let (x, z) = p.split_once(',').ok_or(format!("{del:?} saknar x,z"))?; H::Lagg(sort(n).ok_or(format!("okänd sak {n:?} i {del:?}"))?, tal(x)?, tal(z)?) }
             "famn" => H::Famn(roll(arg)?, true), "ur_famn" => H::Famn(roll(arg)?, false), "stjärna" => H::Stjarna(tal(arg)? > 0.0), "skaka" => H::Skaka(tal(arg)?),
             "ut_på_vattnet" => H::UtPaVattnet(roll(arg)?), "sjunker" => H::Sjunk(roll(arg)?, true), "tas_upp" => H::Sjunk(roll(arg)?, false),
@@ -75,7 +78,7 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
     Ok(v)
 }
 /// sakerna som kan läggas ut: textens, och krubban (tom eller med barnet)
-fn sort(n: &str) -> Option<&'static str> { ["krubba", "krubba med barnet"].into_iter().chain(crate::gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter().copied())).find(|s| *s == n) }
+fn sort(n: &str) -> Option<&'static str> { ["krubba", "krubba med barnet", "grav", "sten"].into_iter().chain(crate::gen::textsaker::TEXTSAKER.iter().flat_map(|x| x.1.iter().copied())).find(|s| *s == n) }
 pub fn pose(n: &str) -> Option<Klipp> { ALLA_KLIPP.iter().copied().find(|k| format!("{k:?}").to_lowercase() == n) }
 /// versens ord delas om mellan berättaren och dem som talar; texten är densamma bokstav för bokstav
 fn dela_om(delar: &[Del], tal: &[(Option<String>, Option<i32>)]) -> Vec<Del> {

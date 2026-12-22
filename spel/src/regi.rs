@@ -57,7 +57,8 @@ pub enum H {
     /// bär lindebarnet i famnen (Matt 2:11), stjärnan över Betlehem (Matt 2:2), jorden skakar n s (Matt 27:51)
     Famn(Roll, bool), Stjarna(bool), Skaka(f32),
     /// visas som barn (Jesus tolv år, Luk 2:42); sitter uppe i ett träd tills hen sänks ner (Sackeus, Luk 19:4); en sak på en bestämd plats (krubban)
-    Barn(Roll), Uppe(Roll), BarKors(Roll, bool), Lagg(&'static str, f32, f32),
+    Barn(Roll), Uppe(Roll), BarKors(Roll, bool), /// märken på kroppen: 1 = törnekrona (Joh 19:2), 2 = såret i sidan (19:34)
+    Marke(Roll, u8), Lagg(&'static str, f32, f32), Undan(&'static str),
     /// kliver ur båten ut på vattnet (Petrus, Matt 14:29); sjunker till bröstet och dras upp (14:30–31)
     UtPaVattnet(Roll), Sjunk(Roll, bool),
 }
@@ -77,9 +78,9 @@ impl H {
     /// varje roll i handlingen genom `f`
     pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
         match self {
-            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
+            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
             H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) => { *a = f(*a); *b = f(*b); }
-            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) => {}
+            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) | H::Undan(_) => {}
         }
     }
 }
@@ -1475,7 +1476,7 @@ pub fn bygg_scen(v: &mut Varld, takter: &[Takt], k: usize, plats: Plats) -> Roll
     for (j, t) in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))) { let _ = j; for h in &t.handlingar { if let H::PaVattnet(x) = h { for a in r.alla(*x) { v.aktorer[a].ombord = None; v.aktorer[a].synlig = false; } } } }
     // de som har en plats i scenens första vers står där från början
     v.hand = hand.is_some();
-    if hand.is_some() { for h in &takter[k].handlingar { if let H::Stall(x, px, pz) = h { stall_vid(v, &r.alla(*x), *px, *pz); } if let H::Barn(x) = h { for a in r.alla(*x) { v.aktorer[a].ut.docka = crate::docka::barn(); } } } }
+    if hand.is_some() { for h in &takter[k].handlingar { if let H::Stall(x, px, pz) = h { stall_vid(v, &r.alla(*x), *px, *pz); } if let H::Marke(x, m) = h { for a in r.alla(*x) { v.aktorer[a].marke |= m; } } if let H::Barn(x) = h { for a in r.alla(*x) { v.aktorer[a].ut.docka = crate::docka::barn(); } } } }
     let r = { let _ = &mut r; r };
     // den som kommer längre fram i scenen syns inte än (ankomster)
     let mut handlat: Vec<Roll> = vec![];
