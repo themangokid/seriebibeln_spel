@@ -1177,6 +1177,25 @@ fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
     let ord: Vec<&str> = ber.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     let kropp = |r: Roll| r.info().slag == RollSlag::Person && crate::utseende::har_kropp(r.info().besk);
     let kvinna = |r: Roll| r.info().besk.starts_with("kvinna") || r.info().besk.starts_with("drottning");
+    // de som MACULA låter handla i berättelsen, också när texten bara säger "han" (datan vet vem): med i scenen. Står namnet i texten
+    // har namnda_roller redan avgjort det (en bisats, "talade om …") och då gäller det
+    let handlar = datans_handlande(takter, k, &bok);
+    // GT-personer i NT och profeter som citeras är inte där ("som det står skrivet hos profeterna", Mark 1:2; hans ord 2026-12-22) –
+    // utom när de handlar i berättelsen (Mose och Elia på berget, profeterna i Antiokia)
+    // släktleden (Matt 1, Luk 3) räknar upp dem och visar dem led för led (hans beslut 2026-12-15): de är kvar
+    let slaktled = ord.iter().filter(|w| matches!(**w, "födde" | "son")).count() >= 4 && (ord.iter().filter(|w| **w == "födde").count() >= 4 || ber.matches("son till").count() >= 4 || ber.matches(", son").count() >= 4 || ber.matches("s son").count() >= 4);
+    if crate::gen::gt_i_nt::NT.contains(&bok.as_str()) && !slaktled {
+        let citat = ["skrivet", "skrift", "skriften", "talat", "sagts", "uppfyllas", "uppfylldes"].iter().any(|w| ord.contains(w));
+        // berättaren säger att han är där ("två män talade med honom, och det var Mose och Elia", Luk 9:30): namnet står utan "genom", "hos",
+        // "att" … framför och är ingen genitiv eller lag
+        let pa_plats = |r: &Roll| r.info().alias.iter().any(|a| ord.iter().enumerate().any(|(i, w)| w == a && !ord[i.saturating_sub(3)..i].iter().any(|x| matches!(*x, "genom" | "hos" | "enligt" | "om" | "att" | "som" | "från" | "av" | "till" | "profeten" | "i" | "när" | "vad")) && !ord.get(i + 1).map(|x| matches!(*x, "lag" | "bok" | "son" | "stol" | "säger")).unwrap_or(false)));
+        ut.retain(|r| handlar.contains(r) || pa_plats(r) || !(crate::gen::gt_i_nt::GT_I_NT.contains(&r.info().namn) || citat && r.info().namn.starts_with("Profet")));
+    }
+    // samma person under två namn i boken (Ananias säger "Saul" till Paulus, Apg 9:17): en figur
+    if crate::gen::gt_i_nt::NT.contains(&bok.as_str()) { if let Some(i) = ut.iter().position(|r| r.info().namn == "Saul") { if let Some(p) = Roll::ur_namn("Paulus") { if ut.contains(&p) { ut.remove(i); } else { ut[i] = p; } } } }
+    for r in &handlar { if !ut.contains(r) && !r.info().alias.iter().any(|a| ord.contains(a) || ord.iter().any(|w| w.strip_suffix('s') == Some(*a))) { ut.push(*r); } }
+    // ingen alls i bild: de som seriens plan har där (Mark 1:1 visar Jesus)
+    if !ut.iter().any(|r| kropp(*r) || r.grupp()) { for r in scen.iter().flat_map(|t| t.med.iter().flatten()) { if kropp(*r) && *r != Roll::Mannen && !crate::gen::gt_i_nt::GT_I_NT.contains(&r.info().namn) && !ut.contains(r) { ut.push(*r); } } }
     for (pron, kv) in [(&["han", "honom", "hans"][..], false), (&["hon", "henne", "hennes"][..], true)] {
         let Some(p) = ord.iter().position(|w| pron.contains(w)) else { continue };
         // nämns någon av samma kön före pronomenet är det den personen
@@ -1201,6 +1220,42 @@ fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
     let med_gud = ord.iter().any(|w| matches!(*w, "herren" | "gud" | "bad" | "bön" | "tänkte")) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && Roll::ur_namn(&d.vem).map(|r| !crate::utseende::har_kropp(r.info().besk)).unwrap_or(true)));
     let ensam_talare = enskilda == 1 && !med_gud && scen.iter().any(|t| t.delar.iter().any(|d| d.tal));
     if !grupp && enskilda >= 1 && ((infor_folk && enskilda <= 3) || ensam_talare) { ut.push(Roll::Folket); }
+}
+/// de i scenen som inte nämns och som datan inte heller säger handlar: gissade, en representation (de får en liten ring ovanför sig)
+pub fn gissade_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
+    let namnda = namnda_roller(takter, k); let bok = BOK_NU.with(|b| b.borrow().clone());
+    let handlar = datans_handlande(takter, k, &bok);
+    scenens_roller(takter, k).into_iter().filter(|r| !namnda.contains(r) && !handlar.contains(r)).collect()
+}
+/// De som datan låter handla i scenen: MACULA säger att "han"/"hon" i berättarens ord är personen, och ett vittne till har hen där –
+/// seriens plan i scenen, eller berättelsen i scenen före. Står namnet i en replik i versen är det den man talar om (Elia vid korset).
+fn datans_handlande(takter: &[Takt], k: usize, bok: &str) -> Vec<Roll> {
+    let scen: Vec<&Takt> = takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1).collect();
+    let fore = scenen_fore(takter, k).map(|f| namnda_roller(takter, f)).unwrap_or_default();
+    let mut ut: Vec<Roll> = vec![];
+    for t in &scen {
+        let ord_i = |tal: bool| -> Vec<String> { t.delar.iter().filter(|d| d.tal == tal).flat_map(|d| d.text.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(String::from).collect::<Vec<_>>()).collect() };
+        let (ber, tal) = (ord_i(false), ord_i(true));
+        for r in macula_roller(bok, t.kap, t.vers, &t.namn) {
+            let namnd = |o: &[String]| r.info().alias.iter().any(|a| o.iter().any(|w| w == a || w.strip_suffix('s') == Some(*a)));
+            let ensam = r == Roll::Jesus || crate::gen::gt_i_nt::GT_I_NT.contains(&r.info().namn); // "de" är aldrig bara han
+            let pron = ber.iter().any(|w| matches!(w.as_str(), "han" | "hon") || !ensam && w == "de");
+            // Jesus och de gamla (Mose i Stefanus tal, Apg 7) bara om de var med i scenen före eller nämns här
+            if ensam && !namnd(&ber) && !fore.contains(&r) { continue; }
+            if (namnd(&ber) || (pron && !namnd(&tal))) && !ut.contains(&r) && (scen.iter().any(|x| x.med.iter().flatten().any(|m| *m == r)) || fore.contains(&r)) { ut.push(r); }
+        }
+    }
+    ut
+}
+/// rollerna som MACULA låter handla i versen (berättarens tredje person)
+fn macula_roller(bok: &str, kap: u32, vers: u32, namn_nu: &[(String, String)]) -> Vec<Roll> {
+    crate::gen::macula_subjekt::subjekt_i(bok, kap as u16, vers as u16).iter().filter_map(|n| n.split('|').find_map(|x| {
+        // ett namn som flera roller bär säger inte vem (Johannes / Johannes döparen)
+        if ROLLER.iter().any(|o| o.slag == RollSlag::Person && o.namn.len() > x.len() && o.namn.starts_with(x) && o.namn.as_bytes()[x.len()] == b' ') { return None; }
+        // samma person under ett annat namn i boken (MACULA:s Saul i Apostlagärningarna är Paulus)
+        let bytt = crate::namnbyten::i_bok(bok).find(|n| n.roll != x && n.namn.iter().any(|y| y.starts_with(x))).map(|n| n.roll).unwrap_or(x);
+        Roll::ur_namn(bytt).map(|r| genom_namn(r, namn_nu))
+    })).filter(|r| r.info().slag == RollSlag::Person && crate::utseende::har_kropp(r.info().besk)).collect()
 }
 /// rollerna som texten nämner vid namn eller rollord, som talar eller som handlar (grunden, utan representationen ovan)
 fn namnda_roller(takter: &[Takt], k: usize) -> Vec<Roll> {

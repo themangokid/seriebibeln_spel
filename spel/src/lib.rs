@@ -32,7 +32,7 @@ pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; pub mod gt_i_nt; }
 pub mod karta;
 
 use bild::{Bubbla, Textruta};
