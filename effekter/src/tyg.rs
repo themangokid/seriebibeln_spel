@@ -1,0 +1,22 @@
+//! Tyg: ett rutnät av punkter som minns var de var (Verlet) och hålls ihop av avstånd (Jakobsen 2001, i små steg). Riktigt djup, så att vecken får ljus och skugga.
+use crate::{bl, brus, h, hex, Duk, F2};
+const W: usize = 30; const H: usize = 20; type P = [f32; 3];
+pub struct Tyg { p: Vec<P>, f: Vec<P>, las: Vec<bool>, segel: bool }
+impl Tyg {
+    pub fn ny(v: u32) -> Tyg { let segel = v == 2; let mut p = vec![]; let mut las = vec![]; for j in 0..H { for i in 0..W { let (u, w) = (i as f32 / (W - 1) as f32, j as f32 / (H - 1) as f32); p.push([4.4 + u * 8.0, 8.1 - w * 5.2, h((j * W + i) as u32, 2) * 0.04]); las.push(if segel { j == 0 || j == H - 1 && (i == 0 || i == W - 1) } else { j == 0 && (i % 7 == 0 || i == W - 1) }); } } Tyg { f: p.clone(), p, las, segel } }
+    pub fn steg(&mut self, dt: f32, t: f32, m: Option<F2>) { let ns = 6; let d = dt / ns as f32; let (bx, by) = (8.0 / (W - 1) as f32 * 1.035, 5.2 / (H - 1) as f32 * 1.03); let diag = bx.hypot(by);
+        for s in 0..ns { let tt = t + s as f32 * d; for k in 0..self.p.len() { if self.las[k] { continue; } let (a, b) = (self.p[k], self.f[k]); let kraft = if self.segel { 17.0 } else { 6.5 }; let g = brus(tt * 0.7 - a[0] * 0.22, 5) * brus(tt * 2.1 - a[0] * 0.5 + a[1] * 0.35, 6) * 2.4; let vind = [kraft * 0.16 * g, 0.0, kraft * (g - if self.segel { -0.25 } else { 0.42 })]; let mut acc = [vind[0], -9.8, vind[2]];
+                if let Some(m) = m { let (dx, dy) = (a[0] - m.0, a[1] - m.1); let r = dx.hypot(dy); if r < 1.3 { let q = (1.3 - r) * 70.0; acc[2] -= q; acc[0] += dx * q * 0.3; acc[1] += dy * q * 0.3; } }
+                for x in 0..3 { self.p[k][x] = a[x] + (a[x] - b[x]) * (1.0 - 0.9 * d) + acc[x] * d * d; } self.f[k] = a; }
+            for varv in 0..3 { let _ = varv; for j in 0..H { for i in 0..W { let k = j * W + i; if i + 1 < W { self.hall(k, k + 1, bx); } if j + 1 < H { self.hall(k, k + W, by); } if i + 1 < W && j + 1 < H { self.hall(k, k + W + 1, diag); self.hall(k + 1, k + W, diag); } } } } } }
+    fn hall(&mut self, a: usize, b: usize, l: f32) { let (p, q) = (self.p[a], self.p[b]); let d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]]; let n = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt().max(1e-5); if n <= l && (a + 1 != b && a + W != b) { return; } let (wa, wb) = (!self.las[a] as u8 as f32, !self.las[b] as u8 as f32); if wa + wb == 0.0 { return; } let k = (n - l) / n / (wa + wb) * if n < l { 0.35 } else { 1.0 }; for x in 0..3 { self.p[a][x] += d[x] * k * wa; self.p[b][x] -= d[x] * k * wb; } }
+    pub fn rita(&self, d: &mut Duk, v: u32, t: f32) { d.kapsel((4.0, 8.2), (12.8, 8.2), 0.16, hex(0x6a4526)); d.kapsel((4.2, 0.9), (4.2, 8.5), 0.18, hex(0x6a4526)); d.kapsel((12.6, 0.9), (12.6, 8.5), 0.18, hex(0x6a4526));
+        if v == 0 { let s = (t * 1.2).sin() * 0.15; d.kont(&[(4.4, 8.1), (12.4, 8.1), (12.3 + s, 2.9), (4.5 + s, 2.9)], hex(0xf0e6cc)); return; }
+        let proj = |p: P| -> F2 { let k = 14.0 / (14.0 - p[2]); (8.4 + (p[0] - 8.4) * k, 5.0 + (p[1] - 5.0) * k) }; let ljus = [-0.45f32, 0.45, 0.77];
+        // hörnens normaler ger mjuk skuggning
+        let nor = |i: usize, j: usize| -> f32 { let g = |i: usize, j: usize| self.p[j.min(H - 1) * W + i.min(W - 1)]; let (a, b, c, e) = (g(i.max(1) - 1, j), g(i + 1, j), g(i, j.max(1) - 1), g(i, j + 1)); let (u, w) = ([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - e[0], c[1] - e[1], c[2] - e[2]]); let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-5); (n[0] * ljus[0] + n[1] * ljus[1] + n[2] * ljus[2]).abs() / l };
+        let mut ord: Vec<(f32, usize, usize)> = vec![]; for j in 0..H - 1 { for i in 0..W - 1 { ord.push((self.p[j * W + i][2] + self.p[(j + 1) * W + i + 1][2], i, j)); } } ord.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let farg = |i: usize, j: usize| { let l = ((nor(i, j) - 0.35) * 1.5).clamp(0.0, 1.0); (bl(hex(0x8d8068), hex(0xfffaea), l), 1.0) };
+        for (_, i, j) in ord { let q = |i: usize, j: usize| proj(self.p[j * W + i]); d.fyr([q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)], [farg(i, j), farg(i + 1, j), farg(i + 1, j + 1), farg(i, j + 1)], false); }
+        let k = |i: usize, j: usize| proj(self.p[j * W + i]); for i in 0..W - 1 { d.linje(k(i, H - 1), k(i + 1, H - 1), 0.05, hex(0x4a3c2a)); } for j in 0..H - 1 { d.linje(k(0, j), k(0, j + 1), 0.05, hex(0x4a3c2a)); d.linje(k(W - 1, j), k(W - 1, j + 1), 0.05, hex(0x4a3c2a)); } }
+}
