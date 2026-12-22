@@ -1,7 +1,7 @@
 //! Effektprovet (2026-12-22): tio effekter med verklig rörelse, var och en på en egen sida. Världen är 16 × 9 meter, y uppåt.
 //! Allt som ritas är trianglar (T) och formade rutor (P: glöd, puff, låga, streck, glimt); inga bilder. Version 0 = som i spelet i dag.
-#![allow(static_mut_refs, clippy::too_many_arguments)]
-mod fysik; mod tyg;
+#![allow(static_mut_refs, clippy::too_many_arguments, dead_code, unused_imports)]
+mod fysik; mod tyg; mod tva;
 use fysik::Fys;
 pub type F2 = (f32, f32);
 #[derive(Clone, Copy)] pub struct Rgb(pub f32, pub f32, pub f32);
@@ -11,9 +11,9 @@ pub fn h(i: u32, k: u32) -> f32 { let mut x = i.wrapping_mul(0x9E37_79B1) ^ k.wr
 /// mjukt brus, 0–1
 pub fn brus(x: f32, k: u32) -> f32 { let i = x.floor(); let f = x - i; let f = f * f * (3.0 - 2.0 * f); let g = |j: f32| h(j as i32 as u32, k); g(i) + (g(i + 1.0) - g(i)) * f }
 const KANT: Rgb = hex(0x2a2018);
-pub const GLOD: f32 = 0.0; pub const PUFF: f32 = 1.0; pub const LAGA: f32 = 2.0; pub const STRECK: f32 = 3.0; pub const GLIMT: f32 = 4.0;
+pub const GLOD: f32 = 0.0; pub const PUFF: f32 = 1.0; pub const LAGA: f32 = 2.0; pub const STRECK: f32 = 3.0; pub const GLIMT: f32 = 4.0; pub const AX: f32 = 7.0; pub const POL: f32 = 8.0; pub const RING: f32 = 9.0;
 /// det som ritas: hörn (x y r g b a, förmultiplicerat), rutor (x y b h rot r g b a sort) och ordningen (sort, från, antal)
-#[derive(Default)] pub struct Duk { pub t: Vec<f32>, pub p: Vec<f32>, pub o: Vec<u32> }
+#[derive(Default)] pub struct Duk { pub t: Vec<f32>, pub p: Vec<f32>, pub o: Vec<u32>, pub u: Vec<f32> }
 impl Duk {
     fn lagg(&mut self, sort: u32, fran: usize, n: usize) { let l = self.o.len(); if l >= 3 && self.o[l - 3] == sort && self.o[l - 2] + self.o[l - 1] == fran as u32 { self.o[l - 1] += n as u32; } else { self.o.extend([sort, fran as u32, n as u32]); } }
     /// en triangel med egen färg i varje hörn; `add` = ljus läggs på i stället för att täcka
@@ -41,8 +41,6 @@ impl Duk {
 #[derive(Clone, Copy)] pub struct Pk { pub x: f32, pub y: f32, pub vx: f32, pub vy: f32, pub t: f32, pub l: f32, pub r: f32, pub s: u8 }
 pub const DROPPE: u8 = 0; pub const DAMM: u8 = 1; pub const SKUM: u8 = 2;
 pub struct Sc { pub e: u32, pub v: u32, pub n: u32, pub t: f32, pub d: Duk, pub f: Fys, pub tyg: tyg::Tyg, pub pk: Vec<Pk>, pub vat: Vec<F2>, pub mus: F2, pub ner: bool, pub klick: bool, fro: u32, nasta: f32, brott: bool }
-static mut S: Option<Sc> = None;
-fn sc() -> &'static mut Sc { unsafe { S.as_mut().unwrap() } }
 /// stormens vågor (Gerstner), räknade ur platsen och tiden
 pub fn vag(x: f32, t: f32) -> f32 { 2.7 + 0.62 * (x * 0.55 - t * 1.25).sin() + 0.26 * (x * 1.1 - t * 1.9 + 1.0).sin() + 0.09 * (x * 2.7 - t * 3.1).sin() }
 impl Sc {
@@ -149,7 +147,11 @@ impl Sc {
             _ => { let z = 0.35 + 0.65 * a; let mark = 0.3 + (1.0 - z) * 2.6; let q = (t * (1.1 + 0.5 * z) + b).fract(); let vi = 0.16 + 0.05 * (t * 0.6).sin(); if i % 5 == 0 { let x = c * 16.0; let y = 0.2 + e * 2.0; let q = (t * 2.4 + b).fract(); d.ruta(x, y, 0.12 + q * 0.5, 0.04 + q * 0.14, 0.0, hex(0xdceaf2), 0.5 * (1.0 - q), false, GLOD); } else { let y = 9.6 - q * (9.6 - mark); let x = c * 19.0 - 0.5 - (9.6 - y) * vi; d.ruta(x, y, 0.035 * z, 0.95 * z, -vi, hex(0xd6e4ee), 0.42 * z, false, STRECK); } }
         } }
 }
-#[no_mangle] pub extern "C" fn starta(e: u32, v: u32, n: u32) { unsafe { S = Some(Sc::ny(e, v, n)); } }
+// två samlingar ur samma källa: utan `tva` det första galleriet (med Rapier), med `tva` Effekter 2 (utan fysikmotorn, så att sidorna blir små)
+#[cfg(not(feature = "tva"))] type Scen = Sc; #[cfg(feature = "tva")] type Scen = tva::Tva;
+static mut S: Option<Scen> = None;
+fn sc() -> &'static mut Scen { unsafe { S.as_mut().unwrap() } }
+#[no_mangle] pub extern "C" fn starta(e: u32, v: u32, n: u32) { unsafe { S = Some(Scen::ny(e, v, n)); } }
 #[no_mangle] pub extern "C" fn antal(n: u32) { sc().n = n; }
 #[no_mangle] pub extern "C" fn mus(x: f32, y: f32, ner: u32) { let s = sc(); s.mus = (x, y); if ner > 0 && !s.ner { s.klick = true; } s.ner = ner > 0; }
 #[no_mangle] pub extern "C" fn steg(dt: f32) { let s = sc(); let mut k = dt.min(0.05); while k > 1e-4 { let d = k.min(1.0 / 60.0); s.steg(d); k -= d; } }
@@ -161,6 +163,10 @@ impl Sc {
 #[no_mangle] pub extern "C" fn pn() -> usize { sc().d.p.len() }
 #[no_mangle] pub extern "C" fn op() -> *const u32 { sc().d.o.as_ptr() }
 #[no_mangle] pub extern "C" fn on() -> usize { sc().d.o.len() }
+#[no_mangle] pub extern "C" fn up() -> *const f32 { sc().d.u.as_ptr() }
+#[no_mangle] pub extern "C" fn un() -> usize { sc().d.u.len() }
+/// alla sexton, alla versioner: inget blir oändligt, och processorn hinner långt under en bild
+#[cfg(test)] mod prov2 { use super::*; #[test] fn alla() { for e in 0..16 { for v in 0..3 { let mut s = tva::Tva::ny(e, v, 1000); let (mut tung, mut sum) = (0.0f64, 0.0); for i in 0..1100 { if i == 500 { s.klick = true; s.mus = (6.0, 3.0); } let a = std::time::Instant::now(); s.steg(1.0 / 60.0); s.rita(); let b = a.elapsed().as_secs_f64() * 1e3; sum += b; tung = b.max(tung); assert!(s.d.t.iter().chain(&s.d.p).chain(&s.d.u).all(|x| x.is_finite() && x.abs() < 500.0), "{e} {v} bild {i}"); } println!("{e:2} v{v}: {:.3} ms i snitt, {tung:.2} som mest, {} trianglar, {} rutor", sum / 1100.0, s.d.t.len() / 18, s.d.p.len() / 10); } } } }
 #[cfg(test)] mod prov { use super::*;
     #[test] fn alla() { for e in 0..10 { for v in 0..3 { let mut s = Sc::ny(e, v, 2000); let t = std::time::Instant::now(); for i in 0..1200 { if i % 200 == 199 { s.klick = true; } s.steg(1.0 / 60.0); s.rita(); for f in s.d.t.iter().chain(&s.d.p) { assert!(f.is_finite(), "effekt {e} version {v} bild {i}"); } } println!("{e} v{v}: {:.2} ms per bild, {} trianglar, {} rutor", t.elapsed().as_secs_f32() / 1.2, s.d.t.len() / 18, s.d.p.len() / 10); } } } }
 #[cfg(test)] #[test] fn dockan() { let mut s = Sc::ny(9, 1, 0); for i in 0..330 { let t = std::time::Instant::now(); s.steg(1.0 / 60.0); if i % 25 == 0 { let v: Vec<String> = [0usize, 1, 8, 9].iter().map(|k| { let l = s.f.lage(s.f.kr[*k]); format!("{:.1},{:.1} v{:.0}", l.0 .0, l.0 .1, l.1 .0.hypot(l.1 .1)) }).collect(); println!("{i}: {} {:.2} ms", v.join(" | "), t.elapsed().as_secs_f32() * 1e3); } } }
