@@ -39,46 +39,46 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	16	4									Boas						
 2	17	4										säd*2					
 2	18	5	stad	T texten: någon går dit	Betlehem	P	dag	P	Rut,Noomi,Boas,Mannen	P				Over(Rut,Some(AtaSta))	T0 P0 D0 G1		
-2	19	5									Noomi,Rut			Vand(Noomi,Boas) Vand(Rut,Boas)	T0 P0 D3 G0		
-2	20	5									Noomi			Vand(Noomi,Boas)	T0 P0 D1 G0		
-2	21	5									Rut			Vand(Rut,Boas)	T0 P0 D1 G0		
+2	19	5									Noomi,Rut			Vand(Noomi,Förmannen) Vand(Rut,Noomi)	T0 P0 D3 G0		
+2	20	5									Noomi			Vand(Noomi,Förmannen)	T0 P0 D1 G0		
+2	21	5									Rut			Vand(Rut,Noomi)	T0 P0 D1 G0		
 2	22	5									Noomi			Vand(Noomi,Rut)	T0 P0 D1 G0		
 2	23	5										säd*2		Over(Rut,Some(Bara)) Over(Rut,Some(Ta)) Over(Rut,None)			subjekt_rattat
-3	1	5									Noomi			Vand(Noomi,Boas)	T0 P0 D1 G0		
+3	1	5									Noomi			Vand(Noomi,Förmannen)	T0 P0 D1 G0		
 3	2	5									Noomi						
 3	3	5									Noomi						
 3	4	5									Noomi						
-3	5	5									Rut			Vand(Rut,Boas)	T0 P0 D1 G0		
-3	6	5												GaTill(Rut,Boas,2.5,false)	T0 P1 D0 G0		
-3	7	5												Over(Boas,Some(AtaSta)) GaTill(Boas,Förmannen,2.5,false) GaTill(Boas,Förmannen,0.8,false) Over(Boas,Some(Rora)) Over(Rut,Some(Bara)) GaTill(Rut,Boas,0.8,false) Over(Rut,Some(Rora))	T0 P1 D0 G4		
-3	8	5												GaTill(Mannen,Boas,1.2,false) Over(Mannen,Some(Knaboja))	T0 P0 D0 G1		
-3	9	5									Boas,Rut			Vand(Boas,Mannen) Vand(Rut,Boas)	T0 P0 D2 G0		
-3	10	5									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		
+3	5	5									Rut			Vand(Rut,Noomi)	T0 P0 D1 G0		
+3	6	5												GaTill(Rut,Noomi,2.5,false)	T0 P1 D0 G0		
+3	7	5												Over(Boas,Some(AtaSta)) GaTill(Boas,Noomi,2.5,false) GaTill(Boas,Noomi,0.8,false) Over(Boas,Some(Rora)) Over(Rut,Some(Bara)) GaTill(Rut,Noomi,0.8,false) Over(Rut,Some(Rora))	T0 P1 D0 G4		
+3	8	5												GaTill(Mannen,Noomi,1.2,false) Over(Mannen,Some(Knaboja))	T0 P0 D0 G1		
+3	9	5									Boas,Rut			Vand(Boas,Noomi) Vand(Rut,Noomi)	T0 P0 D2 G0		
+3	10	5									Boas			Vand(Boas,Noomi)	T0 P0 D1 G0		
 3	11	5									Boas						
 3	12	5									Boas						
 3	13	5					kväll/natt	P			Boas						
 3	14	5					dag	P			Boas						
-3	15	5									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		
-3	16	5									Noomi			GaTill(Noomi,Boas,1.8,false) Vand(Noomi,Boas)	T0 P0 D2 G1		
+3	15	5									Boas			Vand(Boas,Noomi)	T0 P0 D1 G0		
+3	16	5									Noomi			GaTill(Noomi,Mannen,1.8,false) Vand(Noomi,Mannen)	T0 P0 D2 G1		
 3	17	5									Rut						
-3	18	5									Noomi			Vand(Noomi,Boas)	T0 P0 D1 G0		
-4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			GaTill(Boas,Mannen,1.8,false) Over(Boas,Some(SittaMark))	T0 P1 D0 G0		
-4	2	6									Boas			Over(Boas,Some(Ta)) Vand(Boas,Mannen) Over(OrpaochRut,Some(SittaMark))	T0 P0 D2 G1		
-4	3	6									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		
-4	4	6									Boas,Lösaren			Vand(Lösaren,Boas)	T0 P0 D1 G0		
-4	5	6									Boas			Vand(Boas,Lösaren)	T0 P0 D1 G0		
+3	18	5									Noomi			Vand(Noomi,Mannen)	T0 P0 D1 G0		
+4	1	6	äng	P planens platssort byts	Betlehem	P	dag	P	Boas,Orpa och Rut,Lösaren,Israel,Mannen,De äldste,Folket	P	Boas			GaTill(Boas,Noomi,1.8,false) Over(Boas,Some(SittaMark))	T0 P1 D0 G0		
+4	2	6									Boas			Over(Boas,Some(Ta)) Vand(Boas,Noomi) Over(OrpaochRut,Some(SittaMark))	T0 P0 D2 G1		
+4	3	6									Boas			Vand(Boas,Noomi)	T0 P0 D1 G0		
+4	4	6									Boas,Lösaren			Vand(Lösaren,Noomi)	T0 P0 D1 G0		
+4	5	6									Boas			Vand(Boas,Noomi)	T0 P0 D1 G0		
 4	6	6									Lösaren						
-4	7	6										sandal*1		Over(Mannen,Some(Ta)) GaTill(Mannen,Boas,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G2		
+4	7	6										sandal*1		Over(Mannen,Some(Ta)) GaTill(Mannen,Noomi,0.9,false) Over(Mannen,Some(Ge))	T0 P0 D0 G2		
 4	8	6									Lösaren	sandal*1		Over(Lösaren,Some(Ta))	T0 P0 D0 G1		
-4	9	6									Boas			Vand(Boas,Lösaren)	T0 P0 D1 G0		
+4	9	6									Boas			Vand(Boas,Noomi)	T0 P0 D1 G0		
 4	10	6									Boas						
-4	11	7	stad	T texten: någon går dit	Betlehem	P	dag	P	De äldste,Boas,Rut,Kvinnorna,Noomi,David,Isai,Folket	P	De äldste			Vand(Deäldste,Boas)	T0 P0 D1 G0		
+4	11	7	stad	T texten: någon går dit	Betlehem	P	dag	P	De äldste,Boas,Rut,Kvinnorna,Noomi,David,Isai,Folket	P	De äldste			Vand(Deäldste,Noomi)	T0 P0 D1 G0		
 4	12	7									De äldste						
 4	13	7												Over(Boas,Some(Ta)) Over(Boas,Some(Ligga)) Over(Boas,Some(Bara))	T1 P1 D0 G1		
 4	14	7									Kvinnorna			Vand(Kvinnorna,Noomi)	T0 P0 D1 G0		
 4	15	7									Kvinnorna						
-4	16	7												Over(Noomi,Some(Ta)) GaTill(Noomi,Boas,0.8,false) Over(Noomi,Some(Rora))	T1 P0 D0 G0		
-4	17	7									Kvinnorna			Vand(Kvinnorna,Boas)	T0 P0 D1 G0		
+4	16	7												Over(Noomi,Some(Ta)) GaTill(Noomi,Lösaren,0.8,false) Over(Noomi,Some(Rora))	T1 P0 D0 G0		
+4	17	7									Kvinnorna			Vand(Kvinnorna,Noomi)	T0 P0 D1 G0		
 4	18	7															
 4	19	7															
 4	20	7															
