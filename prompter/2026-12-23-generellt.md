@@ -1,0 +1,2 @@
+# Generella grejer (2026-12-23)
+Bara de texten nämner i bild; laggen (jämn takt, inga dippar); figurer framifrån; alla ska titta på rätt person – ett system. Fler generella saker, två omgångar (listorna i chatten). "Det låter bra, gör en branch, kör aldrig kedjan, dubbelkolla varje resultat snabbt med rust/rsk/rx, iterera snabbt, se om du kan fixa allt detta. Ge mig en plan med kod, filer, hur du ska gå till väga så kan jag okeja."
