@@ -32,6 +32,8 @@ fn tangent(f: &mut Flik, kod: &str, vk: u32, text: &str) -> Result<()> {
     Ok(())
 }
 fn takt(f: &mut Flik) -> Result<String> { Ok(las(f, "status")?.split("  ·  klar").next().unwrap_or("").to_string()) }
+/// takten när den inte längre är `fran` (högst 5 s: långsam dator, två prov samtidigt)
+fn byts(f: &mut Flik, fran: &str) -> Result<String> { for _ in 0..25 { let t = takt(f)?; if t != fran { return Ok(t); } sov(200); } takt(f) }
 fn bok(f: &mut Flik, kod: &str, namn: &str) -> Result<bool> {
     let val = format!("#meny button[data-bok='{kod}']");
     klick(f, &val)?;
@@ -80,7 +82,12 @@ let i_menyn: js::Tokens = quote! { Array.prototype.map.call(document.querySelect
 let koder: Vec<String> = f.varde(&js_text(&i_menyn)?).map_err(Error::msg)?.as_str().unwrap_or("").split(' ').map(|s| s.to_string()).collect();
 check_eq!(koder.len(), 66, "böcker i menyn");
 let mut fel = vec![];
-for kod in &koder {
+// (2026-12-22) böckerna som ändrats sedan provet sist gick igenom, och fem fasta; `alla` = alla 66 (~2 min)
+let nu: BTreeMap<String, String> = koder.iter().map(|k| (k.clone(), { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); std::fs::read(format!("ut/manus/{k}.b64")).unwrap_or_default().hash(&mut h); format!("{:x}", h.finish()) })).collect();
+let minnet = "target/titel_bocker.txt"; let sist: BTreeMap<String, String> = std::fs::read_to_string(minnet).unwrap_or_default().lines().filter_map(|l| l.split_once(' ').map(|(a, b)| (a.to_string(), b.to_string()))).collect();
+let alla = args().iter().any(|a| a == "alla") || sist.is_empty();
+let prova: Vec<&String> = koder.iter().filter(|k| alla || ["GEN", "PSA", "MRK", "ACT", "REV"].contains(&k.as_str()) || sist.get(*k) != nu.get(*k)).collect();
+for kod in prova.iter().copied() {
     let namn = namn_tsv.lines().find(|l| l.starts_with(&format!("{kod}\t"))).and_then(|l| l.split('\t').nth(1)).unwrap_or("?").to_string();
     if fel.len() >= 3 { break; } // tre räcker för att veta: varje bok som saknas väntar 20 s
     if !bok(&mut f, kod, &namn)? { fel.push(format!("{kod}: {}", las(&mut f, "status")?)); }
@@ -93,14 +100,14 @@ check_eq!(takt(&mut f)?, forsta, "spelet gick vidare fast \"Spela av sig själv\
 
 // i spelet når tangenterna det igen; i menyn inte; Esc stänger menyn
 tangent(&mut f, "ArrowRight", 39, "")?;
-let andra = takt(&mut f)?;
+let andra = byts(&mut f, &forsta)?;
 check!(andra != forsta, "pilen byter inte vers i spelet");
 klick(&mut f, "#menyknapp")?;
 tangent(&mut f, "ArrowRight", 39, "")?;
 check_eq!(takt(&mut f)?, andra, "tangenterna når spelet bakom menyn");
 tangent(&mut f, "Escape", 27, "")?;
 tangent(&mut f, "ArrowRight", 39, "")?;
-check!(takt(&mut f)? != andra, "spelet får inga tangenter efter att menyn stängts med Esc");
+check!(byts(&mut f, &andra)? != andra, "spelet får inga tangenter efter att menyn stängts med Esc");
 
 // nästa gång filen öppnas är inställningarna kvar, och "på" spelar igen
 f.anrop("Page.reload", serde_json::json!({})).map_err(Error::msg)?;
@@ -116,4 +123,5 @@ let spelar: js::Tokens = quote! { document.getElementById("spela").textContent.i
 check!(f.vanta(&js_text(&spelar)?, 20.0).map_err(Error::msg)?, "Börja med Markus spelar inte av sig själv fast det är påslaget");
 let jsfel = f.js_fel().to_vec();
 check!(jsfel.is_empty(), "js-fel: {jsfel:?}");
-println!("titeln: filen ensam öppnar {} av 66 böcker, tangenterna stannar i menyerna, 4 inställningar verkar och sparas, inga js-fel", koder.len());
+println!("titeln: filen ensam har 66 böcker, {} öppnade nu, tangenterna stannar i menyerna, 4 inställningar verkar och sparas, inga js-fel", prova.len());
+std::fs::write(minnet, nu.iter().map(|(a, b)| format!("{a} {b}\n")).collect::<String>())?;
