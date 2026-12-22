@@ -14,6 +14,7 @@ pub mod v3;
 pub mod verb;
 pub mod varld;
 pub mod effekt;
+pub mod blick;
 pub mod utseende;
 pub mod plats;
 pub mod pensel;
@@ -60,6 +61,8 @@ pub struct Spel {
     pub seg: usize, pub seg_t: f32, pub ruta: String, pub bubblor: Vec<BubblaTillstand>,
     pub klar_t: f32, pub spelar: bool, pub tona: f32, pub byte: Option<Plats>,
     /// användarens zoom (1 = regins val; mindre = närmare)
+    /// vem repliken riktas till (figuren, eller Gud), och den som talade före den här (src/blick.rs)
+    pub tilltal: (Option<usize>, bool), pub forra_talare: Option<usize>,
     /// den som just nu går för tangenterna
     pub styrd: usize,
     pub zoom: f32,
@@ -119,7 +122,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, styrd: usize::MAX, zoom: 1.0, zoom_mal: None, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, styrd: usize::MAX, tilltal: (None, false), forra_talare: None, zoom: 1.0, zoom_mal: None, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
@@ -165,6 +168,8 @@ impl Spel {
         if let Some(H::Plats(p)) = ko.first().cloned() { ko.remove(0); if p != self.v.plats || k > 0 || self.v.tid > 0.0 { self.byte = Some(p); } }
         // tillfälliga rörelser släpps vid ny takt
         for a in &mut self.v.aktorer { if matches!(a.over, Some(Klipp::Vacka | Klipp::Skrika | Klipp::Befalla | Klipp::Ge | Klipp::Ta | Klipp::Rora | Klipp::Peka)) { a.over = None; } a.talar = false; a.mun = 7; }
+        // regins "vänder sig" gäller versen den står i; manusets gäller tills något annat sägs
+        if self.v.generellt && !self.v.hand { for a in &mut self.v.aktorer { a.titta = None; } } self.tilltal = (None, false); if self.byte.is_some() { self.forra_talare = None; }
         self.ko = ko;
         self.satt_skyltar(k);
         self.satt_saker(k);
@@ -229,7 +234,7 @@ impl Spel {
         // aldrig på öppet vatten (sjön): där flyter de; platsen kan vara fel i planen (Mark 6:39 "i det gröna gräset" står på sjön)
         if self.bana || self.v.plats == varld::Plats::Sjo { return; }
         let Some(t) = self.takter.get(k) else { return };
-        self.v.utan_batar = matches!(self.bok.as_str(), "GEN" | "EXO"); if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
+        self.v.generellt = !self.bana && !self.bok.is_empty() && !regi::evangelium(&self.bok); self.v.utan_batar = matches!(self.bok.as_str(), "GEN" | "EXO"); if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
         if t.delar.iter().any(|d| { let x = d.text.to_lowercase(); ["offrade", "brännoffer", "offereld"].iter().any(|o| x.contains(o)) }) { self.v.fx.offer = true; }
         let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
         let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
@@ -508,7 +513,8 @@ impl Spel {
                     if vem.is_none() && !regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers) { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
                     let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
                     self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && (d.vem == "Gud" || regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers)), ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
-                    if let Some(v) = vem { self.iscensatt(v); }
+                    if self.v.generellt { self.tilltal = self.tilltalad(vem, &d.vem); }
+                    if let Some(v) = vem { self.iscensatt(v); self.forra_talare = Some(v); }
                     if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
                 } else {
                     if self.ruta.is_empty() { self.ruta = format!("[{}] {}", self.takter[self.k].vers, d.text); } else { self.ruta.push(' '); self.ruta.push_str(&d.text); }
@@ -529,7 +535,7 @@ impl Spel {
                 self.v.aktorer[a].talar = visat < n;
                 // lyssnarna vänder sig mot talaren
                 let ax = self.v.aktorer[a].pos.x;
-                for (j, l) in self.v.aktorer.iter_mut().enumerate() { if j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() && !(self.v.hand && l.titta.is_some()) { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
+                for (j, l) in self.v.aktorer.iter_mut().enumerate() { if !self.v.generellt && j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() && !(self.v.hand && l.titta.is_some()) { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
                 }
             }
             if self.seg_t >= tid { if d.tal { if let Some(a) = self.bubblor.last().unwrap().vem { self.v.aktorer[a].talar = false; self.v.aktorer[a].mun = 7; } } self.seg += 1; self.seg_t = 0.0; }
@@ -539,6 +545,7 @@ impl Spel {
         for a in &mut self.v.aktorer { if matches!(a.mal, Mal::Riktning(_)) && a.slag == Slag::Person && (a.pos.x - kx).abs() > 60.0 { a.synlig = false; } }
         { let k = &self.kam; let halv = k.synligt(k.djup(v3(0.0, 0.0, -70.0))) / 2.0 + 12.0; self.v.syns_x = (k.pos.x - halv, k.pos.x + halv); }
         self.v.steg(dt);
+        self.blickar(dt);
         self.niva_steg(dt);
         for f in self.v.foremal.iter_mut() { if let Some(a) = f.2 { let ak = &self.v.aktorer[a]; f.0 = v3(ak.pos.x + 0.35 * ak.vand, ak.pos.y + 0.95, ak.pos.z + 0.05); } }
         // spelet går av sig självt: takten stannar kvar 2,2 s efter att allt visats, längre när det som händer är svårt

@@ -11,7 +11,7 @@ fn main() {
     let rader = (synliga.len() + kol - 1) / kol;
     let mut s = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}" font-family="sans-serif"><rect width="100%" height="100%" fill="#f4efe6"/>"##, kol as f32 * bw, rader as f32 * bh + 60.0 + bh + 20.0);
     let pose = klipp(Klipp::Sta, 0.0, 0.0);
-    let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+    let a = Ansikte { mun: 7, blink: false, min: 0, sover: false, oga: (0, 0) };
     for (i, r) in synliga.iter().enumerate() {
         let (x, y) = ((i % kol) as f32 * bw + bw / 2.0, (i / kol) as f32 * bh + bh - 30.0);
         if let Some(u) = utseende_ur(r.besk, r.namn) {
@@ -26,7 +26,7 @@ fn main() {
     let u = utseende_ur("man, skägg, brun tunika, vit huvudduk", "prov").unwrap();
     for (i, (k, min)) in [(Klipp::Sta, 2i8), (Klipp::Ge, 0), (Klipp::Ta, 0), (Klipp::Bara, 0), (Klipp::Ata, 0), (Klipp::AtaSta, 0), (Klipp::LiggaTillBords, 0), (Klipp::BeLyft, 0), (Klipp::Prostrera, 0), (Klipp::BaraAxel, 0), (Klipp::BaraHuvud, 0), (Klipp::Rora, 0)].iter().enumerate() {
         let x = i as f32 * bw + bw / 2.0;
-        rita_person(&mut s, &u, &klipp(*k, 0.5, 0.0), x, y, 0.85, 1.0, &Ansikte { mun: 7, blink: false, min: *min, sover: false }, 0.0, 1.2);
+        rita_person(&mut s, &u, &klipp(*k, 0.5, 0.0), x, y, 0.85, 1.0, &Ansikte { mun: 7, blink: false, min: *min, sover: false, oga: (0, 0) }, 0.0, 1.2);
         s.push_str(&format!(r#"<text x="{x}" y="{}" font-size="10" text-anchor="middle">{:?}{}</text>"#, y + 16.0, k, if *min == 2 { " (glad)" } else { "" }));
     }
     let utan: Vec<String> = roller.iter().filter(|r| !matches!(r.slag, RollSlag::Person | RollSlag::Grupp)).map(|r| format!("{} ({:?})", r.namn, r.slag)).collect();

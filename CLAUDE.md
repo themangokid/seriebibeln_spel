@@ -225,5 +225,6 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - **Innan kedjan körs (2026-12-22, "så jag kan avgöra om det är värt att vänta … utan att det kostar för många tokens"):** kör `rx dev/make.rs plan` och ge honom de fem raderna: vad som byggs, vad som provas, hur länge. Vänta på hans ja. Delar: `bygga`, `bibeln`, `spelet`, `webben`.
 - (2026-12-22) Folk får gå, men bara när det står i manuset: i handlästa scener det som står i raden, annars bara när berättaren i versen säger att någon går, kommer, springer … (`Spel::gang_i_texten`). Den som flyr ska komma fram i säkerhet, i bild. Korset som rör sig med rövaren: figurer framifrån behövs, SENARE för alla figurer.
 - (2026-12-23) "Kör aldrig kedjan": `dev/make.rs` körs inte alls om han inte själv ber om det. Dubbelkolla varje ändring med de små proven som rör den (rx/rsk, `examples/*_prov`), i snabba rundor.
-- (2026-12-23) Laggen: det är dipparna som är felet, inte ett lägre tal. Målet är en helt jämn takt runt 60, inte så högt som möjligt.
+- (2026-12-23) Laggen: det är dipparna som är felet. Kravet är fortfarande 144 fps, jämnt och utan dippar: takten sänks aldrig ("du ska inte ändra kraven, 144fps").
+- (2026-12-23) "Ändra inte på något av evangelierna": generella ändringar av vilka som är med, blickar, tider och rörelser gäller inte MAT, MRK, LUK, JHN (`regi::evangelium`).
 - (2026-12-23) Det svåra i GT: döden aldrig i närbild och utan blod (blod bara vid korset); övergrepp visas aldrig, bara människorna före och efter; nakenhet döljs alltid av något i bilden.

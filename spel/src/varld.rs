@@ -51,7 +51,9 @@ pub struct Aktor {
     pub famn: bool, /// bär sitt eller en annans kors på axeln (Luk 23:26)
     pub korset: bool, pub marke: u8, /// firas fort (faller, Apg 20:9)
     pub fall: bool, /// platsen hen senast ställdes på (läst för hand): dit kommer hen när hen kommer tillbaka
-    pub hem: Option<V3>,
+    pub hem: Option<V3>, /// blickarna (src/blick.rs): vad hen ser på, sedan när, ögonen (−1 bakåt/ner … 1 framåt/upp), huvudet lyft, sidan som syns (0 profil, 1 framifrån, 2 bakifrån)
+    pub blick_ny: Option<crate::blick::Blick>, pub blick_t: f32, pub oga: (i8, i8), pub lyft: u8, pub sida: u8, /// väntar med en ny pose (var och en lite olika länge), när hen senast talade, och när hen kom i bild
+    pub drojer: f32, pub talade: f32, pub sedd: f32,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool, /// 0 båt, 1 handelsskepp för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
@@ -123,6 +125,8 @@ pub struct Varld {
     pub skeppstext: bool,
     /// Noa och Mose: inga fiskebåtar vid stranden (arken är inte ritad än)
     pub utan_batar: bool,
+    /// de generella reglerna gäller (blickar, egna rörelser, väntande verser): inte i evangelierna, banorna och KLAD-scenerna
+    pub generellt: bool,
     pub dop: Option<crate::dop::Dop>, pub duva: Option<(usize, usize)>,
 }
 
@@ -157,7 +161,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fx: Default::default(), skeppstext: false, utan_batar: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fx: Default::default(), skeppstext: false, utan_batar: false, generellt: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -194,7 +198,7 @@ impl Varld {
         let vand = 1.0;
         let mut ut = ut; if ut.docka == crate::docka::Docka::Ingen { ut.docka = crate::docka::for_namn(namn, &ut); }
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
-            klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
+            klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None, blick_ny: None, blick_t: 0.0, oga: (0, 0), lyft: 0, sida: 0, drojer: 0.0, talade: -99.0, sedd: -1.0,
             mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false, svavar: false, vadar: false, dopp: 0.0, firas: 0.0, under: 0.0, under_mal: 0.0, famn: false, korset: false, marke: 0, fall: false, hem: None });
         self.aktorer.len() - 1
     }
@@ -495,6 +499,7 @@ impl Varld {
         for (i, a) in self.aktorer.iter_mut().enumerate() {
             let fart = a.vel.plan().len();
             if fart > 0.15 && a.ombord.is_none() { a.vand = if a.vel.x.abs() > 0.05 { a.vel.x.signum() } else { a.vand }; }
+            else if self.generellt && a.slag == Slag::Person {}
             else if let Some(j) = a.titta { let dx = poser[j].x - a.pos.x; if dx.abs() > 0.1 { a.vand = dx.signum(); } }
             { let steg = dt / 0.16 * 2.0; a.vand_vis = if (a.vand - a.vand_vis).abs() <= steg { a.vand } else { a.vand_vis + steg * (a.vand - a.vand_vis).signum() }; }
             a.landar = (a.landar - dt).max(0.0);
@@ -505,6 +510,9 @@ impl Varld {
                 else if a.hallning == 2 { if fart > 0.1 { Klipp::Krypa } else { Klipp::LiggaMage } }
                 else if a.hallning == 1 { if fart > 0.15 { Klipp::HukaGa } else { Klipp::Huka } }
                 else if a.ombord.is_none() && fart > 2.4 { Klipp::Springa } else if a.ombord.is_none() && fart > 0.25 { Klipp::Ga } else if let Some(o) = a.over { o } else if a.talar { Klipp::Tala } else { Klipp::Sta };
+            // en grupp byter inte pose i samma bild: var och en dröjer upp till en halv sekund
+            let ny = if self.generellt && ny != a.klipp && a.over == Some(ny) && a.drojer < 0.55 * crate::blick::egen(i, 7) { a.drojer += dt; a.klipp } else { a.drojer = 0.0; ny };
+            if a.talar { a.talade = tid; } if a.synlig && a.sedd < 0.0 { a.sedd = tid; }
             if ny != a.klipp { a.forra = a.forra.blanda(&crate::rigg::klipp(a.klipp, tid + i as f32 * 0.7, a.fas), jamn(a.blend)); a.klipp = ny; a.blend = 0.0; }
             a.blend = (a.blend + dt / 0.25).min(1.0);
             a.fas = crate::rigg::fas_fram(a.klipp, a.fas, fart * dt);
@@ -528,6 +536,12 @@ impl Varld {
         let fas_q = if folk { (a.fas * 40.0).round() / 40.0 } else { a.fas };
         let mal = crate::rigg::klipp(a.klipp, t, fas_q);
         let mal = crate::rigg::med_stil(a.klipp, mal, &crate::rigg::vald_stil(a.klipp));
+        let mal = if self.generellt && a.slag == Slag::Person { let mut q = mal; let e = |k: u32| crate::blick::egen(i, k) * 2.0 - 1.0; use crate::rigg::Klipp as K;
+            // var och en gör rörelsen på sitt sätt: lite högre eller lägre, lite mer eller mindre
+            if !matches!(a.klipp, K::Ga | K::Springa | K::Korsfast | K::Ligga | K::Sova | K::LiggaMage | K::Krypa | K::Simma | K::Prostrera) { let m = 1.0 + 0.16 * e(1); for s in 0..2 { q.arm[s][0] = q.arm[s][0] * m + 7.0 * e(2 + s as u32); q.arm[s][1] += 9.0 * e(4 + s as u32); } q.kropp += 2.2 * e(6); q.hals += 3.0 * e(7); }
+            // på marken: knäna uppdragna och fötterna i marken (förut hängde benen, som på en stol som inte fanns)
+            if matches!(a.klipp, K::SittaMark | K::Ata) { q.hy = -78.0; q.ben = [[122.0 + 6.0 * e(8), 112.0 + 6.0 * e(8), 0.0], [108.0 + 6.0 * e(9), 100.0, 0.0]]; }
+            if a.lyft > 0 && !a.sover { q.hals -= 15.0; } q } else { mal };
         let mut p = a.forra.blanda(&mal, jamn(a.blend));
         // den som döps lutas bakåt ner i vattnet
         if a.dopp > 0.0 { p.kropp -= 34.0 * a.dopp; p.hals -= 14.0 * a.dopp; }

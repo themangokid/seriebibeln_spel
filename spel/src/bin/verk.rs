@@ -278,7 +278,7 @@ fn main() {
             // varv), med namn som "Ga-C" → ut/forslag.svg. Användaren svarar med namnen; valen skrivs in i stilar::VALDA.
             use spel::rigg::{klipp, med_stil, rita_person, Ansikte, ALLA_KLIPP};
             let u = spel::utseende::utseende_ur("man, kort skägg, blå tunika, brun mantel, barhuvad", "forslag").unwrap();
-            let an = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+            let an = Ansikte { mun: 7, blink: false, min: 0, sover: false, oga: (0, 0) };
             let (bw, bh, n) = (230.0f32, 300.0f32, 12);
             let rader = spel::stilar::MED_FORSLAG;
             let mut s = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#efe6d0"/>"##, 140.0 + 5.0 * bw, 60.0 + rader.len() as f32 * bh);
@@ -419,7 +419,7 @@ fn main() {
         }
         Some("led") => {
             let u = spel::utseende::utseende_ur("man, skägg, grön tunika, brun mantel, barhuvad", "led").unwrap();
-            let an = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+            let an = Ansikte { mun: 7, blink: false, min: 0, sover: false, oga: (0, 0) };
             let mut poser: Vec<(Klipp, f32)> = vec![];
             for k in ALLA_KLIPP { poser.push((k, 0.1)); if matches!(k, Klipp::Ga | Klipp::Springa | Klipp::HukaGa | Klipp::Krypa | Klipp::Simma) { poser.push((k, 0.6)); } }
             let rader = (poser.len() + 8) / 9;

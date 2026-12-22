@@ -72,6 +72,8 @@ fn lucka(v: &Varld, mitt: f32) -> f32 {
 }
 /// det i en effekt som kameran också ska få med: klippan (2 Mos 17:6), stenaltaret (1 Kung 18:38)
 pub fn med_i_bild(v: &Varld) -> Vec<V3> { v.fx.fx.iter().filter(|f| f.mal > 0.0).filter_map(|f| match f.e { E::Klippa => Some(f.p + v3(1.6, 0.0, 0.0)), E::EldNer => Some(f.p), _ => None }).collect() }
+/// det stora som händer och som alla ser på (None = inget). Elden över Sodom är inte med: de som flyr ser sig inte om (1 Mos 19:17)
+pub fn blickpunkt(v: &Varld) -> Option<V3> { if let Some(d) = v.duk { return Some(d.2 + v3(0.0, 1.6, 0.0)); } v.fx.fx.iter().filter(|f| f.mal > 0.0).find_map(|f| match f.e { E::Eldstod | E::Molnstod => Some(f.p + v3(0.0, 4.0, 0.0)), E::EldNer | E::Buske | E::Klippa | E::StavOrm | E::OrmStav => Some(f.p), E::Spricka => Some(f.p), E::Berg | E::Bergeld | E::Sky => Some(v3(f.p.x, 6.0, -60.0)), E::Regnbage => Some(v3(f.p.x, 9.0, -60.0)), E::Hav => Some(v3(f.p.x, 3.0, -30.0)), _ => None }) }
 /// effekten är själva elden: då ligger ingen vanlig eld på marken bredvid (2 Mos 3:2: förut brann det två gånger)
 pub fn egen_eld(v: &Varld) -> bool { v.fx.fx.iter().any(|f| matches!(f.e, E::Buske | E::Eldstod | E::Berg | E::Bergeld | E::Hagel | E::Eldregn | E::EldNer)) }
 /// ett steg: vilka effekter versen har, och det som rör sig av sig självt

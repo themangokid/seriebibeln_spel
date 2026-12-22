@@ -32,6 +32,8 @@ fn main() -> Result<()> {
                 let p = Par { id: id.clone(), sv: sv.clone(), dräkt: s("robe", "#8A6242"), accent: s("accent", "#D9A441"), hud: s("skin", "#D09A68"), har: s("hair", "#3E2A1E"), sloja: s("veil", "#E9D8B8"), skagg: b("beard") && !matches!(mall.as_str(), "woman" | "queen" | "child" | "angel"), langt: b("long_hair"), flint: b("bald"), mantel: b("mantle"), gloria: b("halo") || mall == "angel", pose: s("pose", "down"), sak: s("prop", match mall.as_str() { "king" => "scepter", "soldier" => "spear", "priest" => "censer", _ => "" }), storlek: q["size"].as_f64().unwrap_or(1.0) as f32, mall };
                 let bak = person::huvud_bak(&p); let har_bak = !bak.is_empty(); if har_bak { motiv.insert(format!("b_{id}"), bak); }
                 motiv.insert(format!("h_{id}"), person::huvud(&p)); motiv.insert(format!("t_{id}"), person::bal(&p));
+                for (n, b) in [("f", false), ("r", true)] { motiv.insert(format!("h{n}_{id}"), person::huvud_fram(&p, b)); motiv.insert(format!("t{n}_{id}"), person::bal_fram(&p, b)); }
+                motiv.entry(format!("kf_{}_{}", fk(&p.dräkt), fk(&p.accent))).or_insert_with(|| person::kjol_fram(&p.dräkt, &p.accent)); motiv.entry(format!("ff_{}", fk(&p.hud))).or_insert_with(|| person::fot_fram(&p.hud));
                 let (r, ac, h) = (fk(&p.dräkt), fk(&p.accent), fk(&p.hud)); let (rm, hm) = (mala::morka(&p.dräkt, 0.8), mala::morka(&p.hud, 0.84));
                 motiv.entry(format!("k_{r}_{ac}")).or_insert_with(|| person::kjol(&p.dräkt, &p.accent)); motiv.entry(format!("n_{ac}")).or_insert_with(|| person::band(&p.accent));
                 motiv.entry(format!("a_{r}")).or_insert_with(|| person::arm(&p.dräkt)); motiv.entry(format!("a_{r}b")).or_insert_with(|| person::arm(&rm));

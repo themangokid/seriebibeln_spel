@@ -248,7 +248,8 @@ pub fn munform(c: char) -> u8 {
     }
 }
 
-pub struct Ansikte { pub mun: u8, pub blink: bool, pub min: i8 /* -1 rädd, 0, 1 sträng, 2 glad */, pub sover: bool }
+pub struct Ansikte { pub mun: u8, pub blink: bool, pub min: i8 /* -1 rädd, 0, 1 sträng, 2 glad */, pub sover: bool, /// blicken: bakåt/framåt och ner/upp (src/blick.rs)
+    pub oga: (i8, i8) }
 
 /// En avsmalnande kapsel (lem) som path-data.
 fn kapsel_d(d: &mut String, a: (f32, f32), b: (f32, f32), ra: f32, rb: f32) {
@@ -526,7 +527,7 @@ pub fn rita_ansikte(s: &mut String, har: &str, a: &Ansikte, lwl: f32) {
     // öga, ögonbryn
     if a.blink || a.sover { w!(s, r#"<path d="M4 -2Q6 -0.5 8 -2" fill="none"/>"#); }
     else {
-        w!(s, r##"<ellipse cx="6" cy="-2" rx="2.1" ry="2.5" fill="#fff" stroke-width="{}"/><circle cx="{}" cy="-1.8" r="1.2" fill="{KONTUR}" stroke="none"/>"##, N(lwl * 0.6), if a.min < 0 { "6.8" } else { "7" });
+        w!(s, r##"<ellipse cx="6" cy="-2" rx="2.1" ry="2.5" fill="#fff" stroke-width="{}"/><circle cx="{}" cy="{}" r="1.2" fill="{KONTUR}" stroke="none"/>"##, N(lwl * 0.6), if a.oga.0 < 0 { "5.1" } else if a.min < 0 { "6.8" } else { "7" }, match a.oga.1 { 1 => "-3", -1 => "-0.9", _ => "-1.8" });
     }
     let bryn = match a.min { -1 => "M3 -6L8 -7", 1 => "M3 -7L8 -5", 2 => "M3 -7Q6 -9 9 -7", _ => "M3 -6Q6 -7.5 9 -6" };
     w!(s, r#"<path d="{bryn}" fill="none" stroke="{har}" stroke-width="{}"/>"#, N(lwl * 1.2));
@@ -580,7 +581,7 @@ mod lagertest {
     #[test]
     fn ben_under_tunikan_arm_framfor() {
         let u = Utseende { docka: Default::default(), storlek: 1.0, hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
-        let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+        let a = Ansikte { mun: 7, blink: false, min: 0, sover: false, oga: (0, 0) };
         for k in [Klipp::Sta, Klipp::Ga, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Prostrera, Klipp::LiggaTillBords] {
             let mut s = String::new();
             rita_person(&mut s, &u, &klipp(k, 0.3, 0.2), 0.0, 0.0, 1.0, 1.0, &a, 0.0, 1.0);
@@ -597,7 +598,7 @@ mod lagertest {
     #[test]
     fn huvudet_foljer_zoomen_mjukt() {
         let u = Utseende { docka: Default::default(), storlek: 1.0, hud: "#111111", har: "#333333", frisyr: Frisyr::Kort, skagg: false, tunika: "#222222", mantel: None, balte: "#444444", trasor: false, alder: 0.3, huvud: Huvud::Bar, kvinna: false };
-        let a = Ansikte { mun: 7, blink: false, min: 0, sover: false };
+        let a = Ansikte { mun: 7, blink: false, min: 0, sover: false, oga: (0, 0) };
         let mut s = String::new();
         rita_huvud(&mut s, &u, 0.0, 0.0, 0.437, 1.0, 0.0, &a, 1.0);
         assert!(s.contains("scale(0.4370 0.4370)"), "{}", &s[..120]);

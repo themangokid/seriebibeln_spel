@@ -40,10 +40,13 @@ fn main() {
         let plan = spel::las::plan(bok);
         let mut n = [0usize; 4];
         let mut scener = 0;
+        let mut folkmassor = 0;
         let starter: Vec<usize> = (0..takter.len()).filter(|&k| k == 0 || matches!(takter[k].handlingar.first(), Some(H::Plats(_)))).collect();
         for (si, &k) in starter.iter().enumerate() {
             let slut = starter.get(si + 1).copied().unwrap_or(takter.len());
             let scen: &[Takt] = &takter[k..slut];
+            // läst för hand: vilka som är med är redan bestämt
+            if scen[0].hand.is_some() { continue; }
             let roller = spel::regi::scenens_roller(&takter, k);
             scener += 1;
             let ref_ = format!("{bok} {}:{}–{}:{}", scen[0].kap, scen[0].vers, scen[scen.len() - 1].kap, scen[scen.len() - 1].vers);
@@ -52,6 +55,7 @@ fn main() {
             let talare: Vec<String> = scen.iter().flat_map(|t| t.delar.iter().filter(|d| d.tal).map(|d| d.vem.clone())).collect();
             let i_plan: Vec<String> = scen.iter().flat_map(|t| plan.get(&(t.kap, t.vers)).map(|p| p.figurer.clone()).unwrap_or_default()).collect();
             let i_bild: Vec<Roll> = roller.iter().copied().filter(|r| matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) && spel::utseende::har_kropp(r.info().besk)).collect();
+            if roller.iter().any(|r| r.info().namn == "Folket") { folkmassor += 1; }
             let namn_i_bild: Vec<&str> = i_bild.iter().map(|r| r.info().namn).collect();
             let mut fel: Vec<(usize, String)> = vec![];
             // dubbel
@@ -90,6 +94,7 @@ fn main() {
             if std::env::var("SPARA").is_ok() { for t in scen { let s = format!("{:?} {:?}", t.handlingar, t.delar.iter().filter(|d| d.tal).map(|d| d.vem.as_str()).collect::<Vec<_>>()); if s.contains(&std::env::var("SPARA").unwrap()) { println!("  {}:{} {s} namn={:?}", t.kap, t.vers, t.namn); } } }
             if visa.is_some() { println!("{ref_} | i bild: {} | {}", namn_i_bild.join(", "), fel.iter().map(|(s, f)| format!("{} {f}", slag[*s])).collect::<Vec<_>>().join("; ")); }
         }
+        if std::env::var("FOLK").is_ok() { println!("FOLK {bok} {folkmassor} {scener}"); }
         per_bok.insert(bi, (bok.clone(), n, scener));
     }
     let tot: [usize; 4] = per_bok.values().fold([0; 4], |mut a, (_, n, _)| { for i in 0..4 { a[i] += n[i]; } a });

@@ -423,7 +423,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
         Slag::Svin => rigg::rita_svin(s, x, y, sc / 100.0, a.vand, a.fas * 2.0, a.vel.plan().len(), lw, a.ut.tunika),
         Slag::Person => {
             let pose = v.pose(i);
-            let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover || a.marke & 32 > 0 };
+            let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover || a.marke & 32 > 0, oga: a.oga };
             // under vändningen: smal men aldrig platt (minst 12 % bredd), sedan åt andra hållet
             let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
             // ritad kring (0, 0) och flyttad del för del: tunikan, manteln och huvudet blir samma form var figuren än står
@@ -1183,7 +1183,7 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     // (2026-12-09) på 3 mm när: en stilla figur som darrade en millimeter i fysiken ritades om i var fjärde bild
     for x in [a.pos.x, a.pos.y, a.pos.z] { ((x * 333.0).round() as i32).hash(&mut h); }
     for x in [a.vand, a.vand_vis, a.besatt, a.sjunker, a.stiger, slap_steg(a.slap)] { b(x).hash(&mut h); }
-    (a.mun, a.min).hash(&mut h);
+    (a.mun, a.min, a.oga, a.sida).hash(&mut h);
     (a.blink < 0.0, a.sover, a.marke, a.ombord.is_some(), b(v.golv_y(a.pos.x, a.pos.z))).hash(&mut h);
     h.finish()
 }
@@ -1305,13 +1305,13 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     }
     let lw = kontur(sc_q);
     let pose = v.pose(i);
-    let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover || a.marke & 32 > 0 };
+    let ans = Ansikte { mun: a.mun, blink: a.blink < 0.0, min: a.min, sover: a.sover || a.marke & 32 > 0, oga: a.oga };
     let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
     let slap = slap_steg(a.slap);
     let mut h = Fx(0);
     i.hash(&mut h); a.ut.nyckel().hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h); pose_nyckel(&pose, &mut h);
     for x in [sc_q, vv, slap] { x.to_bits().hash(&mut h); }
-    (a.mun, a.min, a.blink < 0.0, a.sover).hash(&mut h);
+    (a.mun, a.min, a.blink < 0.0, a.sover, a.oga, a.sida).hash(&mut h);
     let fnyckel = h.finish();
     FIGURER.with(|c| {
         let mut c = c.borrow_mut();

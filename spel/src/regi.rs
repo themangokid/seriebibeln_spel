@@ -1313,6 +1313,8 @@ fn scenen_fore(takter: &[Takt], k: usize) -> Option<usize> { (0..k).rev().find(|
 /// 1. "han/honom/hon/henne" innan scenen har nämnt någon = den som handlade sist i scenen före ("de gick ut till honom", Mark 1:5);
 /// 2. den som predikar, undervisar eller döper, eller talar utan att någon annan är i bild, har folket omkring sig.
 /// Bara berättande böcker och lagen: i psalmer, profetior och brev finns ingen scen att fylla.
+/// de fyra evangelierna: generella ändringar gäller inte dem ("ändra inte på något av evangelierna", 2026-12-23)
+pub fn evangelium(bok: &str) -> bool { matches!(bok, "MAT" | "MRK" | "LUK" | "JHN") }
 fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
     if std::env::var("UTAN_REPR").is_ok() { return; }
     let bok = BOK_NU.with(|b| b.borrow().clone());
@@ -1363,6 +1365,16 @@ fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
             j = f;
         }
     }
+    // bara de som texten, datan eller planen har där: den som regin bara har gissat ur ett verb kommer inte med (2026-12-23)
+    let gammal = std::env::var("UTAN_STRANG").is_ok();
+    if !evangelium(&bok) && !gammal {
+        let stod = |r: &Roll| handlar.contains(r) || r.info().alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ord.windows(aw.len()).any(|w| w == aw.as_slice()) }) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && (d.vem == r.info().namn || rost(&d.vem) == *r || d.vem.contains(r.info().namn))) || t.med.iter().flatten().any(|m| m == r) || t.namn.iter().any(|n| n.1 == r.info().namn));
+        // folkmassan: ordet ska stå i berättelsen, eller folket talar
+        const FOLK: &[&str] = &["folket", "folkskaran", "folkskaror", "folkmassan", "folkmassa", "folkskara", "skaran", "skaror", "menigheten", "församlingen", "folk", "invånarna", "männen", "alla", "många", "några", "somliga"];
+        let folk = ord.iter().any(|w| FOLK.contains(w)) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && Roll::ur_namn(&d.vem) == Some(Roll::Folket)));
+        let kvar: Vec<Roll> = ut.iter().copied().filter(|r| *r != Roll::Folket || folk).filter(|r| !matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) || stod(r)).collect();
+        if kvar.iter().any(|r| kropp(*r) || r.grupp()) { *ut = kvar; }
+    }
     let grupp = ut.iter().any(|r| r.grupp());
     let enskilda = ut.iter().filter(|r| kropp(**r)).count();
     const TILL_FOLKET: &[&str] = &["predikade", "predika", "undervisade", "undervisa", "lärde", "förkunnade", "döpte", "döptes", "döpas"];
@@ -1370,7 +1382,8 @@ fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
     // den som talar till Gud, eller Gud som talar till en ensam (Mose på berget), har inga åhörare
     let med_gud = ord.iter().any(|w| matches!(*w, "herren" | "gud" | "bad" | "bön" | "tänkte")) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && Roll::ur_namn(&d.vem).map(|r| !crate::utseende::har_kropp(r.info().besk)).unwrap_or(true)));
     let ensam_talare = enskilda == 1 && !med_gud && scen.iter().any(|t| t.delar.iter().any(|d| d.tal));
-    if !grupp && enskilda >= 1 && ((infor_folk && enskilda <= 3) || ensam_talare) { ut.push(Roll::Folket); }
+    // utanför evangelierna kommer folket bara när texten har dem där (ordet står där, eller någon undervisar): inte som åhörare åt den som är ensam
+    if !grupp && enskilda >= 1 && ((infor_folk && enskilda <= 3) || ensam_talare && (evangelium(&bok) || gammal)) { ut.push(Roll::Folket); }
 }
 /// de i scenen som inte nämns och som datan inte heller säger handlar: gissade, en representation (de får en liten ring ovanför sig)
 pub fn gissade_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
@@ -1606,6 +1619,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-3.0 + i as f32 * 1.4, 0.0, -2.5 - (i % 2) as f32)); r.larj.push(a); } }
             let folk = ["#9a6a4a", "#7a8a5a", "#b89a6a", "#6a5a7a", "#a87a4a", "#8a5a3a", "#5a6a7a"];
             if HAND.with(|h| h.get()) { if roller.contains(&Roll::Folket) { r.folket = stall_ut_folket(v, false); } }
+            else if !BOK_NU.with(|b| { let b = b.borrow(); b.is_empty() || evangelium(&b) }) { if roller.contains(&Roll::Folket) { r.folket = stall_ut_folket(v, false); } }
             else { for (i, t) in folk.iter().enumerate() {
                 let fr = [Frisyr::Kort, Frisyr::Lockig, Frisyr::Lang][i % 3];
                 let a = v.ny_aktor("Folket", Slag::Person, ut(["#c99a72", "#e0b48a", "#b98a62"][i % 3], ["#2a1e14", "#5a3a22", "#7a7a72"][i % 3], fr, i % 2 == 0, t, None, "#3a2a1e"), v3(-9.0 + i as f32 * 2.6, 0.0, 2.0 + (i % 3) as f32 * 1.2));
@@ -1667,7 +1681,7 @@ fn stall_ut_folket(v: &mut Varld, inne: bool) -> Vec<usize> {
     const MITT: f32 = 0.8;
     (0..if inne { 7 } else { 13 }).map(|i| {
         let besk = match i % 5 { 0 => "man, skägg", 1 | 3 => "kvinna", 2 => "man", _ => "man, barn" };
-        let u = crate::utseende::utseende_ur(besk, &format!("Folket#{i}")).unwrap();
+        let u = crate::utseende::utseende_ur(besk, &if BOK_NU.with(|b| { let b = b.borrow(); b.is_empty() || evangelium(&b) }) { format!("Folket#{i}") } else { let (k, vs) = SCEN_VERS.with(|s| s.get()); format!("Folket#{i}.{}", (k * 7 + vs) % 23) }).unwrap(); // andra ansikten i varje scen
         // turvis höger och vänster, tre rader djupt; barnen ett steg framför
         let (sida, j) = (if i % 2 == 0 { 1.0 } else { -1.0 }, (i / 2) as f32);
         let p = v3(MITT + sida * (1.9 + j * 0.62), 0.0, -1.9 - (i / 2 % 3) as f32 * 0.8 + if i % 5 == 4 { 0.7 } else { 0.0 });

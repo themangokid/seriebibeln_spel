@@ -96,3 +96,58 @@ pub fn svard() -> Vec<Form> { let y = |d: &str, farg: &str, k: f32| Form { p: ba
 /// foten: fotleden i (0, 0), tån längs +x 21; sandal
 pub fn fot(h: &str) -> Vec<Form> { let mut v = vec![f("M-5 -3Q-6.4 3.4 -4 5L20 5Q22.4 1.6 17 -0.6Q9 -2 4.4 -5Q0 -6.6 -5 -3Z", h, 0.85), f("M-5.6 3.6L22 3.6Q23 7 20 7L-4.6 7Q-6.4 6 -5.6 3.6Z", "#5E3C22", 0.7)]; v.extend(l("M3 -4.6Q6 0 5.6 4M10 -1.6Q12.6 1 12 4M-4.6 0Q0 -1.6 4.4 -0.6", "#5E3C22", 1.3)); v }
 pub fn vinge() -> Vec<Form> { let mut v = vec![]; for (i, (a, b)) in [(-62.0f32, 62.0f32), (-48.0, 70.0), (-32.0, 72.0), (-14.0, 64.0), (6.0, 50.0)].iter().enumerate().rev() { let (s, co) = a.to_radians().sin_cos(); let q = |x: f32, y: f32| -> P { (-(x * co - y * s) * U, (x * s + y * co) * U) }; let w = 7.0 - i as f32 * 0.4; let mut p = vec![]; for t in 0..=10 { let t = t as f32 / 10.0; p.push(q(t * b, -(t * 3.1416).sin() * w)); } for t in (1..10).rev() { let t = t as f32 / 10.0; p.push(q(t * b, (t * 3.1416).sin() * w)); } v.push(Form { p, farg: "#F7F1E2".into(), kontur: 0.9 * U, linje: 0.0, grupp: 0, opacitet: 1.0 }); } v.push(f("M5 -6Q-14 -16 -26 -20Q-22 -6 -8 6Q2 8 5 -6Z", "#FFFDF6", 0.9)); v }
+
+// ---- framifrån och bakifrån (2026-12-23): samma mått och färger som profilen, efter bibliotekets bilder rakt framifrån. Målas en gång per
+// person; spelet flyttar armarna, huvudet och ansiktet (src/docka.rs, rita_fram). Ansiktets rörliga delar ritas av spelet.
+/// huvudet: mitten i (0, 0), hakan vid 13
+pub fn huvud_fram(p: &Par, bak: bool) -> Vec<Form> {
+    let h = &p.har; let m = p.mall.as_str(); let kv = kvinna(p); let mut v = vec![];
+    if p.gloria { v.push(c(0.0, -1.0, 17.5, GULD, 0.8)); v.push(c(0.0, -1.0, 14.5, "#F3DC95", 0.0)); }
+    let lang = kv || p.langt;
+    if vuxen(p) { v.push(f("M0 -16.6Q-15.6 -16.4 -16 2Q-16.4 16 -18.6 28Q-9 32 0 30Q9 32 18.6 28Q16.4 16 16 2Q15.6 -16.4 0 -16.6Z", &morka(&p.sloja, 0.86), K)); }
+    if lang && !bak { let slut = if vuxen(p) { "M0 -14Q-12.4 -13 -12.6 0Q-13 16 -13 30Q-9.6 36 -5.6 31L-5 6L5 6L5.6 31Q9.6 36 13 30Q13 16 12.6 0Q12.4 -13 0 -14Z" } else { "M0 -14.6Q-12.8 -13.6 -13 0Q-13.6 12 -12 24Q-8 27 -5 23L-5 6L5 6L5 23Q8 27 12 24Q13.6 12 13 0Q12.8 -13.6 0 -14.6Z" }; v.push(f(slut, h, K)); v.extend(l("M-9.6 4Q-10.4 16 -9.4 28M9.6 4Q10.4 16 9.4 28", &morka(h, 0.62), 0.6)); }
+    if !lang { v.push(c(-10.2, 0.4, 2.4, &p.hud, 0.6)); v.push(c(10.2, 0.4, 2.4, &p.hud, 0.6)); }
+    if bak {
+        // bakifrån: håret eller slöjan täcker allt
+        v.push(f("M0 -15Q-11.8 -14.6 -11.6 -2Q-11.4 7 -7 11Q0 14 7 11Q11.4 7 11.6 -2Q11.8 -14.6 0 -15Z", if p.flint { &p.hud } else { h }, K));
+        if p.flint { v.push(f("M-11.2 0Q-10.6 8 -6.6 11Q0 13.6 6.6 11Q10.6 8 11.2 0Q0 6 -11.2 0Z", h, 0.6)); } else { v.extend(l("M-5 -12Q-7 -2 -5 9M4 -12.6Q6 -2 4.6 9", &morka(h, if lang { 0.62 } else { 1.5 }), 0.6)); }
+        if lang { v.push(f("M-11.4 -2Q-13.6 12 -12 28Q-5 34 0 31Q5 34 12 28Q13.6 12 11.4 -2Q0 6 -11.4 -2Z", h, K)); v.extend(l("M-6 4Q-7.6 18 -6 28M0 6Q0.6 18 0 29M6 4Q7.6 18 6 28", &morka(h, 0.62), 0.7)); }
+        if vuxen(p) { v.push(f("M0 -17Q-15.4 -16.6 -15.8 2Q-16.2 14 -18 27Q-8 32 0 29Q8 32 18 27Q16.2 14 15.8 2Q15.4 -16.6 0 -17Z", &p.sloja, K)); v.extend(l("M-8 -8Q-10 10 -10.6 27M8 -8Q10 10 10.6 27M0 -4Q0.8 12 0 27", &morka(&p.sloja, 0.66), 0.7)); }
+    } else {
+        v.push(f(if kv || m == "child" { "M-9.6 -4Q-10 -13 0 -13Q10 -13 9.6 -4Q9.8 4 6 8.8Q3 12.2 0 12.2Q-3 12.2 -6 8.8Q-9.8 4 -9.6 -4Z" } else { "M-9.8 -4Q-10.2 -13 0 -13Q10.2 -13 9.8 -4Q10 5 7.4 9.4Q4 13 0 13Q-4 13 -7.4 9.4Q-10 5 -9.8 -4Z" }, &p.hud, K));
+        v.extend(l("M-0.4 -1.6Q1.8 1.6 1.4 2.8Q0.4 3.8 -1.2 3.2", &morka(&p.hud, 0.62), 0.75));
+        if p.skagg {
+            v.push(f(if p.langt { "M-9.8 -1Q-10.4 9 -7 15Q-3 23 0 23Q3 23 7 15Q10.4 9 9.8 -1Q8.8 4.4 5.4 4.6Q0 3.4 -5.4 4.6Q-8.8 4.4 -9.8 -1Z" } else { "M-9.8 -1Q-10.4 8 -7.4 12Q-3.6 17 0 17Q3.6 17 7.4 12Q10.4 8 9.8 -1Q8.8 4.4 5.4 4.6Q0 3.4 -5.4 4.6Q-8.8 4.4 -9.8 -1Z" }, h, K));
+            v.push(f("M-3.4 6.2Q0 5.4 3.4 6.2Q2.8 9.2 0 9.4Q-2.8 9.2 -3.4 6.2Z", &morka(&p.hud, 0.9), 0.0)); v.extend(l("M-5.4 10Q-4 13.6 -2 15M5.4 10Q4 13.6 2 15", &morka(h, 0.62), 0.55)); }
+    }
+    match m {
+        _ if bak && !matches!(m, "king" | "queen" | "soldier" | "priest") => {}
+        "priest" => { if !bak { v.push(f("M-10.4 -3Q-10.6 -8 -9.6 -9L9.6 -9Q10.6 -8 10.4 -3Q9 -7 7.6 -8L-7.6 -8Q-9 -7 -10.4 -3Z", h, 0.5)); } v.push(f("M-11.8 -6.4Q-13 -20 0 -20.6Q13 -20 11.8 -6.4Q0 -10.6 -11.8 -6.4Z", "#F5EDDB", K)); v.extend(l("M-11.4 -10.4Q0 -15 11.4 -10.4M-9 -15Q0 -18.6 9 -15", "#BFB49C", 0.6)); if !bak { v.push(f("M-5 -12.6L5 -12.6L4.8 -8.8L-4.8 -8.8Z", GULD, 0.6)); } }
+        "soldier" => { v.push(f("M-2.6 -17Q-3.4 -29 0 -29.6Q3.4 -29 2.6 -17Z", "#A64236", K)); v.push(f(if bak { "M-12.4 8Q-14 -18.4 0 -19Q14 -18.4 12.4 8Q6 12 0 11.4Q-6 12 -12.4 8Z" } else { "M-12.4 8Q-14 -18.4 0 -19Q14 -18.4 12.4 8Q9.6 9.6 8 7Q8.8 -4 7.4 -6.4Q0 -9 -7.4 -6.4Q-8.8 -4 -8 7Q-9.6 9.6 -12.4 8Z" }, "#B98A3C", K)); v.extend(l("M-11.6 -8.6Q0 -13 11.6 -8.6", "#7E5B22", 0.8)); }
+        _ if vuxen(p) && !bak => { v.push(f("M0 -13.8Q-10.4 -13.8 -10.4 -1Q-9.6 2 -8.4 3Q-8 -6.6 0 -9.4Q8 -6.6 8.4 3Q9.6 2 10.4 -1Q10.4 -13.8 0 -13.8Z", h, K)); v.extend(l("M0 -13Q-5.6 -11 -7.8 -4M0 -13Q5.6 -11 7.8 -4", &morka(h, 1.5), 0.55));
+            v.push(f("M0 -17Q-15.4 -16.6 -15.8 2Q-16.2 14 -18.2 27Q-14 29.6 -11 28Q-11.6 12 -11 2Q-11 -12.8 0 -13.4Q11 -12.8 11 2Q11.6 12 11 28Q14 29.6 18.2 27Q16.2 14 15.8 2Q15.4 -16.6 0 -17Z", &p.sloja, K)); }
+        _ if bak => {}
+        "flicka" => { v.push(f("M0 -15Q-11.6 -14.8 -11.8 0Q-10.6 4 -9.4 4Q-9 -6 0 -8.6Q9 -6 9.4 4Q10.6 4 11.8 0Q11.6 -14.8 0 -15Z", h, K)); v.extend(l("M0 -13.6Q-6 -11.6 -8.6 -4M0 -13.6Q6 -11.6 8.6 -4", &morka(h, 1.5), 0.55)); }
+        _ if p.flint => { v.push(f("M-10.4 2Q-11.6 -4 -9.4 -8Q-8 -5 -8.4 1Z", h, 0.6)); v.push(f("M10.4 2Q11.6 -4 9.4 -8Q8 -5 8.4 1Z", h, 0.6)); v.extend(l("M-3 -11Q0 -11.8 3.4 -10.8", "#FFF1CC", 0.7)); }
+        _ => { v.push(f("M-10.4 0Q-13 -15.4 0 -15.4Q13 -15.4 10.4 0Q9.6 -5 7.8 -7.4Q0 -9.8 -7.8 -7.4Q-9.6 -5 -10.4 0Z", h, K)); v.extend(l("M-6.6 -11.6Q-1 -14 4 -12.6", &morka(h, 1.5), 0.6)); }
+    }
+    if matches!(m, "king" | "queen") { v.push(f("M-11.4 -9.4L-13.4 -22L-7 -16.8L0 -25L7 -16.8L13.4 -22L11.4 -9.4Q0 -13 -11.4 -9.4Z", GULD, K)); for (x, col) in [(-6.4, "#A64236"), (0.0, "#4F6E8C"), (6.4, "#A64236")] { v.push(c(x, -13.4, 1.35, col, 0.4)); } }
+    v
+}
+/// bålen: höften i (0, 0), nacken i (0, −51)
+pub fn bal_fram(p: &Par, bak: bool) -> Vec<Form> {
+    let r = &p.dräkt; let m = p.mall.as_str(); let kv = vuxen(p);
+    let mut v = vec![f(if kv { "M-13.4 4Q-10.4 -10 -10.6 -20Q-14.4 -28 -14 -38Q-13 -48.6 -5 -51L5 -51Q13 -48.6 14 -38Q14.4 -28 10.6 -20Q10.4 -10 13.4 4Q0 7.6 -13.4 4Z" } else { "M-14.4 4Q-15 -18 -16.6 -38Q-15 -49 -6 -51L6 -51Q15 -49 16.6 -38Q15 -18 14.4 4Q0 7.6 -14.4 4Z" }, r, K)];
+    v.extend(l(if kv && !bak { "M-9.6 -26.6Q-5.6 -23.4 -1.8 -26.4M1.8 -26.4Q5.6 -23.4 9.6 -26.6M-6 -16Q-6.6 -10 -6 -3M6 -16Q6.6 -10 6 -3" } else { "M-9 -32Q-8 -18 -9 -4M9 -32Q8 -18 9 -4" }, &morka(r, 0.66), 0.8));
+    match m {
+        "priest" => { v.push(f("M-12 1Q-12.6 -24 -10.6 -46L-4 -49.4L4 -49.4L10.6 -46Q12.6 -24 12 1Q0 4.4 -12 1Z", "#3E5FA0", 0.7)); if !bak { v.push(f("M-7.6 -40L7.6 -40L7.2 -19L-7.2 -19Z", GULD, 0.7)); for i in 0..3 { for j in 0..3 { v.push(c(-4.6 + i as f32 * 4.6, -35.6 + j as f32 * 6.0, 1.5, ["#A64236", "#4F6E8C", "#5E7B4B", "#F1E8D5", "#6B4B7A"][(i * 2 + j) % 5], 0.35)); } } } }
+        "soldier" => { v.push(f("M-14.4 -2Q-16 -22 -15 -41Q0 -34 15 -41Q16 -22 14.4 -2Q0 2 -14.4 -2Z", "#7E858A", 0.8)); v.extend(l("M-15 -30Q0 -25 15 -30M-15 -20Q0 -15 15 -20M-14.6 -10Q0 -5.4 14.6 -10M0 -36L0 0", "#4E555A", 0.7)); }
+        _ if p.mantel || matches!(m, "king" | "queen") => { v.push(f("M-16 -32Q-16.4 -46 -7 -51.4L7 -51.4Q16.4 -46 16 -32Q8 -38 0 -35.4Q-8 -38 -16 -32Z", &p.accent, K)); v.extend(l("M-9 -40Q0 -44 9 -40", &morka(&p.accent, 0.68), 0.7)); }
+        _ => { v.push(f(if bak { "M-6 -50.6Q0 -48 6 -50.6L7 -48Q0 -45 -7 -48Z" } else { "M-6.4 -50.6Q0 -42 6.4 -50.6L8 -48.4Q0 -38.4 -8 -48.4Z" }, &p.accent, 0.5)); }
+    }
+    let b = if kv { 13.6 } else { 14.8 }; v.push(f(&format!("M-{b} -5.4Q0 -1.6 {b} -5.4L{b} 1.8Q0 6 -{b} 1.8Z"), &p.accent, 0.85)); if !bak { v.push(f("M-8.4 1Q-10 12 -11 22L-5.6 23.4Q-4.4 12 -4 1.4Z", &p.accent, 0.7)); v.push(c(-6.4, 0.0, 3.0, &p.accent, 0.7)); } v
+}
+/// kjolen: midjan vid 0, fållen vid 60
+pub fn kjol_fram(r: &str, fall: &str) -> Vec<Form> { let mut v = vec![f("M-14 -2L14 -2Q17 28 19 58Q9 62.6 0 61.4Q-9 62.6 -19 58Q-17 28 -14 -2Z", r, K)]; v.push(Form { kontur: 0.0, ..f("M-18.2 51Q0 55.4 18.2 51L18.7 55.4Q0 60 -18.7 55.4Z", fall, 0.0) }); v.extend(l("M-8 6Q-11 28 -12.4 50M0 10Q0.8 30 0 52M8 6Q11 28 12.4 50", &morka(r, 0.64), 1.0)); v }
+/// foten framifrån: fotleden i (0, 0)
+pub fn fot_fram(h: &str) -> Vec<Form> { let mut v = vec![f("M-6.4 3.6Q-6.8 8 0 8.2Q6.8 8 6.4 3.6Z", "#5E3C22", 0.7), f("M-4.6 -4Q-6.6 1 -6 4.4Q0 6.8 6 4.4Q6.6 1 4.6 -4Q0 -5.6 -4.6 -4Z", h, 0.85)]; v.extend(l("M-5 -0.6Q0 2.4 5 -0.6M-5.6 2.8Q0 5 5.6 2.8", "#5E3C22", 1.3)); v }

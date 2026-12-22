@@ -64,6 +64,7 @@ fn vila(p: &Person, sak: Option<&Sak>, pose: &Pose) -> Pose {
 /// hela personen. Samma mått och tecken som rigg::rita_person; `tid` driver det som rör sig av sig själv (vingar, band)
 #[allow(clippy::too_many_arguments)]
 pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f32, y: f32, k: f32, vand: f32, a: &Ansikte, slap: f32, tid: f32, lw: f32) {
+    let sida = LAGE.with(|c| c.get().sida_syns); if sida > 0 { rita_fram(s, p, i_hand, &vila(p, i_hand, pose), x, y, k, vand, a, lw, sida == 2, tid); return; }
     let l: Leder = leder(&vila(p, i_hand, pose)); let vatten = LAGE.with(|c| c.get().vatten); let mut b = Bild { s, x, y, k, v: vand, yta: -1000.0 }; let ett = (1.0, 1.0);
     let bal = rikt(l.nacke, l.hoft); let hv = l.huvud_v.to_radians(); let hd = (-hv.sin(), -hv.cos());
     let (kors, krona) = LAGE.with(|c| (c.get().kors, c.get().krona)); if kors > 0.0 { rita_kors(&mut b, &l, kors, krona, lw); }
@@ -98,6 +99,37 @@ pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f3
         for (f, br) in [(KONTUR, 5.4f32), ("#6f7a3a", 3.8), ("#a8b060", 1.0)] { w!(b.s, r##"<path d="{d}" fill="none" stroke="{f}" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round"/>"##, N(br * k)); } b.s.push_str(crate::bild::DEL); }
     if kors > 0.0 || krona { rita_blod(&mut b, &l, kors > 0.0, krona, LAGE.with(|c| c.get().sida)); }
     if p.skold { if let Some(s) = sak("shield") { let q = lerp(l.armb[0], l.hand[0], 0.75); let kx = s.cm; b.del("i_shield", (q.0, q.1 - 68.0 * kx), (0.0, -1.0), (kx * 0.8 * PCM / E, kx * PCM / E)); } }
+}
+/// figuren rakt framifrån eller bakifrån: höjderna ur samma skelett som profilen; en arm som lyfts framåt blir kortare och går inåt
+#[allow(clippy::too_many_arguments)]
+fn rita_fram(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f32, y: f32, k: f32, vand: f32, a: &Ansikte, lw: f32, bak: bool, tid: f32) {
+    let l: Leder = leder(pose); let mut b = Bild { s, x, y, k, v: 1.0, yta: -1000.0 }; let ett = (1.0, 1.0); let ner = (0.0, -1.0); let hy = l.hoft.1; let ny = l.nacke.1; let hw = if p.kvinna { 13.2 } else { 15.4 };
+    if p.vingar { let sl = (tid * 2.2).sin() * 6.0; for v in [1.0f32, -1.0] { b.v = v; b.vinkel("vinge", (-3.0, ny - 10.0), 22.0 + sl, (0.92, 0.92)); } b.v = 1.0; }
+    if !p.mantel.is_empty() && !bak { b.del(&format!("m_{}", p.mantel), (-13.0, ny - 1.0), (-0.12, -1.0), (0.8, 0.92)); b.v = -1.0; b.del(&format!("m_{}", p.mantel), (-13.0, ny - 1.0), (-0.12, -1.0), (0.8, 0.92)); b.v = 1.0; }
+    for v in [-1.0f32, 1.0] { let q = (v * 6.6, l.fotled[if v < 0.0 { 1 } else { 0 }].1.clamp(4.0, 12.0)); b.del(&format!("s_{}", p.hud), (q.0, q.1 + 43.0), ner, ett); b.del(&format!("ff_{}", p.hud), q, ner, ett); }
+    let fall = 18.0; b.del(&format!("kf_{}_{}", p.drakt, p.accent), (0.0, hy), ner, (1.0, ((hy - fall) / 58.0).clamp(0.4, 1.3)));
+    // armarna: vinkeln i axeln och armbågen i profilen blir höjd här; bakifrån ligger de som är framför kroppen bakom den
+    let arm = |b: &mut Bild, i: usize| -> (f32, f32) { let v = if (i == 0) == (vand >= 0.0) { 1.0 } else { -1.0 }; let v = if bak { -v } else { v }; let (t, e) = (pose.arm[i][0].to_radians(), pose.arm[i][1].to_radians()); let f = t - e;
+        let q0 = (v * (hw - 1.4), ny - 6.0); let fram = |g: f32| g.sin().abs(); let q1 = (q0.0 + v * 29.0 * (0.12 + 0.2 * fram(t)), q0.1 - 29.0 * t.cos() * 0.96); // den som håller något håller det bredvid sig, så att ansiktet syns
+        let ut = i == 0 && i_hand.is_some() && !bak; let q2 = if ut { (q1.0 + v * 9.0, (q1.1 - 25.0 * f.cos() * 0.96).min(ny - 14.0)) } else { (q1.0 - v * 25.0 * (0.02 + 0.42 * fram(f)), q1.1 - 25.0 * f.cos() * 0.96) };
+        let (d1, d2) = (rikt(q0, q1), rikt(q1, q2)); let (l1, l2) = ((q1.0 - q0.0).hypot(q1.1 - q0.1), (q2.0 - q1.0).hypot(q2.1 - q1.1)); b.del(&format!("u_{}", p.hud), q1, d2, (1.0, (l2 / 25.0).clamp(0.45, 1.05))); b.del(&format!("a_{}", p.drakt), q0, d1, (1.0, (l1 / 29.0).clamp(0.5, 1.05))); q2 };
+    if bak { for i in 0..2 { arm(&mut b, i); } }
+    b.del(&format!("{}_{}", if bak { "tr" } else { "tf" }, p.id), (0.0, hy), ner, (1.0, ((ny - hy) / 51.0).clamp(0.8, 1.1)));
+    { let (p0, p1) = ((b.x, b.y - (ny - 3.0) * k), (b.x, b.y - (l.huvud.1 - 8.0) * k)); w!(b.s, r##"<path d="M{} {}L{} {}" stroke="{KONTUR}" stroke-width="{}"/><path d="M{} {}L{} {}" stroke="{}" stroke-width="{}"/>"##, N(p0.0), N(p0.1), N(p1.0), N(p1.1), N(9.0 * k + lw * 1.6), N(p0.0), N(p0.1), N(p1.0), N(p1.1), hex(p.hud), N(9.0 * k)); }
+    let lyft = if pose.hals < -8.0 { 1.4 } else { 0.0 }; let hc = (0.0, l.huvud.1 + lyft);
+    b.del(&format!("{}_{}", if bak { "hr" } else { "hf" }, p.id), hc, ner, ett);
+    if !bak { b.s.push_str(crate::bild::DEL); w!(b.s, r#"<g transform="matrix({} 0 0 {} {} {})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round">"#, N4(k), N4(k), N(x), N(y - hc.1 * k), N(lw / k)); ansikte_fram(b.s, p, a, vand, lw / k); b.s.push_str("</g>"); b.s.push_str(crate::bild::DEL);
+        for i in [1, 0] { let q = arm(&mut b, i); if i == 0 { if let Some(sk) = i_hand { hall(&mut b, sk, q, (0.0, -1.0)); } } } }
+    if p.skold && !bak { if let Some(sk) = sak("shield") { let kx = sk.cm; b.del("i_shield", (if vand >= 0.0 { -13.0 } else { 13.0 }, hy + 8.0 - 40.0 * kx), (0.0, -1.0), (kx * PCM / E, kx * PCM / E)); } }
+}
+/// ögonen, brynen och munnen framifrån (samma munformer och miner som i profil)
+fn ansikte_fram(s: &mut String, p: &Person, a: &Ansikte, vand: f32, l: f32) {
+    let dx = a.oga.0 as f32 * 0.35 * vand.signum(); let dy = match a.oga.1 { 1 => -1.0, -1 => 0.8, _ => 0.0 };
+    for v in [-1.0f32, 1.0] { let x = v * 4.3;
+        if a.blink || a.sover { w!(s, r#"<path d="M{} -1.6Q{} -0.2 {} -1.6" fill="none"/>"#, N(x - 2.0), N(x), N(x + 2.0)); } else { w!(s, r##"<ellipse cx="{}" cy="-1.8" rx="2.1" ry="2.4" fill="#fff" stroke-width="{}"/><circle cx="{}" cy="{}" r="1.25" fill="{KONTUR}" stroke="none"/>"##, N(x), N(l * 0.6), N(x + dx), N(-1.7 + dy)); if p.kvinna { w!(s, r##"<path d="M{} -2.8Q{} -5 {} -3.2" fill="none" stroke-width="{}"/>"##, N(x - 2.3), N(x), N(x + 2.3), N(l * 1.2)); } }
+        let (i, u) = match a.min { -1 => (-7.4, -6.0), 1 => (-4.8, -6.4), 2 => (-6.8, -6.8), _ => (-6.0, -6.0) }; w!(s, r#"<path d="M{} {}Q{} {} {} {}" fill="none" stroke="{}" stroke-width="{}"/>"#, N(x - v * 2.2), N(i), N(x), N((i + u) * 0.5 - 1.0), N(x + v * 2.4), N(u), hex(p.har), N(l * if p.kvinna { 0.9 } else { 1.3 })); }
+    if p.kvinna { for x in [-6.0, 6.0] { w!(s, r##"<ellipse cx="{}" cy="3.4" rx="3.2" ry="2.6" fill="url(#rodnad)" stroke="none"/>"##, x); } }
+    let lapp = p.kvinna && p.id != "girl"; s.push_str(match if a.sover { 7 } else { a.mun } { 0 => r#"<path d="M-2.4 7.4L2.4 7.4" fill="none"/>"#, 1 | 6 => r##"<path d="M-2.8 6.8Q0 8.2 2.8 6.8L2.6 7.8Q0 9.2 -2.6 7.8Z" fill="#5a2420"/>"##, 2 => r##"<path d="M-3 6.4Q0 7.2 3 6.4Q2.6 9 0 9.2Q-2.6 9 -3 6.4Z" fill="#5a2420"/>"##, 3 => r##"<path d="M-3 6Q0 6.8 3 6Q2.8 10.2 0 10.4Q-2.8 10.2 -3 6Z" fill="#5a2420"/>"##, 4 => r##"<ellipse cx="0" cy="7.8" rx="1.8" ry="2" fill="#5a2420"/>"##, 5 => r##"<ellipse cx="0" cy="7.6" rx="1.1" ry="1.2" fill="#5a2420"/>"##, _ if a.min >= 2 => r#"<path d="M-3.4 6.2Q0 9.6 3.4 6.2" fill="none"/>"#, _ if a.min < 0 => r#"<path d="M-2.6 8Q0 6.6 2.6 8" fill="none"/>"#, _ if lapp => r##"<path d="M-2.8 7Q-1 6.2 0 6.8Q1 6.2 2.8 7Q0 9.2 -2.8 7Z" fill="#b04a42" stroke="none"/>"##, _ => r#"<path d="M-2.8 7Q0 8.4 2.8 7" fill="none"/>"# });
 }
 /// korset bakom den korsfäste: stolpen från marken till över huvudet, tvärbjälken i händernas höjd, skylten (bara Jesus, Matt 27:37), blod på träet
 fn rita_kors(b: &mut Bild, l: &Leder, mark: f32, skylt: bool, lw: f32) {
@@ -211,8 +243,9 @@ pub fn ar_docka(u: &crate::rigg::Utseende) -> bool { vald(u.docka) != Docka::Ing
 /// det som inte finns i posen: saken i handen, tiden och djurets rörelse. Sätts före varje figur (satt_lage)
 #[derive(Clone, Copy, Default)] struct Lage { hand: Option<usize>, tid: f32, djur: DjurLage, /// vattenytan över fötterna (cm): det som är under syns inte
     vatten: f32, /// på korset: så långt under fötterna (cm) marken är; 0 = inte på korset. Och törnekronan
-    kors: f32, krona: bool, famn: bool, korset: bool, sida: bool, orm: bool }
-thread_local! { static LAGE: std::cell::Cell<Lage> = const { std::cell::Cell::new(Lage { hand: None, tid: 0.0, djur: DjurLage { fas: 0.0, fart: 0.0, tid: 0.0, bete: 0.0, flyger: 0.0, ligger: 0.0 }, vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false }) }; }
+    kors: f32, krona: bool, famn: bool, korset: bool, sida: bool, orm: bool, /// 0 profil, 1 framifrån, 2 bakifrån (src/blick.rs)
+    sida_syns: u8 }
+thread_local! { static LAGE: std::cell::Cell<Lage> = const { std::cell::Cell::new(Lage { hand: None, tid: 0.0, djur: DjurLage { fas: 0.0, fart: 0.0, tid: 0.0, bete: 0.0, flyger: 0.0, ligger: 0.0 }, vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false, sida_syns: 0 }) }; }
 /// spelets egna saker som dockorna kan hålla
 fn saknr(sort: &str) -> Option<usize> { let id = match sort { "kruka" => "jar", "korg" => "basket", "bröd" => "bread", s => s }; SAKER.iter().position(|s| s.id == id && s.grepp.is_some()) }
 /// ritas föremålet i dockans hand (och alltså inte för sig)?
@@ -221,7 +254,7 @@ pub fn i_handen(v: &crate::varld::Varld, f: usize) -> bool { let f = &v.foremal[
 pub fn satt_lage(v: &crate::varld::Varld, i: usize) -> u64 {
     let a = &v.aktorer[i]; let d = vald(a.ut.docka); if d == Docka::Ingen { return 0; }
     let buren = v.foremal.iter().find(|f| f.2 == Some(i)).and_then(|f| saknr(f.1)); let tid = ((v.tid + i as f32 * 0.37) * 15.0).round() / 15.0;
-    let mut l = Lage { hand: buren, tid: 0.0, djur: DjurLage::default(), vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false }; let fart = a.vel.plan().len();
+    let mut l = Lage { hand: buren, tid: 0.0, djur: DjurLage::default(), vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false, sida_syns: 0 }; let fart = a.vel.plan().len();
     match d {
         Docka::Person(p) => { let p = &PERSONER[p as usize]; if l.hand.is_none() && !p.sak.is_empty() && !a.sover && a.hallning < 2 { l.hand = SAKER.iter().position(|s| s.id == p.sak); } if p.vingar { l.tid = tid; } }
         Docka::Djur(n) => { let dj = &DJUR[n as usize]; let steg = 34.0 * dj.cm / 100.0 * 2.0 * a.ut.storlek; // ett varv i gången ≈ två steg
@@ -232,9 +265,10 @@ pub fn satt_lage(v: &crate::varld::Varld, i: usize) -> u64 {
     if let Docka::Person(_) = d { let dj = crate::dop::djup(a) * 100.0 / crate::utseende::langd(&a.ut); l.vatten = (dj / 1.5).round() * 1.5; if l.vatten > 0.0 { l.hand = None; } }
     if a.over == Some(crate::rigg::Klipp::Korsfast) { l.hand = None; l.kors = (a.pos.y * 100.0 / crate::utseende::langd(&a.ut)).max(1.0); l.krona = a.namn == "Jesus"; l.sida = a.marke & 2 > 0; }
     if a.marke & 1 > 0 { l.krona = true; } if a.marke & 8 > 0 { l.orm = true; l.hand = None; }
+    if a.sida > 0 && l.vatten == 0.0 && l.kors == 0.0 && !a.famn && !a.korset && a.marke & 25 == 0 { l.sida_syns = a.sida; }
     if a.famn { l.hand = None; l.famn = true; } if a.korset { l.hand = None; l.korset = true; }
     LAGE.with(|c| c.set(l)); use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new();
-    (l.hand, l.tid.to_bits(), l.vatten.to_bits(), l.kors.to_bits(), l.krona, l.famn, l.korset, l.sida, l.orm, format!("{:?}", d)).hash(&mut h); if matches!(d, Docka::Djur(_)) { let q = |x: f32| (x * 40.0).round() as i32; (q(l.djur.fas), q(l.djur.fart), l.djur.tid.to_bits(), q(l.djur.bete), q(l.djur.flyger), q(l.djur.ligger)).hash(&mut h); } h.finish() | 1
+    (l.hand, l.tid.to_bits(), l.vatten.to_bits(), l.kors.to_bits(), l.krona, l.famn, l.korset, l.sida, l.orm, l.sida_syns, format!("{:?}", d)).hash(&mut h); if matches!(d, Docka::Djur(_)) { let q = |x: f32| (x * 40.0).round() as i32; (q(l.djur.fas), q(l.djur.fart), l.djur.tid.to_bits(), q(l.djur.bete), q(l.djur.flyger), q(l.djur.ligger)).hash(&mut h); } h.finish() | 1
 }
 /// rigg::rita_person frågar här först: är figuren en docka ritas dockan
 #[allow(clippy::too_many_arguments)]
@@ -259,3 +293,6 @@ pub struct DockLage { pub nr: usize, /// sakerna som står fast: (läge, sak, st
     pub liv: Vec<(usize, crate::v3::V3, f32, f32)>, pub bak: String, pub fram: String }
 /// kulissens två lager som SVG (en gång per scen)
 pub fn kuliss(nr: usize) -> (String, String) { let s = &SCENER[nr]; let alla = drag::packa_upp(SCEN_BIN); let ta = |b: &str, n: usize| (0..n).filter_map(|j| alla.iter().find(|m| m.namn == format!("{b}_{}_{j}", s.id))).map(drag::motiv_svg).collect::<String>(); (ta("q", s.bak), ta("w", s.fram)) }
+
+/// prov (dockark fram): vilken sida nästa figur ritas från
+pub fn prova_sida(n: u8) { LAGE.with(|c| { let mut l = c.get(); l.sida_syns = n; c.set(l); }); }
