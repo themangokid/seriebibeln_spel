@@ -6,6 +6,8 @@ pub mod scen;
 pub mod webgl;
 pub mod regi;
 pub mod rigg;
+pub mod docka;
+pub mod dockscen;
 pub mod v3;
 pub mod verb;
 pub mod varld;
@@ -32,7 +34,7 @@ pub const KLAD_LOD: &[u8] = include_bytes!("../lib/klad_lod.bin");
 #[path = "../design/banor.rs"] pub mod banor;
 #[path = "../design/matprov.rs"] pub mod matprov_tabell;
 pub mod matprov;
-pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; pub mod gt_i_nt; pub mod handelser; }
+pub mod gen { pub mod manus; pub mod rollista; pub mod miljo; pub mod nivaer; pub mod karta; pub mod textsaker; pub mod egennamn; pub mod macula_subjekt; pub mod gt_i_nt; pub mod handelser; pub mod dockor; pub mod dockscener; }
 pub mod karta;
 
 use bild::{Bubbla, Textruta};
@@ -144,7 +146,7 @@ impl Spel {
         if let Some(m) = nivaer::MALLAR.iter().position(|m| m.bygge) { s.bygg_niva(m); }
         s
     }
-    pub fn rubrik(&self) -> String { if self.bana { return if self.niva.is_some() { "Övningsbana: klättra upp på taket".into() } else { "Övningsbana".into() }; } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
+    pub fn rubrik(&self) -> String { if let Some(d) = &self.v.dockscen { return docka::SCENER[d.nr].titel.into(); } if self.bana { return if self.niva.is_some() { "Övningsbana: klättra upp på taket".into() } else { "Övningsbana".into() }; } let t = &self.takter[self.k]; format!("{} {}:{}", bokens_namn(&self.bok), t.kap, t.vers) }
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
@@ -378,6 +380,7 @@ impl Spel {
     }
     fn steg(&mut self, dt: f32, snabb: bool) {
         self.tt += dt;
+        self.dock_steg(dt);
         // platsbyte: tona ut, bygg den nya platsen, tona in
         if let Some(p) = self.byte {
             self.tona = (self.tona + dt / 0.6).min(1.0);
@@ -464,6 +467,7 @@ impl Spel {
 
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
     pub fn kamera(&mut self, dt: f32) {
+        if self.v.dockscen.is_some() { self.dock_kamera(); return; }
         let mut intressanta: Vec<usize> = vec![];
         self.styr_t = (self.styr_t - dt).max(0.0);
         let foljer = self.styr_t > 0.0 && self.far_styras(self.valt);
@@ -663,7 +667,7 @@ impl Spel {
         &self.ut
     }
     /// allt som ritas många gånger finns en gång här: bokstäverna och miljöns symboler (gen/miljo.rs)
-    pub fn defs() -> String { format!("{}{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN), pensel::drag::symboler(KLAD_LOD)) }
+    pub fn defs() -> String { format!("{}{}{}{}{}", serieverk::text::alla_glyf_defs(), gen::miljo::SYMBOLER, pensel::symboler(&recept::alla(), recept::LJUS), pensel::drag::symboler(KLAD_EGYPTEN), pensel::drag::symboler(KLAD_LOD)) + &docka::symboler() }
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
@@ -811,6 +815,10 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn spela(pa: u32) { spel().spelar = pa != 0; }
 #[no_mangle] pub extern "C" fn valj() { spel().valj_nasta(); }
 #[no_mangle] pub extern "C" fn bana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_bana(w, h)); } }
+/// en av KLAD-scenerna (design/dockor.rs: SCENER)
+#[no_mangle] pub extern "C" fn dockscen(i: u32) { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_dockscen(w, h, i as usize)); } }
+/// inställningen KLAD-figurer i filmen
+#[no_mangle] pub extern "C" fn dockor_i_filmen(pa: u32) { docka::I_FILMEN.store(pa != 0, std::sync::atomic::Ordering::Relaxed); }
 #[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
 /// höger musknapp dragen (px): kameran följer musen åt motsatt håll, som när man drar i en karta
 #[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-60.0, 60.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 60.0) /* högre upp (var 12) */, s.kam_skjut.z); s.styr_t = s.styr_t.max(0.5); }

@@ -1216,7 +1216,7 @@ fn tid_ur_texten(takter: &mut [Takt]) {
 
 // ---------------- rollbesättning ----------------
 fn ut(hud: &'static str, har: &'static str, frisyr: Frisyr, skagg: bool, tunika: &'static str, mantel: Option<&'static str>, balte: &'static str) -> Utseende {
-    Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false }
+    Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false, docka: Default::default(), storlek: 1.0 }
 }
 /// `bat = usize::MAX` på platser utan båt. `ovriga`: alla andra roller i scenen (Petrus, fariséerna, kvinnan …).
 pub struct Rollista { pub jesus: usize, pub larj: Vec<usize>, pub mannen: Option<usize>, pub herdar: Vec<usize>, pub folket: Vec<usize>, pub svin: Vec<usize>, pub bat: usize, pub smabatar: Vec<usize>, pub ovriga: Vec<(Roll, Vec<usize>)> }
@@ -1533,7 +1533,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-34.0, 0.0, 0.0)); r.larj.push(a); }
             let mut alla = vec![r.jesus]; alla.extend(r.larj.iter());
             for (n, a) in alla.iter().enumerate() { let p = v.bat_plats(r.bat, if n == 0 { 0 } else { n + 1 }); v.aktorer[*a].ombord = Some((r.bat, p)); }
-            let mut man = Utseende { hud: "#b39278", har: "#1e1812", frisyr: Frisyr::Vild, skagg: true, tunika: "#6a5a48", mantel: None, balte: "#2e241a", trasor: true, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false };
+            let mut man = Utseende { hud: "#b39278", har: "#1e1812", frisyr: Frisyr::Vild, skagg: true, tunika: "#6a5a48", mantel: None, balte: "#2e241a", trasor: true, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false, docka: Default::default(), storlek: 1.0 };
             man.alder = 0.0;
             let m = v.ny_aktor("Mannen", Slag::Person, man, v3(13.5, 0.0, -1.2));
             v.aktorer[m].besatt = 1.0; v.aktorer[m].synlig = false; v.aktorer[m].vand = -1.0;

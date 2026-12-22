@@ -11,6 +11,7 @@ flate2 = "1"
 #[path = "../design/kontroller.rs"] mod kontroller;
 #[path = "../design/katalog.rs"] mod katalog;
 #[path = "../design/banor.rs"] mod banor;
+#[path = "../design/dockor.rs"] mod dockor;
 // SNABB=1 (dev/spela.rs): wasm utan länktidsoptimering (4–6 s i stället för 17 s efter en ändring) och manus bara om verk ändrats.
 // Det bygget är för att se och prova; bildtakten mäts på det vanliga bygget (kedjan).
 let snabb = env("SNABB").is_some();
@@ -201,6 +202,7 @@ let laddare: js::Tokens = quote! {
         function install_text() {
             document.getElementById("i_text").textContent = TEXTSTEG[textsteg][1];
             document.getElementById("i_auto").textContent = auto ? "på" : "av";
+            document.getElementById("i_klad").textContent = klad ? "på" : "av";
             document.getElementById("i_pek").textContent = document.body.classList.contains("pek") ? "på" : "av";
             document.getElementById("i_fps").textContent = document.getElementById("fps").style.display == "none" ? "av" : "på";
         }
@@ -219,6 +221,8 @@ let laddare: js::Tokens = quote! {
         panel.addEventListener("click", function (e) { if (e.target == panel) { stang_panel(); } });
         knapp("i_text", function () { satt_text_steg(textsteg + 1); install_text(); });
         knapp("i_auto", function () { auto = !auto; try { localStorage.setItem("auto", auto ? "1" : "0"); } catch (x) {} install_text(); });
+        var klad = true; try { klad = localStorage.getItem("klad") !== "0"; } catch (x) {} ex.dockor_i_filmen(klad ? 1 : 0);
+        knapp("i_klad", function () { klad = !klad; ex.dockor_i_filmen(klad ? 1 : 0); try { localStorage.setItem("klad", klad ? "1" : "0"); } catch (x) {} install_text(); });
         knapp("i_pek", function () { document.getElementById("peklage").click(); install_text(); });
         knapp("i_fps", function () { document.getElementById("matare").click(); install_text(); });
         knapp("i_hel", function () { document.getElementById("helskarm").click(); });
@@ -277,6 +281,7 @@ let laddare: js::Tokens = quote! {
         document.getElementById("red_skicka").addEventListener("click", function (e) { ex.red_text(); red_ut.value = text(); red_ut.select(); if (navigator.clipboard) { navigator.clipboard.writeText(red_ut.value).catch(function () {}); } e.target.blur(); });
         document.getElementById("ovning").addEventListener("click", function () { meny.style.display = "none"; ex.bana(); fyll_kapitel(); spela(false); bana = true; });
         document.querySelectorAll("#meny button[data-bana]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; ex.bana_ur(parseInt(b.getAttribute("data-bana"))); fyll_kapitel(); spela(false); bana = true; }); });
+        document.querySelectorAll("#meny button[data-scen]").forEach(function (b) { b.addEventListener("click", function () { titel_bort(); meny.style.display = "none"; ex.dockscen(parseInt(b.getAttribute("data-scen"))); fyll_kapitel(); spela(false); bana = true; }); });
         document.getElementById("ovning_klattra").addEventListener("click", function () { meny.style.display = "none"; ex.klatterbana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
         window.addEventListener("blur", slapp_alla);
@@ -630,6 +635,7 @@ let sida = html! {
                     div class="rad" { span { "Textstorlek i bilden" } button id="i_text" { "normal" } }
                     div class="rad" { span { "Spela av sig själv när en bok öppnas" } button id="i_auto" { "på" } }
                     div class="rad" { span { "Pekskärmskontroller" } button id="i_pek" { "byt" } }
+                    div class="rad" { span { "KLAD-målade figurer i filmen" } button id="i_klad" { "på" } }
                     div class="rad" { span { "Visa bildtakt (F)" } button id="i_fps" { "av" } }
                     div class="rad" { span { "Helskärm" } button id="i_hel" { "⛶" } }
                     p class="not" { "Inställningarna sparas i webbläsaren." }
@@ -660,6 +666,9 @@ let sida = html! {
                     div { h2 { "Gamla testamentet" } div class="bocker" { @for (kod, namn) in gt_bocker { button data-bok=(kod) { (namn) } } } }
                     div { h2 { "Nya testamentet" } div class="bocker" { @for (kod, namn) in nt_bocker { button data-bok=(kod) { (namn) } } } }
                 }
+                details { summary { "KLAD-scener: 85 scener att spela i" }
+                    p class="styr" { "Gå, hoppa och ta upp saker som vanligt. Tab byter figur – också till djuren. Hjulet zoomar in." }
+                    div class="ova" { @for (i, (_, namn)) in dockor::SCENER.iter().enumerate() { button data-scen=(i) { (namn) } } } }
                 details { summary { "Kortkommandon" }
                     p class="styr" { "Spelet går av sig självt; du kan när som helst ta en figur och gå omkring (Jesus kan inte väljas)." }
                     p class="styr" { "En figur är vald från början (aldrig Jesus) · Tab: välj en annan · Esc: släpp figuren · T: textstorlek · " (hjalp) " · hjulet eller +/−: zooma · Enter: nästa · P: paus · PgUp/PgDn: kapitel · M: karta" }

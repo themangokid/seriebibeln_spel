@@ -51,6 +51,7 @@ pub const DEL: &str = "<!--del-->";
 fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
+    if v.dockscen.is_some() { return rita_dockscen(v, k, bubblor, tona); }
     let mut s = String::with_capacity(120_000);
     cache_ny_bild(); poster_ny_bild();
     let mut t_m = Matt::ny();
@@ -199,7 +200,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if v.plats == Plats::Gerasa { for (x, z, r) in [(12.0, -3.0, 1.6), (15.5, -4.5, 2.0), (9.0, -5.5, 1.3)] { lista.push((k.djup(v3(x, 0.0, z + r * 0.6)), D::Grav(x, z, r))); } }
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
-    for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
+    for (i, f) in v.foremal.iter().enumerate() { if crate::docka::i_handen(v, i) { continue; } lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
     for &(sort, x, z, st) in &v.textsaker { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
@@ -287,7 +288,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     // ---- kända personer: en mindre, ljus pil och namnet ovanför (Jesu pil är större och gyllene) ----
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn)) {
-        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98, a.pos.z)) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98 * crate::utseende::langd(&a.ut).max(1.0), a.pos.z)) {
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
             let fs = (0.12 * sc).clamp(9.0, 15.0);
@@ -349,6 +350,27 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     mat(4, &mut t_m);
     s
 }
+/// en dockscen: KLAD:s kuliss, figurerna och sakerna efter djup, och det som står framför
+fn rita_dockscen(v: &Varld, k: &Kamera, bubblor: &[Bubbla], tona: f32) -> String {
+    let mut s = String::with_capacity(120_000); cache_ny_bild(); poster_ny_bild(); let dl = v.dockscen.as_ref().unwrap(); let (w_, h_) = (k.w, k.h);
+    let u = k.f / (crate::docka::PXM * crate::docka::DJUP); let (ox, oy) = (w_ / 2.0 - 800.0 * u + k.skak.0, k.hor - crate::docka::HZ * u + k.skak.1); let e = u / crate::docka::SCEN_E;
+    w!(s, r##"<rect width="{}" height="{}" fill="#1b1613"/>"##, N(w_), N(h_)); s.push_str(DEL);
+    w!(s, r##"<g transform="matrix({e:.5} 0 0 {e:.5} {} {})">{}</g>"##, N(ox), N(oy), dl.bak); s.push_str(LAGER);
+    enum D { A(usize), F(usize), S(usize) } let mut l: Vec<(f32, D)> = vec![];
+    for (i, a) in v.aktorer.iter().enumerate() { if a.synlig { l.push((k.djup(a.pos), D::A(i))); } } for (i, f) in v.foremal.iter().enumerate() { if !crate::docka::i_handen(v, i) { l.push((k.djup(f.0), D::F(i))); } } for (i, f) in dl.saker.iter().enumerate() { l.push((k.djup(f.0) + 0.001, D::S(i))); }
+    l.sort_by(|a, b| b.0.total_cmp(&a.0));
+    for (_, d) in &l { s.push_str(DEL); match d {
+        D::A(i) => { if !(gl_lage_pa() && rita_aktor_gl(&mut s, v, k, *i)) { rita_aktor(&mut s, v, k, *i); } }
+        D::F(i) => { let f = &v.foremal[*i]; if let Some((x, y, sc)) = k.proj(f.0) { crate::docka::rita_foremal(&mut s, f.1, x, y, sc); } }
+        D::S(i) => { let f = &dl.saker[*i]; if let Some((x, y, sc)) = k.proj(f.0) { crate::docka::rita_sak(&mut s, &crate::docka::SAKER[f.1], x, y, sc / 100.0 * f.2, if f.3 { -1.0 } else { 1.0 }, f.4); } }
+    } }
+    s.push_str(DEL); if !dl.fram.is_empty() { w!(s, r##"<g transform="matrix({e:.5} 0 0 {e:.5} {} {})">{}</g>"##, N(ox), N(oy), dl.fram); } s.push_str(DEL);
+    // den man styr: en liten pil över huvudet
+    if let Some((x, y, sc)) = v.aktorer.iter().find(|a| a.namn == "Jesus" && a.synlig).and_then(|a| k.proj(v3(a.pos.x, a.pos.y + 2.05 * crate::utseende::langd(&a.ut), a.pos.z))) { let r = (0.13 * sc).clamp(4.0, 16.0); w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="1.5" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y)); }
+    s.push_str(LAGER); for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
+    crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed); if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
+    s
+}
 fn blanda_rgb(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (f32, f32, f32) { (lerp(a.0 as f32, b.0 as f32, t), lerp(a.1 as f32, b.1 as f32, t), lerp(a.2 as f32, b.2 as f32, t)) }
 
 /// konturens tjocklek i px för en skala (px per meter): växer långsamt med storleken (ingen extremt tjock kontur i närbild)
@@ -357,9 +379,9 @@ pub fn kontur(sc: f32) -> f32 { (0.9 + sc.sqrt() * 0.16).clamp(1.0, 3.4) }
 pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     let a = &v.aktorer[i];
     let Some((x, y, sc)) = k.proj(a.pos) else { return };
-    let lw = kontur(sc);
+    let lw = kontur(sc); crate::docka::satt_lage(v, i);
     // skugga på marken (ljuset från vänster: skuggan åt höger)
-    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 {
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 && !a.svavar {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         // (2026-12-09) en egen del kring (0, 0), flyttad: samma skugga när figuren eller kameran rör sig (WebGL sparar formen)
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(0.5 * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
@@ -1044,7 +1066,7 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     let a = &v.aktorer[i];
     let mut h = Fx(0);
     let b = |x: f32| x.to_bits();
-    i.hash(&mut h);
+    i.hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h);
     if a.slag == Slag::Person {
         let p = v.pose(i);
         for x in [p.hx, p.hy, p.kropp, p.hals, p.rot, p.gang] { b(x).hash(&mut h); }
@@ -1165,7 +1187,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let sc_q = 1.06f32.powf((sc.ln() / 1.06f32.ln()).round());
     let f = sc / sc_q;
     // skuggan (i samma steg; resten i matrisen)
-    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) {
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && !a.svavar {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) {
             let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc_q), N(0.13 * sc_q));
@@ -1180,7 +1202,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
     let slap = slap_steg(a.slap);
     let mut h = Fx(0);
-    i.hash(&mut h); pose_nyckel(&pose, &mut h);
+    i.hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h); pose_nyckel(&pose, &mut h);
     for x in [sc_q, vv, slap] { x.to_bits().hash(&mut h); }
     (a.mun, a.min, a.blink < 0.0, a.sover).hash(&mut h);
     let fnyckel = h.finish();
