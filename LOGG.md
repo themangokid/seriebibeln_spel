@@ -276,6 +276,8 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-22
 
+- Han sa ja: `funktion/klad-dockor` ihopslagen med `kandidat-till-main`; filmen behåller KLAD-figurerna. Kontrollen `markusfritt` grön igen (tre lika rader blev en funktion, taket orört).
+
 - Sidospår, gren `funktion/klad-dockor`: hela inspirationszippen omritad av KLAD och rörlig. 102 personer på spelets skelett (alla
   rörelser), 57 djur med egna ben, huvud, svans och vingar, 105 saker (31 går att hålla), 85 scener som banor (614 levande figurer, 0 okända).
   `gen/dockor.rs` (47 s), `gen/dockscener.rs` (54 s), måtten i `design/dockor.rs`, `src/docka.rs`, `src/dockscen.rs`, provet `dev/dockor.rs`.
