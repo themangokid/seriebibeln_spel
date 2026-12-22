@@ -726,14 +726,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	30	122									Jesus						ort_osaker
 15	31	122									Jesus			Over(Fadern,None) Vand(Fadern,Mannen) Over(Fadern,Some(Rora))			ort_osaker
 15	32	122									Jesus			Min(Fadern,0) Over(Fadern,Some(BeLyft)) Min(Mannen,0)			ort_osaker
-16	1	123	palats	F läst för hand	?Jerusalem	?	dag	F	Jesus,Mannen,Förvaltaren,Männen,Tjänaren	P	Jesus			Stall(Jesus,-3.4,0.6) Stall(Mannen,0.0,0.0) Stall(Förvaltaren,3.4,0.2) Stall(Tjänaren,1.4,-0.3) Stall(Männen,6.0,0.2) Vand(Tjänaren,Mannen) Over(Tjänaren,Some(Peka))			ort_osaker
-16	2	123									Jesus			Min(Mannen,1) Over(Mannen,Some(Vinka)) GaTill(Förvaltaren,Mannen,1.8,false) Min(Förvaltaren,-1)			ort_osaker
-16	3	123									Jesus			GaBort(Mannen) Stall(Förvaltaren,3.4,0.2) Over(Förvaltaren,Some(Rad))			ort_osaker
-16	4	123									Jesus			Over(Förvaltaren,None) Min(Förvaltaren,0) Over(Förvaltaren,Some(Peka))			ort_osaker
-16	5	123									Jesus			Visa(Männen) Vand(Förvaltaren,Männen) Vand(Männen,Förvaltaren)			ort_osaker
-16	6	123									Jesus	amfora*3,brev*1		Over(Förvaltaren,Some(Ge)) Over(Männen,Some(Ta))			ort_osaker
-16	7	123									Jesus	säd*3		Vand(Förvaltaren,Männen) Over(Förvaltaren,Some(Ge)) Over(Männen,Some(Ta))			ort_osaker
-16	8	123									Jesus		Mannen	Anlander(Mannen) Min(Mannen,0) Vand(Mannen,Förvaltaren) Over(Mannen,Some(Vinka))			ort_osaker
+16	1	123	palats	F läst för hand	?Jerusalem	?	dag	F	Jesus,Mannen,Förvaltaren,Männen,Tjänaren	P	Jesus			Stall(Jesus,-3.4,0.6) Stall(Mannen,0.0,0.0) Stall(Förvaltaren,3.4,0.2) Stall(Tjänaren,1.4,-0.3) Stall(Männen,6.0,0.2) Vand(Tjänaren,Mannen) Over(Tjänaren,Some(Peka))		Förvaltaren:nämnd	ort_osaker,forslag
+16	2	123									Jesus			Min(Mannen,1) Over(Mannen,Some(Vinka)) GaTill(Förvaltaren,Mannen,1.8,false) Min(Förvaltaren,-1)		Förvaltaren:nämnd	ort_osaker,forslag
+16	3	123									Jesus			GaBort(Mannen) Stall(Förvaltaren,3.4,0.2) Over(Förvaltaren,Some(Rad))		Förvaltaren:nämnd	ort_osaker,forslag
+16	4	123									Jesus			Over(Förvaltaren,None) Min(Förvaltaren,0) Over(Förvaltaren,Some(Peka))		Förvaltaren:nämnd	ort_osaker,forslag
+16	5	123									Jesus			Visa(Männen) Vand(Förvaltaren,Männen) Vand(Männen,Förvaltaren)		Förvaltaren:nämnd	ort_osaker,forslag
+16	6	123									Jesus	amfora*3,brev*1		Over(Förvaltaren,Some(Ge)) Over(Männen,Some(Ta))		Förvaltaren:nämnd	ort_osaker,forslag
+16	7	123									Jesus	säd*3		Vand(Förvaltaren,Männen) Over(Förvaltaren,Some(Ge)) Over(Männen,Some(Ta))		Förvaltaren:nämnd	ort_osaker,forslag
+16	8	123									Jesus		Mannen	Anlander(Mannen) Min(Mannen,0) Vand(Mannen,Förvaltaren) Over(Mannen,Some(Vinka))		Förvaltaren:nämnd	ort_osaker,forslag
 16	9	124	stad	F läst för hand	?Jerusalem	?	dag	F	Jesus,Lärjungarna,Fariséerna	P	Jesus			Stall(Fariséerna,7.0,-0.4) Vand(Jesus,Lärjungarna)			ort_osaker
 16	10	124									Jesus						ort_osaker
 16	11	124									Jesus						ort_osaker
@@ -748,15 +748,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 16	20	125									Jesus			Visa(Lasarus) Over(Lasarus,Some(Ligga)) Min(Lasarus,-1)			ort_osaker
 16	21	125									Jesus	hund*2		Over(Lasarus,Some(Be)) Over(Lasarus,Some(Ligga))			ort_osaker
 16	22	125									Jesus			Visa(Änglarna) GaTill(Änglarna,Lasarus,0.8,false) Over(Änglarna,Some(Ta)) Paus(1.0) Goms(Lasarus) Upptas(Änglarna) Paus(2.0) Over(Mannen,Some(Ligga)) Paus(1.0) Goms(Mannen)			ort_osaker
-16	23	126	öken	F läst för hand	?Jerusalem	?	kväll/natt	F	Jesus,Mannen,Abraham,Lasarus	P	Jesus			Stall(Jesus,-3.6,0.7) Stall(Mannen,0.0,0.2) Stall(Abraham,6.5,-0.8) Stall(Lasarus,7.8,-0.8) Lagg("eld",-1.0,-0.5) Lagg("eld",1.0,-0.5) Lagg("eld",0.2,-1.0) Min(Mannen,-1) Over(Mannen,Some(Knaboja))			ort_osaker
-16	24	126									Jesus			Over(Mannen,Some(Skrika)) Vand(Mannen,Abraham)			ort_osaker
-16	25	126									Jesus			Vand(Abraham,Mannen)			ort_osaker
-16	26	126									Jesus			Over(Abraham,Some(Stota))			ort_osaker
-16	27	126									Jesus			Over(Mannen,Some(Be))			ort_osaker
-16	28	126									Jesus						ort_osaker
-16	29	126									Jesus			Vand(Abraham,Mannen)			ort_osaker
-16	30	126									Jesus			Over(Mannen,Some(Skrika))			ort_osaker
-16	31	126									Jesus			Over(Abraham,Some(Peka))			ort_osaker
+16	23	126	öken	F läst för hand	?Jerusalem	?	kväll/natt	F	Jesus,Mannen,Abraham,Lasarus	P	Jesus			Stall(Jesus,-3.6,0.7) Stall(Mannen,0.0,0.2) Stall(Abraham,6.5,-0.8) Stall(Lasarus,7.8,-0.8) Lagg("eld",-1.0,-0.5) Lagg("eld",1.0,-0.5) Lagg("eld",0.2,-1.0) Min(Mannen,-1) Over(Mannen,Some(Knaboja))		Abraham:nämnd	ort_osaker,forslag
+16	24	126									Jesus			Over(Mannen,Some(Skrika)) Vand(Mannen,Abraham)		Abraham:nämnd	ort_osaker,forslag
+16	25	126									Jesus			Vand(Abraham,Mannen)		Abraham:nämnd	ort_osaker,forslag
+16	26	126									Jesus			Over(Abraham,Some(Stota))		Abraham:nämnd	ort_osaker,forslag
+16	27	126									Jesus			Over(Mannen,Some(Be))		Abraham:nämnd	ort_osaker,forslag
+16	28	126									Jesus					Abraham:nämnd	ort_osaker,forslag
+16	29	126									Jesus			Vand(Abraham,Mannen)		Abraham:nämnd	ort_osaker,forslag
+16	30	126									Jesus			Over(Mannen,Some(Skrika))		Abraham:nämnd	ort_osaker,forslag
+16	31	126									Jesus			Over(Abraham,Some(Peka))		Abraham:nämnd	ort_osaker,forslag
 17	1	127	väg	F läst för hand	Jerusalem	P	dag	F	Jesus,Lärjungarna	P	Jesus			Vand(Jesus,Lärjungarna)			
 17	2	127									Jesus	kvarnsten*1		Over(Jesus,Some(Peka))			
 17	3	127									Jesus						
@@ -803,14 +803,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	7	132									Jesus						
 18	8	132									Jesus						
 18	9	133	stad	F läst för hand	Jerusalem	P	dag	F	Jesus,Fariséerna,Folket	P				Stall(Fariséerna,2.0,-0.2) Vand(Jesus,Fariséerna)			
-18	10	134	templet	F läst för hand	Jerusalem	P	dag	F	Jesus,Farisén,Publikanerna	P	Jesus		Farisén,Publikanerna	Stall(Jesus,-4.0,0.7) Stall(Farisén,0.0,0.0) Stall(Publikanerna,5.4,0.6) Anlander(Farisén) Anlander(Publikanerna)			
-18	11	134									Jesus			Over(Farisén,Some(BeLyft)) Paus(1.5) Over(Farisén,Some(Peka))			
-18	12	134									Jesus			Over(Farisén,Some(BeLyft))			
-18	13	134									Jesus			Over(Publikanerna,Some(Rad)) Over(Publikanerna,Some(Knaboja)) Over(Publikanerna,Some(Rad))			
-18	14	134									Jesus			Over(Publikanerna,None) GaBort(Publikanerna)			
-18	15	135	stad	F läst för hand	Jerusalem	P	dag	F	Jesus,Lärjungarna,Kvinnorna,Barnen	P			Kvinnorna,Barnen	Anlander(Kvinnorna) Anlander(Barnen) Famn(Kvinnorna,true) GaTill(Kvinnorna,Jesus,1.8,false) Vand(Lärjungarna,Kvinnorna) Over(Lärjungarna,Some(Befalla))			
-18	16	135									Jesus			Vand(Jesus,Lärjungarna) Over(Jesus,Some(Vinka)) GaTill(Barnen,Jesus,0.8,false) Over(Jesus,Some(Rora))			
-18	17	135									Jesus						
+18	10	134	templet	F läst för hand	Jerusalem	P	dag	F	Jesus,Farisén,Publikanerna	P	Jesus		Farisén,Publikanerna	Stall(Jesus,-4.0,0.7) Stall(Farisén,0.0,0.0) Stall(Publikanerna,5.4,0.6) Anlander(Farisén) Anlander(Publikanerna)		Farisén:nämnd	forslag
+18	11	134									Jesus			Over(Farisén,Some(BeLyft)) Paus(1.5) Over(Farisén,Some(Peka))		Farisén:nämnd	forslag
+18	12	134									Jesus			Over(Farisén,Some(BeLyft))		Farisén:nämnd	forslag
+18	13	134									Jesus			Over(Publikanerna,Some(Rad)) Over(Publikanerna,Some(Knaboja)) Over(Publikanerna,Some(Rad))		Farisén:nämnd	forslag
+18	14	134									Jesus			Over(Publikanerna,None) GaBort(Publikanerna)		Farisén:nämnd	forslag
+18	15	135	stad	F läst för hand	Jerusalem	P	dag	F	Jesus,Lärjungarna,Kvinnorna,Barnen	P			Kvinnorna,Barnen	Anlander(Kvinnorna) Anlander(Barnen) Famn(Kvinnorna,true) GaTill(Kvinnorna,Jesus,1.8,false) Vand(Lärjungarna,Kvinnorna) Over(Lärjungarna,Some(Befalla))		Barnen:nämnd	forslag
+18	16	135									Jesus			Vand(Jesus,Lärjungarna) Over(Jesus,Some(Vinka)) GaTill(Barnen,Jesus,0.8,false) Over(Jesus,Some(Rora))		Barnen:nämnd	forslag
+18	17	135									Jesus					Barnen:nämnd	forslag
 18	18	136	väg	F läst för hand	Jerusalem	P	dag	F	Jesus,Petrus,Lärjungarna,Folket,Den rike unge mannen	P	Den rike unge mannen		Den rike unge mannen	Anlander(Denrikeungemannen) GaTill(Denrikeungemannen,Jesus,1.8,false)			
 18	19	136									Jesus			Vand(Jesus,Denrikeungemannen)			
 18	20	136									Jesus						

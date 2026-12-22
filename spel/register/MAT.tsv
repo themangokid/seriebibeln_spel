@@ -34,18 +34,18 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	8	3			Betlehem	P					Herodes den store			Over(Herodesdenstore,Some(Peka))			
 2	9	4	väg	F läst för hand	Betlehem	P	kväll/natt	F	De vise männen	P			De vise männen	Stjarna(true) Stall(Devisemännen,0.0,0.0) Anlander(Devisemännen) Vanta(Devisemännen) Over(Devisemännen,Some(Peka))			
 2	10	4												Min(Devisemännen,0) Over(Devisemännen,Some(BeLyft))			
-2	11	5	hus	F läst för hand	Betlehem	P	kväll/natt	F	Maria,Josef,De vise männen	P		pengar*1,rökelsekar*1,kista*1	De vise männen	Stjarna(true) Stall(Maria,2.4,0.0) Stall(Josef,3.8,-0.6) Stall(Devisemännen,0.0,0.3) Famn(Maria,true) Anlander(Devisemännen) Vand(Maria,Devisemännen) Over(Devisemännen,Some(Ge)) Paus(2.0) Over(Devisemännen,Some(Knaboja))		Herodes den store:död	forslag
-2	12	5												Over(Devisemännen,None) GaBort(Devisemännen)		Herodes den store:död	forslag
-2	13	6	hus	F läst för hand	Betlehem	P	kväll/natt	F	Maria,Josef,Ängeln	P	Ängeln			Stall(Maria,3.0,-0.4) Over(Maria,Some(SittaMark)) Famn(Maria,true) Stall(Josef,0.0,0.0) Sova(Josef,true) Stall(Ängeln,-2.0,0.4) Visa(Ängeln) Vand(Ängeln,Josef) Over(Ängeln,Some(Peka))		Herodes den store:död	forslag
-2	14	7	väg	F läst för hand	Egypten	P	kväll/natt	F	Maria,Josef	P			Josef,Maria	Famn(Maria,true) Stall(Josef,1.4,0.0) Stall(Maria,0.0,0.3) Anlander(Josef) Anlander(Maria)		Herodes den store:död	forslag
-2	15	7					dag	F						Ljus(0.0) Stall(Josef,9.0,0.0) Stall(Maria,7.6,0.3)		Herodes den store:död	forslag
+2	11	5	hus	F läst för hand	Betlehem	P	kväll/natt	F	Maria,Josef,De vise männen	P		pengar*1,rökelsekar*1,kista*1	De vise männen	Stjarna(true) Stall(Maria,2.4,0.0) Stall(Josef,3.8,-0.6) Stall(Devisemännen,0.0,0.3) Famn(Maria,true) Anlander(Devisemännen) Vand(Maria,Devisemännen) Over(Devisemännen,Some(Ge)) Paus(2.0) Over(Devisemännen,Some(Knaboja))			
+2	12	5												Over(Devisemännen,None) GaBort(Devisemännen)			
+2	13	6	hus	F läst för hand	Betlehem	P	kväll/natt	F	Maria,Josef,Ängeln	P	Ängeln			Stall(Maria,3.0,-0.4) Over(Maria,Some(SittaMark)) Famn(Maria,true) Stall(Josef,0.0,0.0) Sova(Josef,true) Stall(Ängeln,-2.0,0.4) Visa(Ängeln) Vand(Ängeln,Josef) Over(Ängeln,Some(Peka))			
+2	14	7	väg	F läst för hand	Egypten	P	kväll/natt	F	Maria,Josef	P			Josef,Maria	Famn(Maria,true) Stall(Josef,1.4,0.0) Stall(Maria,0.0,0.3) Anlander(Josef) Anlander(Maria)			
+2	15	7					dag	F						Ljus(0.0) Stall(Josef,9.0,0.0) Stall(Maria,7.6,0.3)			
 2	16	8	palats	F läst för hand	Betlehem	P	dag	F	Herodes den store,Soldaterna	P				Stall(Herodesdenstore,0.0,0.0) Stall(Soldaterna,3.5,-0.3) Min(Herodesdenstore,1) Vand(Herodesdenstore,Soldaterna) Over(Herodesdenstore,Some(Befalla)) Paus(2.0) GaBort(Soldaterna)		Herodes den store:död	forslag
-2	17	9	stad	F läst för hand	Betlehem	D	kväll/natt	F	Kvinnorna	P				Stall(Kvinnorna,0.0,0.0) Over(Kvinnorna,Some(Rad)) Min(Kvinnorna,-1)		Herodes den store:död	forslag
-2	18	9												Over(Kvinnorna,Some(Knaboja)) Paus(2.0) Over(Kvinnorna,Some(Rad))		Herodes den store:död	forslag
-2	19	10	hus	F läst för hand	Egypten	P	kväll/natt	F	Maria,Josef,Ängeln	P				Stall(Maria,3.0,-0.4) Over(Maria,Some(SittaMark)) Famn(Maria,true) Stall(Josef,0.0,0.0) Sova(Josef,true) Stall(Ängeln,-2.0,0.4) Visa(Ängeln) Vand(Ängeln,Josef)		Herodes den store:död	forslag
-2	20	10									Ängeln			Over(Ängeln,Some(Peka))		Herodes den store:död	forslag
-2	21	11	väg	F läst för hand	Egypten	P	dag	F	Maria,Josef	P			Josef,Maria	Famn(Maria,true) Stall(Josef,1.4,0.0) Stall(Maria,0.0,0.3) Anlander(Josef) Anlander(Maria)		Herodes den store:död	forslag
-2	22	11												Min(Josef,-1) Vand(Josef,Maria) Paus(2.0) Min(Josef,0) Stall(Josef,9.0,0.0) Stall(Maria,7.6,0.3)		Herodes den store:död	forslag
+2	17	9	stad	F läst för hand	Betlehem	D	kväll/natt	F	Kvinnorna	P				Stall(Kvinnorna,0.0,0.0) Over(Kvinnorna,Some(Rad)) Min(Kvinnorna,-1)			
+2	18	9												Over(Kvinnorna,Some(Knaboja)) Paus(2.0) Over(Kvinnorna,Some(Rad))			
+2	19	10	hus	F läst för hand	Egypten	P	kväll/natt	F	Maria,Josef,Ängeln	P				Stall(Maria,3.0,-0.4) Over(Maria,Some(SittaMark)) Famn(Maria,true) Stall(Josef,0.0,0.0) Sova(Josef,true) Stall(Ängeln,-2.0,0.4) Visa(Ängeln) Vand(Ängeln,Josef)			
+2	20	10									Ängeln			Over(Ängeln,Some(Peka))			
+2	21	11	väg	F läst för hand	Egypten	P	dag	F	Maria,Josef	P			Josef,Maria	Famn(Maria,true) Stall(Josef,1.4,0.0) Stall(Maria,0.0,0.3) Anlander(Josef) Anlander(Maria)			
+2	22	11												Min(Josef,-1) Vand(Josef,Maria) Paus(2.0) Min(Josef,0) Stall(Josef,9.0,0.0) Stall(Maria,7.6,0.3)			
 2	23	12	stad	F läst för hand	Nasaret	P	dag	F	Maria,Josef	P			Josef,Maria	Famn(Maria,true) Stall(Josef,1.4,0.0) Stall(Maria,0.0,0.3) Anlander(Josef) Anlander(Maria)			
 3	1	13	öken	F läst för hand	?Nasaret	?	dag	F	Johannes döparen,Folket	P			Johannes döparen	Anlander(Johannesdöparen) Vanta(Johannesdöparen) Over(Johannesdöparen,Some(Tala)) Vand(Folket,Johannesdöparen)			ort_osaker
 3	2	13									Johannes döparen						ort_osaker
@@ -243,35 +243,35 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	7	32												Over(Denlame,None) Paus(1.0) GaBort(Denlame) Over(Denlame,Some(BaraAxel))			
 9	8	32												Min(Folket,-1) Over(Folket,Some(BeLyft))			
 9	9	33	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Matteus	P	Jesus	bord*1,pengar*1	Jesus	Stall(Matteus,4.0,0.0) Over(Matteus,Some(SittaMark)) Anlander(Jesus) GaTill(Jesus,Matteus,1.8,false) Over(Jesus,Some(Vinka)) Paus(1.5) Over(Matteus,None) GaTill(Matteus,Jesus,1.8,false)			
-9	10	34	hus	F läst för hand	Kapernaum	P	dag	F	Jesus,Lärjungarna,Matteus,Publikanerna,Fariséerna,Männen,Jairus	P		bord*1,bröd*2		Stall(Publikanerna,3.0,-0.6) Stall(Fariséerna,9.5,-1.0) Stall(Männen,7.0,0.4) Stall(Jairus,5.4,0.6) Over(Jesus,Some(LiggaTillBords)) Over(Matteus,Some(LiggaTillBords)) Over(Lärjungarna,Some(LiggaTillBords)) Over(Publikanerna,Some(LiggaTillBords))		Johannes döparen:fängelse	forslag
-9	11	34									Fariséerna			Vand(Fariséerna,Lärjungarna) Over(Fariséerna,Some(Peka))		Johannes döparen:fängelse	forslag
-9	12	34									Jesus			Vand(Jesus,Fariséerna)		Johannes döparen:fängelse	forslag
-9	13	34									Jesus					Johannes döparen:fängelse	forslag
-9	14	34									Männen		Männen	Anlander(Männen) Vand(Männen,Jesus)		Johannes döparen:fängelse	forslag
-9	15	34									Jesus			Vand(Jesus,Männen)		Johannes döparen:fängelse	forslag
-9	16	34									Jesus					Johannes döparen:fängelse	forslag
-9	17	34									Jesus					Johannes döparen:fängelse	forslag
-9	18	34									Jairus		Jairus	Anlander(Jairus) GaTill(Jairus,Jesus,1.8,false) Over(Jairus,Some(Knaboja))		Johannes döparen:fängelse	forslag
-9	19	34												Over(Jesus,None) Over(Lärjungarna,None) Over(Jairus,None) GaBort(Jairus) GaBort(Jesus) GaBort(Lärjungarna)		Johannes döparen:fängelse	forslag
-9	20	35	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Jairus,Lärjungarna,Kvinnan,Folket	P			Jesus,Jairus,Kvinnan	Stall(Jairus,1.4,0.0) Anlander(Jesus) Anlander(Jairus) Anlander(Kvinnan) GaTill(Kvinnan,Jesus,0.8,false) Over(Kvinnan,Some(Rora))		Johannes döparen:fängelse	forslag
-9	21	35									Kvinnan			Vand(Kvinnan,Jesus)		Johannes döparen:fängelse	forslag
-9	22	35									Jesus			Vand(Jesus,Kvinnan) Min(Kvinnan,0)		Johannes döparen:fängelse	forslag
-9	23	36	hus	F läst för hand	Kapernaum	P	dag	F	Jesus,Jairus,Flickan,Folket	P		säng*1	Jesus	Stall(Flickan,6.0,-1.0) Over(Flickan,Some(Ligga)) Stall(Jairus,-3.0,0.0) Over(Folket,Some(Rad)) Anlander(Jesus)		Johannes döparen:fängelse	forslag
-9	24	36									Jesus			Vand(Jesus,Folket) Over(Jesus,Some(Peka))		Johannes döparen:fängelse	forslag
-9	25	36												GaBort(Folket) Paus(2.0) GaTill(Jesus,Flickan,0.8,false) Over(Jesus,Some(Ta)) Paus(1.0) Over(Flickan,None)		Johannes döparen:fängelse	forslag
-9	26	36												Min(Jairus,0) GaTill(Jairus,Flickan,1.8,false)		Johannes döparen:fängelse	forslag
-9	27	37	väg	F läst för hand	Kapernaum	P	dag	F	Jesus,De blinda	P	De blinda		Jesus,De blinda	Stall(Jesus,3.0,0.0) Stall(Deblinda,0.0,0.3) Anlander(Jesus) Anlander(Deblinda) Over(Deblinda,Some(Skrika))		Johannes döparen:fängelse	forslag
-9	28	38	hus	F läst för hand	Kapernaum	P	dag	F	Jesus,De blinda	P	Jesus,De blinda		De blinda	Stall(Jesus,1.0,0.0) Stall(Deblinda,-1.2,0.3) Anlander(Deblinda) Vand(Jesus,Deblinda)		Johannes döparen:fängelse	forslag
-9	29	38									Jesus			GaTill(Jesus,Deblinda,0.8,false) Over(Jesus,Some(Rora))		Johannes döparen:fängelse	forslag
-9	30	38									Jesus			Min(Deblinda,0) Over(Jesus,Some(Peka))		Johannes döparen:fängelse	forslag
-9	31	38												GaBort(Deblinda) Over(Deblinda,Some(Tala))		Johannes döparen:fängelse	forslag
-9	32	39	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Mannen,Folket,Fariséerna	P			Mannen	Stall(Fariséerna,9.0,-0.6) Anlander(Mannen) GaTill(Mannen,Jesus,1.8,false)		Johannes döparen:fängelse	forslag
-9	33	39									Folket			Vand(Jesus,Mannen) Over(Jesus,Some(Befalla)) Paus(1.0) Min(Mannen,0) Over(Mannen,Some(Tala)) Min(Folket,-1)		Johannes döparen:fängelse	forslag
-9	34	39									Fariséerna			Min(Fariséerna,1) Over(Fariséerna,Some(Peka))		Johannes döparen:fängelse	forslag
-9	35	40	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Folket,Lärjungarna	P			Jesus	Anlander(Jesus) Vanta(Jesus) Over(Jesus,Some(Tala)) Vand(Folket,Jesus)		Johannes döparen:fängelse	forslag
-9	36	40												Vand(Jesus,Folket)		Johannes döparen:fängelse	forslag
-9	37	40									Jesus			Vand(Jesus,Lärjungarna) Over(Jesus,Some(Peka))		Johannes döparen:fängelse	forslag
-9	38	40									Jesus					Johannes döparen:fängelse	forslag
+9	10	34	hus	F läst för hand	Kapernaum	P	dag	F	Jesus,Lärjungarna,Matteus,Publikanerna,Fariséerna,Männen,Jairus	P		bord*1,bröd*2		Stall(Publikanerna,3.0,-0.6) Stall(Fariséerna,9.5,-1.0) Stall(Männen,7.0,0.4) Stall(Jairus,5.4,0.6) Over(Jesus,Some(LiggaTillBords)) Over(Matteus,Some(LiggaTillBords)) Over(Lärjungarna,Some(LiggaTillBords)) Over(Publikanerna,Some(LiggaTillBords))			
+9	11	34									Fariséerna			Vand(Fariséerna,Lärjungarna) Over(Fariséerna,Some(Peka))			
+9	12	34									Jesus			Vand(Jesus,Fariséerna)			
+9	13	34									Jesus						
+9	14	34									Männen		Männen	Anlander(Männen) Vand(Männen,Jesus)			
+9	15	34									Jesus			Vand(Jesus,Männen)			
+9	16	34									Jesus						
+9	17	34									Jesus						
+9	18	34									Jairus		Jairus	Anlander(Jairus) GaTill(Jairus,Jesus,1.8,false) Over(Jairus,Some(Knaboja))			
+9	19	34												Over(Jesus,None) Over(Lärjungarna,None) Over(Jairus,None) GaBort(Jairus) GaBort(Jesus) GaBort(Lärjungarna)			
+9	20	35	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Jairus,Lärjungarna,Kvinnan,Folket	P			Jesus,Jairus,Kvinnan	Stall(Jairus,1.4,0.0) Anlander(Jesus) Anlander(Jairus) Anlander(Kvinnan) GaTill(Kvinnan,Jesus,0.8,false) Over(Kvinnan,Some(Rora))			
+9	21	35									Kvinnan			Vand(Kvinnan,Jesus)			
+9	22	35									Jesus			Vand(Jesus,Kvinnan) Min(Kvinnan,0)			
+9	23	36	hus	F läst för hand	Kapernaum	P	dag	F	Jesus,Jairus,Flickan,Folket	P		säng*1	Jesus	Stall(Flickan,6.0,-1.0) Over(Flickan,Some(Ligga)) Stall(Jairus,-3.0,0.0) Over(Folket,Some(Rad)) Anlander(Jesus)			
+9	24	36									Jesus			Vand(Jesus,Folket) Over(Jesus,Some(Peka))			
+9	25	36												GaBort(Folket) Paus(2.0) GaTill(Jesus,Flickan,0.8,false) Over(Jesus,Some(Ta)) Paus(1.0) Over(Flickan,None)			
+9	26	36												Min(Jairus,0) GaTill(Jairus,Flickan,1.8,false)			
+9	27	37	väg	F läst för hand	Kapernaum	P	dag	F	Jesus,De blinda	P	De blinda		Jesus,De blinda	Stall(Jesus,3.0,0.0) Stall(Deblinda,0.0,0.3) Anlander(Jesus) Anlander(Deblinda) Over(Deblinda,Some(Skrika))			
+9	28	38	hus	F läst för hand	Kapernaum	P	dag	F	Jesus,De blinda	P	Jesus,De blinda		De blinda	Stall(Jesus,1.0,0.0) Stall(Deblinda,-1.2,0.3) Anlander(Deblinda) Vand(Jesus,Deblinda)			
+9	29	38									Jesus			GaTill(Jesus,Deblinda,0.8,false) Over(Jesus,Some(Rora))			
+9	30	38									Jesus			Min(Deblinda,0) Over(Jesus,Some(Peka))			
+9	31	38												GaBort(Deblinda) Over(Deblinda,Some(Tala))			
+9	32	39	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Mannen,Folket,Fariséerna	P			Mannen	Stall(Fariséerna,9.0,-0.6) Anlander(Mannen) GaTill(Mannen,Jesus,1.8,false)			
+9	33	39									Folket			Vand(Jesus,Mannen) Over(Jesus,Some(Befalla)) Paus(1.0) Min(Mannen,0) Over(Mannen,Some(Tala)) Min(Folket,-1)			
+9	34	39									Fariséerna			Min(Fariséerna,1) Over(Fariséerna,Some(Peka))			
+9	35	40	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Folket,Lärjungarna	P			Jesus	Anlander(Jesus) Vanta(Jesus) Over(Jesus,Some(Tala)) Vand(Folket,Jesus)			
+9	36	40												Vand(Jesus,Folket)			
+9	37	40									Jesus			Vand(Jesus,Lärjungarna) Over(Jesus,Some(Peka))			
+9	38	40									Jesus						
 10	1	41	äng	F läst för hand	Kapernaum	P	dag	F	Jesus,Petrus,Andreas,Jakob,Johannes,Filippus,Bartolomeus,Tomas,Matteus,Taddeus,Judas Iskariot	P				Over(Jesus,Some(Vinka)) GaTill(Petrus,Jesus,1.8,false) GaTill(Andreas,Jesus,1.8,false) GaTill(Jakob,Jesus,1.8,false)			
 10	2	41												Vand(Jesus,Petrus) Over(Jesus,Some(Peka))			
 10	3	41												Vand(Jesus,Matteus)			
@@ -314,36 +314,36 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	40	41									Jesus			Vand(Jesus,Petrus)			
 10	41	41									Jesus						
 10	42	41									Jesus						
-11	1	42	väg	F läst för hand	Kapernaum	P	dag	F	Jesus	P			Jesus	Anlander(Jesus) Vanta(Jesus) Stall(Jesus,6.0,0.0)		Johannes döparen:fängelse	forslag
+11	1	42	väg	F läst för hand	Kapernaum	P	dag	F	Jesus	P			Jesus	Anlander(Jesus) Vanta(Jesus) Stall(Jesus,6.0,0.0)			
 11	2	43	fängelse	F läst för hand	Kapernaum	P	dag	F	Johannes döparen,Männen	P				Stall(Johannesdöparen,0.0,0.0) Over(Johannesdöparen,Some(Bunden)) Stall(Männen,1.8,0.3) Vand(Johannesdöparen,Männen) Paus(2.0) GaBort(Männen)		Johannes döparen:fängelse	forslag
-11	3	44	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Männen,Folket	P	Männen		Männen	Stall(Männen,0.4,0.4) Anlander(Männen) Vand(Männen,Jesus)		Johannes döparen:fängelse	forslag
-11	4	44									Jesus			Vand(Jesus,Männen)		Johannes döparen:fängelse	forslag
+11	3	44	stad	F läst för hand	Kapernaum	P	dag	F	Jesus,Männen,Folket	P	Männen		Männen	Stall(Männen,0.4,0.4) Anlander(Männen) Vand(Männen,Jesus)			
+11	4	44									Jesus			Vand(Jesus,Männen)			
 11	5	44									Jesus						
 11	6	44									Jesus						
-11	7	44									Jesus			GaBort(Männen) Vand(Jesus,Folket) Over(Jesus,Some(Tala))		Johannes döparen:fängelse	forslag
-11	8	44									Jesus					Johannes döparen:fängelse	forslag
-11	9	44									Jesus					Johannes döparen:fängelse	forslag
-11	10	44									Jesus					Johannes döparen:fängelse	forslag
-11	11	44									Jesus					Johannes döparen:fängelse	forslag
-11	12	44									Jesus					Johannes döparen:fängelse	forslag
-11	13	44									Jesus					Johannes döparen:fängelse	forslag
-11	14	44									Jesus					Johannes döparen:fängelse	forslag
-11	15	44									Jesus					Johannes döparen:fängelse	forslag
-11	16	44									Jesus					Johannes döparen:fängelse	forslag
-11	17	44									Jesus					Johannes döparen:fängelse	forslag
-11	18	44									Jesus					Johannes döparen:fängelse	forslag
-11	19	44									Jesus					Johannes döparen:fängelse	forslag
-11	20	44												Min(Jesus,1) Over(Jesus,Some(Peka))		Johannes döparen:fängelse	forslag
-11	21	44									Jesus					Johannes döparen:fängelse	forslag
-11	22	44									Jesus					Johannes döparen:fängelse	forslag
-11	23	44									Jesus					Johannes döparen:fängelse	forslag
-11	24	44									Jesus					Johannes döparen:fängelse	forslag
-11	25	44									Jesus			Min(Jesus,0) Over(Jesus,Some(BeLyft))		Johannes döparen:fängelse	forslag
-11	26	44									Jesus					Johannes döparen:fängelse	forslag
-11	27	44									Jesus					Johannes döparen:fängelse	forslag
-11	28	44									Jesus			Over(Jesus,None) Vand(Jesus,Folket) Over(Jesus,Some(Vinka))		Johannes döparen:fängelse	forslag
-11	29	44									Jesus					Johannes döparen:fängelse	forslag
-11	30	44									Jesus					Johannes döparen:fängelse	forslag
+11	7	44									Jesus			GaBort(Männen) Vand(Jesus,Folket) Over(Jesus,Some(Tala))			
+11	8	44									Jesus						
+11	9	44									Jesus						
+11	10	44									Jesus						
+11	11	44									Jesus						
+11	12	44									Jesus						
+11	13	44									Jesus						
+11	14	44									Jesus						
+11	15	44									Jesus						
+11	16	44									Jesus						
+11	17	44									Jesus						
+11	18	44									Jesus						
+11	19	44									Jesus						
+11	20	44												Min(Jesus,1) Over(Jesus,Some(Peka))			
+11	21	44									Jesus						
+11	22	44									Jesus						
+11	23	44									Jesus						
+11	24	44									Jesus						
+11	25	44									Jesus			Min(Jesus,0) Over(Jesus,Some(BeLyft))			
+11	26	44									Jesus						
+11	27	44									Jesus						
+11	28	44									Jesus			Over(Jesus,None) Vand(Jesus,Folket) Over(Jesus,Some(Vinka))			
+11	29	44									Jesus						
+11	30	44									Jesus						
 12	1	45	åker	F läst för hand	Kapernaum	P	dag	F	Jesus,Lärjungarna,Fariséerna	P		säd*3	Jesus,Lärjungarna	Anlander(Jesus) Anlander(Lärjungarna) Vanta(Lärjungarna) Over(Lärjungarna,Some(Ta)) Paus(1.0) Over(Lärjungarna,Some(AtaSta))			
 12	2	45									Fariséerna		Fariséerna	Over(Lärjungarna,None) Anlander(Fariséerna) GaTill(Fariséerna,Jesus,1.8,false) Over(Fariséerna,Some(Peka))			
 12	3	45									Jesus			Vand(Jesus,Fariséerna)			
@@ -457,23 +457,23 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	3	63	fängelse	F läst för hand	Nasaret	P	dag	F	Johannes döparen,Herodes,Herodias	P				Stall(Johannesdöparen,0.0,0.0) Stall(Herodes,3.0,0.4) Stall(Herodias,4.8,0.0) Over(Johannesdöparen,Some(Bunden)) Vand(Herodes,Johannesdöparen)		Johannes döparen:fängelse	forslag
 14	4	63									Johannes döparen			Vand(Johannesdöparen,Herodes)		Johannes döparen:fängelse	forslag
 14	5	63												Min(Herodes,1)		Johannes döparen:fängelse	forslag
-14	6	64	palats	F läst för hand	Nasaret	P	kväll/natt	F	Herodes,Herodias,Herodias dotter,Ämbetsmännen,Soldaten	P		bord*1,bägare*2		Stall(Herodes,0.0,0.0) Stall(Herodias,6.0,0.0) Stall(Soldaten,-4.0,-0.6) Stall(Herodiasdotter,2.6,0.8) Stall(Ämbetsmännen,8.0,-1.6) Over(Herodes,Some(LiggaTillBords)) Over(Ämbetsmännen,Some(LiggaTillBords)) Over(Herodiasdotter,Some(Hoppa)) Paus(2.0) Min(Herodes,0)		Johannes döparen:fängelse	forslag
-14	7	64												Over(Herodes,None) Over(Herodiasdotter,None) Vand(Herodes,Herodiasdotter) Over(Herodes,Some(BeLyft))		Johannes döparen:fängelse	forslag
-14	8	64									Herodias dotter			Vand(Herodias,Herodiasdotter) Vand(Herodiasdotter,Herodes) Over(Herodiasdotter,Some(Peka))		Johannes döparen:fängelse	forslag
-14	9	64												Over(Herodes,Some(Rad)) Paus(1.0) Over(Herodes,Some(Befalla)) GaBort(Soldaten)		Johannes döparen:fängelse	forslag
-14	10	64														Johannes döparen:fängelse	forslag
-14	11	64										fat*1	Soldaten	Anlander(Soldaten) GaTill(Soldaten,Herodiasdotter,0.8,false) Over(Soldaten,Some(Ge)) Paus(1.0) GaTill(Herodiasdotter,Herodias,0.8,false) Over(Herodiasdotter,Some(Ge))		Johannes döparen:fängelse	forslag
-14	12	65	grav	F läst för hand	Nasaret	P	dag	F	Lärjungarna	P			Lärjungarna	Stall(Lärjungarna,0.0,0.0) Anlander(Lärjungarna) Vanta(Lärjungarna) Over(Lärjungarna,Some(Bara)) Min(Lärjungarna,-1)		Johannes döparen:fängelse	forslag
-14	13	66	på sjön	F läst för hand	Betsaida	D	dag	F	Jesus,Lärjungarna	P				Fard(40.0)		Johannes döparen:fängelse	forslag
-14	14	67	äng	F läst för hand	Betsaida	D	dag	F	Jesus,Folket,Lärjungarna,Den lame	P			Jesus	Stall(Denlame,4.0,0.6) Over(Denlame,Some(Ligga)) Anlander(Jesus) GaTill(Jesus,Denlame,0.8,false) Over(Jesus,Some(Rora)) Over(Denlame,None)		Johannes döparen:fängelse	forslag
-14	15	67					morgon	F			Lärjungarna			Ljus(0.55) GaTill(Lärjungarna,Jesus,1.8,false)		Johannes döparen:fängelse	forslag
-14	16	67									Jesus			Vand(Jesus,Lärjungarna) Over(Jesus,Some(Peka))		Johannes döparen:fängelse	forslag
-14	17	67									Lärjungarna	bröd*5,fisk*2		Over(Lärjungarna,Some(Ge))		Johannes döparen:fängelse	forslag
-14	18	67									Jesus			Over(Jesus,Some(Vinka))		Johannes döparen:fängelse	forslag
-14	19	67										bröd*5,fisk*2		Over(Jesus,Some(Befalla)) Over(Folket,Some(SittaMark)) Over(Jesus,Some(Ta)) Over(Jesus,Some(BeLyft)) Paus(1.5) Over(Jesus,Some(Ge)) Paus(1.0) GaTill(Lärjungarna,Folket,0.8,false) Over(Lärjungarna,Some(Ge))		Johannes döparen:fängelse	forslag
-14	20	67										korg*12		Over(Jesus,None) Over(Folket,Some(Ata)) Paus(2.0) Over(Lärjungarna,Some(Ta))		Johannes döparen:fängelse	forslag
-14	21	67														Johannes döparen:fängelse	forslag
-14	22	68	sjöstrand	F läst för hand	Betsaida	D	morgon	F	Jesus,Lärjungarna,Folket	P				Vand(Jesus,Lärjungarna) Over(Jesus,Some(Peka)) KlivI(Lärjungarna) Fard(70.0) GaBort(Folket)		Johannes döparen:fängelse	forslag
+14	6	64	palats	F läst för hand	Nasaret	P	kväll/natt	F	Herodes,Herodias,Herodias dotter,Ämbetsmännen,Soldaten	P		bord*1,bägare*2		Stall(Herodes,0.0,0.0) Stall(Herodias,6.0,0.0) Stall(Soldaten,-4.0,-0.6) Stall(Herodiasdotter,2.6,0.8) Stall(Ämbetsmännen,8.0,-1.6) Over(Herodes,Some(LiggaTillBords)) Over(Ämbetsmännen,Some(LiggaTillBords)) Over(Herodiasdotter,Some(Hoppa)) Paus(2.0) Min(Herodes,0)			
+14	7	64												Over(Herodes,None) Over(Herodiasdotter,None) Vand(Herodes,Herodiasdotter) Over(Herodes,Some(BeLyft))			
+14	8	64									Herodias dotter			Vand(Herodias,Herodiasdotter) Vand(Herodiasdotter,Herodes) Over(Herodiasdotter,Some(Peka))			
+14	9	64												Over(Herodes,Some(Rad)) Paus(1.0) Over(Herodes,Some(Befalla)) GaBort(Soldaten)			
+14	10	64															
+14	11	64										fat*1	Soldaten	Anlander(Soldaten) GaTill(Soldaten,Herodiasdotter,0.8,false) Over(Soldaten,Some(Ge)) Paus(1.0) GaTill(Herodiasdotter,Herodias,0.8,false) Over(Herodiasdotter,Some(Ge))			
+14	12	65	grav	F läst för hand	Nasaret	P	dag	F	Lärjungarna	P			Lärjungarna	Stall(Lärjungarna,0.0,0.0) Anlander(Lärjungarna) Vanta(Lärjungarna) Over(Lärjungarna,Some(Bara)) Min(Lärjungarna,-1)			
+14	13	66	på sjön	F läst för hand	Betsaida	D	dag	F	Jesus,Lärjungarna	P				Fard(40.0)			
+14	14	67	äng	F läst för hand	Betsaida	D	dag	F	Jesus,Folket,Lärjungarna,Den lame	P			Jesus	Stall(Denlame,4.0,0.6) Over(Denlame,Some(Ligga)) Anlander(Jesus) GaTill(Jesus,Denlame,0.8,false) Over(Jesus,Some(Rora)) Over(Denlame,None)			
+14	15	67					morgon	F			Lärjungarna			Ljus(0.55) GaTill(Lärjungarna,Jesus,1.8,false)			
+14	16	67									Jesus			Vand(Jesus,Lärjungarna) Over(Jesus,Some(Peka))			
+14	17	67									Lärjungarna	bröd*5,fisk*2		Over(Lärjungarna,Some(Ge))			
+14	18	67									Jesus			Over(Jesus,Some(Vinka))			
+14	19	67										bröd*5,fisk*2		Over(Jesus,Some(Befalla)) Over(Folket,Some(SittaMark)) Over(Jesus,Some(Ta)) Over(Jesus,Some(BeLyft)) Paus(1.5) Over(Jesus,Some(Ge)) Paus(1.0) GaTill(Lärjungarna,Folket,0.8,false) Over(Lärjungarna,Some(Ge))			
+14	20	67										korg*12		Over(Jesus,None) Over(Folket,Some(Ata)) Paus(2.0) Over(Lärjungarna,Some(Ta))			
+14	21	67															
+14	22	68	sjöstrand	F läst för hand	Betsaida	D	morgon	F	Jesus,Lärjungarna,Folket	P				Vand(Jesus,Lärjungarna) Over(Jesus,Some(Peka)) KlivI(Lärjungarna) Fard(70.0) GaBort(Folket)			
 14	23	69	berg	F läst för hand	Betsaida	D	kväll/natt	F	Jesus	P			Jesus	Anlander(Jesus) Vanta(Jesus) Over(Jesus,Some(Be))			
 14	24	70	på sjön	F läst för hand	Betsaida	D	kväll/natt	F	Jesus,Lärjungarna,Petrus	P				KlivI(Petrus) Storm(0.6) Min(Lärjungarna,-1)			
 14	25	70												PaVattnet(Jesus)			

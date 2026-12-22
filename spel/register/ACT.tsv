@@ -252,7 +252,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	58	33	väg	F läst för hand	Egypten	P	dag	F	Stefanus,De falska vittnena,De äldste,Paulus	P		tyg*3	Stefanus	Stall(Stefanus,0.0,0.3) Stall(Defalskavittnena,4.2,0.1) Stall(Deäldste,-4.0,-0.2) Stall(Paulus,7.4,0.5) Min(Defalskavittnena,1) Min(Deäldste,1) Anlander(Stefanus) Vand(Paulus,Stefanus) Over(Defalskavittnena,Some(Huka)) Paus(1.5) Over(Defalskavittnena,None) Stenar(Defalskavittnena,Stefanus)			
 7	59	33									Stefanus			Stenar(Deäldste,Stefanus) Over(Stefanus,Some(BeLyft))			
 7	60	33									Stefanus			Over(Stefanus,Some(Knaboja)) Paus(0.5) Stenar(Defalskavittnena,Stefanus) Paus(4.0) Over(Stefanus,Some(Ligga)) Sova(Stefanus,true) Over(Defalskavittnena,None) Over(Deäldste,None)			
-8	1	34	stad	F läst för hand	Jerusalem	P	dag	F	Paulus,De troende,Kvinnorna,Barnen	P				Stall(Paulus,0.0,0.3) Stall(Detroende,5.0,-0.3) Stall(Kvinnorna,8.6,0.0) Stall(Barnen,7.0,0.5) Min(Paulus,1) Vand(Paulus,Detroende) Over(Paulus,Some(Peka)) Min(Detroende,-1) Min(Kvinnorna,-1) Min(Barnen,-1) Paus(2.0) Fly(Detroende) Fly(Kvinnorna) Fly(Barnen)		Stefanus:död	forslag
+8	1	34	stad	F läst för hand	Jerusalem	P	dag	F	Paulus,De troende,Kvinnorna,Barnen	P				Stall(Paulus,0.0,0.3) Stall(Detroende,5.0,-0.3) Stall(Kvinnorna,8.6,0.0) Stall(Barnen,7.0,0.5) Min(Paulus,1) Vand(Paulus,Detroende) Over(Paulus,Some(Peka)) Min(Detroende,-1) Min(Kvinnorna,-1) Min(Barnen,-1) Paus(2.0) Fly(Detroende) Fly(Kvinnorna) Fly(Barnen)			
 8	2	35	grav	F läst för hand	Jerusalem	P	dag	F	Männen,Kvinnorna,Stefanus	P				Stall(Stefanus,0.4,0.5) Over(Stefanus,Some(Ligga)) Sova(Stefanus,true) Stall(Männen,2.4,-0.1) Stall(Kvinnorna,-1.8,0.1) Min(Männen,-1) Over(Männen,Some(Rad)) Over(Kvinnorna,Some(Knaboja)) Min(Kvinnorna,-1)		Stefanus:död	forslag
 8	3	36	stad	F läst för hand	Jerusalem	P	dag	F	Paulus,Soldaterna,Mannen,Kvinnan	P			Paulus	Stall(Paulus,0.0,0.3) Stall(Mannen,3.0,0.2) Stall(Kvinnan,4.2,0.3) Stall(Soldaterna,6.0,-0.2) Min(Paulus,1) Anlander(Paulus) Vanta(Paulus) Over(Paulus,Some(Peka)) Min(Mannen,-1) Min(Kvinnan,-1) GaTill(Soldaterna,Mannen,0.8,false) Over(Soldaterna,Some(Ta)) Paus(1.0) Over(Mannen,Some(Bunden)) Over(Kvinnan,Some(Bunden)) Paus(1.0) GaBort(Mannen) GaBort(Kvinnan) GaBort(Soldaterna)			
 8	4	37	väg	F läst för hand	Jerusalem	P	dag	F	De troende,Kvinnorna	P			De troende,Kvinnorna	Stall(Detroende,1.0,0.1) Stall(Kvinnorna,-2.4,0.0) Anlander(Detroende) Anlander(Kvinnorna) Vanta(Detroende) Over(Detroende,Some(Tala))			
@@ -308,7 +308,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	14	51									Ananias i Damaskus			Over(AnaniasiDamaskus,Some(Peka))			
 9	15	51									Jesus			Min(AnaniasiDamaskus,0) Over(AnaniasiDamaskus,Some(BeLyft))			
 9	16	51									Jesus						
-9	17	52	hus	F läst för hand	Damaskus	P	dag	F	Paulus,Ananias i Damaskus,Männen	P	Ananias i Damaskus		Ananias i Damaskus	Stall(Paulus,1.2,0.3) Marke(Paulus,32) Over(Paulus,Some(Knaboja)) Stall(AnaniasiDamaskus,-0.6,0.3) Stall(Männen,4.4,-0.2) Anlander(AnaniasiDamaskus) Vand(Paulus,AnaniasiDamaskus) Vanta(AnaniasiDamaskus) GaTill(AnaniasiDamaskus,Paulus,0.8,false) Over(AnaniasiDamaskus,Some(Rora))			
+9	17	52	hus	F läst för hand	Damaskus	P	dag	F	Paulus,Ananias i Damaskus,Männen	P	Ananias i Damaskus		Ananias i Damaskus	Stall(Paulus,1.2,0.3) Marke(Paulus,32) Over(Paulus,Some(Knaboja)) Stall(AnaniasiDamaskus,-0.6,0.3) Stall(Männen,4.4,-0.2) Anlander(AnaniasiDamaskus) Vand(Paulus,AnaniasiDamaskus) Vanta(AnaniasiDamaskus) GaTill(AnaniasiDamaskus,Paulus,0.8,false) Over(AnaniasiDamaskus,Some(Rora))		Paulus:nämnd	forslag
 9	18	53	flod	F läst för hand	Damaskus	P	dag	F	Paulus,Ananias i Damaskus	P				Stall(AnaniasiDamaskus,0.0,0.3) Stall(Paulus,1.3,0.3) Over(Paulus,Some(Vacka)) Dop(AnaniasiDamaskus,Paulus,true)			
 9	19	54	hus	F läst för hand	Damaskus	P	dag	F	Paulus,Ananias i Damaskus,Lärjungarna	P		bröd*2,fat*1		Stall(Paulus,1.4,0.3) Stall(AnaniasiDamaskus,0.0,0.1) Stall(Lärjungarna,-3.4,-0.3) Over(Paulus,Some(SittaMark)) Over(Paulus,Some(Ata)) Vand(AnaniasiDamaskus,Paulus) Min(Paulus,0)			
 9	20	55	synagoga	F läst för hand	Damaskus	P	dag	F	Paulus,Judarna,Folket	P				Stall(Paulus,0.0,0.3) Stall(Judarna,4.6,-0.2) Over(Paulus,Some(Tala)) Vand(Folket,Paulus) Vand(Judarna,Paulus)			
@@ -418,10 +418,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	3	79	stad	F läst för hand	Jerusalem	D	dag	F	Herodes,Judarna,Soldaterna,Petrus	P				Stall(Herodes,4.0,-0.2) Stall(Judarna,7.0,-0.1) Stall(Petrus,0.0,0.3) Stall(Soldaterna,-2.4,0.1) Min(Judarna,0) Vand(Herodes,Petrus) Over(Herodes,Some(Peka)) GaTill(Soldaterna,Petrus,0.8,false) Over(Soldaterna,Some(Ta)) Paus(1.0) Over(Petrus,Some(Bunden))			
 12	4	79												Paus(1.0) GaBort(Petrus) GaBort(Soldaterna) Vand(Herodes,Judarna)			
 12	5	80	hus	F läst för hand	Jerusalem	D	kväll/natt	F	De troende,Kvinnorna,Maria, Markus mor	P		lampa*2		Stall(Maria,Markusmor,0.0,0.4) Stall(Detroende,3.4,-0.1) Stall(Kvinnorna,-2.8,0.0) Over(Detroende,Some(Knaboja)) Over(Kvinnorna,Some(Knaboja)) Over(Maria,Markusmor,Some(Knaboja)) Over(Maria,Markusmor,Some(Be))			
-12	6	81	fängelse	F läst för hand	Jerusalem	D	kväll/natt	F	Petrus,Soldaterna,Vakterna,Ängeln	P				Stall(Petrus,0.4,0.5) Stall(Soldaterna,1.3,0.0) Stall(Vakterna,6.6,0.2) Stall(Ängeln,-1.2,0.2) Boja(Petrus) Sova(Petrus,true) Over(Soldaterna,Some(SittaMark)) Goms(Ängeln)			
-12	7	81									Ängeln			Visa(Ängeln) Himmelsljus(Some(Ängeln)) Vand(Ängeln,Petrus) Paus(1.5) GaTill(Ängeln,Petrus,0.8,false) Over(Ängeln,Some(Rora)) Paus(0.6) Sova(Petrus,false) Over(Petrus,Some(SittaMark)) Vand(Petrus,Ängeln) Paus(2.0) Bryt(Petrus) Over(Petrus,None)			
-12	8	81									Ängeln	sandal*1,tyg*1		Over(Ängeln,Some(Ge)) Over(Petrus,Some(Huka)) Paus(2.0) Over(Petrus,None) Over(Ängeln,Some(Vinka))			
-12	9	81												Stall(Ängeln,5.0,0.6) Paus(0.8) GaTill(Petrus,Ängeln,1.8,false)			
+12	6	81	fängelse	F läst för hand	Jerusalem	D	kväll/natt	F	Petrus,Soldaterna,Vakterna,Ängeln	P				Stall(Petrus,0.4,0.5) Stall(Soldaterna,1.3,0.0) Stall(Vakterna,6.6,0.2) Stall(Ängeln,-1.2,0.2) Boja(Petrus) Sova(Petrus,true) Over(Soldaterna,Some(SittaMark)) Goms(Ängeln)		Petrus:fängelse	forslag
+12	7	81									Ängeln			Visa(Ängeln) Himmelsljus(Some(Ängeln)) Vand(Ängeln,Petrus) Paus(1.5) GaTill(Ängeln,Petrus,0.8,false) Over(Ängeln,Some(Rora)) Paus(0.6) Sova(Petrus,false) Over(Petrus,Some(SittaMark)) Vand(Petrus,Ängeln) Paus(2.0) Bryt(Petrus) Over(Petrus,None)		Petrus:fängelse	forslag
+12	8	81									Ängeln	sandal*1,tyg*1		Over(Ängeln,Some(Ge)) Over(Petrus,Some(Huka)) Paus(2.0) Over(Petrus,None) Over(Ängeln,Some(Vinka))		Petrus:fängelse	forslag
+12	9	81												Stall(Ängeln,5.0,0.6) Paus(0.8) GaTill(Petrus,Ängeln,1.8,false)		Petrus:fängelse	forslag
 12	10	82	stad	F läst för hand	Jerusalem	D	kväll/natt	F	Petrus,Ängeln	P			Ängeln,Petrus	Stall(Ängeln,0.6,0.2) Stall(Petrus,-1.0,0.3) Lagg("dorr",-4.6,-0.4) Anlander(Ängeln) Anlander(Petrus) Himmelsljus(Some(Ängeln)) Paus(4.0) Goms(Ängeln) Himmelsljus(None) Over(Petrus,Some(Vacka))			
 12	11	82									Petrus			Over(Petrus,None) Over(Petrus,Some(BeLyft))			
 12	12	83	hus	F läst för hand	Jerusalem	D	kväll/natt	F	De troende,Kvinnorna,Maria, Markus mor,Rode,Petrus	P		lampa*1		Stall(Maria,Markusmor,2.4,0.2) Stall(Detroende,5.4,-0.2) Stall(Kvinnorna,9.4,-0.3) Stall(Rode,1.0,0.4) Stall(Petrus,-3.6,0.3) Lagg("dorr",-2.4,0.0) Over(Detroende,Some(Knaboja)) Over(Maria,Markusmor,Some(Be)) Over(Kvinnorna,Some(Knaboja))			
@@ -515,38 +515,38 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 14	23	100												Stall(Deäldste,1.6,0.5) Vanta(Deäldste) Over(Deäldste,Some(Knaboja)) GaTill(Paulus,Deäldste,0.8,false) Over(Paulus,Some(Rora)) Over(Barnabas,Some(BeLyft)) Over(Detroende,Some(Be))			
 14	24	101	väg	F läst för hand	Lystra	P	dag	F	Paulus,Barnabas,Folket	P			Paulus,Barnabas	Stall(Paulus,1.0,0.4) Stall(Barnabas,-0.3,0.2) Anlander(Paulus) Anlander(Barnabas)			
 14	25	101												Over(Paulus,Some(Tala)) Vand(Folket,Paulus)			
-14	26	102	på sjön	F läst för hand	Antiokia	P	dag	F	Paulus,Barnabas,Sjömännen	P				Skepp(1) Stall(Paulus,0.0,0.8) Stall(Barnabas,1.3,0.6) Stall(Sjömännen,5.4,0.3)			
-14	27	103	hus	F läst för hand	Antiokia	P	dag	F	Paulus,Barnabas,De troende,Kvinnorna	P			De troende	Stall(Paulus,0.0,0.4) Stall(Barnabas,-1.4,0.2) Stall(Detroende,4.0,-0.2) Stall(Kvinnorna,-5.0,-0.3) Anlander(Detroende) Vand(Detroende,Paulus) Vand(Kvinnorna,Paulus) Over(Paulus,Some(Ge)) Min(Detroende,0)			
-14	28	103												Over(Paulus,None)			
+14	26	102	på sjön	F läst för hand	Antiokia	P	dag	F	Paulus,Barnabas,Sjömännen	P				Skepp(1) Stall(Paulus,0.0,0.8) Stall(Barnabas,1.3,0.6) Stall(Sjömännen,5.4,0.3)		Paulus:plats	forslag
+14	27	103	hus	F läst för hand	Antiokia	P	dag	F	Paulus,Barnabas,De troende,Kvinnorna	P			De troende	Stall(Paulus,0.0,0.4) Stall(Barnabas,-1.4,0.2) Stall(Detroende,4.0,-0.2) Stall(Kvinnorna,-5.0,-0.3) Anlander(Detroende) Vand(Detroende,Paulus) Vand(Kvinnorna,Paulus) Over(Paulus,Some(Ge)) Min(Detroende,0)		Paulus:plats	forslag
+14	28	103												Over(Paulus,None)		Paulus:plats	forslag
 15	1	104	hus	F läst för hand	Antiokia	P	dag	F	Männen,Bröderna,Paulus,Barnabas	P	Männen		Männen	Stall(Männen,0.0,0.3) Stall(Bröderna,5.0,-0.2) Stall(Paulus,-2.6,0.4) Stall(Barnabas,-3.9,0.1) Anlander(Männen) Vand(Männen,Bröderna) Over(Männen,Some(Peka)) Vand(Bröderna,Männen)			
 15	2	104			Jerusalem	P								Vand(Paulus,Männen) Vand(Barnabas,Männen) Vand(Männen,Paulus) Min(Männen,1) Over(Paulus,Some(Peka)) Paus(2.5) Over(Paulus,None) Vand(Bröderna,Paulus) Over(Bröderna,Some(Ge))			
 15	3	105	väg	F läst för hand	Jerusalem	P	dag	F	Paulus,Barnabas,Bröderna	P			Paulus,Barnabas	Stall(Paulus,0.6,0.4) Stall(Barnabas,-0.7,0.2) Stall(Bröderna,4.0,0.0) Anlander(Paulus) Anlander(Barnabas) Vand(Bröderna,Paulus) Over(Paulus,Some(Tala)) Min(Bröderna,0) Over(Bröderna,Some(BeLyft))			
-15	4	106	hus	F läst för hand	Jerusalem	P	dag	F	Paulus,Barnabas,Petrus,Jakob Herrens bror,Lärjungarna,De äldste,De troende,Fariséerna	P			Paulus,Barnabas	Stall(Paulus,0.0,0.4) Stall(Barnabas,-1.3,0.2) Stall(Petrus,1.9,0.3) Stall(JakobHerrensbror,3.2,0.2) Stall(Deäldste,6.0,-0.3) Stall(Lärjungarna,-5.0,-0.4) Stall(Fariséerna,9.4,0.0) Stall(Detroende,-9.0,-0.4) Anlander(Paulus) Anlander(Barnabas) Vand(Petrus,Paulus) Over(Petrus,Some(Ge)) Paus(1.5) Over(Paulus,Some(Ge))		Jakob:död	forslag
-15	5	106												Vand(Fariséerna,Paulus) Over(Fariséerna,Some(Peka)) Vand(Paulus,Fariséerna)		Jakob:död	forslag
-15	6	106												Over(Fariséerna,None) Vand(Deäldste,Petrus)		Jakob:död	forslag
-15	7	106									Petrus			Vand(Deäldste,Fariséerna) Over(Deäldste,Some(Tala)) Paus(1.5) Over(Deäldste,None) Vand(Deäldste,Petrus) Vand(Petrus,Deäldste) Over(Petrus,Some(Ge))		Jakob:död	forslag
-15	8	106									Petrus			Over(Petrus,Some(BeLyft))		Jakob:död	forslag
-15	9	106									Petrus			Over(Petrus,Some(Ge))		Jakob:död	forslag
-15	10	106									Petrus	ok*1		Vand(Petrus,Fariséerna) Over(Petrus,Some(Peka))		Jakob:död	forslag
-15	11	106									Petrus			Over(Petrus,Some(BeLyft))		Jakob:död	forslag
-15	12	106												Over(Petrus,None) Vand(Deäldste,Paulus) Vand(Petrus,Paulus) Over(Barnabas,Some(Ge)) Paus(1.5) Over(Paulus,Some(Ge))		Jakob:död	forslag
-15	13	106									Jakob Herrens bror			Over(Paulus,None) Over(Barnabas,None) Vand(JakobHerrensbror,Deäldste) Over(JakobHerrensbror,Some(Ge)) Vand(Petrus,JakobHerrensbror) Vand(Deäldste,JakobHerrensbror)		Jakob:död	forslag
-15	14	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(Peka)) Vand(JakobHerrensbror,Petrus)		Jakob:död	forslag
-15	15	106									Jakob Herrens bror	rulle*1				Jakob:död	forslag
-15	16	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(BeLyft))		Jakob:död	forslag
-15	17	106									Jakob Herrens bror					Jakob:död	forslag
-15	18	106									Jakob Herrens bror					Jakob:död	forslag
-15	19	106									Jakob Herrens bror			Vand(JakobHerrensbror,Deäldste) Over(JakobHerrensbror,Some(Ge))		Jakob:död	forslag
-15	20	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(Peka))		Jakob:död	forslag
-15	21	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(Ge))		Jakob:död	forslag
-15	22	107	hus	F läst för hand	Antiokia	P	dag	F	Jakob Herrens bror,Petrus,De äldste,Judas Barsabbas,Silas,Paulus,Barnabas	P				Stall(JakobHerrensbror,1.6,0.2) Stall(Petrus,3.0,0.1) Stall(Deäldste,5.6,-0.3) Stall(JudasBarsabbas,0.0,0.5) Stall(Silas,-1.2,0.4) Stall(Paulus,-2.6,0.2) Stall(Barnabas,-3.8,0.0) Vand(JakobHerrensbror,JudasBarsabbas) Over(JakobHerrensbror,Some(Peka)) Vand(JudasBarsabbas,JakobHerrensbror) Vand(Silas,JakobHerrensbror)		Jakob:död	forslag
-15	23	107										brev*1,bord*1		Over(JakobHerrensbror,Some(Huka))		Jakob:död	forslag
-15	24	107														Jakob:död	forslag
-15	25	107														Jakob:död	forslag
-15	26	107														Jakob:död	forslag
-15	27	107												Vand(Petrus,JudasBarsabbas)		Jakob:död	forslag
-15	28	107														Jakob:död	forslag
-15	29	107												Over(JakobHerrensbror,None) Over(JakobHerrensbror,Some(Ge)) Over(JudasBarsabbas,Some(Ta))		Jakob:död	forslag
+15	4	106	hus	F läst för hand	Jerusalem	P	dag	F	Paulus,Barnabas,Petrus,Jakob Herrens bror,Lärjungarna,De äldste,De troende,Fariséerna	P			Paulus,Barnabas	Stall(Paulus,0.0,0.4) Stall(Barnabas,-1.3,0.2) Stall(Petrus,1.9,0.3) Stall(JakobHerrensbror,3.2,0.2) Stall(Deäldste,6.0,-0.3) Stall(Lärjungarna,-5.0,-0.4) Stall(Fariséerna,9.4,0.0) Stall(Detroende,-9.0,-0.4) Anlander(Paulus) Anlander(Barnabas) Vand(Petrus,Paulus) Over(Petrus,Some(Ge)) Paus(1.5) Over(Paulus,Some(Ge))			
+15	5	106												Vand(Fariséerna,Paulus) Over(Fariséerna,Some(Peka)) Vand(Paulus,Fariséerna)			
+15	6	106												Over(Fariséerna,None) Vand(Deäldste,Petrus)			
+15	7	106									Petrus			Vand(Deäldste,Fariséerna) Over(Deäldste,Some(Tala)) Paus(1.5) Over(Deäldste,None) Vand(Deäldste,Petrus) Vand(Petrus,Deäldste) Over(Petrus,Some(Ge))			
+15	8	106									Petrus			Over(Petrus,Some(BeLyft))			
+15	9	106									Petrus			Over(Petrus,Some(Ge))			
+15	10	106									Petrus	ok*1		Vand(Petrus,Fariséerna) Over(Petrus,Some(Peka))			
+15	11	106									Petrus			Over(Petrus,Some(BeLyft))			
+15	12	106												Over(Petrus,None) Vand(Deäldste,Paulus) Vand(Petrus,Paulus) Over(Barnabas,Some(Ge)) Paus(1.5) Over(Paulus,Some(Ge))			
+15	13	106									Jakob Herrens bror			Over(Paulus,None) Over(Barnabas,None) Vand(JakobHerrensbror,Deäldste) Over(JakobHerrensbror,Some(Ge)) Vand(Petrus,JakobHerrensbror) Vand(Deäldste,JakobHerrensbror)			
+15	14	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(Peka)) Vand(JakobHerrensbror,Petrus)			
+15	15	106									Jakob Herrens bror	rulle*1					
+15	16	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(BeLyft))			
+15	17	106									Jakob Herrens bror						
+15	18	106									Jakob Herrens bror						
+15	19	106									Jakob Herrens bror			Vand(JakobHerrensbror,Deäldste) Over(JakobHerrensbror,Some(Ge))			
+15	20	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(Peka))			
+15	21	106									Jakob Herrens bror			Over(JakobHerrensbror,Some(Ge))			
+15	22	107	hus	F läst för hand	Antiokia	P	dag	F	Jakob Herrens bror,Petrus,De äldste,Judas Barsabbas,Silas,Paulus,Barnabas	P				Stall(JakobHerrensbror,1.6,0.2) Stall(Petrus,3.0,0.1) Stall(Deäldste,5.6,-0.3) Stall(JudasBarsabbas,0.0,0.5) Stall(Silas,-1.2,0.4) Stall(Paulus,-2.6,0.2) Stall(Barnabas,-3.8,0.0) Vand(JakobHerrensbror,JudasBarsabbas) Over(JakobHerrensbror,Some(Peka)) Vand(JudasBarsabbas,JakobHerrensbror) Vand(Silas,JakobHerrensbror)			
+15	23	107										brev*1,bord*1		Over(JakobHerrensbror,Some(Huka))			
+15	24	107															
+15	25	107															
+15	26	107															
+15	27	107												Vand(Petrus,JudasBarsabbas)			
+15	28	107															
+15	29	107												Over(JakobHerrensbror,None) Over(JakobHerrensbror,Some(Ge)) Over(JudasBarsabbas,Some(Ta))			
 15	30	108	hus	F läst för hand	Antiokia	P	dag	F	Judas Barsabbas,Silas,Paulus,Barnabas,De troende,Bröderna	P		brev*1	Judas Barsabbas,Silas,Paulus,Barnabas	Stall(JudasBarsabbas,0.0,0.4) Stall(Silas,-1.3,0.3) Stall(Paulus,-2.7,0.2) Stall(Barnabas,-4.0,0.0) Stall(Detroende,4.0,-0.1) Stall(Bröderna,1.6,0.3) Anlander(JudasBarsabbas) Anlander(Silas) Anlander(Paulus) Anlander(Barnabas) Vanta(JudasBarsabbas) Over(JudasBarsabbas,Some(Ge)) Over(Bröderna,Some(Ta))			
 15	31	108												Min(Detroende,0) Over(Detroende,Some(BeLyft)) Min(Bröderna,0) Over(Bröderna,None)			
 15	32	108												Over(Detroende,None) Vand(Detroende,Silas) Over(JudasBarsabbas,Some(Tala)) Over(Silas,Some(Tala))			
@@ -558,7 +558,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	38	109												Over(Paulus,Some(Stota)) Min(JohannesMarkus,-1)			
 15	39	109												Min(Paulus,1) Min(Barnabas,1) Over(Paulus,Some(Peka)) Over(Barnabas,Some(Peka)) Paus(1.5) Over(Barnabas,None) GaBort(Barnabas) GaBort(JohannesMarkus)			
 15	40	109												Min(Paulus,0) Over(Paulus,None) Vand(Paulus,Silas) Over(Paulus,Some(Vinka)) Vand(Silas,Paulus) Over(Bröderna,Some(BeLyft)) Paus(1.5) Stall(Paulus,6.0,0.3) Stall(Silas,4.6,0.3)		Barnabas:plats	forslag
-15	41	110	väg	F läst för hand	Antiokia	P	dag	F	Paulus,Silas,De troende	P			Paulus,Silas	Stall(Paulus,0.6,0.4) Stall(Silas,-0.7,0.2) Stall(Detroende,4.0,0.0) Anlander(Paulus) Anlander(Silas) Vand(Detroende,Paulus) Over(Paulus,Some(Tala))		Barnabas:plats	forslag
+15	41	110	väg	F läst för hand	Antiokia	P	dag	F	Paulus,Silas,De troende	P			Paulus,Silas	Stall(Paulus,0.6,0.4) Stall(Silas,-0.7,0.2) Stall(Detroende,4.0,0.0) Anlander(Paulus) Anlander(Silas) Vand(Detroende,Paulus) Over(Paulus,Some(Tala))			
 16	1	111	stad	F läst för hand	Derbe	P	dag	F	Paulus,Silas,Timoteus,Kvinnan,Bröderna	P			Paulus,Silas	Stall(Paulus,0.0,0.4) Stall(Silas,-1.3,0.2) Stall(Timoteus,1.8,0.4) Stall(Kvinnan,3.0,0.1) Stall(Bröderna,5.4,-0.1) Anlander(Paulus) Anlander(Silas) Vand(Timoteus,Paulus) Vand(Paulus,Timoteus)			
 16	2	111			Lystra	P								Vand(Bröderna,Timoteus) Over(Bröderna,Some(Ge))			
 16	3	111												Over(Paulus,Some(Vinka)) Paus(1.5) GaTill(Timoteus,Paulus,1.8,false) Vand(Kvinnan,Timoteus)			
@@ -707,7 +707,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 20	3	158												Goms(Detroende) Over(Paulus,None) Stall(Paulus,-0.6,0.4) Vand(Paulus,Timoteus) Over(Paulus,Some(Peka))			
 20	4	158											Aristarkus,Gajus,Männen	Anlander(Aristarkus) Anlander(Gajus) Anlander(Männen) Vand(Paulus,Aristarkus)			
 20	5	158			Troas	P								Over(Paulus,Some(Vinka)) Paus(0.6) GaBort(Aristarkus) GaBort(Gajus) GaBort(Männen) GaBort(Timoteus)			
-20	6	159	på sjön	F läst för hand	Troas	P	dag	F	Paulus,Paulus reskamrater,Sjömännen	P				Skepp(1) Stall(Paulus,0.0,0.8) Stall(Paulusreskamrater,-1.4,0.7) Stall(Sjömännen,5.4,0.3)			
+20	6	159	på sjön	F läst för hand	Troas	P	dag	F	Paulus,Paulus reskamrater,Sjömännen	P				Skepp(1) Stall(Paulus,0.0,0.8) Stall(Paulusreskamrater,-1.4,0.7) Stall(Sjömännen,5.4,0.3)		Paulus:plats	forslag
 20	7	160	hus	F läst för hand	Troas	P	kväll/natt	F	Paulus,Paulus reskamrater,Timoteus,Eutykus,Lärjungarna,Kvinnorna	P		bröd*2		Stall(Paulus,0.0,0.4) Stall(Paulusreskamrater,-1.6,0.2) Stall(Timoteus,-2.9,0.3) Stall(Lärjungarna,3.0,0.0) Stall(Kvinnorna,-5.4,-0.2) Stall(Eutykus,6.4,-0.5) Over(Lärjungarna,Some(SittaMark)) Over(Kvinnorna,Some(SittaMark)) Vand(Lärjungarna,Paulus) Vand(Kvinnorna,Paulus) Over(Paulus,Some(Tala)) Lagg("fönster",6.4,-0.7) Hojd(Eutykus,2.0) Over(Eutykus,Some(Sitta))			
 20	8	160										lampa*5					
 20	9	160												Vand(Eutykus,Paulus) Over(Eutykus,Some(Rad)) Paus(2.0) Faller(Eutykus) Paus(1.0) Over(Lärjungarna,Some(Vacka)) Min(Lärjungarna,-1) Min(Kvinnorna,-1) Over(Lärjungarna,None) Sova(Eutykus,true) GaTill(Lärjungarna,Eutykus,1.8,false)			
@@ -754,17 +754,17 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 21	12	166			Jerusalem	P								Over(Agabus,None) Vand(Paulusreskamrater,Paulus) Over(Paulusreskamrater,Some(Be)) Over(Filippusevangelisten,Some(Be)) Over(Timoteus,Some(Be)) Vand(Filippusevangelisten,Paulus) Over(Döttrarna,Some(Rad))			
 21	13	166									Paulus			Vand(Paulus,Paulusreskamrater) Over(Paulus,Some(Ge))			
 21	14	166									Paulus reskamrater			Over(Timoteus,None) Over(Filippusevangelisten,None) Over(Paulusreskamrater,Some(BeLyft))			
-21	15	167	väg	F läst för hand	Jerusalem	P	dag	F	Paulus,Paulus reskamrater,Timoteus,Lärjungarna	P			Paulus,Paulus reskamrater,Timoteus,Lärjungarna	Stall(Paulus,1.0,0.4) Stall(Paulusreskamrater,-0.3,0.2) Stall(Timoteus,-1.6,0.3) Stall(Lärjungarna,-5.0,0.0) Anlander(Paulus) Anlander(Paulusreskamrater) Anlander(Timoteus) Anlander(Lärjungarna)		Jakob:död	forslag
-21	16	167														Jakob:död	forslag
-21	17	168	stad	F läst för hand	Jerusalem	P	dag	F	Paulus,Paulus reskamrater,Timoteus,Bröderna	P			Paulus,Paulus reskamrater,Timoteus	Stall(Paulus,0.0,0.4) Stall(Paulusreskamrater,-1.4,0.2) Stall(Timoteus,-2.7,0.3) Stall(Bröderna,3.0,0.0) Anlander(Paulus) Anlander(Paulusreskamrater) Anlander(Timoteus) Vand(Bröderna,Paulus) Min(Bröderna,0) Over(Bröderna,Some(Vinka))		Jakob:död	forslag
-21	18	169	hus	F läst för hand	Jerusalem	P	dag	F	Paulus,Paulus reskamrater,Jakob Herrens bror,De äldste	P			Paulus,Paulus reskamrater	Stall(Paulus,0.0,0.4) Stall(Paulusreskamrater,-1.5,0.2) Stall(JakobHerrensbror,1.9,0.3) Stall(Deäldste,5.0,-0.2) Anlander(Paulus) Anlander(Paulusreskamrater) Vand(JakobHerrensbror,Paulus)		Jakob:död	forslag
-21	19	169												Over(Paulus,Some(Ge)) Vand(Deäldste,Paulus)		Jakob:död	forslag
-21	20	169									Jakob Herrens bror			Over(Paulus,None) Over(Deäldste,Some(BeLyft)) Paus(1.0) Vand(Paulus,JakobHerrensbror) Over(JakobHerrensbror,Some(Ge))		Jakob:död	forslag
-21	21	169									Jakob Herrens bror			Over(Deäldste,None) Over(JakobHerrensbror,Some(Peka))		Jakob:död	forslag
-21	22	169									Jakob Herrens bror			Over(JakobHerrensbror,Some(Ge))		Jakob:död	forslag
-21	23	169									Jakob Herrens bror			Over(JakobHerrensbror,Some(Peka))		Jakob:död	forslag
-21	24	169									Jakob Herrens bror			Over(JakobHerrensbror,Some(Ge))		Jakob:död	forslag
-21	25	169									Jakob Herrens bror					Jakob:död	forslag
+21	15	167	väg	F läst för hand	Jerusalem	P	dag	F	Paulus,Paulus reskamrater,Timoteus,Lärjungarna	P			Paulus,Paulus reskamrater,Timoteus,Lärjungarna	Stall(Paulus,1.0,0.4) Stall(Paulusreskamrater,-0.3,0.2) Stall(Timoteus,-1.6,0.3) Stall(Lärjungarna,-5.0,0.0) Anlander(Paulus) Anlander(Paulusreskamrater) Anlander(Timoteus) Anlander(Lärjungarna)			
+21	16	167															
+21	17	168	stad	F läst för hand	Jerusalem	P	dag	F	Paulus,Paulus reskamrater,Timoteus,Bröderna	P			Paulus,Paulus reskamrater,Timoteus	Stall(Paulus,0.0,0.4) Stall(Paulusreskamrater,-1.4,0.2) Stall(Timoteus,-2.7,0.3) Stall(Bröderna,3.0,0.0) Anlander(Paulus) Anlander(Paulusreskamrater) Anlander(Timoteus) Vand(Bröderna,Paulus) Min(Bröderna,0) Over(Bröderna,Some(Vinka))			
+21	18	169	hus	F läst för hand	Jerusalem	P	dag	F	Paulus,Paulus reskamrater,Jakob Herrens bror,De äldste	P			Paulus,Paulus reskamrater	Stall(Paulus,0.0,0.4) Stall(Paulusreskamrater,-1.5,0.2) Stall(JakobHerrensbror,1.9,0.3) Stall(Deäldste,5.0,-0.2) Anlander(Paulus) Anlander(Paulusreskamrater) Vand(JakobHerrensbror,Paulus)			
+21	19	169												Over(Paulus,Some(Ge)) Vand(Deäldste,Paulus)			
+21	20	169									Jakob Herrens bror			Over(Paulus,None) Over(Deäldste,Some(BeLyft)) Paus(1.0) Vand(Paulus,JakobHerrensbror) Over(JakobHerrensbror,Some(Ge))			
+21	21	169									Jakob Herrens bror			Over(Deäldste,None) Over(JakobHerrensbror,Some(Peka))			
+21	22	169									Jakob Herrens bror			Over(JakobHerrensbror,Some(Ge))			
+21	23	169									Jakob Herrens bror			Over(JakobHerrensbror,Some(Peka))			
+21	24	169									Jakob Herrens bror			Over(JakobHerrensbror,Some(Ge))			
+21	25	169									Jakob Herrens bror						
 21	26	170	templet	F läst för hand	Jerusalem	P	dag	F	Paulus,Männen,Prästen	P			Paulus,Männen	Stall(Paulus,0.0,0.4) Stall(Männen,-3.0,0.1) Stall(Prästen,2.0,0.2) Anlander(Paulus) Anlander(Männen) Vand(Prästen,Paulus) Over(Paulus,Some(Ge))			
 21	27	171	templet	F läst för hand	Jerusalem	P	dag	F	Paulus,Judarna,Folket,Vakterna,Befälhavaren,Soldaterna	P			Judarna	Stall(Paulus,0.0,0.4) Stall(Judarna,4.0,0.1) Stall(Vakterna,10.0,-0.4) Stall(Befälhavaren,1.9,0.5) Stall(Soldaterna,3.6,0.1) Over(Paulus,Some(Be)) Anlander(Judarna) Vand(Judarna,Paulus) Min(Judarna,1) Vand(Folket,Paulus) Min(Folket,1) GaTill(Judarna,Paulus,0.8,false) Over(Judarna,Some(Ta))			
 21	28	171									Judarna			Vand(Judarna,Folket) Over(Judarna,Some(Skrika)) Min(Paulus,-1)			
