@@ -48,6 +48,10 @@ pub const SYFTAR: &[Syftar] = &[
 ];
 
 /// Bokförda undantag för vem som bara är en röst i ett avsnitt (2026-12-22): talar, men står inte i bild.
+/// Scener där bara de här är med i bild, hur många andra texten än nämner: bok, från vers, till vers, vilka, varför
+pub const ENSAMMA: &[(&str, (u32, u32), (u32, u32), &[&str], &str)] = &[
+    ("EXO", (3, 1), (4, 17), &["Mose"], "Mose är ensam med fåren vid busken; Jetro nämns bara som fårens ägare (2026-12-22)"),
+];
 pub const BARA_ROST: &[(&str, (u32, u32), (u32, u32), &str, &str)] = &[
     ("ACT", (2, 1), (28, 31), "Jesus", "Upptagen till himlen (Apg 1:9); Paulus ser ett ljus och hör en röst (9:3–7, 22:6–9)."),
 ];

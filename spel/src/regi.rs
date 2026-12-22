@@ -44,6 +44,8 @@ pub enum H {
     Duva(Roll),
     /// ställer sig på en punkt (src/hand.rs): i scenens första vers står hen där redan, annars går hen dit
     Stall(Roll, f32, f32),
+    /// springer till punkten (1 Mos 19:22): framme på riktigt, inte ut ur bilden
+    Lop(Roll, f32, f32),
     /// går på vattnet mot båten (Mark 6:48)
     PaVattnet(Roll),
     /// syns inte längre ("såg de ingen annan", Mark 9:8)
@@ -82,7 +84,7 @@ impl H {
     /// varje roll i handlingen genom `f`
     pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
         match self {
-            H::Himmelsljus(Some(a)) | H::Avmarke(a, _) | H::Hojd(a, _) | H::Faller(a) | H::Simmar(a) | H::Boja(a) | H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
+            H::Himmelsljus(Some(a)) | H::Avmarke(a, _) | H::Hojd(a, _) | H::Faller(a) | H::Simmar(a) | H::Boja(a) | H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::Lop(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
             H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) | H::Stenar(a, b) => { *a = f(*a); *b = f(*b); }
             H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) | H::Undan(_) | H::Himmelsljus(None) | H::Vind(_) | H::Skepp(_) | H::Duk(_) => {}
         }
@@ -1153,12 +1155,21 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
     en_angel(&mut ut);
     ankomster(&mut ut);
     crate::dop::i_regin(bok, &mut ut);
+    ensam_scen(bok, &mut ut);
     mal_som_kommit(&mut ut);
     crate::hand::i_regin(bok, &mut ut);
     ut
 }
 
 /// är talaren bara en röst här (design/syftar.rs BARA_ROST)?
+/// Scener där bara vissa är med (design/syftar.rs ENSAMMA): en enda scen från början till slut, och det som fanns före fortsätter efteråt.
+fn ensam_scen(bok: &str, ut: &mut Vec<Takt>) {
+    for x in syftar::ENSAMMA.iter().filter(|x| x.0 == bok) {
+        let Some(a) = ut.iter().position(|t| (t.kap, t.vers) == x.1) else { continue }; let mut sista = None;
+        for t in ut.iter_mut().skip(a + 1).take_while(|t| (t.kap, t.vers) <= x.2) { while let Some(i) = t.handlingar.iter().position(|h| matches!(h, H::Plats(_))) { if let H::Plats(p) = t.handlingar.remove(i) { sista = Some(p); } } }
+        if let (Some(p), Some(e)) = (sista, ut.iter().position(|t| (t.kap, t.vers) > x.2)) { if !matches!(ut[e].handlingar.first(), Some(H::Plats(_))) { ut[e].handlingar.insert(0, H::Plats(p)); ut[e].plats_kvitto = Some(('F', "efter scenen där några är ensamma")); } }
+    }
+}
 pub fn bara_rost(vem: &str, kap: u32, vers: u32) -> bool { BOK_NU.with(|b| { let b = b.borrow(); syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == vem) }) }
 /// En ny händelse (gen/handelser.rs) med helt andra namngivna personer än scenen hittills är en ny scen, också när platsen är av samma
 /// sort (Apg 9:1: Saul på väg till Damaskus, inte Filippus stad; 2026-12-22).
@@ -1289,6 +1300,7 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
     for t in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1) { for h in &t.handlingar { if let H::Dop(a, b, _) = h { for r in [a, b] { if !ut.contains(r) { ut.push(*r); } } } } }
     let (kap, vers) = takter.get(k).map(|t| (t.kap, t.vers)).unwrap_or((0, 0));
     BOK_NU.with(|b| { let b = b.borrow(); ut.retain(|r| !syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == r.info().namn)); });
+    BOK_NU.with(|b| { let b = b.borrow(); if let Some(x) = syftar::ENSAMMA.iter().find(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2) { ut.retain(|r| x.3.contains(&r.info().namn)); } });
     // samma folk med två stavningar (Filisteerna, Filistéerna): en grupp
     let namn: Vec<String> = ut.iter().map(|r| r.info().namn.replace('é', "e")).collect();
     let mut i = 0; ut.retain(|_| { i += 1; !namn[..i - 1].contains(&namn[i - 1]) });
@@ -1684,7 +1696,7 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll], kap: u32, v
         for m in 0..medlemmar {
             let besk = crate::region::drakt(info.namn, besk_i(info.namn, info.besk, kap, vers));
             let Some(u) = crate::utseende::utseende_ur(&besk, &if m == 0 { info.namn.to_string() } else { format!("{}#{m}", info.namn) }) else { continue };
-            let pos = if medlemmar == 1 { let p = v3(2.2 + (np % 5) as f32 * 1.5 + (np / 5 % 2) as f32 * 0.75, 0.0, 0.6 - (np / 5) as f32 * 1.3 - (np % 2) as f32 * 0.3); p } else { let p = v3(4.0 + (gm % kol) as f32 * 1.15 + (gm / kol % 2) as f32 * 0.55, 0.0, -3.0 - (gm / kol) as f32 * 1.1 - (gm % 2) as f32 * 0.25); gm += 1; let _ = (ng, m); p };
+            let pos = if medlemmar == 1 { let p = v3(2.2 + (np % 5) as f32 * 1.5 + (np / 5 % 2) as f32 * 0.75, 0.0, 0.6 - (np / 5) as f32 * 1.3 - (np % 2) as f32 * 0.3); p } else { let p = v3(4.0 + (gm % kol) as f32 * 1.45 + (gm / kol % 2) as f32 * 0.7, 0.0, -3.0 - (gm / kol) as f32 * 1.35 - (gm % 2) as f32 * 0.25); gm += 1; let _ = (ng, m); p };
             let a = v.ny_aktor(info.namn, Slag::Person, u, pos);
             v.aktorer[a].vand = -1.0;
             aktorer.push(a);

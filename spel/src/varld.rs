@@ -118,6 +118,11 @@ pub struct Varld {
     /// en dockscen (docka::SCENER): kulissen målas av KLAD, kameran står still
     pub dockscen: Option<crate::docka::DockLage>,
     /// dopet som pågår (src/dop.rs), och duvan (aktör) med den hon sänker sig över
+    pub fx: crate::effekt::Minne,
+    /// scenens text nämner ett skepp: bara då ligger det ett vid platsen "havet"
+    pub skeppstext: bool,
+    /// Noa och Mose: inga fiskebåtar vid stranden (arken är inte ritad än)
+    pub utan_batar: bool,
     pub dop: Option<crate::dop::Dop>, pub duva: Option<(usize, usize)>,
 }
 
@@ -152,7 +157,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fx: Default::default(), skeppstext: false, utan_batar: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -246,7 +251,7 @@ impl Varld {
         let n = self.aktorer.len();
         let poser: Vec<(V3, Slag, bool)> = self.aktorer.iter().map(|a| (a.pos, a.slag, a.synlig && a.ombord.is_none())).collect();
         // läst för hand: den som står still knuffas inte undan av den som går förbi (Luk 10:30: berättaren sköts in i liknelsen)
-        let gar: Vec<bool> = self.aktorer.iter().map(|a| self.hand && !matches!(a.mal, Mal::Ingen) && a.vel.plan().len() > 0.3).collect();
+        let gar: Vec<bool> = self.aktorer.iter().map(|a| self.malflagga.is_none() && !matches!(a.mal, Mal::Ingen) && a.vel.plan().len() > 0.3).collect();
         for i in 0..n {
             let a = &self.aktorer[i];
             if a.ombord.is_some() || a.sjunker > 0.0 || a.stiger > 0.0 { continue; }
@@ -268,13 +273,14 @@ impl Varld {
             }
             // separation från grannar
             // läst för hand: den som har en bit kvar att gå tar sig förbi den som står på samma linje (Joh 4:47: mannen fastnade bakom Jesus)
-            let forbi = self.hand && onskad.len() > 1.0;
+            let forbi = self.malflagga.is_none() && onskad.len() > if self.hand { 1.0 } else { 0.3 };
             let mut sep = V3::default();
             for (j, (q, sl, syns)) in poser.iter().enumerate() {
                 if j == i || !*syns || *sl != a.slag && a.slag == Slag::Svin || gar[j] && matches!(a.mal, Mal::Ingen) { continue; }
                 let d = (a.pos - *q).plan(); let l = d.len();
-                let r = if a.slag == Slag::Svin { 1.1 } else { 0.75 };
-                if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * if forbi { 0.6 } else { 1.6 }); }
+                // den som står still flyttar sig bara när någon verkligen står i vägen (2026-12-22: "ibland rör sig folk random")
+                let r = if a.slag == Slag::Svin { 1.1 } else if matches!(a.mal, Mal::Ingen) && self.malflagga.is_none() { 0.42 } else { 0.75 };
+                if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * if forbi { if self.hand { 0.6 } else { 0.2 } } else { 1.6 }); }
             }
             let a = &mut self.aktorer[i];
             let mal_v = onskad + sep;
@@ -330,7 +336,7 @@ impl Varld {
             // den som vadar går på bottnen (marken tar slut vid strandkanten, där sjönk de rakt ner)
             // och hindras inte av dem som står vid stranden: avståndet hålls av separationen ovan
             // läst för hand: den som ska till någon kommer fram, också genom en folkhop (Mark 9:20: fadern stod kvar bakom den)
-            let fram = { let a = &self.aktorer[i]; self.hand && a.slag == Slag::Person && !a.svavar && a.pos.y.abs() < 0.05 && a.pos.z > -5.0 && self.plats != Plats::Gerasa && matches!(a.mal, Mal::Punkt(_) | Mal::Aktor(..)) };
+            let fram = { let a = &self.aktorer[i]; (self.hand || self.malflagga.is_none() && self.block.is_empty()) && a.slag == Slag::Person && !a.svavar && a.pos.y.abs() < 0.05 && a.pos.z > -5.0 && self.plats != Plats::Gerasa && matches!(a.mal, Mal::Punkt(_) | Mal::Aktor(..)) };
             if self.aktorer[i].vadar || fram {
                 let a = &mut self.aktorer[i]; a.pos.x += a.vel.x * dt; a.pos.z += a.vel.z * dt; a.pos.y = 0.0; a.vy = 0.0; a.mark = true;
                 if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(a.pos.x, 0.83, a.pos.z)); }
@@ -351,7 +357,7 @@ impl Varld {
             // gränserna räknas en gång per scen ur där människorna står: 45 m åt sidorna, 25 m bakåt, 14 m framåt
             if self.granser.is_none() {
                 let ps: Vec<V3> = self.aktorer.iter().filter(|a| a.slag == Slag::Person && a.synlig).map(|a| a.pos).collect();
-                if !ps.is_empty() { let (x0, x1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.x), a.1.max(p.x))); let (z0, z1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.z), a.1.max(p.z))); self.granser = Some([x0 - 45.0, x1 + 45.0, z0 - 25.0, z1 + 14.0]); }
+                if !ps.is_empty() { let (x0, x1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.x), a.1.max(p.x))); let (z0, z1) = ps.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.z), a.1.max(p.z))); self.granser = Some([x0 - 130.0, x1 + 130.0, z0 - 25.0, z1 + 14.0]) /* var 45: det tog slut när man sprang ut ur Sodom (2026-12-22) */; }
             }
             if let (Some([gx0, gx1, gz0, gz1]), Slag::Person) = (self.granser, self.aktorer[i].slag) {
                 let a = &mut self.aktorer[i];
@@ -447,7 +453,8 @@ impl Varld {
         let (storm, plats) = (self.storm, self.plats);
         // regn kring kameran (läggs i en låda kring båtarna/aktörerna)
         let mitt = self.batar.first().map(|b| b.pos).or(self.aktorer.first().map(|a| a.pos)).unwrap_or_default();
-        let n_regn = (storm * 900.0 * dt) as usize;
+        // i WebGL-läget räknar grafikkortet regnet (src/effekt.rs)
+        let n_regn = if crate::bild::gl_lage_pa() { 0 } else { (storm * 900.0 * dt) as usize };
         for _ in 0..n_regn { self.partiklar.push(Partikel { pos: mitt + v3(s.mellan(-14.0, 14.0), s.mellan(6.0, 10.0), s.mellan(-10.0, 8.0)), vel: v3(-6.0 * storm, -14.0, 0.0), liv: 0.0, max: 1.2, typ: REGN, r: 0.0 }); }
         // stormvinden i rummet (Apg 2:2): långa ljusa drag åt höger, kring dem som är där
         if self.vind > 0.0 { self.vind -= dt; let n = self.aktorer.iter().filter(|a| a.synlig).count().max(1) as f32; let m = self.aktorer.iter().filter(|a| a.synlig).fold(V3::default(), |s, a| s + a.pos * (1.0 / n));

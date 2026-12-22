@@ -9,7 +9,6 @@ GEN	14	3	samla	samlade
 GEN	14	10	fly	flydde
 GEN	14	18	bära	bar ut
 GEN	16	6	fly	flydde
-GEN	19	26	följa	följde efter
 GEN	20	1	vandra	drog vidare
 GEN	21	14	vandra	gav sig i väg
 GEN	22	3	vandra	gav sig i väg
@@ -44,7 +43,6 @@ GEN	49	22	bygga	muren
 GEN	50	9	vandra	reste till
 EXO	2	15	fly	flydde
 EXO	4	3	fly	flydde
-EXO	14	27	fly	flydde
 EXO	16	17	samla	samlade
 EXO	17	15	bygga	byggde ett altare
 EXO	18	12	bära	bar fram
@@ -72,8 +70,6 @@ NUM	13	22	vandra	gav sig i väg
 NUM	14	40	vandra	gick upp till
 NUM	16	3	samla	samlade
 NUM	16	19	samla	samlade
-NUM	16	25	följa	följde efter
-NUM	16	34	fly	flydde
 NUM	20	15	vandra	drog ner till
 NUM	21	23	samla	samlade
 NUM	21	32	smyga	spejare

@@ -8,11 +8,12 @@
 //! use: js
 
 #[path = "../design/matprov.rs"] mod matprov;
+#[path = "effekt_skuggor.rs"] mod effekt_skuggor; // regn, eld, ljus … mellan bildens delar (src/effekt.rs)
 let sida = read("ut/spelet_svg.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
-var glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
+var glPr = null, glBas = null, glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
 // delarna ligger i två stora buffertar (hörn, index) och ritas med ett enda anrop per bildruta (WEBGL_multi_draw):
 // delens matris hämtas ur en textur med anropets nummer (gl_DrawID). Förut: en buffert och VAO per del, fyra anrop per del.
 function glStart(ex) {
@@ -26,14 +27,14 @@ function glStart(ex) {
     if (!gl) { glFel = "webbläsaren gav ingen WebGL2"; return; }
     glMulti = gl.getExtension("WEBGL_multi_draw");
     var id = glMulti ? "#extension GL_ANGLE_multi_draw : require\n#define DID gl_DrawID\n" : "uniform int did;\n#define DID did\n";
-    var vs = "#version 300 es\n" + id + "in vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform highp sampler2D mt; out vec4 v; out vec3 gr;\nvoid main() { int n = DID; ivec2 k = ivec2((n % 1024) * 2, n / 1024); vec4 m = texelFetch(mt, k, 0); vec4 o = texelFetch(mt, k + ivec2(1, 0), 0); v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o.xy; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
+    var vs = "#version 300 es\n" + id + "in vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform int bas; uniform highp sampler2D mt; out vec4 v; out vec3 gr;\nvoid main() { int n = DID + bas; ivec2 k = ivec2((n % 1024) * 2, n / 1024); vec4 m = texelFetch(mt, k, 0); vec4 o = texelFetch(mt, k + ivec2(1, 0), 0); v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o.xy; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
     var fs = "#version 300 es\nprecision highp float; in vec4 v; in vec3 gr; uniform sampler2D t; uniform float rader; out vec4 o;\nvoid main() { if (gr.z > -1.5 && gr.z < -0.5) { o = v; } else { float s = gr.z >= 0.0 ? gr.x : length(gr.xy); float rad = gr.z >= 0.0 ? gr.z : -gr.z - 2.0; o = texture(t, vec2(clamp(s, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, (rad + 0.5) / rader)) * v.a; } }";
     function skugga(typ, kod) { var s = gl.createShader(typ); gl.shaderSource(s, kod); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { glFel = "skuggare: " + gl.getShaderInfoLog(s); } return s; }
     var pr = gl.createProgram(); gl.attachShader(pr, skugga(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, skugga(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "c"); gl.bindAttribLocation(pr, 2, "uv"); gl.bindAttribLocation(pr, 3, "gz"); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glFel = "program: " + gl.getProgramInfoLog(pr); return; }
     gl.useProgram(pr);
-    glU = gl.getUniformLocation(pr, "u"); glDid = gl.getUniformLocation(pr, "did");
+    glU = gl.getUniformLocation(pr, "u"); glDid = gl.getUniformLocation(pr, "did"); glPr = pr; glBas = gl.getUniformLocation(pr, "bas");
     // enhet 0: gradienternas färgtabell; enhet 1: delarnas matriser
     glTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -69,6 +70,11 @@ function glBuffert(mal, gammal, storlek) {
   }
   return { b: b, n: storlek };
 }
+// djuposkärpan av och på: knappen i inställningarna och tangenten B
+function oskByt() { fxOskPa = !fxOskPa; fxOskAuto = true; try { localStorage.setItem("oskarpa", fxOskPa ? "1" : "0"); } catch (x) {} oskText(); }
+function oskText() { var b = document.getElementById("i_osk"); if (b) { b.textContent = fxOskPa ? "på" : "av"; } }
+window.addEventListener("keydown", function (e) { if (e.code == "KeyB" && !e.repeat && !e.metaKey && !e.ctrlKey && !(e.target.closest && e.target.closest("input, textarea"))) { oskByt(); } });
+window.addEventListener("load", function () { oskText(); var b = document.getElementById("i_osk"); if (b) { b.addEventListener("click", function () { oskByt(); b.blur(); }); } });
 function glRita() {
   try {
     var film = document.getElementById("film"); var r = film.getBoundingClientRect();
@@ -76,12 +82,16 @@ function glRita() {
     var k = Math.min(r.width / 1280, r.height / 720); var bw = 1280 * k, bh = 720 * k;
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
     // 2026-12-22: aldrig fler bildpunkter än i 144-versionen (17e5700), där bilden var högst 1280 bred; större fönster sträcker bilden
-    var dpr = (window.devicePixelRatio || 1) * glSkala * Math.min(1, 1280 / bw); var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
+    // (2026-12-22, kväll) taket på 1280 är borta: på en skärm med vanlig pixeltäthet sträcktes en liten bild ut över hela fönstret, och det
+    // syntes som grova pixlar. Nu ritas skärmens egna bildpunkter (högst 2560 breda), och glSkalaBild går ner mot 1280 bara om det blir sent.
+    // Duken läggs på hela bildpunkter: en duk som hamnar mellan två bildpunkter blir suddig av webbläsaren.
+    var px = window.devicePixelRatio || 1; x0 = Math.round(x0 * px) / px; y0 = Math.round(y0 * px) / px; var fulla = Math.round(bw * px); bw = fulla / px; bh = Math.round(bh * px) / px;
+    glFull = Math.min(fulla, 2560); var W = Math.round(glFull * glSkala), H = Math.round(W * bh / bw);
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; if (glEx.gl_pixlar) glEx.gl_pixlar(W / 1280); }
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
     if (lage != glLage) { glLage = lage; glDuk.style.left = x0 + "px"; glDuk.style.top = y0 + "px"; glDuk.style.width = bw + "px"; glDuk.style.height = bh + "px"; }
-    var nd = glEx.gl_bygg();
+    var nd = glEx.gl_bygg(), nf = glEx.gl_fx();
     gl.bindVertexArray(glVao);
     // buffertarna växer om delarna inte längre får plats
     var kh = glEx.gl_kap_horn() * 20, ki = glEx.gl_kap_index() * 4;
@@ -135,8 +145,17 @@ function glRita() {
     // bildrutans delar i målarordning
     var off = new Int32Array(mem, glEx.gl_off_ptr(), nd), antal = new Int32Array(mem, glEx.gl_n_ptr(), nd);
     // off = första hörnet, antal = hörn (triangellistor; inget index som webbläsaren måste läsa tillbaka och kontrollera)
-    if (glMulti) { if (nd > 0) { glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, 0, antal, 0, nd); } }
-    else { for (var i = 0; i < nd; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } }
+    // delarna från a till b; gl_DrawID börjar om på 0 i varje anrop, därför bas
+    function delar_till(a, b) { if (b <= a) { return; } if (glMulti) { gl.uniform1i(glBas, a); glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, a, antal, a, b - a); } else { gl.uniform1i(glBas, 0); for (var i = a; i < b; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } } }
+    // effekterna (src/effekt.rs) ritas på sin plats mellan delarna: anropet delas där
+    var vid = 0;
+    if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5);
+      function fx_till(a, b) { for (var i = a; i < b; i++) { var p = Math.min(fx[i * 5], nd); if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } }
+      // djuposkärpan: bakgrunden först i den lilla duken, sedan hela bilden skarp, och på gränsen läggs den lilla mjukt över
+      var dg = -1; if (fxOskPa && fxOskAuto) { for (var i = 0; i < nf; i++) { if (fx[i * 5 + 1] == 4) { dg = i; } } }
+      if (dg >= 0) { fxDjupMal(W, H); gl.useProgram(glPr); gl.bindVertexArray(glVao); fx_till(0, dg); var dp = Math.min(fx[dg * 5], nd); if (dp > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, dp); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); vid = 0; fxAntal = 0; fx_till(0, dg); if (dp > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, dp); vid = dp; } fxDjupLagg(fx[dg * 5 + 4]); }
+      fx_till(dg + 1, nf); gl.useProgram(glPr); gl.bindVertexArray(glVao); }
+    delar_till(vid, nd);
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
 }
@@ -152,24 +171,26 @@ function provSkylt(text) {
 // (2026-12-22) sent räknas mot SKÄRMENS takt: den snabbaste som setts. Förut mot takten just nu – kom varannan bild för sent
 // (144 → 72) såg 72 ut som skärmens egen takt, inget var sent och bildtakten satt fast på 60–70. Hjälper inte lägre skärpa
 // är det skärmen som bytt takt (60 Hz, strömspar) eller processorn: då gäller den nya takten, i full skärpa.
-var glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0, glSkTakt = 0, glSkBotten = 0, glSkVanta = 6, glSkHojd = false;
+var glFull = 1280, glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0, glSkTakt = 0, glSkBotten = 0, glSkVanta = 6, glSkHojd = false;
 function glSkalaBild(t) {
   if (glSkT && t - glSkT < 250) { glSkPer.push(t - glSkT); } glSkT = t;
   if (glSkPer.length < 72) { return; }
   var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.5)];
   if (!glSkTakt || takt < glSkTakt) { glSkTakt = takt; }
   var sena = glSkPer.filter(function (d) { return d > glSkTakt * 1.6; }).length / glSkPer.length; glSkPer = [];
-  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1 / dpr); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
+  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1280 / glFull); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
   if (glEx && typeof glEx.prov_steg === "function" && glEx.prov_steg() >= -2) { glSkala = 1; return; }
   if (sena > 0.08) {
     glSkVila = 0;
     // blev det sent direkt efter en höjning: vänta dubbelt så länge till nästa försök, så att skärpan inte går upp och ner
     if (glSkHojd) { glSkVanta = Math.min(240, glSkVanta * 2); glSkHojd = false; }
-    if (glSkala > golv) { glSkala = Math.max(golv, glSkala * 0.85); glSkBotten = 0; }
+    if (glSkala > golv + 0.001) { glSkala = Math.max(golv, glSkala * 0.85); glSkBotten = 0; }
+    else if (fxOskAuto && glSkBotten == 0) { fxOskAuto = false; glSkBotten = 1; } // räcker inte det stängs djuposkärpan av tills det finns marginal igen
     else { glSkBotten += 1; if (glSkBotten >= 8 && takt > glSkTakt * 1.3) { glSkTakt = takt; glSkBotten = 0; glSkala = 1; } }
   } else if (sena < 0.01) {
     glSkVila += 1; glSkBotten = 0; if (glSkVila >= 2) { glSkHojd = false; }
     if (glSkVila >= glSkVanta && glSkala < 1) { glSkala = Math.min(1, glSkala * 1.1); glSkVila = 0; glSkHojd = true; }
+    else if (glSkVila >= glSkVanta && !fxOskAuto) { fxOskAuto = true; glSkVila = 0; glSkHojd = true; }
   }
 }
 function glProvBild(t, wasm, rit) {
@@ -263,6 +284,7 @@ let steg_js = matprov::STEG.iter().map(|st| format!("[{:?}, {}]", st.namn, st.se
 let vagar_js = matprov::VAGAR.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(", ");
 let minuter = (matprov::FORE + matprov::STEG.iter().map(|s| s.sek).sum::<f32>() * matprov::VAGAR.len() as f32) / 60.0;
 let gl_js = format!("var PROV_STEG = [{steg_js}], PROV_VAGAR = [{vagar_js}], PROV_UPPVARM = {}, PROV_MIN = {:?};\n{gl_js}", matprov::UPPVARM, format!("{:.1}", minuter).replace('.', ","));
+let gl_js = format!("{}\n{gl_js}", effekt_skuggor::js());
 js_check(&gl_js)?;
 // krokarna i den färdiga sidan: wasm startad → glStart; varje bild: WebGL ritar i stället för att SVG-lagren byts
 let krokar = [

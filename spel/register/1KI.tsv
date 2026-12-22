@@ -629,7 +629,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	4	42										bröd*1		Over(Isebel,Some(Bara)) Over(Obadja,Some(Ta))	T1 P0 D0 G1		
 18	5	42									Ahab			Vand(Ahab,Obadja)	T0 P0 D1 G0		
 18	6	42												GaTill(Folket,Elia,0.9,false) Over(Folket,Some(Ge)) Over(Ahab,Some(Ta))	T1 P0 D0 G1		
-18	7	43	väg	T texten: någon går dit	Samaria	P	dag	P	Obadja,Elia,Ahab,Israels barn,Profeterna,Folket,Baals profeter,Israel,Profeten,Tjänaren	P	Obadja			Over(Obadja,Some(Knaboja))	T1 P0 D0 G0		
+18	7	43	väg	T texten: någon går dit	Samaria	P	dag	P	Obadja,Elia,Ahab	P	Obadja			Over(Obadja,Some(Knaboja))	T1 P0 D0 G0		
 18	8	43									Elia			Vand(Elia,Obadja)	T0 P0 D1 G0		
 18	9	43									Obadja			Vand(Obadja,Elia)	T0 P0 D1 G0		
 18	10	43									Obadja						
@@ -639,180 +639,180 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 18	14	43									Obadja						
 18	15	43									Elia			Vand(Elia,Obadja)	T0 P0 D1 G0		
 18	16	43											Ahab	Anlander(Ahab) GaTill(Obadja,Ahab,2.5,false) GaTill(Obadja,Ahab,1.8,false) Vand(Obadja,Ahab) GaTill(Ahab,Elia,2.5,false) GaTill(Ahab,Elia,1.8,false)	T2 P0 D0 G2		
-18	17	43									Ahab			Vand(Ahab,Elia)	T0 P0 D1 G0		
-18	18	43									Elia			Vand(Elia,Ahab)	T0 P0 D1 G0		
-18	19	43									Elia						
-18	20	43												Vand(Ahab,Elia) Kom(Ahab)	T1 P0 D0 G1		
-18	21	43									Elia			GaTill(Elia,Ahab,1.8,false) Vand(Elia,Ahab)	T0 P0 D2 G0		
-18	22	43									Elia			Vand(Elia,Ahab)	T0 P0 D1 G0		
-18	23	43									Elia						
-18	24	43									Elia,Folket			Vand(Folket,Elia)	T0 P0 D2 G0		
-18	25	43									Elia			Vand(Elia,Ahab)	T0 P0 D1 G0		
-18	26	43					morgon	P			Baals profeter	oxe*1,altare*1		Over(Baalsprofeter,Some(Ta)) Vand(Baalsprofeter,Elia)	T0 P0 D2 G0		
-18	27	43					dag	T			Elia			Vand(Elia,Folket)	T0 P0 D1 G0		
-18	28	43										spjut*1		Over(Folket,Some(Skrika))	T0 P0 D0 G1		
-18	29	43												Vand(Folket,Elia)	T0 P0 D0 G1		
-18	30	43									Elia	altare*1		Vand(Elia,Baalsprofeter) Over(Elia,Some(Bara))	T0 P1 D1 G0		
-18	31	43												Over(Elia,Some(Ta)) Vand(Elia,Baalsprofeter)	T1 P0 D0 G1		
-18	32	43										altare*1		Over(Elia,Some(Bara))			subjekt_rattat
-18	33	43										oxe*1		GaTill(Elia,Israel,0.8,false) Over(Elia,Some(Rora))			subjekt_rattat
-18	34	43									Elia			Vand(Elia,Israel)	T0 P0 D1 G2		
-18	35	43										altare*1					
-18	36	43									Elia			GaTill(Elia,Israel,1.8,false) Vand(Elia,Israel)	T0 P0 D2 G0		
-18	37	43									Elia						
-18	38	43										eld*1		GaTill(Elia,Israel,1.2,false) Over(Elia,Some(Knaboja))	T0 P0 D0 G1		
-18	39	43									Folket			Vand(Folket,Elia) GaTill(Folket,Elia,1.2,false) Over(Folket,Some(Knaboja)) Vand(Folket,Elia)	T0 P0 D3 G0		
-18	40	43									Elia			Vand(Elia,Folket)	T0 P0 D1 G0		
-18	41	43									Elia			Vand(Elia,Ahab)	T0 P0 D1 G0		
-18	42	43												GaTill(Ahab,Elia,2.5,false) Over(Ahab,Some(AtaSta)) Over(Elia,Some(Knaboja)) Over(Elia,Some(Rora))	T2 P0 D0 G0		
-18	43	43									Elia,Tjänaren			Vand(Elia,Ahab) GaTill(Tjänaren,Elia,2.5,false) Vand(Tjänaren,Elia)	T0 P0 D4 G0		
-18	44	43									Elia,Tjänaren			Vand(Elia,Tjänaren) Vand(Tjänaren,Elia)	T0 P0 D2 G0		
-18	45	43			Jisreel	P								GaTill(Ahab,Elia,2.5,false)	T1 P0 D0 G0		
-18	46	43												GaTill(Elia,Ahab,1.3,true)	T0 P0 D0 G1		
-19	1	44	öken	P planens platssort byts	Jisreel	P	dag	P	Ahab,Elia,Isebel,Profeterna,Juda,Seba,Ängeln	P		svärd*1		Vand(Ahab,Elia)	T1 P0 D0 G0		
-19	2	44									Isebel			Vand(Isebel,Elia)	T0 P0 D2 G0		
-19	3	44			Beer-Seba	P								Vand(Elia,Seba) GaTill(Elia,Seba,0.9,false) Over(Elia,Some(Ge)) GaTill(Elia,Seba,1.8,false) Vand(Elia,Ahab) GaBort(Elia)			subjekt_rattat
-19	4	44									Elia						
-19	5	44									Ängeln			Visa(Ängeln) Sova(Ängeln,true) GaTill(Ängeln,Elia,0.8,false) Over(Ängeln,Some(Rora)) Vand(Ängeln,Elia)	T0 P0 D2 G0		
-19	6	44										bröd*1,kruka*1		Vand(Elia,Ängeln) Over(Elia,Some(AtaSta)) GaTill(Elia,Ängeln,0.8,false) Over(Elia,Some(Rora))			subjekt_rattat
-19	7	44									Ängeln			GaTill(Ängeln,Elia,1.8,false) GaTill(Ängeln,Elia,0.8,false) Over(Ängeln,Some(Rora)) Vand(Ängeln,Elia)	T0 P0 D3 G0		
-19	8	45	berg	T texten: någon går dit	Beer-Seba	P	dag	P	Elia,Elisa,Folket,Ängeln	P		tunnbröd*1,kruka*1		Sova(Elia,false) Over(Elia,None) Over(Elia,Some(AtaSta))			subjekt_rattat
-19	9	45					kväll/natt	P			Gud			GaTill(Elia,Ängeln,2.5,false) Over(Elia,None) Vand(Gud,Elia)	T0 P0 D2 G0 Ängeln→Elia Ängeln→Elia		subjekt_rattat
-19	10	45					dag	P			Elia			Vand(Elia,Gud)	T0 P0 D1 G0		
-19	11	45									Gud			Vand(Gud,Elia)	T0 P0 D1 G0		
-19	12	45										eld*1					
-19	13	45									Gud			Over(Elia,Some(Ge)) Vand(Gud,Elia)	T1 P0 D2 G0 Gud→Elia Gud→Elia		subjekt_rattat
-19	14	45									Elia			Vand(Elia,Gud)	T0 P0 D1 G0		
-19	15	45									Gud						
-19	16	45									Gud						
-19	17	45									Gud						
-19	18	45									Gud						
-19	19	45										oxe*2		GaTill(Elia,Elisa,0.9,false) Over(Elia,Some(Ge)) GaTill(Elia,Elisa,1.8,false) Over(Elia,Some(Befalla))	T1 P0 D0 G0 Gud→Elia Gud→Elia Gud→Elia Gud→Elia		subjekt_rattat
-19	20	45									Elia,Elisa	oxe*2		Over(Elia,Some(Ge)) Vand(Elia,Gud) Vand(Elisa,Elia)	T0 P0 D4 G0		
-19	21	45										oxe*2,ok*1		Vand(Elisa,Elia) Over(Elisa,Some(Ta)) GaTill(Elisa,Elia,0.9,false) Over(Elisa,Some(Ge)) Over(Elisa,Some(AtaSta)) Over(Elisa,Some(Ge)) GaTill(Elisa,Elia,1.8,false)	T0 P2 D0 G3		
-20	1	46	stad	T texten: någon går dit	Beer-Seba	P	dag	P	Hadad,Kungen,Ahab,Budbärarna,De äldste,Israels barn,Ben-Hadad,Kungarna,Profeten,Ledarna,Folket,Israel,Syrierna,Ämbetsmännen,Tjänarna,Gudsmannen,Profeterna,De äldste och Israels barn,Männen	P		häst*1,vagn*1		Kom(Kungen)	T0 P0 D0 G1		
-20	2	46												Vand(Kungen,Ahab)	T0 P0 D0 G1		
-20	3	46									Budbärarna			Vand(Budbärarna,Hadad)	T0 P0 D1 G0		
-20	4	46									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D2 G0		
-20	5	46									Budbärarna			Vand(Budbärarna,Kungen)	T0 P0 D1 G0		
-20	6	46									Budbärarna						
-20	7	46									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D2 G0		
-20	8	46									De äldste och Israels barn			Vand(Deäldste,Budbärarna)	T0 P0 D1 G0		
-20	9	46									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D1 G0		
-20	10	46									Ben-Hadad			Vand(Ben-Hadad,Hadad)	T0 P0 D2 G0		
-20	11	46									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D2 G0		
-20	12	46									Ben-Hadad			Vand(Ben-Hadad,Hadad) Over(Ben-Hadad,Some(AtaSta)) Vand(Ben-Hadad,Budbärarna)	T0 P0 D3 G0		
-20	13	46									Profeten			GaTill(Profeten,Ahab,1.8,false) Vand(Profeten,Budbärarna)	T0 P0 D2 G0		
-20	14	46									Ahab,Profeten			Vand(Ahab,Budbärarna) Vand(Profeten,Budbärarna) Vand(Ahab,Budbärarna)	T0 P1 D2 G0 Profeten→Ahab		subjekt_rattat
-20	15	46												Vand(Ahab,Budbärarna) Over(Ahab,Some(Peka)) Vand(Ahab,Budbärarna) Over(Ahab,Some(Peka))			subjekt_rattat
-20	16	46												GaTill(Folket,Budbärarna,2.5,false) Over(Ahab,Some(AtaSta))	T0 P1 D0 G0 Israels barn→Folket Hadad→Ahab		subjekt_rattat
-20	17	46									scouts (eng)			Vand(scouts(eng),Hadad)	T0 P0 D2 G0		
-20	18	46									Ben-Hadad			Vand(Ben-Hadad,Budbärarna)	T0 P0 D1 G0		
-20	19	46												GaTill(Ben-Hadad,Budbärarna,2.5,false)	T0 P0 D0 G1		
-20	20	46			Damaskus	D						häst*1		Over(Israelsbarn,Some(Befalla)) GaTill(Israel,Budbärarna,1.3,true) Fly(Kungen)	T0 P0 D0 G3		
-20	21	46			Beer-Seba	P						häst*1,stridsvagnar*1		GaTill(Syrierna,Budbärarna,2.5,false) Over(Syrierna,Some(Befalla))	T0 P0 D0 G2		
-20	22	46			Damaskus	D					Profeten			Vand(Profeten,Budbärarna)	T0 P0 D1 G0		
-20	23	46									Ämbetsmännen			Vand(Ämbetsmännen,Budbärarna)	T0 P0 D1 G0		
-20	24	46			Beer-Seba	P					Ämbetsmännen						
-20	25	46									Ämbetsmännen			Vand(Ämbetsmännen,Budbärarna)	T0 P0 D0 G2		
-20	26	46			Afek	D								Vand(Hadad,Syrierna) Over(Hadad,Some(Peka)) GaTill(Hadad,Budbärarna,2.5,false) GaTill(Hadad,Israel,0.9,false) Over(Hadad,Some(Befalla))	T0 P0 D0 G3		
-20	27	46			Damaskus	D								GaTill(Israelsbarn,Budbärarna,2.5,false) Over(Israelsbarn,Some(SittaMark))	T1 P0 D0 G1		
-20	28	46			Beer-Seba	P					Gudsmannen			GaTill(Gudsmannen,Budbärarna,1.8,false) Vand(Gudsmannen,Budbärarna)	T0 P0 D3 G0		
-20	29	46			Damaskus	D								Over(Israelsbarn,Some(Ligga)) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1		
-20	30	46			Afek	D								Fly(Israelsbarn) GaTill(Israelsbarn,Ämbetsmännen,1.2,false) Over(Israelsbarn,Some(Knaboja))	T0 P0 D0 G2		
-20	31	46			Afek	A					Ämbetsmännen			Vand(Ämbetsmännen,Hadad)	T0 P0 D1 G0		
-20	32	46			Beer-Seba	P					Ahab,Ämbetsmännen			GaTill(Ahab,Ämbetsmännen,0.7,true) GaTill(Ahab,Ämbetsmännen,1.8,false) Vand(Ahab,Ämbetsmännen) Vand(Ämbetsmännen,Ahab)	T0 P0 D4 G0		
-20	33	46									Ahab,Ämbetsmännen	vagn*1		Over(Ahab,Some(Ta)) Vand(Ahab,Ämbetsmännen) Vand(Ämbetsmännen,Ahab) GaTill(Hadad,Ämbetsmännen,1.8,false)	T0 P0 D4 G1		
-20	34	46									Ben-Hadad,Ahab			Vand(Ben-Hadad,Hadad) Vand(Ahab,Ämbetsmännen)	T0 P0 D2 G0		
-20	35	46									Profeten						
-20	36	46									Profeten			Vand(Profeten,Ämbetsmännen)	T0 P0 D1 G0		
-20	37	46									Profeten			GaTill(Profeten,Ämbetsmännen,1.8,false) Vand(Profeten,Ämbetsmännen)	T0 P0 D2 G0		
-20	38	46												Vand(Profeten,Ämbetsmännen)	T0 P0 D0 G1		
-20	39	46									Profeten			Over(Profeten,Some(Skrika))	T0 P0 D1 G0		
-20	40	46									Profeten,Ahab			Vand(Ahab,Ämbetsmännen)	T0 P0 D1 G0		
-20	41	46												Over(Ahab,Some(Ta)) Vand(Ahab,Ämbetsmännen)	T0 P0 D0 G2		
-20	42	46									Profeten			Vand(Profeten,Ämbetsmännen)	T0 P0 D1 G0		
-20	43	46			Samaria	P								GaTill(Profeten,Ämbetsmännen,2.5,false)	T0 P0 D0 G1		
-21	1	47	örtagård	P planens platssort byts	Samaria	P	dag	P	Ahab,Nabot,Isebel,De äldste,Folket,Männen	P							
-21	2	47									Ahab			Vand(Ahab,Nabot)	T0 P0 D2 G0		
-21	3	47									Nabot			Vand(Nabot,Ahab)	T0 P0 D1 G0		
-21	4	47										säng*1		GaTill(Ahab,Nabot,2.5,false)	T1 P0 D0 G0		
-21	5	47									Isebel			GaTill(Isebel,Ämbetsmännen,1.8,false) Vand(Isebel,Ämbetsmännen)	T0 P0 D2 G0		
-21	6	47									Ahab			Vand(Ahab,Ämbetsmännen)	T0 P1 D1 G0		
-21	7	47									Isebel			Vand(Isebel,Ämbetsmännen)	T0 P0 D1 G0		
-21	8	47										brev*1,sigill*1		Over(Isebel,Some(Ta)) Vand(Isebel,Ämbetsmännen) Over(Nabot,None)	T1 P0 D0 G2		
-21	9	47									Isebel	brev*1		Over(Isebel,Some(Ta))	T0 P0 D1 G0		
-21	10	47									Isebel						
-21	11	47										brev*1		Over(Isebel,None)			subjekt_rattat
-21	12	47												Over(Deäldste,Some(SittaMark))	T0 P0 D0 G2		
-21	13	48	stad	T texten: någon går dit	Samaria	P	dag	P	Männen,Budbärarna,Isebel,Ahab,Nabot,Folket	P	Männen						
-21	14	48									Budbärarna			Vand(Budbärarna,Isebel)	T0 P0 D2 G0		
-21	15	48									Isebel			Vand(Isebel,Männen) Vand(Isebel,Ahab)	T0 P0 D2 G0		
-21	16	48												Vand(Ahab,Nabot) Over(Ahab,None) GaTill(Ahab,Männen,2.5,false) Over(Ahab,Some(Ta))	T1 P0 D0 G3		
-21	17	49	örtagård	P planens platssort byts	Samaria	P	dag	P	Elia,Ahab,Isebel,Israels barn	P				GaTill(Elia,Männen,1.8,false) Vand(Elia,Männen)	T0 P0 D0 G1		
-21	18	49									Gud						
-21	19	49									Gud						
-21	20	49									Ahab,Elia			Vand(Ahab,Elia) Vand(Elia,Männen)	T0 P0 D2 G0		
-21	21	49									Elia						
-21	22	49									Elia						
-21	23	49									Elia			Vand(Elia,Männen)	T0 P0 D1 G0		
-21	24	49									Elia						
-21	25	49															
-21	26	49										avgud*1		GaTill(Ahab,Männen,1.8,false)			subjekt_rattat
-21	27	49												Over(Ahab,Some(Ge)) Over(Ahab,Some(SittaMark)) Over(Ahab,Some(Ligga)) GaTill(Ahab,Männen,2.5,false)	T0 P0 D0 G5		
-21	28	49												GaTill(Elia,Männen,1.8,false) Vand(Elia,Männen)	T0 P0 D0 G1		
-21	29	49									Gud						
-22	1	50	stad	P planens platssort byts	Samaria	P	dag	P	Israel,Josafat,Juda,Ahab,Profeterna,Sidkia,Budbäraren,Mika,Kungen,Gilead,Ben-Hadad,Befälhavarna,Mannen,Hären,Ahasja,Edom,Joram,Soldaterna,Folket	P							
-22	2	50												GaTill(Juda,Männen,2.5,false)	T0 P0 D0 G1		
-22	3	50									Ahab			Vand(Ahab,Männen)	T0 P0 D1 G0		
-22	4	50									Ahab,Josafat			Vand(Ahab,Josafat) Vand(Josafat,Männen)	T0 P0 D2 G0		
-22	5	50									Josafat			Vand(Josafat,Männen)	T0 P0 D1 G0		
-22	6	50									Ahab,Profeterna			Kom(Ahab) Vand(Ahab,Männen) Vand(Profeterna,Männen)	T0 P0 D3 G0		
-22	7	50									Josafat			Vand(Josafat,Männen)	T0 P0 D1 G0		
-22	8	50									Ahab,Josafat			Vand(Ahab,Josafat) Vand(Josafat,Männen)	T0 P0 D2 G0		
-22	9	50									Ahab			Vand(Ahab,Männen)	T0 P0 D2 G0		
-22	10	50												Over(Josafat,Some(SittaMark))			subjekt_rattat
-22	11	50									Sidkia			Vand(Sidkia,Männen)	T0 P0 D1 G0		
-22	12	50									Profeterna			Vand(Profeterna,Männen)	T0 P0 D1 G0		
-22	13	50									Budbäraren			Vand(Budbäraren,Mika)	T0 P0 D3 G0		
-22	14	50									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
-22	15	50									Ahab,Mika			GaTill(Ahab,Männen,1.8,false) Vand(Mika,Männen)	T0 P0 D2 G0		
-22	16	50									Ahab						
-22	17	50									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
-22	18	50									Ahab			Vand(Ahab,Josafat)	T0 P0 D1 G0		
-22	19	50									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
-22	20	50									Mika						
-22	21	50									Mika			GaTill(Mika,Männen,1.8,false) GaTill(Mika,Männen,0.9,false) Over(Mika,Some(Ge)) Vand(Mika,Männen)	T0 P0 D3 G0		
-22	22	50									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
-22	23	50									Mika						
-22	24	50									Sidkia			GaTill(Sidkia,Männen,2.5,false) GaTill(Sidkia,Mika,0.9,false) Over(Sidkia,Some(Befalla)) Vand(Sidkia,Mika)	T0 P0 D3 G0		
-22	25	50									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
-22	26	50									Ahab			Vand(Ahab,Männen)	T0 P0 D1 G0		
-22	27	50									Ahab						
-22	28	50									Mika			Vand(Mika,Männen)	T0 P0 D1 G1		
-22	29	50			Gilead	P								GaTill(Juda,Josafat,2.5,false)	T0 P0 D0 G1		
-22	30	50									Ahab			Vand(Ahab,Josafat)	T0 P0 D1 G0		
-22	31	50			Gilead	D					Ben-Hadad	vagn*1		Vand(Ben-Hadad,Männen)	T0 P0 D1 G0		
-22	32	50			Gilead	P					Befälhavarna	vagn*1		Vand(Befälhavarna,Josafat)	T0 P0 D1 G0		
-22	33	50										vagn*1					
-22	34	50									Ahab	båge*1,vagn*1		GaTill(Mannen,Männen,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Mannen,Männen,1.8,false) Vand(Ahab,Männen)	T0 P0 D1 G2		
-22	35	50					kväll/natt	T				vagn*1		Sova(Kungen,false) Over(Kungen,None)			
-22	36	50									Hären			Vand(Hären,Männen)	T0 P0 D1 G0		
-22	37	50			Samaria	P											
-22	38	50										vagn*1,hund*1		GaTill(Profeterna,Männen,0.8,false) Over(Profeterna,Some(Rora))	T0 P0 D0 G1		
-22	39	50												Vand(Ahab,Männen)			subjekt_rattat
-22	40	50												GaTill(Ahab,Männen,2.5,false) Over(Ahab,Some(SittaMark))	T1 P0 D0 G0		
-22	41	50															
-22	42	50			Jerusalem	P											
-22	43	50															
-22	44	50										rökelsekar*1					
-22	45	50												Over(Josafat,Some(Bara))	T1 P0 D0 G0		
-22	46	50												Vand(Josafat,Männen)	T0 P0 D0 G1		
-22	47	50															
-22	48	50			Edom	P											
-22	49	50										pengar*1		Over(Josafat,Some(Bara)) Fard(40.0)	T1 P0 D0 G1		
-22	50	50									Ahasja			Vand(Ahasja,Männen)	T0 P0 D1 G0		
-22	51	50												GaTill(Josafat,Männen,2.5,false) Over(Josafat,Some(SittaMark))	T1 P0 D0 G0		
-22	52	50			Samaria	P											
-22	53	50												GaTill(Ahasja,Männen,2.5,false)			subjekt_rattat
-22	54	50												Over(Israel,Some(Vacka)) Min(Israel,-1)			
+18	17	44	berg	F läst för hand	Samaria	P	dag	F	Ahab,Elia	P	Ahab			Stall(Ahab,1.4,0.0) Stall(Elia,-1.0,0.2) Vand(Ahab,Elia) Vand(Elia,Ahab) Min(Ahab,1)			
+18	18	44									Elia			Over(Elia,Some(Rora))			
+18	19	44									Elia			Over(Elia,Some(Peka))			
+18	20	45	berg	F läst för hand	Samaria	P	dag	F	Elia,Ahab,Folket,Baals profeter	P				Stall(Elia,0.0,0.4) Stall(Ahab,1.8,-0.6) Stall(Folket,-5.0,-0.6) Stall(Baalsprofeter,9.0,-0.4) Vand(Folket,Elia) Vand(Baalsprofeter,Elia)			
+18	21	45									Elia			Vand(Elia,Folket) Over(Elia,Some(Befalla))			
+18	22	45									Elia			Over(Elia,Some(Rora))			
+18	23	45									Elia			Over(Elia,Some(Peka))			
+18	24	45									Elia,Folket			Over(Elia,Some(Rora)) Vand(Folket,Elia)			
+18	25	45									Elia			Vand(Elia,Baalsprofeter) Over(Elia,Some(Peka))			
+18	26	45									Baals profeter			Over(Elia,None) Lagg("altare",5.0,-0.8) Over(Baalsprofeter,Some(BeLyft)) Over(Baalsprofeter,Some(Skrika))			
+18	27	45									Elia			Vand(Elia,Baalsprofeter) Over(Elia,Some(Rora))			
+18	28	45												Over(Baalsprofeter,Some(Skrika))			
+18	29	45												Over(Baalsprofeter,Some(BeLyft)) Over(Elia,None)			
+18	30	46	berg	F läst för hand	Samaria	P	morgon	F	Elia,Folket,Baals profeter	P	Elia			Lagg("altare",2.6,-0.2) Stall(Elia,0.0,0.5) Stall(Folket,-5.4,-0.4) Stall(Baalsprofeter,7.6,-0.8) Over(Elia,Some(Vinka)) Vand(Folket,Elia)		Baals profeter:nämnd	forslag
+18	31	46												Vand(Elia,Baalsprofeter) Over(Elia,None)		Baals profeter:nämnd	forslag
+18	32	46												Over(Elia,Some(Lyfta))		Baals profeter:nämnd	forslag
+18	33	46												Over(Elia,Some(Ta))		Baals profeter:nämnd	forslag
+18	34	46									Elia	kruka*4		Over(Elia,Some(Rora))		Baals profeter:nämnd	forslag
+18	35	46												Over(Elia,None)		Baals profeter:nämnd	forslag
+18	36	46									Elia			Over(Elia,Some(Be))		Baals profeter:nämnd	forslag
+18	37	46									Elia			Over(Elia,Some(BeLyft))		Baals profeter:nämnd	forslag
+18	38	46												Min(Folket,-1) Min(Baalsprofeter,-1)		Baals profeter:nämnd	forslag
+18	39	46									Folket			Over(Folket,Some(Prostrera)) Over(Elia,None)		Baals profeter:nämnd	forslag
+18	40	46									Elia			Over(Elia,Some(Peka)) Vand(Elia,Baalsprofeter) Over(Folket,None)		Baals profeter:nämnd	forslag
+18	41	47	berg	F efter en läst del	Samaria	P	dag	A	Elia,Ahab,Tjänaren	P	Elia			Vand(Elia,Ahab)	T0 P0 D1 G0		
+18	42	47												GaTill(Ahab,Elia,2.5,false) Over(Ahab,Some(AtaSta)) Over(Elia,Some(Knaboja)) Over(Elia,Some(Rora))	T2 P0 D0 G0		
+18	43	47									Elia,Tjänaren			Vand(Elia,Ahab) GaTill(Tjänaren,Elia,2.5,false) Vand(Tjänaren,Elia)	T0 P0 D4 G0		
+18	44	47									Elia,Tjänaren			Vand(Elia,Tjänaren) Vand(Tjänaren,Elia)	T0 P0 D2 G0		
+18	45	47			Jisreel	P								GaTill(Ahab,Elia,2.5,false)	T1 P0 D0 G0		
+18	46	47												GaTill(Elia,Ahab,1.3,true)	T0 P0 D0 G1		
+19	1	48	öken	P planens platssort byts	Jisreel	P	dag	P	Ahab,Elia,Isebel,Profeterna,Juda,Seba,Ängeln	P		svärd*1		Vand(Ahab,Elia)	T1 P0 D0 G0		
+19	2	48									Isebel			Vand(Isebel,Elia)	T0 P0 D2 G0		
+19	3	48			Beer-Seba	P								Vand(Elia,Seba) GaTill(Elia,Seba,0.9,false) Over(Elia,Some(Ge)) GaTill(Elia,Seba,1.8,false) Vand(Elia,Ahab) GaBort(Elia)			subjekt_rattat
+19	4	48									Elia						
+19	5	48									Ängeln			Visa(Ängeln) Sova(Ängeln,true) GaTill(Ängeln,Elia,0.8,false) Over(Ängeln,Some(Rora)) Vand(Ängeln,Elia)	T0 P0 D2 G0		
+19	6	48										bröd*1,kruka*1		Vand(Elia,Ängeln) Over(Elia,Some(AtaSta)) GaTill(Elia,Ängeln,0.8,false) Over(Elia,Some(Rora))			subjekt_rattat
+19	7	48									Ängeln			GaTill(Ängeln,Elia,1.8,false) GaTill(Ängeln,Elia,0.8,false) Over(Ängeln,Some(Rora)) Vand(Ängeln,Elia)	T0 P0 D3 G0		
+19	8	49	berg	T texten: någon går dit	Beer-Seba	P	dag	P	Elia,Elisa,Folket,Ängeln	P		tunnbröd*1,kruka*1		Sova(Elia,false) Over(Elia,None) Over(Elia,Some(AtaSta))			subjekt_rattat
+19	9	49					kväll/natt	P			Gud			GaTill(Elia,Ängeln,2.5,false) Over(Elia,None) Vand(Gud,Elia)	T0 P0 D2 G0 Ängeln→Elia Ängeln→Elia		subjekt_rattat
+19	10	49					dag	P			Elia			Vand(Elia,Gud)	T0 P0 D1 G0		
+19	11	49									Gud			Vand(Gud,Elia)	T0 P0 D1 G0		
+19	12	49										eld*1					
+19	13	49									Gud			Over(Elia,Some(Ge)) Vand(Gud,Elia)	T1 P0 D2 G0 Gud→Elia Gud→Elia		subjekt_rattat
+19	14	49									Elia			Vand(Elia,Gud)	T0 P0 D1 G0		
+19	15	49									Gud						
+19	16	49									Gud						
+19	17	49									Gud						
+19	18	49									Gud						
+19	19	49										oxe*2		GaTill(Elia,Elisa,0.9,false) Over(Elia,Some(Ge)) GaTill(Elia,Elisa,1.8,false) Over(Elia,Some(Befalla))	T1 P0 D0 G0 Gud→Elia Gud→Elia Gud→Elia Gud→Elia		subjekt_rattat
+19	20	49									Elia,Elisa	oxe*2		Over(Elia,Some(Ge)) Vand(Elia,Gud) Vand(Elisa,Elia)	T0 P0 D4 G0		
+19	21	49										oxe*2,ok*1		Vand(Elisa,Elia) Over(Elisa,Some(Ta)) GaTill(Elisa,Elia,0.9,false) Over(Elisa,Some(Ge)) Over(Elisa,Some(AtaSta)) Over(Elisa,Some(Ge)) GaTill(Elisa,Elia,1.8,false)	T0 P2 D0 G3		
+20	1	50	stad	T texten: någon går dit	Beer-Seba	P	dag	P	Hadad,Kungen,Ahab,Budbärarna,De äldste,Israels barn,Ben-Hadad,Kungarna,Profeten,Ledarna,Folket,Israel,Syrierna,Ämbetsmännen,Tjänarna,Gudsmannen,Profeterna,De äldste och Israels barn,Männen	P		häst*1,vagn*1		Kom(Kungen)	T0 P0 D0 G1		
+20	2	50												Vand(Kungen,Ahab)	T0 P0 D0 G1		
+20	3	50									Budbärarna			Vand(Budbärarna,Hadad)	T0 P0 D1 G0		
+20	4	50									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D2 G0		
+20	5	50									Budbärarna			Vand(Budbärarna,Kungen)	T0 P0 D1 G0		
+20	6	50									Budbärarna						
+20	7	50									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D2 G0		
+20	8	50									De äldste och Israels barn			Vand(Deäldste,Budbärarna)	T0 P0 D1 G0		
+20	9	50									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D1 G0		
+20	10	50									Ben-Hadad			Vand(Ben-Hadad,Hadad)	T0 P0 D2 G0		
+20	11	50									Ahab			Vand(Ahab,Budbärarna)	T0 P0 D2 G0		
+20	12	50									Ben-Hadad			Vand(Ben-Hadad,Hadad) Over(Ben-Hadad,Some(AtaSta)) Vand(Ben-Hadad,Budbärarna)	T0 P0 D3 G0		
+20	13	50									Profeten			GaTill(Profeten,Ahab,1.8,false) Vand(Profeten,Budbärarna)	T0 P0 D2 G0		
+20	14	50									Ahab,Profeten			Vand(Ahab,Budbärarna) Vand(Profeten,Budbärarna) Vand(Ahab,Budbärarna)	T0 P1 D2 G0 Profeten→Ahab		subjekt_rattat
+20	15	50												Vand(Ahab,Budbärarna) Over(Ahab,Some(Peka)) Vand(Ahab,Budbärarna) Over(Ahab,Some(Peka))			subjekt_rattat
+20	16	50												GaTill(Folket,Budbärarna,2.5,false) Over(Ahab,Some(AtaSta))	T0 P1 D0 G0 Israels barn→Folket Hadad→Ahab		subjekt_rattat
+20	17	50									scouts (eng)			Vand(scouts(eng),Hadad)	T0 P0 D2 G0		
+20	18	50									Ben-Hadad			Vand(Ben-Hadad,Budbärarna)	T0 P0 D1 G0		
+20	19	50												GaTill(Ben-Hadad,Budbärarna,2.5,false)	T0 P0 D0 G1		
+20	20	50			Damaskus	D						häst*1		Over(Israelsbarn,Some(Befalla)) GaTill(Israel,Budbärarna,1.3,true) Fly(Kungen)	T0 P0 D0 G3		
+20	21	50			Beer-Seba	P						häst*1,stridsvagnar*1		GaTill(Syrierna,Budbärarna,2.5,false) Over(Syrierna,Some(Befalla))	T0 P0 D0 G2		
+20	22	50			Damaskus	D					Profeten			Vand(Profeten,Budbärarna)	T0 P0 D1 G0		
+20	23	50									Ämbetsmännen			Vand(Ämbetsmännen,Budbärarna)	T0 P0 D1 G0		
+20	24	50			Beer-Seba	P					Ämbetsmännen						
+20	25	50									Ämbetsmännen			Vand(Ämbetsmännen,Budbärarna)	T0 P0 D0 G2		
+20	26	50			Afek	D								Vand(Hadad,Syrierna) Over(Hadad,Some(Peka)) GaTill(Hadad,Budbärarna,2.5,false) GaTill(Hadad,Israel,0.9,false) Over(Hadad,Some(Befalla))	T0 P0 D0 G3		
+20	27	50			Damaskus	D								GaTill(Israelsbarn,Budbärarna,2.5,false) Over(Israelsbarn,Some(SittaMark))	T1 P0 D0 G1		
+20	28	50			Beer-Seba	P					Gudsmannen			GaTill(Gudsmannen,Budbärarna,1.8,false) Vand(Gudsmannen,Budbärarna)	T0 P0 D3 G0		
+20	29	50			Damaskus	D								Over(Israelsbarn,Some(Ligga)) Over(Israelsbarn,Some(Befalla))	T1 P0 D0 G1		
+20	30	50			Afek	D								Fly(Israelsbarn) GaTill(Israelsbarn,Ämbetsmännen,1.2,false) Over(Israelsbarn,Some(Knaboja))	T0 P0 D0 G2		
+20	31	50			Afek	A					Ämbetsmännen			Vand(Ämbetsmännen,Hadad)	T0 P0 D1 G0		
+20	32	50			Beer-Seba	P					Ahab,Ämbetsmännen			GaTill(Ahab,Ämbetsmännen,0.7,true) GaTill(Ahab,Ämbetsmännen,1.8,false) Vand(Ahab,Ämbetsmännen) Vand(Ämbetsmännen,Ahab)	T0 P0 D4 G0		
+20	33	50									Ahab,Ämbetsmännen	vagn*1		Over(Ahab,Some(Ta)) Vand(Ahab,Ämbetsmännen) Vand(Ämbetsmännen,Ahab) GaTill(Hadad,Ämbetsmännen,1.8,false)	T0 P0 D4 G1		
+20	34	50									Ben-Hadad,Ahab			Vand(Ben-Hadad,Hadad) Vand(Ahab,Ämbetsmännen)	T0 P0 D2 G0		
+20	35	50									Profeten						
+20	36	50									Profeten			Vand(Profeten,Ämbetsmännen)	T0 P0 D1 G0		
+20	37	50									Profeten			GaTill(Profeten,Ämbetsmännen,1.8,false) Vand(Profeten,Ämbetsmännen)	T0 P0 D2 G0		
+20	38	50												Vand(Profeten,Ämbetsmännen)	T0 P0 D0 G1		
+20	39	50									Profeten			Over(Profeten,Some(Skrika))	T0 P0 D1 G0		
+20	40	50									Profeten,Ahab			Vand(Ahab,Ämbetsmännen)	T0 P0 D1 G0		
+20	41	50												Over(Ahab,Some(Ta)) Vand(Ahab,Ämbetsmännen)	T0 P0 D0 G2		
+20	42	50									Profeten			Vand(Profeten,Ämbetsmännen)	T0 P0 D1 G0		
+20	43	50			Samaria	P								GaTill(Profeten,Ämbetsmännen,2.5,false)	T0 P0 D0 G1		
+21	1	51	örtagård	P planens platssort byts	Samaria	P	dag	P	Ahab,Nabot,Isebel,De äldste,Folket,Männen	P							
+21	2	51									Ahab			Vand(Ahab,Nabot)	T0 P0 D2 G0		
+21	3	51									Nabot			Vand(Nabot,Ahab)	T0 P0 D1 G0		
+21	4	51										säng*1		GaTill(Ahab,Nabot,2.5,false)	T1 P0 D0 G0		
+21	5	51									Isebel			GaTill(Isebel,Ämbetsmännen,1.8,false) Vand(Isebel,Ämbetsmännen)	T0 P0 D2 G0		
+21	6	51									Ahab			Vand(Ahab,Ämbetsmännen)	T0 P1 D1 G0		
+21	7	51									Isebel			Vand(Isebel,Ämbetsmännen)	T0 P0 D1 G0		
+21	8	51										brev*1,sigill*1		Over(Isebel,Some(Ta)) Vand(Isebel,Ämbetsmännen) Over(Nabot,None)	T1 P0 D0 G2		
+21	9	51									Isebel	brev*1		Over(Isebel,Some(Ta))	T0 P0 D1 G0		
+21	10	51									Isebel						
+21	11	51										brev*1		Over(Isebel,None)			subjekt_rattat
+21	12	51												Over(Deäldste,Some(SittaMark))	T0 P0 D0 G2		
+21	13	52	stad	T texten: någon går dit	Samaria	P	dag	P	Männen,Budbärarna,Isebel,Ahab,Nabot,Folket	P	Männen						
+21	14	52									Budbärarna			Vand(Budbärarna,Isebel)	T0 P0 D2 G0		
+21	15	52									Isebel			Vand(Isebel,Männen) Vand(Isebel,Ahab)	T0 P0 D2 G0		
+21	16	52												Vand(Ahab,Nabot) Over(Ahab,None) GaTill(Ahab,Männen,2.5,false) Over(Ahab,Some(Ta))	T1 P0 D0 G3		
+21	17	53	örtagård	P planens platssort byts	Samaria	P	dag	P	Elia,Ahab,Isebel,Israels barn	P				GaTill(Elia,Männen,1.8,false) Vand(Elia,Männen)	T0 P0 D0 G1		
+21	18	53									Gud						
+21	19	53									Gud						
+21	20	53									Ahab,Elia			Vand(Ahab,Elia) Vand(Elia,Männen)	T0 P0 D2 G0		
+21	21	53									Elia						
+21	22	53									Elia						
+21	23	53									Elia			Vand(Elia,Männen)	T0 P0 D1 G0		
+21	24	53									Elia						
+21	25	53															
+21	26	53										avgud*1		GaTill(Ahab,Männen,1.8,false)			subjekt_rattat
+21	27	53												Over(Ahab,Some(Ge)) Over(Ahab,Some(SittaMark)) Over(Ahab,Some(Ligga)) GaTill(Ahab,Männen,2.5,false)	T0 P0 D0 G5		
+21	28	53												GaTill(Elia,Männen,1.8,false) Vand(Elia,Männen)	T0 P0 D0 G1		
+21	29	53									Gud						
+22	1	54	stad	P planens platssort byts	Samaria	P	dag	P	Israel,Josafat,Juda,Ahab,Profeterna,Sidkia,Budbäraren,Mika,Kungen,Gilead,Ben-Hadad,Befälhavarna,Mannen,Hären,Ahasja,Edom,Joram,Soldaterna,Folket	P							
+22	2	54												GaTill(Juda,Männen,2.5,false)	T0 P0 D0 G1		
+22	3	54									Ahab			Vand(Ahab,Männen)	T0 P0 D1 G0		
+22	4	54									Ahab,Josafat			Vand(Ahab,Josafat) Vand(Josafat,Männen)	T0 P0 D2 G0		
+22	5	54									Josafat			Vand(Josafat,Männen)	T0 P0 D1 G0		
+22	6	54									Ahab,Profeterna			Kom(Ahab) Vand(Ahab,Männen) Vand(Profeterna,Männen)	T0 P0 D3 G0		
+22	7	54									Josafat			Vand(Josafat,Männen)	T0 P0 D1 G0		
+22	8	54									Ahab,Josafat			Vand(Ahab,Josafat) Vand(Josafat,Männen)	T0 P0 D2 G0		
+22	9	54									Ahab			Vand(Ahab,Männen)	T0 P0 D2 G0		
+22	10	54												Over(Josafat,Some(SittaMark))			subjekt_rattat
+22	11	54									Sidkia			Vand(Sidkia,Männen)	T0 P0 D1 G0		
+22	12	54									Profeterna			Vand(Profeterna,Männen)	T0 P0 D1 G0		
+22	13	54									Budbäraren			Vand(Budbäraren,Mika)	T0 P0 D3 G0		
+22	14	54									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
+22	15	54									Ahab,Mika			GaTill(Ahab,Männen,1.8,false) Vand(Mika,Männen)	T0 P0 D2 G0		
+22	16	54									Ahab						
+22	17	54									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
+22	18	54									Ahab			Vand(Ahab,Josafat)	T0 P0 D1 G0		
+22	19	54									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
+22	20	54									Mika						
+22	21	54									Mika			GaTill(Mika,Männen,1.8,false) GaTill(Mika,Männen,0.9,false) Over(Mika,Some(Ge)) Vand(Mika,Männen)	T0 P0 D3 G0		
+22	22	54									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
+22	23	54									Mika						
+22	24	54									Sidkia			GaTill(Sidkia,Männen,2.5,false) GaTill(Sidkia,Mika,0.9,false) Over(Sidkia,Some(Befalla)) Vand(Sidkia,Mika)	T0 P0 D3 G0		
+22	25	54									Mika			Vand(Mika,Männen)	T0 P0 D1 G0		
+22	26	54									Ahab			Vand(Ahab,Männen)	T0 P0 D1 G0		
+22	27	54									Ahab						
+22	28	54									Mika			Vand(Mika,Männen)	T0 P0 D1 G1		
+22	29	54			Gilead	P								GaTill(Juda,Josafat,2.5,false)	T0 P0 D0 G1		
+22	30	54									Ahab			Vand(Ahab,Josafat)	T0 P0 D1 G0		
+22	31	54			Gilead	D					Ben-Hadad	vagn*1		Vand(Ben-Hadad,Männen)	T0 P0 D1 G0		
+22	32	54			Gilead	P					Befälhavarna	vagn*1		Vand(Befälhavarna,Josafat)	T0 P0 D1 G0		
+22	33	54										vagn*1					
+22	34	54									Ahab	båge*1,vagn*1		GaTill(Mannen,Männen,0.9,false) Over(Mannen,Some(Befalla)) GaTill(Mannen,Männen,1.8,false) Vand(Ahab,Männen)	T0 P0 D1 G2		
+22	35	54					kväll/natt	T				vagn*1		Sova(Kungen,false) Over(Kungen,None)			
+22	36	54									Hären			Vand(Hären,Männen)	T0 P0 D1 G0		
+22	37	54			Samaria	P											
+22	38	54										vagn*1,hund*1		GaTill(Profeterna,Männen,0.8,false) Over(Profeterna,Some(Rora))	T0 P0 D0 G1		
+22	39	54												Vand(Ahab,Männen)			subjekt_rattat
+22	40	54												GaTill(Ahab,Männen,2.5,false) Over(Ahab,Some(SittaMark))	T1 P0 D0 G0		
+22	41	54															
+22	42	54			Jerusalem	P											
+22	43	54															
+22	44	54										rökelsekar*1					
+22	45	54												Over(Josafat,Some(Bara))	T1 P0 D0 G0		
+22	46	54												Vand(Josafat,Männen)	T0 P0 D0 G1		
+22	47	54															
+22	48	54			Edom	P											
+22	49	54										pengar*1		Over(Josafat,Some(Bara)) Fard(40.0)	T1 P0 D0 G1		
+22	50	54									Ahasja			Vand(Ahasja,Männen)	T0 P0 D1 G0		
+22	51	54												GaTill(Josafat,Männen,2.5,false) Over(Josafat,Some(SittaMark))	T1 P0 D0 G0		
+22	52	54			Samaria	P											
+22	53	54												GaTill(Ahasja,Männen,2.5,false)			subjekt_rattat
+22	54	54												Over(Israel,Some(Vacka)) Min(Israel,-1)			
