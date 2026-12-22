@@ -1,0 +1,4 @@
+//! Dockscenerna som SVG-bilder: dockscenbild KATALOG SEKUNDER [nr …] (utan nr: alla)
+fn main() { let a: Vec<String> = std::env::args().collect(); let sek: f32 = a[2].parse().unwrap(); let defs = spel::Spel::defs(); let nr: Vec<usize> = if a.len() > 3 { a[3..].iter().map(|x| x.parse().unwrap()).collect() } else { (0..spel::docka::SCENER.len()).collect() };
+    for n in nr { let mut s = spel::Spel::ny_dockscen(1280.0, 720.0, n); for _ in 0..(sek * 30.0) as usize { s.tick(1.0 / 30.0, false); } s.kamera(0.0); let b = s.rita(0.0).to_string();
+        std::fs::write(format!("{}/{n:02}-{}.svg", a[1], spel::docka::SCENER[n].id), format!(r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="720" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"##)).unwrap(); } }

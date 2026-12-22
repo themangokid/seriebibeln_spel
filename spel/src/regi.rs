@@ -1216,7 +1216,7 @@ fn tid_ur_texten(takter: &mut [Takt]) {
 
 // ---------------- rollbesättning ----------------
 fn ut(hud: &'static str, har: &'static str, frisyr: Frisyr, skagg: bool, tunika: &'static str, mantel: Option<&'static str>, balte: &'static str) -> Utseende {
-    Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false }
+    Utseende { hud, har, frisyr, skagg, tunika, mantel, balte, trasor: false, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false, docka: Default::default(), storlek: 1.0 }
 }
 /// `bat = usize::MAX` på platser utan båt. `ovriga`: alla andra roller i scenen (Petrus, fariséerna, kvinnan …).
 pub struct Rollista { pub jesus: usize, pub larj: Vec<usize>, pub mannen: Option<usize>, pub herdar: Vec<usize>, pub folket: Vec<usize>, pub svin: Vec<usize>, pub bat: usize, pub smabatar: Vec<usize>, pub ovriga: Vec<(Roll, Vec<usize>)> }
@@ -1312,6 +1312,8 @@ pub fn gissade_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
     let handlar = datans_handlande(takter, k, &bok);
     scenens_roller(takter, k).into_iter().filter(|r| !namnda.contains(r) && !handlar.contains(r)).collect()
 }
+/// Markus 4–5-byggarna (Strand, Sjo, Gerasa) ställer alltid ut Jesus; han syns bara när han är med i scenen
+fn visa_huvudpersonen(v: &mut Varld, r: &Rollista, roller: &[Roll]) { v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus); }
 /// De som datan låter handla i scenen: MACULA säger att "han"/"hon" i berättarens ord är personen, och ett vittne till har hen där –
 /// seriens plan i scenen, eller berättelsen i scenen före. Står namnet i en replik i versen är det den man talar om (Elia vid korset).
 fn datans_handlande(takter: &[Takt], k: usize, bok: &str) -> Vec<Roll> {
@@ -1492,7 +1494,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             let inne = crate::plats::PLATSER[t as usize].inne;
             // Jesus finns alltid som aktör (kameran och lyssnarna utgår från honom) men syns bara om han är med i scenen
             r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(-1.5, 0.0, 0.0));
-            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            visa_huvudpersonen(v, &r, roller);
             if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-4.0 - i as f32 * 1.3, 0.0, -1.2 + (i % 2) as f32 * 1.4)); r.larj.push(a); } }
             if roller.contains(&Roll::Folket) {
                 r.folket = stall_ut_folket(v, inne);
@@ -1506,7 +1508,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             // Jesus sitter i båten bara när scenen ska ut på sjön (Mark 4:35–36); annars står han på stranden
             r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, if seglar { v3(0.0, 0.0, -8.0) } else { v3(-1.5, 0.0, -1.0) });
             if seglar { v.aktorer[r.jesus].ombord = Some((r.bat, v.bat_plats(r.bat, 0))); }
-            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            visa_huvudpersonen(v, &r, roller);
             if roller.contains(&Roll::Larjungar) { for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-3.0 + i as f32 * 1.4, 0.0, -2.5 - (i % 2) as f32)); r.larj.push(a); } }
             let folk = ["#9a6a4a", "#7a8a5a", "#b89a6a", "#6a5a7a", "#a87a4a", "#8a5a3a", "#5a6a7a"];
             for (i, t) in folk.iter().enumerate() {
@@ -1520,7 +1522,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             v.kvall = 0.3;
             r.bat = v.ny_bat(v3(0.0, 0.0, -6.0), false);
             r.jesus = v.ny_aktor("Jesus", Slag::Person, jesus_ut, v3(0.0, 0.0, -6.0));
-            v.aktorer[r.jesus].synlig = roller.contains(&Roll::Jesus);
+            visa_huvudpersonen(v, &r, roller);
             for u in larj_ut.iter() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(0.0, 0.0, -6.0)); r.larj.push(a); }
             let mut alla = vec![r.jesus]; alla.extend(r.larj.iter());
             for (n, a) in alla.iter().enumerate() { let p = v.bat_plats(r.bat, if n == 0 { 0 } else { n + 1 }); v.aktorer[*a].ombord = Some((r.bat, p)); }
@@ -1533,7 +1535,7 @@ pub fn bygg_plats(v: &mut Varld, plats: Plats, roller: &[Roll], seglar: bool) ->
             for (i, u) in larj_ut.iter().enumerate() { let a = v.ny_aktor("Lärjungarna", Slag::Person, u.clone(), v3(-34.0, 0.0, 0.0)); r.larj.push(a); }
             let mut alla = vec![r.jesus]; alla.extend(r.larj.iter());
             for (n, a) in alla.iter().enumerate() { let p = v.bat_plats(r.bat, if n == 0 { 0 } else { n + 1 }); v.aktorer[*a].ombord = Some((r.bat, p)); }
-            let mut man = Utseende { hud: "#b39278", har: "#1e1812", frisyr: Frisyr::Vild, skagg: true, tunika: "#6a5a48", mantel: None, balte: "#2e241a", trasor: true, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false };
+            let mut man = Utseende { hud: "#b39278", har: "#1e1812", frisyr: Frisyr::Vild, skagg: true, tunika: "#6a5a48", mantel: None, balte: "#2e241a", trasor: true, alder: 0.0, huvud: crate::rigg::Huvud::Bar, kvinna: false, docka: Default::default(), storlek: 1.0 };
             man.alder = 0.0;
             let m = v.ny_aktor("Mannen", Slag::Person, man, v3(13.5, 0.0, -1.2));
             v.aktorer[m].besatt = 1.0; v.aktorer[m].synlig = false; v.aktorer[m].vand = -1.0;

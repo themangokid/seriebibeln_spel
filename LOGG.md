@@ -276,6 +276,14 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 
 ## 2026-12-22
 
+- Han sa ja: `funktion/klad-dockor` ihopslagen med `kandidat-till-main`; filmen behåller KLAD-figurerna. Kontrollen `markusfritt` grön igen (tre lika rader blev en funktion, taket orört).
+
+- Sidospår, gren `funktion/klad-dockor`: hela inspirationszippen omritad av KLAD och rörlig. 102 personer på spelets skelett (alla
+  rörelser), 57 djur med egna ben, huvud, svans och vingar, 105 saker (31 går att hålla), 85 scener som banor (614 levande figurer, 0 okända).
+  `gen/dockor.rs` (47 s), `gen/dockscener.rs` (54 s), måtten i `design/dockor.rs`, `src/docka.rs`, `src/dockscen.rs`, provet `dev/dockor.rs`.
+- Filmen använder KLAD-figurerna (av/på i inställningarna). Delar per bild i Markus 1: 482 → 321, trianglar 19 600 → 20 900.
+- Inte gjort: personernas fram- och bakvyer (spelet visar från sidan). Hela kedjan inte körd.
+
 - Hela Bibeln, steg 2–4 och rätt talare (gren `funktion/ratt-personer`): repliker där texten nämner en annan talare 75 → 4 av 188 prövbara
   (talardatan följer den engelska textens ordning; nu avgör textens inledning, `gen/delning.rs`), 315 verser fick en annan talare.
 - Personerna ur datan (MACULA + ett vittne till), citerade och döda syns inte, gissade får en liten ring; den som kommer mitt i en scen

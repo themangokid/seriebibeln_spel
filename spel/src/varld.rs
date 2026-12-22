@@ -43,6 +43,8 @@ pub struct Aktor {
     pub vantat: f32,
     /// en representation: texten nämner inte personen här och datan säger inte att hen handlar (en liten ring ovanför)
     pub gissad: bool,
+    /// svävar (fåglar, änglar i himlen, ett dockdjur i vattnet): ingen tyngd
+    pub svavar: bool,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -103,6 +105,8 @@ pub struct Varld {
     pub kamera: Option<(f32, f32)>,
     /// det kameran ser i sidled (x från–till, med marginal): banornas folk utanför simuleras inte fullt (spel.rs sätter det)
     pub syns_x: (f32, f32),
+    /// en dockscen (docka::SCENER): kulissen målas av KLAD, kameran står still
+    pub dockscen: Option<crate::docka::DockLage>,
 }
 
 // ---------------- platsernas mark ----------------
@@ -136,7 +140,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { dockscen: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -171,9 +175,10 @@ impl Varld {
         let kropp = self.fys.kroppar.insert(RigidBodyBuilder::kinematic_position_based().translation(Vector::new(pos.x, pos.y + hh + r, pos.z)).build());
         self.fys.kolliderare.insert_with_parent(ColliderBuilder::capsule_y(hh, r).build(), kropp, &mut self.fys.kroppar);
         let vand = 1.0;
+        let mut ut = ut; if ut.docka == crate::docka::Docka::Ingen { ut.docka = crate::docka::for_namn(namn, &ut); }
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false, svavar: false });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {
@@ -298,6 +303,11 @@ impl Varld {
                 // långsamt i början, sedan fortare: 0,25 → 1,2 m/s
                 a.stiger += dt; a.pos.y += dt * (0.25 + 0.15 * a.stiger).min(1.2); a.vel = V3::default(); a.vy = 0.0; a.mal = Mal::Ingen;
                 if a.stiger > 7.0 { a.synlig = false; }
+                if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(a.pos.x, a.pos.y + 0.83, a.pos.z)); }
+                continue;
+            }
+            if self.aktorer[i].svavar {
+                let g = self.granser; let a = &mut self.aktorer[i]; a.pos.x += a.vel.x * dt; if let Some(g) = g { a.pos.x = a.pos.x.clamp(g[0] * 1.6, g[1] * 1.6); } a.mark = true; a.vy = 0.0;
                 if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(a.pos.x, a.pos.y + 0.83, a.pos.z)); }
                 continue;
             }
