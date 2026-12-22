@@ -27,10 +27,10 @@ fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let 
 
 /// bildrutor som en del som inte syns ligger kvar i grafikkortet (3 s vid 144 bilder/s)
 const KVAR: u32 = 432;
-pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32)>, /** fyllningen täcker: flera konvexa delbanor får ritas var för sig */ flera_ok: bool, /** förvärmda delar (bild::forvarm): ligger kvar hela banan */ fast: std::collections::HashSet<u64>, fast_bild: u32 }
+pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, forra_defs: Vec<u64>, def_agare: std::collections::HashMap<u64, u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32)>, /** fyllningen täcker: flera konvexa delbanor får ritas var för sig */ flera_ok: bool, /** förvärmda delar (bild::forvarm): ligger kvar hela banan */ fast: std::collections::HashSet<u64>, fast_bild: u32 }
 
 impl Gl {
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000), flera_ok: false, fast: std::collections::HashSet::new(), fast_bild: 0 } }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), forra_defs: vec![], def_agare: std::collections::HashMap::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000), flera_ok: false, fast: std::collections::HashSet::new(), fast_bild: 0 } }
 
     /// en bildruta: delarna (bild.rs skriver bilden i delar; en del som bara flyttats skrivs "<!--t dx dy-->" + samma
     /// text som förut) → trianglar. En del vars text inte ändrats återanvänds helt, bara förskjuten; bara delar som
@@ -53,18 +53,23 @@ impl Gl {
         }
         // först delarna med definitioner (textens tecken, gradienter, färgklasser), när de ändrats; deras text ingår i
         // nyckeln för varje del, så att en del ritas om när tecknen eller färgerna bytts
-        let mut stil = 0u64;
+        let mut stil = 0u64; let mut nu_defs: Vec<u64> = vec![];
         for (j, (_, d)) in delar.iter().enumerate() {
             if med_def[j] {
                 // bara definitionerna själva: delen kan också rita (himlen, molnen som driver) och ändras då varje bildruta
                 let h = hash(&definitioner(d)); stil = stil.rotate_left(5) ^ h;
-                if self.defdelar.insert(h) {
+                nu_defs.push(h);
+                // förut lästes en definition bara första gången den syntes: kom en scen tillbaka till en himmel som visats förut låg
+                // den andra himlens färger kvar (2026-12-22). Nu läses den om när någon annan har skrivit över den sedan dess.
+                let ny = self.defdelar.insert(h); let over = !ny && !self.forra_defs.contains(&h) && id_i(d).iter().any(|i| self.def_agare.get(i).map_or(false, |x| *x != h));
+                if ny || over { for i in id_i(d) { self.def_agare.insert(i, h); }
                     #[cfg(not(target_arch = "wasm32"))] let td = std::time::Instant::now();
                     let _ = scen::las_del(d, &mut self.defs); self.ny_def = true;
                     #[cfg(not(target_arch = "wasm32"))] if std::env::var("DEFS").is_ok() { eprintln!("bild {} defs {:.2} ms, {} kB: {}", self.bild_nr, td.elapsed().as_secs_f32() * 1000.0, d.len() / 1024, definitioner(d).chars().take(160).collect::<String>()); }
                 }
             }
         }
+        self.forra_defs = nu_defs;
         if self.defdelar.len() > 2000 { self.defdelar.clear(); hand(self.bild_nr, "definitionsdelar tömda"); }
         // gradienternas färgtabell: en rad om 256 punkter per gradient
         // (förut byggdes och laddades tabellen upp varje bildruta; nu bara när en definitionsdel lästs)
@@ -485,6 +490,8 @@ fn konvex_solfjader(bana: &lyon::path::Path, tol: f32, p: &mut Vec<[f32; 2]>, id
 }
 
 /// det i en del som definierar (<defs>, <style>, gradienter), inte det som ritas
+/// namnen på det en del definierar (id i <defs>, gradienter och stilmallar)
+fn id_i(d: &str) -> Vec<u64> { let t = definitioner(d); let mut ut: Vec<u64> = t.split(" id=\"").skip(1).filter_map(|r| r.split('"').next()).map(|i| hash(&i.to_string())).collect(); for r in t.split("<style").skip(1) { for k in r.split('}') { if let Some(n) = k.split('{').next() { if n.contains('.') { ut.push(hash(&n.rsplit('>').next().unwrap_or(n).trim().to_string())); } } } } ut }
 fn definitioner(d: &str) -> String {
     let mut ut = String::new();
     for (start, slut) in [("<defs", "</defs>"), ("<style", "</style>"), ("<linearGradient", "</linearGradient>"), ("<radialGradient", "</radialGradient>")] {

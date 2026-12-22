@@ -224,6 +224,16 @@ pub struct Utseende {
     /// en av KLAD målad docka i stället för figuren ur delarna ovan (src/docka.rs), och hennes storlek mot verkligheten
     pub docka: crate::docka::Docka, pub storlek: f32,
 }
+impl Utseende {
+    /// allt som syns på figuren: ingår i ritcachens nyckel. Förut gällde nyckeln bara figurens nummer, så när en ny scen gav numret till
+    /// någon annan kunde den förras kläder och färger komma tillbaka i en pose som redan var ritad (2026-12-22).
+    pub fn nyckel(&self) -> u64 {
+        use std::hash::{Hash, Hasher}; let mut h = crate::bild::Fx(0);
+        (self.hud, self.har, self.tunika, self.mantel, self.balte).hash(&mut h); (self.skagg, self.trasor, self.kvinna, self.frisyr as u8, self.alder.to_bits(), self.storlek.to_bits()).hash(&mut h);
+        match self.huvud { Huvud::Bar => 0u8.hash(&mut h), Huvud::Duk(c) => (1u8, c).hash(&mut h), Huvud::Sloja(c) => (2u8, c).hash(&mut h), Huvud::Krona => 3u8.hash(&mut h), Huvud::Hjalm => 4u8.hash(&mut h) }
+        match self.docka { crate::docka::Docka::Person(p) => (1u8, p).hash(&mut h), crate::docka::Docka::Djur(p) => (2u8, p).hash(&mut h), _ => 0u8.hash(&mut h) } h.finish()
+    }
+}
 /// Huvudbonad: huvudduk (män), slöja (kvinnor), krona (kungar, drottningar), hjälm (soldater)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Huvud { Bar, Duk(&'static str), Sloja(&'static str), Krona, Hjalm }

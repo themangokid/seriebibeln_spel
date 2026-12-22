@@ -1153,12 +1153,21 @@ pub fn takter_ur_plan(bok: &str, rader: impl Iterator<Item = (u32, u32, Vec<(Str
     en_angel(&mut ut);
     ankomster(&mut ut);
     crate::dop::i_regin(bok, &mut ut);
+    ensam_scen(bok, &mut ut);
     mal_som_kommit(&mut ut);
     crate::hand::i_regin(bok, &mut ut);
     ut
 }
 
 /// är talaren bara en röst här (design/syftar.rs BARA_ROST)?
+/// Scener där bara vissa är med (design/syftar.rs ENSAMMA): en enda scen från början till slut, och det som fanns före fortsätter efteråt.
+fn ensam_scen(bok: &str, ut: &mut Vec<Takt>) {
+    for x in syftar::ENSAMMA.iter().filter(|x| x.0 == bok) {
+        let Some(a) = ut.iter().position(|t| (t.kap, t.vers) == x.1) else { continue }; let mut sista = None;
+        for t in ut.iter_mut().skip(a + 1).take_while(|t| (t.kap, t.vers) <= x.2) { while let Some(i) = t.handlingar.iter().position(|h| matches!(h, H::Plats(_))) { if let H::Plats(p) = t.handlingar.remove(i) { sista = Some(p); } } }
+        if let (Some(p), Some(e)) = (sista, ut.iter().position(|t| (t.kap, t.vers) > x.2)) { if !matches!(ut[e].handlingar.first(), Some(H::Plats(_))) { ut[e].handlingar.insert(0, H::Plats(p)); } }
+    }
+}
 pub fn bara_rost(vem: &str, kap: u32, vers: u32) -> bool { BOK_NU.with(|b| { let b = b.borrow(); syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == vem) }) }
 /// En ny händelse (gen/handelser.rs) med helt andra namngivna personer än scenen hittills är en ny scen, också när platsen är av samma
 /// sort (Apg 9:1: Saul på väg till Damaskus, inte Filippus stad; 2026-12-22).
@@ -1289,6 +1298,7 @@ pub fn scenens_roller(takter: &[Takt], k: usize) -> Vec<Roll> {
     for t in takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).map(|x| x.1) { for h in &t.handlingar { if let H::Dop(a, b, _) = h { for r in [a, b] { if !ut.contains(r) { ut.push(*r); } } } } }
     let (kap, vers) = takter.get(k).map(|t| (t.kap, t.vers)).unwrap_or((0, 0));
     BOK_NU.with(|b| { let b = b.borrow(); ut.retain(|r| !syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == r.info().namn)); });
+    BOK_NU.with(|b| { let b = b.borrow(); if let Some(x) = syftar::ENSAMMA.iter().find(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2) { ut.retain(|r| x.3.contains(&r.info().namn)); } });
     // samma folk med två stavningar (Filisteerna, Filistéerna): en grupp
     let namn: Vec<String> = ut.iter().map(|r| r.info().namn.replace('é', "e")).collect();
     let mut i = 0; ut.retain(|_| { i += 1; !namn[..i - 1].contains(&namn[i - 1]) });

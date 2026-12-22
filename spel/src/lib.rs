@@ -61,6 +61,8 @@ pub struct Spel {
     pub klar_t: f32, pub spelar: bool, pub tona: f32, pub byte: Option<Plats>,
     /// användarens zoom (1 = regins val; mindre = närmare)
     pub zoom: f32,
+    /// dit hjulet eller nypet vill: zoomen glider dit på en tiondels sekund
+    pub zoom_mal: Option<f32>,
     /// kamerans valda avstånd: hålls kvar så länge regins nya val bara skiljer lite (ingen zoom in och ut för varje replik)
     pub kam_d: f32,
     /// kameran glider i x / z (eftersläpning): börjar när målet är en bit bort, slutar först när den är framme
@@ -115,7 +117,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, zoom_mal: None, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
@@ -214,6 +216,7 @@ impl Spel {
         // aldrig på öppet vatten (sjön): där flyter de; platsen kan vara fel i planen (Mark 6:39 "i det gröna gräset" står på sjön)
         if self.bana || self.v.plats == varld::Plats::Sjo { return; }
         let Some(t) = self.takter.get(k) else { return };
+        if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
         if t.delar.iter().any(|d| { let x = d.text.to_lowercase(); ["offrade", "brännoffer", "offereld"].iter().any(|o| x.contains(o)) }) { self.v.fx.offer = true; }
         let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
         let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
@@ -524,7 +527,7 @@ impl Spel {
 
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
     pub fn kamera(&mut self, dt: f32) {
-        if self.v.dockscen.is_some() { self.dock_kamera(); return; }
+        if self.v.dockscen.is_some() { if let Some(m) = self.zoom_mal { self.zoom += (m - self.zoom) * (1.0 - (-dt / 0.09).exp()); if (self.zoom / m - 1.0).abs() < 0.003 { self.zoom = m; self.zoom_mal = None; } } self.dock_kamera(); return; }
         let mut intressanta: Vec<usize> = vec![];
         self.styr_t = (self.styr_t - dt).max(0.0);
         let foljer = self.styr_t > 0.0 && self.far_styras(self.valt);
@@ -612,7 +615,10 @@ impl Spel {
         if self.takter[self.k].handlingar.iter().any(|h| matches!(h, H::Hjord)) && self.v.plats == Plats::Gerasa { fokus = v3(9.0, 3.5, -16.0); d = 34.0; }
         // dödzon: ett nytt avstånd som bara skiljer lite från det förra behålls inte (kameran står still)
         if self.kam_d > 0.0 && !foljer && (d / self.kam_d - 1.0).abs() < 0.25 { d = self.kam_d; } else { self.kam_d = d; }
-        d = (d * self.zoom).clamp(2.2, 240.0);
+        // zoomen gäller genast, också när filmen annars står still (förut hände inget förrän den ändrats 40 %)
+        if let Some(m) = self.zoom_mal { let fore = self.zoom; self.zoom += (m - self.zoom) * (1.0 - (-dt / 0.09).exp()); if (self.zoom / m - 1.0).abs() < 0.003 { self.zoom = m; self.zoom_mal = None; }
+            let q = self.zoom / fore; let y0 = fokus.y + 1.3; self.kam.pos.z = fokus.z + (self.kam.pos.z - fokus.z).max(1.0) * q; self.kam.pos.y = y0 + (self.kam.pos.y - y0) * q; }
+        d = (d * self.zoom).clamp(1.6, 300.0);
         let mut mal = v3(fokus.x, fokus.y + 1.3 + d * 0.075, fokus.z + d);
         // Perspektivregel: ingen i bild som inte är med i handlingen får synas mer än dubbelt så stor som de i fokus
         // (annars skymmer en åskådare i förgrunden). Kameran backar: avstånd till åskådaren ≥ avstånd till fokus / 2,
@@ -622,7 +628,7 @@ impl Spel {
         let halv = self.kam.synligt(d) * 0.6;
         // upprepas tills kameran står still: när den backar kommer nya åskådare framför den
         for _ in 0..4 { for (i, a) in self.v.aktorer.iter().enumerate() {
-            if !a.synlig || a.slag != Slag::Person || intressanta.contains(&i) || a.ombord.is_some() { continue; }
+            if self.zoom < 0.95 || !a.synlig || a.slag != Slag::Person || intressanta.contains(&i) || a.ombord.is_some() { continue; }
             if (a.pos.x - mal.x).abs() < halv && a.pos.z > z_fokus && a.pos.z < mal.z - 0.3 { let min_z = (r * a.pos.z - z_fokus) / (r - 1.0); if mal.z < min_z { mal.z = min_z.min(fokus.z + 60.0); } }
         } }
         // höger musknapp: kameran dras åt sidan och uppåt/nedåt (stannar där tills man går)
@@ -635,7 +641,12 @@ impl Spel {
             let syns = |p: V3| self.kam.proj(p).map(|(x, y, _)| x > w_ * 0.1 && x < w_ * 0.9 && y > h_ * 0.06 && y < h_ * 0.97).unwrap_or(false);
             // men inte på dubbla avståndet: när en eller två talar efter en vidbild går kameran närmare
             let nu = self.kam.pos.z - fokus.z;
-            if !pts.is_empty() && d > nu * 0.6 && pts.iter().all(|p| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z))) { mal = self.kam.pos; }
+            // en ny pratbubbla ramar inte om bilden när den som talar redan syns väl (2026-12-22: "varje pratbubbla fokuserar om
+            // kameran … ibland är det ok men inte alltid"): då räcker det att hen är i bild; är hen liten går kameran närmare
+            let talar_nu = self.bubblor.last().and_then(|b| b.vem).filter(|&b| self.v.aktorer[b].synlig).map(|b| self.v.aktorer[b].pos);
+            let hel = |p: &V3| syns(*p) && syns(v3(p.x, p.y + 1.75, p.z));
+            let racker = match talar_nu { Some(p) => hel(&p) && d > nu * 0.42, None => d > nu * 0.6 && pts.iter().all(hel) };
+            if !pts.is_empty() && racker { mal = self.kam.pos; }
         }
         self.kam_mal = mal; self.i_fokus = intressanta.clone();
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter
@@ -664,7 +675,7 @@ impl Spel {
         if self.kam_glider[1] { self.kam.pos.z = mot(self.kam.pos.z, mal.z, tau * 1.3, dt); if (mal.z - self.kam.pos.z).abs() < 0.04 { self.kam.pos.z = mal.z; } }
         // perspektivregeln gäller den verkliga kameran, inte bara målet: en åskådare framför kameran får inte
         // fylla bilden medan kameran glider – kameran backar direkt (en kort åkning bakåt syns mindre än ett jättehuvud)
-        if let Some(zf) = self.i_fokus.iter().map(|&i| self.v.aktorer[i].pos.z).reduce(f32::min) {
+        if let Some(zf) = self.i_fokus.iter().filter(|_| self.zoom >= 0.95).map(|&i| self.v.aktorer[i].pos.z).reduce(f32::min) {
             // upprepas: när kameran backar kommer de som stod bakom den in i bild
             for _ in 0..4 {
             let halv = self.kam.synligt(self.kam.pos.z - zf) * 0.6;
@@ -685,19 +696,15 @@ impl Spel {
         let lyss = if talare != j && self.v.aktorer[j].synlig { j } else { match self.narmast_person(talare) { Some(n) => n, None => return } };
         let (a, b) = (self.v.aktorer[talare].pos, self.v.aktorer[lyss].pos);
         if self.v.aktorer[talare].ombord.is_some() || self.v.aktorer[lyss].ombord.is_some() { return; }
-        let (x0, x1) = (a.x.min(b.x) - 0.5, a.x.max(b.x) + 0.5);
-        let zm = (a.z + b.z) / 2.0;
-        let mut n = 0;
         for i in 0..self.v.aktorer.len() {
             let p = &self.v.aktorer[i];
             if i == talare || i == lyss || !p.synlig || p.slag != Slag::Person || p.ombord.is_some() || !p.framme || p.over.is_some() { continue; }
-            let skymmer = p.pos.x > x0 && p.pos.x < x1 && p.pos.z > zm - 1.2;
-            if !skymmer { continue; }
-            let narmast = if (p.pos.x - a.x).abs() < (p.pos.x - b.x).abs() { (a, b) } else { (b, a) };
-            let bort = (narmast.0.x - narmast.1.x).signum();
-            let mal = v3(narmast.0.x + bort * (1.1 + n as f32 * 0.7), 0.0, zm - 1.3 - (n % 2) as f32 * 0.8);
+            // bara den som verkligen står framför en av de två flyttar sig, och bara ett steg åt sidan (2026-12-22: "ibland rör sig folk
+            // random" – förut gick alla mellan talaren och lyssnaren undan vid varje ny replik)
+            let framfor = [a, b].into_iter().find(|q| p.pos.z > q.z + 0.15 && (p.pos.x - q.x).abs() < 0.4);
+            let Some(q) = framfor else { continue };
+            let mal = v3(q.x + if p.pos.x >= q.x { 0.95 } else { -0.95 }, 0.0, p.pos.z);
             self.v.aktorer[i].mal = Mal::Punkt(mal); self.v.aktorer[i].titta = Some(talare);
-            n += 1;
         }
     }
     fn narmast_person(&self, a: usize) -> Option<usize> {
@@ -745,7 +752,7 @@ impl Spel {
         let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
         self.ut = bild::rita(&self.v, &self.kam, &b, ruta.as_ref(), self.tona);
         self.ut.push_str(bild::LAGER);
-        let mut sk = String::new(); self.rita_niva(&mut sk); if self.red { self.rita_red(&mut sk); } else { self.rita_sikte(&mut sk); } self.ut.push_str(&sk);
+        let mut sk = String::new(); self.rita_niva(&mut sk); if self.red { self.rita_red(&mut sk); } self.rita_sikte(&mut sk); self.ut.push_str(&sk);
         if self.klar() && self.serie[self.k].is_none() { self.serie[self.k] = Some(self.ut.clone()); }
         &self.ut
     }
@@ -832,7 +839,7 @@ impl Spel {
     fn rita_sikte(&self, s: &mut String) {
         use std::fmt::Write;
         let Some((x, y)) = self.sikte else { return };
-        if !self.far_styras(self.valt) { return; }
+        // alltid när musen är över bilden: muspekaren är dold där (2026-12-22: förut försvann siktet när ingen figur var vald)
         let n = |v: f32| (v * 10.0).round() / 10.0;
         if let Some(i) = self.siktat { if let Some((fx, fy, sc)) = self.kam.proj(self.v.foremal[i].0) {
             let r = (0.32 * sc).max(14.0);
@@ -904,7 +911,7 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 #[no_mangle] pub extern "C" fn dockor_i_filmen(pa: u32) { docka::I_FILMEN.store(pa != 0, std::sync::atomic::Ordering::Relaxed); }
 #[no_mangle] pub extern "C" fn klatterbana() { let s = spel(); let (w, h) = (s.kam.w, s.kam.h); unsafe { SPEL = Some(Spel::ny_klatterbana(w, h)); } }
 /// höger musknapp dragen (px): kameran följer musen åt motsatt håll, som när man drar i en karta
-#[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-60.0, 60.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 60.0) /* högre upp (var 12) */, s.kam_skjut.z); s.styr_t = s.styr_t.max(0.5); }
+#[no_mangle] pub extern "C" fn kam_dra(dx: f32, dy: f32) { let s = spel(); let m = (s.kam_d * s.zoom).max(3.0) / s.kam.f; /* meter per pixel ungefär där figuren står */ let fore = s.kam_skjut; s.kam_skjut = v3((s.kam_skjut.x - dx * m).clamp(-60.0, 60.0), (s.kam_skjut.y + dy * m).clamp(-1.0, 60.0) /* högre upp (var 12) */, s.kam_skjut.z); /* kameran följer handen direkt; förut bytte den dessutom till den valda figuren medan man drog */ s.kam.pos = s.kam.pos + v3(s.kam_skjut.x - fore.x, s.kam_skjut.y - fore.y, 0.0); }
 #[no_mangle] pub extern "C" fn red_vaxla() { spel().red_vaxla(); }
 #[no_mangle] pub extern "C" fn ar_red() -> u32 { spel().red as u32 }
 #[no_mangle] pub extern "C" fn red_klick(x: f32, y: f32) -> u32 { spel().red_klick(x, y) as u32 }
@@ -939,7 +946,7 @@ fn karta_rita() { if let Some(v) = unsafe { KARTA.as_ref() } { satt_text(v.svg()
 #[no_mangle] pub extern "C" fn karta_zooma(f: f32, x: f32, y: f32) { if let Some(v) = unsafe { KARTA.as_mut() } { v.zooma(f, x, y); } karta_rita(); }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn karta_hem() { if let Some(v) = unsafe { KARTA.as_mut() } { v.hem(); } karta_rita(); }
-#[no_mangle] pub extern "C" fn zooma(faktor: f32) { let s = spel(); s.zoom = (s.zoom * faktor).clamp(0.35, 8.0); /* 2026-12-15: längre ut under provtiden (var 3.0) */ }
+#[no_mangle] pub extern "C" fn zooma(faktor: f32) { let s = spel(); s.zoom_mal = Some((s.zoom_mal.unwrap_or(s.zoom) * faktor).clamp(0.25, 10.0)); /* 2026-12-15: längre ut under provtiden (var 3.0) */ }
 #[no_mangle] pub extern "C" fn serie() {
     // serien för kapitlet man är i (hela boken är för stor för en sida)
     let s = spel(); let (w, h) = (s.kam.w, s.kam.h); let kap = s.takter[s.k].kap;

@@ -14,7 +14,7 @@ pub const KORN: u32 = 0; pub const YTA: u32 = 1; pub const RUTOR: u32 = 2; pub c
 mod k { pub const REGN: u32 = 1; pub const HAGEL: u32 = 2; pub const SAND: u32 = 3; pub const STOD: u32 = 4; pub const SKY: u32 = 5; pub const SVARM: u32 = 6; pub const ELDREGN: u32 = 7; pub const STRALE: u32 = 8; pub const STJARNOR: u32 = 9; pub const ROK: u32 = 10; pub const ELD: u32 = 11; pub const GLIMT: u32 = 12; }
 mod y { pub const MORKER: u32 = 1; pub const SAND: u32 = 2; pub const HAV: u32 = 3; pub const BAGE: u32 = 4; pub const PELARE: u32 = 5; pub const VINTERGATA: u32 = 6; pub const STRALAR: u32 = 7; }
 /// hur många partiklar: de antal användaren tyckte såg bra ut utan att hacka (2026-12-22)
-mod antal { pub const REGN: f32 = 1050.0; pub const HAGEL: (f32, f32) = (300.0, 800.0); pub const ELDSTOD: u32 = 1000; pub const MOLNSTOD: u32 = 600; pub const SKY: u32 = 420; pub const GRASHOPPOR: u32 = 270; pub const FAGLAR: u32 = 270; pub const FLUGOR: u32 = 110; pub const STJARNOR: u32 = 650; pub const VATTEN: (f32, f32) = (50.0, 1700.0); pub const SANDSTORM: u32 = 700; pub const GRAS: f32 = 2400.0; pub const ELD: u32 = 240; pub const GLIMT: u32 = 220; pub const ELDREGN: u32 = 780; }
+mod antal { pub const REGN: f32 = 1050.0; pub const HAGEL: (f32, f32) = (300.0, 800.0); pub const ELDSTOD: u32 = 1000; pub const MOLNSTOD: u32 = 600; pub const SKY: u32 = 420; pub const GRASHOPPOR: u32 = 270; pub const FAGLAR: u32 = 84; pub const FLUGOR: u32 = 110; pub const STJARNOR: u32 = 650; pub const VATTEN: (f32, f32) = (50.0, 1700.0); pub const SANDSTORM: u32 = 700; pub const GRAS: f32 = 2400.0; pub const ELD: u32 = 240; pub const GLIMT: u32 = 220; pub const ELDREGN: u32 = 780; }
 #[derive(Clone, Copy)] pub struct Op { pub vid: u32, pub sort: u32, pub vad: u32, pub n: u32, pub par: u32 }
 /// det som ritas i den här bilden: anropen, deras tal, rutorna (x y b h vridning r g b a form, i bildens 1280 × 720)
 #[derive(Default)] pub struct Ritlista { pub op: Vec<Op>, pub par: Vec<f32>, pub rut: Vec<f32> }
@@ -59,6 +59,15 @@ fn var(v: &Varld, namn: &str) -> (V3, Option<usize>) {
     if let Some(i) = v.aktorer.iter().position(|a| !namn.is_empty() && a.synlig && a.namn == namn) { return (v.aktorer[i].pos, Some(i)); }
     let l: Vec<V3> = v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person).map(|a| a.pos).collect(); if l.is_empty() { return (v3(0.0, 0.0, -1.0), None); }
     let x = l.iter().map(|p| p.x).sum::<f32>() / l.len() as f32; (v3(x, 0.0, -1.0), None) }
+/// där stoden får stå utan att någon står framför: den största luckan mellan folket (2 Mos 14:20: mellan lägren), annars bredvid dem alla.
+/// Stoden står längre bort än folket och hamnar därför närmare bildens mitt: avståndet från mitten räknas upp
+fn lucka(v: &Varld, mitt: f32) -> f32 {
+    let mut x: Vec<f32> = v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && (a.pos.x - mitt).abs() < 16.0).map(|a| a.pos.x).collect(); x.sort_by(f32::total_cmp);
+    let g = x.windows(2).map(|w| (w[1] - w[0], (w[0] + w[1]) / 2.0)).fold((0.0, mitt), |b, g| if g.0 > b.0 { g } else { b });
+    let m = if g.0 > 2.4 { g.1 } else { x.last().copied().unwrap_or(mitt) + 3.0 }; mitt + (m - mitt) * 1.45
+}
+/// effekten är själva elden: då ligger ingen vanlig eld på marken bredvid (2 Mos 3:2: förut brann det två gånger)
+pub fn egen_eld(v: &Varld) -> bool { v.fx.fx.iter().any(|f| matches!(f.e, E::Buske | E::Eldstod)) }
 /// ett steg: vilka effekter versen har, och det som rör sig av sig självt
 pub fn steg(v: &mut Varld, bok: &str, kap: u32, vers: u32, dt: f32) {
     if !crate::bild::gl_lage_pa() { return; }
@@ -66,7 +75,7 @@ pub fn steg(v: &mut Varld, bok: &str, kap: u32, vers: u32, dt: f32) {
     if m.vers != (kap, vers) { let ny = m.vers == (0, 0); m.vers = (kap, vers); let nu = (kap, vers); let ut = ute(v);
         let vill: Vec<_> = tabell::RADER.iter().filter(|r| r.0 == bok && r.1 <= nu && nu <= r.2 && (ut || !bara_ute(r.3))).collect();
         for f in &mut m.fx { if !vill.iter().any(|r| r.3 == f.e) { f.mal = 0.0; } }
-        for r in vill { if let Some(f) = m.fx.iter_mut().find(|f| f.e == r.3) { f.mal = 1.0; f.namn = r.4; continue; } let (p, pa) = var(v, r.4); let p = if matches!(r.3, E::Molnstod | E::Eldstod) { v3(p.x + 5.0, 0.0, -9.0) } else if matches!(r.3, E::EldNer) { v3(p.x + 3.6, 0.0, 0.7) } else if r.3 == E::Buske { v3(p.x + 3.2, 0.0, -2.4) } else if r.3 == E::Klippa { v3(p.x + 2.6, 0.0, 1.5) } else if matches!(r.3, E::StavOrm | E::OrmStav) { v3(p.x + 1.3, 0.0, p.z + 0.5) } else { p };
+        for r in vill { if let Some(f) = m.fx.iter_mut().find(|f| f.e == r.3) { f.mal = 1.0; f.namn = r.4; continue; } let (p, pa) = var(v, r.4); let p = if matches!(r.3, E::Molnstod | E::Eldstod) { v3(lucka(v, p.x), 0.0, -13.0) /* bakom folket, i luckan mellan grupperna, inte bland dem (2026-12-22) */ } else if matches!(r.3, E::EldNer) { v3(p.x + 3.6, 0.0, 0.7) } else if r.3 == E::Buske { v3(p.x + 3.2, 0.0, -2.4) } else if r.3 == E::Klippa { v3(p.x + 2.6, 0.0, 1.5) } else if matches!(r.3, E::StavOrm | E::OrmStav) { v3(p.x + 1.3, 0.0, p.z + 0.5) } else { p };
             m.fx.push(Fx { e: r.3, t: if ny && r.1 < nu { t - 30.0 } else { t }, st: 0.0, mal: 1.0, p, pa, namn: r.4, fran_borjan: ny }); } }
     for f in &mut m.fx { let tau = if matches!(f.e, E::Hav | E::HavGang | E::HavStangs) { 0.25 } else { 1.2 }; let d = f.mal - f.st; f.st += d.signum() * (dt / tau).min(d.abs()); if f.pa.is_none() && !f.namn.is_empty() { f.pa = var(v, f.namn).1; } if let Some(a) = f.pa.and_then(|i| v.aktorer.get(i)) { if matches!(f.e, E::Ljus | E::Helande | E::Uppstandelse) { f.p = a.pos; } } }
     // regin har redan tänt ett ljus från himlen (scener lästa för hand): inte två
@@ -143,7 +152,9 @@ pub fn pa_marken(s: &mut String, v: &Varld, k: &Kamera) {
 /// effekter som står i djupet bland figurerna: (z, nummer) till ritordningen
 pub fn i_djup(v: &Varld, k: &Kamera) -> Vec<(f32, usize)> { if !crate::bild::gl_lage_pa() { return vec![]; }
     let mut l: Vec<(f32, usize)> = v.fx.fx.iter().enumerate().filter_map(|(i, f)| { let z = match f.e { E::Molnstod | E::Eldstod | E::EldNer | E::Buske => f.p.z, E::Klippa => f.p.z - 0.2, E::Sky => -7.5, E::Ljus | E::Uppstandelse => f.p.z - 0.35, E::StavOrm | E::OrmStav => f.p.z, _ => return None }; Some((k.djup(v3(0.0, 0.0, z)), i)) }).collect();
-    if gras(v) > 0.0 { for (j, b) in GRASBAND.iter().enumerate() { l.push((k.djup(v3(0.0, 0.0, b.1)), 1000 + j)); } } l }
+    if gras(v) > 0.0 { for (j, b) in GRASBAND.iter().enumerate() { l.push((k.djup(v3(0.0, 0.0, b.0)), 1000 + j)); /* i bandets bortre kant: alla som står i bandet ritas efter gräset (förut låg gräset ovanpå dem) */ } } l }
+/// så hög (i meter) att stoden alltid går upp ur bilden, hur kameran än står: den kommer från himlen (2026-12-22)
+fn stod_hojd(k: &Kamera, p: V3) -> f32 { k.proj(p).map_or(12.0, |(_, y, sc)| (y / sc + 2.5).clamp(12.0, 90.0)) }
 /// gräsets band i djupled (bakre, främre): figurerna går emellan dem
 const GRASBAND: [(f32, f32); 5] = [(-13.0, -6.0), (-6.0, -3.0), (-3.0, -1.2), (-1.2, 0.6), (0.6, 3.4)];
 /// hur tätt gräset är på platsen (0 = inget); mindre när scenen har tunga effekter
@@ -151,12 +162,12 @@ fn gras(v: &Varld) -> f32 { let g = match platsnamn(v) { "äng" => 1.0, "åker" 
 pub fn rita_i_djup(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     let t = v.tid;
     if i >= 1000 { let j = i - 1000; let (z0, z1) = GRASBAND[j]; let sad = platsnamn(v) == "åker"; let e = k.w / 16.0; let andel = [0.3, 0.22, 0.18, 0.16, 0.14][j]; let mut p = hel(k, t, &[]); let m = mark(k); p.extend_from_slice(&[m[0], m[1], m[2], m[3], k.pos.z - z0, k.pos.z - z1, if sad { 1.0 } else { 0.0 }, v.storm.max(mulet(v)), v.kvall, j as f32, k.skak.0 / e, k.skak.1 / e]);
-        let mut n = 0; for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.pos.z > z0 - 0.4 && a.pos.z < z1 + 0.4 && (a.pos.x - k.pos.x).abs() < 12.0).take(7) { p.extend_from_slice(&[a.pos.x, k.pos.z - a.pos.z]); n += 1; } while n < 8 { p.extend_from_slice(&[-9999.0, 0.0]); n += 1; }
+        let mut n = 0; for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.pos.z > z0 - 1.6 && a.pos.z < z1 + 0.4 && (a.pos.x - k.pos.x).abs() < 12.0).take(7) { p.extend_from_slice(&[a.pos.x, k.pos.z - a.pos.z]); n += 1; } while n < 8 { p.extend_from_slice(&[-9999.0, 0.0]); n += 1; }
         anrop(s, GRAS, 0, (antal::GRAS * gras(v) * andel) as u32, &p); return; }
     let Some(f) = v.fx.fx.get(i).cloned() else { return }; let sd = t - f.t;
     match f.e {
-        E::Molnstod => korn_vid(s, k, f.p, t, k::STOD, antal::MOLNSTOD, &[0.0, f.st]),
-        E::Eldstod => { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { ruta(x, y - 4.0 * sc, 7.0 * sc, 13.0 * sc, 0.0, hex(0xff9a3c), 0.32 * f.st, true, GLOD); } rutor(s, f0); korn_vid(s, k, f.p, t, k::STOD, antal::ELDSTOD, &[1.0, f.st]) }
+        E::Molnstod => korn_vid(s, k, f.p, t, k::STOD, antal::MOLNSTOD, &[0.0, f.st, stod_hojd(k, f.p)]),
+        E::Eldstod => { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { let h = stod_hojd(k, f.p); ruta(x, y - h * 0.4 * sc, 8.0 * sc, h * 1.15 * sc, 0.0, hex(0xff9a3c), 0.32 * f.st, true, GLOD); } rutor(s, f0); korn_vid(s, k, f.p, t, k::STOD, antal::ELDSTOD, &[1.0, f.st, stod_hojd(k, f.p)]) }
         E::Sky => { korn_vid(s, k, v3(f.p.x, 4.6, -7.5), t, k::SKY, antal::SKY, &[f.st]); if let Some((x, yy, sc)) = k.proj(v3(f.p.x, 4.8, -7.5)) { let e = k.w / 16.0; anrop(s, YTA, y::STRALAR, 1, &hel(k, t, &[x / e, (k.h - yy) / e, 0.4 * f.st, 5.5 * sc / e])); } }
         E::EldNer => { let ner = mj(0.1, 0.6, sd); let las = mj(2.2, 4.6, sd); let br = mj(0.5, 1.4, sd) * f.st; let f = Fx { p: f.p + v3(0.0, if f.namn == "altare" { 0.92 } else { 0.0 }, 0.02), ..f }; let Some((x, y, sc)) = k.proj(f.p) else { return }; let e = k.w / 16.0; let f0 = forsta(); ruta(x, y, 7.0 * sc, 2.2 * sc, 0.0, hex(0xffa040), 0.55 * br, true, GLOD); rutor(s, f0);
             korn_vid(s, k, f.p + v3(0.0, 1.5, 0.0), t, k::ROK, (70.0 * br) as u32, &[1.0, 0.62, 0.6, 0.58, 0.5, f.st]); korn_vid(s, k, f.p + v3(0.0, 0.1, 0.0), t, k::ELD, (antal::ELD as f32 * br) as u32, &[if f.namn == "altare" { 0.55 } else { 0.72 }, 0.0, f.st]); if las < 1.0 { let topp = (k.h) / e; let mal = (k.h - y) / e; anrop(s, YTA, y::PELARE, 1, &hel(k, t, &[x / e, topp + (mal - topp) * ner, f.st, las, sc / e])); } }

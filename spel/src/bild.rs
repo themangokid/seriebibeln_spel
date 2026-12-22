@@ -213,9 +213,9 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { if crate::docka::i_handen(v, i) { continue; } lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
-    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if effekt::hav(v) { continue; } if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if effekt::hav(v) { continue; } if v.hand && sort == "kors" { continue; } if sort == "skepp" && !v.skeppstext { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
-    for &(sort, x, z, st) in &v.textsaker { if effekt::hav(v) && z < 0.0 { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
+    for &(sort, x, z, st) in &v.textsaker { if effekt::hav(v) && z < 0.0 || sort == "eld" && effekt::egen_eld(v) { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     { let _ = (); for &(sort, x, z, st) in &v.kuliss { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     for (dj, i) in effekt::i_djup(v, k) { lista.push((dj, D::Fx(i))); }
     if v.regn > 0.0 && !gl_lage_pa() { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
@@ -1169,7 +1169,7 @@ pub fn aktor_nyckel(v: &Varld, i: usize) -> u64 {
     let a = &v.aktorer[i];
     let mut h = Fx(0);
     let b = |x: f32| x.to_bits();
-    i.hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h);
+    i.hash(&mut h); a.ut.nyckel().hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h);
     if a.slag == Slag::Person {
         let p = v.pose(i);
         for x in [p.hx, p.hy, p.kropp, p.hals, p.rot, p.gang] { b(x).hash(&mut h); }
@@ -1306,7 +1306,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
     let slap = slap_steg(a.slap);
     let mut h = Fx(0);
-    i.hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h); pose_nyckel(&pose, &mut h);
+    i.hash(&mut h); a.ut.nyckel().hash(&mut h); crate::docka::satt_lage(v, i).hash(&mut h); pose_nyckel(&pose, &mut h);
     for x in [sc_q, vv, slap] { x.to_bits().hash(&mut h); }
     (a.mun, a.min, a.blink < 0.0, a.sover).hash(&mut h);
     let fnyckel = h.finish();

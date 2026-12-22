@@ -165,7 +165,7 @@ let laddare: js::Tokens = quote! {
         kapval.addEventListener("change", function () { kap(parseInt(kapval.value)); kapval.blur(); });
         knapp("narmare", function () { ex.zooma(0.85); });
         knapp("langre", function () { ex.zooma(1.18); });
-        document.getElementById("film").addEventListener("wheel", function (e) { ex.zooma(e.deltaY < 0 ? 0.92 : 1.09); e.preventDefault(); }, { passive: false });
+        document.getElementById("film").addEventListener("wheel", function (e) { var dy = e.deltaY * (e.deltaMode == 1 ? 33 : (e.deltaMode == 2 ? 400 : 1)); /* ett hack på hjulet ≈ 25 %, styrplattan följer fingrarna, nyp (ctrl) är känsligare */ ex.zooma(Math.exp(Math.max(-120, Math.min(120, dy)) * (e.ctrlKey ? 0.012 : 0.0022))); e.preventDefault(); }, { passive: false });
         window.addEventListener("keydown", function (e) {
             if (bit_for(e)) { tangenter = tangenter | bit_for(e); e.preventDefault(); }
             else if (e.code == "Enter" || e.code == "NumpadEnter" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
@@ -286,14 +286,16 @@ let laddare: js::Tokens = quote! {
         document.querySelectorAll("#meny button[data-scen]").forEach(function (b) { b.addEventListener("click", function () { titel_bort(); meny.style.display = "none"; ex.dockscen(parseInt(b.getAttribute("data-scen"))); fyll_kapitel(); spela(false); bana = true; }); });
         document.getElementById("ovning_klattra").addEventListener("click", function () { meny.style.display = "none"; ex.klatterbana(); fyll_kapitel(); spela(false); bana = true; });
         function slapp_alla() { tangenter = 0; slapp = 128; }
-        window.addEventListener("blur", slapp_alla);
-        // högerklick: ingen meny över spelet, och alla tangenter släpps (förut fastnade en tangent och figuren sprang vidare)
-        window.addEventListener("contextmenu", function (e) { slapp_alla(); if (e.target.closest && e.target.closest("#film")) { e.preventDefault(); } });
-        window.addEventListener("mousedown", function (e) { if (e.button != 0) { slapp_alla(); } });
+        window.addEventListener("blur", function () { slapp_alla(); hdra = null; });
+        // + och − zoomar
+        window.addEventListener("keydown", function (e) { if (panel_pa() || titel_pa() || meny_pa() || e.metaKey || e.ctrlKey || e.altKey) { return; } if (e.key == "+" || e.key == "=") { ex.zooma(0.85); } else if (e.key == "-") { ex.zooma(1.18); } });
+        // högerklick gör ingenting i spelet: ingen meny, och den man styr går vidare. På en Mac är ctrl + klick också ett högerklick:
+        // då kommer inget mouseup, och kameran satt fast i musen (2026-12-22)
+        window.addEventListener("contextmenu", function (e) { hdra = null; if (!(e.target.closest && e.target.closest("input, textarea, a"))) { e.preventDefault(); } });
         // vänster musknapp: dra i bilden för att flytta kameran (2026-12-15: förut höger, högerklick är nu ledigt)
         var hdra = null;
-        film.addEventListener("mousedown", function (e) { if (e.button == 0) { sikta(e); hdra = [e.clientX, e.clientY]; e.preventDefault(); } });
-        window.addEventListener("mousemove", function (e) { if (hdra) { var s = bildskala(); ex.kam_dra((e.clientX - hdra[0]) * s, (e.clientY - hdra[1]) * s); hdra = [e.clientX, e.clientY]; } });
+        film.addEventListener("mousedown", function (e) { if (e.button == 0 && !e.ctrlKey) { sikta(e); hdra = [e.clientX, e.clientY]; e.preventDefault(); } });
+        window.addEventListener("mousemove", function (e) { if (hdra && !(e.buttons & 1)) { hdra = null; } if (hdra) { var s = bildskala(); ex.kam_dra((e.clientX - hdra[0]) * s, (e.clientY - hdra[1]) * s); hdra = [e.clientX, e.clientY]; } });
         window.addEventListener("mouseup", function (e) { if (e.button == 0) { hdra = null; } });
         // F9: utvecklarraden (hjälptexten, den valda, dina flyttar) – syns inte annars, aldrig i en spelbar version
         window.addEventListener("keydown", function (e) { if (e.code == "F9") { document.body.classList.toggle("utv"); e.preventDefault(); } });

@@ -119,6 +119,8 @@ pub struct Varld {
     pub dockscen: Option<crate::docka::DockLage>,
     /// dopet som pågår (src/dop.rs), och duvan (aktör) med den hon sänker sig över
     pub fx: crate::effekt::Minne,
+    /// scenens text nämner ett skepp: bara då ligger det ett vid platsen "havet"
+    pub skeppstext: bool,
     pub dop: Option<crate::dop::Dop>, pub duva: Option<(usize, usize)>,
 }
 
@@ -153,7 +155,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fx: Default::default(), himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fx: Default::default(), skeppstext: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();
@@ -274,7 +276,8 @@ impl Varld {
             for (j, (q, sl, syns)) in poser.iter().enumerate() {
                 if j == i || !*syns || *sl != a.slag && a.slag == Slag::Svin || gar[j] && matches!(a.mal, Mal::Ingen) { continue; }
                 let d = (a.pos - *q).plan(); let l = d.len();
-                let r = if a.slag == Slag::Svin { 1.1 } else { 0.75 };
+                // den som står still flyttar sig bara när någon verkligen står i vägen (2026-12-22: "ibland rör sig folk random")
+                let r = if a.slag == Slag::Svin { 1.1 } else if matches!(a.mal, Mal::Ingen) && self.malflagga.is_none() { 0.42 } else { 0.75 };
                 if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * if forbi { 0.6 } else { 1.6 }); }
             }
             let a = &mut self.aktorer[i];

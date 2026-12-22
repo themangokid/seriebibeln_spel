@@ -16,14 +16,14 @@ pub const ROLLER: &[(&str, &str)] = &[("dove", "sssvkwwwhhhk"), ("eagle", "kkkkk
 /// det man håller i: (id, cm per enhet, greppets läge i förlagans ruta, vinkel mot underarmen: None = hålls upprätt)
 pub const GREPP: &[(&str, f32, (f32, f32), Option<f32>)] = &[
     ("staff", 1.25, (80.0, 72.0), None), ("rod", 1.05, (80.0, 70.0), None), ("spear", 1.5, (80.0, 82.0), None), ("scepter", 0.95, (80.0, 88.0), None),
-    ("sword", 0.72, (80.0, 128.0), Some(100.0)), ("bow", 0.95, (74.0, 80.0), Some(0.0)), ("axe", 0.55, (72.0, 112.0), Some(80.0)), ("hammer", 0.45, (80.0, 118.0), Some(80.0)), ("sickle", 0.42, (92.0, 108.0), Some(70.0)), ("sling", 0.5, (80.0, 60.0), None),
+    ("sword", 0.52, (80.0, 124.0), Some(100.0)), ("bow", 0.95, (74.0, 80.0), Some(0.0)), ("axe", 0.55, (72.0, 112.0), Some(80.0)), ("hammer", 0.45, (80.0, 118.0), Some(80.0)), ("sickle", 0.42, (92.0, 108.0), Some(70.0)), ("sling", 0.5, (80.0, 60.0), None),
     ("scroll", 0.36, (80.0, 80.0), None), ("book", 0.3, (80.0, 100.0), None), ("tablet", 0.42, (80.0, 100.0), None), ("letter", 0.24, (80.0, 100.0), None),
     ("jar", 0.42, (80.0, 72.0), None), ("pitcher", 0.4, (104.0, 72.0), None), ("basket", 0.42, (80.0, 42.0), None), ("bread", 0.26, (80.0, 90.0), None), ("bowl", 0.28, (80.0, 96.0), None), ("cup", 0.2, (80.0, 92.0), None),
     ("censer", 0.36, (80.0, 24.0), None), ("lamp", 0.24, (80.0, 96.0), None), ("harp", 0.5, (80.0, 110.0), None), ("trumpet", 0.75, (62.0, 118.0), Some(35.0)), ("flute", 0.4, (80.0, 80.0), Some(20.0)), ("tambourine", 0.3, (80.0, 112.0), None),
     ("shield", 0.62, (80.0, 80.0), None), ("grain-sheaf", 0.6, (80.0, 120.0), None), ("net", 0.8, (80.0, 40.0), None), ("coin", 0.05, (80.0, 80.0), None), ("wineskin", 0.32, (80.0, 48.0), None), ("cross", 1.9, (80.0, 60.0), Some(140.0)),
 ];
 /// långa saker i handen: bredden mot höjden (förlagan är ritad tjock för att synas liten); minus = vänd framåt
-pub const SMAL: &[(&str, f32)] = &[("staff", -0.5), ("spear", 0.55), ("rod", 0.55), ("scepter", 0.75)];
+pub const SMAL: &[(&str, f32)] = &[("spear", 0.55), ("rod", 0.55), ("scepter", 0.75)];
 /// övriga saker: cm per enhet (annars 0.5)
 pub const SAKER: &[(&str, f32)] = &[("altar-stone", 1.4), ("altar-gold", 0.9), ("anchor", 1.1), ("ark-bulrushes", 0.7), ("ark-covenant", 1.0), ("ark-noah", 18.0), ("bed", 1.9), ("boat", 5.0), ("ship", 9.0), ("chariot", 1.7), ("coffin", 1.6), ("door", 1.6), ("gate", 3.6), ("furnace", 2.2), ("lampstand", 1.3), ("laver", 1.3), ("manger", 1.0), ("millstone", 0.8), ("pillar", 2.6), ("plow", 1.2), ("seat", 0.7), ("table", 1.2), ("table-showbread", 1.1), ("tent", 2.6), ("throne", 1.3), ("veil", 2.6), ("well", 1.3), ("wheel", 0.9), ("yoke", 0.9), ("reed", 1.4), ("idol", 1.4), ("stone", 0.7), ("grain-sack", 0.7), ("footstool", 0.5)];
 /// inspirationsscenerna: (fil, svensk titel) – först händelserna i bibelns ordning, sist begreppen
