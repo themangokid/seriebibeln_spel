@@ -278,6 +278,13 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(1.0, 2.5)));
         }
     }
+    // ---- gissade personer: en liten, svag ring bredvid pilen (hans ord 2026-12-22: "någon form av symbol … inte så påfrestande") ----
+    for a in v.aktorer.iter().filter(|a| a.gissad && a.synlig && a.sjunker == 0.0) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98 * crate::utseende::langd(&a.ut), a.pos.z)) {
+            let r = (0.05 * sc).clamp(2.2, 6.0); let kant = if a.namn == "Jesus" { (0.16 * sc).clamp(5.0, 20.0) } else if crate::regi::kand_person(&a.namn) { (0.09 * sc).clamp(3.0, 11.0) } else { -r };
+            w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="none" stroke="#fffaf0" stroke-width="{}" opacity=".85"/>"##, N(x + kant + r * if kant < 0.0 { 1.0 } else { 1.6 }), N(y - r * 1.4), N(r), N((r * 0.38).clamp(1.0, 2.0)));
+        }
+    }
     // ---- kända personer: en mindre, ljus pil och namnet ovanför (Jesu pil är större och gyllene) ----
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn)) {
         if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98, a.pos.z)) {
@@ -368,7 +375,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
             let vv = if a.vand_vis.abs() < 0.12 { 0.12 * a.vand.signum() } else { a.vand_vis };
             // ritad kring (0, 0) och flyttad del för del: tunikan, manteln och huvudet blir samma form var figuren än står
             let mut t = String::new();
-            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc / 100.0, vv, &ans, slap_steg(a.slap), lw);
+            rigg::rita_person(&mut t, &a.ut, &pose, 0.0, 0.0, sc * crate::utseende::langd(&a.ut) / 100.0, vv, &ans, slap_steg(a.slap), lw);
             flytta_delar(s, &t, x, y);
         }
     }
@@ -1151,6 +1158,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let a = &v.aktorer[i];
     if a.slag != Slag::Person || a.besatt > 0.05 || a.sjunker > 0.0 || a.stiger > 1.2 { return false; }
     let Some((x, y, sc)) = k.proj(a.pos) else { return true };
+    let sc = sc * crate::utseende::langd(&a.ut);
     let start = poster_mut().len();
     // (2026-12-09) skalan i steg om 6 % (förut 0,5 %): figuren är exakt likformig i skalan, så matrisen tar resten (bara
     // konturens bredd blir högst 3 % fel). När kameran gled i djupled gav 0,5 %-stegen nya former för alla figurer.

@@ -41,6 +41,8 @@ pub struct Aktor {
     pub landar: f32,
     /// sekunder som fysiken hoppat över (folket som inte styrs går i varannan bild, se flytta_aktorer)
     pub vantat: f32,
+    /// en representation: texten nämner inte personen här och datan säger inte att hen handlar (en liten ring ovanför)
+    pub gissad: bool,
 }
 
 pub struct Bat { pub pos: V3, pub roll: f32, pub mal_x: Option<(f32, f32)>, pub fart: f32, pub langd: f32, pub bredd: f32, pub liten: bool }
@@ -171,7 +173,7 @@ impl Varld {
         let vand = 1.0;
         self.aktorer.push(Aktor { namn: namn.into(), slag, ut, pos, vel: V3::default(), vy: 0.0, vand, mark: true, kropp, mal: Mal::Ingen, springer: false, framme: true,
             klipp: Klipp::Sta, over: None, forra: crate::rigg::klipp(Klipp::Sta, 0.0, 0.0), blend: 1.0, fas: 0.0, ombord: None, titta: None,
-            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0 });
+            mun: 7, blink: 2.0 + self.slump.f() * 3.0, min: 0, sover: false, talar: false, besatt: 0.0, synlig: true, sjunker: 0.0, slap: 0.0, kedjor: false, stiger: 0.0, hallning: 0, landar: 0.0, vand_vis: 1.0, vantat: 0.0, gissad: false });
         self.aktorer.len() - 1
     }
     pub fn ny_bat(&mut self, pos: V3, liten: bool) -> usize {

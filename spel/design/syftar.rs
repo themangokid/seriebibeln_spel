@@ -38,6 +38,18 @@ pub const SYFTAR: &[Syftar] = &[
         skal: "Stavningen: vår text skriver Rab-Sake (2 Kung 18:17), talardatan Rabsake – samma person." },
     Syftar { bok: "ISA", fran: (0, 0), till: (999, 999), ord: &["rab-sake", "rab-sakes"], roll: "Rabsake",
         skal: "Samma händelse som 2 Kung 18 (Jes 36:2)." },
+    Syftar { bok: "ACT", fran: (7, 58), till: (13, 20), ord: &["saul", "sauls", "saulus"], roll: "Paulus",
+        skal: "Saul är Paulus (Apg 13:9). Från 13:21 är Saul, Kis son, kungen." },
+    Syftar { bok: "ACT", fran: (8, 4), till: (8, 40), ord: &["filippus"], roll: "Filippus evangelisten",
+        skal: "En av de sju (Apg 6:5, 21:8), inte aposteln: apostlarna stannade i Jerusalem (8:1)." },
+    Syftar { bok: "MRK", fran: (1, 1), till: (1, 14), ord: &["johannes"], roll: "Johannes döparen", skal: "Den som döper (Mark 1:4)." },
+    Syftar { bok: "MAT", fran: (9, 14), till: (9, 14), ord: &["johannes"], roll: "Johannes döparen", skal: "Johannes lärjungar: döparens (Matt 9:14)." },
+    Syftar { bok: "LUK", fran: (9, 7), till: (9, 19), ord: &["johannes"], roll: "Johannes döparen", skal: "Halshuggen av Herodes (Luk 9:9): döparen." },
+];
+
+/// Bokförda undantag för vem som bara är en röst i ett avsnitt (2026-12-22): talar, men står inte i bild.
+pub const BARA_ROST: &[(&str, (u32, u32), (u32, u32), &str, &str)] = &[
+    ("ACT", (2, 1), (28, 31), "Jesus", "Upptagen till himlen (Apg 1:9); Paulus ser ett ljus och hör en röst (9:3–7, 22:6–9)."),
 ];
 
 /// Bokförda undantag för utseendet i ett avsnitt (2026-12-17, "KÖR PÅ DITT FÖRSLAG" – punkt 8: Isak såg vuxen ut i 1 Mos 22,
