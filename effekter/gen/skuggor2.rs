@@ -23,10 +23,10 @@ void main() { uint i = uint(gl_InstanceID); float a = R(i, 1u), b = R(i, 2u), g 
   else { /* 22: glimtar som stiger i ljuset: P = plats och bredd */ float u = fract(t * (0.03 + 0.05 * a) + b); float l = pow(0.5 + 0.5 * sin(t * (1.5 + 3.0 * a) + d * 60.0), 6.0); p = vec2(P[0] + (g - 0.5) * 2.0 * P[2] * (1.0 - u * 0.4) + sin(t * 0.4 + d * 40.0) * 0.25, P[1] + u * 7.0); S = vec2(0.05 + 0.32 * l * a); K = H(0xfff3c8); A = (0.25 + 0.75 * l) * min(u * 8.0, 1.0) * min((1.0 - u) * 4.0, 1.0); L = 1.0; s = a > 0.55 ? 4.0 : 0.0; }
   q = h; c = vec4(K * A, A * (1.0 - L)); vec2 w = h * S * 0.5; float x = cos(V), y = sin(V); w = vec2(w.x * x - w.y * y, w.x * y + w.y * x) + p; gl_Position = vec4(w.x / 8.0 - 1.0, w.y / 4.5 - 1.0, 0.0, 1.0); }"#;
 pub const FS_H2: &str = r#"#version 300 es
-precision highp float; in vec2 w; uniform float t; uniform int e; uniform float P[32]; out vec4 o;
-float R(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float N(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(R(i), R(i + vec2(1, 0)), f.x), mix(R(i + vec2(0, 1)), R(i + vec2(1, 1)), f.x), f.y); }
-float F(vec2 p) { return N(p) * 0.55 + N(p * 2.1 + 7.3) * 0.28 + N(p * 4.3 + 3.1) * 0.17; }
+precision highp float; precision highp int; in vec2 w; uniform float t; uniform int e; uniform float P[32]; out vec4 o;
+/* heltal: med fract(…) blev samma hörn olika tal på Mac, och bruset syntes som fyrkanter (2026-12-22) */ float Z(ivec2 p) { uint x = uint(p.x) * 0x9E3779B1u ^ uint(p.y) * 0x85EBCA6Bu; x ^= x >> 15; x *= 0x2C1B3C6Du; x ^= x >> 12; x *= 0x297A2D39u; x ^= x >> 15; return float(x & 0xFFFFFFu) / 16777216.0; }
+float N(vec2 p) { vec2 g = floor(p); vec2 f = p - g; ivec2 i = ivec2(g); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(Z(i), Z(i + ivec2(1, 0)), f.x), mix(Z(i + ivec2(0, 1)), Z(i + ivec2(1, 1)), f.x), f.y); }
+float F(vec2 p) { return N(p) * 0.55 + N(mat2(0.8, 0.6, -0.6, 0.8) * p * 2.1 + 7.3) * 0.28 + N(mat2(0.36, 0.93, -0.93, 0.36) * p * 4.3 + 3.1) * 0.17; }
 vec3 farg(float u) { /* 0 = rött, 1 = violett */ vec3 a[7] = vec3[7](vec3(0.86, 0.2, 0.18), vec3(0.95, 0.52, 0.18), vec3(0.97, 0.88, 0.36), vec3(0.4, 0.76, 0.4), vec3(0.3, 0.66, 0.86), vec3(0.28, 0.4, 0.78), vec3(0.5, 0.32, 0.7)); float k = clamp(u, 0.0, 0.999) * 6.0; int i = int(k); return mix(a[i], a[i + 1], fract(k)); }
 void main() { o = vec4(0.0);
   if (e == 10) { /* mörker med ljus i: P[0] = hur mörkt, sedan ljusen (x, y, räckvidd) */ float L = 0.0; int n = int(P[1]); for (int i = 0; i < 9; i++) { if (i >= n) break; vec2 d = w - vec2(P[2 + i * 3], P[3 + i * 3]); float r = P[4 + i * 3]; L += exp(-dot(d, d) / (r * r) * 1.7); } L = min(L, 1.15); float a = P[0] * (1.0 - min(L, 1.0)); vec3 v = vec3(1.0, 0.55, 0.2) * L * 0.14 * P[0]; o = vec4(vec3(0.02, 0.025, 0.07) * a + v, a); }
