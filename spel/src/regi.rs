@@ -1167,7 +1167,7 @@ fn ensam_scen(bok: &str, ut: &mut Vec<Takt>) {
     for x in syftar::ENSAMMA.iter().filter(|x| x.0 == bok) {
         let Some(a) = ut.iter().position(|t| (t.kap, t.vers) == x.1) else { continue }; let mut sista = None;
         for t in ut.iter_mut().skip(a + 1).take_while(|t| (t.kap, t.vers) <= x.2) { while let Some(i) = t.handlingar.iter().position(|h| matches!(h, H::Plats(_))) { if let H::Plats(p) = t.handlingar.remove(i) { sista = Some(p); } } }
-        if let (Some(p), Some(e)) = (sista, ut.iter().position(|t| (t.kap, t.vers) > x.2)) { if !matches!(ut[e].handlingar.first(), Some(H::Plats(_))) { ut[e].handlingar.insert(0, H::Plats(p)); } }
+        if let (Some(p), Some(e)) = (sista, ut.iter().position(|t| (t.kap, t.vers) > x.2)) { if !matches!(ut[e].handlingar.first(), Some(H::Plats(_))) { ut[e].handlingar.insert(0, H::Plats(p)); ut[e].plats_kvitto = Some(('F', "efter scenen där några är ensamma")); } }
     }
 }
 pub fn bara_rost(vem: &str, kap: u32, vers: u32) -> bool { BOK_NU.with(|b| { let b = b.borrow(); syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == vem) }) }

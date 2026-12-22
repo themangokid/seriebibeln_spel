@@ -109,7 +109,7 @@ pub fn i_regin(b: &str, takter: &mut [Takt]) {
     let mut forra: Option<*const Scen> = None; let mut kv = 0.0;
     for t in takter.iter_mut() {
         // efter en läst del börjar en ny scen i regin, så att de lästa personerna inte blir kvar
-        let Some(sc) = scen(b, t.kap, t.vers) else { if forra.take().is_some() && !matches!(t.handlingar.first(), Some(H::Plats(_))) { let p = bok(b).and_then(|l| l.iter().rev().find(|s| s.fran <= (t.kap, t.vers))).map_or("berg", |s| s.plats); t.handlingar.insert(0, H::Plats(plats::ur_namn(p))); } continue }; let rad = sc.verser.iter().find(|r| (r.0, r.1) == (t.kap, t.vers)).map_or("", |r| r.2);
+        let Some(sc) = scen(b, t.kap, t.vers) else { if forra.take().is_some() && !matches!(t.handlingar.first(), Some(H::Plats(_))) { let p = bok(b).and_then(|l| l.iter().rev().find(|s| s.fran <= (t.kap, t.vers))).map_or("berg", |s| s.plats); t.handlingar.insert(0, H::Plats(plats::ur_namn(p))); t.plats_kvitto = Some(('F', "efter en läst del")); } continue }; let rad = sc.verser.iter().find(|r| (r.0, r.1) == (t.kap, t.vers)).map_or("", |r| r.2);
         let Ok(v) = tolka(rad) else { continue }; // provet fäller en rad som inte går att läsa
         let ny = forra != Some(sc as *const Scen); forra = Some(sc as *const Scen);
         t.handlingar = v.h; t.saker = v.saker; t.hand = Some(sc); t.plats_kvitto = None; t.tid_kvitto = 'F';

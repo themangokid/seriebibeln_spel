@@ -153,3 +153,4 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 - Var i Bibeln en effekt syns: `spel/design/effekter.rs`; provas mot texten med `rx dev/effekt_prov.rs`.
 - Hur de ritas: `spel/src/effekt.rs` och skuggarna i `spel/gen/effekt_skuggor.rs` (modul till `gen/spelare_webgl.rs`).
 - Bilder ur de riktiga scenerna och alla KLAD-scener i Chrome: `rx dev/effekt_bild.rs [SEK] BOK:K:V …`.
+- Musen, siktet, zoomen och himlen efter en nattscen, med riktiga musknappar i Chrome: `rx dev/mus_prov.rs`.
