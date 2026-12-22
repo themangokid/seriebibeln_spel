@@ -9,6 +9,7 @@ pub mod rigg;
 pub mod docka;
 pub mod dockscen;
 pub mod dop;
+pub mod hand;
 pub mod v3;
 pub mod verb;
 pub mod varld;
@@ -120,7 +121,7 @@ impl Spel {
     /// Övningsbanan: en väg i dagsljus, en figur att styra ("Du") och lösa saker att ta upp. Ingen text, inget manus.
     /// Samma värld, fysik och kamera som berättelsen – bara utan regi.
     pub fn ny_bana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 1, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R', hand: None };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "väg").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "bana");
@@ -137,7 +138,7 @@ impl Spel {
     }
     /// Övningsbanans andra del: klättra upp på taket (samma klätterbygge som Markus 2:4), i staden, utan text
     pub fn ny_klatterbana(w: f32, h: f32) -> Spel {
-        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R' };
+        let t = Takt { kap: 2, vers: 1, delar: vec![], handlingar: vec![], med: Some(vec![]), skyltar: vec![], saker: vec![], namn: vec![], kvall: Some(0.0), plats_kvitto: None, subjekt: (0, 0, 0), subjekt_pd: (0, 0), objekt_t: 0, regel_subjekt: 0, doda_utan_offer: 0, subjekt_arvt: 0, syftar_anv: vec![], subjekt_m: 0, relativ_bort: 0, subjekt_byten: vec![], tid_kvitto: 'R', hand: None };
         let mut s = Spel::med_takter(w, h, vec![t]);
         let typ = crate::plats::PLATSER.iter().position(|p| p.namn == "stad").unwrap_or(0) as u8;
         s.v = Varld::ny(Plats::Typ(typ), "klatterbana");
@@ -294,6 +295,9 @@ impl Spel {
         match h {
             // den som är på väg någonstans gör det först; den som sitter i båten är redan "framme"
             H::Over(r, Some(Klipp::Knaboja | Klipp::Be | Klipp::SittaMark)) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| (self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some()) && !self.ombord_vantar.iter().any(|o| o.0 == a)),
+            H::Vanta(r) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some()),
+            // läst för hand: den som är på väg till någon rör vid, ger eller tar först när hen är framme
+            H::Over(r, Some(k)) if self.takter[self.k].hand.is_some() && !matches!(k, Klipp::Tala | Klipp::BaraAxel) => self.ko_vantat > 6.0 || self.roller(*r).iter().all(|&a| self.v.aktorer[a].framme || self.v.aktorer[a].ombord.is_some() || matches!(self.v.aktorer[a].mal, Mal::Ingen | Mal::Riktning(_))),
             // man kliver ur först när båten ligger still vid stranden; båten far först när alla är ombord
             H::KlivUr(_) if !self.r.har_bat() => true,
             H::KlivUr(_) => { let b = &self.v.batar[self.r.bat]; b.mal_x.is_none() && b.fart.abs() < 0.3 }
@@ -330,7 +334,7 @@ impl Spel {
             H::Fard(dx) => { for b in std::iter::once(self.r.bat).chain(self.r.smabatar.clone()) { let p = self.v.batar[b].pos; self.v.batar[b].mal_x = Some((p.x + dx * 0.35, p.z - 48.0)); } }
             H::Storm(x) => self.v.storm_mal = x,
             H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
-            H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; },
+            H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; if b && self.v.hand { self.v.aktorer[a].mal = Mal::Ingen; } },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
             H::GaTill(r, t, d, spring) => { let Some(&mal) = self.roller(t).first() else { return };
                 // den som inte har kommit än går ingen till
@@ -347,6 +351,14 @@ impl Spel {
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
             H::Vand(r, t) => { if let Some(&m) = self.roller(t).first().filter(|&&m| self.v.aktorer[m].synlig) { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
+            // scener lästa för hand (src/hand.rs)
+            H::Stall(r, x, z) => { let forsta = matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_))); for (n, a) in self.roller(r).into_iter().enumerate() { let p = regi::grupp_punkt(x, z, n); let ak = &mut self.v.aktorer[a]; if ak.ombord.is_some() || forsta && (ak.pos - p).plan().len() < 0.6 { continue; } ak.synlig = true; ak.over = None; ak.mal = Mal::Punkt(p); ak.framme = false; } }
+            H::PaVattnet(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -6.0)); for a in self.roller(r) { self.teleport(a, v3(b.x - 8.5, 0.0, b.z + 1.3)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.svavar = true; ak.mal = Mal::Punkt(v3(b.x - 4.8, 0.0, b.z + 1.3)); ak.framme = false; ak.over = None; } }
+            H::Goms(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = false; },
+            H::Vanta(_) => {}
+            H::Paus(t) => self.vanta = t,
+            H::Firas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.firas = 2.6; ak.pos.y = 2.6; ak.mal = Mal::Ingen; },
+            H::Ljus(k) => self.v.kvall_mal = Some(k),
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
             // resan ("Abram drog ner till Egypten"): den som reser kommer gående in från vänster till sin plats i den nya
             // scenen – nivåernas riktning är vänster till höger – och kameran följer (hen handlar, så hen är i fokus)
@@ -385,6 +397,10 @@ impl Spel {
         self.tt += dt;
         self.dock_steg(dt);
         self.dop_steg(dt);
+        // läst för hand: den som är framme hos någon som står still stannar där, och ingen följer efter den som flyr eller går sin väg (Mark 14:50)
+        if self.v.hand { for i in 0..self.v.aktorer.len() { if let Mal::Aktor(m, _) = self.v.aktorer[i].mal { let t = &self.v.aktorer[m]; let (still, flyr) = (t.vel.plan().len() < 0.15 && matches!(t.mal, Mal::Ingen), matches!(t.mal, Mal::Riktning(_)) && m != self.valt); if flyr || still && self.v.aktorer[i].framme { self.v.aktorer[i].mal = Mal::Ingen; } } } }
+        for a in self.v.aktorer.iter_mut().filter(|a| a.firas > 0.0) { a.firas -= dt * 0.8; a.pos.y = a.firas.max(0.0); if a.firas <= 0.0 { a.svavar = false; } }
+        if let Some(m) = self.v.kvall_mal { let d = m - self.v.kvall; let s = (dt * 0.4).min(d.abs()); self.v.kvall += s * d.signum(); if (m - self.v.kvall).abs() < 1e-3 { self.v.kvall = m; self.v.kvall_mal = None; } }
         // platsbyte: tona ut, bygg den nya platsen, tona in
         if let Some(p) = self.byte {
             self.tona = (self.tona + dt / 0.6).min(1.0);

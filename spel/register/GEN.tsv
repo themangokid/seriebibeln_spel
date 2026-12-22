@@ -52,25 +52,25 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	20	11										oxe*2,tacka*2,duva*3,örn*3,get*1,åsna*1		GaTill(Adam,Kain,0.9,false) Over(Adam,Some(Ge))	T1 P0 D0 G0		ort_saknas
 2	21	11												Over(Gud,Some(Knaboja)) Sova(Gud,true)	T0 P0 D0 G1		ort_saknas
 2	22	11												GaTill(Mannen,Kain,2.5,false)	T0 P0 D0 G1		ort_saknas
-2	23	11									Adam			Vand(Adam,Kain)	T0 P0 D1 G0		ort_saknas
+2	23	11									Adam			Vand(Adam,Mannen)	T0 P0 D1 G0		ort_saknas
 2	24	11												GaBort(Mannen) Over(Mannen,Some(Bara))	T0 P0 D0 G2		ort_saknas
 2	25	11															ort_saknas
-3	1	12	örtagård	D ny händelse med andra personer		-	dag	P	Eva,Adam,Kain,Lemek,Noa,Ham,Folket	P	ormen	orm*1,oxe*1,tacka*1,get*1,åsna*1		Vand(ormen,Kain)	T0 P0 D1 G0		ort_saknas
-3	2	12									Eva	orm*1		Vand(Eva,Kain)	T0 P0 D1 G0		ort_saknas
+3	1	12	örtagård	D ny händelse med andra personer		-	dag	P	Eva,Adam,Kain,Lemek,Noa,Ham,Folket	P	ormen	orm*1,oxe*1,tacka*1,get*1,åsna*1		Vand(ormen,Adam)	T0 P0 D1 G0		ort_saknas
+3	2	12									Eva	orm*1		Vand(Eva,Adam)	T0 P0 D1 G0		ort_saknas
 3	3	12									Eva						ort_saknas
 3	4	12									ormen	orm*1					ort_saknas
 3	5	12									ormen						ort_saknas
-3	6	12										frukt*1		Vand(Kvinnan,Kain) Over(Kvinnan,Some(AtaSta)) Over(Kvinnan,Some(Ta)) Over(Kvinnan,Some(AtaSta)) GaTill(Kvinnan,Kain,0.9,false) Over(Kvinnan,Some(Ge)) Over(ormen,Some(AtaSta))	T0 P0 D0 G6		ort_saknas
-3	7	12												Vand(ormen,Kain)	T0 P0 D0 G2		ort_saknas
-3	8	12					kväll/natt	P						Vand(ormen,Lemek) Over(Adam,Some(Ta))	T1 P0 D0 G1		ort_saknas
+3	6	12										frukt*1		Vand(Kvinnan,Adam) Over(Kvinnan,Some(AtaSta)) Over(Kvinnan,Some(Ta)) Over(Kvinnan,Some(AtaSta)) GaTill(Kvinnan,Adam,0.9,false) Over(Kvinnan,Some(Ge)) Over(ormen,Some(AtaSta))	T0 P0 D0 G6		ort_saknas
+3	7	12												Vand(ormen,Adam)	T0 P0 D0 G2		ort_saknas
+3	8	12					kväll/natt	P						Vand(ormen,Adam) Over(Adam,Some(Ta))	T1 P0 D0 G1		ort_saknas
 3	9	12					dag	P			Gud			Vand(Gud,Adam)	T0 P0 D1 G0		ort_saknas
-3	10	12									Adam			Vand(Adam,Lemek)	T0 P0 D1 G0		ort_saknas
-3	11	12									Gud			Vand(Gud,Lemek)	T0 P0 D1 G0		ort_saknas
-3	12	12									Adam			Vand(Adam,Lemek)	T0 P0 D1 G0		ort_saknas
-3	13	12									Gud,Eva			Vand(Eva,Lemek)	T0 P0 D1 G0		ort_saknas
+3	10	12									Adam			Vand(Adam,Gud)	T0 P0 D1 G0		ort_saknas
+3	11	12									Gud			Vand(Gud,Adam)	T0 P0 D1 G0		ort_saknas
+3	12	12									Adam			Vand(Adam,Gud)	T0 P0 D1 G0		ort_saknas
+3	13	12									Gud,Eva			Vand(Eva,Adam)	T0 P0 D1 G0		ort_saknas
 3	14	12									Gud	orm*1					ort_saknas
 3	15	12									Gud						ort_saknas
-3	16	12									Gud			Vand(Gud,Lemek)	T0 P0 D1 G0		ort_saknas
+3	16	12									Gud			Vand(Gud,Adam)	T0 P0 D1 G0		ort_saknas
 3	17	12									Gud			Vand(Gud,Adam)	T0 P0 D1 G0		ort_saknas
 3	18	12									Gud						ort_saknas
 3	19	12									Gud						ort_saknas
@@ -86,45 +86,45 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 4	5	12															ort_saknas
 4	6	12									Gud						ort_saknas
 4	7	12									Gud						ort_saknas
-4	8	12									Kain			GaTill(Kain,Lemek,2.5,false) Over(Lemek,Some(Ligga))	T1 P0 D0 G0 ormen→Kain ormen→Kain		ort_saknas,subjekt_rattat
-4	9	12									Gud,Kain			Vand(Kain,Lemek)	T0 P0 D1 G0		ort_saknas
-4	10	12									Gud			Vand(Gud,Lemek)	T0 P0 D1 G0		ort_saknas
+4	8	12									Kain			GaTill(Kain,Adam,2.5,false) Over(Adam,Some(Ligga))	T1 P0 D0 G0 ormen→Kain ormen→Kain		ort_saknas,subjekt_rattat
+4	9	12									Gud,Kain			Vand(Kain,Adam)	T0 P0 D1 G0		ort_saknas
+4	10	12									Gud			Vand(Gud,Adam)	T0 P0 D1 G0		ort_saknas
 4	11	12									Gud						ort_saknas
 4	12	12									Gud						ort_saknas
-4	13	12									Kain			Vand(Kain,Lemek)	T0 P0 D1 G0		ort_saknas
+4	13	12									Kain			Vand(Kain,Adam)	T0 P0 D1 G0		ort_saknas
 4	14	12									Kain						ort_saknas
 4	15	12									Gud						ort_saknas
-4	16	12												GaTill(Kain,Lemek,2.5,false) Over(Kain,Some(SittaMark))	T1 P0 D0 G0		ort_saknas
+4	16	12												GaTill(Kain,Adam,2.5,false) Over(Kain,Some(SittaMark))	T1 P0 D0 G0		ort_saknas
 4	17	12												Over(Kain,Some(Ligga)) Over(Kain,Some(Bara))	T1 P0 D0 G1 Eva→Kain		ort_saknas,subjekt_rattat
 4	18	12															ort_saknas
 4	19	12												Over(Lemek,Some(Ta))	T1 P0 D0 G0		ort_saknas
 4	20	12										oxe*2,tacka*2,get*2		Over(Lemek,Some(Bara))	T0 P0 D0 G1		ort_saknas
 4	21	12										harpa*1					ort_saknas
 4	22	12												Over(Kain,Some(Bara))	T0 P0 D0 G1		ort_saknas
-4	23	12									Lemek			Vand(Lemek,Kain)	T0 P0 D1 G0		ort_saknas
+4	23	12									Lemek			Vand(Lemek,Adam)	T0 P0 D1 G0		ort_saknas
 4	24	12									Lemek						ort_saknas
-4	25	12									Eva			Over(Eva,Some(Bara)) Vand(Eva,Lemek)	T0 P0 D2 G0		ort_saknas
+4	25	12									Eva			Over(Eva,Some(Bara)) Vand(Eva,Adam)	T0 P0 D2 G0		ort_saknas
 4	26	12															ort_saknas
 5	1	12										rulle*1					ort_saknas
-5	2	12												Over(Gud,Some(Befalla)) Vand(Gud,Lemek)	T0 P0 D0 G2		ort_saknas
-5	3	12												GaTill(Adam,Lemek,0.9,false) Over(Adam,Some(Ge))	T0 P0 D0 G1		ort_saknas
+5	2	12												Over(Gud,Some(Befalla)) Vand(Gud,Adam)	T0 P0 D0 G2		ort_saknas
+5	3	12												Over(Adam,Some(Ge))	T0 P0 D0 G1		ort_saknas
 5	4	12															ort_saknas
-5	5	12												Over(Adam,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+5	5	12												Over(Adam,Some(Ligga))			ort_saknas,subjekt_rattat
 5	6	12															ort_saknas
 5	7	12															ort_saknas
-5	8	12												Over(Adam,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+5	8	12												Over(ormen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 5	9	12															ort_saknas
 5	10	12															ort_saknas
-5	11	12												Over(Adam,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+5	11	12												Over(ormen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 5	12	12															ort_saknas
 5	13	12															ort_saknas
-5	14	12												Over(Adam,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+5	14	12												Over(ormen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 5	15	12															ort_saknas
 5	16	12															ort_saknas
-5	17	12												Over(Adam,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+5	17	12												Over(ormen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 5	18	12															ort_saknas
 5	19	12															ort_saknas
-5	20	12												Over(Adam,Some(Ligga))	T0 P0 D0 G1		ort_saknas
+5	20	12												Over(ormen,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 5	21	12															ort_saknas
 5	22	12													T0 P0 D0 G1		ort_saknas
 5	23	12															ort_saknas
@@ -138,14 +138,14 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 5	31	12												Over(Lemek,Some(Ligga))	T0 P0 D0 G1		ort_saknas
 5	32	12															ort_saknas
 6	1	12															ort_saknas
-6	2	12												Vand(Ham,Lemek) Over(ormen,Some(Ta))	T0 P0 D0 G2		ort_saknas
+6	2	12												Vand(Ham,Adam) Over(ormen,Some(Ta))	T0 P0 D0 G2		ort_saknas
 6	3	12									Gud						ort_saknas
 6	4	12													T0 P0 D0 G1		ort_saknas
 6	5	12															ort_saknas
 6	6	12															ort_saknas
 6	7	12									Gud						ort_saknas
-6	8	12												GaTill(Noa,Lemek,1.8,false)	T1 P0 D0 G0		ort_saknas
-6	9	12												GaTill(Noa,Lemek,2.5,false)	T1 P0 D0 G0		ort_saknas
+6	8	12												GaTill(Noa,Adam,1.8,false)	T1 P0 D0 G0		ort_saknas
+6	9	12												GaTill(Noa,Adam,2.5,false)	T1 P0 D0 G0		ort_saknas
 6	10	12															ort_saknas
 6	11	12															ort_saknas
 6	12	12															ort_saknas
@@ -165,7 +165,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 7	4	12									Gud						ort_saknas
 7	5	13	sjöstrand	P planens platssort byts		-	dag	P	Noa	P							ort_saknas
 7	6	13															ort_saknas
-7	7	14	havet	P planens platssort byts		-	dag	P	Noa,Folket	P				GaTill(Noa,Lemek,2.5,false)	T1 P0 D0 G0		ort_saknas
+7	7	14	havet	P planens platssort byts		-	dag	P	Noa,Folket	P				GaTill(Noa,Adam,2.5,false)	T1 P0 D0 G0		ort_saknas
 7	8	14										oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3					ort_saknas
 7	9	14													T0 P0 D0 G1		ort_saknas
 7	10	14													T0 P0 D0 G1		ort_saknas
@@ -188,22 +188,22 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 8	3	22															ort_saknas
 8	4	22															ort_saknas
 8	5	22															ort_saknas
-8	6	22												GaTill(Noa,Lemek,0.8,false) Over(Noa,Some(Rora))	T0 P0 D0 G1		ort_saknas
+8	6	22												GaTill(Noa,Adam,0.8,false) Over(Noa,Some(Rora))	T0 P0 D0 G1		ort_saknas
 8	7	22															ort_saknas
 8	8	22										duva*1					ort_saknas
-8	9	22										duva*1		Over(Noa,Some(SittaMark)) GaTill(Noa,Lemek,1.8,false) GaTill(Noa,Lemek,0.8,false) Over(Noa,Some(Rora)) Over(Noa,Some(Ta))	T0 P0 D0 G4		ort_saknas
-8	10	22										duva*1		Vand(Noa,Lemek)	T0 P0 D0 G1		ort_saknas
-8	11	23	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		duva*1		Vand(Noa,Lemek)	T1 P0 D0 G0		ort_saknas
-8	12	23										duva*1		Vand(Noa,Lemek)	T0 P1 D0 G0		ort_saknas
-8	13	24	havet	P planens platssort byts		-	dag	P	Noa	P				Over(Noa,Some(Ta)) Vand(Noa,Lemek)	T1 P0 D0 G1		ort_saknas
+8	9	22										duva*1		Over(Noa,Some(SittaMark)) GaTill(Noa,Adam,1.8,false) GaTill(Noa,Adam,0.8,false) Over(Noa,Some(Rora)) Over(Noa,Some(Ta))	T0 P0 D0 G4		ort_saknas
+8	10	22										duva*1		Vand(Noa,Adam)	T0 P0 D0 G1		ort_saknas
+8	11	23	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		duva*1		Vand(Noa,Adam)	T1 P0 D0 G0		ort_saknas
+8	12	23										duva*1		Vand(Noa,Adam)	T0 P1 D0 G0		ort_saknas
+8	13	24	havet	P planens platssort byts		-	dag	P	Noa	P				Over(Noa,Some(Ta)) Vand(Noa,Adam)	T1 P0 D0 G1		ort_saknas
 8	14	24															ort_saknas
 8	15	25	sjöstrand	P planens platssort byts		-	dag	P	Noa	P				Vand(Gud,Noa)	T0 P0 D0 G2		ort_saknas
 8	16	25									Gud						ort_saknas
 8	17	25									Gud						ort_saknas
-8	18	25												GaTill(Noa,Lemek,2.5,false)	T1 P0 D0 G0		ort_saknas
-8	19	26	havet	P planens platssort byts		-	dag	P	Noa	P		oxe*1,tacka*1,get*1,åsna*1,orm*2,duva*3,örn*3		GaTill(Noa,Lemek,2.5,false)	T0 P0 D0 G1		ort_saknas
-8	20	27	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		altare*1,oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3		Over(Noa,Some(Bara)) Over(Noa,Some(Ta)) GaTill(Noa,Lemek,0.9,false) Over(Noa,Some(Ge))	T1 P0 D0 G2		ort_saknas
-8	21	28	havet	P planens platssort byts		-	dag	P		P	Gud			Vand(Gud,Lemek)	T0 P0 D1 G0		ort_saknas
+8	18	25												GaTill(Noa,Adam,2.5,false)	T1 P0 D0 G0		ort_saknas
+8	19	26	havet	P planens platssort byts		-	dag	P	Noa	P		oxe*1,tacka*1,get*1,åsna*1,orm*2,duva*3,örn*3		GaTill(Noa,Adam,2.5,false)	T0 P0 D0 G1		ort_saknas
+8	20	27	sjöstrand	P planens platssort byts		-	dag	P	Noa	P		altare*1,oxe*1,tacka*1,get*1,åsna*1,duva*3,örn*3		Over(Noa,Some(Bara)) Over(Noa,Some(Ta)) GaTill(Noa,Adam,0.9,false) Over(Noa,Some(Ge))	T1 P0 D0 G2		ort_saknas
+8	21	28	havet	P planens platssort byts		-	dag	P		P	Gud			Vand(Gud,Adam)	T0 P0 D1 G0		ort_saknas
 8	22	28					kväll/natt	P			Gud						ort_saknas
 9	1	29	sjöstrand	P planens platssort byts		-	dag	P	Noa,Folket	P	Gud			Vand(Gud,Noa)	T0 P0 D1 G0		ort_saknas
 9	2	29									Gud						ort_saknas
@@ -226,11 +226,11 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 9	19	31	örtagård	P planens platssort byts		-	dag	P	Noa,Ham	P							ort_saknas
 9	20	31															ort_saknas
 9	21	31										amfora*1		Over(Noa,Some(AtaSta)) Over(Noa,Some(Ligga))	T0 P0 D0 G2		ort_saknas
-9	22	31												Vand(Ham,Lemek)	T0 P0 D0 G2		ort_saknas
-9	23	31												GaTill(Ham,Lemek,0.8,false) Over(Ham,Some(Rora)) GaTill(Ham,Lemek,2.5,false) GaTill(Ham,Lemek,0.9,false) Over(Ham,Some(Ge)) Vand(ormen,Lemek)	T0 P0 D0 G4		ort_saknas
-9	24	31												Sova(Noa,false) Vand(Noa,Lemek)	T1 P0 D0 G1		ort_saknas
+9	22	31												Vand(Ham,Adam)	T0 P0 D0 G2		ort_saknas
+9	23	31												GaTill(Ham,Adam,0.8,false) Over(Ham,Some(Rora)) GaTill(Ham,Adam,2.5,false) GaTill(Ham,Adam,0.9,false) Over(Ham,Some(Ge)) Vand(ormen,Adam)	T0 P0 D0 G4		ort_saknas
+9	24	31												Sova(Noa,false) Vand(Noa,Adam)	T1 P0 D0 G1		ort_saknas
 9	25	31									Noa						ort_saknas
-9	26	31									Noa			Vand(Noa,Lemek)	T0 P0 D1 G0		ort_saknas
+9	26	31									Noa			Vand(Noa,Adam)	T0 P0 D1 G0		ort_saknas
 9	27	31									Noa						ort_saknas
 9	28	32	sjöstrand	P planens platssort byts		-	dag	P	Noa	P							ort_saknas
 9	29	32												Over(Noa,Some(Ligga))	T0 P0 D0 G1		ort_saknas
@@ -242,7 +242,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	6	33															ort_saknas
 10	7	33															ort_saknas
 10	8	33															ort_saknas
-10	9	33												Vand(Mannen,Lemek)	T0 P0 D0 G1		ort_saknas
+10	9	33												Vand(Mannen,Adam)	T0 P0 D0 G1		ort_saknas
 10	10	33															ort_saknas
 10	11	33												Over(Mannen,Some(Bara))	T0 P0 D0 G1		ort_saknas
 10	12	33															ort_saknas
@@ -252,7 +252,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	16	33															
 10	17	33															
 10	18	33															
-10	19	33			Gaza	P								GaTill(Hiveerna,Lemek,2.5,false)	T0 P0 D0 G1		
+10	19	33			Gaza	P								GaTill(Hiveerna,Adam,2.5,false)	T0 P0 D0 G1		
 10	20	33															
 10	21	33															
 10	22	33															
@@ -267,9 +267,9 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 10	31	33															
 10	32	33															
 11	1	33			Babel	D											ort_hopp
-11	2	33												GaTill(Amoreerna,Lemek,2.5,false) GaTill(Amoreerna,Lemek,1.8,false) Over(Amoreerna,Some(SittaMark))	T0 P0 D0 G3		
-11	3	33									Männen			Vand(Männen,Lemek)	T0 P0 D1 G0		
-11	4	33									Männen			Vand(Männen,Lemek)	T0 P0 D1 G0		
+11	2	33												GaTill(Amoreerna,Adam,2.5,false) GaTill(Amoreerna,Adam,1.8,false) Over(Amoreerna,Some(SittaMark))	T0 P0 D0 G3		
+11	3	33									Männen			Vand(Männen,Adam)	T0 P0 D1 G0		
+11	4	33									Männen			Vand(Männen,Adam)	T0 P0 D1 G0		
 11	5	33										torn*1					
 11	6	33									Gud						
 11	7	33			Gaza	P					Gud						ort_hopp
@@ -296,38 +296,38 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 11	28	34			Ur	P								Over(Lot,Some(Ligga))	T0 P0 D0 G1		
 11	29	34			Haran	P								Over(Abraham,Some(Ta))	T0 P0 D0 G1		
 11	30	34															
-11	31	34												Over(Lot,Some(Ta)) GaBort(Männen) GaTill(Männen,Lemek,1.8,false) Over(Lot,Some(SittaMark))	T0 P0 D0 G2 Abraham→Lot Männen→Lot		subjekt_rattat
+11	31	34												Over(Lot,Some(Ta)) GaBort(Männen) GaTill(Männen,Adam,1.8,false) Over(Lot,Some(SittaMark))	T0 P0 D0 G2 Abraham→Lot Männen→Lot		subjekt_rattat
 11	32	34												Over(Männen,Some(Ligga))	T0 P0 D0 G1		
 12	1	34									Gud						
 12	2	34									Gud						
 12	3	34									Gud						
-12	4	34												GaTill(Abraham,Lemek,2.5,false) GaTill(Lot,Lemek,2.5,false) GaBort(Abraham)	T1 P0 D0 G2		
-12	5	34												Over(Lot,Some(Ta)) GaTill(Männen,Lemek,2.5,false) GaTill(Männen,Lemek,1.8,false)	T0 P0 D0 G2 Abraham→Lot		subjekt_rattat
+12	4	34												GaTill(Abraham,Adam,2.5,false) GaTill(Lot,Adam,2.5,false) GaBort(Abraham)	T1 P0 D0 G2		
+12	5	34												Over(Lot,Some(Ta)) GaTill(Männen,Adam,2.5,false) GaTill(Männen,Adam,1.8,false)	T0 P0 D0 G2 Abraham→Lot		subjekt_rattat
 12	6	34															
-12	7	34									Gud	altare*1		Vand(Gud,Lemek) Over(Gud,Some(Bara))	T0 P0 D1 G1		
+12	7	34									Gud	altare*1		Vand(Gud,Adam) Over(Gud,Some(Bara))	T0 P0 D1 G1		
 12	8	34										altare*1		Over(Gud,Some(Befalla)) Over(Gud,Some(Bara))	T0 P0 D0 G2		
-12	9	34												Over(Abraham,Some(Ge)) GaTill(Abraham,Lemek,2.5,false)	T0 P0 D0 G2		
-12	10	35	äng	D ny händelse med andra personer	Egypten	P	dag	P	Abraham,Egypten,Sara,Farao,Männen,Egyptierna	P				GaTill(Abraham,Lemek,2.5,false)	T0 P0 D0 G1		
-12	11	35									Abraham			GaTill(Abraham,Lemek,1.8,false) Vand(Abraham,Lemek)	T0 P0 D2 G0		
+12	9	34												Over(Abraham,Some(Ge)) GaTill(Abraham,Adam,2.5,false)	T0 P0 D0 G2		
+12	10	35	äng	D ny händelse med andra personer	Egypten	P	dag	P	Abraham,Egypten,Sara,Farao,Männen,Egyptierna	P				GaTill(Abraham,Adam,2.5,false)	T0 P0 D0 G1		
+12	11	35									Abraham			GaTill(Abraham,Adam,1.8,false) Vand(Abraham,Adam)	T0 P0 D2 G0		
 12	12	35									Abraham						
 12	13	35									Abraham						
-12	14	35												GaTill(Abraham,Lemek,1.8,false)	T0 P0 D0 G1		
-12	15	35												Vand(Farao,Lemek) Over(Farao,Some(Befalla))	T0 P0 D0 G2		
+12	14	35												GaTill(Abraham,Adam,1.8,false)	T0 P0 D0 G1		
+12	15	35												Vand(Farao,Adam) Over(Farao,Some(Befalla))	T0 P0 D0 G2		
 12	16	35										åsna*1,kamel*1					
 12	17	35															
-12	18	35									Farao			Vand(Farao,Lemek)	T0 P0 D2 G0		
+12	18	35									Farao			Vand(Farao,Adam)	T0 P0 D2 G0		
 12	19	35									Farao						
-12	20	35												Vand(Männen,Lemek)	T0 P0 D0 G1		
-13	1	36	äng	D ny händelse med andra personer	Egypten	P	dag	P	Abraham,Egypten,Lot,Betel,Egyptens	P				Over(Abraham,Some(Ge)) GaTill(Abraham,Lemek,2.5,false)	T0 P0 D0 G2		
+12	20	35												Vand(Männen,Adam)	T0 P0 D0 G1		
+13	1	36	äng	D ny händelse med andra personer	Egypten	P	dag	P	Abraham,Egypten,Lot,Betel,Egyptens	P				Over(Abraham,Some(Ge)) GaTill(Abraham,Adam,2.5,false)	T0 P0 D0 G2		
 13	2	36										oxe*2,tacka*2,get*2,pengar*1					
 13	3	36			Betel	P											
 13	4	36										altare*1					
-13	5	36										oxe*2,tacka*2,get*2		GaTill(Lot,Lemek,2.5,false)			subjekt_rattat
+13	5	36										oxe*2,tacka*2,get*2		GaTill(Lot,Adam,2.5,false)			subjekt_rattat
 13	6	36															
 13	7	36															
 13	8	36									Abraham			Vand(Abraham,Lot)	T0 P0 D1 G0		
 13	9	36									Abraham						
-13	10	36												Vand(Lot,Lemek)	T0 P0 D0 G1		
+13	10	36												Vand(Lot,Adam)	T0 P0 D0 G1		
 13	11	36															
 13	12	37	stad	T texten: någon går dit	Sodom	P	dag	P	Abraham,Lot,Folket	P				Over(Lot,Some(Befalla))			subjekt_rattat
 13	13	37															
