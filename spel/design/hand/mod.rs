@@ -2,4 +2,5 @@
 #[path = "MAT.rs"] mod mat;
 #[path = "MRK.rs"] mod mrk;
 #[path = "LUK.rs"] mod luk;
-pub const BOCKER: &[(&str, &[super::Scen])] = &[("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER)];
+#[path = "JHN.rs"] mod jhn;
+pub const BOCKER: &[(&str, &[super::Scen])] = &[("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER), ("JHN", jhn::SCENER)];

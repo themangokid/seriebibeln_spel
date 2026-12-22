@@ -17,7 +17,7 @@ fn stapel(andel: f32) -> String {
 
 fn namn(h: &H) -> &'static str {
     match h {
-        H::BarKors(..) => "bär korset", H::Barn(_) => "som barn", H::Uppe(_) => "uppe i trädet", H::Lagg(..) => "en sak läggs ut",
+        H::Undan(_) => "en sak tas bort", H::Marke(..) => "törnekronan, sidan", H::BarKors(..) => "bär korset", H::Barn(_) => "som barn", H::Uppe(_) => "uppe i trädet", H::Lagg(..) => "en sak läggs ut",
         H::Upptas(_) => "tas upp", H::Dop(..) => "dop", H::Duva(_) => "duvan", H::Stall(..) => "ställer sig", H::PaVattnet(_) => "på vattnet", H::Goms(_) => "göms", H::Ljus(_) => "ljuset", H::Vanta(_) | H::Paus(_) => "väntar", H::Firas(_) => "firas ner", H::Famn(..) => "famn", H::Stjarna(_) => "stjärnan", H::Skaka(_) => "jorden skakar", H::UtPaVattnet(_) => "ut på vattnet", H::Sjunk(..) => "sjunker",
         H::Anlander(_) => "kommer gående (resa)",
         H::Plats(_) => "Plats", H::KlivI(_) => "KlivI", H::KlivUr(_) => "KlivUr", H::Fard(_) => "Fard", H::Storm(_) => "Storm",

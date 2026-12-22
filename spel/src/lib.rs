@@ -363,8 +363,10 @@ impl Spel {
             H::Paus(t) => self.vanta = t,
             H::Firas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.firas = if ak.pos.y > 0.5 { ak.pos.y } else { 2.6 }; ak.pos.y = ak.firas; ak.mal = Mal::Ingen; },
             H::Barn(r) => for a in self.roller(r) { self.v.aktorer[a].ut.docka = docka::barn(); },
+            H::Marke(r, m) => for a in self.roller(r) { self.v.aktorer[a].marke |= m; },
             H::BarKors(r, b) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.korset = b; ak.over = if b { Some(Klipp::BaraAxel) } else { None }; },
             H::Uppe(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.svavar = true; ak.pos.y = 1.9; ak.mal = Mal::Ingen; ak.vel = v3(0.0, 0.0, 0.0); },
+            H::Undan(st) => self.v.textsaker.retain(|t| t.0 != st),
             H::Lagg(st, x, z) => if !self.v.textsaker.iter().any(|t| t.0 == st && t.1 == x && t.2 == z) { self.v.textsaker.push((st, x, z, 1.0)); },
             H::Famn(r, b) => for a in self.roller(r) { self.v.aktorer[a].famn = b; },
             H::Stjarna(b) => self.v.stjarna = b,
@@ -402,6 +404,8 @@ impl Spel {
     pub fn tick(&mut self, dt: f32, snabb: bool) {
         let mut kvar = dt.min(0.1);
         while kvar > 1e-4 { let d = kvar.min(DT * if snabb { 2.0 } else { 1.0 }); self.steg(d, snabb); kvar -= d; }
+        // läst för hand: ingen lyfts upp på någon annan i trängseln (Joh 3:23, 21:12); den man spelar som får klättra
+        if self.v.hand && !matches!(self.v.plats, Plats::Gerasa) { for i in 0..self.v.aktorer.len() { let a = &self.v.aktorer[i]; if i != self.valt && a.slag == Slag::Person && a.synlig && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.pos.y > 0.12 { let (p, v) = (a.pos, a.vel); self.teleport(i, v3(p.x, 0.0, p.z)); self.v.aktorer[i].vel = v; } } }
         // släktled: de som gått ut åt vänster göms när de lämnat bilden
         if !self.v.led_ut.is_empty() { let ut = std::mem::take(&mut self.v.led_ut); for (a, grans) in ut { if self.v.aktorer[a].pos.x < grans { self.v.aktorer[a].synlig = false; self.v.aktorer[a].mal = Mal::Ingen; } else { self.v.led_ut.push((a, grans)); } } }
         if !snabb { self.kamera(dt); }
@@ -517,7 +521,7 @@ impl Spel {
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) {
             if let Some(n) = self.narmast_person(bv) {
                 let (p, q) = (self.v.aktorer[bv].pos, self.v.aktorer[n].pos);
-                if (p - q).len() > 25.0 { let sida = if p.x > q.x { 1.0 } else { -1.0 }; self.v.flytta(bv, v3(q.x + 3.0 * sida, q.y, q.z + 0.4)); self.v.aktorer[bv].mal = crate::varld::Mal::Ingen; }
+                if !self.v.hand && (p - q).len() > 25.0 { let sida = if p.x > q.x { 1.0 } else { -1.0 }; self.v.flytta(bv, v3(q.x + 3.0 * sida, q.y, q.z + 0.4)); self.v.aktorer[bv].mal = crate::varld::Mal::Ingen; }
             }
         }
         // lyssnaren ramas in bara om hen står nära talaren; långt borta (Laban som hinner upp Jakob, 1 Mos 31) blir
@@ -556,6 +560,16 @@ impl Spel {
         if intressanta.is_empty() && jesus_med { intressanta.push(self.r.jesus); intressanta.extend(self.r.larj.iter()); }
         if intressanta.is_empty() { intressanta.extend((0..self.v.aktorer.len()).filter(|&i| self.v.aktorer[i].synlig && self.v.aktorer[i].slag == Slag::Person)); }
         intressanta.retain(|&a| self.v.aktorer[a].synlig);
+        // läst för hand: den som har gått ut eller flytt ur scenen följs inte längre än 11 m från dem som är kvar (Joh 10:12, Luk 8:34)
+        if self.v.hand && !foljer {
+            let ute = |a: usize| matches!(self.v.aktorer[a].mal, Mal::Riktning(_));
+            let kvar: Vec<usize> = (0..self.v.aktorer.len()).filter(|&i| { let a = &self.v.aktorer[i]; a.synlig && a.slag == Slag::Person && a.ombord.is_none() && !ute(i) }).collect();
+            if !kvar.is_empty() {
+                let nara = |x: f32| kvar.iter().any(|&i| (self.v.aktorer[i].pos.x - x).abs() < 11.0);
+                intressanta.retain(|&a| !ute(a) || nara(self.v.aktorer[a].pos.x));
+                if intressanta.is_empty() { let m = if jesus_med { self.v.aktorer[self.r.jesus].pos.x } else { self.v.aktorer[kvar[0]].pos.x }; intressanta.extend(kvar.into_iter().filter(|&i| (self.v.aktorer[i].pos.x - m).abs() < 12.0)); }
+            }
+        }
         if foljer { intressanta = vec![self.valt]; }
         let pts: Vec<V3> = intressanta.iter().map(|&a| self.v.aktorer[a].pos).collect();
         if pts.is_empty() { return; }

@@ -42,13 +42,15 @@ fn main() {
         }
         // spelat på riktigt: den som talar syns när orden kommer, och ingen vers fastnar
         let mut s = Spel::ur_bok(1280.0, 720.0, b, (0, 0), (u32::MAX, u32::MAX)).unwrap(); s.spelar = true;
-        let mut sedd = std::collections::HashSet::new(); let mut lang = (0usize, 0.0f32);
+        let mut sedd = std::collections::HashSet::new(); let mut lang = (0usize, 0.0f32); let mut uppe = std::collections::HashSet::new();
         loop {
             s.tick(1.0 / 30.0, true);
             if s.k != lang.0 { lang = (s.k, 0.0); }
             lang.1 += 1.0 / 30.0;
             let (kap, vers) = (s.takter[s.k].kap, s.takter[s.k].vers);
             if lang.1 > 90.0 { f(format!("{kap}:{vers} fastnar")); if s.k + 1 >= s.takter.len() { break; } s.nasta(); continue; }
+            // fötterna på marken: ingen står ovanpå någon annan (Joh 21:12)
+            for a in &s.v.aktorer { if a.synlig && a.slag == spel::varld::Slag::Person && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.under_mal <= 0.0 && a.pos.y > 0.5 && a.pos.x.abs() < 30.0 && s.byte.is_none() && !matches!(s.v.plats, spel::varld::Plats::Gerasa) && uppe.insert((kap, vers, a.namn.clone())) { f(format!("{kap}:{vers} {} står {:.1} m över marken", a.namn, a.pos.y)); } }
             let (k, seg) = (s.k, s.seg);
             if let Some(d) = s.takter[k].delar.get(seg).filter(|d| d.tal).cloned() { if s.byte.is_none() && sedd.insert((k, seg)) {
                 let r = rost(&d.vem);

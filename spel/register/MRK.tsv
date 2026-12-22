@@ -626,7 +626,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 15	14	83									Pilatus,Folket			Over(Folket,Some(Skrika))			
 15	15	83											Förbrytaren	Anlander(Förbrytaren) GaBort(Förbrytaren) Over(Pilatus,Some(Befalla)) GaTill(Soldaterna,Jesus,1.8,false)			
 15	16	84	palats	F läst för hand	Getsemane	P	dag	F	Jesus,Soldaterna	P				Stall(Jesus,0.0,0.4) Stall(Soldaterna,3.0,-0.4) GaTill(Soldaterna,Jesus,1.8,false)			
-15	17	84										krona*1		Over(Soldaterna,Some(Ge))			
+15	17	84												Over(Soldaterna,Some(Ge)) Paus(1.0) Marke(Jesus,1)			
 15	18	84									Soldaterna			Vand(Soldaterna,Jesus) Over(Soldaterna,Some(Vinka))			
 15	19	84												Over(Soldaterna,Some(Stota)) Paus(1.0) Over(Soldaterna,Some(Knaboja))			
 15	20	84												Over(Soldaterna,None) GaBort(Jesus) GaBort(Soldaterna)			
