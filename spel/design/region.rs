@@ -10,4 +10,6 @@ pub fn drakt(namn: &str, besk: &str) -> String { let n = namn.to_lowercase(); ma
 pub const REGION: &[(&str, u32, u32, &str, &str)] = &[
     ("GEN", 39, 50, "flod", "nilstrand"),
     ("EXO", 1, 12, "flod", "nilstrand"),
+    // plågorna (2026-12-22: "vi har inte ritat upp Egypten alls här"): staden med lertegelhus, port och obelisker i stället för en gräsäng
+    ("EXO", 7, 11, "äng", "egyptisk stad"), ("EXO", 7, 11, "öken", "egyptisk stad"), ("EXO", 7, 11, "åker", "egyptisk stad"), ("EXO", 7, 11, "havet", "egyptisk stad"),
 ];

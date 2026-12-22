@@ -70,6 +70,11 @@ function glBuffert(mal, gammal, storlek) {
   }
   return { b: b, n: storlek };
 }
+// djuposkärpan av och på: knappen i inställningarna och tangenten B
+function oskByt() { fxOskPa = !fxOskPa; fxOskAuto = true; try { localStorage.setItem("oskarpa", fxOskPa ? "1" : "0"); } catch (x) {} oskText(); }
+function oskText() { var b = document.getElementById("i_osk"); if (b) { b.textContent = fxOskPa ? "på" : "av"; } }
+window.addEventListener("keydown", function (e) { if (e.code == "KeyB" && !e.repeat && !e.metaKey && !e.ctrlKey && !(e.target.closest && e.target.closest("input, textarea"))) { oskByt(); } });
+window.addEventListener("load", function () { oskText(); var b = document.getElementById("i_osk"); if (b) { b.addEventListener("click", function () { oskByt(); b.blur(); }); } });
 function glRita() {
   try {
     var film = document.getElementById("film"); var r = film.getBoundingClientRect();
@@ -77,7 +82,11 @@ function glRita() {
     var k = Math.min(r.width / 1280, r.height / 720); var bw = 1280 * k, bh = 720 * k;
     var x0 = r.left + (r.width - bw) / 2, y0 = r.top + (r.height - bh) / 2;
     // 2026-12-22: aldrig fler bildpunkter än i 144-versionen (17e5700), där bilden var högst 1280 bred; större fönster sträcker bilden
-    var dpr = (window.devicePixelRatio || 1) * glSkala * Math.min(1, 1280 / bw); var W = Math.round(bw * dpr), H = Math.round(bh * dpr);
+    // (2026-12-22, kväll) taket på 1280 är borta: på en skärm med vanlig pixeltäthet sträcktes en liten bild ut över hela fönstret, och det
+    // syntes som grova pixlar. Nu ritas skärmens egna bildpunkter (högst 2560 breda), och glSkalaBild går ner mot 1280 bara om det blir sent.
+    // Duken läggs på hela bildpunkter: en duk som hamnar mellan två bildpunkter blir suddig av webbläsaren.
+    var px = window.devicePixelRatio || 1; x0 = Math.round(x0 * px) / px; y0 = Math.round(y0 * px) / px; var fulla = Math.round(bw * px); bw = fulla / px; bh = Math.round(bh * px) / px;
+    glFull = Math.min(fulla, 2560); var W = Math.round(glFull * glSkala), H = Math.round(W * bh / bw);
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; if (glEx.gl_pixlar) glEx.gl_pixlar(W / 1280); }
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
@@ -140,7 +149,12 @@ function glRita() {
     function delar_till(a, b) { if (b <= a) { return; } if (glMulti) { gl.uniform1i(glBas, a); glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, a, antal, a, b - a); } else { gl.uniform1i(glBas, 0); for (var i = a; i < b; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } } }
     // effekterna (src/effekt.rs) ritas på sin plats mellan delarna: anropet delas där
     var vid = 0;
-    if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5); for (var i = 0; i < nf; i++) { var p = Math.min(fx[i * 5], nd); if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } gl.useProgram(glPr); gl.bindVertexArray(glVao); }
+    if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5);
+      function fx_till(a, b) { for (var i = a; i < b; i++) { var p = Math.min(fx[i * 5], nd); if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } }
+      // djuposkärpan: bakgrunden först i den lilla duken, sedan hela bilden skarp, och på gränsen läggs den lilla mjukt över
+      var dg = -1; if (fxOskPa && fxOskAuto) { for (var i = 0; i < nf; i++) { if (fx[i * 5 + 1] == 4) { dg = i; } } }
+      if (dg >= 0) { fxDjupMal(W, H); gl.useProgram(glPr); gl.bindVertexArray(glVao); fx_till(0, dg); var dp = Math.min(fx[dg * 5], nd); if (dp > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, dp); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); vid = 0; fxAntal = 0; fx_till(0, dg); if (dp > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, dp); vid = dp; } fxDjupLagg(fx[dg * 5 + 4]); }
+      fx_till(dg + 1, nf); gl.useProgram(glPr); gl.bindVertexArray(glVao); }
     delar_till(vid, nd);
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }
@@ -157,24 +171,26 @@ function provSkylt(text) {
 // (2026-12-22) sent räknas mot SKÄRMENS takt: den snabbaste som setts. Förut mot takten just nu – kom varannan bild för sent
 // (144 → 72) såg 72 ut som skärmens egen takt, inget var sent och bildtakten satt fast på 60–70. Hjälper inte lägre skärpa
 // är det skärmen som bytt takt (60 Hz, strömspar) eller processorn: då gäller den nya takten, i full skärpa.
-var glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0, glSkTakt = 0, glSkBotten = 0, glSkVanta = 6, glSkHojd = false;
+var glFull = 1280, glSkala = 1, glSkPer = [], glSkT = 0, glSkVila = 0, glSkTakt = 0, glSkBotten = 0, glSkVanta = 6, glSkHojd = false;
 function glSkalaBild(t) {
   if (glSkT && t - glSkT < 250) { glSkPer.push(t - glSkT); } glSkT = t;
   if (glSkPer.length < 72) { return; }
   var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.5)];
   if (!glSkTakt || takt < glSkTakt) { glSkTakt = takt; }
   var sena = glSkPer.filter(function (d) { return d > glSkTakt * 1.6; }).length / glSkPer.length; glSkPer = [];
-  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1 / dpr); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
+  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1280 / glFull); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
   if (glEx && typeof glEx.prov_steg === "function" && glEx.prov_steg() >= -2) { glSkala = 1; return; }
   if (sena > 0.08) {
     glSkVila = 0;
     // blev det sent direkt efter en höjning: vänta dubbelt så länge till nästa försök, så att skärpan inte går upp och ner
     if (glSkHojd) { glSkVanta = Math.min(240, glSkVanta * 2); glSkHojd = false; }
-    if (glSkala > golv) { glSkala = Math.max(golv, glSkala * 0.85); glSkBotten = 0; }
+    if (glSkala > golv + 0.001) { glSkala = Math.max(golv, glSkala * 0.85); glSkBotten = 0; }
+    else if (fxOskAuto && glSkBotten == 0) { fxOskAuto = false; glSkBotten = 1; } // räcker inte det stängs djuposkärpan av tills det finns marginal igen
     else { glSkBotten += 1; if (glSkBotten >= 8 && takt > glSkTakt * 1.3) { glSkTakt = takt; glSkBotten = 0; glSkala = 1; } }
   } else if (sena < 0.01) {
     glSkVila += 1; glSkBotten = 0; if (glSkVila >= 2) { glSkHojd = false; }
     if (glSkVila >= glSkVanta && glSkala < 1) { glSkala = Math.min(1, glSkala * 1.1); glSkVila = 0; glSkHojd = true; }
+    else if (glSkVila >= glSkVanta && !fxOskAuto) { fxOskAuto = true; glSkVila = 0; glSkHojd = true; }
   }
 }
 function glProvBild(t, wasm, rit) {

@@ -639,6 +639,7 @@ let sida = html! {
                     div class="rad" { span { "Textstorlek i bilden" } button id="i_text" { "normal" } }
                     div class="rad" { span { "Spela av sig själv när en bok öppnas" } button id="i_auto" { "på" } }
                     div class="rad" { span { "Pekskärmskontroller" } button id="i_pek" { "byt" } }
+                    div class="rad" { span { "Oskärpa i bakgrunden (B)" } button id="i_osk" { "på" } }
                     div class="rad" { span { "KLAD-målade figurer i filmen" } button id="i_klad" { "på" } }
                     div class="rad" { span { "Visa bildtakt (F)" } button id="i_fps" { "av" } }
                     div class="rad" { span { "Helskärm" } button id="i_hel" { "⛶" } }

@@ -33,7 +33,8 @@ pub const fn s(kap: u32, vers: u32, plats: &'static str, tid: &'static str, med:
 
 pub fn bok(b: &str) -> Option<&'static [Scen]> { seed::BOCKER.iter().find(|x| x.0 == b).map(|x| x.1) }
 /// scenen som versen hör till
-pub fn scen(b: &str, kap: u32, vers: u32) -> Option<&'static Scen> { bok(b)?.iter().rev().find(|s| s.fran <= (kap, vers)) }
+/// (en bok kan vara läst till en del, seed::DELVIS: en scen utan personer = härifrån är den inte läst)
+pub fn scen(b: &str, kap: u32, vers: u32) -> Option<&'static Scen> { bok(b)?.iter().rev().find(|s| s.fran <= (kap, vers)).filter(|s| !s.med.is_empty() || !seed::DELVIS.contains(&b)) }
 pub fn ljus(t: &str) -> Option<f32> { Some(match t { "dag" => 0.0, "morgon" => 0.3, "kväll" => 0.55, "natt" => 1.0, _ => return None }) }
 /// en person i scenen: (rollen, gissad, antal)
 pub fn med(s: &Scen) -> Result<Vec<(Roll, bool, Option<usize>)>, String> {
@@ -105,7 +106,8 @@ pub fn i_regin(b: &str, takter: &mut [Takt]) {
     if bok(b).is_none() || std::env::var("UTAN_HAND").is_ok() { return; }
     let mut forra: Option<*const Scen> = None; let mut kv = 0.0;
     for t in takter.iter_mut() {
-        let Some(sc) = scen(b, t.kap, t.vers) else { continue }; let rad = sc.verser.iter().find(|r| (r.0, r.1) == (t.kap, t.vers)).map_or("", |r| r.2);
+        // efter en läst del börjar en ny scen i regin, så att de lästa personerna inte blir kvar
+        let Some(sc) = scen(b, t.kap, t.vers) else { if forra.take().is_some() && !matches!(t.handlingar.first(), Some(H::Plats(_))) { t.handlingar.insert(0, H::Plats(plats::ur_namn("berg"))); } continue }; let rad = sc.verser.iter().find(|r| (r.0, r.1) == (t.kap, t.vers)).map_or("", |r| r.2);
         let Ok(v) = tolka(rad) else { continue }; // provet fäller en rad som inte går att läsa
         let ny = forra != Some(sc as *const Scen); forra = Some(sc as *const Scen);
         t.handlingar = v.h; t.saker = v.saker; t.hand = Some(sc); t.plats_kvitto = None; t.tid_kvitto = 'F';

@@ -14,7 +14,7 @@ pub const KORN: u32 = 0; pub const YTA: u32 = 1; pub const RUTOR: u32 = 2; pub c
 mod k { pub const REGN: u32 = 1; pub const HAGEL: u32 = 2; pub const SAND: u32 = 3; pub const STOD: u32 = 4; pub const SKY: u32 = 5; pub const SVARM: u32 = 6; pub const ELDREGN: u32 = 7; pub const STRALE: u32 = 8; pub const STJARNOR: u32 = 9; pub const ROK: u32 = 10; pub const ELD: u32 = 11; pub const GLIMT: u32 = 12; }
 mod y { pub const MORKER: u32 = 1; pub const SAND: u32 = 2; pub const HAV: u32 = 3; pub const BAGE: u32 = 4; pub const PELARE: u32 = 5; pub const VINTERGATA: u32 = 6; pub const STRALAR: u32 = 7; }
 /// hur många partiklar: de antal användaren tyckte såg bra ut utan att hacka (2026-12-22)
-mod antal { pub const REGN: f32 = 1050.0; pub const HAGEL: (f32, f32) = (300.0, 800.0); pub const ELDSTOD: u32 = 1000; pub const MOLNSTOD: u32 = 600; pub const SKY: u32 = 420; pub const GRASHOPPOR: u32 = 270; pub const FAGLAR: u32 = 84; pub const FLUGOR: u32 = 110; pub const STJARNOR: u32 = 650; pub const VATTEN: (f32, f32) = (50.0, 1700.0); pub const SANDSTORM: u32 = 700; pub const GRAS: f32 = 2400.0; pub const ELD: u32 = 240; pub const GLIMT: u32 = 220; pub const ELDREGN: u32 = 780; }
+mod antal { pub const REGN: f32 = 1050.0; pub const HAGEL: (f32, f32) = (300.0, 800.0); pub const ELDSTOD: u32 = 1000; pub const MOLNSTOD: u32 = 600; pub const SKY: u32 = 420; pub const GRASHOPPOR: u32 = 420; pub const FAGLAR: u32 = 34; pub const FLUGOR: u32 = 260; pub const STJARNOR: u32 = 650; pub const VATTEN: (f32, f32) = (50.0, 1700.0); pub const SANDSTORM: u32 = 700; pub const GRAS: f32 = 2400.0; pub const ELD: u32 = 240; pub const GLIMT: u32 = 220; pub const ELDREGN: u32 = 520; }
 #[derive(Clone, Copy)] pub struct Op { pub vid: u32, pub sort: u32, pub vad: u32, pub n: u32, pub par: u32 }
 /// det som ritas i den här bilden: anropen, deras tal, rutorna (x y b h vridning r g b a form, i bildens 1280 × 720)
 #[derive(Default)] pub struct Ritlista { pub op: Vec<Op>, pub par: Vec<f32>, pub rut: Vec<f32> }
@@ -39,6 +39,10 @@ fn anrop(s: &mut String, sort: u32, vad: u32, n: u32, p: &[f32]) { if n == 0 { r
 fn korn_vid(s: &mut String, k: &Kamera, p: V3, tid: f32, vad: u32, n: u32, q: &[f32]) { if let Some((x, y, sc)) = k.proj(p) { let mut u = vec![sc, x, y, tid]; u.extend_from_slice(q); anrop(s, KORN, vad, n, &u); } }
 /// hela bilden: 16 × 9 enheter, nere till vänster är 0
 fn hel(k: &Kamera, tid: f32, q: &[f32]) -> Vec<f32> { let mut u = vec![k.w / 16.0, 0.0, k.h, tid]; u.extend_from_slice(q); u }
+/// i världen: partiklarna står i scenen och kameran går förbi dem (VS_KORN, `dj`)
+fn varlden(k: &Kamera, tid: f32, q: &[f32]) -> Vec<f32> { let mut u = vec![k.f, k.w / 2.0 + k.skak.0, k.hor + k.skak.1, tid, k.pos.x, k.pos.y, k.pos.z]; u.extend_from_slice(q); u }
+/// långt bort (berget på Sinai, elden över Sodom): samma enheter som `hel`, men fäst i världen 260 m bort, så att det inte följer med kameran
+fn fjarran(k: &Kamera, x0: f32) -> (f32, f32) { let q = (260.0 + 9.0) / (260.0 + k.pos.z.max(1.0)); (q, k.w / 2.0 + (x0 - k.pos.x) * k.f / (260.0 + k.pos.z.max(1.0))) }
 /// marken i de enheterna: horisonten och hur fort den kommer nedåt (y = hor − c / djupet), och kamerans x
 fn mark(k: &Kamera) -> [f32; 4] { let e = k.w / 16.0; [(k.h - k.hor) / e, k.pos.y * k.f / e, k.f / e, k.pos.x] }
 
@@ -53,7 +57,7 @@ impl Minne { fn r(&mut self) -> f32 { self.fro = self.fro.wrapping_add(1); h(sel
 fn ute(v: &Varld) -> bool { !matches!(v.plats, Plats::Typ(t) if crate::plats::PLATSER[t as usize].inne) }
 fn platsnamn(v: &Varld) -> &'static str { match v.plats { Plats::Strand => "sjöstrand", Plats::Sjo => "på sjön", Plats::Gerasa => "gravar vid sjön", Plats::Typ(t) => crate::plats::PLATSER[t as usize].namn } }
 /// står effekten bara utomhus?
-fn bara_ute(e: E) -> bool { matches!(e, E::Regn | E::Hagel | E::Storm | E::Sandstorm | E::Stjarnor | E::Regnbage | E::Molnstod | E::Eldstod | E::Grashoppor | E::Getingar | E::Faglar | E::Eldregn | E::Berg | E::Hav | E::HavGang | E::HavStangs | E::Spricka | E::Klippa) }
+fn bara_ute(e: E) -> bool { matches!(e, E::Regn | E::Hagel | E::Storm | E::Sandstorm | E::Stjarnor | E::Regnbage | E::Molnstod | E::Eldstod | E::Grashoppor | E::Getingar | E::Faglar | E::Eldregn | E::Berg | E::Bergeld | E::Rokpelare | E::Hav | E::HavGang | E::HavStangs | E::Spricka | E::Klippa) }
 /// den effekten gäller: rollen om hen syns, annars mitt bland dem som är i bild
 fn var(v: &Varld, namn: &str) -> (V3, Option<usize>) {
     if let Some(i) = v.aktorer.iter().position(|a| !namn.is_empty() && a.synlig && a.namn == namn) { return (v.aktorer[i].pos, Some(i)); }
@@ -67,7 +71,7 @@ fn lucka(v: &Varld, mitt: f32) -> f32 {
     let m = if g.0 > 2.4 { g.1 } else { x.last().copied().unwrap_or(mitt) + 3.0 }; mitt + (m - mitt) * 1.45
 }
 /// effekten är själva elden: då ligger ingen vanlig eld på marken bredvid (2 Mos 3:2: förut brann det två gånger)
-pub fn egen_eld(v: &Varld) -> bool { v.fx.fx.iter().any(|f| matches!(f.e, E::Buske | E::Eldstod)) }
+pub fn egen_eld(v: &Varld) -> bool { v.fx.fx.iter().any(|f| matches!(f.e, E::Buske | E::Eldstod | E::Berg | E::Bergeld | E::Hagel | E::Eldregn | E::EldNer)) }
 /// ett steg: vilka effekter versen har, och det som rör sig av sig självt
 pub fn steg(v: &mut Varld, bok: &str, kap: u32, vers: u32, dt: f32) {
     if !crate::bild::gl_lage_pa() { return; }
@@ -124,9 +128,11 @@ pub fn himmel(s: &mut String, v: &Varld, k: &Kamera) {
     let ov = v.storm.max(styrka(v, E::Hagel)).max(styrka(v, E::Storm)).max(styrka(v, E::Berg)).max(0.7 * styrka(v, E::Regn)); if ov > 0.05 { let l = slag(v).min(1.0) * 0.5; let f0 = forsta(); let (c0, c1) = (bl(hex(0x232a36), hex(0xa8b8dc), l), bl(hex(0x5a6573), hex(0xa8b8dc), l)); for m in 0..34u32 { let x = (h(m, 1) * 1840.0 + t * 26.0).rem_euclid(1840.0) - 280.0; ruta(x, 20.0 + h(m, 2) * 105.0, 310.0, 150.0, 0.0, bl(c0, c1, h(m, 3)), 0.85 * ov.min(1.0), false, PUFF); } rutor(s, f0); }
     if slag(v) > 0.01 { rita_blixt(s, v); }
     for f in v.fx.fx.iter() { match f.e {
-        E::Berg => { let f0 = forsta(); let (x, y0) = (640.0, k.hor + 8.0); ruta(x, y0 - 88.0, 760.0, 190.0, 0.0, hex(0x4e4852), f.st, false, 10.0); ruta(x, y0 - 160.0, 330.0, 200.0, 0.0, hex(0xe0641c), 0.6 * f.st, true, GLOD); rutor(s, f0);
-            anrop(s, KORN, k::ELD, 140, &[34.0, x, y0 - 142.0, t, 1.0, 0.0, f.st]); anrop(s, KORN, k::ROK, 110, &[40.0, x, y0 - 170.0, t, 1.7, 0.29, 0.27, 0.31, 0.5, f.st]); }
-        E::Eldregn => { let f0 = forsta(); ruta(640.0, k.hor, 1900.0, 520.0, 0.0, hex(0xff6a20), 0.42 * f.st, true, GLOD); rutor(s, f0); anrop(s, KORN, k::ELDREGN, antal::ELDREGN, &hel(k, t, &[f.st, hor])); for i in 0..5 { let x = 90.0 + i as f32 * 270.0; anrop(s, KORN, k::ELD, 60, &[30.0 + 14.0 * h(i, 7), x, k.hor + 6.0, t, 1.0, 0.0, f.st]); anrop(s, KORN, k::ROK, 34, &[46.0, x, k.hor - 40.0, t, 1.2, 0.22, 0.17, 0.17, 0.4, f.st]); } }
+        E::Berg => { let f0 = forsta(); let (q, x) = fjarran(k, f.p.x); let y0 = k.hor + 8.0; let eld = styrka(v, E::Bergeld); ruta(x, y0 - 88.0 * q, 760.0 * q, 190.0 * q, 0.0, hex(0x4e4852), f.st, false, 10.0); if eld > 0.0 { ruta(x, y0 - 160.0 * q, 330.0 * q, 200.0 * q, 0.0, hex(0xe0641c), 0.6 * eld, true, GLOD); } rutor(s, f0);
+            if eld > 0.0 { anrop(s, KORN, k::ELD, 140, &[34.0 * q, x, y0 - 142.0 * q, t, 1.0, 0.0, eld]); } anrop(s, KORN, k::ROK, 110, &[40.0 * q, x, y0 - 170.0 * q, t, 1.7, 0.29, 0.27, 0.31, 0.5, f.st]); }
+        // dagen efter (1 Mos 19:28): elden har slutat falla, röken står över slätten
+        E::Rokpelare => { let (q, x) = fjarran(k, f.p.x); for i in 0..6 { let xx = x + (i as f32 - 2.5) * 210.0 * q; anrop(s, KORN, k::ROK, 60, &[62.0 * q, xx, k.hor + 4.0, t * 0.6, 1.5, 0.3, 0.28, 0.28, 0.35, 0.95 * f.st]); } }
+        E::Eldregn => { let f0 = forsta(); let (q, x) = fjarran(k, f.p.x); let e = k.w / 16.0 * q; ruta(k.w / 2.0, k.hor, 1900.0, 520.0, 0.0, hex(0xff6a20), 0.42 * f.st, true, GLOD); rutor(s, f0); anrop(s, KORN, k::ELDREGN, antal::ELDREGN, &[e, x - 8.0 * e, k.hor + hor * e, t, f.st, hor]); for i in 0..5 { let xx = x + (i as f32 - 2.0) * 270.0 * q; anrop(s, KORN, k::ELD, 60, &[(24.0 + 10.0 * h(i, 7)) * q, xx, k.hor + 4.0, t, 1.0, 0.0, f.st]); anrop(s, KORN, k::ROK, 34, &[46.0 * q, xx, k.hor - 40.0 * q, t, 1.2, 0.22, 0.17, 0.17, 0.4, f.st]); } }
         _ => {} } }
 }
 fn rita_blixt(s: &mut String, v: &Varld) { let l = slag(v); let f0 = forsta(); let sken = hex(0xbcd0ff); ruta(640.0, 40.0, 2100.0, 620.0, 0.0, sken, 0.42 * l.min(1.0), true, GLOD);
@@ -137,9 +143,10 @@ pub fn pa_marken(s: &mut String, v: &Varld, k: &Kamera) {
     if !crate::bild::gl_lage_pa() { return; } let t = v.tid;
     for f in v.fx.fx.iter() { let sd = t - f.t; let (w, hj, z0) = match f.e { E::Hav => (5.6 * mj(0.8, 5.5, sd), 0.25 + 9.0 * mj(0.6, 5.0, sd), -2.6), E::HavGang => (5.6, 9.25, -2.6 + 9.0 * mj(0.0, 4.0, sd)), E::HavStangs => (5.6 * (1.0 - mj(2.0, 5.0, sd)), 9.25 - 9.0 * mj(2.6, 6.5, sd), -2.6), _ => continue };
         anrop(s, YTA, y::HAV, 1, &hel(k, t, &[w, hj, z0, f.p.x, k.pos.x, k.pos.y, k.pos.z, k.f / (k.w / 16.0), (k.h - k.hor) / (k.w / 16.0), if f.e == E::HavStangs { mj(1.6, 3.0, sd) } else { 0.0 }, f.st])); }
+    for f in v.fx.fx.iter() { if f.e == E::Faglar { anrop(s, KORN, k::SVARM, antal::FAGLAR, &varlden(k, t, &[1.0, f.st, f.p.x])); anrop(s, KORN, k::SVARM, 64, &varlden(k, t, &[5.0, f.st, f.p.x, -15.0, -4.6])); } }
     let f0 = forsta();
     for f in v.fx.fx.iter() { let sd = t - f.t; match f.e {
-        E::Eldstod => if let Some((x, y, sc)) = k.proj(f.p) { let q = f.st * mj(0.0, 2.5, sd); ruta(x, y, 15.0 * sc, 4.4 * sc, 0.0, hex(0xff8a2c), 0.5 * f.st, true, GLOD); ruta(x, y, 4.6 * sc * q, 1.15 * sc * q, 0.0, hex(0x120b08), 0.95, false, GLOD); ruta(x, y, 3.4 * sc * q, 0.72 * sc * q, 0.0, hex(0x0a0605), 1.0, false, 8.0); ruta(x, y, 3.7 * sc * q, 0.8 * sc * q, 0.0, hex(0xff7a24), 0.55, true, RING); },
+        E::Eldstod => if let Some((x, y, sc)) = k.proj(f.p) { let q = f.st * mj(0.0, 2.5, sd); ruta(x, y, 15.0 * sc, 4.4 * sc, 0.0, hex(0xff8a2c), 0.5 * f.st, true, GLOD); ruta(x, y, 3.2 * sc * q, 0.7 * sc * q, 0.0, hex(0x2a160c), 0.75, false, GLOD); ruta(x, y, 2.6 * sc * q, 0.5 * sc * q, 0.0, hex(0xffb050), 0.8, true, GLOD); },
         E::Spricka => { let g = mj(0.6, 3.0, sd) * f.st; if let Some((x, y, sc)) = k.proj(v3(f.p.x + 0.8, 0.0, 2.1)) { for lager in 0..2 { for i in 0..90u32 { let q = i as f32 / 89.0 * 2.0 - 1.0; let b = (1.0 - q * q).max(0.0); let hack = |j: u32| { let u = i as f32 / 6.0; let a = u.floor(); lerp(h(a as u32, j), h(a as u32 + 1, j), u - a) }; let hj = (0.62 * b + 0.3 * hack(5) * b.sqrt() + 0.03) * g; let (xx, yy) = (x + q * 4.4 * sc, y + (hack(6) - 0.5) * 0.3 * sc * g); let (d, c) = if lager == 0 { (0.09, hex(0x5a3a26)) } else { (0.0, hex(0x0c0606)) }; ruta(xx, yy + if lager == 0 { 0.0 } else { 0.05 * sc }, 0.2 * sc, (hj * if lager == 0 { 1.0 } else { 0.86 } + d) * sc, 0.0, c, 1.0, false, 8.0); } } ruta(x, y + 0.1 * sc, 5.5 * sc, 0.7 * sc * g, 0.0, hex(0xc04a1a), 0.4 * g, true, GLOD); } }
         E::Klippa => if let Some((x, y, sc)) = k.proj(f.p + v3(-1.5, 0.0, 0.25)) { let q = mj(1.6, 9.0, sd) * f.st; ruta(x, y, 4.6 * sc * q, 0.95 * sc * q, 0.0, hex(0x7fb0ba), 0.62, false, 8.0); ruta(x, y, 3.6 * sc * q, 0.62 * sc * q, 0.0, hex(0xd8eef2), 0.45, false, GLOD); for i in 0..3 { let g = (t * 0.6 + i as f32 / 3.0).fract(); ruta(x, y, (0.4 + g * 3.2) * sc * q, (0.08 + g * 0.6) * sc * q, 0.0, hex(0xf6fcfd), 0.45 * (1.0 - g) * q, false, RING); } },
         E::Ljus | E::Uppstandelse => if let Some((x, y, sc)) = k.proj(v3(f.p.x, 0.0, f.p.z)) { ruta(x, y, 5.0 * sc, 1.3 * sc, 0.0, hex(0xfff0b8), 0.75 * f.st, false, GLOD); },
@@ -151,7 +158,7 @@ pub fn pa_marken(s: &mut String, v: &Varld, k: &Kamera) {
 }
 /// effekter som står i djupet bland figurerna: (z, nummer) till ritordningen
 pub fn i_djup(v: &Varld, k: &Kamera) -> Vec<(f32, usize)> { if !crate::bild::gl_lage_pa() { return vec![]; }
-    let mut l: Vec<(f32, usize)> = v.fx.fx.iter().enumerate().filter_map(|(i, f)| { let z = match f.e { E::Molnstod | E::Eldstod | E::EldNer | E::Buske => f.p.z, E::Klippa => f.p.z - 0.2, E::Sky => -7.5, E::Ljus | E::Uppstandelse => f.p.z - 0.35, E::StavOrm | E::OrmStav => f.p.z, _ => return None }; Some((k.djup(v3(0.0, 0.0, z)), i)) }).collect();
+    let mut l: Vec<(f32, usize)> = v.fx.fx.iter().enumerate().filter_map(|(i, f)| { let z = match f.e { E::Molnstod | E::Eldstod | E::EldNer | E::Buske => f.p.z, E::Klippa => f.p.z - 0.2, E::Sky => -7.5, E::Ljus | E::Uppstandelse => f.p.z - 0.35, E::StavOrm | E::OrmStav => f.p.z, E::Saltstod => f.pa.and_then(|a| v.aktorer.get(a)).map_or(f.p.z, |a| a.pos.z) + 0.05, _ => return None }; Some((k.djup(v3(0.0, 0.0, z)), i)) }).collect();
     if gras(v) > 0.0 { for (j, b) in GRASBAND.iter().enumerate() { l.push((k.djup(v3(0.0, 0.0, b.0)), 1000 + j)); /* i bandets bortre kant: alla som står i bandet ritas efter gräset (förut låg gräset ovanpå dem) */ } } l }
 /// så hög (i meter) att stoden alltid går upp ur bilden, hur kameran än står: den kommer från himlen (2026-12-22)
 fn stod_hojd(k: &Kamera, p: V3) -> f32 { k.proj(p).map_or(12.0, |(_, y, sc)| (y / sc + 2.5).clamp(12.0, 90.0)) }
@@ -174,9 +181,55 @@ pub fn rita_i_djup(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
         E::Buske => { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { ruta(x, y - 0.6 * sc, 5.0 * sc, 3.6 * sc, 0.0, hex(0xffa040), 0.45 * f.st, true, GLOD); for i in 0..26u32 { let (a, b) = (h(i, 1) * 2.0 - 1.0, h(i, 2)); ruta(x + a * 0.62 * sc * (1.0 - b * 0.4), y - (0.12 + b * 0.95) * sc, 0.42 * sc, 0.34 * sc, 0.0, bl(hex(0x3f5a2a), hex(0x7c9a48), h(i, 3)), f.st, false, PUFF); } } rutor(s, f0); korn_vid(s, k, f.p + v3(0.0, 0.12, 0.05), t, k::ELD, 150, &[0.5, 0.0, f.st]); }
         E::Klippa => { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { ruta(x - 0.62 * sc, y - 1.0 * sc, 0.2 * sc, 0.3 * sc, 0.2, hex(0x2a1c14), f.st, false, PRICK); } rutor(s, f0); let q = mj(0.6, 8.0, sd); let n = antal::VATTEN.0 * (antal::VATTEN.1 / antal::VATTEN.0).powf(q); if sd > 0.6 { korn_vid(s, k, f.p + v3(-0.66, 0.0, 0.1), t, k::STRALE, n as u32, &[1.0, 0.25 + 0.75 * q, -0.85, f.st]); } }
         E::Ljus | E::Uppstandelse => ljus(s, v, k, f.p, if f.e == E::Uppstandelse { 0.8 * f.st } else { f.st }),
+        E::Saltstod => saltstod(s, k, f.pa.and_then(|a| v.aktorer.get(a)).map_or(f.p, |a| a.pos), sd, f.st),
         E::StavOrm | E::OrmStav => { let m = mj(0.4, 1.8, sd); orm(s, k, f.p, if f.e == E::StavOrm { m } else { 1.0 - m }, t, f.st); }
         _ => {} }
 }
+// ---- Sodom (1 Mos 19:24–25): de brinnande stenarna slår ner i husen ett efter ett, huset faller ihop i damm, och det brinner i ruinen ----
+/// när ett hus träffas, i sekunder efter att elden börjat falla (samma varje gång; None = scenen har ingen eld från himlen)
+fn traffas(v: &Varld, sort: &str, x: f32, z: f32) -> Option<(f32, f32)> { if sort != "hus" { return None; } let f = v.fx.fx.iter().find(|f| f.e == E::Eldregn)?; let n = (x * 8.0) as i32 as u32 ^ ((z * 8.0) as i32 as u32).rotate_left(11); Some((v.tid - f.t, 1.6 + 11.0 * h(n, 3) * (0.35 + 0.65 * ((x - f.p.x).abs() / 40.0).min(1.0)))) }
+/// hur mycket huset har fallit ihop (0 = står, 1 = bara ruinen)
+pub fn raserat(v: &Varld, sort: &str, x: f32, z: f32) -> f32 { traffas(v, sort, x, z).map_or(0.0, |(sd, tn)| mj(0.05, 1.3, sd - tn)) }
+/// en del av bilden trycks ihop mot marken vid `y`: matrisen framför varje del får höjden gånger `hj` och lutar lite
+pub fn tryck_ihop(t: &str, x: f32, y: f32, hj: f32, lut: f32) -> String {
+    let del = "<!--del-->"; let m = [1.0, 0.0, -lut, hj, lut * y, y - hj * y]; let _ = x;
+    t.split(del).map(|d| { let (g, rest) = match d.strip_prefix("<!--t ").or_else(|| d.strip_prefix("<!--m ")).and_then(|r| r.split_once("-->")) { Some((tal, rest)) => { let q: Vec<f32> = tal.split_whitespace().filter_map(|x| x.parse().ok()).collect(); (if q.len() == 6 { [q[0], q[1], q[2], q[3], q[4], q[5]] } else { [1.0, 0.0, 0.0, 1.0, q.first().copied().unwrap_or(0.0), q.get(1).copied().unwrap_or(0.0)] }, rest) } None => ([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], d) };
+        if rest.trim().is_empty() || rest.starts_with("<!--") { return d.to_string(); }
+        format!("<!--m {} {} {} {} {} {}-->{rest}", m[0] * g[0] + m[2] * g[1], m[1] * g[0] + m[3] * g[1], m[0] * g[2] + m[2] * g[3], m[1] * g[2] + m[3] * g[3], m[0] * g[4] + m[2] * g[5] + m[4], m[1] * g[4] + m[3] * g[5] + m[5]) }).collect::<Vec<_>>().join(del)
+}
+/// stenen på väg ner, smällen, dammet, ruinen och elden i den; ritas på husets plats i djupet
+pub fn nedslag(s: &mut String, v: &Varld, k: &Kamera, sort: &str, x: f32, z: f32, st: f32) {
+    let Some((sd, tn)) = traffas(v, sort, x, z) else { return }; let u = sd - tn; if u < -1.3 { return; } let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return }; if sx < -9.0 * sc || sx > k.w + 9.0 * sc { return; }
+    let nr = ((x * 8.0) as i32 as u32 ^ (z * 8.0) as i32 as u32) & 0xFF_FFFF; let sida = if h(nr, 1) < 0.5 { -1.0 } else { 1.0 }; let f0 = forsta(); let bl_ = sc * st;
+    if u < 0.0 { // på väg ner: en glödande sten med svans
+        let q = (u + 1.3) / 1.3; let pt = |q: f32| (sx + sida * (1.0 - q) * 11.0 * sc, sy - (2.4 * st + (1.0 - q) * 17.0) * sc);
+        for i in (0..26).rev() { let b = q - i as f32 * 0.017; if b < -0.2 { continue; } let (a, c) = pt(b); let g = i as f32 / 26.0; let w = (1.5 - 0.9 * g) * sc; ruta(a + (h(nr + i, 4) - 0.5) * 0.3 * sc, c, w, w, 0.0, if i < 6 { hex(0xffd070) } else if i < 15 { hex(0xff8a30) } else { hex(0x5a4640) }, (1.0 - g) * 0.7, i < 15, if i < 15 { GLOD } else { PUFF }); }
+        let (a, c) = pt(q); ruta(a, c, 3.4 * sc, 3.4 * sc, 0.0, hex(0xff9a3c), 0.6, true, GLOD); ruta(a, c, 0.85 * sc, 0.8 * sc, 0.0, hex(0x3a2018), 1.0, false, PRICK); ruta(a - sida * 0.08 * sc, c + 0.1 * sc, 0.62 * sc, 0.56 * sc, 0.0, hex(0xffc860), 0.95, false, GLOD); rutor(s, f0); return; }
+    // ruinen: murstumpar och en hög med block
+    let r = mj(0.4, 1.3, u); if r > 0.0 { let vagg = |q: f32| bl(hex(0x8d8068), hex(0xc9b999), q);
+        for i in 0..5u32 { let a = (i as f32 - 2.0) * 1.35 + (h(nr + i, 9) - 0.5) * 0.5; let hj = (0.5 + 1.1 * h(nr + i, 10) * if i == 0 || i == 4 { 1.0 } else { 0.35 }) * r; ruta(sx + a * bl_, sy - (hj * 0.5 + 0.1) * bl_, 0.62 * bl_, hj * bl_, (h(nr + i, 11) - 0.5) * 0.16, vagg(0.35 + 0.5 * h(nr + i, 12)), 1.0, false, 2.5); }
+        for i in 0..26u32 { let a = h(nr + i, 13) * 2.0 - 1.0; let topp = (1.0 - a * a) * 0.95; let b = h(nr + i, 14) * topp; let w = 0.3 + 0.42 * h(nr + i, 15); ruta(sx + a * 3.1 * bl_, sy - (0.08 + b * r) * bl_, w * bl_, w * 0.62 * bl_, (h(nr + i, 16) - 0.5) * 1.3, vagg(h(nr + i, 17)), 1.0, false, 2.5); } }
+    if u < 0.35 { ruta(sx, sy - 2.2 * bl_, 11.0 * bl_, 8.0 * bl_, 0.0, hex(0xffe0a0), 0.9 * (1.0 - u / 0.35), true, GLOD); }
+    // bitarna som flyger, dammet som väller ut
+    if u < 1.6 { for i in 0..18u32 { let (a, b) = ((h(nr + i, 20) - 0.5) * 9.0, 3.0 + 5.0 * h(nr + i, 21)); let y = 2.0 * st + b * u - 5.5 * u * u; if y > 0.0 { let w = (0.14 + 0.24 * h(nr + i, 22)) * sc; ruta(sx + a * u * sc, sy - y * sc, w, w * 0.8, u * 6.0 * (h(nr + i, 23) - 0.5), bl(hex(0x7a6c58), hex(0xb8a888), h(nr + i, 24)), 1.0, false, 2.5); } } }
+    if u < 5.0 { let q = u / 5.0; for i in 0..22u32 { let a = h(nr + i, 25) * 2.0 - 1.0; let g = q.sqrt(); let w = (1.2 + 1.5 * h(nr + i, 26)) * (0.5 + 1.2 * g) * bl_; ruta(sx + a * (2.2 + 3.4 * g) * bl_, sy - (0.35 + h(nr + i, 27) * (1.6 + 2.6 * g)) * bl_, w * 1.25, w, 0.0, bl(hex(0x8c7c68), hex(0xcbbda4), h(nr + i, 28)), 0.62 * (1.0 - q) * (u * 7.0).min(1.0), false, PUFF); } }
+    let g = mj(0.6, 2.4, u); if g > 0.0 { ruta(sx, sy - 0.9 * bl_, 7.5 * bl_, 4.4 * bl_, 0.0, hex(0xff8a30), 0.42 * g, true, GLOD); } rutor(s, f0);
+    if g > 0.0 { for (i, dx) in [-1.5f32, 0.9].into_iter().enumerate() { let p = v3(x + dx * st, 0.35 * st, z + 0.05); korn_vid(s, k, p + v3(0.0, 0.8, 0.0), v.tid + i as f32 * 3.1, k::ROK, 20, &[1.1 * st, 0.24, 0.2, 0.19, 0.4, 0.8 * g]); korn_vid(s, k, p, v.tid + i as f32 * 1.7, k::ELD, 46, &[(0.85 - 0.25 * i as f32) * st * g, 0.0, 1.0]); } }
+}
+/// Lots hustru (1 Mos 19:26): saltet kryper upp från marken och täcker henne; stoden behåller hennes form
+fn saltstod(s: &mut String, k: &Kamera, p: V3, sd: f32, st: f32) { let Some((x, y, sc)) = k.proj(p) else { return }; let q = mj(0.6, 3.4, sd); let f0 = forsta(); let br = |u: f32| if u < 0.62 { 0.30 - 0.14 * mj(0.0, 0.62, u) } else if u < 0.82 { 0.215 } else { 0.19 * (1.0 - ((u - 0.91) / 0.1).powi(2)).max(0.15).sqrt() };
+    for lager in 0..2 { for i in 0..64u32 { let u = i as f32 / 63.0; if u > q { break; } let hack = 1.0 + 0.12 * (h(i, 31) - 0.5); let w = br(u) * 2.0 * hack * sc + if lager == 0 { 0.035 * sc } else { 0.0 }; let c = if lager == 0 { hex(0x8d8a84) } else { bl(hex(0xdedad0), hex(0xfbf9f4), h(i, 32)) }; ruta(x + (h(i, 33) - 0.5) * 0.02 * sc, y - (0.03 + u * 1.62) * sc, w, 0.085 * sc, 0.0, c, st, false, PRICK); } }
+    for i in 0..34u32 { let u = h(i, 34) * q; ruta(x + (h(i, 35) - 0.35) * br(u) * 1.6 * sc, y - (0.04 + u * 1.6) * sc, 0.05 * sc, 0.07 * sc, 0.3, if h(i, 36) < 0.5 { hex(0xffffff) } else { hex(0xb9b4aa) }, 0.8 * st, false, PRICK); }
+    ruta(x, y, 0.9 * sc * q, 0.16 * sc * q, 0.0, hex(0xf4f1ea), 0.9 * st, false, PUFF); rutor(s, f0); }
+/// var bakgrunden börjar bli oskarp: djupet strax bakom dem som är med (None = ingen djuposkärpa i den här bilden)
+pub fn djupgrans(v: &Varld, k: &Kamera) -> Option<f32> {
+    if !crate::bild::gl_lage_pa() || v.kamera.is_some() || !ute(v) || v.malflagga.is_some() || hav(v) { return None; }
+    let mut dj: Vec<f32> = v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && (a.pos.x - k.pos.x).abs() < k.synligt(k.djup(a.pos).max(1.0)) * 0.6).map(|a| k.djup(a.pos)).filter(|d| *d > 0.5).collect(); if dj.is_empty() { return None; } dj.sort_by(f32::total_cmp);
+    let g = dj[(dj.len() - 1) * 9 / 10].min(dj[0] + 9.0) + 2.5;
+    // stoden är det man ska se på: bara det bakom den blir oskarpt
+    let stod = v.fx.fx.iter().filter(|f| matches!(f.e, E::Molnstod | E::Eldstod)).map(|f| k.djup(f.p) + 0.5).fold(0.0, f32::max); let g = g.max(stod); if g > 34.0 + stod * 0.4 { None } else { Some(g) } }
+/// gränsen i ritlistan: allt före den är bakgrund. Närbild = mer oskärpa, vidbild = nästan ingen
+pub fn djup_har(s: &mut String, v: &Varld, k: &Kamera, g: f32) { let y = |d: f32| (k.hor + k.pos.y * k.f / d) / k.h; let r = 0.0021 * (12.0 / g).clamp(0.3, 1.2) * (1.0 - 0.45 * styrka(v, E::Eldregn)); if r < 0.0007 { return; } anrop(s, 4, 0, 1, &[y(g), y(g + 9.0).min(y(g) - 0.012), r]); }
 /// ljuset från himlen: strålar som skiftar och glimtar som stiger; bakom den det lyser på
 pub fn ljus(s: &mut String, v: &Varld, k: &Kamera, p: V3, st: f32) { let Some((x, y, sc)) = k.proj(p) else { return }; let e = k.w / 16.0; let topp = if ute(v) { 9.6 } else { ((k.h - y) / e + 4.4 * sc / e).max(8.2) };
     anrop(s, YTA, y::STRALAR, 1, &hel(k, v.tid, &[(x + 0.4 * sc) / e, topp, 0.6 * st, (topp - (k.h - y) / e) * 1.05])); let f0 = forsta(); ruta(x, y - 1.0 * sc, 3.0 * sc, 4.0 * sc, 0.0, hex(0xffe9ac), 0.2 * st, true, GLOD); rutor(s, f0); korn_vid(s, k, p, v.tid, k::GLIMT, antal::GLIMT, &[1.3, 6.0, st]); }
@@ -198,19 +251,19 @@ pub fn tunga(s: &mut String, v: &Varld, k: &Kamera, x: f32, y: f32, sc: f32, i: 
 pub fn upptas_moln(s: &mut String, x: f32, y: f32, sc: f32, t: f32, stiger: f32) { let tack = ((stiger - 1.2) / 2.5).clamp(0.0, 1.0); let f0 = forsta(); for i in 0..30u32 { let a = h(i, 5) * 2.0 - 1.0; let b = h(i, 6) * 1.7 - 0.7; let r = (0.9 + 0.8 * h(i, 7)) * (0.55 + 0.45 * tack) * (1.0 + 0.05 * (t * 0.8 + h(i, 8) * 6.0).sin()); ruta(x + a * 1.7 * sc * (0.5 + 0.5 * tack) * (1.0 - b.abs() * 0.25), y - (0.9 + b * 0.95) * sc, r * 1.5 * sc, r * 1.15 * sc, 0.0, bl(hex(0xd8e0ea), hex(0xffffff), (0.45 + b * 0.6).clamp(0.0, 1.0)), 0.97 * mj(0.0, 1.0, tack * 1.6 - h(i, 9) * 0.6), false, PUFF); } rutor(s, f0); }
 /// framför figurerna: dammet, regnet, haglet, svärmarna, mörkret
 pub fn framfor(s: &mut String, v: &Varld, k: &Kamera, lampor: &[(f32, f32, f32)]) {
-    if !crate::bild::gl_lage_pa() { return; } let t = v.tid; let m = mark(k); let ut = ute(v);
+    if !crate::bild::gl_lage_pa() { return; } let t = v.tid; let ut = ute(v); let tat = (k.pos.z / 13.0).clamp(1.0, 2.0); /* vidbilden ser fler av lådorna: fler droppar */
     let f0 = forsta(); for d in &v.fx.damm { if let Some((x, y, sc)) = k.proj(d.p) { let q = d.t / d.l; let r = d.r * (1.0 + 3.2 * q.sqrt()) * sc; ruta(x, y, r * 2.2, r * 1.5, 0.0, hex(0xf2dfba), 0.3 * (1.0 - q) * (q * 9.0).min(1.0), false, PUFF); } } rutor(s, f0);
     let regn = if ut { v.regn.min(1.5).max(v.storm).max(styrka(v, E::Regn)).max(styrka(v, E::Storm)).max(0.65 * styrka(v, E::Regnbage)) } else { 0.0 };
-    if regn > 0.02 { anrop(s, KORN, k::REGN, (antal::REGN * regn) as u32, &hel(k, t, &[m[0], m[1], m[2], m[3], 0.16 + v.storm * 0.25, 1.0])); }
-    if ut && platsnamn(v) == "öken" && styrka(v, E::Sandstorm) == 0.0 && regn < 0.1 { anrop(s, KORN, k::SAND, 160, &hel(k, t, &[0.25, m[0], m[3], 0.6])); }
+    if regn > 0.02 { anrop(s, KORN, k::REGN, (antal::REGN * regn * tat.sqrt()) as u32, &varlden(k, t, &[0.16 + v.storm * 0.25, 1.0])); }
+    if ut && platsnamn(v) == "öken" && styrka(v, E::Sandstorm) == 0.0 && regn < 0.1 { anrop(s, KORN, k::SAND, 160, &varlden(k, t, &[0.15, 0.6])); }
     let mut mork = 0.0f32; let mut mur = vec![];
     for f in v.fx.fx.iter() { let sd = t - f.t; let st = f.st; match f.e {
-        E::Hagel => { let n = lerp(antal::HAGEL.0, antal::HAGEL.1, mj(0.0, 5.0, sd)); anrop(s, KORN, k::HAGEL, n as u32, &hel(k, t, &[m[0], m[1], m[2], m[3], st])); for i in 0..4u32 { let z = -4.5 + h(i, 6) * 4.0; korn_vid(s, k, v3(f.p.x - 6.0 + i as f32 * 4.0 + (t * 0.5 + i as f32).sin() * 0.3, 0.0, z), t, k::ELD, 40, &[0.28, 0.0, st]); } }
-        E::Sandstorm => { anrop(s, YTA, y::SAND, 1, &hel(k, t, &[0.62 * st, 1.0])); anrop(s, KORN, k::SAND, antal::SANDSTORM, &hel(k, t, &[1.0, m[0], m[3], st])); }
-        E::Grashoppor => { anrop(s, KORN, k::SVARM, antal::GRASHOPPOR, &hel(k, t, &[0.0, st, m[0], 0.0])); anrop(s, KORN, k::SVARM, 90, &hel(k, t, &[3.0, st, m[0], 0.0])); }
-        E::Faglar => anrop(s, KORN, k::SVARM, antal::FAGLAR, &hel(k, t, &[1.0, st, m[0], 0.0])),
-        E::Flugor => anrop(s, KORN, k::SVARM, antal::FLUGOR, &hel(k, t, &[2.0, st, 12.6, 5.6])),
-        E::Getingar => anrop(s, KORN, k::SVARM, 90, &hel(k, t, &[4.0, st, 11.5, 5.0])),
+        E::Hagel => { let n = lerp(antal::HAGEL.0, antal::HAGEL.1, mj(0.0, 5.0, sd)); anrop(s, KORN, k::HAGEL, (n * tat) as u32, &varlden(k, t, &[st])); for i in 0..4u32 { let z = -4.5 + h(i, 6) * 4.0; korn_vid(s, k, v3(f.p.x - 6.0 + i as f32 * 4.0 + (t * 0.5 + i as f32).sin() * 0.3, 0.0, z), t, k::ELD, 40, &[0.28, 0.0, st]); } }
+        E::Sandstorm => { anrop(s, YTA, y::SAND, 1, &hel(k, t, &[0.62 * st, 1.0])); anrop(s, KORN, k::SAND, antal::SANDSTORM, &varlden(k, t, &[1.0, st])); }
+        E::Grashoppor => { anrop(s, KORN, k::SVARM, antal::GRASHOPPOR, &varlden(k, t, &[0.0, st])); anrop(s, KORN, k::SVARM, 150, &varlden(k, t, &[3.0, st])); }
+        E::Faglar => anrop(s, KORN, k::SVARM, 9, &varlden(k, t, &[5.0, st, f.p.x, 1.3, 3.6])),
+        E::Flugor => anrop(s, KORN, k::SVARM, antal::FLUGOR, &varlden(k, t, &[2.0, st, f.p.x])),
+        E::Getingar => anrop(s, KORN, k::SVARM, 90, &varlden(k, t, &[4.0, st, f.p.x])),
         E::Helande => { let q = mj(0.0, 0.8, sd) * (1.0 - mj(4.0, 6.0, sd)) * st; if q > 0.01 { let f0 = forsta(); if let Some((x, y, sc)) = k.proj(f.p) { ruta(x, y - 0.85 * sc, 2.0 * sc, 2.7 * sc, 0.0, hex(0xffe9ac), 0.3 * q, true, GLOD); let g = (sd * 0.5).fract(); ruta(x, y, (0.6 + g * 1.4) * sc, (0.14 + g * 0.34) * sc, 0.0, hex(0xfff0b8), 0.6 * (1.0 - g) * q, false, RING); } rutor(s, f0); korn_vid(s, k, f.p, t, k::GLIMT, 70, &[0.55, 2.2, q]); } }
         E::Uppstandelse => { let q = mj(0.0, 1.0, sd) * (1.0 - 0.6 * mj(3.0, 7.0, sd)) * st; if let Some((x, y, sc)) = k.proj(f.p) { let f0 = forsta(); ruta(x, y - 0.9 * sc, 3.6 * sc, 4.2 * sc, 0.0, hex(0xfff4d0), 0.42 * q, true, GLOD); rutor(s, f0); } }
         E::Morker => { mork = mork.max(if v.kvall > 0.6 { 0.5 } else { 0.72 } * st); }

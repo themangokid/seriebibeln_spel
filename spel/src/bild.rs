@@ -238,8 +238,9 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     mat(2, &mut t_m);
     // det som står längre bort än allt rörligt hör till marklagret
     let rorlig = |d: &D| matches!(d, D::Aktor(_) | D::BatBak(_) | D::BatMast(_) | D::BatFram(_) | D::Lank(_) | D::Foremal(_) | D::Regn(_) | D::Ljus | D::Fx(_));
-    let mut skilt = false;
-    for (_, d) in &lista {
+    let mut skilt = false; let mut oskarp = effekt::djupgrans(v, k);
+    for (dj, d) in &lista {
+        if let Some(g) = oskarp { if *dj < g { effekt::djup_har(&mut s, v, k, g); oskarp = None; } }
         if !skilt && rorlig(d) { s.push_str(LAGER); skilt = true; } else { s.push_str(DEL); }
         let slag = match d { D::Block(_) => 0, D::Aktor(_) => 1, D::Sak(..) => 2, D::Foremal(_) => 3, D::Regn(_) => 4, _ => 5 };
         let mut t_d = Matt::ny();
@@ -272,9 +273,11 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 // den, båda exakt affint (cachad_plan med ett lodrätt plan); förut ritades alla saker om i varje bild när
                 // kameran gled i djupled (2026-12-09, användarens logg)
                 let id = hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())); let giltig = if svaj { tq.to_bits() as u64 } else { 0 };
-                if gl_lage_pa() { cachad_plan(&mut s, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
+                // husen i Sodom faller ihop när stenarna slår ner (effekt::nedslag)
+                let ras = effekt::raserat(v, sort, *x, *z); if ras >= 1.0 { effekt::nedslag(&mut s, v, k, sort, *x, *z, *st); } else if ras > 0.0 { let mut t = String::new(); cachad_plan(&mut t, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)); if let Some((sx, sy, _)) = k.proj(v3(*x, 0.0, *z)) { s.push_str(&effekt::tryck_ihop(&t, sx, sy, 1.0 - 0.9 * ras, 0.12 * ras)); } s.push_str(DEL); effekt::nedslag(&mut s, v, k, sort, *x, *z, *st); }
+                else if gl_lage_pa() { cachad_plan(&mut s, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
                 else { cachad(&mut s, k, id, Some(giltig), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
-                if gl_lage_pa() { effekt::brinner(&mut s, v, k, sort, *x, *z, *st); if let Some(l) = effekt::sken(v, k, sort, *x, *z) { lampor.push(l); } }
+                if gl_lage_pa() { if ras == 0.0 { effekt::nedslag(&mut s, v, k, sort, *x, *z, *st); } effekt::brinner(&mut s, v, k, sort, *x, *z, *st); if let Some(l) = effekt::sken(v, k, sort, *x, *z) { lampor.push(l); } }
             }
             D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else if gl_lage_pa() {
                 // WebGL-läget: föremålet är en platt bild i sitt djup, som saken (cachad_plan med ett lodrätt plan)

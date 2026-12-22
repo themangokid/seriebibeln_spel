@@ -3,7 +3,7 @@
 // Regn, eld på marken, lampor, facklor och altare behöver ingen rad: de följer orden och sakerna i scenen (src/effekt.rs).
 // Gud syns aldrig: bara ljus, moln och eld (2026-12-06). Antalen: src/effekt.rs, ANTAL.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum E { Regn, Hagel, Storm, Blixt, Sandstorm, Stjarnor, Morker, Regnbage, Molnstod, Eldstod, Sky, Grashoppor, Flugor, Getingar, Faglar, EldNer, Eldregn, Berg, Hav, HavGang, HavStangs, Skalv, Spricka, Klippa, Ljus, Helande, Uppstandelse, StavOrm, OrmStav, Buske }
+pub enum E { Regn, Hagel, Storm, Blixt, Sandstorm, Stjarnor, Morker, Regnbage, Molnstod, Eldstod, Sky, Grashoppor, Flugor, Getingar, Faglar, EldNer, Eldregn, Berg, Bergeld, Saltstod, Rokpelare, Hav, HavGang, HavStangs, Skalv, Spricka, Klippa, Ljus, Helande, Uppstandelse, StavOrm, OrmStav, Buske }
 use E::*;
 pub type Rad = (&'static str, (u32, u32), (u32, u32), E, &'static str, &'static str);
 pub const RADER: &[Rad] = &[
@@ -13,7 +13,7 @@ pub const RADER: &[Rad] = &[
     ("1KI", (19, 11), (19, 11), Sandstorm, "", "storm"), ("1KI", (19, 12), (19, 12), Buske, "", "eld"),
     // Sinai, molnstoden och eldstoden, härligheten i tältet och templet
     ("EXO", (3, 2), (4, 17), Buske, "", "busken"), ("EXO", (13, 21), (13, 22), Molnstod, "", "molnpelar"), ("EXO", (14, 19), (14, 20), Eldstod, "", "molnpelar"), ("EXO", (14, 24), (14, 24), Eldstod, "", "eld"),
-    ("EXO", (16, 10), (16, 12), Sky, "", "härlighet"), ("EXO", (19, 16), (19, 25), Berg, "", "blixt"), ("EXO", (20, 18), (20, 21), Berg, "", "blixt"), ("EXO", (24, 15), (24, 18), Sky, "", "moln"),
+    ("EXO", (16, 10), (16, 12), Sky, "", "härlighet"), ("EXO", (19, 16), (19, 25), Berg, "", "blixt"), ("EXO", (19, 18), (19, 25), Bergeld, "", "eld"), ("EXO", (20, 18), (20, 21), Berg, "", "blixt"), ("EXO", (24, 15), (24, 18), Berg, "", "berg"), ("EXO", (24, 17), (24, 18), Bergeld, "", "eld"),
     ("EXO", (33, 9), (33, 10), Molnstod, "", "moln"), ("EXO", (34, 5), (34, 7), Sky, "", "moln"), ("EXO", (40, 34), (40, 38), Sky, "", "härlighet"), ("LEV", (9, 23), (9, 24), Sky, "", "härlighet"),
     ("NUM", (12, 5), (12, 10), Molnstod, "", "moln"), ("NUM", (14, 10), (14, 10), Sky, "", "härlighet"), ("NUM", (16, 19), (16, 21), Sky, "", "härlighet"), ("NUM", (16, 42), (16, 45), Sky, "", "härlighet"), ("NUM", (20, 6), (20, 8), Sky, "", "härlighet"),
     ("DEU", (31, 15), (31, 15), Molnstod, "", "moln"), ("1KI", (8, 10), (8, 11), Sky, "", "moln"), ("2CH", (5, 13), (5, 14), Sky, "", "moln"), ("2CH", (7, 1), (7, 3), EldNer, "altare", "eld"),
@@ -23,7 +23,7 @@ pub const RADER: &[Rad] = &[
     ("EXO", (14, 21), (14, 21), Hav, "", "havet"), ("EXO", (14, 22), (14, 23), HavGang, "", "vattnet"), ("EXO", (14, 27), (14, 28), HavStangs, "", "havet"), ("EXO", (17, 6), (17, 6), Klippa, "Mose", "vatten"), ("NUM", (20, 11), (20, 11), Klippa, "Mose", "vatten"),
     ("NUM", (16, 31), (16, 34), Spricka, "", "marken"),
     // elden från himlen
-    ("GEN", (19, 24), (19, 28), Eldregn, "", "svavel"), ("1KI", (18, 38), (18, 39), EldNer, "altare", "eld"), ("2KI", (1, 10), (1, 10), EldNer, "", "eld"), ("2KI", (1, 12), (1, 12), EldNer, "", "eld"), ("1CH", (21, 26), (21, 26), EldNer, "altare", "eld"), ("JOB", (1, 16), (1, 16), EldNer, "", "eld"),
+    ("GEN", (19, 24), (19, 26), Eldregn, "", "svavel"), ("GEN", (19, 27), (19, 28), Rokpelare, "", "morgonen"), ("GEN", (19, 26), (19, 26), Saltstod, "Lots hustru", "saltstod"), ("1KI", (18, 38), (18, 39), EldNer, "altare", "eld"), ("2KI", (1, 10), (1, 10), EldNer, "", "eld"), ("2KI", (1, 12), (1, 12), EldNer, "", "eld"), ("1CH", (21, 26), (21, 26), EldNer, "altare", "eld"), ("JOB", (1, 16), (1, 16), EldNer, "", "eld"),
     // ljuset från ovan
     ("GEN", (21, 17), (21, 18), Ljus, "Hagar", "himlen"), ("GEN", (22, 11), (22, 12), Ljus, "Abraham", "himlen"), ("GEN", (22, 15), (22, 18), Ljus, "Abraham", "himlen"), ("GEN", (28, 12), (28, 15), Ljus, "Jakob", "himlen"), ("NUM", (22, 31), (22, 35), Ljus, "", "ängel"),
     ("JDG", (6, 21), (6, 21), Buske, "", "eld"), ("JDG", (13, 20), (13, 20), Ljus, "", "ängel"), ("1KI", (19, 5), (19, 7), Ljus, "Elia", "ängel"), ("DAN", (4, 28), (4, 29), Ljus, "", "himlen"), ("EZK", (1, 1), (1, 1), Ljus, "", "himlen"),

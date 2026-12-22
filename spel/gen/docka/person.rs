@@ -8,8 +8,6 @@ fn f(d: &str, farg: &str, k: f32) -> Form { Form { p: bana(d).remove(0).0.iter()
 fn l(d: &str, farg: &str, w: f32) -> Vec<Form> { bana(d).into_iter().map(|(p, _)| Form { p: p.iter().map(|q| (q.0 * U, q.1 * U)).collect(), farg: farg.into(), kontur: 0.0, linje: w * U, grupp: 0, opacitet: 1.0 }).collect() }
 fn c(x: f32, y: f32, r: f32, farg: &str, k: f32) -> Form { Form { p: (0..20).map(|i| { let a = i as f32 / 20.0 * 6.283185; ((x + a.cos() * r) * U, (y + a.sin() * r) * U) }).collect(), farg: farg.into(), kontur: k * U, linje: 0.0, grupp: 0, opacitet: 1.0 } }
 const K: f32 = 0.95; const GULD: &str = "#D9A441";
-/// `b` blandas in i `a` (0–1)
-fn blanda(a: &str, b: &str, t: f32) -> String { let g = |h: &str, i: usize| u8::from_str_radix(&h.trim_start_matches('#')[i * 2..i * 2 + 2], 16).unwrap_or(0) as f32; format!("#{:02x}{:02x}{:02x}", (g(a, 0) + (g(b, 0) - g(a, 0)) * t) as u8, (g(a, 1) + (g(b, 1) - g(a, 1)) * t) as u8, (g(a, 2) + (g(b, 2) - g(a, 2)) * t) as u8) }
 pub fn kvinna(p: &Par) -> bool { matches!(p.mall.as_str(), "woman" | "queen" | "flicka") }
 /// en vuxen kvinna: flickan har barnets raka kropp
 fn vuxen(p: &Par) -> bool { kvinna(p) && p.mall != "flicka" }
@@ -29,7 +27,7 @@ pub fn huvud(p: &Par) -> Vec<Form> {
     // profilen: panna, näsa, läppar, haka i en form
     // kvinnans är mjukare: mindre näsa, rundare kind, smalare haka
     v.push(f(if kvinna(p) { "M-9.5 -4Q-10 -13 1 -13Q8.4 -13 9.6 -7Q9.6 -4.8 9.2 -3Q10.2 -0.6 11.7 1.6Q11.9 3 10 3.4Q11 5.4 10.4 7.2Q10.4 9.4 8.6 11Q6 12.6 2 11.4Q-4.6 9.8 -8.2 4Z" } else { "M-9.5 -4Q-10 -13 1 -13Q8.6 -13 9.8 -6.5Q9.6 -4.6 9.4 -3.4Q11 -0.6 12.9 2Q12.9 3.9 10.4 4Q11.3 5.8 10.6 7.4Q11 9.4 9.6 11Q7 13 2.5 12.4Q-5 11.6 -8.4 5Z" }, &p.hud, K));
-    if vuxen(p) { v.push(c(4.0, 4.6, 2.6, &blanda(&p.hud, "#C8553F", 0.14), 0.0)); }
+    // rodnaden målas i spelet som en mjuk övertoning (src/docka.rs): här fick den en kant (2026-12-22)
     v.push(Form { kontur: 0.45 * U, ..f("M-3.6 -1.5Q-1 -3.2 0 -0.4Q0.3 2.6 -1.8 3.6Q-3.8 2.4 -3.6 -1.5Z", &morka(&p.hud, 0.92), 0.45) });
     if p.skagg {
         if p.langt { v.push(f("M-3.6 1.6Q-5 10 -2 17Q3 24 7.6 22Q12 17 11.6 8.8L9.6 9.6Q7 10.6 4.6 8.8Q1.4 7.2 -0.6 1.2Z", h, K)); v.extend(l("M-0.5 8Q0 15 3.5 20M3.5 11Q4 16 7 20M7.5 12Q8 15 9 17", &morka(h, 0.62), 0.55)); }

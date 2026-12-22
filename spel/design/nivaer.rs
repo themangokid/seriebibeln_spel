@@ -46,7 +46,7 @@ pub const MALLAR: &[Mall] = &[
 pub const INTE: &[&str] = &["JOB", "PSA", "PRO", "ECC", "SNG", "LAM", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD"];
 
 /// ställen som tagits bort för hand (bok, kapitel, vers) – en rad här räcker, generatorn hoppar över dem
-pub const STRUKNA: &[(&str, u32, u32)] = &[];
+pub const STRUKNA: &[(&str, u32, u32)] = &[("GEN", 19, 26) /* "följ efter" när Lots hustru blir en saltstod */];
 
 /// samma mall väcks inte igen förrän så här många verser senare (en nivå per stund, inte per vers)
 pub const AVSTAND: u32 = 6;

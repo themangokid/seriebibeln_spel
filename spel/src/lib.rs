@@ -60,6 +60,8 @@ pub struct Spel {
     pub seg: usize, pub seg_t: f32, pub ruta: String, pub bubblor: Vec<BubblaTillstand>,
     pub klar_t: f32, pub spelar: bool, pub tona: f32, pub byte: Option<Plats>,
     /// användarens zoom (1 = regins val; mindre = närmare)
+    /// den som just nu går för tangenterna
+    pub styrd: usize,
     pub zoom: f32,
     /// dit hjulet eller nypet vill: zoomen glider dit på en tiondels sekund
     pub zoom_mal: Option<f32>,
@@ -117,7 +119,7 @@ impl Spel {
         v.forbered();
         let n = takter.len();
         let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
-            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, zoom: 1.0, zoom_mal: None, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
+            klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, styrd: usize::MAX, zoom: 1.0, zoom_mal: None, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
     }
@@ -280,7 +282,7 @@ impl Spel {
         self.v = Varld::ny(p, "plats");
         self.r = bygg_scen(&mut self.v, &self.takter, start, p);
         self.v.forbered();
-        self.ombord_vantar.clear(); self.byte = None; self.forsta_bild = true; self.tona = 0.0;
+        self.ombord_vantar.clear(); self.byte = None; self.styrd = usize::MAX; self.forsta_bild = true; self.tona = 0.0;
         // nära scenens början: spola fram (exakt samma läge som när man spelade dit); långt in i en scen: börja
         // direkt i takten med scenens roller utställda (snabbt även i webbläsaren)
         // läst för hand: alltid genom hela scenen (skeppet, ljuset, vem som gått ut hör till den), långa scener utan lästid
@@ -351,7 +353,11 @@ impl Spel {
                 if !self.v.aktorer[mal].synlig && self.v.aktorer[mal].slag == Slag::Person { return; }
                 // två som går mot varandra jagar varandra över hela kartan: den som redan är på väg mot den andra stannar
                 let subj = self.roller(r);
-                if let Mal::Aktor(m, _) = self.v.aktorer[mal].mal { if subj.contains(&m) { self.v.aktorer[mal].mal = Mal::Ingen; } } for (n, a) in self.roller(r).into_iter().enumerate() { if a == mal || self.v.aktorer[a].ombord.is_some() || self.v.aktorer[mal].ombord.is_some() && self.v.aktorer[a].ombord.is_none() { continue; } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
+                if let Mal::Aktor(m, _) = self.v.aktorer[mal].mal { if subj.contains(&m) { self.v.aktorer[mal].mal = Mal::Ingen; } } for (n, a) in self.roller(r).into_iter().enumerate() { if a == mal || self.v.aktorer[a].ombord.is_some() || self.v.aktorer[mal].ombord.is_some() && self.v.aktorer[a].ombord.is_none() { continue; }
+                    // (2026-12-22: "ibland går gubbar runt utan anledning") regin räknar ut "går till" ur verben, ofta mellan två som redan står
+                    // tillsammans: då vänder de sig bara mot varandra. Bara den som är en bit bort går. Scener lästa för hand gör som det står
+                    if !self.v.hand && !self.bana && self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - self.v.aktorer[mal].pos).plan().len() < 9.0 { self.v.aktorer[a].titta = Some(mal); self.v.aktorer[a].mal = Mal::Ingen; continue; }
+                    let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(mal, d + n as f32 * 0.7); ak.springer = spring; ak.framme = false; } }
             H::Kom(r) => { let j = self.r.jesus; for (n, a) in self.roller(r).into_iter().enumerate() { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.mal = Mal::Aktor(j, 3.4 + n as f32 * 0.55); ak.framme = false; } }
             H::Fly(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.springer = true; ak.mal = Mal::Riktning(v3(1.0, 0.0, -0.15)); },
             H::Hjord => { let mut s = Slump::ny("hjord"); for a in self.roller(Roll::Svin) { let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.springer = true; ak.mal = Mal::Riktning(v3(s.mellan(-0.35, 0.2), 0.0, 1.0)); } }
@@ -360,6 +366,8 @@ impl Spel {
             H::Bryt(r) => for a in self.roller(r) { self.v.bryt_kedjor(a); },
             H::Visa(r) => for a in self.roller(r) { self.v.aktorer[a].synlig = true; },
             H::Vand(r, t) => { if let Some(&m) = self.roller(t).first().filter(|&&m| self.v.aktorer[m].synlig) { for a in self.roller(r) { if a != m { self.v.aktorer[a].titta = Some(m); } } } }
+            // en folkmassa går bara när scenen är läst för hand: ur verben blev det folk som gick runt utan anledning (2 Mos 16:20)
+            H::GaBort(r) if !self.v.hand && r.grupp() => {}
             H::GaBort(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.mal = Mal::Riktning(v3(1.0, 0.0, 0.1)); ak.over = None; },
             // scener lästa för hand (src/hand.rs)
             H::Stall(r, x, z) => { let forsta = matches!(self.takter[self.k].handlingar.first(), Some(H::Plats(_))); for (n, a) in self.roller(r).into_iter().enumerate() { let p = regi::grupp_punkt(x, z, n); let ak = &mut self.v.aktorer[a]; ak.hem = Some(p); if ak.ombord.is_some() || forsta && (ak.pos - p).plan().len() < 0.6 { continue; } ak.synlig = true; ak.over = None; ak.mal = Mal::Punkt(p); ak.framme = false; } }
@@ -455,7 +463,7 @@ impl Spel {
                 self.satt_led(self.k, true);
                 self.v.forbered();
                 self.ombord_vantar.clear();
-                self.byte = None; self.forsta_bild = true;
+                self.byte = None; self.styrd = usize::MAX; self.forsta_bild = true;
                 // den nya platsens former hinner in i grafikkortet medan det är svart (webgl::far_skapa), högst 0,6 s
                 self.varma = if snabb || !bild::gl_lage_pa() { 0 } else { 36 }; webgl::VANTAR.store(1, std::sync::atomic::Ordering::Relaxed);
             }
@@ -764,9 +772,10 @@ impl Spel {
     pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig && self.v.duva.map_or(true, |d| d.0 != a) }
     pub fn styr_vald(&mut self, tangenter: u32) {
         use kontroller::*;
-        // bara den valda går efter tangenterna; ingen annan får bli kvar med en riktning
+        // bara den valda går efter tangenterna; den man släppte får inte bli kvar med en riktning. Bara hen: förut stannades alla, så i
+        // webbläsaren kom ingen som flydde eller gick ut ur scenen någonstans (proven kör utan tangenter och såg det inte, 2026-12-22)
         let valt = self.valt;
-        for (i, ak) in self.v.aktorer.iter_mut().enumerate() { if i != valt && matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } }
+        if self.styrd != valt { if let Some(ak) = self.v.aktorer.get_mut(self.styrd) { if matches!(ak.mal, Mal::Riktning(_)) { ak.mal = Mal::Ingen; } } self.styrd = usize::MAX; }
         self.siktat = None;
         if !self.far_styras(self.valt) { return; }
         let a = self.valt;
@@ -807,8 +816,8 @@ impl Spel {
             match land { Some(p) if b.fart.abs() < 0.2 => { self.teleport(a, p); self.v.aktorer[a].ombord = None; } _ => return }
         }
         let ak = &mut self.v.aktorer[a];
-        if dx != 0.0 || dz != 0.0 { ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & SPRINGA != 0 && ak.hallning == 0; }
-        else if matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { ak.mal = Mal::Ingen; ak.vel.x *= 0.25; ak.vel.z *= 0.25; if !self.bana { let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); } }
+        if dx != 0.0 || dz != 0.0 { self.styrd = a; ak.over = None; ak.sover = false; ak.mal = Mal::Riktning(v3(dx, 0.0, dz)); ak.springer = tangenter & SPRINGA != 0 && ak.hallning == 0; }
+        else if self.styrd == a && matches!(ak.mal, Mal::Riktning(_)) && ak.slag == Slag::Person { self.styrd = usize::MAX; ak.mal = Mal::Ingen; ak.vel.x *= 0.25; ak.vel.z *= 0.25; if !self.bana { let t = &self.takter[self.k]; self.rattelser.push(format!("{} {}:{} {} står vid x={:.1} z={:.1}", self.bok, t.kap, t.vers, ak.namn, ak.pos.x, ak.pos.z)); } }
         // hopp: från marken; den som ligger reser sig först, den som hukar tar sats (högre hopp)
         // hopp: nytt tryck sparas 0,12 s (buffert); från marken eller upp till 0,1 s efter en kant (coyote time)
         let nytt = tangenter & HOPPA != 0 && !self.hopp_nere;

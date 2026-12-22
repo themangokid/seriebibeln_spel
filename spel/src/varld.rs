@@ -249,7 +249,7 @@ impl Varld {
         let n = self.aktorer.len();
         let poser: Vec<(V3, Slag, bool)> = self.aktorer.iter().map(|a| (a.pos, a.slag, a.synlig && a.ombord.is_none())).collect();
         // läst för hand: den som står still knuffas inte undan av den som går förbi (Luk 10:30: berättaren sköts in i liknelsen)
-        let gar: Vec<bool> = self.aktorer.iter().map(|a| self.hand && !matches!(a.mal, Mal::Ingen) && a.vel.plan().len() > 0.3).collect();
+        let gar: Vec<bool> = self.aktorer.iter().map(|a| self.malflagga.is_none() && !matches!(a.mal, Mal::Ingen) && a.vel.plan().len() > 0.3).collect();
         for i in 0..n {
             let a = &self.aktorer[i];
             if a.ombord.is_some() || a.sjunker > 0.0 || a.stiger > 0.0 { continue; }
@@ -271,14 +271,14 @@ impl Varld {
             }
             // separation från grannar
             // läst för hand: den som har en bit kvar att gå tar sig förbi den som står på samma linje (Joh 4:47: mannen fastnade bakom Jesus)
-            let forbi = self.hand && onskad.len() > 1.0;
+            let forbi = self.malflagga.is_none() && onskad.len() > if self.hand { 1.0 } else { 0.3 };
             let mut sep = V3::default();
             for (j, (q, sl, syns)) in poser.iter().enumerate() {
                 if j == i || !*syns || *sl != a.slag && a.slag == Slag::Svin || gar[j] && matches!(a.mal, Mal::Ingen) { continue; }
                 let d = (a.pos - *q).plan(); let l = d.len();
                 // den som står still flyttar sig bara när någon verkligen står i vägen (2026-12-22: "ibland rör sig folk random")
                 let r = if a.slag == Slag::Svin { 1.1 } else if matches!(a.mal, Mal::Ingen) && self.malflagga.is_none() { 0.42 } else { 0.75 };
-                if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * if forbi { 0.6 } else { 1.6 }); }
+                if l < r && l > 1e-3 { sep = sep + d.norm() * ((r - l) / r * if forbi { if self.hand { 0.6 } else { 0.2 } } else { 1.6 }); }
             }
             let a = &mut self.aktorer[i];
             let mal_v = onskad + sep;
@@ -334,7 +334,7 @@ impl Varld {
             // den som vadar går på bottnen (marken tar slut vid strandkanten, där sjönk de rakt ner)
             // och hindras inte av dem som står vid stranden: avståndet hålls av separationen ovan
             // läst för hand: den som ska till någon kommer fram, också genom en folkhop (Mark 9:20: fadern stod kvar bakom den)
-            let fram = { let a = &self.aktorer[i]; self.hand && a.slag == Slag::Person && !a.svavar && a.pos.y.abs() < 0.05 && a.pos.z > -5.0 && self.plats != Plats::Gerasa && matches!(a.mal, Mal::Punkt(_) | Mal::Aktor(..)) };
+            let fram = { let a = &self.aktorer[i]; (self.hand || self.malflagga.is_none() && self.block.is_empty()) && a.slag == Slag::Person && !a.svavar && a.pos.y.abs() < 0.05 && a.pos.z > -5.0 && self.plats != Plats::Gerasa && matches!(a.mal, Mal::Punkt(_) | Mal::Aktor(..)) };
             if self.aktorer[i].vadar || fram {
                 let a = &mut self.aktorer[i]; a.pos.x += a.vel.x * dt; a.pos.z += a.vel.z * dt; a.pos.y = 0.0; a.vy = 0.0; a.mark = true;
                 if let Some(k) = self.fys.kroppar.get_mut(a.kropp) { k.set_next_kinematic_translation(Vector::new(a.pos.x, 0.83, a.pos.z)); }
