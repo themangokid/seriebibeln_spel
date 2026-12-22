@@ -134,10 +134,10 @@ fn rita_lindebarn(b: &mut Bild, l: &Leder, lw: f32) {
 }
 /// korset på axeln: långstocken släpar i marken bakom, tvärbjälken vid axeln
 fn rita_buret_kors(b: &mut Bild, l: &Leder, lw: f32) {
-    let (x, y, k, v) = (b.x, b.y, b.k, b.v); let (cx, cy) = (l.nacke.0 + 4.0, l.nacke.1 - 6.0); b.s.push_str(crate::bild::DEL);
+    let (x, y, k, v) = (b.x, b.y, b.k, b.v); let (cx, cy) = (l.nacke.0 - 14.0, l.nacke.1 - 20.0); b.s.push_str(crate::bild::DEL);
     let gr = -(cy - 6.0).atan2(170.0).to_degrees() * v; // änden når marken 170 cm bakom
     w!(b.s, r##"<g transform="translate({} {}) rotate({}) scale({:.4} {:.4})" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round">"##, N(x + cx * k * v), N(y - cy * k), N(gr), v * k, k, N(lw / k));
-    w!(b.s, r##"<rect x="-212" y="-7" width="262" height="14" fill="#8a5f38"/><rect x="-7" y="-62" width="14" height="124" fill="#7a5230"/><path d="M-190 -1H-60M12 2H42" fill="none" stroke="#6b4526"/>"##);
+    w!(b.s, r##"<rect x="-212" y="-7" width="262" height="14" fill="#8a5f38"/><rect x="-7" y="-46" width="14" height="92" fill="#7a5230"/><path d="M-190 -1H-60M12 2H42" fill="none" stroke="#6b4526"/>"##);
     b.s.push_str("</g>"); b.s.push_str(crate::bild::DEL);
 }
 /// krubban på marken, tom eller med det lindade barnet (Luk 2:7)
