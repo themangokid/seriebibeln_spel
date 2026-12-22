@@ -275,4 +275,5 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - 2026-12-21: "Ja, gör det." (punkt 1 och 2 i genomgången) → gren fix/en-fil-och-menyer: alla 66 böcker i spelet.html, "Spela av sig själv: av" och bildtaktsvalet gäller och sparas, tangenterna når inte spelet bakom titeln/menyn, nytt prov dev/titel.rs i kedjan.
 
 ## 2026-12-22
-- 2026-12-22: "Optimera så att det inte tar så lång tid att köra "kedjan"! Det tog ca 40 minuter." → gren fix/snabb-kedja.
+- 2026-12-22: "Optimera så att det inte tar så lång tid att köra "kedjan"! Det tog ca 40 minuter." → experiment/snabb-kedja.
+- 2026-12-22: "Det senaste du gav mig hade mellan 60-70 fps … backa, se över historiken … fixa till så att FPSen funkar igen" → kedjearbetet sparat som experiment/snabb-kedja (inte sammanslaget); gren fix/bildtakten: titelskärmen tas bort helt när den tonat bort, spelet ritas inte bakom den, upplösningsregleraren räknar mot skärmens takt. Spelets Rust-kod orörd. Väntar på hans mätning.

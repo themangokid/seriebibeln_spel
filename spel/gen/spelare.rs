@@ -191,7 +191,11 @@ let laddare: js::Tokens = quote! {
         // titelskärm, inställningar, hur man spelar (2026-12-17): sidan runt spelet, spelet självt är oförändrat
         var titel = document.getElementById("titel"), panel = document.getElementById("panel");
         var auto = true; try { auto = localStorage.getItem("auto") !== "0"; } catch (x) {}
-        function titel_bort() { titel.classList.add("borta"); }
+        // när titeln tonat bort tas den ur bilden helt (2026-12-22): osynlig låg den kvar över spelet och bergen rörde sig i varje bild
+        function titel_bort() { titel.classList.add("borta"); setTimeout(function () { if (titel.classList.contains("borta")) { titel.style.display = "none"; } }, 600); }
+        // täcker titeln hela spelet ritas inte spelet bakom den, utom de första bilderna (de förbereder formerna i grafikkortet)
+        var titel_bilder = 0;
+        function titel_tacker() { if (!titel_pa()) { return false; } titel_bilder = titel_bilder + 1; return titel_bilder > 60; }
         function visa_panel(flik) { panel.querySelectorAll("[data-flik]").forEach(function (d) { d.style.display = d.getAttribute("data-flik") == flik ? "block" : "none"; }); panel.classList.add("visa"); install_text(); }
         function stang_panel() { panel.classList.remove("visa"); }
         function install_text() {

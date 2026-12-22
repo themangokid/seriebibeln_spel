@@ -14,7 +14,17 @@ Det här är problem som har kostat dagar och som är lösta. Gör dem inte igen
 3. **Skrivningar till indexbufferten kostade en hel bild på Mac** (12-14, `fix/utan-index`). Chrome på Mac ritar WebGL via Metal; ANGLE läser tillbaka indexbuffertar som ändras för att kontrollera indexen. Vi kopierade varje ny del in i en gemensam indexbuffert. Rättat: delarna är triangellistor, ritas med `multiDrawArraysWEBGL`, ingen indexbuffert skrivs medan spelet går.
 4. **Banan är för tung** (12-15, utredning utan ombyggnad, `prompter/LAGE-FPS.md`). Inte ett fel i renderaren. Trianglar per bild, samma 10 s gång: takbanorna ~14 000, stressbanan 31 000, **IMPROV 257 000**. 94 % i IMPROV är de KLAD-målade husen (~8 700 trianglar per variant mot ~370 för ett lerhus). **Öppen punkt: husen görs lättare senare** (se planen nedan).
 
+### Femte orsaken (2026-12-22): sidan runt spelet, inte spelet – fast på 60–70 bilder/s
+Användaren: "Det senaste du gav mig hade mellan 60–70 fps … Vi hade 144fps lätt, innan". Spelets Rust-kod var oförändrad, och samma verser ritar lika många delar som i 144-versionen (17e5700: Mark 1 = 173 delar, 12 000 trianglar i båda). Tre fel i sidan:
+1. **Titelskärmen låg kvar osynlig över hela spelet** (`#titel.borta`), och bergens eviga CSS-animation räknades om i varje bild. Rättat: `display: none` när den tonat bort.
+2. **Upplösningsregleraren jämförde med sin egen takt, inte skärmens** (`glSkalaBild`, sedan 12-10). Blev varannan bild sen (144 → 72) såg 72 ut som skärmens takt: noll sena bilder, ingen åtgärd, fast för alltid. Rättat: den snabbaste takten som setts är skärmens; hjälper inte lägre skärpa godtas den nya takten (60 Hz-skärm, strömspar) i full skärpa.
+3. **Spelet ritades bakom titelskärmen.** Rättat; där lär sig regleraren också skärmens riktiga takt.
+
+Simulerad 144 Hz-skärm, lite för tungt för grafikkortet: före 72 bilder/s med 0 försök att rätta, efter 144 med 94 % skärpa. Inte mätt på hans Mac än (provmiljön saknar grafikkort).
+
 ### Reglerna
+- **Allt som läggs över spelet (titel, meny, panel) ska vara `display: none` när det inte syns.** Opacitet 0 eller `visibility: hidden` räcker inte: animationerna går vidare. Kontroll: `document.getAnimations()` ska vara tom i spelet.
+- Ändras sidan: jämför bildtakten med förra versionen, också när spelets kod är orörd.
 - Ta aldrig bort, byt ut eller förenkla bort något synligt för prestandans skull. Det som inte syns får låta bli att ritas.
 - Allt som står still i världen: **ett element per del**, ritat kring (0, 0), läget i `transform`. Aldrig skärmkoordinater i formen.
 - **Skriv aldrig till en `ELEMENT_ARRAY_BUFFER` medan spelet går.** Rita med `multiDrawArraysWEBGL`.

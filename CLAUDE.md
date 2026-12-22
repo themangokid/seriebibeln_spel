@@ -82,6 +82,7 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - Bara det texten nämner eller det som hör till platsen: inga krukor utan att någon hämtar vatten, inga djur som texten inte ger skäl till (inte åsna eller katt vid Nilen i 2 Mos 2).
 
 ## Bildtakten är löst (2026-12-15) – läs `LOSTA-PROBLEM.md` innan du rör renderingen
+- **2026-12-22** ("Det senaste du gav mig hade mellan 60-70 fps … Vi hade 144fps lätt, innan"): felet satt i sidan runt spelet, inte i spelet – titelskärmen låg kvar osynlig, och upplösningsregleraren tog 72 för skärmens takt (femte orsaken i `LOSTA-PROBLEM.md`). **Bildtakten går före nya funktioner**; det som läggs över spelet ska vara `display: none` när det inte syns. Hans ord om arbetssättet: backa, läs på historiken, gör små ändringar, sabba inte det som fungerar.
 - `main` kör versionen som inte laggade: bygget från `fix/utan-index`, byte för byte samma `spelet.html` som `spelet_9.zip` (144 bilder/s hos användaren). Provet med tre ritlägen är ångrat.
 - Ett element per del med läget i `transform`, aldrig skärmkoordinater i formen. Skriv aldrig till en indexbuffert medan spelet går (Mac/Metal tappar då en hel bild). Ingenting tas bort för prestandans skull.
 - Synprovet tar ~1,7 min (förut 10–20 min: rsvg på en 42 MB SVG; nu rastreras WebGL-bilden i Rust). Kedjan utan ändringar: 0 s. Tabell i `LOSTA-PROBLEM.md`.
