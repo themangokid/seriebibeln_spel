@@ -39,10 +39,12 @@ impl Pose {
 /// Rörelser som tidsfunktioner (t i sekunder, fas 0..1 för cykler)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Klipp { Sta, Ga, Springa, Sitta, SittaMark, Knaboja, Ligga, Befalla, Tala, Be, Rad, Skrika, Vacka, Hoppa, Peka, Ge, Ta, Bara, Ata, Rora, AtaSta, LiggaTillBords, BeLyft, Prostrera, BaraAxel, BaraHuvud,
-    Huka, HukaGa, Krypa, LiggaMage, Sova, Bunden, Stota, Vinka, Simma, Falla, Kasta, Landa, Lyfta }
+    Huka, HukaGa, Krypa, LiggaMage, Sova, Bunden, Stota, Vinka, Simma, Falla, Kasta, Landa, Lyfta,
+    /// på korset: armarna rakt ut åt båda hållen, huvudet sänkt. Korset och blodet ritas av docka::rita
+    Korsfast }
 /// alla rörelser (kontaktarket `verk led`)
-pub const ALLA_KLIPP: [Klipp; 39] = [Klipp::Sta, Klipp::Ga, Klipp::Springa, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Ligga, Klipp::Befalla, Klipp::Tala, Klipp::Be, Klipp::Rad, Klipp::Skrika, Klipp::Vacka, Klipp::Hoppa, Klipp::Peka, Klipp::Ge, Klipp::Ta, Klipp::Bara, Klipp::Ata, Klipp::Rora, Klipp::AtaSta, Klipp::LiggaTillBords, Klipp::BeLyft, Klipp::Prostrera, Klipp::BaraAxel, Klipp::BaraHuvud,
-    Klipp::Huka, Klipp::HukaGa, Klipp::Krypa, Klipp::LiggaMage, Klipp::Sova, Klipp::Bunden, Klipp::Stota, Klipp::Vinka, Klipp::Simma, Klipp::Falla, Klipp::Kasta, Klipp::Landa, Klipp::Lyfta];
+pub const ALLA_KLIPP: [Klipp; 40] = [Klipp::Sta, Klipp::Ga, Klipp::Springa, Klipp::Sitta, Klipp::SittaMark, Klipp::Knaboja, Klipp::Ligga, Klipp::Befalla, Klipp::Tala, Klipp::Be, Klipp::Rad, Klipp::Skrika, Klipp::Vacka, Klipp::Hoppa, Klipp::Peka, Klipp::Ge, Klipp::Ta, Klipp::Bara, Klipp::Ata, Klipp::Rora, Klipp::AtaSta, Klipp::LiggaTillBords, Klipp::BeLyft, Klipp::Prostrera, Klipp::BaraAxel, Klipp::BaraHuvud,
+    Klipp::Huka, Klipp::HukaGa, Klipp::Krypa, Klipp::LiggaMage, Klipp::Sova, Klipp::Bunden, Klipp::Stota, Klipp::Vinka, Klipp::Simma, Klipp::Falla, Klipp::Kasta, Klipp::Landa, Klipp::Lyfta, Klipp::Korsfast];
 
 fn p(arm: [[f32; 3]; 2], ben: [[f32; 3]; 2], kropp: f32, hy: f32) -> Pose { Pose { arm, ben, kropp, hy, planta: true, ..Default::default() } }
 
@@ -96,6 +98,7 @@ pub fn klipp(k: Klipp, t: f32, fas: f32) -> Pose {
         // (i bild från sidan: sitter på marken/bädden, överkroppen lutad bakåt, bakre armen stöder mot underlaget)
         Klipp::LiggaTillBords => { let mut q = p([[30.0 + (t * 2.0).sin().max(0.0) * 25.0, -115.0, 0.0], [-35.0, 5.0, 0.0]], [[85.0, 15.0, 0.0], [80.0, 25.0, 0.0]], -32.0, -84.0); q.hals = 30.0; q.planta = false; q }
         // be stående med lyfta händer och blicken uppåt (1 Tim 2:8, Joh 17:1)
+        Klipp::Korsfast => { let mut q = p([[102.0, 0.0, 0.0], [-102.0, 0.0, 0.0]], [[7.0, 14.0, 42.0], [3.0, 12.0, 42.0]], 0.0, andas * 0.4); q.hals = 26.0 + andas; q.planta = false; q }
         Klipp::BeLyft => { let mut q = p([[155.0, -20.0, 0.0], [125.0, -30.0, 0.0]], [[3.0, 3.0, 0.0], [-3.0, 3.0, 0.0]], -5.0, 0.0); q.hals = -18.0; q }
         // falla ner på sitt ansikte: på knä, överkroppen ner mot marken, armarna framåt på marken
         // (sitter på hälarna, böjer sig fram tills pannan nästan når marken, händerna i marken framför)

@@ -32,7 +32,7 @@ pub fn stall_ut(v: &mut Varld, takter: &[Takt], k: usize, alla: &dyn Fn(Roll) ->
     if let Some(&d) = alla(a).first() { v.flytta(d, v3(DX, 0.0, UTE)); v.aktorer[d].vadar = true; v.aktorer[d].vand = -1.0; }
 }
 /// hur djupt figuren står (m): stranden sluttar, och den som döps sänks ner
-pub fn djup(a: &crate::varld::Aktor) -> f32 { if !a.vadar || !crate::docka::ar_docka(&a.ut) { return 0.0; } ((-13.95 - a.pos.z) / 0.8).clamp(0.0, 1.0) * 0.58 + a.dopp * 1.0 }
+pub fn djup(a: &crate::varld::Aktor) -> f32 { if a.under > 0.01 { return a.under; } if !a.vadar || !crate::docka::ar_docka(&a.ut) { return 0.0; } ((-13.95 - a.pos.z) / 0.8).clamp(0.0, 1.0) * 0.58 + a.dopp * 1.0 }
 impl Spel {
     pub fn borja_dop(&mut self, a: Vec<usize>, b: Vec<usize>, vatten: bool) {
         let Some(&dopare) = a.first() else { return }; let vatten = vatten && crate::varld::i_vatten(self.v.plats, 0.0, -20.0); let v = &mut self.v;

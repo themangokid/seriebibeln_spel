@@ -54,6 +54,10 @@ pub enum H {
     Vanta(Roll), Paus(f32),
     /// sänks ner uppifrån (den lame genom taket, Mark 2:4)
     Firas(Roll),
+    /// bär lindebarnet i famnen (Matt 2:11), stjärnan över Betlehem (Matt 2:2), jorden skakar n s (Matt 27:51)
+    Famn(Roll, bool), Stjarna(bool), Skaka(f32),
+    /// kliver ur båten ut på vattnet (Petrus, Matt 14:29); sjunker till bröstet och dras upp (14:30–31)
+    UtPaVattnet(Roll), Sjunk(Roll, bool),
 }
 
 /// ett alias som är en annan rolls eget namn hör till den rollen ("abraham" står bland Abrams alias, men "Gud sa till
@@ -71,9 +75,9 @@ impl H {
     /// varje roll i handlingen genom `f`
     pub fn byt_roller(&mut self, f: &impl Fn(Roll) -> Roll) {
         match self {
-            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) => *a = f(*a),
+            H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
             H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) => { *a = f(*a); *b = f(*b); }
-            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) => {}
+            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) => {}
         }
     }
 }
@@ -1653,7 +1657,7 @@ fn stall_ut_ovriga(v: &mut Varld, r: &mut Rollista, roller: &[Roll], kap: u32, v
     for &roll in roller {
         if roll.0 < 6 || r.ovriga.iter().any(|o| o.0 == roll) { continue; }
         let info = roll.info();
-        let medlemmar = match info.slag { RollSlag::Person => 1, RollSlag::Grupp => GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == roll).map(|x| x.1)).unwrap_or(4), _ => 0 };
+        let medlemmar = match info.slag { RollSlag::Person => GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == roll).map(|x| x.1)).unwrap_or(1), RollSlag::Grupp => GRUPPSTORLEK.with(|g| g.borrow().iter().find(|x| x.0 == roll).map(|x| x.1)).unwrap_or(4), _ => 0 };
         if medlemmar == 0 { continue; }
         if std::env::var("REGI_SPAR").is_ok() { eprintln!("  ställer ut {} ({medlemmar})", info.namn); }
         let mut aktorer = vec![];

@@ -67,6 +67,9 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // rört sig byts (förut ett enda stycke som skrevs om varje bild när molnen drev)
     s.push_str(DEL);
     if kv > 0.3 && storm < 0.5 { if let Some((x, y, _)) = k.proj(v3(k.pos.x - 60.0, 14.0, -300.0)) { w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#ffd38a" opacity=".9"/>"##, N(x), N(y), N(w_ * 0.035)); } }
+    // stjärnan över Betlehem (Matt 2:2–10)
+    if v.stjarna { if let Some((x, y, _)) = k.proj(v3(k.pos.x + 48.0, 62.0, -300.0)) { let r = w_ * 0.03; let mut d = String::new(); for i in 0..16 { let a = i as f32 * std::f32::consts::PI / 8.0; let l = if i % 2 == 1 { 0.16 } else if i % 4 == 0 { 1.0 } else { 0.45 }; let l = if i == 8 { 2.1 } else { l }; w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(x + a.sin() * r * l), N(y - a.cos() * r * l)); } w!(s, r##"<circle cx="{}" cy="{}" r="{}" fill="#fff3c0" opacity=".28"/><path d="{d}Z" fill="#fff8dc"/>"##, N(x), N(y), N(r * 0.9)); } }
+    s.push_str(DEL);
     // moln: förankrade i världen och drivande med vinden (forankrat::moln) – projektionen ger parallaxen, längst bort först
     let mut molnen = crate::forankrat::moln(k, tq, storm); molnen.sort_by(|a, b| a.1.z.total_cmp(&b.1.z));
     for (i, p, bx, by) in molnen {
@@ -201,10 +204,10 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (i, bl) in v.block.iter().enumerate() { lista.push((block_djup(k, bl), D::Block(i))); }
     if let Some((p, _)) = v.malflagga { lista.push((k.djup(p), D::Flagga)); }
     for (i, f) in v.foremal.iter().enumerate() { if crate::docka::i_handen(v, i) { continue; } lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
-    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
     for &(sort, x, z, st) in &v.textsaker { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
-    { let _ = (); for &(sort, x, z, st) in &v.kuliss { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
+    { let _ = (); for &(sort, x, z, st) in &v.kuliss { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
