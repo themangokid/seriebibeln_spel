@@ -10,7 +10,9 @@ macro_rules! w { ($s:expr, $($a:tt)*) => { let _ = write!($s, $($a)*); } }
 
 /// En bubbla som visas: talarens huvud (skärm), text (hela), visade tecken, stil
 /// `huvud = None`: röst utan kropp (ingen svans). `himmel`: Guds röst – ljus ruta med strålar uppåt, aldrig en gestalt.
-pub struct Bubbla { pub huvud: Option<(f32, f32, f32)>, pub text: String, pub visat: usize, pub mork: bool, pub himmel: bool, pub lage: (f32, f32), pub id: u32 }
+pub struct Bubbla { pub huvud: Option<(f32, f32, f32)>, pub text: String, pub visat: usize, pub mork: bool, pub himmel: bool, pub lage: (f32, f32), pub id: u32,
+    /// ett rop eller skrik (texten säger "ropade", "skrek" …): seriens taggiga ropbubbla (prompt 7, 2026-12-16)
+    pub rop: bool }
 pub struct Textruta { pub text: String, pub visat: usize }
 
 fn klipp_nara(poly: &[V3], zmax: f32) -> Vec<V3> {
@@ -200,6 +202,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     for (i, f) in v.foremal.iter().enumerate() { lista.push((k.djup(f.0) - if f.2.is_some() { 0.06 } else { 0.0 }, D::Foremal(i))); }
     if let Plats::Typ(t) = v.plats { let halv = k.synligt(k.djup(v3(0.0, 0.0, -220.0))) / 2.0 + 30.0; for (sort, x, z, st) in crate::plats::saker(t as usize, k.pos.x - halv, k.pos.x + halv) { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if gl_lage_pa() { forvarm(&mut s, k, &v.kuliss); }
+    for &(sort, x, z, st) in &v.textsaker { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } }
     { let _ = (); for &(sort, x, z, st) in &v.kuliss { if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     if v.regn > 0.0 { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
     for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
@@ -281,11 +284,33 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
             let fs = (0.12 * sc).clamp(9.0, 15.0);
-            let b = serieverk::text::bredd(&a.namn, fs);
             let ty = y - r * 1.2 - fs * 0.45;
+            // namnskylten: rollens namn, eller – för den som byter namn i boken (design/namnbyten.rs) – namnet texten
+            // använder, med det gamla inom parentes efter ett namnbyte. Ett byte är en mjuk övergång (det gamla glider upp
+            // och bleknar, det nya glider upp på plats; ingen överstrykning), vid själva namnbytet med en varm ljusring.
+            let sk = v.skyltar.get(&a.namn);
+            let nu = sk.map(|s| match &s.tillagg { Some(g) => format!("{} ({g})", s.visa), None => s.visa.clone() }).unwrap_or_else(|| a.namn.clone());
+            const BYT: f32 = 0.9;
+            let t_byt = sk.map(|s| v.tid - s.byt_t).unwrap_or(f32::MAX);
+            let forra = sk.and_then(|s| s.forra.clone()).filter(|_| (0.0..BYT).contains(&t_byt));
+            let p = (t_byt / BYT).clamp(0.0, 1.0); let p = p * p * (3.0 - 2.0 * p); // mjuk start och slut
+            let b = serieverk::text::bredd(&nu, fs).max(forra.as_ref().map(|f| serieverk::text::bredd(f, fs) * (1.0 - p)).unwrap_or(0.0));
+            if sk.map(|s| s.ring).unwrap_or(false) && (0.0..1.8).contains(&t_byt) {
+                let q = t_byt / 1.8;
+                w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#ffe9a8" opacity="{}"/>"##, N(x), N(ty - fs * 0.33), N(b / 2.0 + fs * (0.8 + q * 1.4)), N(fs * (1.0 + q * 1.1)), N4(0.35 * (1.0 - q)));
+                w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#ffd75e" stroke-width="{}" opacity="{}"/>"##, N(x), N(ty - fs * 0.33), N(b / 2.0 + fs * (0.5 + q * 1.8)), N(fs * (0.8 + q * 1.4)), N(fs * 0.16), N4(0.8 * (1.0 - q)));
+            }
             w!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#f7f2e4" opacity=".85"/>"##, N(x - b / 2.0 - fs * 0.25), N(ty - fs * 0.95), N(b + fs * 0.5), N(fs * 1.25), N(fs * 0.3));
             let mut t = String::new();
-            textrader(&mut t, &[a.namn.clone()], usize::MAX, x, ty, fs, true, false, "#2a2622");
+            match &forra {
+                Some(f) => {
+                    let mut g = String::new(); textrader(&mut g, &[f.clone()], usize::MAX, x, ty - fs * 0.5 * p, fs, true, false, "#2a2622");
+                    w!(t, r##"<g opacity="{}">{g}</g>"##, N4(1.0 - p));
+                    let mut n = String::new(); textrader(&mut n, &[nu.clone()], usize::MAX, x, ty + fs * 0.5 * (1.0 - p), fs, true, false, "#2a2622");
+                    w!(t, r##"<g opacity="{}">{n}</g>"##, N4(p));
+                }
+                None => textrader(&mut t, &[nu.clone()], usize::MAX, x, ty, fs, true, false, "#2a2622"),
+            }
             s.push_str(&t);
         }
     }
@@ -310,6 +335,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // ---- text ----
     let mut upptaget: Vec<(f32, f32, f32, f32)> = vec![];
     if let Some(r) = ruta { if let Some(b) = rita_textruta(&mut s, r, w_, h_) { upptaget.push(b); } }
+    if v.led_namn.len() > 1 { rita_ledband(&mut s, &v.led_namn, w_, h_); }
     for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     mat(4, &mut t_m);
@@ -409,6 +435,12 @@ pub fn rita_bat(s: &mut String, v: &Varld, k: &Kamera, i: usize, del: u8) {
 }
 
 // ---------------- text (bibeltexten: bokstavskonturer, ryms alltid) ----------------
+/// textstorleken (2026-12-15, C4: "när det passar hade det varit bra om texten kunde vara större … en inställning"):
+/// 1.0 normal, 1.3 stor, 1.6 störst – versrutan och pratbubblorna, i bildpunkter efter fönstrets storlek. En inställning
+/// för hela sidan (spelaren väljer den), därför här och inte per värld.
+static TEXTSKALA: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x3f80_0000);
+pub fn satt_textskala(f: f32) { TEXTSKALA.store(f.clamp(0.8, 2.0).to_bits(), std::sync::atomic::Ordering::Relaxed); }
+pub fn textskala() -> f32 { f32::from_bits(TEXTSKALA.load(std::sync::atomic::Ordering::Relaxed)) }
 fn rader_som_ryms(text: &str, maxb: f32, maxh: f32, fs0: f32) -> (Vec<String>, f32) {
     let mut fs = fs0;
     loop {
@@ -433,18 +465,39 @@ fn textrader(s: &mut String, rader: &[String], visat: usize, x: f32, y0: f32, fs
 }
 fn rita_textruta(s: &mut String, r: &Textruta, w: f32, h: f32) -> Option<(f32, f32, f32, f32)> {
     if r.text.is_empty() { return None; }
-    let fs0 = (w * 0.021).clamp(13.0, 22.0);
-    let (rader, fs) = rader_som_ryms(&r.text, w * 0.62, h * 0.3, fs0);
+    // större text får mer av bilden: bredare och högre ruta, men aldrig mer än 90 % av bredden och halva höjden
+    let ts = textskala();
+    let fs0 = (w * 0.021).clamp(13.0, 22.0) * ts;
+    let (rader, fs) = rader_som_ryms(&r.text, (w * 0.62 * ts.sqrt()).min(w * 0.9), (h * 0.3 * ts).min(h * 0.5), fs0);
     let tw = rader.iter().map(|x| serieverk::text::bredd(x, fs)).fold(0.0, f32::max);
     let (bw, bh) = (tw + fs * 1.4, rader.len() as f32 * fs * 1.2 + fs * 0.8);
+    // 2026-12-16 ("återgå till samma layout på versrutan"): den gamla rutan – ljus, en mörk kontur, Comic Neue kursiv
     w!(s, r##"<rect x="10" y="10" width="{}" height="{}" fill="#fbf1c7" stroke="{KONTUR}" stroke-width="2.4"/>"##, N(bw), N(bh));
     textrader(s, &rader, r.visat, 10.0 + fs * 0.7, 10.0 + fs * 0.4 + fs * 0.95, fs, false, true, KONTUR);
     Some((10.0, 10.0, bw, bh))
 }
+/// Släktledens band längst ner (2026-12-15): hela kedjan i textens ordning, "Abraham – Isak – …"; blir den för lång
+/// syns slutet, med "..." först (bara tecken som finns i glyferna: › och … saknas, då ritas raden inte alls)
+fn rita_ledband(s: &mut String, namn: &[String], w: f32, h: f32) {
+    let fs = (w * 0.016).clamp(11.0, 18.0);
+    let mut fran = 0;
+    // 2026-12-15: "lägg till en not om att det INTE är med i Bibeln … visa tydligt": mörkt band, ljus kursiv och en etikett
+    // först – aldrig samma utseende som bibeltexten (pergament, rak stil)
+    let etikett = "Släktleden – inte bibeltext:";
+    let ew = serieverk::text::bredd(etikett, fs) + fs * 0.8;
+    let rad = |f: usize| -> String { let r = namn[f..].join(" – "); if f > 0 { format!("... – {r}") } else { r } };
+    while fran + 1 < namn.len() && serieverk::text::bredd(&rad(fran), fs) > w - ew - fs * 2.0 { fran += 1; }
+    let text = rad(fran);
+    let bh = fs * 1.8;
+    w!(s, r##"<rect x="0" y="{}" width="{}" height="{}" fill="#1d1712" fill-opacity="0.82"/>"##, N(h - bh), N(w), N(bh));
+    textrader(s, &[etikett.to_string()], usize::MAX, fs * 0.8, h - bh + fs * 1.22, fs, false, false, "#c8a050");
+    textrader(s, &[text], usize::MAX, fs * 0.8 + ew, h - bh + fs * 1.22, fs, false, true, "#efe4cc");
+}
 /// Bubblans storlek (för placeringen): (bredd, höjd, rader, fs)
 pub fn bubbla_matt(text: &str, w: f32, h: f32) -> (f32, f32, Vec<String>, f32) {
-    let fs0 = (w * 0.02).clamp(13.0, 21.0);
-    let (rader, fs) = rader_som_ryms(text, (w * 0.34).min(380.0), h * 0.34, fs0);
+    let ts = textskala();
+    let fs0 = (w * 0.02).clamp(13.0, 21.0) * ts;
+    let (rader, fs) = rader_som_ryms(text, (w * 0.34).min(380.0) * ts.sqrt(), (h * 0.34 * ts).min(h * 0.5), fs0);
     let tw = rader.iter().map(|x| serieverk::text::bredd(x, fs)).fold(0.0, f32::max);
     (tw + fs * 1.8, rader.len() as f32 * fs * 1.2 + fs * 1.0, rader, fs)
 }
@@ -462,7 +515,12 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
     // strålar från rutans överkant: rösten kommer ovanifrån, ingen kropp
     if b.himmel { for i in 0..5 { let sx = x + bw * (0.1 + 0.2 * i as f32); w!(s, r##"<path d="M{} {}L{} {}" stroke="#e8c860" stroke-width="{}" stroke-linecap="round" opacity=".8"/>"##, N(sx), N(y - 3.0), N(sx + (i as f32 - 2.0) * fs * 0.4), N((y - fs * 1.6).max(0.0)), N(fs * 0.18)); } }
     let svans = if b.huvud.is_none() { String::new() } else { format!("M{} {}L{} {}L{} {}Z", N(sx - nx), N(sy - ny), N(tx), N(ty), N(sx + nx), N(sy + ny)) };
-    let kropp = if b.mork {
+    let kropp = if b.rop && !b.mork {
+        // ropbubblan: vit, med korta taggar runt om (seriernas skrik) – lugna repliker har den runda bubblan
+        let mut d = String::new(); let n = 28;
+        for i in 0..n { let a = i as f32 / n as f32 * std::f32::consts::TAU; let r = if i % 2 == 0 { 1.0 } else { 0.9 }; w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(cx + a.cos() * bw * 0.6 * r), N(cy + a.sin() * bh * 0.66 * r)); }
+        d + "Z"
+    } else if b.mork {
         // taggig bubbla för de onda andarnas röst
         let mut d = String::new(); let n = 18;
         for i in 0..n { let a = i as f32 / n as f32 * std::f32::consts::TAU; let r = if i % 2 == 0 { 1.0 } else { 0.86 }; w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(cx + a.cos() * bw * 0.56 * r), N(cy + a.sin() * bh * 0.62 * r)); }

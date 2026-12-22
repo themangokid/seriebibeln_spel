@@ -42,7 +42,9 @@ let regel = |namn: &str| -> Option<(&'static str, &'static str)> {
     }
     None
 };
-let grupp_namn = |n: &str| n.contains(" och ") || n.contains(" m.fl.") || n.starts_with("De ") || ["arna", "erna", "orna", "rna", "ena"].iter().any(|s| n.ends_with(s)) || ["Folket", "Alla", "Männen", "Bröderna"].contains(&n);
+let grupp_namn = |n: &str| n.contains(" och ") || n.contains(" m.fl.") || n.starts_with("De ") || ["arna", "erna", "orna", "rna", "ena"].iter().any(|s| n.ends_with(s)) || ["Folket", "Alla", "Männen", "Bröderna"].contains(&n)
+    // "Israels barn", "Davids män": ett folk eller en skara (2026-12-17; förut en enda man)
+    || n.ends_with(" barn") || n.ends_with(" män");
 
 // platsernas ord (design/platser.rs): en talare som heter som en plats (Jerusalem, Sion i profeterna) är en
 // personifierad röst, ingen man som står i bild
@@ -102,6 +104,54 @@ for p in personer::PERSONER {
     if a.is_empty() || !p.alias.iter().any(|x| NT.contains(&x.1)) { continue; }
     let (slag, besk) = if p.utseende == "gudsljus" { ("Rost", "röst".to_string()) } else { ("Person", p.utseende.to_string()) };
     ut.push(R { namn: p.id.to_string(), slag: slag.into(), besk, alias: a, repl: 0, kon: String::new(), en: BTreeSet::new() });
+}
+
+// folken som texten låter handla men som aldrig talar ("ammoniterna", "amalekiterna", "israeliterna"): en grupp var, så att
+// regissören har någon att rikta striden mot (2026-12-17, "kör vidare"). Ur hela bibeltexten: ord i bestämd form plural på
+// -iterna/-eerna/-éerna/-ierna, minst tio gånger. Samma ord med eller utan accent är samma folk: då blir det ett alias till den
+// roll som redan finns (fariseerna → Fariséerna), aldrig en ny figur.
+{
+    let utan_accent = |s: &str| s.replace('é', "e");
+    let mut antal: BTreeMap<String, u32> = BTreeMap::new();
+    for l in lines("../../bibel/data/verser.tsv")? {
+        let Some(t) = l.splitn(4, '\t').nth(3) else { continue };
+        for w in t.to_lowercase().split(|c: char| !c.is_alphabetic()) {
+            if w.len() > 7 && ["iterna", "eerna", "éerna", "ierna"].iter().any(|s| w.ends_with(s)) { *antal.entry(w.to_string()).or_default() += 1; }
+        }
+    }
+    for (w, n) in antal.iter().filter(|(_, n)| **n >= 10) {
+        if let Some(r) = ut.iter_mut().find(|r| r.alias.iter().any(|a| utan_accent(a) == utan_accent(w)) || utan_accent(&r.namn.to_lowercase()) == utan_accent(w)) {
+            if !r.alias.contains(w) { r.alias.push(w.clone()); }
+            continue;
+        }
+        // "israeliterna" är samma folk som "Israels barn", som redan talar
+        let stam = ["iterna", "éerna", "eerna", "ierna"].iter().find_map(|s| w.strip_suffix(s)).unwrap_or(w).to_string();
+        if let Some(r) = ut.iter_mut().find(|r| r.slag == "Grupp" && r.alias.iter().any(|a| *a == format!("{stam}s barn"))) { r.alias.push(w.clone()); continue; }
+        let mut namn = w.clone(); namn.replace_range(0..1, &w[0..1].to_uppercase());
+        ut.push(R { namn, slag: "Grupp".into(), besk: "man".into(), alias: vec![w.clone()], repl: 0, kon: String::new(), en: BTreeSet::new() });
+        let _ = n;
+    }
+    // "Ammons barn", "Israels män", "Gads barn": ett namn i genitiv + barn/män, med stor bokstav i texten, minst tio gånger.
+    // Finns folket redan på -iterna (Ammon → ammoniterna, Ruben → rubeniterna) blir frasen ett alias till den rollen.
+    let mut fraser: BTreeMap<String, u32> = BTreeMap::new();
+    for l in lines("../../bibel/data/verser.tsv")? {
+        let Some(t) = l.splitn(4, '\t').nth(3) else { continue };
+        let ord: Vec<&str> = t.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).collect();
+        for w in ord.windows(2) {
+            if (w[1] == "barn" || w[1] == "män") && w[0].len() > 3 && w[0].ends_with('s') && w[0].chars().next().map(|c| c.is_uppercase()).unwrap_or(false) && !matches!(w[0], "Guds" | "Herrens" | "Jesu") {
+                *fraser.entry(format!("{} {}", w[0].to_lowercase(), w[1])).or_default() += 1;
+            }
+        }
+    }
+    for (fras, _) in fraser.iter().filter(|(_, n)| **n >= 10) {
+        let stam = fras.split(' ').next().unwrap().trim_end_matches('s').to_string();
+        if ut.iter().any(|r| r.alias.contains(fras)) { continue; }
+        if let Some(r) = ut.iter_mut().find(|r| r.slag == "Grupp" && r.alias.iter().any(|a| a.starts_with(&stam) && (a.ends_with("iterna") || a.ends_with("eerna") || a.ends_with("ierna")))) {
+            r.alias.push(fras.clone()); continue;
+        }
+        let mut namn = fras.clone(); namn.replace_range(0..1, &fras[0..1].to_uppercase());
+        ut.push(R { namn, slag: "Grupp".into(), besk: "man".into(), alias: vec![fras.clone()], repl: 0, kon: String::new(), en: BTreeSet::new() });
+    }
 }
 
 // ---- Rust ----

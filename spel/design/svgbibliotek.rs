@@ -36,6 +36,12 @@ pub const BILDER: &[Bild] = &[
     b("örn", &["fluent:eagle", "noto:eagle"], 80.0, false, None),
     b("orm2", &["fluent:snake", "noto:snake"], 40.0, false, None),
     b("groda", &["fluent:frog", "noto:frog"], 12.0, false, None),
+    // tredje omgången (2026-12-15, ikoner som syns i flest scener): helfigurer; lejon, varg och björn finns bara som ansikten
+    b("häst", &["fluent:horse", "noto:horse"], 160.0, false, None),
+    b("hund", &["fluent:dog", "noto:dog"], 55.0, false, None),
+    b("svin", &["fluent:pig", "noto:pig"], 70.0, false, None),
+    b("tupp", &["fluent:rooster", "noto:rooster"], 40.0, false, None),
+    b("rulle", &["fluent:scroll", "noto:scroll"], 30.0, false, None),
     // växter och saker
     b("lotus", &["fluent:lotus", "noto:lotus"], 45.0, false, None),
     b("amfora", &["fluent:amphora", "noto:amphora"], 70.0, false, None),

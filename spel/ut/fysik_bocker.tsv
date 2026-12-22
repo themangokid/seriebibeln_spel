@@ -1,67 +1,67 @@
 bok	datum	kod	takter	fel	sekunder	forsta_fel	feltyper
-GEN	2026-12-14 23:39	81cb57c5	1533	0	16		{}
-EXO	2026-12-14 23:51	8206daad	1213	0	13		{}
-LEV	2026-12-14 23:51	8206daad	859	0	3		{}
-NUM	2026-12-15 00:43	8b7197cb	1288	1	20	Fjärde Moseboken 22:28 93: Åsnan talar men finns inte i scenen	{"Åsnan talar men finns inte i scenen": 1}
-DEU	2026-12-15 00:43	8b7197cb	959	0	1		{}
-JOS	2026-12-15 00:46	8b7197cb	658	0	7		{}
-JDG	2026-12-15 00:46	8b7197cb	618	0	6		{}
-RUT	2026-12-10 08:58	fbba61a5	85	0	1		{}
-1SA	2026-12-10 08:58	fbba61a5	811	1	8	Första Samuelsboken 28:7 261: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
-2SA	2026-12-14 23:39	81cb57c5	695	0	4		{}
-1KI	2026-12-10 08:59	fbba61a5	817	1	9	Första Kungaboken 2:26 413: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
-2KI	2026-12-14 23:49	415af205	719	1	8	Andra Kungaboken 10:25 421: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
-1CH	2026-12-10 08:59	fbba61a5	942	0	11		{}
-2CH	2026-12-10 09:02	5d2b3d5d	821	0	11		{}
-EZR	2026-12-10 09:02	5d2b3d5d	280	0	4		{}
-NEH	2026-12-10 09:02	5d2b3d5d	406	0	4		{}
-EST	2026-12-10 09:02	5d2b3d5d	167	0	2		{}
-JOB	2026-12-10 09:10	abca14df	1070	0	1		{}
-PSA	2026-12-10 09:10	abca14df	2527	0	18		{}
-PRO	2026-12-14 23:49	415af205	915	0	5		{}
-ECC	2026-12-10 09:10	abca14df	222	0	0		{}
-SNG	2026-12-10 09:10	abca14df	117	0	0		{}
-ISA	2026-12-10 10:20	ab73466d	1292	0	8		{}
-JER	2026-12-10 10:20	ab73466d	1364	0	14		{}
-LAM	2026-12-10 10:20	ab73466d	154	0	1		{}
-EZK	2026-12-10 10:20	ab73466d	1273	0	3		{}
-DAN	2026-12-14 22:16	a0ad37ed	357	0	4		{}
-HOS	2026-12-14 22:16	a0ad37ed	197	0	0		{}
-JOL	2026-12-14 22:16	a0ad37ed	73	0	1		{}
-AMO	2026-12-14 22:16	a0ad37ed	146	0	0		{}
-OBA	2026-12-14 22:18	a0ad37ed	21	0	0		{}
-JON	2026-12-14 22:18	a0ad37ed	48	0	0		{}
-MIC	2026-12-14 22:18	a0ad37ed	105	0	1		{}
-NAM	2026-12-14 22:18	a0ad37ed	47	0	0		{}
-HAB	2026-12-14 22:19	a0ad37ed	56	0	0		{}
-ZEP	2026-12-14 22:19	a0ad37ed	53	0	0		{}
-HAG	2026-12-14 22:19	a0ad37ed	38	0	0		{}
-ZEC	2026-12-14 22:19	a0ad37ed	211	0	1		{}
-MAL	2026-12-14 22:41	81cb57c5	55	0	0		{}
-MAT	2026-12-10 08:58	fbba61a5	1071	1	4	Matteus Evangelium 9:3 89: Matteus är 2.2 gånger så stor som talaren (vid 5.2,0.6, kamera 8.9,2.6,20.6, talare 9.1,-23.7)	{"Matteus är ": 1}
-MRK	2026-12-10 08:58	fbba61a5	678	1	5	Markus Evangelium 6:50 165: Folket är 2.5 gånger så stor som talaren (vid 3.0,-2.6, kamera 6.5,2.7,14.9, talare 3.9,-28.7)	{"Folket är ": 1}
-LUK	2026-12-10 08:59	fbba61a5	1151	0	8		{}
-JHN	2026-12-14 22:41	81cb57c5	879	0	4		{}
-ACT	2026-12-10 08:59	fbba61a5	1007	0	10		{}
-ROM	2026-12-14 22:41	81cb57c5	433	0	1		{}
-1CO	2026-12-14 22:41	81cb57c5	437	0	1		{}
-2CO	2026-12-14 22:57	81cb57c5	256	0	0		{}
-GAL	2026-12-14 22:57	81cb57c5	149	0	0		{}
-EPH	2026-12-14 22:57	81cb57c5	155	0	0		{}
-PHP	2026-12-14 22:57	81cb57c5	104	0	0		{}
-COL	2026-12-14 23:37	81cb57c5	95	0	0		{}
-1TH	2026-12-14 23:37	81cb57c5	89	0	0		{}
-2TH	2026-12-14 23:37	81cb57c5	47	0	0		{}
-1TI	2026-12-14 23:37	81cb57c5	113	0	0		{}
-2TI	2026-12-14 23:39	81cb57c5	83	0	0		{}
-TIT	2026-12-14 23:39	81cb57c5	46	0	0		{}
-PHM	2026-12-14 23:49	415af205	25	0	0		{}
-HEB	2026-12-14 23:49	415af205	303	0	16		{}
-JAS	2026-12-14 23:51	8206daad	108	0	0		{}
-1PE	2026-12-14 23:51	8206daad	105	0	1		{}
-2PE	2026-12-15 00:43	8b7197cb	61	0	0		{}
-1JN	2026-12-15 00:43	8b7197cb	105	0	0		{}
-2JN	2026-12-15 00:46	8b7197cb	13	0	0		{}
-3JN	2026-12-15 00:46	8b7197cb	15	0	0		{}
-JUD	2026-12-10 08:50	bf19262e	25	0	0		{}
-REV	2026-12-10 08:50	bf19262e	405	1	1	Uppenbarelseboken 8:13 141: Örnen talar men finns inte i scenen	{"Örnen talar men finns inte i scenen": 1}
+GEN	2026-12-16 00:02	3c88f93b	1533	1	11	Första Moseboken 46:20 49: Han m.fl. står på y=1.32, marken 0.00	{"Han m.fl. står på y=": 1}
+EXO	2026-12-16 00:11	3c88f93b	1213	0	11		{}
+LEV	2026-12-16 00:11	3c88f93b	859	0	5		{}
+NUM	2026-12-16 00:49	3c88f93b	1288	1	22	Fjärde Moseboken 22:28 93: Åsnan talar men finns inte i scenen	{"Åsnan talar men finns inte i scenen": 1}
+DEU	2026-12-16 00:49	3c88f93b	959	0	2		{}
+JOS	2026-12-16 01:16	8977b73b	658	0	6		{}
+JDG	2026-12-16 01:16	8977b73b	618	0	6		{}
+RUT	2026-12-16 06:18	8977b73b	85	0	1		{}
+1SA	2026-12-16 06:18	8977b73b	811	1	9	Första Samuelsboken 28:7 261: talaren Saul utanför bild	{"talaren Saul utanför bild": 1}
+2SA	2026-12-16 00:02	3c88f93b	695	0	4		{}
+1KI	2026-12-16 08:04	8977b73b	817	1	10	Första Kungaboken 2:26 413: talaren Salomo utanför bild	{"talaren Salomo utanför bild": 1}
+2KI	2026-12-16 00:06	3c88f93b	719	1	8	Andra Kungaboken 10:25 421: talaren Jehu utanför bild	{"talaren Jehu utanför bild": 1}
+1CH	2026-12-16 08:04	8977b73b	942	0	21		{}
+2CH	2026-12-15 12:09	0b3a1716	821	0	26		{}
+EZR	2026-12-15 12:09	0b3a1716	280	0	7		{}
+NEH	2026-12-15 13:08	6abe75f2	406	0	5		{}
+EST	2026-12-15 13:08	6abe75f2	167	0	3		{}
+JOB	2026-12-15 13:08	6abe75f2	1070	0	1		{}
+PSA	2026-12-15 13:08	6abe75f2	2527	0	21		{}
+PRO	2026-12-16 00:06	3c88f93b	915	0	9		{}
+ECC	2026-12-15 13:35	2954ff0e	222	0	0		{}
+SNG	2026-12-15 13:35	2954ff0e	117	0	0		{}
+ISA	2026-12-15 13:35	2954ff0e	1292	0	5		{}
+JER	2026-12-15 13:35	2954ff0e	1364	0	9		{}
+LAM	2026-12-15 13:57	8c97cc44	154	0	1		{}
+EZK	2026-12-15 13:57	8c97cc44	1273	0	1		{}
+DAN	2026-12-15 13:57	8c97cc44	357	0	3		{}
+HOS	2026-12-15 13:57	8c97cc44	197	0	0		{}
+JOL	2026-12-15 22:44	bd12ceb7	73	0	1		{}
+AMO	2026-12-15 22:44	bd12ceb7	146	0	1		{}
+OBA	2026-12-15 22:44	bd12ceb7	21	0	0		{}
+JON	2026-12-15 22:44	bd12ceb7	48	0	0		{}
+MIC	2026-12-15 22:48	bd12ceb7	105	0	1		{}
+NAM	2026-12-15 22:48	bd12ceb7	47	0	0		{}
+HAB	2026-12-15 22:48	bd12ceb7	56	0	0		{}
+ZEP	2026-12-15 22:48	bd12ceb7	53	0	0		{}
+HAG	2026-12-15 22:59	bd12ceb7	38	0	0		{}
+ZEC	2026-12-15 22:59	bd12ceb7	211	0	2		{}
+MAL	2026-12-15 22:59	bd12ceb7	55	0	0		{}
+MAT	2026-12-15 11:53	06cc2afe	1071	1	7	Matteus Evangelium 9:3 89: Matteus är 2.2 gånger så stor som talaren (vid 5.2,0.6, kamera 8.9,2.6,20.6, talare 9.1,-23.7)	{"Matteus är ": 1}
+MRK	2026-12-15 11:53	06cc2afe	678	1	10	Markus Evangelium 6:50 165: Folket är 2.5 gånger så stor som talaren (vid 3.0,-2.6, kamera 6.5,2.7,14.9, talare 3.9,-28.7)	{"Folket är ": 1}
+LUK	2026-12-15 12:09	0b3a1716	1151	0	19		{}
+JHN	2026-12-15 22:59	bd12ceb7	879	0	8		{}
+ACT	2026-12-15 12:09	0b3a1716	1007	0	15		{}
+ROM	2026-12-15 23:13	6cf60da6	433	0	1		{}
+1CO	2026-12-15 23:13	6cf60da6	437	0	1		{}
+2CO	2026-12-15 23:13	6cf60da6	256	0	1		{}
+GAL	2026-12-15 23:13	6cf60da6	149	0	0		{}
+EPH	2026-12-15 23:56	3c88f93b	155	0	0		{}
+PHP	2026-12-15 23:56	3c88f93b	104	0	0		{}
+COL	2026-12-15 23:56	3c88f93b	95	0	0		{}
+1TH	2026-12-15 23:56	3c88f93b	89	0	0		{}
+2TH	2026-12-16 00:02	3c88f93b	47	0	0		{}
+1TI	2026-12-16 00:02	3c88f93b	113	0	0		{}
+2TI	2026-12-16 00:06	3c88f93b	83	0	0		{}
+TIT	2026-12-16 00:06	3c88f93b	46	0	0		{}
+PHM	2026-12-16 00:11	3c88f93b	25	0	0		{}
+HEB	2026-12-16 00:11	3c88f93b	303	0	14		{}
+JAS	2026-12-16 00:49	3c88f93b	108	0	0		{}
+1PE	2026-12-16 00:49	3c88f93b	105	0	1		{}
+2PE	2026-12-16 01:16	8977b73b	61	0	0		{}
+1JN	2026-12-16 01:16	8977b73b	105	0	0		{}
+2JN	2026-12-16 06:18	8977b73b	13	0	0		{}
+3JN	2026-12-16 06:18	8977b73b	15	0	0		{}
+JUD	2026-12-16 08:04	8977b73b	25	0	0		{}
+REV	2026-12-16 08:04	8977b73b	405	1	2	Uppenbarelseboken 8:13 141: Örnen talar men finns inte i scenen	{"Örnen talar men finns inte i scenen": 1}

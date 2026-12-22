@@ -43,6 +43,8 @@ pub fn utseende_ur(besk: &str, namn: &str) -> Option<Utseende> {
         let ord: Vec<&str> = d.split_whitespace().collect();
         match ord.as_slice() {
             ["skägg"] => u.skagg = true,
+            // "ung": en pojke eller ung man (Isak i 1 Mos 22) – yngre ansikte
+            ["ung"] => u.alder = 0.12,
             ["långt", "hår"] => u.frisyr = Frisyr::Lang,
             ["lockigt", "hår"] => u.frisyr = Frisyr::Lockig,
             ["vilt", "hår"] => u.frisyr = Frisyr::Vild,

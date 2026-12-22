@@ -74,7 +74,7 @@ Session 6 – hela Bibeln (generella program)          ████████�
 - [x] Spärrhake mot Markus-antaganden i kedjan (dev/checks/markusfritt.rs)
 - [x] Stående anvisningar och logg (CLAUDE.md, LOGG.md), dokumentkontroll
 - [x] Fysik för hela böcker i rotation i kedjan (dev/fysik.rs, 4 per körning)
-- [x] Spelet i webbläsaren: alla 66 böcker, manus per bok laddas vid val (verk manus, ut/manus/, dev/sida.rs i Chrome)
+- [x] Spelet i webbläsaren: alla 66 böcker, alla i en enda fil, packas upp vid val (dev/sida.rs och dev/titel.rs i Chrome)
 - [x] 1 Mos 1 (skapelsen): inga människor i bild före 1:27 (seriens plan styr vilka som är med)
 - [x] Seriens plan används: plats, tid och vilka som är i bild per vers (src/manus.rs, design/serieplats.rs)
 - [ ] Seriens handlingar ("handling: Eva ger Adam") i spelet
@@ -89,7 +89,7 @@ ordalydelsen oförändrad (NT, alla verser)    ███████████
 repliker som talardatan har och som visas    ████████████████████  99 %   (35 av 3508 saknas)
 regissörens talare = datans (Jesus/annan)    ████████████████████  98 %
 regissörens talare = datans (exakt roll)     ████████████████████  99 %
-subjektsupplösningen ensam                   ████████████░░░░░░░░  59 %   (utan talardata: "han", namn, rollord)
+subjektsupplösningen ensam                   █████████████░░░░░░░  63 %   (utan talardata: "han", namn, rollord)
 Markus spelat: repliker som visas helt       ████████████████████ 100 %   (416/416, 678 takter, 0 fel)
 ```
 
@@ -98,7 +98,7 @@ Markus spelat: repliker som visas helt       ███████████�
 ```
 regin genom alla böcker utan panik           ████████████████████ 100 %   (66 böcker, 31170 takter, panik 0)
 Jesus bara i hans egna texter                ████████████████████ 100 %   (Jesus i GT: 0 takter)
-hela böcker fysikprovade utan fel            ██████████████████░░  89 %   (66 provade, 59 utan fel; ut/fysik_bocker.tsv)
+hela böcker fysikprovade utan fel            ████████████████░░░░  82 %   (66 provade, 54 utan fel; ut/fysik_bocker.tsv)
 ```
 
 ## Förståelse av orden
@@ -107,7 +107,7 @@ hela böcker fysikprovade utan fel            ███████████�
 kända ord, NT berättelse                     ███████████████░░░░░  73 %
 kända ord, GT                                ██████████████░░░░░░  68 %
 berättande verser med någon handling         █████████████████░░░  86 %
-berättande verser med kroppslig handling     █████████░░░░░░░░░░░  46 %
+berättande verser med kroppslig handling     █████████░░░░░░░░░░░  47 %
 brevverser med kroppslig handling            ░░░░░░░░░░░░░░░░░░░░   0 %   (brev är författarens röst)
 berättande verser med känd plats             ██████████████░░░░░░  70 %
 ```

@@ -81,7 +81,7 @@ fn main() {
             loop {
                 s.tick(spel::DT, false);
                 let b = s.rita_platt(spel::DT);
-                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}", n / var, s.rubrik(), s.v.plats); }
+                if n % var == 0 { std::fs::write(format!("/tmp/scen-{:03}.svg", n / var), format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>{defs}</defs>{b}</svg>"#)).unwrap(); println!("{:03} {} {:?}{}{}{}", n / var, s.rubrik(), s.v.plats, { let mut k: Vec<String> = s.v.skyltar.iter().map(|(r, x)| format!("{r}={}{}", x.visa, x.tillagg.as_ref().map(|g| format!(" ({g})")).unwrap_or_default())).collect(); k.sort(); if k.is_empty() { String::new() } else { format!(" | {}", k.join("; ")) } }, { let mut m: std::collections::BTreeMap<&str, usize> = Default::default(); for t in &s.v.textsaker { *m.entry(t.0).or_default() += 1; } if m.is_empty() { String::new() } else { format!(" || {}", m.iter().map(|(s, n)| format!("{s}×{n}")).collect::<Vec<_>>().join(" ")) } }, if std::env::var("FIGURER").is_err() { String::new() } else { let mut f: Vec<&str> = s.v.aktorer.iter().filter(|a| a.synlig && a.slag == spel::varld::Slag::Person).map(|a| a.namn.as_str()).collect(); f.sort(); f.dedup(); format!(" ## {}", f.join(", ")) }); }
                 n += 1;
                 if s.klar() { if s.k + 1 >= s.takter.len() { break; } s.nasta(); }
                 if n > 60 * 600 { break; }
@@ -223,7 +223,9 @@ fn main() {
                     // banorna ur text ("taken"): först fram till stenarnas rad, sedan åt höger; står man still mot ett block hoppar man ur huk
                     let hopp = m.namn == "taken";
                     let mal = if hopp { if fas == 0 && ((p - v3(n.start.x + 2.4, 0.0, -3.2)).plan().len() < 0.5 || (p.z + 3.2).abs() < 0.3) { fas = 1; } if fas == 0 { v3(n.start.x + 2.4, 0.0, -3.2) } else if p.y < 2.0 { v3(mal.x, 0.0, -3.2) } else { mal } } else { mal };
-                    let mal = if m.bygge && bar { if fas < 3 && (p - vag[fas]).plan().len() < 0.35 && (fas < 2 || p.y > 2.3) { fas += 1; } if fas < 3 { vag[fas] } else { mal } } else { mal };
+                    // framme vid en etapp: inom 0,45 m – tangenterna släpps redan inom 0,3 m per axel (upp till 0,42 m snett), så med
+                    // 0,35 m stod figuren still uppe på taket 0,4 m från etappen (2026-12-16: "klätterfelet" var provets, inte fysikens)
+                    let mal = if m.bygge && bar { if fas < 3 && (p - vag[fas]).plan().len() < 0.45 && (fas < 2 || p.y > 2.3) { fas += 1; } if fas < 3 { vag[fas] } else { mal } } else { mal };
                     let d = mal - p;
                     let mut tangent = if m.vakter { HUKA } else { 0 };
                     if (hopp && fas == 1) || (m.bygge && fas == 2) { let a = &s.v.aktorer[du]; if a.mark && (p.x - forra_x).abs() < 0.004 && d.x > 0.5 { fast += 1; } else { fast = 0; } forra_x = p.x; if fast > 8 { tangent |= HUKA | HOPPA | HOGER; fast = 0; hall = 40; } }
@@ -564,7 +566,9 @@ fn main() {
                         Hur::Tathet(l, _, h) => { let (za, zb) = sakernas_z_for(t, r.sort); let ha = (6000.0 - 14.0) * (zb - za) / 10_000.0; let d = n / ha; (format!("{l:.0}–{h:.0} /ha"), format!("{d:.0} /ha"), d >= l * 0.85 && d <= h * 1.15) }
                         Hur::Antal(l, _, h) => (format!("{l}–{h} st"), format!("{n:.0} st"), n >= l as f32 && n <= h as f32),
                         Hur::Rad(steg) => (format!("var {steg} m"), format!("{n:.0} st"), n > 0.0),
-                        Hur::Fast(x, z) => (format!("vid ({x}, {z})"), format!("{n:.0} st"), n <= 1.0),
+                        // en fast placering: precis en av sorten vid sin plats (förut jämfördes alla av sorten med 1 – två
+                        // avsiktliga lerhus vid Nilen gav fel, som pipefail avslöjade 2026-12-15)
+                        Hur::Fast(x, z) => { let vid = alla.iter().filter(|s| s.0 == r.sort && (s.1 - x).abs() < 1.5 && (s.2 - z).abs() < 1.5).count(); (format!("vid ({x}, {z})"), format!("{vid} st där"), vid == 1) }
                     };
                     println!("{:<13} {:<12} {:>22} {:>9} {} {}", t.namn, r.sort, rimligt, placerat, if ok { " " } else { "!" }, r.kalla.chars().take(70).collect::<String>());
                     if !ok { fel.push(format!("{} {}: {placerat}, rimligt {rimligt}", t.namn, r.sort)); }

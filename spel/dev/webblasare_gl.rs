@@ -15,17 +15,29 @@ fn http_get(port: u16, vag: &str) -> Option<String> {
     t.split_once("\r\n\r\n").map(|x| x.1.to_string())
 }
 
+/// provens egna Chrome-profiler (/tmp/chrome-cdp-PROCESS-PORT) tas bort när provet som gjorde dem inte längre kör
+fn stada_profiler() {
+    for p in std::fs::read_dir("/tmp").into_iter().flatten().flatten() {
+        let namn = p.file_name().to_string_lossy().to_string();
+        let Some(rest) = namn.strip_prefix("chrome-cdp-") else { continue };
+        let pid = rest.split('-').next().unwrap_or("");
+        if !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit()) && !std::path::Path::new(&format!("/proc/{pid}")).exists() { let _ = std::fs::remove_dir_all(p.path()); }
+    }
+}
 impl Flik {
     /// startar Chrome med sidan (fil eller fil?fråga), w × h bildpunkter
     pub fn oppna(sida: &str, w: u32, h: u32) -> Result<Flik, String> {
         let (fil, fraga) = sida.split_once('?').map(|(a, b)| (a, format!("?{b}"))).unwrap_or((sida, String::new()));
         let abs = std::fs::canonicalize(fil).map_err(|e| format!("{fil}: {e}"))?;
-        let port = 9300 + (std::process::id() % 600) as u16;
-        let profil = format!("/tmp/chrome-cdp-{port}");
-        let chrome = std::process::Command::new("google-chrome")
-            .args(["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox", "--hide-scrollbars", &format!("--window-size={w},{h}"),
+        // en ledig port och en egen profil per flik (2026-12-21): porten räknades ur processnumret, och två prov kunde få samma –
+        // då styrde det ena provet det andras Chrome. setpriv: Chrome dör med provet, också när ett prov avslutas utan att städa
+        let port = std::net::TcpListener::bind(("127.0.0.1", 0)).and_then(|l| l.local_addr()).map_err(|e| e.to_string())?.port();
+        stada_profiler();
+        let profil = format!("/tmp/chrome-cdp-{}-{port}", std::process::id());
+        let chrome = std::process::Command::new("setpriv")
+            .args(["--pdeathsig", "KILL", "google-chrome", "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox", "--hide-scrollbars", &format!("--window-size={w},{h}"),
                    &format!("--remote-debugging-port={port}"), &format!("--user-data-dir={profil}"), &format!("file://{}{fraga}", abs.display())])
-            .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map_err(|e| format!("google-chrome: {e}"))?;
+            .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map_err(|e| format!("setpriv google-chrome: {e}"))?;
         let start = std::time::Instant::now();
         let ws_url = loop {
             if let Some(lista) = http_get(port, "/json/list") {
@@ -42,7 +54,7 @@ impl Flik {
         f.anrop("Runtime.enable", serde_json::json!({}))?;
         Ok(f)
     }
-    fn anrop(&mut self, metod: &str, param: serde_json::Value) -> Result<serde_json::Value, String> {
+    pub fn anrop(&mut self, metod: &str, param: serde_json::Value) -> Result<serde_json::Value, String> {
         self.id += 1; let id = self.id;
         self.ws.send(tungstenite::Message::text(serde_json::json!({"id": id, "method": metod, "params": param}).to_string())).map_err(|e| e.to_string())?;
         loop {

@@ -1,0 +1,1365 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
+1	1	1	äng	P planens platssort		-	dag	P	Jeremia,Prästerna,Josia,Juda	P							ort_saknas
+1	2	1												GaTill(Prästerna,Israel,1.8,false)	T0 P0 D0 G1		ort_saknas
+1	3	1															ort_saknas
+1	4	1												GaTill(Prästerna,Israel,1.8,false) Vand(Prästerna,Israel)	T0 P0 D0 G2		ort_saknas
+1	5	1									Gud						ort_saknas
+1	6	1												Vand(Jeremia,Israel)			ort_saknas,subjekt_rattat
+1	7	1									Gud						ort_saknas
+1	8	1									Gud						ort_saknas
+1	9	1									Gud						ort_saknas
+1	10	1									Gud						ort_saknas
+1	11	1									Gud						ort_saknas
+1	12	1									Gud						ort_saknas
+1	13	1									Gud						ort_saknas
+1	14	1									Gud						ort_saknas
+1	15	1									Gud						ort_saknas
+1	16	1									Gud						ort_saknas
+1	17	1									Gud						ort_saknas
+1	18	1									Gud						ort_saknas
+1	19	1									Gud						ort_saknas
+2	1	2	öken	P planens platssort byts		-	dag	P	Prästerna,Israel,Herdarna,Israels barn	P				Vand(Gud,Israel)	T0 P0 D0 G2		ort_saknas
+2	2	2									Gud			Vand(Gud,Israel) Over(Gud,Some(Tala))	T0 P0 D2 G0		ort_saknas
+2	3	2									Gud						ort_saknas
+2	4	2												Vand(Gud,Israel)	T0 P0 D0 G1		ort_saknas
+2	5	2									Gud						ort_saknas
+2	6	2									Gud						ort_saknas
+2	7	2									Gud						ort_saknas
+2	8	2									Gud						ort_saknas
+2	9	2									Gud						ort_saknas
+2	10	2									Gud						ort_saknas
+2	11	2									Gud						ort_saknas
+2	12	2									Gud						ort_saknas
+2	13	2									Gud						ort_saknas
+2	14	2									Gud						ort_saknas
+2	15	2									Gud						ort_saknas
+2	16	2									Gud						ort_saknas
+2	17	2									Gud						ort_saknas
+2	18	2									Gud						ort_saknas
+2	19	2									Gud						ort_saknas
+2	20	2									Gud						ort_saknas
+2	21	2									Gud						ort_saknas
+2	22	2									Gud						ort_saknas
+2	23	2									Gud						ort_saknas
+2	24	2									Gud						ort_saknas
+2	25	2									Gud						ort_saknas
+2	26	2									Gud						ort_saknas
+2	27	2									Gud,Någon			Vand(Gud,Israel)	T0 P0 D1 G0		ort_saknas
+2	28	2									Gud						ort_saknas
+2	29	2									Gud						ort_saknas
+2	30	2									Gud						ort_saknas
+2	31	2									Gud						ort_saknas
+2	32	2									Gud						ort_saknas
+2	33	2									Gud						ort_saknas
+2	34	2									Gud						ort_saknas
+2	35	2									Gud						ort_saknas
+2	36	2									Gud						ort_saknas
+2	37	2									Gud						ort_saknas
+3	1	2									Gud			Vand(Gud,Israel)	T0 P0 D1 G0		ort_saknas
+3	2	2									Gud						ort_saknas
+3	3	2									Gud						ort_saknas
+3	4	2									Någon						ort_saknas
+3	5	2									Gud						ort_saknas
+3	6	2									Gud						ort_saknas
+3	7	2									Gud						ort_saknas
+3	8	2									Gud						ort_saknas
+3	9	2									Gud						ort_saknas
+3	10	2									Gud						ort_saknas
+3	11	2									Gud						ort_saknas
+3	12	2									Gud			Vand(Gud,Israel)	T0 P0 D2 G0		ort_saknas
+3	13	2									Gud						ort_saknas
+3	14	2									Gud						ort_saknas
+3	15	2									Gud						ort_saknas
+3	16	2									Gud						ort_saknas
+3	17	2									Gud						ort_saknas
+3	18	2									Gud						ort_saknas
+3	19	2									Någon						ort_saknas
+3	20	2									Gud						ort_saknas
+3	21	2									Gud						ort_saknas
+3	22	2									Israel						ort_saknas
+3	23	2									Israel						ort_saknas
+3	24	2									Israel						ort_saknas
+3	25	2									Israel						ort_saknas
+4	1	3	stad	P planens platssort byts		-	dag	P	Juda,Folket,Jeremia,Sions dotter,Prästerna	P	Gud						ort_saknas
+4	2	3									Gud						ort_saknas
+4	3	3									Gud						ort_saknas
+4	4	3									Gud						ort_saknas
+4	5	3									Gud,Folket,Jeremia			Vand(Gud,Israel) Over(Folket,Some(Skrika))	T0 P0 D2 G0		ort_saknas
+4	6	3									Gud						ort_saknas
+4	7	3									Gud						ort_saknas
+4	8	3									Gud						ort_saknas
+4	9	3									Gud						ort_saknas
+4	10	3												Vand(Jeremia,Israel) Vand(Gud,Israel)	T0 P0 D0 G2		ort_saknas
+4	11	3			Jerusalem	P					Gud						
+4	12	3									Gud						
+4	13	3									Folket						
+4	14	3									Gud						
+4	15	3									Gud						
+4	16	3									Gud						
+4	17	3									Gud						
+4	18	3									Gud						
+4	19	3															
+4	20	3															
+4	21	3												Vand(Gud,Israel)	T0 P0 D0 G1		
+4	22	3									Gud						
+4	23	3												Vand(Gud,Israel)	T0 P0 D0 G1		
+4	24	3												Vand(Gud,Israel)	T0 P0 D0 G1		
+4	25	3												Vand(Folket,Israel)	T0 P0 D0 G1		
+4	26	3												Vand(Folket,Israel)	T0 P0 D0 G1		
+4	27	3									Gud						
+4	28	3									Gud						
+4	29	3									Gud						
+4	30	3									Gud						
+4	31	3									Sions dotter,Gud			Vand(Gud,Israel)	T0 P0 D1 G0		
+5	1	4	öken	P planens platssort byts	Jerusalem	P	dag	P	Folket,Profeterna,Juda,Männen	P	Gud						
+5	2	4									Gud			Vand(Gud,Israel)	T0 P0 D1 G0		
+5	3	4												Over(Folket,Some(Ta)) Vand(Folket,Israel)	T0 P0 D0 G2		
+5	4	4												Vand(Folket,Israel)	T0 P0 D0 G1		
+5	5	4												GaTill(Folket,Israel,2.5,false) Vand(Folket,Israel)	T0 P0 D0 G2		
+5	6	4															
+5	7	4									Gud						
+5	8	4									Gud						
+5	9	4									Gud						
+5	10	4									Gud						
+5	11	4									Gud						
+5	12	4									Gud			Vand(Gud,Israel)	T0 P0 D1 G0		
+5	13	4															
+5	14	4									Gud						
+5	15	4									Gud						
+5	16	4									Gud						
+5	17	4									Gud						
+5	18	4									Gud						
+5	19	4									Gud						
+5	20	4												Vand(Gud,Israel)	T0 P0 D0 G1		
+5	21	4									Gud						
+5	22	5	havet	P planens platssort byts	Jerusalem	P	dag	P		P	Gud						
+5	23	5									Gud						
+5	24	5									Gud						
+5	25	5									Gud						
+5	26	5									Gud						
+5	27	5									Gud						
+5	28	5									Gud						
+5	29	5									Gud						
+5	30	5									Gud						
+5	31	5									Gud						
+6	1	6	stad	P planens platssort byts	Jerusalem	P	dag	P	Männen,Väktaren,Folket	P	Gud						
+6	2	6									Gud						
+6	3	6									Gud						
+6	4	6									Männen						
+6	5	6					kväll/natt	P			Männen						
+6	6	6					dag	P			Gud			Vand(Gud,Israel)	T0 P0 D1 G0		
+6	7	6									Gud						
+6	8	6									Gud						
+6	9	6									Gud						
+6	10	6									Gud						
+6	11	6									Gud						
+6	12	6									Gud						
+6	13	6									Gud						
+6	14	6									Gud						
+6	15	6									Gud						
+6	16	6									Gud,Alla			Vand(Alla,Israel)	T0 P0 D1 G0		
+6	17	6									Gud,Väktaren			Vand(Väktaren,Israel)	T0 P0 D1 G0		
+6	18	6									Gud						
+6	19	6									Gud						
+6	20	6									Gud						
+6	21	6									Gud						
+6	22	6									Gud						
+6	23	6									Gud						
+6	24	6									Folket						
+6	25	7	åker	P planens platssort byts	Jerusalem	P	dag	P	Folket,Jeremia,Männen	P	Folket						
+6	26	7									Folket						
+6	27	7									Gud						
+6	28	7									Gud						
+6	29	7									Gud						
+6	30	7									Gud						
+7	1	7												Vand(Jeremia,Israel)	T0 P0 D0 G1		
+7	2	7									Gud						
+7	3	7									Gud						
+7	4	7									Männen						
+7	5	7									Gud						
+7	6	7									Gud						
+7	7	7									Gud						
+7	8	7									Gud						
+7	9	7									Gud						
+7	10	7									Gud						
+7	11	7									Gud						
+7	12	7			Silo	P					Gud						
+7	13	7									Gud						
+7	14	7									Gud						
+7	15	7									Gud						
+7	16	7									Gud						
+7	17	7									Gud						
+7	18	7									Gud						
+7	19	7									Gud						
+7	20	7									Gud						
+7	21	7									Gud						
+7	22	7									Gud						
+7	23	7									Gud						
+7	24	7									Gud						
+7	25	7									Gud						
+7	26	7									Gud						
+7	27	7									Gud						
+7	28	7									Jeremia						
+7	29	7									Jeremia						
+7	30	8	hus	P planens platssort byts	Silo	P	dag	P		P	Gud						
+7	31	8									Gud						
+7	32	8									Gud						
+7	33	8									Gud						
+7	34	8									Gud						
+8	1	9	äng	P planens platssort byts	Jerusalem	D	dag	P	Jeremia,Folket	P	Gud						
+8	2	9			Silo	P					Gud						
+8	3	9									Gud						
+8	4	9									Gud,Jeremia						
+8	5	9									Gud						
+8	6	9									Gud,Någon			Vand(Någon,Israel)	T0 P0 D1 G0		
+8	7	9									Gud						
+8	8	9									Någon						
+8	9	9									Gud						
+8	10	9									Gud						
+8	11	9									Gud						
+8	12	9									Gud						
+8	13	9									Gud						
+8	14	9									Folket						
+8	15	9									Folket						
+8	16	9									Jeremia						
+8	17	9									Gud						
+8	18	9									Jeremia						
+8	19	9			Jerusalem	D					Folket						
+8	20	9			Silo	P					Folket						
+8	21	9									Jeremia						
+8	22	9									Jeremia						
+9	1	10	öken	P planens platssort byts	Silo	P	dag	P	Jeremia,Sions dotter	P	Jeremia						
+9	2	10									Jeremia						
+9	3	10									Gud						
+9	4	10									Gud						
+9	5	10									Gud						
+9	6	10									Gud						
+9	7	10									Gud						
+9	8	10									Gud						
+9	9	10									Gud						
+9	10	10									Gud						
+9	11	10									Gud						
+9	12	10									Jeremia						
+9	13	10									Gud						
+9	14	10									Gud						
+9	15	10									Gud						
+9	16	10									Gud						
+9	17	10									Gud						
+9	18	10									Gud						
+9	19	10									Sions dotter						
+9	20	10									Jeremia						
+9	21	10									Sions dotter						
+9	22	11	åker	P planens platssort byts	Silo	P	dag	P		P	Gud						
+9	23	11									Gud						
+9	24	11									Gud						
+9	25	11									Gud						
+9	26	11									Gud						
+10	1	12	äng	P planens platssort byts	Silo	P	dag	P	Männen,Jeremia	P				Vand(Männen,Israel)	T0 P0 D0 G1		
+10	2	12									Gud			Over(Gud,Some(Rad)) Min(Gud,-1) Over(Gud,Some(Rad)) Min(Gud,-1)			
+10	3	12									Gud						
+10	4	12									Gud						
+10	5	12									Gud						
+10	6	12									Jeremia						
+10	7	12									Jeremia						
+10	8	12									Jeremia						
+10	9	12			?Silo	?					Jeremia						ort_osaker
+10	10	12			Silo	P					Jeremia						
+10	11	12									Jeremia						
+10	12	12									Jeremia						
+10	13	12									Jeremia						
+10	14	12									Jeremia						
+10	15	12									Jeremia						
+10	16	12									Jeremia						
+10	17	12									Jeremia						
+10	18	12									Gud						
+10	19	12									Jeremia						
+10	20	12									Jeremia						
+10	21	12									Jeremia						
+10	22	12									Jeremia						
+10	23	12									Jeremia						
+10	24	12									Jeremia						
+10	25	12									Jeremia						
+11	1	13	stad	P planens platssort byts	Silo	P	dag	P	Jeremia,Juda,Männen	P				Vand(Jeremia,Israel)	T0 P0 D0 G1		
+11	2	13												Vand(Jeremia,Israel)	T0 P0 D0 G1		
+11	3	13									Gud						
+11	4	13									Gud						
+11	5	13									Gud						
+11	6	13			Jerusalem	D					Gud						
+11	7	13			Silo	P					Gud						
+11	8	13									Gud						
+11	9	13			Jerusalem	D					Gud						
+11	10	13			Silo	P					Gud						
+11	11	13									Gud						
+11	12	13									Gud						
+11	13	13									Gud						
+11	14	13									Gud						
+11	15	13									Gud						
+11	16	13															
+11	17	13															
+11	18	13												Vand(Juda,Israel) Over(Juda,Some(Peka))	T0 P0 D0 G2		
+11	19	13															
+11	20	13												Vand(Männen,Israel) GaTill(Männen,Israel,0.8,false) Over(Männen,Some(Rora))	T0 P0 D0 G2		
+11	21	13			Anatot	D					Gud						
+11	22	13			Silo	P					Gud						
+11	23	13									Gud						
+12	1	14	örtagård	P planens platssort byts	Silo	P	dag	P	Männen,Jeremia,Folket	P				Vand(Gud,Israel)	T0 P0 D0 G1		
+12	2	14												Over(Männen,Some(Bara))	T0 P0 D0 G1		
+12	3	14												Vand(Männen,Israel)	T0 P0 D0 G1		
+12	4	14									Jeremia			Vand(Jeremia,Israel)	T0 P0 D1 G0		
+12	5	14									Gud						
+12	6	14									Gud						
+12	7	14									Gud						
+12	8	14									Gud						
+12	9	14									Gud						
+12	10	14									Gud						
+12	11	14									Gud						
+12	12	14									Gud						
+12	13	14									Gud						
+12	14	14									Gud						
+12	15	14									Gud						
+12	16	14									Gud						
+12	17	14									Gud						
+13	1	15	äng	P planens platssort byts	Silo	P	dag	P	Jeremia,Budbäraren,Drottningen,Kungen,Juda,Folket,De falska profeterna,Prästerna	P	Gud						
+13	2	15												Over(Jeremia,Some(Ta)) Over(Jeremia,Some(SittaMark))	T0 P0 D0 G2		
+13	3	15												GaTill(Jeremia,Israel,1.8,false) Vand(Jeremia,Israel)	T0 P0 D0 G2		
+13	4	15			?Silo	?					Gud						ort_osaker
+13	5	15												GaTill(Jeremia,Israel,2.5,false) Over(Jeremia,Some(Ta)) Over(Jeremia,Some(Befalla)) Min(Jeremia,1)	T0 P0 D0 G2		ort_osaker
+13	6	15									Gud						ort_osaker
+13	7	15												GaTill(Jeremia,Israel,2.5,false) Over(Jeremia,Some(Bara)) Over(Jeremia,Some(Ta))	T0 P0 D0 G3		ort_osaker
+13	8	15			Silo	P								GaTill(Jeremia,Israel,1.8,false) Vand(Jeremia,Israel)	T0 P0 D0 G2		
+13	9	15			Jerusalem	D					Gud						
+13	10	15			Silo	P					Gud						
+13	11	15									Gud						
+13	12	15									Gud,Jeremia						
+13	13	15			Jerusalem	D					Gud,Jeremia						
+13	14	15			Silo	P					Gud						
+13	15	15									Gud						
+13	16	15					kväll/natt	P			Gud						
+13	17	15					dag	P			Gud						
+13	18	15									Budbäraren						
+13	19	15									Budbäraren						
+13	20	15									Budbäraren						
+13	21	15									Budbäraren						
+13	22	15									Juda						
+13	23	15									Gud						
+13	24	15									Gud						
+13	25	15									Gud						
+13	26	15									Gud						
+13	27	15									Gud						
+14	1	15															
+14	2	15			Jerusalem	D					Gud						
+14	3	15			Silo	P					Gud						
+14	4	15									Gud						
+14	5	15									Gud						
+14	6	15									Gud						
+14	7	15												Vand(Jeremia,Israel)	T0 P0 D0 G1		
+14	8	15					kväll/natt	P						Over(Folket,None)	T0 P0 D0 G1		
+14	9	15					dag	P									
+14	10	15									Gud						
+14	11	15									Gud						
+14	12	15									Gud						
+14	13	15									De falska profeterna						
+14	14	15									Gud						
+14	15	15									Gud						
+14	16	15									Gud						
+14	17	15					kväll/natt	P			Gud						
+14	18	16	åker	P planens platssort byts	Silo	P	dag	P	Jeremia	P	Gud						
+14	19	16									Jeremia						
+14	20	16									Jeremia						
+14	21	16									Jeremia						
+14	22	16									Jeremia						
+15	1	17	stad	P planens platssort byts	Silo	P	dag	P	Folket,Mannen	P	Gud						
+15	2	17									Gud,Folket						
+15	3	17									Gud						
+15	4	17									Gud						
+15	5	17									Gud						
+15	6	17									Gud						
+15	7	17									Gud						
+15	8	17									Gud						
+15	9	17									Gud						
+15	10	17												Over(Folket,Some(Bara)) Over(Mannen,Some(Befalla))	T0 P0 D0 G2		
+15	11	17									Gud						
+15	12	17									Gud						
+15	13	17									Gud						
+15	14	17									Gud						
+15	15	17												Vand(Gud,Israel) Over(Gud,Some(Ta))	T0 P0 D0 G3		
+15	16	17													T0 P0 D0 G1		
+15	17	17												Over(Gud,Some(SittaMark))	T0 P0 D0 G1		
+15	18	17															
+15	19	17									Gud						
+15	20	17									Gud						
+15	21	17									Gud						
+16	1	18	äng	P planens platssort byts	Silo	P	dag	P	Döttrarna,Folken	P				Vand(Gud,Israel)	T0 P0 D0 G2		
+16	2	18									Gud						
+16	3	18															
+16	4	18									Gud						
+16	5	18									Gud						
+16	6	18									Gud						
+16	7	18									Gud						
+16	8	18									Gud						
+16	9	18									Gud						
+16	10	18									Gud						
+16	11	18									Gud						
+16	12	18									Gud						
+16	13	18									Gud						
+16	14	18			?Silo	?					Gud						ort_osaker
+16	15	18			Silo	P					Gud						
+16	16	18									Gud						
+16	17	18									Gud						
+16	18	18									Gud						
+16	19	18									Folken						
+16	20	18									Folken						
+16	21	18									Gud						
+17	1	19	åker	P planens platssort byts	Silo	P	dag	P	Folket,Jeremia	P	Gud						
+17	2	19									Gud						
+17	3	19									Gud						
+17	4	19									Gud						
+17	5	19									Gud						
+17	6	19									Gud						
+17	7	19									Gud						
+17	8	19									Gud						
+17	9	19									Gud						
+17	10	19									Gud						
+17	11	19									Gud						
+17	12	19															
+17	13	19													T0 P0 D0 G1		
+17	14	19															
+17	15	19												Vand(Folket,Israel)	T0 P0 D0 G1		
+17	16	19												Vand(Folket,Israel)	T0 P0 D0 G1		
+17	17	19															
+17	18	19												Over(Folket,Some(Rad)) Min(Folket,-1)			
+17	19	19			Jerusalem	D					Gud						
+17	20	19									Gud						
+17	21	19									Gud						
+17	22	19			Silo	P					Gud						
+17	23	19									Gud						
+17	24	19									Gud						
+17	25	19									Gud						
+17	26	19									Gud						
+17	27	19									Gud						
+18	1	19												Vand(Jeremia,Israel)	T0 P0 D0 G1		
+18	2	19									Gud						
+18	3	20	hus	T texten: någon går dit	Silo	P	dag	P	Juda,Folket,Jeremias fiender,Jeremia,Juda och Folket	P							
+18	4	20															
+18	5	20												GaTill(Juda,Jeremia,1.8,false) Vand(Juda,Jeremia)	T0 P0 D0 G2		
+18	6	20									Gud						
+18	7	20									Gud						
+18	8	20									Gud						
+18	9	20									Gud						
+18	10	20									Gud						
+18	11	20			Jerusalem	D					Gud			Vand(Gud,Juda)	T0 P0 D2 G0		
+18	12	20			Silo	P					Juda och Folket			Vand(Juda,Gud)	T0 P0 D1 G0		
+18	13	20									Gud						
+18	14	20									Gud						
+18	15	20									Gud						
+18	16	20									Gud						
+18	17	20									Gud						
+18	18	20									Jeremias fiender			Vand(Jeremiasfiender,Juda)	T0 P0 D1 G0		
+18	19	20												Vand(Jeremiasfiender,Juda) Vand(Folket,Juda)	T0 P0 D0 G3		
+18	20	20												GaTill(Jeremia,Juda,1.8,false) Over(Jeremia,None) Vand(Jeremia,Juda)			subjekt_rattat
+18	21	20												Over(Folket,Some(Befalla))	T0 P0 D0 G1		
+18	22	20												Vand(Folket,Juda)	T0 P0 D0 G1		
+18	23	20												Vand(Folket,Juda) GaTill(Folket,Juda,1.8,false)	T0 P0 D0 G2		
+19	1	21	stad	P planens platssort byts	Silo	P	dag	P	Jeremia,Folket	P	Gud						
+19	2	21									Gud						
+19	3	21									Gud,Jeremia						
+19	4	21									Gud						
+19	5	21									Gud						
+19	6	21			Jerusalem	D					Gud						
+19	7	21			Silo	P					Gud						
+19	8	21									Gud						
+19	9	21									Gud						
+19	10	21									Gud						
+19	11	21			Jerusalem	D					Gud						
+19	12	21									Gud						
+19	13	21			Silo	P					Gud						
+19	14	21			Jerusalem	D								GaTill(Jeremia,Juda,1.8,false) Vand(Jeremia,Juda) GaTill(Jeremia,Juda,0.9,false) Over(Jeremia,Some(Ge)) Vand(Jeremia,Juda)	T1 P0 D0 G3		
+19	15	21			Silo	P					Jeremia						
+20	1	22	hus	T texten: någon går dit	Silo	P	dag	P	Jeremia,Prästen,Profeten,Jeremias fiender,Jeremias vänner	P					T1 P0 D0 G1		
+20	2	22			?Silo	?											ort_osaker
+20	3	22			Silo	P					Jeremia			GaTill(Jeremia,Prästen,0.9,false) Over(Jeremia,Some(Ge)) Vand(Jeremia,Profeten)	T0 P0 D1 G1		
+20	4	22			Babylon	D					Gud						
+20	5	22			Silo	P					Gud						
+20	6	22									Gud						
+20	7	22									Jeremia						
+20	8	22									Jeremia						
+20	9	22									Jeremia						
+20	10	22									Jeremias fiender,Jeremias vänner			Vand(Jeremiasvänner,Jeremia)	T0 P0 D1 G0		
+20	11	22									Jeremia						
+20	12	22									Jeremia						
+20	13	22									Jeremia						
+20	14	22									Jeremia						
+20	15	22									Jeremia						
+20	16	22									Jeremia						
+20	17	22									Jeremia						
+20	18	22									Jeremia						
+21	1	23	stad	P planens platssort byts	Silo	P	dag	P	Jeremia,Prästen,Sefanja,Sidkia,Pashur och Sefanja,Juda	P				Vand(Sidkia,Jeremia) Vand(Prästen,Jeremia)	T0 P0 D0 G3		
+21	2	23									Pashur och Sefanja						
+21	3	23									Jeremia			Vand(Jeremia,Folket)	T0 P0 D1 G0		
+21	4	23			Babylon	D					Jeremia						
+21	5	23			Silo	P					Gud						
+21	6	23									Gud						
+21	7	23									Jeremia						
+21	8	23									Jeremia,Gud						
+21	9	23									Gud						
+21	10	23									Jeremia						
+21	11	23									Jeremia						
+21	12	23									Jeremia						
+21	13	23									Jeremia						
+21	14	23									Jeremia						
+22	1	24	öken	P planens platssort byts	Silo	P	dag	P	Jeremia,Juda,Kungen,Herdarna,Folket	P	Gud						
+22	2	24									Jeremia						
+22	3	24									Gud						
+22	4	24									Gud						
+22	5	24									Gud						
+22	6	24									Gud						
+22	7	24									Gud						
+22	8	24									Gud			Vand(Gud,Jeremia)	T0 P0 D2 G0		
+22	9	24									Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+22	10	24									Gud						
+22	11	24									Gud						
+22	12	24									Gud						
+22	13	24									Gud						
+22	14	24									Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+22	15	24									Gud						
+22	16	24									Gud						
+22	17	24									Gud						
+22	18	24									Någon			Vand(Någon,Jeremia)	T0 P0 D1 G0		
+22	19	24									Gud						
+22	20	24									Gud						
+22	21	24									Gud						
+22	22	24									Gud						
+22	23	24									Gud						
+22	24	24									Gud						
+22	25	24									Gud						
+22	26	24									Gud						
+22	27	24									Gud						
+22	28	24									Gud						
+22	29	24												Vand(Någon,Jeremia)	T0 P0 D0 G1		
+22	30	24									Gud						
+23	1	24									Gud						
+23	2	24									Gud						
+23	3	24									Gud						
+23	4	24									Gud						
+23	5	24									Gud						
+23	6	24									Gud						
+23	7	24			?Silo	?					Gud				T0 P0 D1 G0		ort_osaker
+23	8	24			Silo	P					Gud						
+23	9	24															
+23	10	24															
+23	11	24									Gud						
+23	12	24					kväll/natt	P			Gud						
+23	13	24					dag	P			Gud						
+23	14	24									Gud						
+23	15	24			Jerusalem	D					Gud						
+23	16	24			Silo	P					Gud						
+23	17	24									Gud						
+23	18	24									Gud						
+23	19	24									Gud						
+23	20	24									Gud						
+23	21	24									Gud						
+23	22	24									Gud						
+23	23	24									Gud						
+23	24	24									Gud						
+23	25	24									Gud						
+23	26	24									Gud						
+23	27	24									Gud						
+23	28	24									Gud						
+23	29	24									Gud						
+23	30	24									Gud						
+23	31	24									Gud						
+23	32	24									Gud						
+23	33	24									Gud						
+23	34	24									Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+23	35	24									Gud,Någon						
+23	36	24									Gud						
+23	37	24									Gud,Någon						
+23	38	24									Gud,Någon						
+23	39	24									Gud						
+23	40	24									Gud						
+24	1	25	äng	P planens platssort byts	Babylon	P	dag	P	Juda,Nebukadnessar,Folket	P							
+24	2	25															
+24	3	25									Gud						
+24	4	25												GaTill(Folket,Jeremia,1.8,false) Vand(Folket,Jeremia)	T0 P0 D0 G2		
+24	5	25									Gud						
+24	6	25									Gud						
+24	7	25									Gud						
+24	8	25									Gud						
+24	9	25									Gud						
+24	10	25									Gud						
+25	1	26	stad	P planens platssort byts	Babylon	P	dag	P	Jeremia,Juda,Kungen,Profeten,Profeterna,Egypten,Farao,Ekron,Gaza,Kungarna,Folket	P							
+25	2	26			Jerusalem	P								Vand(Jeremia,Profeten)			subjekt_rattat
+25	3	26												GaTill(Profeten,Jeremia,1.8,false) Vand(Profeten,Jeremia)	T0 P0 D0 G2		
+25	4	26															
+25	5	26									Jeremia			Vand(Jeremia,Profeten)	T0 P0 D1 G0		
+25	6	26									Jeremia						
+25	7	26									Gud						
+25	8	26									Gud						
+25	9	26									Gud						
+25	10	26									Gud						
+25	11	26									Gud						
+25	12	26									Gud						
+25	13	26									Gud						
+25	14	26									Gud						
+25	15	26									Gud						
+25	16	26									Gud						
+25	17	26												Over(Gud,Some(Ta)) Over(Gud,Some(AtaSta))	T0 P0 D0 G2		
+25	18	26															
+25	19	26															
+25	20	26															
+25	21	27	havet	P planens platssort byts	Sidon	P	dag	P	Edom,Kungarna	P							
+25	22	27															
+25	23	28	öken	P planens platssort byts	Sidon	P	dag	P	Kungarna,Jeremia	P							
+25	24	28															
+25	25	28															
+25	26	28												Over(Kungarna,Some(AtaSta))	T0 P0 D0 G1		
+25	27	28									Gud						
+25	28	28									Gud						
+25	29	28									Gud						
+25	30	28									Jeremia						
+25	31	28									Jeremia						
+25	32	28									Gud						
+25	33	29	äng	P planens platssort byts	Sidon	P	dag	P	Jeremia,Juda,Profeterna,Prästerna,Leviterna,Herdarna,Folket,Prästerna och Leviterna	P	Jeremia						
+25	34	29									Jeremia						
+25	35	29									Jeremia						
+25	36	29									Jeremia						
+25	37	29									Jeremia						
+25	38	29									Jeremia						
+26	1	29												GaTill(Juda,Jeremia,1.8,false) Vand(Juda,Jeremia)	T0 P0 D0 G2		
+26	2	29									Gud						
+26	3	29									Gud						
+26	4	29									Jeremia,Gud						
+26	5	29									Jeremia						
+26	6	29									Jeremia						
+26	7	29												Vand(Prästerna,Jeremia)	T0 P0 D0 G2		
+26	8	29									Prästerna och Leviterna			Vand(Prästerna,Jeremia)	T0 P0 D3 G0		
+26	9	29									Prästerna och Leviterna						
+26	10	30	hus	T texten: någon går dit	Jerusalem	D	dag	P	Furstarna,Juda,Prästerna,Leviterna,Profeterna,Jeremia,Ämbetsmännen,Folket,De äldste,Hiskia,Mika,Egypten,Prästerna och Leviterna,Ämbetsmännen och Folket	P							
+26	11	30			Sidon	P					Prästerna och Leviterna			Vand(Prästerna,Jeremia)	T0 P0 D1 G0		
+26	12	30									Jeremia			Vand(Jeremia,Gud)	T0 P0 D2 G0		
+26	13	30									Jeremia						
+26	14	30									Jeremia						
+26	15	30									Jeremia						
+26	16	30									Ämbetsmännen och Folket						
+26	17	30												GaTill(Folket,Jeremia,2.5,false) Vand(Folket,Jeremia)	T0 P0 D0 G3		
+26	18	30			Jerusalem	D					De äldste			Vand(Deäldste,Mika) Vand(Deäldste,Jeremia)	T0 P0 D3 G0		
+26	19	30			Sidon	P					De äldste						
+26	20	30			Jearim	D					De äldste						
+26	21	30			Egypten	P					De äldste						
+26	22	30									De äldste			Vand(Deäldste,Jeremia)	T0 P0 D1 G0		
+26	23	30									De äldste						
+26	24	30															
+27	1	31	stad	P planens platssort byts	Egypten	P	dag	P	Jeremia,Juda,Folket,Prästerna	P					T0 P0 D0 G2		
+27	2	31									Jeremia						
+27	3	31									Gud						
+27	4	31									Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+27	5	31									Gud						
+27	6	31									Gud						
+27	7	31									Gud						
+27	8	31			Babylon	D					Gud						
+27	9	31			Egypten	P					Gud						
+27	10	31									Gud						
+27	11	31			Babylon	D					Gud						
+27	12	31									Gud						
+27	13	31									Jeremia						
+27	14	31									Gud						
+27	15	31			Egypten	P					Jeremia						
+27	16	31			Babylon	D					Jeremia,Gud						
+27	17	31									Jeremia						
+27	18	31			Babylon	P					Jeremia						
+27	19	32	havet	P planens platssort byts	Babylon	P	dag	P	Jeremia	P	Jeremia						
+27	20	32									Jeremia						
+27	21	33	stad	P planens platssort byts	Jerusalem	P	dag	P	Juda	P							
+27	22	33									Gud						
+28	1	34	äng	P planens platssort byts	Jerusalem	P	dag	P	Hananja,Juda,Profeten,Prästerna,Folket	P				Vand(Hananja,Jeremia)			subjekt_rattat
+28	2	34			Babylon	D					Hananja			Vand(Hananja,Jeremia)	T0 P0 D1 G0		
+28	3	34									Hananja						
+28	4	34									Hananja						
+28	5	35	hus	T texten: någon går dit	Jerusalem	P	dag	P	Hananja,Jeremia,Profeten,Prästerna,Folket	P							
+28	6	35			Babylon	D					Jeremia			Vand(Jeremia,Profeten)	T0 P0 D1 G0		
+28	7	35			Jerusalem	P					Jeremia						
+28	8	35									Jeremia						
+28	9	35									Jeremia						
+28	10	35												Over(Hananja,Some(Ge))			subjekt_rattat
+28	11	35			Babylon	D					Hananja			Vand(Hananja,Jeremia)	T0 P0 D2 G0		
+28	12	35			Jerusalem	P								GaTill(Jeremia,Profeten,1.8,false) Vand(Profeten,Jeremia)	T0 P0 D0 G2		
+28	13	35									Jeremia			GaTill(Jeremia,Hananja,2.5,false) Vand(Jeremia,Hananja)			subjekt_rattat
+28	14	35			Babylon	D					Gud						
+28	15	35			Jerusalem	P					Jeremia						
+28	16	35									Jeremia						
+28	17	35															
+29	1	36	stad	P planens platssort byts	Babylon	P	dag	P	De äldste,Jeremia,Profeten,Profeterna,Prästerna,Drottningen,Hantverkarna,Juda,Nebukadnessar,Kungen,Folket,Ahab,Sidkia,Israel,Semaja,Prästen,Sefanja	P					T0 P0 D0 G1		
+29	2	36															
+29	3	36												Vand(Hantverkarna,Sidkia)	T0 P0 D0 G1		
+29	4	36													T0 P0 D0 G1		
+29	5	36															
+29	6	36												Over(Gud,Some(Ta))	T0 P0 D0 G2		
+29	7	36												Over(Hantverkarna,Some(BeLyft)) GaTill(Hantverkarna,Jeremia,2.5,false)	T0 P0 D0 G2		
+29	8	36															
+29	9	36												Vand(Hantverkarna,Jeremia)	T0 P0 D0 G1		
+29	10	36												Over(Hantverkarna,Some(Ta))	T0 P0 D0 G1		
+29	11	36												Vand(Hantverkarna,Jeremia)	T0 P0 D0 G1		
+29	12	36												Vand(Hantverkarna,Jeremia) GaTill(Hantverkarna,Jeremia,1.8,false) Over(Hantverkarna,Some(BeLyft)) Vand(Hantverkarna,Jeremia)	T0 P0 D0 G4		
+29	13	36												GaTill(Hantverkarna,Jeremia,2.5,false)	T0 P0 D0 G2		
+29	14	36												GaTill(Hantverkarna,Jeremia,2.5,false) Kom(Hantverkarna) GaTill(Hantverkarna,Jeremia,2.5,false)	T0 P0 D0 G4		
+29	15	36												Sova(Hantverkarna,false) Over(Hantverkarna,None)	T0 P0 D0 G1		
+29	16	36												Over(Kungen,Some(SittaMark)) Over(Folket,None)			subjekt_rattat
+29	17	36															
+29	18	36												GaTill(Hantverkarna,Jeremia,1.3,true)	T0 P0 D0 G1		
+29	19	36												Vand(Hantverkarna,Jeremia)	T0 P0 D0 G1		
+29	20	36												Vand(Hantverkarna,Jeremia)	T0 P0 D0 G1		
+29	21	36												Vand(Ahab,Jeremia)			subjekt_rattat
+29	22	36												Vand(Hantverkarna,Jeremia)	T0 P0 D0 G1		
+29	23	36												Vand(Ahab,Jeremia)			subjekt_rattat
+29	24	36												Vand(Jeremia,Semaja)			subjekt_rattat
+29	25	36									Jeremia			Vand(Jeremia,Semaja)	T0 P0 D1 G0		
+29	26	36									Gud						
+29	27	36									Gud						
+29	28	36									Gud						
+29	29	36												Over(Prästen,Some(Bara))	T0 P0 D0 G1		
+29	30	36													T0 P0 D0 G2		
+29	31	36									Jeremia			Vand(Jeremia,Hantverkarna)	T0 P0 D0 G1		
+29	32	36									Gud						
+30	1	37	äng	P planens platssort byts	Babylon	P	dag	P	Jeremia	P					T0 P0 D0 G1		
+30	2	37									Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+30	3	37									Gud						
+30	4	37															
+30	5	37									Gud						
+30	6	37									Gud						
+30	7	37									Gud						
+30	8	37									Gud						
+30	9	37									Gud						
+30	10	37									Gud						
+30	11	37									Gud						
+30	12	37									Gud						
+30	13	37									Gud						
+30	14	37									Gud						
+30	15	37									Gud						
+30	16	37									Gud						
+30	17	37			?Babylon	?					Gud						ort_osaker
+30	18	37			Babylon	P					Gud						
+30	19	37									Gud						
+30	20	37									Gud						
+30	21	37									Gud						
+30	22	37									Gud						
+30	23	37									Gud						
+30	24	37									Gud						
+31	1	38	öken	P planens platssort byts	Babylon	P	dag	P	Folken,Jakob	P	Gud						
+31	2	38									Gud						
+31	3	38									Gud						
+31	4	38									Gud						
+31	5	38									Gud						
+31	6	38									Gud			Over(Gud,Some(Skrika))	T0 P0 D1 G0		
+31	7	38									Någon						
+31	8	38									Gud						
+31	9	38									Gud						
+31	10	38									Folken						
+31	11	38									Gud						
+31	12	39	äng	P planens platssort byts	Rama	D	dag	P	Juda,Prästerna	P	Gud						
+31	13	39			Babylon	P					Gud						
+31	14	39									Gud						
+31	15	39			Rama	D					Gud						
+31	16	39			Babylon	P					Gud						
+31	17	39									Gud						
+31	18	39									Gud						
+31	19	39									Gud						
+31	20	39									Gud						
+31	21	39									Gud						
+31	22	39									Gud						
+31	23	39									Gud						
+31	24	39									Gud						
+31	25	39									Gud						
+31	26	39									Juda						
+31	27	39									Gud						
+31	28	39									Gud						
+31	29	39									Gud						
+31	30	39									Gud						
+31	31	39									Gud						
+31	32	39			?Babylon	?					Gud						ort_osaker
+31	33	39			Babylon	P					Gud						
+31	34	39									Gud						
+31	35	40	havet	P planens platssort byts	Babylon	P	kväll/natt	T		P							
+31	36	40									Gud						
+31	37	40									Gud						
+31	38	40			Rama	D					Gud						
+31	39	40			Babylon	P					Gud						
+31	40	40									Gud						
+32	1	41	åker	P planens platssort byts	Babylon	P	dag	P	Jeremia,Juda,Profeten,Sidkia	P							
+32	2	41												Over(Jeremia,Some(Befalla))	T0 P0 D0 G1		
+32	3	41									Sidkia			Vand(Sidkia,Jeremia)	T0 P0 D1 G0		
+32	4	41									Sidkia						
+32	5	41									Sidkia						
+32	6	41									Jeremia			Vand(Jeremia,Sidkia)	T0 P0 D1 G0		
+32	7	41									Gud						
+32	8	41									Jeremia						
+32	9	41									Jeremia						
+32	10	41									Jeremia						
+32	11	41									Jeremia						
+32	12	41									Jeremia						
+32	13	41									Jeremia						
+32	14	41									Jeremia						
+32	15	41									Jeremia						
+32	16	41									Jeremia						
+32	17	41									Jeremia						
+32	18	41									Jeremia						
+32	19	41									Jeremia						
+32	20	41									Jeremia						
+32	21	41									Jeremia						
+32	22	41									Jeremia						
+32	23	41									Jeremia						
+32	24	41									Jeremia						
+32	25	41									Jeremia						
+32	26	41												GaTill(Jeremia,Sidkia,1.8,false) Vand(Jeremia,Sidkia)	T0 P0 D0 G2		
+32	27	41									Gud						
+32	28	41									Gud						
+32	29	41									Gud						
+32	30	41									Gud						
+32	31	41									Gud						
+32	32	41									Gud						
+32	33	41									Gud						
+32	34	41									Gud						
+32	35	41									Gud						
+32	36	41									Gud						
+32	37	41									Gud						
+32	38	41									Gud						
+32	39	41									Gud						
+32	40	41									Gud						
+32	41	41									Gud						
+32	42	41									Gud						
+32	43	41									Gud						
+32	44	41									Gud						
+33	1	42	äng	P planens platssort byts	Babylon	P	dag	P	Jeremia,Juda	P				Vand(Gud,Jeremia)	T0 P0 D0 G2		
+33	2	42															
+33	3	42									Jeremia						
+33	4	42												Over(Juda,Some(Bara))	T0 P0 D0 G1		
+33	5	42									Gud						
+33	6	42									Gud						
+33	7	42									Gud						
+33	8	42									Gud						
+33	9	42									Gud						
+33	10	42			Jerusalem	D					Gud						
+33	11	42			Babylon	P					Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+33	12	42									Gud						
+33	13	42			Jerusalem	D					Gud						
+33	14	42			Babylon	P					Gud						
+33	15	42									Gud						
+33	16	42									Gud,Jeremia						
+33	17	42									Gud						
+33	18	42									Gud						
+33	19	42													T0 P0 D0 G2		
+33	20	42									Gud						
+33	21	42									Gud						
+33	22	42									Gud						
+33	23	42													T0 P0 D0 G2		
+33	24	42									Gud						
+33	25	42									Gud						
+33	26	42									Gud						
+34	1	43	stad	P planens platssort byts	Jerusalem	P	dag	P	Jeremia,Nebukadnessar,Juda,Sidkia,Profeten,Hantverkarna,Mannen,Folket,Rekabiternas	P				Over(Nebukadnessar,Some(Befalla))	T0 P0 D0 G1		
+34	2	43									Gud			Vand(Gud,Sidkia)	T0 P0 D2 G0		
+34	3	43									Jeremia						
+34	4	43									Gud			Vand(Gud,Jeremia)	T0 P0 D1 G0		
+34	5	43									Gud						
+34	6	43															
+34	7	43												Over(Hantverkarna,Some(Befalla))	T0 P0 D0 G1		
+34	8	43															
+34	9	43															
+34	10	43												Vand(Mannen,Jeremia) GaTill(Folket,Jeremia,2.5,false)	T0 P0 D0 G2		
+34	11	43												Over(Folket,Some(Ta))	T0 P0 D0 G1		
+34	12	43												GaTill(Jeremia,Sidkia,1.8,false) Vand(Jeremia,Sidkia)	T0 P0 D0 G2		
+34	13	43									Jeremia						
+34	14	43									Gud						
+34	15	43									Gud						
+34	16	43									Gud						
+34	17	43									Gud						
+34	18	43									Gud						
+34	19	43									Gud						
+34	20	43									Gud						
+34	21	43									Gud						
+34	22	43									Gud						
+35	1	43													T0 P0 D0 G1		
+35	2	43									Gud						
+35	3	43												Over(Jeremia,Some(Ta))	T0 P0 D0 G1		
+35	4	44	hus	T texten: någon går dit	Jerusalem	P	dag	P	Sönerna,Rekabiternas,Jeremia,Invånarna,Juda,Baruk,Profeten,Folket	P							
+35	5	44												Over(Rekabiternas,Some(SittaMark)) Vand(Rekabiternas,Jeremia)	T0 P0 D0 G2		
+35	6	44									Rekabiternas			Vand(Rekabiternas,Jeremia)	T0 P0 D1 G0		
+35	7	44									Rekabiternas						
+35	8	44									Rekabiternas						
+35	9	44									Rekabiternas						
+35	10	44									Rekabiternas						
+35	11	44									Rekabiternas						
+35	12	44												Vand(Jeremia,Gud)	T0 P0 D0 G2		
+35	13	44									Gud				T0 P0 D1 G0		
+35	14	44									Gud						
+35	15	44									Gud						
+35	16	44									Gud						
+35	17	44									Gud						
+35	18	44									Gud			Vand(Jeremia,Rekabiternas)	T1 P0 D0 G0		
+35	19	44									Jeremia						
+36	1	44												Vand(Jeremia,Gud)	T0 P0 D0 G2		
+36	2	44									Gud						
+36	3	44									Gud						
+36	4	44												Vand(Jeremia,Baruk)	T1 P0 D0 G0		
+36	5	44									Jeremia			Over(Jeremia,Some(Befalla)) Min(Jeremia,1)			
+36	6	44									Jeremia						
+36	7	44									Jeremia						
+36	8	44												Over(Jeremia,Some(Befalla)) Min(Jeremia,1)			
+36	9	45	stad	T texten: någon går dit	Jerusalem	P	dag	P	Juda,Baruk,Mika,Safan,Furstarna,Sidkia,Jehudi,Elisama m.fl.,Kungen,Jeremia,Profeten,Seraja,Jehukal och Sefanja,Sefanja,Prästen,Folket	P					T0 P0 D0 G1		
+36	10	45												Over(Baruk,Some(Bara))	T1 P0 D0 G0		
+36	11	45															
+36	12	45												GaTill(Mika,Jehudi,2.5,false) Over(Mika,Some(SittaMark))			subjekt_rattat
+36	13	45												Vand(Mika,Baruk) Over(Baruk,Some(Bara))	T2 P0 D0 G0 Mika→Baruk		subjekt_rattat
+36	14	45									Jehudi			Vand(Jehudi,Sidkia) Vand(Jehudi,Baruk)	T0 P0 D2 G0		
+36	15	45									Elisama m.fl.			Vand(Elisamam.fl.,Jehudi)	T0 P0 D1 G0		
+36	16	45									Elisama m.fl.			Vand(Elisamam.fl.,Baruk)	T0 P0 D2 G0		
+36	17	45									Elisama m.fl.			Vand(Elisamam.fl.,Baruk) Vand(Elisamam.fl.,Jehudi)	T0 P0 D2 G0		
+36	18	45									Baruk			Vand(Baruk,Jehudi)	T0 P0 D1 G0		
+36	19	45									Elisama m.fl.						
+36	20	45												GaTill(Furstarna,Jehudi,2.5,false) Vand(Elisamam.fl.,Jehudi)	T0 P1 D0 G1 Elisama m.fl.→Furstarna		subjekt_rattat
+36	21	45												GaTill(Jehudi,Kungen,2.5,false) Over(Jehudi,Some(Bara)) Over(Furstarna,None)	T1 P0 D0 G0 Kungen→Jehudi Kungen→Jehudi Jehudi→Furstarna		subjekt_rattat
+36	22	45															
+36	23	45												Over(Kungen,Some(Ge)) GaTill(Kungen,Jehudi,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G2		
+36	24	45												Over(Kungen,Some(Rad)) Min(Kungen,-1)			
+36	25	45															
+36	26	45												Over(Kungen,Some(Befalla)) Min(Kungen,1)			
+36	27	45												GaTill(Jeremia,Jehudi,1.8,false) Vand(Jeremia,Jehudi)	T0 P0 D0 G2		
+36	28	45									Gud						
+36	29	45									Gud						
+36	30	45									Gud						
+36	31	45									Gud			Vand(Juda,Jehudi)	T0 P1 D0 G0 Elisama m.fl.→Juda		subjekt_rattat
+36	32	45												Over(Jeremia,Some(Ta)) GaTill(Jeremia,Baruk,0.9,false) Over(Jeremia,Some(Ge)) Over(Jeremia,Some(Ta))	T1 P0 D0 G2		
+37	1	45															
+37	2	45															
+37	3	45									Jehukal och Sefanja			Vand(JehukalochSefanja,Sidkia) Vand(JehukalochSefanja,Jeremia)	T0 P0 D2 G0		
+37	4	46	fängelse	T texten: någon går dit	Jerusalem	P	dag	P	Jeremia,Egypten,Kaldeerna,Profeten,Sidkia,Jiria,Furstarna,Kungen,Folket	P				GaTill(Jeremia,Sidkia,2.5,false)	T1 P0 D0 G0		
+37	5	46												Over(Kaldeerna,Some(Befalla)) Vand(Kaldeerna,Sidkia) GaTill(Kaldeerna,Sidkia,2.5,false)	T0 P0 D0 G2		
+37	6	46												GaTill(Jeremia,Sidkia,1.8,false) Vand(Jeremia,Sidkia)	T0 P0 D0 G2		
+37	7	46									Jeremia						
+37	8	46									Gud						
+37	9	46									Sidkia						
+37	10	46									Gud						
+37	11	46												Over(Sidkia,Some(Ge))	T0 P0 D0 G1		
+37	12	46												GaTill(Jeremia,Sidkia,2.5,false) Over(Jeremia,Some(Ta))	T1 P0 D0 G2		
+37	13	46									Jiria			GaTill(Jiria,Sidkia,1.8,false) GaTill(Jiria,Jeremia,0.7,true) Vand(Jiria,Jeremia)	T0 P0 D3 G0		
+37	14	46									Jeremia			Vand(Jeremia,Sidkia) GaTill(Jiria,Sidkia,0.7,true) GaTill(Jiria,Jeremia,2.5,false)	T0 P0 D1 G0 Jeremia→Jiria Jeremia→Jiria		subjekt_rattat
+37	15	46															
+37	16	46												Over(Jeremia,Some(SittaMark))	T1 P0 D0 G0		
+37	17	46									Jeremia,Sidkia			Vand(Jeremia,Sidkia) GaTill(Jeremia,Sidkia,2.5,false) Vand(Jeremia,Sidkia) Vand(Sidkia,Jeremia)	T0 P0 D4 G0		
+37	18	46									Jeremia			Vand(Jeremia,Sidkia)	T0 P0 D1 G0		
+37	19	46									Jeremia						
+37	20	46									Jeremia						
+37	21	47	stad	T texten: någon går dit	Jerusalem	P	dag	P	Jeremia,Sidkia,Gedalja,Sefatja m.fl.,Furstarna,Kungen,Ebed-Melek,Profeten,Juda,Männen	P				Over(Sidkia,Some(Befalla)) Min(Sidkia,1)			
+38	1	47												Vand(Jeremia,Sidkia)			subjekt_rattat
+38	2	47									Jeremia						
+38	3	47									Gud						
+38	4	47									Sefatja m.fl.						
+38	5	47									Sidkia			Vand(Sidkia,Gud)	T0 P0 D1 G0		
+38	6	47												Over(Sefatjam.fl.,Some(Ta)) GaTill(Sefatjam.fl.,Jeremia,0.9,false) Over(Sefatjam.fl.,Some(Befalla))	T0 P0 D0 G2		
+38	7	47												Vand(Sefatjam.fl.,Jeremia)	T0 P0 D0 G1		
+38	8	47												GaTill(Kungen,Sidkia,2.5,false) Vand(Kungen,Sidkia)	T0 P0 D0 G3		
+38	9	47									Ebed-Melek						
+38	10	47									Sidkia			Over(Sidkia,Some(Befalla)) Min(Sidkia,1)			
+38	11	47												Over(Sidkia,Some(Ta)) GaTill(Sidkia,Kungen,2.5,false) Over(Jeremia,Some(Ta))	T0 P0 D0 G3		
+38	12	47									Ebed-Melek			Vand(Ebed-Melek,Jeremia)	T0 P0 D1 G0		
+38	13	47												GaTill(Sefatjam.fl.,Jeremia,2.5,false) Over(Sefatjam.fl.,Some(Ta)) Over(Jeremia,None)	T0 P0 D0 G3		
+38	14	47									Sidkia			Vand(Sidkia,Jeremia) GaTill(Sidkia,Jeremia,2.5,false)	T0 P0 D0 G2		
+38	15	47									Jeremia			Vand(Jeremia,Sidkia)	T0 P0 D1 G0		
+38	16	47									Sidkia			Vand(Sidkia,Jeremia)	T0 P0 D2 G0		
+38	17	47									Gud			Vand(Jeremia,Sidkia)	T1 P0 D0 G0		
+38	18	47									Gud						
+38	19	47									Sidkia			Vand(Sidkia,Jeremia)	T0 P0 D1 G0		
+38	20	47									Jeremia			Vand(Jeremia,Sidkia)	T0 P0 D1 G0		
+38	21	47									Jeremia						
+38	22	47									Jeremia			Vand(Jeremia,Sidkia)	T0 P0 D1 G0		
+38	23	47									Jeremia						
+38	24	47									Sidkia			Vand(Sidkia,Jeremia)	T0 P0 D1 G0		
+38	25	47									Sidkia						
+38	26	47									Sidkia						
+38	27	47												GaTill(Jeremia,Furstarna,1.8,false) Vand(Jeremia,Sidkia) GaBort(Furstarna)	T0 P0 D0 G1 Furstarna→Jeremia Furstarna→Jeremia Furstarna→Jeremia		subjekt_rattat
+38	28	47												Over(Jeremia,None)	T1 P0 D0 G0		
+39	1	48	stad	P planen: ny ort, samma sort	Jerusalem	P	dag	P	Juda,Nebukadnessar,Furstarna,Hovmannen	P				GaTill(Nebukadnessar,Sidkia,1.8,false) Over(Nebukadnessar,Some(Befalla))	T0 P0 D0 G2		
+39	2	48												Over(Furstarna,Some(Ge))	T0 P0 D0 G1		
+39	3	48												GaTill(Furstarna,Sidkia,1.8,false) Over(Furstarna,Some(SittaMark))	T0 P0 D0 G2		
+39	4	49	väg	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Juda,Sidkia,Nebukadnessar,Furstarna,Kungen,Kaldeerna,Folket	P				Fly(Juda) GaTill(Sidkia,Juda,2.5,false)	T0 P1 D0 G0 Juda→Sidkia		subjekt_rattat
+39	5	49												GaTill(Nebukadnessar,Sidkia,1.8,false) GaTill(Furstarna,Nebukadnessar,2.5,false) Vand(Nebukadnessar,Juda)	T0 P0 D0 G1 Sidkia→Nebukadnessar Sidkia→Nebukadnessar		subjekt_rattat
+39	6	49												Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
+39	7	49			Babylon	P								Over(Kungen,Some(Befalla)) GaTill(Kungen,Sidkia,0.7,true) GaTill(Kungen,Sidkia,2.5,false)	T0 P0 D0 G3		
+39	8	49												Over(Kaldeerna,Some(Ge))	T0 P0 D0 G1		
+39	9	50	stad	T texten: någon går dit	Babylon	P	dag	P	Befälhavaren,Nebusaradan,Juda,Nebukadnessar,Hovmannen,Gedalja,Jeremia,Safan,Folket	P				GaTill(Nebusaradan,Nebukadnessar,2.5,false)	T1 P0 D0 G0		
+39	10	50												GaTill(Nebusaradan,Nebukadnessar,0.9,false) Over(Nebusaradan,Some(Ge))			subjekt_rattat
+39	11	50												GaTill(Nebukadnessar,Nebusaradan,0.9,false) Over(Nebukadnessar,Some(Ge)) Vand(Nebukadnessar,Nebusaradan)	T0 P0 D0 G1 Nebusaradan→Nebukadnessar		subjekt_rattat
+39	12	50									Nebukadnessar						
+39	13	50															
+39	14	50												GaTill(Jeremia,Nebukadnessar,2.5,false) GaTill(Jeremia,Gedalja,0.9,false) Over(Jeremia,Some(Ge)) GaTill(Gedalja,Nebukadnessar,2.5,false)	T0 P0 D0 G2 Safan→Gedalja		subjekt_rattat
+39	15	50												GaTill(Jeremia,Nebukadnessar,1.8,false) Vand(Jeremia,Nebukadnessar)	T0 P0 D0 G2		
+39	16	50									Jeremia			GaTill(Jeremia,Nebukadnessar,2.5,false) Vand(Jeremia,Nebukadnessar)	T0 P0 D0 G2		
+39	17	50									Gud						
+39	18	50									Gud						
+40	1	51	äng	P planens platssort byts	Babylon	P	dag	P	Befälhavaren,Jeremia,Juda,Nebusaradan,Gedalja,Ismael,Johanan,Jonatan,Seraja,Folket,Edom,Ammoniterna,Befälhavarna	P				GaBort(Befälhavaren)	T0 P0 D0 G1		
+40	2	51									Nebusaradan			Vand(Nebusaradan,Jeremia)	T0 P0 D1 G0		
+40	3	51									Nebusaradan						
+40	4	51									Nebusaradan						
+40	5	51									Nebusaradan			Over(Nebusaradan,None) Vand(Nebusaradan,Nebukadnessar)	T0 P0 D3 G0		
+40	6	51			Mispa	P								GaTill(Jeremia,Gedalja,2.5,false) Over(Jeremia,None)	T1 P0 D0 G1		
+40	7	51			Babylon	P								Vand(Gedalja,Nebukadnessar)	T0 P0 D0 G1		
+40	8	51			Mispa	P								GaTill(Folket,Gedalja,1.8,false)	T0 P0 D0 G1		
+40	9	51									Gedalja			GaTill(Gedalja,Nebukadnessar,0.9,false) Over(Gedalja,Some(Ge)) Vand(Gedalja,Nebukadnessar)	T0 P0 D2 G0		
+40	10	51									Gedalja						
+40	11	51			Edom	P								Vand(Juda,Nebukadnessar)	T0 P0 D0 G1		
+40	12	51			Mispa	P								GaTill(Ammoniterna,Nebukadnessar,1.8,false)	T0 P0 D0 G2		
+40	13	51												GaTill(Gedalja,Nebukadnessar,1.8,false)	T0 P0 D0 G1		
+40	14	51									Johanan och Befälhavarna			Vand(Johanan,Nebukadnessar)	T0 P0 D1 G0		
+40	15	51									Johanan			Vand(Johanan,Nebukadnessar)	T0 P0 D2 G0		
+40	16	51									Gedalja			Vand(Gedalja,Johanan)	T0 P0 D1 G0		
+41	1	52	stad	P planens platssort byts	Mispa	P	dag	P	Gedalja,Ismael,Safan,Nebukadnessar,Judarna,Sikem,Befälhavarna,Männen,Asa,Befälhavaren,Johanan,Egypten,Folket,Kungen,Jeremia,Profeten,Johanan och Befälhavarna och Folket	P				Storm(1.0) GaTill(Gedalja,Nebukadnessar,1.8,false)	T0 P0 D0 G1		
+41	2	52												GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Ismael,Nebukadnessar,0.9,false) Over(Ismael,Some(Befalla)) Over(Nebukadnessar,Some(Ligga))	T1 P0 D0 G0 Gedalja→Ismael Safan→Ismael		subjekt_rattat
+41	3	52												Over(Ismael,Some(Befalla)) Vand(Gedalja,Nebukadnessar)	T1 P0 D0 G1		
+41	4	52												Vand(Ismael,Nebukadnessar)			subjekt_rattat
+41	5	52												Over(Gedalja,Some(Ge)) Over(Gedalja,Some(Bara))	T0 P0 D0 G3		
+41	6	52									Ismael			GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Ismael,Nebukadnessar,1.8,false) Min(Ismael,-1) GaTill(Ismael,Nebukadnessar,2.5,false) GaTill(Ismael,Nebukadnessar,1.8,false) Vand(Ismael,Nebukadnessar)	T0 P0 D2 G4		
+41	7	52												Over(Ismael,Some(Ligga)) GaTill(Befälhavarna,Männen,0.9,false) Over(Befälhavarna,Some(Befalla))	T0 P0 D0 G2		
+41	8	52									Männen			Vand(Männen,Ismael)	T0 P0 D1 G0		
+41	9	52												Over(Ismael,Some(Bara)) Over(Männen,Some(Befalla))	T0 P0 D0 G1 Asa→Ismael		subjekt_rattat
+41	10	52												GaTill(Ismael,Männen,2.5,false) Over(Ismael,Some(Ta))	T1 P0 D0 G0 Ammoniterna→Ismael Ammoniterna→Ismael Ammoniterna→Ismael		subjekt_rattat
+41	11	52												Vand(Johanan,Ismael)	T0 P0 D0 G1		
+41	12	52												Over(Männen,Some(Ta)) GaTill(Johanan,Ismael,0.9,false) Over(Johanan,Some(Ge)) GaTill(Johanan,Ismael,0.9,false) Over(Johanan,Some(Befalla)) GaTill(Männen,Ismael,1.8,false)	T0 P0 D0 G2 Männen→Johanan Männen→Johanan		subjekt_rattat
+41	13	52												Vand(Johanan,Männen)	T0 P0 D0 G1		
+41	14	52												Vand(Männen,Ismael) GaTill(Männen,Johanan,1.8,false) GaTill(Männen,Johanan,2.5,false)	T0 P0 D0 G3		
+41	15	52												Fly(Ismael) GaTill(Ismael,Männen,2.5,false)			subjekt_rattat
+41	16	52												Over(Johanan,Some(Ta))	T1 P0 D0 G0		
+41	17	52			Egypten	P								GaTill(Folket,Männen,0.9,false) Over(Folket,Some(Ge)) Over(Johanan,None)	T0 P0 D0 G1 Folket→Johanan		subjekt_rattat
+41	18	52															
+42	1	52												GaTill(Johanan,Männen,1.8,false)	T0 P0 D0 G1		
+42	2	52									Johanan och Befälhavarna och Folket			Vand(Johanan,Jeremia)	T0 P0 D1 G0		
+42	3	52									Johanan och Befälhavarna och Folket						
+42	4	52									Jeremia						
+42	5	52									Johanan och Befälhavarna och Folket			Vand(Johanan,Jeremia)	T0 P0 D1 G0		
+42	6	52									Johanan och Befälhavarna och Folket						
+42	7	52												GaTill(Johanan,Jeremia,1.8,false)	T0 P0 D0 G1		
+42	8	52												Vand(Jeremia,Johanan)	T0 P0 D0 G1		
+42	9	52									Jeremia			Vand(Jeremia,Männen)	T0 P0 D1 G0		
+42	10	52									Jeremia						
+42	11	52									Gud						
+42	12	52									Jeremia						
+42	13	52									Jeremia						
+42	14	52									Jeremia			Vand(Jeremia,Männen)	T0 P0 D1 G0		
+42	15	52									Jeremia,Gud						
+42	16	52									Jeremia						
+42	17	52									Jeremia						
+42	18	52									Jeremia						
+42	19	52									Jeremia						
+42	20	52									Jeremia						
+42	21	52									Jeremia						
+42	22	52									Jeremia						
+43	1	53	äng	P planens platssort byts	Egypten	P	dag	P	Jeremia,Asarja,Johanan,Männen,Juda,Folket,Baruk,Befälhavaren,Gedalja,Profeten,Safan,Egyptens,Avgudadyrkarna,Kvinnorna,Asarja och Johanan och Männen	P				Vand(Jeremia,Männen)	T0 P0 D0 G1		
+43	2	53									Asarja och Johanan och Männen			Vand(Asarja,Männen) Vand(Asarja,Jeremia)	T0 P0 D2 G0		
+43	3	53									Asarja och Johanan och Männen						
+43	4	53															
+43	5	53												Over(Folket,Some(SittaMark))	T0 P0 D0 G1		
+43	6	53															
+43	7	53												GaTill(Folket,Männen,2.5,false) GaTill(Folket,Männen,1.8,false)	T0 P0 D0 G2		
+43	8	53												GaTill(Jeremia,Männen,1.8,false) Vand(Jeremia,Männen)	T0 P0 D0 G2		
+43	9	53									Gud						
+43	10	53									Jeremia						
+43	11	53									Gud						
+43	12	53									Gud						
+43	13	53									Gud						
+44	1	53															
+44	2	53									Jeremia						
+44	3	53									Gud						
+44	4	53									Gud						
+44	5	53									Gud						
+44	6	53									Gud						
+44	7	53									Gud			Vand(Gud,Männen)	T0 P0 D1 G0		
+44	8	53									Gud						
+44	9	53									Gud						
+44	10	53									Gud						
+44	11	53									Gud						
+44	12	53									Gud						
+44	13	53									Gud						
+44	14	53									Gud						
+44	15	53												Over(Folket,None) Vand(Jeremia,Männen)	T0 P0 D0 G2 Egyptens→Folket		subjekt_rattat
+44	16	53									Avgudadyrkarna						
+44	17	53									Avgudadyrkarna						
+44	18	53									Avgudadyrkarna						
+44	19	53									Avgudadyrkarna						
+44	20	53												Vand(Jeremia,Männen)	T1 P0 D0 G0 Kvinnorna→Jeremia		subjekt_rattat
+44	21	53									Jeremia						
+44	22	53									Jeremia						
+44	23	53									Jeremia						
+44	24	53									Jeremia			Vand(Jeremia,Männen)	T0 P0 D1 G0		
+44	25	53									Jeremia						
+44	26	53									Jeremia			Vand(Jeremia,Männen) Over(Jeremia,None)	T0 P0 D2 G0		
+44	27	53									Jeremia						
+44	28	53									Jeremia						
+44	29	53									Jeremia						
+44	30	53									Jeremia						
+45	1	53												Vand(Jeremia,Baruk)	T0 P0 D0 G1		
+45	2	53									Jeremia						
+45	3	53									Gud						
+45	4	53									Gud,Jeremia						
+45	5	53									Gud						
+46	1	53															
+46	2	54	flod	T texten: någon går dit	Egypten	P	dag	P	Egypten,Egyptens,Farao,Juda,Kungen,Nebukadnessar,Jeremia	P				GaTill(Kungen,Nebukadnessar,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
+46	3	54									Gud						
+46	4	54									Gud						
+46	5	54									Gud						
+46	6	54									Gud						
+46	7	54									Gud						
+46	8	54									Jeremia,Egyptens			Vand(Egyptens,Farao)	T0 P0 D1 G0		
+46	9	54									Gud						
+46	10	54									Gud						
+46	11	54			Gilead	P					Gud						
+46	12	54									Gud						
+46	13	54												GaTill(Nebukadnessar,Jeremia,1.8,false) GaTill(Nebukadnessar,Farao,0.9,false) Over(Nebukadnessar,Some(Befalla))			subjekt_rattat
+46	14	54									Gud			Over(Gud,Some(Skrika)) Vand(Gud,Egyptens)	T0 P0 D2 G0		
+46	15	54									Gud						
+46	16	54									Jeremia,Egyptens			Vand(Egyptens,Kungen)	T0 P0 D1 G0		
+46	17	54									Gud			Over(Gud,Some(Skrika))	T0 P0 D1 G0		
+46	18	54									Gud						
+46	19	54									Gud						
+46	20	54									Gud						
+46	21	54									Gud						
+46	22	54									Gud						
+46	23	54									Gud						
+46	24	54									Gud						
+46	25	54									Gud			Vand(Gud,Egyptens)	T0 P0 D1 G0		
+46	26	54									Gud						
+46	27	54									Gud						
+46	28	54									Gud						
+47	1	55	äng	P planens platssort byts	Gilead	P	dag	P	Farao,Gaza,Jeremia,Profeten,Filistéerna	P				Over(Farao,Some(Befalla))	T0 P0 D0 G1		
+47	2	55									Gud						
+47	3	55									Gud						
+47	4	55									Gud						
+47	5	55									Gud						
+47	6	55									Gud						
+47	7	55									Gud						
+48	1	56	öken	P planens platssort byts	Gilead	P	dag	P	Aroer	P	Gud						
+48	2	56									Gud						
+48	3	56									Gud						
+48	4	56									Gud						
+48	5	56									Gud						
+48	6	56									Gud						
+48	7	56									Gud						
+48	8	56									Gud						
+48	9	56									Gud						
+48	10	56									Gud						
+48	11	56									Gud						
+48	12	56									Gud						
+48	13	56									Gud						
+48	14	56									Gud						
+48	15	56									Gud						
+48	16	56									Gud						
+48	17	56									Gud						
+48	18	56									Gud						
+48	19	56									Gud,Aroer			Vand(Aroer,Egyptens) Fly(Aroer) GaTill(Aroer,Egyptens,1.8,false)	T0 P0 D3 G0		
+48	20	56									Gud						
+48	21	56									Gud						
+48	22	56									Gud						
+48	23	56									Gud						
+48	24	56									Gud						
+48	25	56									Gud						
+48	26	56									Gud						
+48	27	56									Gud						
+48	28	56									Gud						
+48	29	56									Gud						
+48	30	56									Gud						
+48	31	56									Gud						
+48	32	56									Gud						
+48	33	56									Gud						
+48	34	56									Gud						
+48	35	56			Moab	P					Gud						
+48	36	56									Gud						
+48	37	56									Gud						
+48	38	56									Gud						
+48	39	56									Gud			Vand(Gud,Egyptens)	T0 P0 D1 G0		
+48	40	56									Gud						
+48	41	56									Gud						
+48	42	56									Gud						
+48	43	56									Gud						
+48	44	56									Gud						
+48	45	56									Gud						
+48	46	56									Gud						
+48	47	56									Gud						
+49	1	57	havet	P planens platssort byts	Moab	P	dag	P	Nebukadnessar,Jeremia,Juda,Profeten,Folket	P	Gud						
+49	2	57									Gud						
+49	3	57									Gud						
+49	4	57									Gud						
+49	5	57									Gud						
+49	6	57									Gud						
+49	7	57									Gud						
+49	8	57									Gud						
+49	9	57									Gud						
+49	10	57									Gud						
+49	11	57									Gud						
+49	12	57									Gud						
+49	13	57									Gud						
+49	14	57									Gud						
+49	15	57									Gud						
+49	16	57									Gud						
+49	17	57									Gud						
+49	18	57									Gud						
+49	19	57									Gud						
+49	20	57			Edom	P					Gud						
+49	21	57									Gud						
+49	22	57									Gud						
+49	23	57									Gud						
+49	24	57									Gud						
+49	25	57									Gud						
+49	26	57									Gud						
+49	27	57									Gud						
+49	28	57									Gud			Over(Gud,Some(Befalla))	T0 P0 D1 G0		
+49	29	57									Gud						
+49	30	57									Gud						
+49	31	57									Gud						
+49	32	57									Gud						
+49	33	57									Gud						
+49	34	57												GaTill(Jeremia,Egyptens,1.8,false)	T0 P0 D0 G1		
+49	35	57									Jeremia						
+49	36	57									Gud						
+49	37	57									Gud						
+49	38	57									Gud						
+49	39	57									Gud						
+50	1	58	öken	P planens platssort byts	Babylon	P	dag	P	Folken,Israels barn,De vise männen	P							
+50	2	58									Gud			Vand(Folken,Egyptens)	T0 P0 D0 G1		
+50	3	58									Gud						
+50	4	58									Gud						
+50	5	58									Gud			Vand(Gud,Egyptens)	T0 P0 D2 G0		
+50	6	58									Gud						
+50	7	58									Gud			Vand(Gud,Egyptens)	T0 P0 D2 G0		
+50	8	58									Gud						
+50	9	58									Gud						
+50	10	58									Gud						
+50	11	58									Gud						
+50	12	58									Gud						
+50	13	58									Gud						
+50	14	58									Gud						
+50	15	58									Gud						
+50	16	58									Gud						
+50	17	58									Gud						
+50	18	58									Gud						
+50	19	58									Gud						
+50	20	58									Gud						
+50	21	58									Gud						
+50	22	58									Gud						
+50	23	58									Gud						
+50	24	58									Gud						
+50	25	58									Gud						
+50	26	58									Gud						
+50	27	58									Gud						
+50	28	58									Gud						
+50	29	58									Gud						
+50	30	58									Gud						
+50	31	58									Gud						
+50	32	58									Gud						
+50	33	58									Gud						
+50	34	58									Gud						
+50	35	58									Gud						
+50	36	58									Gud						
+50	37	58									Gud						
+50	38	58									Gud						
+50	39	58									Gud						
+50	40	58									Gud						
+50	41	58									Gud						
+50	42	58									Gud						
+50	43	58									Gud						
+50	44	58									Gud						
+50	45	58									Gud						
+50	46	58									Gud						
+51	1	59	havet	P planens platssort byts	Babylon	P	dag	P	Mannen,Jeremia,Juda,Profeten,Seraja,Sidkia	P	Gud						
+51	2	59									Gud						
+51	3	59									Gud						
+51	4	59									Gud						
+51	5	59									Gud						
+51	6	59									Gud						
+51	7	59									Gud						
+51	8	59									Gud						
+51	9	59									Gud						
+51	10	59									Gud						
+51	11	59									Gud						
+51	12	59									Gud						
+51	13	59									Gud						
+51	14	59									Gud			Vand(Gud,Egyptens)	T0 P0 D1 G0		
+51	15	59									Gud						
+51	16	59									Gud						
+51	17	59									Gud						
+51	18	59									Gud						
+51	19	59									Gud						
+51	20	59									Gud						
+51	21	59									Gud						
+51	22	59									Gud						
+51	23	59									Gud						
+51	24	59									Gud						
+51	25	59									Gud						
+51	26	59									Gud						
+51	27	59									Gud						
+51	28	59									Gud						
+51	29	59									Gud						
+51	30	59									Gud						
+51	31	59									Gud						
+51	32	59									Gud						
+51	33	59									Gud						
+51	34	59									Jerusalem						
+51	35	59									Jerusalem						
+51	36	59									Gud						
+51	37	59									Gud						
+51	38	59									Gud						
+51	39	59									Gud						
+51	40	59									Gud						
+51	41	59									Gud						
+51	42	59									Gud						
+51	43	59									Gud						
+51	44	59									Gud						
+51	45	59									Gud						
+51	46	59									Gud						
+51	47	59									Gud						
+51	48	59									Gud						
+51	49	59									Mannen						
+51	50	59									Mannen						
+51	51	59									Mannen						
+51	52	59									Gud						
+51	53	59									Gud						
+51	54	59									Gud						
+51	55	59									Gud						
+51	56	59									Gud						
+51	57	59									Gud						
+51	58	59									Gud						
+51	59	59												Over(Jeremia,Some(Befalla)) Min(Jeremia,1) GaTill(Jeremia,Sidkia,2.5,false)	T0 P0 D0 G1		
+51	60	59												Over(Jeremia,Some(Ta)) GaTill(Jeremia,Egyptens,1.8,false)	T1 P0 D0 G1		
+51	61	59									Jeremia			Vand(Jeremia,Seraja)	T0 P0 D1 G0		
+51	62	59									Seraja						
+51	63	60	äng	P planens platssort byts	Babylon	P	dag	P	Jeremia	P	Jeremia						
+51	64	60									Jeremia						
+52	1	61	stad	P planens platssort byts	Jerusalem	P	dag	P	Sidkia,Juda,Nebukadnessar,Folket	P							
+52	2	61															
+52	3	61															
+52	4	61												GaTill(Nebukadnessar,Egyptens,1.8,false) Over(Nebukadnessar,Some(Befalla)) Over(Nebukadnessar,Some(Bara))			subjekt_rattat
+52	5	61															
+52	6	61															
+52	7	62	örtagård	T texten: någon går dit	Jerusalem	P	kväll/natt	T	Kaldeerna,Kungen,Sidkia,Folket,Juda,Egyptens	P				Over(Kaldeerna,Some(Ta))	T0 P0 D0 G1		
+52	8	62												GaTill(Kungen,Sidkia,1.3,true) GaBort(Kungen)	T0 P0 D0 G2		
+52	9	62												Over(Folket,Some(Ta)) GaTill(Folket,Egyptens,2.5,false)	T0 P0 D0 G2		
+52	10	62												Over(Egyptens,Some(Ligga)) Over(Juda,Some(Ligga))	T0 P0 D0 G2		
+52	11	63	fängelse	T texten: någon går dit	Babylon	P	dag	P	Sidkia,Kungen,Nebusaradan,Befälhavaren,Folket	P				GaTill(Kungen,Sidkia,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
+52	12	63			Jerusalem	P								GaTill(Nebusaradan,Egyptens,1.8,false)	T0 P0 D0 G1		
+52	13	63															
+52	14	63												Over(Folket,Some(Ge))	T0 P0 D0 G1		
+52	15	64	stad	T texten: någon går dit	Jerusalem	P	dag	P	Befälhavaren,Nebusaradan,Folket	P				GaTill(Nebusaradan,Egyptens,2.5,false)	T1 P0 D0 G0		
+52	16	64												GaBort(Folket)	T0 P0 D0 G1		
+52	17	65	hus	T texten: någon går dit	Babylon	P	dag	P	Kaldeerna,Befälhavaren,Salomo,Prästen,Sefanja,Seraja,Kungen,Nebusaradan,Juda,Judarna,Folket	P				GaTill(Kaldeerna,Egyptens,2.5,false)	T0 P0 D0 G1		
+52	18	65												Over(Kaldeerna,Some(Ta))	T0 P1 D0 G0		
+52	19	65															
+52	20	65															
+52	21	65															
+52	22	65															
+52	23	65															
+52	24	65															
+52	25	65												Over(Prästen,Some(Ta))	T0 P0 D0 G1		
+52	26	65												Over(Nebusaradan,Some(Ta)) GaTill(Nebusaradan,Egyptens,2.5,false)			subjekt_rattat
+52	27	65												GaTill(Kungen,Egyptens,0.9,false) Over(Kungen,Some(Befalla))	T0 P0 D0 G1		
+52	28	65															
+52	29	65												GaTill(Juda,Egyptens,2.5,false)	T0 P0 D0 G1		
+52	30	65												GaTill(Nebusaradan,Egyptens,2.5,false)	T0 P0 D0 G1		
+52	31	65												GaTill(Juda,Egyptens,2.5,false)	T0 P0 D0 G1		
+52	32	65												Vand(Juda,Egyptens) GaTill(Judarna,Egyptens,0.9,false) Over(Judarna,Some(Ge))	T0 P0 D0 G2		
+52	33	65												Over(Juda,Some(LiggaTillBords))	T0 P0 D0 G1		
+52	34	65															

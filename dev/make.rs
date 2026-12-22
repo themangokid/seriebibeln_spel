@@ -43,14 +43,28 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // alla spelets program byggs i ett svep med snabbprofilen (ingen länktidsoptimering: 1 s i stället för 13 s)
     // detaljnivåer för målade motiv (2026-12-15): lätta versioner per oktav av skärmstorleken, bevisade mot originalet;
     // byggs in i wasm (lib/klad_lod.bin), så före bygget
+    // en figur per person (2026-12-15): samma person under två namn blir en roll, två med samma namn hålls isär
+    ("spel: planens rättelser (gen/plan_ratt.rs)", "cd spel && rx gen/plan_ratt.rs | tail -1".into(), s(&["spel/gen/plan_ratt.rs", "spel/lib/bibeldata.sqlite", "spel/lib/bibeldata_rattelser.tsv"]), false),
+    ("spel: talarnas rättelser (gen/talare_ratt.rs)", "cd spel && rsk gen/talare_ratt.rs | tail -1".into(), s(&["spel/gen/talare_ratt.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs"]), false),
+    ("spel: en figur per person (gen/personer.rs)", "cd spel && rsk gen/personer.rs | tail -1".into(), vec!["spel/gen/personer.rs", "spel/lib/bibeldata.sqlite", "spel/src/gen/rollista.rs", "spel/design/namnbyten.rs"], false),
     ("spel: detaljnivåer (gen/lod.rs)", "cd spel && rx gen/lod.rs | tail -1".into(), vec!["spel/lib/klad_egypten.bin", "spel/gen/lod.rs", "spel/src/klad_drag.rs"], false),
+    ("spel: MACULA-vittnet (vem gör verben i NT)", "cd spel && rsk gen/macula_subjekt.rs | tail -1".into(), s(&["spel/gen/macula_subjekt.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/talare_ext.tsv", "../bibel/kalla/oppna/macula-hebrew-tsv/macula-hebrew.tsv"]), true),
+    ("spel: egennamnen (regissören: vem är ett namn)", "cd spel && rx gen/egennamn.rs | tail -1".into(), s(&["spel/gen/egennamn.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/verser.tsv"]), true),
     ("spel: bygg verktygen", "cd spel && cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
     // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
+    ("spel: föremålsregistret (gen/foremal.rs)", "cd spel && rsk gen/foremal.rs | tail -1".into(), s(&["spel/gen/foremal.rs", "spel/design/recept.rs", "spel/design/recept_svg.rs", "design/foremal.rs", "design/textslag.rs", "design/bibelord.rs", "design/ordlista.rs"]), false),
+    ("spel: täckningen (gen/tackning.rs)", "cd spel && rsk gen/tackning.rs | tail -1".into(), s(&["spel/gen/tackning.rs", "spel/src/gen/textsaker.rs", "spel/ut/foremal/foremal.sqlite", "spel/ut/behov/behov.sqlite", "spel/design/recept.rs", "spel/src/saker.rs", "spel/design/platser.rs"]), false),
+    ("spel: föremålen ur texten (prov)", "cd spel && rx dev/textsaker.rs | tail -1".into(), s(&["spel/dev/textsaker.rs", "spel/src/gen/textsaker.rs", "spel/src/las.rs", "spel/src/lib.rs", "spel/src/manus.rs"]), false),
+    ("spel: en figur per person (prov)", "cd spel && rx dev/personer.rs | tail -1".into(), s(&["spel/dev/personer.rs", "spel/lib/personer.tsv", "spel/src/las.rs"]), false),
+    // namnbytena (2026-12-15): skylten följer texten, namnbytet med ljusring och mjuk övergång
+    ("spel: namnbyten (prov)", "cd spel && rx dev/namnbyten.rs | tail -1".into(), s(&["spel/dev/namnbyten.rs", "spel/design/namnbyten.rs", "spel/src/lib.rs", "spel/src/las.rs", "spel/src/bild.rs", "spel/lib/personer.tsv"]), false),
     ("spel: triangelbudget per bana", "cd spel && rx dev/trianglar.rs | tail -6".into(), s(&["spel/dev/trianglar.rs", "spel/lib/*.bin"]), false),
     ("spel: mängder rimliga, inom budget", "cd spel && ./target/snabb/verk mangd | tail -1".into(), s(&[]), true),
     ("spel: spelbara stunder i hela Bibeln", "cd spel && rx gen/nivaer.rs | tail -1".into(), s(&["spel/design/nivaer.rs", "spel/gen/nivaer.rs"]), true),
     ("spel: övningsbanan (gå, huka, ligg, hoppa, sikta, ta upp)", "cd spel && ./target/snabb/verk bana | tail -1".into(), s(&[]), true),
-    ("spel: nivåerna går att klara (en per mall)", "cd spel && ./target/snabb/verk nivaprov bana 0 | tail -1 && ./target/snabb/verk nivaprov klatterbana | tail -1 && ./target/snabb/verk nivaprov | tail -1".into(), s(&[]), true),
+    ("spel: övning 1 går att klara", "cd spel && ./target/snabb/verk nivaprov bana 0 | tail -1".into(), s(&[]), true),
+    ("spel: övning 2 (klättra) går att klara", "cd spel && ./target/snabb/verk nivaprov klatterbana | tail -1".into(), s(&[]), true),
+    ("spel: nivåerna går att klara (en per mall)", "cd spel && ./target/snabb/verk nivaprov | tail -1".into(), s(&[]), true),
     ("spel: fötter som står still (gå, spring, smyg)", "cd spel && ./target/snabb/verk steg | tail -1".into(), s(&[]), true),
     ("spel: inget flimmer vid zoom och gång (övningsbanan, Apg 12)", "cd spel && ./target/snabb/verk flimmer bana && ./target/snabb/verk flimmer ACT 12:1-12:5 | tail -1".into(), s(&[]), true),
     ("spel: förslag på rörelser (fem stilar)", "cd spel && ./target/snabb/verk forslag".into(), s(&[]), true),
@@ -60,6 +74,15 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: ordlista", "cd spel && rx gen/ordlista.rs".into(), s(&[]), true),
     ("spel: täckning NT (regissören)", "cd spel && ./target/snabb/examples/tackning".into(), s(&[]), true),
     ("spel: platser NT", "cd spel && ./target/snabb/examples/platser".into(), s(&[]), true),
+    ("spel: källorna mätta (talare mot vittne, täckning)", "cd spel && rx gen/kallor.rs | tail -1".into(), s(&["spel/gen/kallor.rs", "spel/gen/delning.rs", "spel/lib/talare_rattelser.tsv", "spel/lib/bibeldata.sqlite"]), false),
+    ("spel: läget över tiden – bara förslag (examples/lage.rs)", "cd spel && rx gen/vers_personer.rs | tail -1 && ./target/snabb/examples/lage | tail -1".into(), s(&[]), true),
+    ("spel: Versregistret (ett beslut per vers med kvitto; spelet = registret)", "cd spel && ./target/snabb/examples/register | tail -1".into(), s(&[]), true),
+    ("spel: verben i berättelsen (vad folk gör)", "cd spel && ./target/snabb/examples/verbluckor | tail -1".into(), s(&[]), true),
+    ("spel: regissören mot MACULA (NT, precision)", "cd spel && ./target/snabb/examples/macula_prov | tail -1".into(), s(&[]), true),
+    ("spel: kameran i filmen (still, få hopp)", "cd spel && ./target/snabb/examples/kamera_prov | tail -1".into(), s(&[]), true),
+    ("GitHub Actions (workflowet ur dev/actions.rs)", "rx dev/actions.rs | tail -1".into(), s(&["dev/actions.rs"]), true),
+    ("översikten (hela projektet på en sida)", "rx gen/oversikt.rs | tail -1".into(), s(&[]), true),
+    ("spel: figurerna i hela Bibeln (granskning)", "cd spel && ./target/snabb/examples/granska_figurer | tail -1".into(), s(&[]), true),
     ("spel: hela Bibeln (regi + fysik)", "cd spel && ./target/snabb/examples/bibel | head -1".into(), s(&[]), true),
     ("spel: referenser (granskade avsnitt, alla böcker)", "cd spel && rx dev/referenser.rs".into(), s(&["spel/ut/ref/*.txt"]), true),
     // fysik för hela böcker, 4 per körning i rotation (aldrig provade och äldre kod först); fel står i ut/fysik_bocker.tsv
@@ -71,7 +94,12 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     // WebGL är standard sedan 2026-12-09: spelet är ut/spelet.html (SVG kvar som reserv i samma sida); ut/spelet_svg.html
     // är bara ett mellanled för proven i webbläsaren
     ("spel: spelet (WebGL)", "cd spel && rx gen/spelare_webgl.rs".into(), s(&[]), false),
+    // spelet på en telefon (2026-12-15): Chrome som telefon med pekskärm – joystick, knappar, tryck, nyp, liggande/stående
+    ("spel: telefonen (pekskärm)", "cd spel && rx dev/mobil.rs | tail -1".into(), s(&["spel/dev/mobil.rs", "spel/gen/spelare.rs", "spel/gen/spelare_webgl.rs", "spel/design/kontroller.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("spel: spelsidan i Chrome (4 böcker)", "cd spel && rx dev/sida.rs | tail -1".into(), s(&["spel/dev/sida.rs", "spel/dev/webblasare.rs"]), false),
+    ("spel: alltid en figur, Esc släpper, textstorlek (B4, C4)", "cd spel && rx dev/standardfigur.rs | tail -1".into(), s(&["spel/dev/standardfigur.rs", "spel/dev/webblasare_gl.rs"]), false),
+    // titelskärmen, menyn och inställningarna på filen ensam i en tom mapp (2026-12-21): alla 66 böcker öppnas, ~2 min
+    ("spel: titeln, inställningarna och alla böcker i en fil", "cd spel && rx dev/titel.rs | tail -1".into(), s(&["spel/dev/titel.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("spel: kartan i spelsidan (M)", "cd spel && rx dev/karta_sida.rs | tail -1".into(), s(&["spel/dev/karta_sida.rs", "spel/dev/webblasare_gl.rs"]), false),
     ("2.5D-övning", "rx dev/checks/djup.rs".into(), k(&[]), false),
     ("kontroller", "rx verify".into(), s(&["dev/checks/**"]), true),
@@ -93,6 +121,12 @@ fn fingeravtryck(cache: &mut std::collections::HashMap<String, u64>, cmd: &str, 
     }
     Ok(h.finish())
 }
+// Kända fel (2026-12-15): steg som fäller av ett känt, utrett skäl som väntar på en egen gren. De skrivs ut som
+// KÄNT FEL varje gång och stoppar inte kedjan; går ett av dem igenom fäller kedjan tills raden tas bort härifrån.
+// Allt annat fäller som vanligt (pipefail – förut doldes fel av `| tail -1`).
+const KANDA_FEL: &[(&str, &str)] = &[
+];
+let mut kanda = vec![];
 let (mut korda, mut hoppade) = (0, 0);
 for (namn, cmd, indata, snabb) in steg {
     if snabbt && !snabb { continue; }
@@ -101,9 +135,16 @@ for (namn, cmd, indata, snabb) in steg {
     let stampel = format!("target/make/{:016x}.txt", { let mut h = DefaultHasher::new(); namn.hash(&mut h); h.finish() });
     // utan indata (storlekar, fysikens rotation): körs varje gång
     if !allt && !indata.is_empty() && read(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
-    let full = format!("RUSTC_BOOTSTRAP=1 {cmd}");
+    // pipefail (2026-12-15): ett steg som `rx prov.rs | tail -1` fäller nu kedjan när provet fäller – förut gav tail
+    // felkoden 0, kedjan sa "klart" och stämplade steget som godkänt
+    let full = format!("set -o pipefail; RUSTC_BOOTSTRAP=1 {cmd}");
     let (kod, ut, fel) = sh_full(&full)?;
     let sista = ut.lines().chain(fel.lines()).filter(|l| !l.trim().is_empty() && !l.starts_with("rx: ok") && !l.trim_start().starts_with(['=', '|', '-']) && !l.starts_with("warning")).last().unwrap_or("").to_string();
+    if let Some((_, skal)) = KANDA_FEL.iter().find(|k| k.0 == namn) {
+        check!(kod != 0, "{namn} går igenom nu – ta bort raden ur KANDA_FEL i dev/make.rs");
+        println!("{:<16} {:>6.1} s  KÄNT FEL: {sista} – {skal}", namn, t.elapsed().as_secs_f64());
+        kanda.push(namn.to_string()); korda += 1; continue;
+    }
     println!("{:<16} {:>6.1} s  {}", namn, t.elapsed().as_secs_f64(), if kod == 0 { sista } else { format!("FEL\n{ut}\n{fel}") });
     check!(kod == 0, "{namn} misslyckades");
     // stämpeln efter körningen: indata som steget själv skriver (genererad kod) räknas med
@@ -111,4 +152,4 @@ for (namn, cmd, indata, snabb) in steg {
     write(&stampel, &format!("{efter:x}"))?;
     korda += 1;
 }
-println!("klart på {:.0} s ({korda} steg körda, {hoppade} oförändrade)", start.elapsed().as_secs_f64());
+println!("klart på {:.0} s ({korda} steg körda, {hoppade} oförändrade){}", start.elapsed().as_secs_f64(), if kanda.is_empty() { String::new() } else { format!(" – {} KÄNDA FEL: {}", kanda.len(), kanda.join(", ")) });

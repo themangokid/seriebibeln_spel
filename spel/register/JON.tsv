@@ -1,0 +1,49 @@
+kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
+1	1	1	havet	P planens platssort		-	dag	P	Jona,Sjömännen,Befälhavaren,Männen	P				GaTill(Jona,Befälhavaren,1.8,false) Vand(Jona,Befälhavaren)	T0 P0 D0 G2		ort_saknas
+1	2	1									Gud						ort_saknas
+1	3	1			Jafo	P								Fly(Jona) GaTill(Jona,Befälhavaren,2.5,false) GaTill(Jona,Befälhavaren,1.8,false) GaTill(Jona,Befälhavaren,0.9,false) Over(Jona,Some(Ge)) GaTill(Jona,Befälhavaren,2.5,false)	T0 P0 D0 G5		
+1	4	1												Storm(1.0)			
+1	5	1												Over(Jona,Some(Skrika)) Over(Jona,Some(Ligga))	T0 P0 D0 G1 Sjömännen→Jona		subjekt_rattat
+1	6	1									Befälhavaren			GaTill(Befälhavaren,Jona,1.8,false) Vand(Befälhavaren,Jona)	T0 P0 D2 G0		
+1	7	1									Sjömännen			Vand(Sjömännen,Befälhavaren)	T0 P0 D1 G0		
+1	8	1									Sjömännen			Vand(Sjömännen,Befälhavaren)	T0 P0 D1 G0		
+1	9	1									Jona			Vand(Jona,Befälhavaren)	T0 P0 D1 G0		
+1	10	1									Sjömännen			Over(Sjömännen,Some(Rad)) Min(Sjömännen,-1)			
+1	11	1									Sjömännen			Vand(Sjömännen,Befälhavaren)	T0 P0 D1 G0		
+1	12	1									Jona			Vand(Jona,Befälhavaren)	T0 P0 D1 G0		
+1	13	1												GaTill(Jona,Befälhavaren,1.8,false) Storm(1.0)	T0 P0 D0 G1		
+1	14	1									Sjömännen			Over(Sjömännen,Some(Skrika)) Vand(Sjömännen,Befälhavaren)	T0 P0 D2 G0		
+1	15	1															
+1	16	1												GaTill(Sjömännen,Befälhavaren,0.9,false) Over(Sjömännen,Some(Ge)) GaTill(Sjömännen,Befälhavaren,0.9,false) Over(Sjömännen,Some(Ge))	T0 P0 D0 G2		
+2	1	1										fisk*2					
+2	2	1										fisk*2		Over(Jona,Some(Be))			
+2	3	1									Jona			Vand(Jona,Befälhavaren)	T0 P0 D1 G0		
+2	4	1									Jona						
+2	5	1									Jona						
+2	6	1									Jona						
+2	7	1									Jona						
+2	8	1									Jona						
+2	9	1									Jona						
+2	10	1									Jona						
+2	11	1										fisk*2					
+3	1	2	äng	P planens platssort byts	Jafo	P	dag	P	Jona	P				GaTill(Jona,Befälhavaren,1.8,false)	T0 P0 D0 G1		
+3	2	2			Nineve	D					Gud						
+3	3	2												GaTill(Jona,Befälhavaren,2.5,false)	T0 P0 D0 G1		
+3	4	3	stad	T texten: någon går dit	Nineve	D	dag	P	Jona,Mannen,Kungen,Folket	P	Jona			Vand(Jona,Gud) Over(Jona,Some(Tala)) Vand(Jona,Gud)	T0 P0 D2 G0		
+3	5	3												Kla(Mannen) Over(Mannen,Some(SittaMark))			
+3	6	3												GaTill(Kungen,Jona,2.5,false) Kla(Mannen) Over(Mannen,Some(SittaMark))	T0 P0 D0 G1		
+3	7	3									Kungen			Storm(1.0)			
+3	8	3			Nineve	A					Kungen						
+3	9	3									Kungen						
+3	10	3			Jafo	P								Vand(Gud,Jona)	T0 P0 D0 G1		
+4	1	3															
+4	2	3			?Jafo	?					Jona			Over(Jona,Some(BeLyft)) Vand(Jona,Gud)	T0 P0 D2 G0		ort_osaker
+4	3	3			Jafo	P					Jona						
+4	4	3									Gud						
+4	5	3										hydda*1		Over(Jona,Some(SittaMark))	T0 P0 D0 G1 Gud→Jona Gud→Jona		subjekt_rattat
+4	6	3												Over(Gud,Some(Ge))	T0 P0 D0 G2		
+4	7	3					morgon	T									
+4	8	3									Jona			Vand(Jona,Gud)	T0 P0 D1 G0		
+4	9	3									Gud,Jona			Vand(Jona,Gud)	T0 P0 D1 G0		
+4	10	3									Gud						
+4	11	3									Gud						
