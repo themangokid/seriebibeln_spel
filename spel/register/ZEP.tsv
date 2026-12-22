@@ -10,45 +10,45 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	9	1									Gud						ort_saknas
 1	10	1									Gud						ort_saknas
 1	11	1									Gud						ort_saknas
-1	12	1									Männen						ort_saknas
+1	12	1									Gud						ort_saknas
 1	13	1									Gud						ort_saknas
 1	14	1									Gud						ort_saknas
 1	15	1					kväll/natt	P			Gud						ort_saknas
 1	16	1					dag	P			Gud						ort_saknas
 1	17	1									Gud						ort_saknas
 1	18	1									Gud						ort_saknas
-2	1	2	havet	P planens platssort byts		-	dag	P	Sefanja,Ekron,Gaza,Juda,Herdarna	P							ort_saknas
+2	1	2	havet	P planens platssort byts		-	dag	P	Gedalja,Ekron,Gaza,Juda,Herdarna	P							ort_saknas
 2	2	2															ort_saknas
-2	3	2												Over(Sefanja,Some(Bara))	T0 P0 D0 G1		ort_saknas
+2	3	2												Over(Gedalja,Some(Bara))	T0 P0 D0 G1		ort_saknas
 2	4	2															ort_saknas
 2	5	2															ort_saknas
 2	6	2															ort_saknas
-2	7	2			Askelon	P	kväll/natt	T						GaTill(Sefanja,Männen,2.5,false) GaTill(Sefanja,Männen,0.8,false) Over(Sefanja,Some(Rora)) Vand(Gud,Männen)	T0 P0 D0 G3		
+2	7	2			Askelon	P	kväll/natt	T						GaTill(Gedalja,Sefanja,2.5,false) GaTill(Gedalja,Sefanja,0.8,false) Over(Gedalja,Some(Rora)) Vand(Gud,Sefanja)	T0 P0 D0 G3		
 2	8	2									Gud						
 2	9	2									Gud						
-2	10	2									Sefanja						
-2	11	2									Sefanja						
+2	10	2									Gud						
+2	11	2									Gud						
 2	12	2									Gud						
-2	13	3	öken	P planens platssort byts	Askelon	P	dag	P	Sefanja	P	Sefanja						
-2	14	3									Sefanja						
-2	15	3									Nineve			Vand(Nineve,Männen)	T0 P0 D1 G0		
-3	1	4	stad	P planens platssort byts	Askelon	P	dag	P	Prästerna	P							
-3	2	4															
-3	3	4															
-3	4	4															
-3	5	4					morgon	P									
-3	6	4					dag	P			Gud						
-3	7	4									Gud						
-3	8	4									Gud						
-3	9	4									Gud						
-3	10	4									Gud						
-3	11	4									Gud						
-3	12	4									Gud						
-3	13	4									Gud						
-3	14	4			Jerusalem	D					Gud						
-3	15	4			Askelon	P					Gud						
-3	16	4			Jerusalem	P					Gud			Vand(Gud,Männen)	T0 P0 D1 G0		
-3	17	4									Gud						
-3	18	4									Gud						
-3	19	4									Gud						
-3	20	4									Gud						
+2	13	2									Gud						
+2	14	2									Gud						
+2	15	2									Nineve			Vand(Nineve,Sefanja)	T0 P0 D1 G0		
+3	1	3	stad	P planens platssort byts	Askelon	P	dag	P	Prästerna	P							
+3	2	3															
+3	3	3															
+3	4	3															
+3	5	3					morgon	P									
+3	6	3					dag	P			Gud						
+3	7	3									Gud						
+3	8	3									Gud						
+3	9	3									Gud						
+3	10	3									Gud						
+3	11	3									Gud						
+3	12	3									Gud						
+3	13	3									Gud						
+3	14	3			Jerusalem	D					Gud						
+3	15	3			Askelon	P					Gud						
+3	16	3			Jerusalem	P					Gud			Vand(Gud,Sefanja)	T0 P0 D1 G0		
+3	17	3									Gud						
+3	18	3									Gud						
+3	19	3									Gud						
+3	20	3									Gud						

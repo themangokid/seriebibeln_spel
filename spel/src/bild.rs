@@ -271,10 +271,14 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     if !skilt { s.push_str(LAGER); }
     s.push_str(DEL);
+    // ringar på vattnet kring den som vadar eller döps
+    for (i, a) in v.aktorer.iter().enumerate().filter(|(_, a)| a.synlig && crate::dop::djup(a) > 0.05) { if let Some((x, y, sc)) = k.proj(a.pos) { let q = (tq * 0.7 + i as f32 * 0.4).fract(); let b = 0.34 + a.dopp * 0.25;
+        w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#e8f4fa" stroke-width="{}" opacity=".8"/><ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="#e8f4fa" stroke-width="{}" opacity="{}"/>"##, N(x), N(y), N(b * sc), N(b * 0.2 * sc), N((0.025 * sc).clamp(1.0, 3.0)), N(x), N(y), N((b + q * 0.5) * sc), N((b + q * 0.5) * 0.2 * sc), N((0.018 * sc).clamp(0.8, 2.0)), N4((1.0 - q) * 0.55)); } }
+    s.push_str(DEL);
     // ---- markör över Jesus: en liten gyllene pil ovanför huvudet, så att man alltid ser vem han är ----
     mat(3, &mut t_m);
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.namn == "Jesus" && a.sjunker == 0.0) {
-        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02, a.pos.z)) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 2.02 - crate::dop::djup(a), a.pos.z)) {
             let r = (0.16 * sc).clamp(5.0, 20.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(1.0, 2.5)));
         }
@@ -288,7 +292,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     // ---- kända personer: en mindre, ljus pil och namnet ovanför (Jesu pil är större och gyllene) ----
     for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn)) {
-        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y + 1.98 * crate::utseende::langd(&a.ut).max(1.0), a.pos.z)) {
+        if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y - crate::dop::djup(a) + 1.98 * crate::utseende::langd(&a.ut).max(1.0), a.pos.z)) {
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
             let fs = (0.12 * sc).clamp(9.0, 15.0);
@@ -379,6 +383,7 @@ pub fn kontur(sc: f32) -> f32 { (0.9 + sc.sqrt() * 0.16).clamp(1.0, 3.4) }
 pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     let a = &v.aktorer[i];
     let Some((x, y, sc)) = k.proj(a.pos) else { return };
+    let y = y + crate::dop::djup(a) * sc;
     let lw = kontur(sc); crate::docka::satt_lage(v, i);
     // skugga på marken (ljuset från vänster: skuggan åt höger)
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 && !a.svavar {
@@ -1180,6 +1185,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let a = &v.aktorer[i];
     if a.slag != Slag::Person || a.besatt > 0.05 || a.sjunker > 0.0 || a.stiger > 1.2 { return false; }
     let Some((x, y, sc)) = k.proj(a.pos) else { return true };
+    let y = y + crate::dop::djup(a) * sc;
     let sc = sc * crate::utseende::langd(&a.ut);
     let start = poster_mut().len();
     // (2026-12-09) skalan i steg om 6 % (förut 0,5 %): figuren är exakt likformig i skalan, så matrisen tar resten (bara

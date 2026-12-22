@@ -22,12 +22,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 1	21	3									Noomi						
 1	22	3															
 2	1	4	åker	P planens platssort byts	Betlehem	P	dag	P	Boas,Noomi,Rut,Förmannen,Tjänaren	P							
-2	2	4									Noomi,Rut			Vand(Rut,Noomi)	T0 P0 D2 G0		
+2	2	4									Rut,Noomi			Vand(Rut,Noomi)	T0 P0 D2 G0		
 2	3	4															
 2	4	4									Boas			GaTill(Boas,Mannen,1.8,false) Vand(Boas,Mannen)	T0 P0 D2 G0		
 2	5	4									Boas			Vand(Boas,Mannen)	T0 P0 D1 G0		
 2	6	4									Förmannen			Vand(Förmannen,Boas)	T0 P0 D2 G0		
-2	7	4									Förmannen			Over(Förmannen,Some(BeLyft)) GaTill(Rut,Boas,1.8,false)	T0 P0 D1 G1		
+2	7	4									Förmannen			Over(Förmannen,Some(BeLyft)) GaTill(Noomi,Boas,1.8,false)	T0 P0 D1 G1		
 2	8	4									Boas			Vand(Boas,Rut)	T0 P0 D1 G0		
 2	9	4									Boas						
 2	10	4									Rut			GaTill(Rut,Boas,1.2,false) Over(Rut,Some(Knaboja)) GaTill(Rut,Boas,1.2,false) Over(Rut,Some(Knaboja)) Vand(Rut,Boas)	T0 P0 D3 G0		

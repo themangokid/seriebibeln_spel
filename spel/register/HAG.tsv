@@ -25,15 +25,15 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	10	2												Over(Gud,Some(Ge))	T0 P0 D0 G1		ort_saknas
 2	11	2												GaTill(Haggai,Josua,1.8,false) Vand(Haggai,Josua)	T0 P0 D0 G2		ort_saknas
 2	12	2												Vand(Prästerna,Haggai)	T0 P0 D0 G1		ort_saknas
-2	13	2									Haggai,Prästerna			Vand(Prästerna,Haggai)	T0 P0 D1 G0		ort_saknas
-2	14	2									Gud,Haggai			Vand(Gud,Haggai) Vand(Haggai,Gud)	T0 P0 D2 G0		ort_saknas
-2	15	2									Gud			Vand(Gud,Haggai)	T0 P0 D2 G0		ort_saknas
+2	13	2									Prästerna			Vand(Prästerna,Haggai)	T0 P0 D1 G0		ort_saknas
+2	14	2									Haggai,Gud			Vand(Haggai,Gud) Vand(Gud,Haggai)	T0 P0 D2 G0		ort_saknas
+2	15	2									Haggai			Vand(Haggai,Gud)	T0 P0 D2 G0		ort_saknas
 2	16	2									Gud						ort_saknas
 2	17	2									Gud						ort_saknas
 2	18	2									Gud						ort_saknas
 2	19	2									Gud						ort_saknas
-2	20	2												Over(Gud,Some(Befalla))	T0 P0 D0 G1		ort_saknas
-2	21	2													T0 P0 D0 G2		ort_saknas
+2	20	2												Over(Haggai,Some(Befalla))	T0 P0 D0 G1		ort_saknas
+2	21	2												Vand(Haggai,Gud)	T0 P0 D0 G2		ort_saknas
 2	22	2									Gud			Vand(Gud,Serubbabel)	T0 P0 D1 G0		ort_saknas
 2	23	2									Gud						ort_saknas
 2	24	2												Over(Gud,Some(Ta))	T0 P0 D0 G1		ort_saknas

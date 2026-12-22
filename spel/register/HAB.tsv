@@ -29,12 +29,12 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	11	2									Habackuk						ort_saknas
 2	12	2									Bjälken						ort_saknas
 2	13	2									Habackuk						ort_saknas
-2	14	3	havet	P planens platssort byts		-	dag	P	Habackuk,Mannen	P	Habackuk						ort_saknas
-2	15	3									Habackuk						ort_saknas
-2	16	3									Habackuk						ort_saknas
-2	17	3									Habackuk						ort_saknas
-2	18	3									Habackuk						ort_saknas
-2	19	3									Mannen,Habackuk			Vand(Mannen,Habackuk)	T0 P0 D1 G0		ort_saknas
+2	14	2									Habackuk						ort_saknas
+2	15	2									Habackuk						ort_saknas
+2	16	2									Habackuk						ort_saknas
+2	17	2									Habackuk						ort_saknas
+2	18	2									Habackuk						ort_saknas
+2	19	3	havet	P planens platssort byts		-	dag	P	Mannen,Habackuk	P	Mannen,Habackuk			Vand(Mannen,Habackuk)	T0 P0 D1 G0		ort_saknas
 2	20	3									Gud						ort_saknas
 3	1	4	berg	P planens platssort byts		-	dag	P	Habackuk,Profeten,Folken,Folket	P							ort_saknas
 3	2	4												GaTill(Habackuk,Folket,0.9,false) Over(Habackuk,Some(Ge)) Vand(Habackuk,Folket)	T0 P0 D0 G2		ort_saknas
@@ -49,7 +49,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 3	11	5												Over(Folket,None)	T0 P0 D0 G1		ort_saknas
 3	12	5												GaTill(Folket,Habackuk,2.5,false)	T0 P0 D0 G1		ort_saknas
 3	13	5												GaTill(Folket,Habackuk,0.8,false) Over(Folket,Some(Rora))	T0 P0 D0 G1		ort_saknas
-3	14	5												Storm(1.0)			ort_saknas
+3	14	5															ort_saknas
 3	15	5															ort_saknas
 3	16	5												Vand(Folket,Habackuk) Kom(Folket) Over(Folket,Some(Rad)) Min(Folket,-1) Vand(Folket,Habackuk)	T0 P0 D0 G4		ort_saknas
 3	17	6	åker	P planens platssort byts		-	dag	P	Folken	P				Over(Folken,Some(Befalla))	T0 P0 D0 G1		ort_saknas

@@ -1,27 +1,27 @@
 kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forslag	flaggor
-1	1	1	havet	P planens platssort		-	dag	P	Ahas,Hiskia,Hosea,Israel,Jerobeam,Jotam,Juda,Folket,Skökan,Israels barn	P							ort_saknas
+1	1	1	havet	P planens platssort		-	dag	P	Ahas,Hiskia,Hosea,Israel,Jerobeam,Jotam,Juda,Israels barn	P							ort_saknas
 1	2	1									Gud						ort_saknas
-1	3	1												Over(Folket,Some(Bara))	T0 P0 D0 G1		ort_saknas
+1	3	1												Over(Hosea,Some(Bara))	T0 P0 D0 G1		ort_saknas
 1	4	1									Gud						ort_saknas
 1	5	1									Gud						ort_saknas
 1	6	1									Gud						ort_saknas
 1	7	1									Gud						ort_saknas
-1	8	1												Over(Skökan,Some(Bara))	T0 P0 D0 G1		ort_saknas
+1	8	1												Over(Hosea,Some(Bara))	T0 P0 D0 G1		ort_saknas
 1	9	1									Gud			Vand(Gud,Skökan)	T0 P0 D1 G0		ort_saknas
 1	10	1									Gud						ort_saknas
 1	11	1									Gud						ort_saknas
-2	1	2	öken	P planens platssort byts		-	dag	P	Skökan,Folket	P	Gud						ort_saknas
+2	1	2	öken	P planens platssort byts		-	dag	P	Skökan	P	Gud						ort_saknas
 2	2	2									Gud						ort_saknas
 2	3	2									Gud						ort_saknas
 2	4	2									Gud						ort_saknas
-2	5	2									Skökan,Gud			Vand(Gud,Skökan)	T0 P0 D1 G0		ort_saknas
+2	5	2									Gud,Skökan			Vand(Skökan,Israel)	T0 P0 D1 G0		ort_saknas
 2	6	2									Gud						ort_saknas
-2	7	2									Skökan,Gud			Vand(Gud,Skökan)	T0 P0 D1 G0		ort_saknas
+2	7	2									Gud,Skökan			Vand(Skökan,Israel)	T0 P0 D1 G0		ort_saknas
 2	8	2									Gud						ort_saknas
 2	9	2									Gud						ort_saknas
 2	10	2									Gud						ort_saknas
 2	11	2									Gud						ort_saknas
-2	12	2									Skökan						ort_saknas
+2	12	2									Gud						ort_saknas
 2	13	2									Gud						ort_saknas
 2	14	2									Gud						ort_saknas
 2	15	2									Gud						ort_saknas
@@ -32,10 +32,10 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 2	20	2									Gud						ort_saknas
 2	21	2									Gud						ort_saknas
 2	22	2									Gud						ort_saknas
-2	23	2									Folket						ort_saknas
-3	1	3	äng	P planens platssort byts		-	dag	P	Folket,David	P	Gud						ort_saknas
-3	2	3												Over(Gud,Some(Ta))	T0 P0 D0 G1		ort_saknas
-3	3	3												Vand(Gud,Skökan)	T0 P0 D0 G1		ort_saknas
+2	23	2									Gud						ort_saknas
+3	1	3	äng	P planens platssort byts		-	dag	P	Skökan,Folket,David	P	Gud						ort_saknas
+3	2	3												Over(Skökan,Some(Ta))	T0 P0 D0 G1		ort_saknas
+3	3	3												Vand(Skökan,Israel)	T0 P0 D0 G1		ort_saknas
 3	4	3												Vand(Folket,Skökan)	T0 P0 D0 G1		ort_saknas
 3	5	3												Vand(Folket,Skökan) GaTill(Folket,Skökan,2.5,false)	T0 P0 D0 G2		ort_saknas
 4	1	4	havet	P planens platssort byts		-	dag	P	Hosea	P	Hosea						ort_saknas
@@ -160,7 +160,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 12	1	9	äng	P planens platssort byts	Egypten	P	dag	P	Efraim,Egypten,Jakob,Juda,Betel,Ängeln	P				GaTill(Efraim,Skökan,1.3,true)	T0 P0 D0 G1		
 12	2	9												GaTill(Jakob,Skökan,2.5,false)	T0 P0 D0 G1		
 12	3	9															
-12	4	9			Betel	P								Over(Efraim,Some(Be)) GaTill(Efraim,Skökan,1.8,false) Vand(Efraim,Skökan)	T0 P0 D0 G2		
+12	4	9			Betel	P								Visa(Ängeln) Over(Efraim,Some(Be)) GaTill(Efraim,Skökan,1.8,false) Vand(Efraim,Skökan)	T0 P0 D0 G2		
 12	5	9															
 12	6	9												Vand(Gud,Skökan)	T0 P0 D0 G1		
 12	7	9												Vand(Gud,Skökan) Over(Gud,Some(Befalla)) Min(Gud,1)	T0 P0 D0 G2		
@@ -188,7 +188,7 @@ kap	vers	scen	plats	k	ort	k	tid	k	i_bild	k	talare	saker	kommer	gor	subjekt	forsl
 13	15	10									Gud						
 14	1	11	äng	P planens platssort byts	Gilgal	P	dag	P	Israel,Efraim	P	Gud						
 14	2	11									Gud						
-14	3	11									Israel,Gud						
+14	3	11									Gud,Israel						
 14	4	11									Israel						
 14	5	11									Gud						
 14	6	11									Gud						

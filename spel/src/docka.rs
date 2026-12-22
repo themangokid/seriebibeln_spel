@@ -20,9 +20,12 @@ pub fn sak(id: &str) -> Option<&'static Sak> { SAKER.iter().find(|p| p.id == id)
 thread_local! { static MOTIV: HashMap<String, Motiv> = drag::packa_upp(BIN).into_iter().map(|m| (m.namn.clone(), m)).collect(); }
 fn hex(c: &str) -> String { format!("#{c}") }
 /// en stel del vid q (cm, y uppåt) vars lokala y-axel pekar längs `d` (rakt ner = (0, −1))
-struct Bild<'a> { s: &'a mut String, x: f32, y: f32, k: f32, v: f32 }
+struct Bild<'a> { s: &'a mut String, x: f32, y: f32, k: f32, v: f32, /// vattenytan (cm över fötterna, −1000 = inget vatten)
+    yta: f32 }
 impl Bild<'_> {
     fn del(&mut self, id: &str, q: (f32, f32), d: (f32, f32), skala: (f32, f32)) {
+        // en stel del vars mitt är under vattnet syns inte
+        if q.1 + d.1 * 10.0 < self.yta { return; }
         let (k, v) = (self.k / PCM, self.v); let (sx, sy) = (skala.0 * k, skala.1 * k);
         self.s.push_str(crate::bild::DEL);
         w!(self.s, r##"<g transform="matrix({:.5} {:.5} {:.5} {:.5} {} {})"><use href="#{id}"/></g>"##, -d.1 * v * sx, -d.0 * sx, d.0 * v * sy, -d.1 * sy, N(self.x + q.0 * self.k * v), N(self.y - q.1 * self.k));
@@ -31,7 +34,7 @@ impl Bild<'_> {
     fn vinkel(&mut self, id: &str, q: (f32, f32), grader: f32, skala: (f32, f32)) { let a = grader.to_radians(); self.del(id, q, (a.sin(), -a.cos()), skala) }
     /// ett motiv som böjs: `f` ger varje punkts läge i cm (motivets koordinater i cm in)
     fn bojd(&mut self, id: &str, enhet: f32, f: &dyn Fn(f32, f32) -> (f32, f32)) {
-        let (x, y, k, v) = (self.x, self.y, self.k, self.v); let ut = |p: (f32, f32)| { let q = f(p.0 / enhet, p.1 / enhet); (x + q.0 * k * v, y - q.1 * k) };
+        let (x, y, k, v) = (self.x, self.y, self.k, self.v); let yta = self.yta; let ut = |p: (f32, f32)| { let q = f(p.0 / enhet, p.1 / enhet); (x + q.0 * k * v, y - q.1.max(yta) * k) };
         self.s.push_str(crate::bild::DEL);
         MOTIV.with(|m| if let Some(m) = m.get(id) { self.s.push_str(&drag::motiv_svg(&Motiv { namn: String::new(), palett: m.palett.clone(), delar: m.delar.iter().map(|d| match d {
             Del::Yta { farg, ringar } => Del::Yta { farg: *farg, ringar: ringar.iter().map(|r| tata(r, enhet * 4.0).into_iter().map(&ut).collect()).collect() },
@@ -61,8 +64,11 @@ fn vila(p: &Person, sak: Option<&Sak>, pose: &Pose) -> Pose {
 /// hela personen. Samma mått och tecken som rigg::rita_person; `tid` driver det som rör sig av sig själv (vingar, band)
 #[allow(clippy::too_many_arguments)]
 pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f32, y: f32, k: f32, vand: f32, a: &Ansikte, slap: f32, tid: f32, lw: f32) {
-    let l: Leder = leder(&vila(p, i_hand, pose)); let mut b = Bild { s, x, y, k, v: vand }; let ett = (1.0, 1.0);
+    let l: Leder = leder(&vila(p, i_hand, pose)); let vatten = LAGE.with(|c| c.get().vatten); let mut b = Bild { s, x, y, k, v: vand, yta: -1000.0 }; let ett = (1.0, 1.0);
     let bal = rikt(l.nacke, l.hoft); let hv = l.huvud_v.to_radians(); let hd = (-hv.sin(), -hv.cos());
+    if vatten > 0.0 { b.yta = vatten; }
+    // helt under: bara ringarna på ytan syns
+    if l.huvud.1 + 6.0 < vatten { return; }
     if p.vingar { let slag = (tid * 2.2).sin() * 9.0 + slap * 1.2; let q = lerp(l.nacke, l.hoft, 0.22); let g = bal.0.atan2(-bal.1).to_degrees(); b.vinkel("vinge", (q.0 + 2.0, q.1 + 1.0), g + slag - 16.0, (0.92, 0.92)); b.vinkel("vinge", q, g + slag, ett); }
     if !p.mantel.is_empty() { let (n, h) = (l.nacke, l.hoft); let bak = (h.0 - 15.0 - slap, (l.fotled[1].1.min(l.fotled[0].1) + 6.0).max(5.0)); let in_ = (h.0 + 1.0 - slap * 0.5, bak.1 + 1.0); let (t0, t1) = ((n.0 + 1.0, n.1 - 1.0), (n.0 - 8.0, n.1 - 3.0));
         b.bojd(&format!("m_{}", p.mantel), PCM, &|px, py| { let (u, t) = (px / 20.0, (py / 70.0).clamp(-0.06, 1.06)); let q = lerp(lerp(t0, t1, u), lerp(in_, bak, u), t); (q.0 - (t * 3.14).sin() * 5.0 * u, q.1) }); }
@@ -95,7 +101,7 @@ pub struct DjurLage { /// gångens fas i varv
     pub flyger: f32, /// 0 … 1 ligger
     pub ligger: f32 }
 pub fn rita_djur(s: &mut String, d: &Djur, x: f32, y: f32, k: f32, vand: f32, g: &DjurLage) {
-    let kc = k * d.cm; let mut b = Bild { s, x, y, k: kc, v: vand }; let sk = (PCM / E, PCM / E); let tau = std::f32::consts::TAU; let fart = g.fart.min(2.0);
+    let kc = k * d.cm; let mut b = Bild { s, x, y, k: kc, v: vand, yta: -1000.0 }; let sk = (PCM / E, PCM / E); let tau = std::f32::consts::TAU; let fart = g.fart.min(2.0);
     if matches!(d.ror, 's' | 'm') { // slingrar: en våg genom kroppen, störst i svansen
         let (n, _, lx, ly) = d.delar[0]; let (amp, vl, hz) = if d.ror == 's' { (5.0, 46.0, 1.0) } else { (5.5, 95.0, 0.9) }; let takt = g.tid * hz * (0.35 + fart * 0.9) + g.fas; let bas = if d.ror == 's' { 0.0 } else { 18.0 * g.flyger };
         b.bojd(n, E, &|px, py| { let f = ((40.0 - px) / 80.0).clamp(0.12, 1.0); (px + lx, ly - py + bas + (px / vl * tau + takt * tau).sin() * amp * f * (0.35 + fart * 0.5).min(1.0)) }); return; }
@@ -114,7 +120,7 @@ pub fn rita_djur(s: &mut String, d: &Djur, x: f32, y: f32, k: f32, vand: f32, g:
     } }
 }
 /// en sak som står på marken
-pub fn rita_sak(s: &mut String, d: &Sak, x: f32, y: f32, k: f32, vand: f32, vrid: f32) { let mut b = Bild { s, x, y, k, v: vand }; b.vinkel(&format!("i_{}", d.id), (0.0, 0.0), vrid, (d.cm * PCM / E, d.cm * PCM / E)); }
+pub fn rita_sak(s: &mut String, d: &Sak, x: f32, y: f32, k: f32, vand: f32, vrid: f32) { let mut b = Bild { s, x, y, k, v: vand, yta: -1000.0 }; b.vinkel(&format!("i_{}", d.id), (0.0, 0.0), vrid, (d.cm * PCM / E, d.cm * PCM / E)); }
 /// alla motiv som symboler
 pub fn symboler() -> String { drag::symboler(BIN) }
 
@@ -141,9 +147,11 @@ pub fn for_namn(namn: &str, u: &crate::rigg::Utseende) -> Docka {
     if u.alder > 0.6 { return val(&["elder", "barnabas", "job", "mordecai", "samuel", "jonah"]); }
     if u.skagg { val(&["man", "disciple", "bridegroom", "lot", "adam", "isaac", "fisherman", "lazarus", "judas"]) } else { val(&["servant", "young-man", "cain", "pilate", "daniel", "man"]) }
 }
+pub fn ar_docka(u: &crate::rigg::Utseende) -> bool { vald(u.docka) != Docka::Ingen }
 /// det som inte finns i posen: saken i handen, tiden och djurets rörelse. Sätts före varje figur (satt_lage)
-#[derive(Clone, Copy, Default)] struct Lage { hand: Option<usize>, tid: f32, djur: DjurLage }
-thread_local! { static LAGE: std::cell::Cell<Lage> = const { std::cell::Cell::new(Lage { hand: None, tid: 0.0, djur: DjurLage { fas: 0.0, fart: 0.0, tid: 0.0, bete: 0.0, flyger: 0.0, ligger: 0.0 } }) }; }
+#[derive(Clone, Copy, Default)] struct Lage { hand: Option<usize>, tid: f32, djur: DjurLage, /// vattenytan över fötterna (cm): det som är under syns inte
+    vatten: f32 }
+thread_local! { static LAGE: std::cell::Cell<Lage> = const { std::cell::Cell::new(Lage { hand: None, tid: 0.0, djur: DjurLage { fas: 0.0, fart: 0.0, tid: 0.0, bete: 0.0, flyger: 0.0, ligger: 0.0 }, vatten: 0.0 }) }; }
 /// spelets egna saker som dockorna kan hålla
 fn saknr(sort: &str) -> Option<usize> { let id = match sort { "kruka" => "jar", "korg" => "basket", "bröd" => "bread", s => s }; SAKER.iter().position(|s| s.id == id && s.grepp.is_some()) }
 /// ritas föremålet i dockans hand (och alltså inte för sig)?
@@ -152,7 +160,7 @@ pub fn i_handen(v: &crate::varld::Varld, f: usize) -> bool { let f = &v.foremal[
 pub fn satt_lage(v: &crate::varld::Varld, i: usize) -> u64 {
     let a = &v.aktorer[i]; let d = vald(a.ut.docka); if d == Docka::Ingen { return 0; }
     let buren = v.foremal.iter().find(|f| f.2 == Some(i)).and_then(|f| saknr(f.1)); let tid = ((v.tid + i as f32 * 0.37) * 15.0).round() / 15.0;
-    let mut l = Lage { hand: buren, tid: 0.0, djur: DjurLage::default() }; let fart = a.vel.plan().len();
+    let mut l = Lage { hand: buren, tid: 0.0, djur: DjurLage::default(), vatten: 0.0 }; let fart = a.vel.plan().len();
     match d {
         Docka::Person(p) => { let p = &PERSONER[p as usize]; if l.hand.is_none() && !p.sak.is_empty() && !a.sover && a.hallning < 2 { l.hand = SAKER.iter().position(|s| s.id == p.sak); } if p.vingar { l.tid = tid; } }
         Docka::Djur(n) => { let dj = &DJUR[n as usize]; let steg = 34.0 * dj.cm / 100.0 * 2.0 * a.ut.storlek; // ett varv i gången ≈ två steg
@@ -160,8 +168,9 @@ pub fn satt_lage(v: &crate::varld::Varld, i: usize) -> u64 {
             l.djur = DjurLage { fas: if ff > 0.0 { a.fas } else { 0.0 }, fart: if dj.ror == 'm' { 0.8 } else { ff }, tid, bete: if ff == 0.0 && !matches!(dj.ror, 'v' | 'k') && dj.id != "owl" { ((q - 0.35) * 5.0).clamp(0.0, 1.0) } else { 0.0 }, flyger: if a.svavar && dj.ror == 'f' { 1.0 } else { 0.0 }, ligger: if a.hallning == 2 && dj.ror == 'g' { 1.0 } else { 0.0 } }; }
         _ => {}
     }
+    if let Docka::Person(_) = d { let dj = crate::dop::djup(a) * 100.0 / crate::utseende::langd(&a.ut); l.vatten = (dj / 1.5).round() * 1.5; if l.vatten > 0.0 { l.hand = None; } }
     LAGE.with(|c| c.set(l)); use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new();
-    (l.hand, l.tid.to_bits(), format!("{:?}", d)).hash(&mut h); if matches!(d, Docka::Djur(_)) { let q = |x: f32| (x * 40.0).round() as i32; (q(l.djur.fas), q(l.djur.fart), l.djur.tid.to_bits(), q(l.djur.bete), q(l.djur.flyger), q(l.djur.ligger)).hash(&mut h); } h.finish() | 1
+    (l.hand, l.tid.to_bits(), l.vatten.to_bits(), format!("{:?}", d)).hash(&mut h); if matches!(d, Docka::Djur(_)) { let q = |x: f32| (x * 40.0).round() as i32; (q(l.djur.fas), q(l.djur.fart), l.djur.tid.to_bits(), q(l.djur.bete), q(l.djur.flyger), q(l.djur.ligger)).hash(&mut h); } h.finish() | 1
 }
 /// rigg::rita_person frågar här först: är figuren en docka ritas dockan
 #[allow(clippy::too_many_arguments)]

@@ -8,6 +8,7 @@ pub mod regi;
 pub mod rigg;
 pub mod docka;
 pub mod dockscen;
+pub mod dop;
 pub mod v3;
 pub mod verb;
 pub mod varld;
@@ -349,6 +350,8 @@ impl Spel {
             H::Upptas(r) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; if ak.stiger == 0.0 { ak.stiger = 0.01; ak.over = None; } },
             // resan ("Abram drog ner till Egypten"): den som reser kommer gående in från vänster till sin plats i den nya
             // scenen – nivåernas riktning är vänster till höger – och kameran följer (hen handlar, så hen är i fokus)
+            H::Dop(a, b, vatten) => { let (a, b) = (self.roller(a), self.roller(b)); self.borja_dop(a, b, vatten); }
+            H::Duva(r) => if let Some(&m) = self.roller(r).first() { if self.v.duva.is_none() { let p = self.v.aktorer[m].pos; let mut u = self.v.aktorer[m].ut.clone(); if let Some(i) = docka::DJUR.iter().position(|d| d.id == "dove") { u.docka = docka::Docka::Djur(i as u16); u.storlek = 1.7; let n = self.v.ny_aktor("duva", Slag::Person, u, p + v3(2.6, 5.2, -0.1)); self.v.aktorer[n].svavar = true; self.v.duva = Some((n, m)); } } },
             H::Anlander(r) => for a in self.roller(r) {
                 if self.v.aktorer[a].ombord.is_some() { continue; }
                 let p = self.v.aktorer[a].pos;
@@ -369,7 +372,7 @@ impl Spel {
         if matches!(r.info().slag, regi::RollSlag::Rost | regi::RollSlag::Sak) { return None; }
         self.roller(r).iter().copied().filter(|&a| self.v.aktorer[a].synlig).max_by(|&a, &b| self.v.aktorer[a].pos.z.total_cmp(&self.v.aktorer[b].pos.z))
     }
-    pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && self.klar_t > 1.2 / self.lasfart.min(4.0) }
+    pub fn klar(&self) -> bool { self.seg >= self.takter[self.k].delar.len() && self.ko.is_empty() && self.ombord_vantar.is_empty() && self.byte.is_none() && !self.dop_vantar() && self.klar_t > 1.2 / self.lasfart.min(4.0) }
 
     pub fn tick(&mut self, dt: f32, snabb: bool) {
         let mut kvar = dt.min(0.1);
@@ -381,6 +384,7 @@ impl Spel {
     fn steg(&mut self, dt: f32, snabb: bool) {
         self.tt += dt;
         self.dock_steg(dt);
+        self.dop_steg(dt);
         // platsbyte: tona ut, bygg den nya platsen, tona in
         if let Some(p) = self.byte {
             self.tona = (self.tona + dt / 0.6).min(1.0);
@@ -471,6 +475,8 @@ impl Spel {
         let mut intressanta: Vec<usize> = vec![];
         self.styr_t = (self.styr_t - dt).max(0.0);
         let foljer = self.styr_t > 0.0 && self.far_styras(self.valt);
+        // under ett dop: döparen, den som döps och de två som står på tur (och duvan)
+        let dopet: Vec<usize> = self.v.dop.as_ref().filter(|d| d.nu.is_some() || !d.ko.is_empty()).map(|d| std::iter::once(d.dopare).chain(d.nu.map(|n| n.0)).chain(d.ko.iter().copied().take(2)).collect()).unwrap_or_default();
         // den som lyssnar: talar Jesus är det lärjungarna (närmast först), annars Jesus; först därefter den som står närmast
         if let Some((b, bv)) = self.bubblor.last().and_then(|b| b.vem.map(|v| (b, v))) { let _ = b; intressanta.push(bv); let j = self.r.jesus;
             if bv == j { if let Some(l) = self.r.larj.iter().copied().filter(|&l| self.v.aktorer[l].synlig).min_by(|&x, &y| (self.v.aktorer[x].pos - self.v.aktorer[j].pos).len().total_cmp(&(self.v.aktorer[y].pos - self.v.aktorer[j].pos).len())) { intressanta.push(l); } }
@@ -491,6 +497,7 @@ impl Spel {
         let mut roller: Vec<Roll> = vec![];
         for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => { roller.push(*r); if let H::GaTill(_, b, _, _) = h { roller.push(*b); } } H::Vand(a, b) => { roller.push(*a); roller.push(*b); } H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); }
+            if !dopet.is_empty() { intressanta = dopet.clone(); }
             // berättaren talar: alla som versen nämner, och i scenens första vers alla som är med, ska synas (hans ord 2026-12-22: alla är
             // med i bild) – så långt som de står i närheten av det som händer
             intressanta.retain(|&a| self.v.aktorer[a].synlig);
@@ -499,7 +506,7 @@ impl Spel {
             let ord: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).collect();
             let kring: Option<f32> = if intressanta.is_empty() { None } else { Some(intressanta.iter().map(|&a| self.v.aktorer[a].pos.x).sum::<f32>() / intressanta.len() as f32) };
             for (i, a) in self.v.aktorer.iter().enumerate() {
-                if !a.synlig || a.slag != Slag::Person || a.ombord.is_some() || intressanta.contains(&i) || (a.pos.x - kring.unwrap_or(a.pos.x)).abs() > 9.0 { continue; }
+                if !dopet.is_empty() || !a.synlig || a.slag != Slag::Person || a.ombord.is_some() || intressanta.contains(&i) || (a.pos.x - kring.unwrap_or(a.pos.x)).abs() > 9.0 { continue; }
                 if forsta || Roll::ur_namn(&a.namn).map(|r| !r.grupp() && r.info().alias.iter().any(|x| ord.contains(x))).unwrap_or(false) { intressanta.push(i); }
             }
         }
@@ -671,7 +678,7 @@ impl Spel {
 
     // ---------------- redigeraren: styr den valda figuren ----------------
     /// Vem man får styra: lärjungar, folk, herdar – aldrig Jesus (och inte djuren).
-    pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig }
+    pub fn far_styras(&self, a: usize) -> bool { a < self.v.aktorer.len() && a != self.r.jesus && self.v.aktorer[a].slag == Slag::Person && self.v.aktorer[a].synlig && self.v.duva.map_or(true, |d| d.0 != a) }
     pub fn styr_vald(&mut self, tangenter: u32) {
         use kontroller::*;
         // bara den valda går efter tangenterna; ingen annan får bli kvar med en riktning
