@@ -140,6 +140,16 @@ Markus är spelbar; målet är **hela Bibeln** – allt byggs för att fungera f
 - **Vad projektet är:** filmen (det som sker i texten) och mellan filmen spelet: texten säger att någon går från en plats till en annan, och den vägen är en nivå man spelar.
 - **Arbetssättet:** lyssna, fråga, inga egna stora beslut. rx/rsk-generatorer gör det tunga för hela Bibeln. Export på under en minut ska behållas.
 - **Gjort (`regi::representera`):** scenens roller = de som texten nämner + (1) "han/honom/hon" innan någon nämnts = den som handlade sist i scenen före, om seriens plan också har personen; (2) den som predikar, undervisar, döper eller talar ensam har folket omkring sig. Bara berättande böcker och lagen. Ensamma i bild 230 → ~137 scener. `UTAN_REPR=1` stänger av. Samtidigt borttaget: Markus 5-regler som gällde hela Bibeln ("klädd" och "Anden" blev Mannen – den Helige Ande får aldrig vara i bild).
+- **Hans svar på tio frågor (2026-12-22, ordagrant i `prompter/2026-12-22-svar-pa-tio-fragor.md`):**
+  - Inte in i `main` än. Grenen heter `kandidat-till-main` tills han är nöjd.
+  - Hacket: ja, förbered nästa scen i förväg – bara första bilden, inte animationerna. **Lagget före mer folk.** Därefter får folket bli fler, med kvinnor och barn.
+  - Antalet scenbyten är inget problem. Kameran är otydlig vid byten och hoppar till fel person när fel person talar: ses över.
+  - Dopet ska synas, en efter en, men animationerna tas senare tillsammans.
+  - Den som bara citeras (profeterna i Mark 1:2, döda, GT-personer i NT) ska inte synas, bara texten, om inte han bestämmer annat.
+  - Gissade personer får en liten diskret symbol ovanför sig (ring eller liknande, ingen påträngande stjärna).
+  - Filmen först, sedan spelet; man ska kunna hoppa fritt. Senare ett kampanjläge. Där ingen nivå går att göra blir det film.
+  - Man spelar en **egen figur**, gärna en man skapar själv i början. Aldrig Jesus.
+  - **Koda inget nytt förrän han skickat sin inspiration; fråga först.**
 - **Noterat till senare:** pixligheten (duken är högst 1280 bred sedan `version/144`, det var priset för bildtakten); hacket vid scenbyten: 100–190 nya former och upp till 900 kB i en enda bildruta – sprid ut det; jämför bildtakten med tidigare versioner.
 
 ## Motorn – level editor och granskning utan AI (2026-12-16, ordagrant i `prompter/2026-12-16-motorn.md`)
