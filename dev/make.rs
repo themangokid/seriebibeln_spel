@@ -4,6 +4,8 @@
 //!   rx dev/make.rs          allt som ändrats
 //!   rx dev/make.rs snabb    bara de snabba stegen (ingen wasm, ingen redigerare, inga bilder): för att prova
 //!   rx dev/make.rs alla     allt, även det oförändrade
+//!   rx dev/make.rs plan     kör inget: vad som skulle köras, i fyra grupper, och hur lång tid det tog senast
+//!   rx dev/make.rs bygga|bibeln|spelet|webben    bara den gruppen (och det som måste byggas före)
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 let start = std::time::Instant::now();
@@ -134,13 +136,28 @@ const KANDA_FEL: &[(&str, &str)] = &[
 ];
 let mut kanda = vec![];
 let (mut korda, mut hoppade) = (0, 0);
+// grupperna (2026-12-22, "så jag kan avgöra om det är värt att vänta"): vad steget gör, ur kommandot
+const GRUPPER: [(&str, &str); 4] = [("bygga", "Bygga: kod, bilder och spelsidan"), ("bibeln", "Bibeln: rätt talare, rätt personer, texten orörd"), ("spelet", "Spelet: nivåer, fysik, figurer, prestandabudget"), ("webben", "Webbläsaren: sidan, menyn, telefonen")];
+let grupp = |cmd: &str| -> usize { let har = |l: &[&str]| l.iter().any(|x| cmd.contains(x)); if har(&["dev/sida.rs", "mobil.rs", "titel.rs", "karta_sida.rs", "standardfigur.rs"]) { 3 } else if har(&["snabb/verk ", "trianglar.rs", "fysik.rs", "kamera_prov", "djup.rs", "nivaer.rs"]) { 2 } else if har(&["cargo ", " gen/", "hamta.rs", "rita exempel", "stada.rs", "actions.rs"]) { 0 } else { 1 } };
+let vald = GRUPPER.iter().position(|g| g.0 == lage);
+// tiderna från förra gången (inte genom rx: de ska finnas kvar när kedjan stannar på ett fel)
+let tidfil = "target/make/tider.txt"; let mut tider: std::collections::BTreeMap<String, f64> = std::fs::read_to_string(tidfil).unwrap_or_default().lines().filter_map(|l| { let (n, t) = l.rsplit_once('\t')?; Some((n.to_string(), t.parse().ok()?)) }).collect();
+let stampel_for = |namn: &str| format!("target/make/{:016x}.txt", { let mut h = DefaultHasher::new(); namn.hash(&mut h); h.finish() });
+let minut = |s: f64| if s < 60.0 { format!("{s:.0} s") } else { format!("{:.0} min", (s / 60.0).ceil()) };
+let mut kvar = 0.0;
+{ let mut rader: [Vec<(&str, f64)>; 4] = Default::default();
+  for (namn, cmd, indata, snabb) in &steg { let g = grupp(cmd); if snabbt && !snabb || vald.is_some_and(|v| v != g && g != 0) { continue; } let fa = fingeravtryck(&mut cache, cmd, indata)?;
+      if !allt && !indata.is_empty() && std::fs::read_to_string(stampel_for(namn)).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { continue; } let t = tider.get(*namn).copied().unwrap_or(5.0); kvar += t; rader[g].push((namn, t)); }
+  println!("PLAN: {} av {} steg, ungefär {}", rader.iter().map(|r| r.len()).sum::<usize>(), steg.len(), minut(kvar));
+  for (i, r) in rader.iter_mut().enumerate() { if r.is_empty() { println!("  {}: inget ändrat", GRUPPER[i].1); continue; } r.sort_by(|a, b| b.1.total_cmp(&a.1)); let sum: f64 = r.iter().map(|x| x.1).sum(); println!("  {} – {} steg, {}. Längst: {}", GRUPPER[i].1, r.len(), minut(sum), r.iter().take(3).map(|x| format!("{} ({})", x.0.trim_start_matches("spel: ").split(" (").next().unwrap_or(""), minut(x.1))).collect::<Vec<_>>().join(", ")); }
+  if lage == "plan" { std::process::exit(0); } }
 for (namn, cmd, indata, snabb) in steg {
-    if snabbt && !snabb { continue; }
+    if snabbt && !snabb || vald.is_some_and(|v| v != grupp(&cmd) && grupp(&cmd) != 0) { continue; }
     let t = std::time::Instant::now();
     let fa = fingeravtryck(&mut cache, &cmd, &indata)?;
-    let stampel = format!("target/make/{:016x}.txt", { let mut h = DefaultHasher::new(); namn.hash(&mut h); h.finish() });
+    let stampel = stampel_for(namn);
     // utan indata (storlekar, fysikens rotation): körs varje gång
-    if !allt && !indata.is_empty() && read(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
+    if !allt && !indata.is_empty() && std::fs::read_to_string(&stampel).map(|s| s.trim() == format!("{fa:x}")).unwrap_or(false) { hoppade += 1; println!("{:<16} {:>6.1} s  oförändrat", namn, t.elapsed().as_secs_f64()); continue; }
     // pipefail (2026-12-15): ett steg som `rx prov.rs | tail -1` fäller nu kedjan när provet fäller – förut gav tail
     // felkoden 0, kedjan sa "klart" och stämplade steget som godkänt
     let full = format!("set -o pipefail; RUSTC_BOOTSTRAP=1 {cmd}");
@@ -152,10 +169,12 @@ for (namn, cmd, indata, snabb) in steg {
         kanda.push(namn.to_string()); korda += 1; continue;
     }
     println!("{:<16} {:>6.1} s  {}", namn, t.elapsed().as_secs_f64(), if kod == 0 { sista } else { format!("FEL\n{ut}\n{fel}") });
+    if kod == 0 { kvar = (kvar - tider.get(namn).copied().unwrap_or(5.0)).max(0.0); tider.insert(namn.to_string(), t.elapsed().as_secs_f64()); std::fs::write(tidfil, tider.iter().map(|(n, t)| format!("{n}\t{t:.1}\n")).collect::<String>())?; if t.elapsed().as_secs_f64() > 20.0 { println!("    … kvar ungefär {}", minut(kvar)); } }
     check!(kod == 0, "{namn} misslyckades");
     // stämpeln efter körningen: indata som steget själv skriver (genererad kod) räknas med
     let efter = { cache.clear(); fingeravtryck(&mut cache, &cmd, &indata)? };
-    write(&stampel, &format!("{efter:x}"))?;
+    // std::fs, inte rx: stannar kedjan på ett senare fel rullar rx tillbaka sina filer, och då gjordes allt som redan gått igenom om
+    std::fs::write(&stampel, format!("{efter:x}"))?;
     korda += 1;
 }
 println!("klart på {:.0} s ({korda} steg körda, {hoppade} oförändrade){}", start.elapsed().as_secs_f64(), if kanda.is_empty() { String::new() } else { format!(" – {} KÄNDA FEL: {}", kanda.len(), kanda.join(", ")) });

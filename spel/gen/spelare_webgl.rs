@@ -140,7 +140,7 @@ function glRita() {
     function delar_till(a, b) { if (b <= a) { return; } if (glMulti) { gl.uniform1i(glBas, a); glMulti.multiDrawArraysWEBGL(gl.TRIANGLES, off, a, antal, a, b - a); } else { gl.uniform1i(glBas, 0); for (var i = a; i < b; i++) { gl.uniform1i(glDid, i); gl.drawArrays(gl.TRIANGLES, off[i], antal[i]); } } }
     // effekterna (src/effekt.rs) ritas på sin plats mellan delarna: anropet delas där
     var vid = 0;
-    if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5); for (var i = 0; i < nf; i++) { var p = fx[i * 5]; if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } gl.useProgram(glPr); gl.bindVertexArray(glVao); }
+    if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5); for (var i = 0; i < nf; i++) { var p = Math.min(fx[i * 5], nd); if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } gl.useProgram(glPr); gl.bindVertexArray(glVao); }
     delar_till(vid, nd);
     gl.bindVertexArray(null);
   } catch (fel) { glFel = String(fel); glPa = false; glDuk.style.display = "none"; }

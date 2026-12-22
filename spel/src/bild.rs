@@ -52,9 +52,10 @@ pub const DEL: &str = "<!--del-->";
 fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
+    effekt::ny_bild(); // först av allt: KLAD-scenerna går en egen väg och fick annars förra scenens effekter (2026-12-22)
     if v.dockscen.is_some() { return rita_dockscen(v, k, bubblor, tona); }
     let mut s = String::with_capacity(120_000);
-    cache_ny_bild(); poster_ny_bild(); effekt::ny_bild();
+    cache_ny_bild(); poster_ny_bild();
     let mut t_m = Matt::ny();
     let tq = steg(v.tid);
     let (w_, h_) = (k.w, k.h);
