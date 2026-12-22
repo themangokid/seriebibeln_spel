@@ -29,7 +29,7 @@ pub fn scen(b: &str, kap: u32, vers: u32) -> Option<&'static Scen> { bok(b)?.ite
 pub fn ljus(t: &str) -> Option<f32> { Some(match t { "dag" => 0.0, "morgon" => 0.3, "kväll" => 0.55, "natt" => 1.0, _ => return None }) }
 /// en person i scenen: (rollen, gissad, antal)
 pub fn med(s: &Scen) -> Result<Vec<(Roll, bool, Option<usize>)>, String> {
-    dela(s.med).into_iter().map(|n| { let (g, n) = n.strip_prefix('~').map_or((false, n), |x| (true, x)); let (n, a) = n.rsplit_once('*').map_or((n, None), |(n, a)| (n, a.parse().ok()));
+    dela(s.med).into_iter().map(|n| { let (g, n) = n.strip_prefix('~').map_or((false, n), |x| (true, x)); let (n, a) = n.rsplit_once('*').map_or((n, None), |(n, a)| (n, a.parse().ok())); let a = a.or(if n == "Maria Magdalena" { Some(1) } else { None }); // rollistan har henne som grupp ("Maria Magdalena och …")
         Roll::ur_namn(n).map(|r| (r, g, a)).ok_or(format!("okänd person {n:?}")) }).collect()
 }
 /// "Maria Magdalena och Maria, Jakobs mor och Salome" är ett namn med komma: längsta namnet i rollistan vinner

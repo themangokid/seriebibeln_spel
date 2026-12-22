@@ -335,7 +335,7 @@ impl Spel {
             H::Storm(x) => self.v.storm_mal = x,
             // på korset: Jesus i mitten där han står, de andra en på var sida (Matt 27:38)
             H::Over(r, Some(Klipp::Korsfast)) => { let j = self.r.jesus; let m = self.v.aktorer[j].pos; for (n, a) in self.roller(r).into_iter().enumerate() { if a != j { let s = if n % 2 == 0 { -1.0 } else { 1.0 }; self.teleport(a, v3(m.x + s * 3.0, 0.0, m.z - 0.4)); } let ak = &mut self.v.aktorer[a]; ak.synlig = true; ak.over = Some(Klipp::Korsfast); ak.svavar = true; ak.pos.y = 1.0; ak.mal = Mal::Ingen; ak.titta = None; ak.vel = v3(0.0, 0.0, 0.0); } }
-            H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
+            H::Over(r, k) => { let j = self.r.jesus; for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.over = k; if self.v.hand { continue; } ak.titta = if a != j && matches!(k, Some(Klipp::Vacka | Klipp::Be | Klipp::Knaboja | Klipp::Rad | Klipp::Skrika)) { Some(j) } else { None }; } }
             H::Sova(r, b) => for a in self.roller(r) { self.v.aktorer[a].sover = b; if b && self.v.hand { self.v.aktorer[a].mal = Mal::Ingen; } },
             H::Min(r, m) => for a in self.roller(r) { self.v.aktorer[a].min = m; },
             H::GaTill(r, t, d, spring) => { let Some(&mal) = self.roller(t).first() else { return };
@@ -478,7 +478,7 @@ impl Spel {
                 self.v.aktorer[a].talar = visat < n;
                 // lyssnarna vänder sig mot talaren
                 let ax = self.v.aktorer[a].pos.x;
-                for (j, l) in self.v.aktorer.iter_mut().enumerate() { if j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
+                for (j, l) in self.v.aktorer.iter_mut().enumerate() { if j != a && l.slag == Slag::Person && l.vel.plan().len() < 0.2 && l.ombord.is_none() && !(self.v.hand && l.titta.is_some()) { l.vand = if ax < l.pos.x { -1.0 } else { 1.0 }; } }
                 }
             }
             if self.seg_t >= tid { if d.tal { if let Some(a) = self.bubblor.last().unwrap().vem { self.v.aktorer[a].talar = false; self.v.aktorer[a].mun = 7; } } self.seg += 1; self.seg_t = 0.0; }
@@ -519,6 +519,16 @@ impl Spel {
         let talare_i_takten: Vec<usize> = self.bubblor.iter().filter_map(|b| b.vem).fold(vec![], |mut v, a| { if !v.contains(&a) { v.push(a); } v });
         for &a in &talare_i_takten { if !intressanta.contains(&a) { intressanta.push(a); } }
         if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) { let p = self.v.aktorer[bv].pos; intressanta.retain(|&a| a == bv || (self.v.aktorer[a].pos - p).len() < 12.0); }
+        // läst för hand: medan någon talar syns också de som gör något i versen (liknelserna spelas upp medan Jesus berättar), annars de i versen före
+        if self.v.hand { if let Some(bv) = self.bubblor.last().and_then(|b| b.vem) {
+            let p = self.v.aktorer[bv].pos; let mut k = self.k; let mut med: Vec<usize> = vec![];
+            loop {
+                let rs = std::cell::RefCell::new(Vec::<Roll>::new()); for h in &self.takter[k].handlingar { h.clone().byt_roller(&|r| { rs.borrow_mut().push(r); r }); }
+                for r in rs.into_inner() { let mut g: Vec<usize> = self.roller(r).into_iter().filter(|&a| a != bv && self.v.aktorer[a].synlig && (self.v.aktorer[a].pos - p).len() < 14.0).collect(); g.sort_by(|&x, &y| (self.v.aktorer[x].pos - p).len().total_cmp(&(self.v.aktorer[y].pos - p).len())); med.extend(g.into_iter().take(4)); }
+                if !med.is_empty() || k == 0 || matches!(self.takter[k].handlingar.first(), Some(H::Plats(_))) { break; } k -= 1;
+            }
+            if !med.is_empty() { intressanta = vec![bv]; for a in talare_i_takten.iter().copied().chain(med) { if !intressanta.contains(&a) && (self.v.aktorer[a].pos - p).len() < 14.0 { intressanta.push(a); } } }
+        } }
         let mut roller: Vec<Roll> = vec![];
         for h in &self.takter[self.k].handlingar { match h { H::Over(r, _) | H::Sova(r, _) | H::GaTill(r, _, _, _) | H::Kom(r) | H::Fly(r) | H::Kla(r) | H::Bryt(r) | H::Visa(r) | H::GaBort(r) | H::KlivI(r) | H::KlivUr(r) | H::Upptas(r) | H::Anlander(r) => { roller.push(*r); if let H::GaTill(_, b, _, _) = h { roller.push(*b); } } H::Vand(a, b) => { roller.push(*a); roller.push(*b); } H::Hjord | H::Ande => { roller.push(Roll::Svin); roller.push(Roll::Mannen); } _ => {} } }
         if intressanta.is_empty() { for r in roller { intressanta.extend(self.roller(r)); }
