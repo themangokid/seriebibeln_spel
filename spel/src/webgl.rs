@@ -28,15 +28,20 @@ fn hash<T: std::hash::Hash + ?Sized>(t: &T) -> u64 { use std::hash::Hasher; let 
 /// bildrutor som en del som inte syns ligger kvar i grafikkortet (3 s vid 144 bilder/s)
 const KVAR: u32 = 432;
 pub struct Gl { defs: scen::Defs, /** hörnen packade: 5 ord à 4 byte (HORN_ORD) */ pub horn: Vec<u32>, pub index: Vec<u32>, fyll: FillTessellator, kontur: StrokeTessellator, pub ms: f32, /** prov: ms att läsa SVG-texten, ms för nya trianglar, antal nya former (senaste bildrutan) */ pub tid_las: f32, pub tid_nya: f32, pub nya: usize, nat: std::collections::HashMap<(u64, i32, u32), Nat>, /** former som syntes för första gången i den här bildrutan, och i förra: sparas först när de syns igen */ ny: std::collections::HashSet<(u64, i32, u32)>, forra_ny: std::collections::HashSet<(u64, i32, u32)>, /** en form som syns för första gången: trianglarna här, återanvänds (ingen ny minnesplats) */ tmp: Nat, tmp_nyckel: Option<(u64, i32, u32)>, bild_nr: u32, /** delarnas trianglar (färdiga, utan flytt) och när de sågs */ delnat: std::collections::HashMap<u64, (DelNat, u32)>, /** bildrutans delar: id och matris (a b c d e f) */ pub rita: Vec<f32>, del_skala: f32, nya_delar: Vec<u64>, pub borta: Vec<u32>, nasta_id: u32, /** definitionsdelar som redan lästs */ defdelar: std::collections::HashSet<u64>, forra_defs: Vec<u64>, def_agare: std::collections::HashMap<u64, u64>, rader: std::collections::HashMap<String, usize>, pub tabell: Vec<u8>, ny_def: bool, id_hash: u64, tabell_ver: u32, /** delarnas plats i grafikkortets två stora buffertar (hörn, index) */ arena_h: Arena, arena_i: Arena, /** bildrutans ritanrop: byte-offset i indexbufferten, antal index, matris (8 tal: a b c d e f 0 0) */ pub rita_off: Vec<i32>, pub rita_n: Vec<i32>, pub rita_mat: Vec<f32>, /** bildrutans nya delar i följd (hörn, index) och var varje del börjar där */ upp_h: Vec<u32>, upp_i: Vec<u32>, upp_fran: Vec<(u32, u32)>, /** delens text (hash) → nyckel, matris, skala */ minne: std::collections::HashMap<u64, (u64, [f32; 6], f32, bool)>, /** fyllningen täcker: flera konvexa delbanor får ritas var för sig */ flera_ok: bool, /** förvärmda delar (bild::forvarm): ligger kvar hela banan */ fast: std::collections::HashSet<u64>, fast_bild: u32,
-    /** bilden i bilden (skriftrullen): egna gradienter och färgklasser, för där kan vara natt medan det är dag här */ inre: Sida, /** 1 för delar som klipps mot rullens ruta */ klipp: f32, /** den inre bilden läggs bara in, osynligt (referens::forvarm) */ varmer: bool }
+    /** bilden i bilden (skriftrullen): egna gradienter och färgklasser, för där kan vara natt medan det är dag här. Två platser: den öppna rullen och nästa, som läggs in i förväg */ inre: [Sida; 2], /** 1 för delar som klipps mot rullens ruta */ klipp: f32, /** den inre bilden läggs bara in, osynligt (referens::forvarm) */ varmer: bool }
 /// det som hör till en bilds ljus: byts mot den inre bildens medan dess delar läses
 #[derive(Default)] struct Sida { gradienter: std::collections::HashMap<String, Gradient>, klasser: std::collections::HashMap<String, [f32; 4]>, defdelar: std::collections::HashSet<u64>, forra_defs: Vec<u64>, def_agare: std::collections::HashMap<u64, u64>, rader: std::collections::HashMap<String, usize>, id_hash: u64 }
 static mut KLIPP: [f32; 4] = [0.0; 4]; pub fn satt_klipp(k: [f32; 4]) { unsafe { KLIPP = k; } }
 #[no_mangle] pub extern "C" fn gl_klipp_ptr() -> *const f32 { &raw const KLIPP as *const f32 }
 
 impl Gl {
-    fn byt_sida(&mut self) { use std::mem::swap; let i = &mut self.inre; if i.gradienter.is_empty() { i.gradienter = self.defs.gradienter.clone(); i.klasser = self.defs.klasser.clone(); } swap(&mut self.defs.gradienter, &mut i.gradienter); swap(&mut self.defs.klasser, &mut i.klasser); swap(&mut self.defdelar, &mut i.defdelar); swap(&mut self.forra_defs, &mut i.forra_defs); swap(&mut self.def_agare, &mut i.def_agare); swap(&mut self.rader, &mut i.rader); swap(&mut self.id_hash, &mut i.id_hash); }
-    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), forra_defs: vec![], def_agare: std::collections::HashMap::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000), flera_ok: false, fast: std::collections::HashSet::new(), fast_bild: 0, inre: Sida::default(), klipp: 0.0, varmer: false } }
+    /// prov: har varje bild i bilden färgerna ur sin egen <style>? (senaste bildrutan)
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn ljus_fel(&self, bild: &str) -> Option<String> { let (delar, _) = dela(bild); let mut sida = 0usize; let mut sedda = [false; 3];
+        for d in delar { if d.starts_with("<!--i ") && !d.contains(" y") { sida = 1 + d.contains(" b") as usize; } if d.starts_with("<!--/i") { sida = 0; }
+            if let Some(i) = d.find(".t2{fill:") { let vill = d[i + 9..].split('}').next().unwrap_or(""); let k = if sida == 0 { &self.defs.klasser } else { &self.inre[sida - 1].klasser }; let nu = k.get("t2").map(|c| format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0).round() as u8, (c[1] * 255.0).round() as u8, (c[2] * 255.0).round() as u8)); if sedda[sida] { return Some(format!("två bilder på plats {sida}")); } sedda[sida] = true; if nu.as_deref() != Some(&vill.to_lowercase()) { return Some(format!("plats {sida}: ljuset {nu:?} men himlen säger {vill}")); } } } None }
+    fn byt_sida(&mut self, n: usize) { use std::mem::swap; let i = &mut self.inre[n]; if i.gradienter.is_empty() { i.gradienter = self.defs.gradienter.clone(); i.klasser = self.defs.klasser.clone(); } swap(&mut self.defs.gradienter, &mut i.gradienter); swap(&mut self.defs.klasser, &mut i.klasser); swap(&mut self.defdelar, &mut i.defdelar); swap(&mut self.forra_defs, &mut i.forra_defs); swap(&mut self.def_agare, &mut i.def_agare); swap(&mut self.rader, &mut i.rader); swap(&mut self.id_hash, &mut i.id_hash); }
+    pub fn ny() -> Gl { Gl { defs: scen::Defs::ur(&crate::Spel::defs()), horn: vec![], index: vec![], fyll: FillTessellator::new(), kontur: StrokeTessellator::new(), ms: 0.0, tid_las: 0.0, tid_nya: 0.0, nya: 0, nat: std::collections::HashMap::new(), ny: std::collections::HashSet::new(), forra_ny: std::collections::HashSet::new(), tmp: Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 }, tmp_nyckel: None, bild_nr: 0, delnat: std::collections::HashMap::new(), rita: vec![], del_skala: 1.0, nya_delar: vec![], borta: vec![], nasta_id: 0, defdelar: std::collections::HashSet::new(), forra_defs: vec![], def_agare: std::collections::HashMap::new(), rader: std::collections::HashMap::new(), tabell: vec![], ny_def: false, id_hash: 0, tabell_ver: 0, arena_h: Arena::ny(1 << 18), arena_i: Arena::ny(1 << 20), rita_off: vec![], rita_n: vec![], rita_mat: vec![], upp_h: vec![], upp_i: vec![], upp_fran: vec![], minne: std::collections::HashMap::with_capacity(60_000), flera_ok: false, fast: std::collections::HashSet::new(), fast_bild: 0, inre: Default::default(), klipp: 0.0, varmer: false } }
 
     /// en bildruta: delarna (bild.rs skriver bilden i delar; en del som bara flyttats skrivs "<!--t dx dy-->" + samma
     /// text som förut) → trianglar. En del vars text inte ändrats återanvänds helt, bara förskjuten; bara delar som
@@ -50,9 +55,9 @@ impl Gl {
         let (delar_text, med_def) = dela(bild);
         let mut delar: Vec<([f32; 6], &str)> = Vec::with_capacity(delar_text.len());
         // den inre bildens delar (mellan "<!--i skala x y-->" och "<!--/i-->"): vilka de är
-        let mut del_inre: Vec<bool> = Vec::with_capacity(delar_text.len()); let mut i_inre = false;
+        let mut del_inre: Vec<usize> = Vec::with_capacity(delar_text.len()); let mut i_inre = 0;
         for d in delar_text {
-            if d.starts_with("<!--i ") && !d.contains(" y") { i_inre = true; } del_inre.push(i_inre); if d.starts_with("<!--/i") { i_inre = false; }
+            if d.starts_with("<!--i ") && !d.contains(" y") { i_inre = if d.contains(" b") { 2 } else { 1 }; } del_inre.push(i_inre); if d.starts_with("<!--/i") { i_inre = 0; }
             // förvärmning (bild::forvarm): samma väg som alla delar, men med nollmatris – görs och laddas upp, syns inte
             if d.starts_with("<!--e ") { delar.push(([0.0; 6], d)); continue; }
             if let Some(r) = d.strip_prefix("<!--v-->") { delar.push(([0.0; 6], r)); continue; }
@@ -62,11 +67,11 @@ impl Gl {
         }
         // först delarna med definitioner (textens tecken, gradienter, färgklasser), när de ändrats; deras text ingår i
         // nyckeln för varje del, så att en del ritas om när tecknen eller färgerna bytts
-        let mut stilar = [0u64; 2]; let har_inre = del_inre.iter().any(|x| *x);
-        for sida in 0..if har_inre { 2 } else { 1 } { if sida == 1 { self.byt_sida(); }
+        let mut stilar = [0u64; 3];
+        for sida in 0..3 { if sida > 0 { if !del_inre.contains(&sida) { continue; } self.byt_sida(sida - 1); }
         let mut stil = 0u64; let mut nu_defs: Vec<u64> = vec![];
         for (j, (_, d)) in delar.iter().enumerate() {
-            if med_def[j] && del_inre[j] == (sida == 1) {
+            if med_def[j] && del_inre[j] == sida {
                 // bara definitionerna själva: delen kan också rita (himlen, molnen som driver) och ändras då varje bildruta
                 let h = hash(&definitioner(d)); stil = stil.rotate_left(5) ^ h;
                 nu_defs.push(h);
@@ -82,20 +87,20 @@ impl Gl {
         }
         self.forra_defs = nu_defs; stilar[sida] = stil;
         if self.defdelar.len() > 2000 { self.defdelar.clear(); hand(self.bild_nr, "definitionsdelar tömda"); }
-        if sida == 1 { self.byt_sida(); } }
+        if sida > 0 { self.byt_sida(sida - 1); } }
         // gradienternas färgtabell: en rad om 256 punkter per gradient
         // (förut byggdes och laddades tabellen upp varje bildruta; nu bara när en definitionsdel lästs)
         if self.ny_def || self.bild_nr == 1 { self.ny_def = false; hand(self.bild_nr, "ny definition: färgtabell och stil");
         self.tabell_ver += 1; self.tabell.clear(); let mut bas = 0;
-        for sida in 0..2 { // den inre bildens rader efter den stora bildens
-        if sida == 1 { if self.inre.gradienter.is_empty() { break; } self.byt_sida(); }
+        for sida in 0..3 { // den inre bildens rader efter den stora bildens
+        if sida > 0 { if self.inre[sida - 1].gradienter.is_empty() { continue; } self.byt_sida(sida - 1); }
         let mut id: Vec<&String> = self.defs.gradienter.keys().collect(); id.sort();
-        self.id_hash = hash(&id) ^ if sida == 1 { hash(&(bas, 0x1Fu8)) } else { 0 };
+        self.id_hash = hash(&id) ^ if sida > 0 { hash(&(bas, 0x1Fu8 + sida as u8)) } else { 0 };
         self.rader = id.iter().enumerate().map(|(i, k)| (k.to_string(), bas + i)).collect(); bas += id.len();
         for k in &id { let st = match &self.defs.gradienter[*k] { Gradient::Linjar { stopp, .. } | Gradient::Radiell { stopp, .. } => stopp };
             for i in 0..256 { let c = if st.is_empty() { [0.0; 4] } else { stopp_vid(st, i as f32 / 255.0) }; let a = c[3]; self.tabell.extend_from_slice(&[(c[0] * a * 255.0).round() as u8, (c[1] * a * 255.0).round() as u8, (c[2] * a * 255.0).round() as u8, (a * 255.0).round() as u8]); } }
-        if sida == 1 { self.byt_sida(); } } }
-        stilar[0] ^= self.id_hash; stilar[1] ^= self.inre.id_hash; let mut stil = stilar[0]; let mut yttre: Option<([f32; 6], bool)> = None;
+        if sida > 0 { self.byt_sida(sida - 1); } } }
+        stilar[0] ^= self.id_hash; stilar[1] ^= self.inre[0].id_hash; stilar[2] ^= self.inre[1].id_hash; let mut stil = stilar[0]; let mut yttre: Option<([f32; 6], Option<usize>)> = None;
         if std::env::var("DELAR").is_ok() && self.bild_nr % 100 == 0 { let defd: Vec<usize> = delar.iter().filter(|(_, d)| d.contains("<defs") || d.contains("<symbol") || d.contains("<style") || d.contains("Gradient")).map(|(_, d)| d.len()).collect(); let traff = delar.iter().filter(|(_, d)| self.delnat.contains_key(&hash(&(*d, stil)))).count(); eprintln!("bild {}: {} delar, {} träffar, stil {:x}, definitionsdelar {:?}", self.bild_nr, delar.len(), traff, stil, defd); }
         #[cfg(not(target_arch = "wasm32"))] { self.tid_las = 0.0; let _ = t0; }
         // Delarna ligger kvar i grafikkortet (sidan har en buffert per del): här bara vilka delar som ritas och var
@@ -105,8 +110,8 @@ impl Gl {
         let n = self.bild_nr;
         let poster = crate::bild::poster();
         for (fl, d) in delar {
-            if let Some(r) = d.strip_prefix("<!--i ") { let t: Vec<f32> = r.trim_end_matches("-->").split(' ').filter_map(|x| x.parse().ok()).collect(); if t.len() >= 3 { let bara = d.contains(" y"); self.varmer = d.ends_with("v-->"); yttre = Some(([t[0], 0.0, 0.0, t[0], t[1], t[2]], bara)); if !bara { self.byt_sida(); stil = stilar[1]; self.klipp = 1.0; } } continue; }
-            if d.starts_with("<!--/i") { if let Some((_, bara)) = yttre.take() { if !bara { self.byt_sida(); } stil = stilar[0]; self.klipp = 0.0; self.varmer = false; } continue; }
+            if let Some(r) = d.strip_prefix("<!--i ") { let t: Vec<f32> = r.trim_end_matches("-->").split(' ').filter_map(|x| x.parse().ok()).collect(); if t.len() >= 3 { let sida = if d.contains(" y") { None } else { Some(d.contains(" b") as usize) }; self.varmer = d.ends_with("v-->"); yttre = Some(([t[0], 0.0, 0.0, t[0], t[1], t[2]], sida)); if let Some(n) = sida { self.byt_sida(n); stil = stilar[1 + n]; self.klipp = 1.0; } } continue; }
+            if d.starts_with("<!--/i") { if let Some((_, sida)) = yttre.take() { if let Some(n) = sida { self.byt_sida(n); } stil = stilar[0]; self.klipp = 0.0; self.varmer = false; } continue; }
             let fl = match &yttre { Some((y, _)) => mul6(y, &fl), None => fl };
             // en effekt (src/effekt.rs): ritas här, mellan delarna före och efter
             if let Some(r) = d.strip_prefix("<!--e ") { if let Some(o) = r.split('-').next().and_then(|x| x.parse::<usize>().ok()).and_then(|i| crate::effekt::lista().op.get_mut(i)) { o.vid = self.rita_off.len() as u32; } continue; }
@@ -652,7 +657,7 @@ pub fn post_nyckel(bas: u64, mat: &[f32; 6]) -> u64 { snabb_hash(&(skala_av(mat)
 /// finns delen redan i grafikkortet? (bild.rs: då behövs ingen text för den)
 pub fn har(nyckel: u64) -> bool { gl().delnat.contains_key(&nyckel) }
 /// gradienternas uppsättning (en del med gradient beror på färgtabellens rader)
-pub fn id_hash() -> u64 { if crate::bild::nast() { gl().inre.id_hash } else { gl().id_hash } }
+pub fn id_hash() -> u64 { if crate::bild::nast() { gl().inre[crate::bild::nast_sida()].id_hash } else { gl().id_hash } }
 /// den gemensamma (sidan och provet använder samma)
 pub fn global() -> &'static mut Gl { gl() }
 /// snabb hash för bild.rs

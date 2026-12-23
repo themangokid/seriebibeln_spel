@@ -1272,8 +1272,10 @@ static mut POSTER: Vec<Post> = Vec::new();
 /// en scen som ritas inne i en annan (skriftrullen, src/referens.rs): samma väg, men dess sparade delar får egna nycklar, och listorna
 /// (posterna, effekterna) fortsätter i stället för att börja om. Effekterna märks (sort | 16): sidan ritar dem i rullens ruta.
 static mut FIGBUDGET: usize = usize::MAX; pub fn figurbudget(n: usize) { unsafe { FIGBUDGET = n; } }
-static mut NAST: bool = false; pub fn nast() -> bool { unsafe { NAST } } fn salt() -> u64 { if nast() { 0x5EED_A11C_0B0E_7711 } else { 0 } }
-pub fn rita_inre(v: &Varld, k: &Kamera) -> String { let n = effekt::lista().op.len(); unsafe { NAST = true; } let s = rita(v, k, &[], None, 0.0); unsafe { NAST = false; } for o in &mut effekt::lista().op[n..] { o.sort |= 16; } s }
+static mut NAST: bool = false; pub fn nast() -> bool { unsafe { NAST } } fn salt() -> u64 { if nast() { 0x5EED_A11C_0B0E_7711 ^ ((unsafe { NAST_SIDA } as u64) << 40) } else { 0 } }
+/// vilken av de två platserna för en inre scen (den öppna rullen och nästa rulle har var sitt ljus: src/webgl.rs, Sida)
+static mut NAST_SIDA: usize = 0; pub fn nast_sida() -> usize { unsafe { NAST_SIDA } }
+pub fn rita_inre(v: &Varld, k: &Kamera, sida: usize) -> String { let n = effekt::lista().op.len(); unsafe { NAST = true; NAST_SIDA = sida; } let s = rita(v, k, &[], None, 0.0); unsafe { NAST = false; } for o in &mut effekt::lista().op[n..] { o.sort |= 16; } s }
 static mut GL_LAGE: bool = false;
 /// sidan: ritar WebGL (1) eller SVG (0) – i WebGL-läget skrivs figurerna som poster i stället för text
 #[no_mangle] pub extern "C" fn gl_lage(pa: u32) { unsafe { GL_LAGE = pa != 0; } }
@@ -1337,7 +1339,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let fnyckel = h.finish();
     FIGURER.with(|c| {
         let mut c = c.borrow_mut();
-        let kö = c.entry(if nast() { i + 100_000 } else { i }).or_default();
+        let kö = c.entry(if nast() { i + 100_000 * (1 + nast_sida()) } else { i }).or_default();
         // rullens scen (src/referens.rs): högst några nya poser per bildruta. Den som får vänta behåller sin förra pose en bildruta till; i förvärmningen, där inget syns, hoppas hen över
         let mut fnyckel = fnyckel;
         if unsafe { FIGBUDGET } != usize::MAX && !kö.iter().any(|(k, _)| *k == fnyckel) { if unsafe { FIGBUDGET } == 0 { crate::referens::varm().kvar += 1; match kö.back() { Some(f) => fnyckel = f.0, None if crate::referens::varm().osynlig => return, None => {} } } else { unsafe { FIGBUDGET -= 1; } } }

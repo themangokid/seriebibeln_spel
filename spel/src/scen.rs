@@ -38,6 +38,8 @@ pub struct Kontur { pub farg: Rgba, pub bredd: f32, pub rund_fog: bool, pub rund
 #[derive(Clone, Debug)]
 pub struct Ritning { pub bana: Path, pub fyll: Option<Farg>, pub kontur: Option<Kontur>, pub opacitet: f32, pub matris: Matris, /** formens nyckel: samma nyckel = samma bana (trianglarna kan sparas) */ pub form: u64 }
 
+/// prov: så många gånger ett motivs ljusfärg (.t0 …) saknades och blev svart (examples/moln_prov.rs)
+pub static SAKNAS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 /// det som delas av alla bilder: penselns motiv (symboler) och gradienterna
 #[derive(Default)]
 pub struct Defs { /** banor som redan lästs, efter d-textens nyckel (lemmarna, motiven: samma text bild efter bild) */ pub banor: HashMap<u64, Path>, pub symboler: HashMap<String, Vec<Ritning>>, pub gradienter: HashMap<String, Gradient>, /** färgerna i bildens <style> (.t0 …), kvar mellan delarna */ pub klasser: HashMap<String, Rgba> }
@@ -153,7 +155,7 @@ fn las_in(text: &str, defs: &mut Defs, ut: &mut Vec<Ritning>) {
                     if let Some(sym) = defs.symboler.get(id) {
                         let xy = [1.0, 0.0, 0.0, 1.0, tal(&a, "x", 0.0), tal(&a, "y", 0.0)];
                         let yttre = mul(&if symbol.is_none() { match flytt { Some(f) => mul(f, &arv.matris), None => arv.matris } } else { arv.matris }, &xy);
-                        for r in sym { let mut r = r.clone(); r.matris = mul(&yttre, &r.matris); r.opacitet *= arv.opacitet; if let Some(Farg::Arv) = &r.fyll { r.fyll = arv.fyll.clone(); } if symbol.is_none() { if let Some(Farg::Klass(k)) = &r.fyll { r.fyll = Some(Farg::Fast(klasser.get(k).copied().unwrap_or([0.0, 0.0, 0.0, 1.0]))); } if let Some(Farg::Arv) = &r.fyll { r.fyll = Some(Farg::Fast([0.0, 0.0, 0.0, 1.0])); } } match symbol { Some((_, v)) => v.push(r), None => ut.push(r) } }
+                        for r in sym { let mut r = r.clone(); r.matris = mul(&yttre, &r.matris); r.opacitet *= arv.opacitet; if let Some(Farg::Arv) = &r.fyll { r.fyll = arv.fyll.clone(); } if symbol.is_none() { if let Some(Farg::Klass(k)) = &r.fyll { r.fyll = Some(Farg::Fast(klasser.get(k).copied().unwrap_or_else(|| { SAKNAS.fetch_add(1, std::sync::atomic::Ordering::Relaxed); [0.0, 0.0, 0.0, 1.0] }))); } if let Some(Farg::Arv) = &r.fyll { r.fyll = Some(Farg::Fast([0.0, 0.0, 0.0, 1.0])); } } match symbol { Some((_, v)) => v.push(r), None => ut.push(r) } }
                     }
                 }
             }

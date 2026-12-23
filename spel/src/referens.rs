@@ -25,7 +25,7 @@ impl Lage {
 }
 
 // ---------------- scenerna: ett litet spel per ställe ----------------
-struct Inre { st: Stalle, takter: Vec<Takt>, /** var versen börjar bland takterna */ mal: usize, spel: Option<Box<Spel>>, /** har spelats (börjar om nästa gång) */ borjad: bool, /** en lång scen läst för hand spolas fram från början: den görs i ordning en gång och ligger kvar i sitt slutläge */ lang: bool }
+struct Inre { st: Stalle, takter: Vec<Takt>, /** var versen börjar bland takterna */ mal: usize, spel: Option<Box<Spel>>, /** har spelats (börjar om nästa gång) */ borjad: bool, /** vilken av de två platserna för ljusets färger (src/webgl.rs) */ sida: usize, /** en lång scen läst för hand spolas fram från början: den görs i ordning en gång och ligger kvar i sitt slutläge */ lang: bool }
 static mut INRE: Vec<Inre> = Vec::new();
 #[allow(static_mut_refs)] fn inre() -> &'static mut Vec<Inre> { unsafe { &mut INRE } }
 fn stallen(t: &[Takt]) -> Vec<Stalle> { let mut u: Vec<Stalle> = vec![]; for h in t.iter().flat_map(|t| &t.handlingar) { if let H::Referens(s) = h { if !u.contains(s) { u.push(*s); } } } u }
@@ -37,7 +37,7 @@ pub fn ta_emot(bok: &str, kalla: Vec<Takt>, behov: &[Takt]) {
         let ar = |t: &Takt| t.kap == st.kap as u32 && t.vers == st.vers as u32;
         let (Some(a), Some(b)) = (kalla.iter().position(ar), kalla.iter().rposition(ar)) else { continue };
         let s = (0..=a).rev().find(|&j| matches!(kalla[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(0);
-        let lang = a - s > 2 && kalla[s].hand.is_some(); inre().push(Inre { st, takter: kalla[s..=b].to_vec(), mal: a - s, spel: None, borjad: false, lang }); forbered(st, behov); }
+        let lang = a - s > 2 && kalla[s].hand.is_some(); inre().push(Inre { st, takter: kalla[s..=b].to_vec(), mal: a - s, spel: None, borjad: false, sida: 0, lang }); forbered(st, behov); }
 }
 /// scenen redo på sin första bild (utanför webbläsaren läses källboken direkt)
 fn forbered(st: Stalle, #[allow(unused_variables)] behov: &[Takt]) -> bool {
@@ -59,13 +59,17 @@ fn spela_(l: &Lage, takter: &[Takt], k: usize, dt: f32) {
         if !inre().iter().any(|i| i.st == st && i.spel.is_some()) { forbered(st, takter); }
         if let Some(i) = inre().iter_mut().find(|i| i.st == st) { if let Some(s) = &mut i.spel { if l.oppen >= 1.0 { i.borjad = true; s.tick(dt.min(0.05), false); } /* scenen börjar när rullen är öppen: då är allt redan i grafikkortet */ } }
         // nästa rulle, om den kommer direkt efter den här
-        let n = (k + 1..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).find(|n| *n != st).filter(|n| inre().iter().any(|i| i.st == *n && i.spel.is_some() && !i.borjad)); satt_varm(n, true); return; } }
+        let n = (k + 1..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).find(|n| *n != st).filter(|n| inre().iter().any(|i| i.st == *n && i.spel.is_some() && !i.borjad)); satt_varm(n, Some(st)); return; } }
     // scenerna gjordes i ordning när boken laddades; en som redan spelats görs om här, en i taget, innan den behövs igen
     let snart: Vec<Stalle> = (k..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).collect();
     for st in &snart { if forbered(*st, takter) { return; } }
-    satt_varm(snart.first().copied(), false);
+    satt_varm(snart.first().copied(), None);
 }
-fn satt_varm(n: Option<Stalle>, oppen: bool) { let v = varm(); if v.st != n { *v = Varm { st: n, kvar: 1, vila: 0, oppen, nr: 0, osynlig: false }; } v.oppen = oppen; }
+fn satt_varm(n: Option<Stalle>, oppen: Option<Stalle>) {
+    // nästa rulle får den plats som den öppna (eller den som just stängdes) inte har
+    static mut SIST: usize = 1; if let Some(i) = oppen.and_then(|o| inre().iter().find(|i| i.st == o)) { unsafe { SIST = i.sida; } }
+    if let Some(i) = inre().iter_mut().find(|i| Some(i.st) == n) { let vill = 1 - unsafe { SIST }; if i.sida != vill { i.sida = vill; varm().kvar = varm().kvar.max(1); } }
+    let (oppen, v) = (oppen.is_some(), varm()); if v.st != n { *v = Varm { st: n, kvar: 1, vila: 0, oppen, nr: 0, osynlig: false }; } v.oppen = oppen; }
 /// prov: källböckerna läses innan spelet börjar, som sidan gör
 #[cfg(not(target_arch = "wasm32"))] pub fn ladda_alla(t: &[Takt]) { for st in stallen(t) { forbered(st, t); } }
 /// nästa rulles former läggs i grafikkortet i förväg, några per bildruta, osynligt (förut alla på en gång när den öppnades: 15 ms)
@@ -74,11 +78,11 @@ static mut VARM: Varm = Varm { st: None, kvar: 0, vila: 0, oppen: false, nr: 0, 
 pub fn forvarm(s: &mut String) {
     let v = varm(); if !bild::gl_lage_pa() || bild::nast() { return; } let Some(st) = v.st else { return };
     v.nr = v.nr.wrapping_add(1); if v.nr % if v.oppen { 5 } else { 2 } != 0 { return; } if v.kvar == 0 { v.vila += 1; if v.vila < if v.oppen { 40 } else { 100 } { return; } } v.vila = 0; v.kvar = 0; // grafikkortet släpper en form som inte synts på tre sekunder: ett varv till då och då
-    let Some(sp) = inre().iter().find(|i| i.st == st).and_then(|i| i.spel.as_ref()) else { return };
-    let l = crate::effekt::lista(); let (a, b, c) = (l.op.len(), l.par.len(), l.rut.len()); varm().osynlig = true; bild::figurbudget(4); let t = bild::rita_inre(&sp.v, &sp.kam); bild::figurbudget(usize::MAX); varm().osynlig = false; let l = crate::effekt::lista(); l.op.truncate(a); l.par.truncate(b); l.rut.truncate(c);
+    let Some((sp, sida_nr)) = inre().iter().find(|i| i.st == st).and_then(|i| i.spel.as_ref().map(|s| (s, i.sida))) else { return };
+    let l = crate::effekt::lista(); let (a, b, c) = (l.op.len(), l.par.len(), l.rut.len()); varm().osynlig = true; bild::figurbudget(4); let t = bild::rita_inre(&sp.v, &sp.kam, sida_nr); bild::figurbudget(usize::MAX); varm().osynlig = false; let l = crate::effekt::lista(); l.op.truncate(a); l.par.truncate(b); l.rut.truncate(c);
     if v.vila == 0 && !v.oppen { crate::webgl::satt_klipp([0.0; 4]); }
     s.push_str(DEL); s.push_str("<!--i 1 -9000 0 yv-->"); bakom(s, 0.0, 0.0, 1.0); framfor(s, st, 0.0, 0.0, 1.0, 0.0); s.push_str(DEL); s.push_str("<!--/i-->");
-    s.push_str(DEL); let _ = write!(s, "<!--i {:.5} -9000 0 v-->", 2.0 * A / 1280.0); s.push_str(DEL); s.push_str(&t); s.push_str(DEL); s.push_str("<!--/i-->"); s.push_str(DEL);
+    s.push_str(DEL); let _ = write!(s, "<!--i {:.5} -9000 0 {} v-->", 2.0 * A / 1280.0, ["a", "b"][sida_nr]); s.push_str(DEL); s.push_str(&t); s.push_str(DEL); s.push_str("<!--/i-->"); s.push_str(DEL);
 }
 
 // ---------------- utseendet ----------------
@@ -98,7 +102,7 @@ fn del(s: &mut String, x: f32, y: f32, kx: f32, ky: f32, inne: &str) { s.push_st
 /// hela rullen. `huvud`: den som berättar (x, y, radie på skärmen); `tid`: spelets tid
 pub fn rita(s: &mut String, l: &Lage, huvud: (f32, f32, f32), w: f32, h: f32, tid: f32) {
     let Some(st) = l.nu else { return }; if l.oppen <= 0.0 || bild::nast() { return; }
-    let Some(sp) = inre().iter().find(|i| i.st == st).and_then(|i| i.spel.as_ref()) else { return };
+    let Some((sp, sida_nr)) = inre().iter().find(|i| i.st == st).and_then(|i| i.spel.as_ref().map(|s| (s, i.sida))) else { return };
     let (hx, hy, hr) = huvud; let (mx, my) = mitt(w, h, hx); let sida = if mx > hx { 1.0 } else { -1.0 };
     // öppnandet: gnistor från handen, sedan växer rullen fram därifrån och fjädrar lite
     let q = ((l.oppen - 0.22) / 0.78).clamp(0.0, 1.0); let e = if q <= 0.0 { 0.0 } else { let u = q - 1.0; 1.0 + 1.9 * u * u * u + 0.9 * u * u }; let k = e.max(0.0);
@@ -109,8 +113,8 @@ pub fn rita(s: &mut String, l: &Lage, huvud: (f32, f32, f32), w: f32, h: f32, ti
     let gl = bild::gl_lage_pa(); let grupp = |s: &mut String| if gl { s.push_str(DEL); let _ = write!(s, "<!--i {k:.5} {cx:.3} {cy:.3} y-->"); s.push_str(DEL); }; let slut = |s: &mut String| if gl { s.push_str(DEL); s.push_str("<!--/i-->"); s.push_str(DEL); }; let (gx, gy, gk) = if gl { (0.0, 0.0, 1.0) } else { (cx, cy, k) };
     grupp(s); bakom(s, gx, gy, gk); slut(s);
     // scenen själv
-    let f = 2.0 * A * k / 1280.0; let (x0, y0) = (cx - A * k, cy - B * k); let vk = varm().kvar; bild::figurbudget(5); let inre = bild::rita_inre(&sp.v, &sp.kam); bild::figurbudget(usize::MAX); varm().kvar = vk;
-    if bild::gl_lage_pa() { crate::webgl::satt_klipp([x0, y0, x0 + 2.0 * A * k, y0 + 2.0 * B * k]); s.push_str(DEL); let _ = write!(s, "<!--i {f:.5} {x0:.3} {y0:.3}-->"); s.push_str(DEL); s.push_str(&inre); s.push_str(DEL); s.push_str("<!--/i-->"); s.push_str(DEL); }
+    let f = 2.0 * A * k / 1280.0; let (x0, y0) = (cx - A * k, cy - B * k); let vk = varm().kvar; bild::figurbudget(5); let inre = bild::rita_inre(&sp.v, &sp.kam, sida_nr); bild::figurbudget(usize::MAX); varm().kvar = vk;
+    if bild::gl_lage_pa() { crate::webgl::satt_klipp([x0, y0, x0 + 2.0 * A * k, y0 + 2.0 * B * k]); s.push_str(DEL); let _ = write!(s, "<!--i {f:.5} {x0:.3} {y0:.3} {}-->", ["a", "b"][sida_nr]); s.push_str(DEL); s.push_str(&inre); s.push_str(DEL); s.push_str("<!--/i-->"); s.push_str(DEL); }
     else { // SVG-reserven: en egen <svg> klipper; himlens och disets färger får egna namn, ljusets färgklasser delas med den stora bilden
         let mut t = bild::platt(&inre).replace(bild::LAGER, "").replace(DEL, ""); while let (Some(a), Some(b)) = (t.find("<style>"), t.find("</style>")) { t.replace_range(a..b + 8, ""); }
         for g in ["himmel", "dis2"] { t = t.replace(&format!("id=\"{g}\""), &format!("id=\"ref{g}\"")).replace(&format!("url(#{g})"), &format!("url(#ref{g})")); }
