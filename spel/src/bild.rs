@@ -369,6 +369,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     if !regn.is_empty() { w!(s, r##"<path d="{regn}" stroke="#c8d4dc" stroke-width="1.2" opacity=".55"/>"##); }
     effekt::framfor(&mut s, v, k, &lampor);
     if v.blixt > 0.0 && !gl_lage_pa() { w!(s, r##"<rect width="{}" height="{}" fill="#f4f8ff" opacity="{}"/>"##, N(w_), N(h_), N(v.blixt * 0.55)); }
+    // drömmen när någon berättar om en person ur Skriften (src/referens.rs)
+    if v.referens.oppen > 0.0 { if let Some(hu) = v.referens.vem.and_then(|i| crate::huvud_av(v, k, i)) { crate::referens::rita(&mut s, &v.referens, hu, w_, h_, v.tid); } }
     s.push_str(LAGER);
     // ---- text ----
     let mut upptaget: Vec<(f32, f32, f32, f32)> = vec![];
@@ -586,6 +588,8 @@ fn rader_som_ryms(text: &str, maxb: f32, maxh: f32, fs0: f32) -> (Vec<String>, f
         fs *= 0.93;
     }
 }
+/// en rad text mitt på x, med foten på y
+pub fn text_mitt(s: &mut String, t: &str, x: f32, y: f32, fs: f32, farg: &str) { textrader(s, &[t.to_string()], usize::MAX, x, y, fs, true, false, farg); }
 fn textrader(s: &mut String, rader: &[String], visat: usize, x: f32, y0: f32, fs: f32, mitten: bool, kursiv: bool, farg: &str) {
     let mut kvar = visat;
     w!(s, r#"<g fill="{farg}">"#);

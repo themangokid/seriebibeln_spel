@@ -299,5 +299,7 @@ pub struct DockLage { pub nr: usize, /// sakerna som står fast: (läge, sak, st
 /// kulissens två lager som SVG (en gång per scen)
 pub fn kuliss(nr: usize) -> (String, String) { let s = &SCENER[nr]; let alla = drag::packa_upp(SCEN_BIN); let ta = |b: &str, n: usize| (0..n).filter_map(|j| alla.iter().find(|m| m.namn == format!("{b}_{}_{j}", s.id))).map(drag::motiv_svg).collect::<String>(); (ta("q", s.bak), ta("w", s.fram)) }
 
+/// en figur utanför världen (drömbubblan): inget vatten, inget kors, profil
+pub fn prova_lage() { LAGE.with(|c| c.set(Lage::default())); }
 /// prov (dockark fram): vilken sida nästa figur ritas från
 pub fn prova_sida(n: u8) { LAGE.with(|c| { let mut l = c.get(); l.sida_syns = n; c.set(l); }); }

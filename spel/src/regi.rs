@@ -62,7 +62,8 @@ pub enum H {
     Barn(Roll), Uppe(Roll), BarKors(Roll, bool), /// märken på kroppen: 1 = törnekrona (Joh 19:2), 2 = såret i sidan (19:34)
     /// 4 = tunga av eld (Apg 2:3), 8 = huggormen vid handen (28:3), 16 = korgen utefter muren (9:25), 32 = blind (9:8), 64 = på en planka (27:44)
     Marke(Roll, u8), Avmarke(Roll, u8), Hojd(Roll, f32), Faller(Roll), /// ljus från himlen över någon (Apg 9:3), släcks
-    Himmelsljus(Option<Roll>), Vind(f32), Stenar(Roll, Roll), /// båten är ett handelsskepp: 1 för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
+    Himmelsljus(Option<Roll>), Vind(f32), /// drömbubblan med en person ur Skriften, medan versen läses (design/referenser.rs)
+    Referens(u8), Stenar(Roll, Roll), /// båten är ett handelsskepp: 1 för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
     Skepp(u8), Simmar(Roll), /// linneduken med djuren: ner, upp (Apg 10:11, 10:16)
     Duk(bool), Boja(Roll), Lagg(&'static str, f32, f32), Undan(&'static str),
     /// kliver ur båten ut på vattnet (Petrus, Matt 14:29); sjunker till bröstet och dras upp (14:30–31)
@@ -86,7 +87,7 @@ impl H {
         match self {
             H::Himmelsljus(Some(a)) | H::Avmarke(a, _) | H::Hojd(a, _) | H::Faller(a) | H::Simmar(a) | H::Boja(a) | H::KlivI(a) | H::KlivUr(a) | H::Over(a, _) | H::Sova(a, _) | H::Min(a, _) | H::Kom(a) | H::Fly(a) | H::Kla(a) | H::Bryt(a) | H::Visa(a) | H::GaBort(a) | H::Upptas(a) | H::Anlander(a) | H::Duva(a) | H::Stall(a, _, _) | H::Lop(a, _, _) | H::PaVattnet(a) | H::Goms(a) | H::Vanta(a) | H::Firas(a) | H::Barn(a) | H::Uppe(a) | H::BarKors(a, _) | H::Marke(a, _) | H::Famn(a, _) | H::UtPaVattnet(a) | H::Sjunk(a, _) => *a = f(*a),
             H::GaTill(a, b, _, _) | H::Vand(a, b) | H::Dop(a, b, _) | H::Stenar(a, b) => { *a = f(*a); *b = f(*b); }
-            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) | H::Undan(_) | H::Himmelsljus(None) | H::Vind(_) | H::Skepp(_) | H::Duk(_) => {}
+            H::Plats(_) | H::Fard(_) | H::Storm(_) | H::Hjord | H::Ande | H::Ljus(_) | H::Paus(_) | H::Stjarna(_) | H::Skaka(_) | H::Lagg(..) | H::Undan(_) | H::Himmelsljus(None) | H::Referens(_) | H::Vind(_) | H::Skepp(_) | H::Duk(_) => {}
         }
     }
 }

@@ -19,6 +19,7 @@
 //!   undan sak                                          det som lades ut försvinner (stenen för graven, Joh 11:41)
 //!   törnekrona A · sidan A                            kronan på huvudet (Joh 19:2) · såret i sidan, bara på korset (19:34)
 //!   eldstunga A · himmelsljus A|bort · vind n         tunga av eld (Apg 2:3) · ljus från himlen (9:3) · stormdån, n sekunder
+//!   referens NAMN                                     den stora drömbubblan med en person ur Skriften, medan versen läses (design/referenser.rs)
 //!   blind A · seende A · boja A (bryt A)               blundar (9:8) · kedjor vid händerna, bryt lossar dem (12:7)
 //!   korgen A · ur_korgen A · höjd A y · faller A       i en korg med rep (9:25) · uppe på y meter · faller ner därifrån (20:9)
 //!   stenar A>B · huggorm A · utan_huggorm A · duken ner|upp   kastar sten (7:58) · 28:3 · linneduken med djuren (10:11)
@@ -73,7 +74,7 @@ pub fn tolka(rad: &str) -> Result<Vers, String> {
             "barn" => H::Barn(roll(arg)?), "uppe" => H::Uppe(roll(arg)?), "törnekrona" => H::Marke(roll(arg)?, 1), "eldstunga" => H::Marke(roll(arg)?, 4), "huggorm" => H::Marke(roll(arg)?, 8), "utan_huggorm" => H::Avmarke(roll(arg)?, 8), "korgen" => H::Marke(roll(arg)?, 16), "ur_korgen" => H::Avmarke(roll(arg)?, 16),
             "blind" => H::Marke(roll(arg)?, 32), "seende" => H::Avmarke(roll(arg)?, 32), "planka" => H::Marke(roll(arg)?, 64), "utan_planka" => H::Avmarke(roll(arg)?, 64),
             "höjd" => { let (n, y) = arg.rsplit_once(' ').ok_or(format!("{del:?} saknar höjd"))?; H::Hojd(roll(n)?, tal(y)?) } "faller" => H::Faller(roll(arg)?), "himmelsljus" => H::Himmelsljus(if arg == "bort" { None } else { Some(roll(arg)?) }),
-            "vind" => H::Vind(tal(arg)?), "stenar" => { let (a, b) = par()?; H::Stenar(a, b) } "skepp" => H::Skepp(if arg.is_empty() { 1 } else { tal(arg)? as u8 }), "simmar" => H::Simmar(roll(arg)?), "duken" => H::Duk(arg != "upp"), "boja" => H::Boja(roll(arg)?), "sidan" => H::Marke(roll(arg)?, 2), "bär_korset" => H::BarKors(roll(arg)?, true), "lägger_korset" => H::BarKors(roll(arg)?, false),
+            "referens" => H::Referens(crate::referens::nr(arg).ok_or(format!("okänd referens {arg:?}"))?), "vind" => H::Vind(tal(arg)?), "stenar" => { let (a, b) = par()?; H::Stenar(a, b) } "skepp" => H::Skepp(if arg.is_empty() { 1 } else { tal(arg)? as u8 }), "simmar" => H::Simmar(roll(arg)?), "duken" => H::Duk(arg != "upp"), "boja" => H::Boja(roll(arg)?), "sidan" => H::Marke(roll(arg)?, 2), "bär_korset" => H::BarKors(roll(arg)?, true), "lägger_korset" => H::BarKors(roll(arg)?, false),
             "undan" => H::Undan(sort(arg).ok_or(format!("okänd sak i {del:?}"))?),
             "lägg" => { let (n, p) = arg.rsplit_once(' ').ok_or(format!("{del:?} saknar x,z"))?; let (x, z) = p.split_once(',').ok_or(format!("{del:?} saknar x,z"))?; H::Lagg(sort(n).ok_or(format!("okänd sak {n:?} i {del:?}"))?, tal(x)?, tal(z)?) }
             "famn" => H::Famn(roll(arg)?, true), "ur_famn" => H::Famn(roll(arg)?, false), "stjärna" => H::Stjarna(tal(arg)? > 0.0), "skaka" => H::Skaka(tal(arg)?),

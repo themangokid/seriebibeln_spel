@@ -88,7 +88,8 @@ pub struct Varld {
     pub plats: Plats, pub storm: f32, pub storm_mal: f32, pub tid: f32, pub kvall: f32, pub kvall_mal: Option<f32>, pub stjarna: bool, pub skalv: f32, pub hand: bool, pub blixt: f32, pub slump: Slump,
     pub morker_fran: Option<(usize, Vec<usize>, f32)>,
     /// ljuset från himlen (vem, hur starkt 0–1, på väg till), stormvinden (s), stenarna som kastas (vilka, på vem, s), linneduken (s sedan den började, på väg ner, var)
-    pub himmel: Option<(usize, f32, f32)>, pub vind: f32, pub stenar: Option<(Vec<usize>, usize, f32)>, pub duk: Option<(f32, bool, V3)>,
+    pub himmel: Option<(usize, f32, f32)>, pub vind: f32, /// drömbubblan (src/referens.rs)
+    pub referens: crate::referens::Lage, pub stenar: Option<(Vec<usize>, usize, f32)>, pub duk: Option<(f32, bool, V3)>,
     /// namnskyltarna för roller som byter namn i boken (design/namnbyten.rs): roll → skylt (Spel::starta sätter dem)
     pub skyltar: std::collections::HashMap<String, Skylt>,
     /// lösa föremål som spelaren kan plocka upp (E): (plats, sort, bärs av aktör)
@@ -161,7 +162,7 @@ pub fn vag(x: f32, z: f32, t: f32, storm: f32) -> f32 {
 
 impl Varld {
     pub fn ny(plats: Plats, fro: &str) -> Varld {
-        let mut v = Varld { fx: Default::default(), skeppstext: false, utan_batar: false, generellt: false, himmel: None, vind: 0.0, stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
+        let mut v = Varld { fx: Default::default(), skeppstext: false, utan_batar: false, generellt: false, himmel: None, vind: 0.0, referens: Default::default(), stenar: None, duk: None, dockscen: None, kvall_mal: None, stjarna: false, skalv: 0.0, hand: false, dop: None, duva: None, fys: Fysik::ny(), aktorer: vec![], batar: vec![], partiklar: vec![], bitar: vec![], plats, storm: 0.0, storm_mal: 0.0, tid: 0.0, kvall: 0.0, blixt: 0.0, slump: Slump::ny(fro), morker_fran: None, skyltar: Default::default(), foremal: vec![], granser: None, block: vec![], block_handtag: vec![], malflagga: None, regn: 0.0, kuliss: vec![], textsaker: vec![], led_ut: vec![], led_namn: vec![], kamera: None, syns_x: (f32::MIN, f32::MAX), ruta: 0 };
         // några lösa föremål på land (stenar, krukor, korgar) – samma för samma plats
         // (förut: åtta lösa stenar, krukor, korgar och bröd i varje scen – de hör hemma i spelbara scener, inte i berättelsen)
         v.bygg_mark();

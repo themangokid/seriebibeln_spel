@@ -13,7 +13,7 @@ pub mod hand;
 pub mod v3;
 pub mod verb;
 pub mod varld;
-pub mod effekt;
+pub mod effekt; pub mod referens;
 pub mod blick;
 pub mod utseende;
 pub mod plats;
@@ -298,7 +298,7 @@ impl Spel {
                     let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
                     self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && (d.vem == "Gud" || regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers)), ny: true, rop: seg > 0 && regi::rop(&delar[seg - 1].text) && !delar[seg - 1].tal });
                     if self.v.generellt { self.tilltal = self.tilltalad(vem, &d.vem); }
-                    if let Some(v) = vem { self.iscensatt(v); self.forra_talare = Some(v); }
+                    if let Some(v) = vem { self.iscensatt(v); self.forra_talare = Some(v); if self.v.referens.oppen == 0.0 { self.v.referens.vem = Some(v); } }
                     if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
                 } else {
                     if self.ruta.is_empty() { self.ruta = format!("[{}] {}", self.takter[self.k].vers, d.text); } else { self.ruta.push(' '); self.ruta.push_str(&d.text); }
@@ -439,6 +439,7 @@ impl Spel {
             H::Himmelsljus(Some(r)) => if let Some(&a) = self.roller(r).first() { let k = self.v.himmel.map_or(0.0, |h| if h.0 == a { h.1 } else { 0.0 }); self.v.himmel = Some((a, k, 1.0)); },
             H::Himmelsljus(None) => if let Some(h) = self.v.himmel.as_mut() { h.2 = 0.0; },
             H::Vind(t) => self.v.vind = t,
+            H::Referens(_) => {} // följer versen (tick)
             H::Stenar(a, b) => { let (a, b) = (self.roller(a), self.roller(b)); if let Some(&b) = b.first() { for &i in &a { self.v.aktorer[i].over = Some(Klipp::Kasta); self.v.aktorer[i].titta = Some(b); } self.v.stenar = Some((a, b, 3.0)); } }
             H::Skepp(n) => if self.r.har_bat() { self.v.batar[self.r.bat].skepp = n; },
             H::Duk(ned) => { for a in self.v.aktorer.iter_mut().filter(|a| a.namn == "Petrus") { a.titta = None; a.vand = 1.0; } let p = self.v.aktorer.iter().find(|a| a.synlig && a.namn == "Petrus").map_or(v3(0.0, 0.0, 0.0), |a| a.pos); let p = self.v.duk.map_or(v3(p.x + 3.4, 0.0, p.z - 0.4), |d| d.2); self.v.duk = Some((0.0, ned, p)); }
@@ -490,6 +491,8 @@ impl Spel {
         if self.v.hand && !matches!(self.v.plats, Plats::Gerasa) { for i in 0..self.v.aktorer.len() { let a = &self.v.aktorer[i]; if i != self.valt && a.slag == Slag::Person && a.synlig && a.ombord.is_none() && !a.svavar && a.firas <= 0.0 && a.stiger <= 0.0 && a.pos.y > 0.12 { let (p, v) = (a.pos, a.vel); self.teleport(i, v3(p.x, 0.0, p.z)); self.v.aktorer[i].vel = v; } } }
         // släktled: de som gått ut åt vänster göms när de lämnat bilden
         if !self.v.led_ut.is_empty() { let ut = std::mem::take(&mut self.v.led_ut); for (a, grans) in ut { if self.v.aktorer[a].pos.x < grans { self.v.aktorer[a].synlig = false; self.v.aktorer[a].mal = Mal::Ingen; } else { self.v.led_ut.push((a, grans)); } } }
+        // drömbubblan följer versen (här och inte i starta: en ny scen har en ny värld)
+        if self.byte.is_none() { let r = &mut self.v.referens; r.vill = self.takter.get(self.k).and_then(|t| t.handlingar.iter().find_map(|h| if let H::Referens(i) = h { Some(*i) } else { None })).filter(|_| !self.bana); if r.vem.is_some() || r.vill.is_none() { r.steg(dt.min(0.1)); } }
         if self.byte.is_none() && !self.bana { if let Some(t) = self.takter.get(self.k) { let (kap, vers) = (t.kap as u32, t.vers as u32); let bok = self.bok.clone(); effekt::steg(&mut self.v, &bok, kap, vers, dt.min(0.1)); } } else if self.bana { effekt::steg(&mut self.v, "", 0, 1, dt.min(0.1)); }
         if !snabb { self.kamera(dt); }
     }
@@ -714,6 +717,8 @@ impl Spel {
         }
         self.kam_mal = mal; self.i_fokus = intressanta.clone();
         // en replik från någon utanför bilden: klipp dit (som en ny ruta i en serie) i stället för att panorera efter
+        // drömbubblan: den som berättar flyttas åt sidan, så att bubblan får plats bredvid
+        if let (true, Some(i)) = (self.v.referens.vill.is_some() || self.v.referens.oppen > 0.0, self.v.referens.vem) { if !foljer { let p = self.v.aktorer[i].pos; let sk = self.kam.f / (mal.z - p.z).max(0.5); mal.x = p.x + (0.5 - 0.235) * self.kam.w / sk; } }
         let utanfor = self.bubblor.last().and_then(|b| b.vem).map(|v| match huvud_av(&self.v, &self.kam, v) { Some((x, y, _)) => x < 0.0 || x > self.kam.w || y < 0.0 || y > self.kam.h, None => true }).unwrap_or(false);
         // klipp bara när talaren står långt bort; nära glider kameran dit i stället (färre hopp i filmen)
         let langt = ((mal.x - self.kam.pos.x).powi(2) + (mal.z - self.kam.pos.z).powi(2)).sqrt() > 12.0;
@@ -784,6 +789,7 @@ impl Spel {
         // utom i evangelierna (2026-12-23): textrutans verkliga mått, och en bubbla täcker aldrig ett ansikte eller det som händer
         let gen = self.v.generellt; let kost = if gen { 60.0 } else { 6.0 };
         let mut tagna: Vec<(f32, f32, f32, f32)> = vec![if gen { bild::textruta_matt(&self.ruta, w, h) } else { (10.0, 10.0, w * 0.64, if self.ruta.is_empty() { 0.0 } else { h * 0.16 }) }];
+        if self.v.referens.oppen > 0.0 { if let Some(hu) = self.v.referens.vem.and_then(|i| huvud_av(&self.v, &self.kam, i)) { tagna.push(referens::yta(w, h, hu.0)); } }
         let antal = huvuden.len(); let topp = huvuden.iter().map(|q| q.1 - q.2 * 1.8).fold(h * 0.45, f32::min); let mut huvuden = huvuden; if gen { if let Some((x, y, sc)) = effekt::blickpunkt(&self.v).and_then(|p| self.kam.proj(p)) { huvuden.push((x, y, (1.1 * sc).min(h * 0.14))); } }
         for (bi, b) in self.bubblor.iter_mut().enumerate() {
             let (bw, bh, _, _) = bild::bubbla_matt(&b.text, w, h);
@@ -793,6 +799,7 @@ impl Spel {
             let kand = [(hx - bw * 0.85, hy - hr * 1.6 - bh), (hx - bw / 2.0, hy - hr * 1.8 - bh), (hx - bw * 0.15, hy - hr * 1.6 - bh), (hx - hr * 1.6 - bw, hy - bh / 2.0), (hx + hr * 1.6, hy - bh / 2.0), (hx - bw / 2.0, hy + hr * 1.8)];
             let mut kand = kand.to_vec();
             if gen { for dy in [0.5f32, 1.0, 1.7] { for dx in [-1.3f32, -0.85, -0.5, -0.15, 0.3] { kand.push((hx + bw * dx, hy - hr * 1.6 - bh - bh * dy * 0.6)); } } for dy in [-0.9f32, 0.2, 0.8] { kand.push((hx - hr * 1.8 - bw, hy + bh * dy)); kand.push((hx + hr * 1.8, hy + bh * dy)); } for dx in [-1.0f32, 0.0] { kand.push((hx + bw * dx, hy + hr * 7.0)); } /* i himlen, ovanför alla huvuden */ for dx in [-0.85f32, -0.5, -0.15] { kand.insert(3, (hx + bw * dx, topp - bh - h * 0.03)); } }
+            if self.v.referens.oppen > 0.0 { let q = referens::yta(w, h, hx); let x = if q.0 > hx { q.0 - bw - 8.0 } else { q.0 + q.2 + 8.0 }; for dy in [0.0f32, 0.25, 0.6] { kand.insert(0, (x, hy - hr * 1.7 - bh - bh * dy)); } }
             let mut bast = (f32::MAX, kand[0]);
             for (ki, (x, y)) in kand.iter().enumerate() {
                 let (cx, cy) = (x.clamp(4.0, w - bw - 4.0), y.clamp(4.0, h - bh - 4.0));
