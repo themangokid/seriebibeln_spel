@@ -52,10 +52,10 @@ pub const DEL: &str = "<!--del-->";
 fn steg(tid: f32) -> f32 { (tid * 12.0).floor() / 12.0 }
 
 pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, tona: f32) -> String {
-    effekt::ny_bild(); // först av allt: KLAD-scenerna går en egen väg och fick annars förra scenens effekter (2026-12-22)
+    if !nast() { effekt::ny_bild(); } // först av allt: KLAD-scenerna går en egen väg och fick annars förra scenens effekter (2026-12-22)
     if v.dockscen.is_some() { return rita_dockscen(v, k, bubblor, tona); }
     let mut s = String::with_capacity(120_000);
-    cache_ny_bild(); poster_ny_bild();
+    if !nast() { cache_ny_bild(); poster_ny_bild(); }
     let mut t_m = Matt::ny();
     let tq = steg(v.tid);
     let (w_, h_) = (k.w, k.h);
@@ -316,7 +316,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
         if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y - crate::dop::djup(a) + 1.98 * crate::utseende::langd(&a.ut).max(1.0), a.pos.z)) {
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
-            let fs = (0.12 * sc).clamp(9.0, 15.0);
+            let fs = if nast() { (0.17 * sc).clamp(17.0, 26.0) } else { (0.12 * sc).clamp(9.0, 15.0) }; // i rullen är bilden halva storleken
             let ty = y - r * 1.2 - fs * 0.45;
             // namnskylten: rollens namn, eller – för den som byter namn i boken (design/namnbyten.rs) – namnet texten
             // använder, med det gamla inom parentes efter ett namnbyte. Ett byte är en mjuk övergång (det gamla glider upp
@@ -370,7 +370,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     effekt::framfor(&mut s, v, k, &lampor);
     if v.blixt > 0.0 && !gl_lage_pa() { w!(s, r##"<rect width="{}" height="{}" fill="#f4f8ff" opacity="{}"/>"##, N(w_), N(h_), N(v.blixt * 0.55)); }
     // drömmen när någon berättar om en person ur Skriften (src/referens.rs)
-    if v.referens.oppen > 0.0 { if let Some(hu) = v.referens.vem.and_then(|i| crate::huvud_av(v, k, i)) { crate::referens::rita(&mut s, &v.referens, hu, w_, h_, v.tid); } }
+    if v.referens.oppen > 0.0 { if let Some(hu) = v.referens.vem.and_then(|i| crate::huvud_av(v, k, i)) { crate::referens::rita(&mut s, &v.referens, hu, w_, h_, v.tid); } } if !nast() { crate::referens::forvarm(&mut s); }
     s.push_str(LAGER);
     // ---- text ----
     let mut upptaget: Vec<(f32, f32, f32, f32)> = vec![];
@@ -378,14 +378,14 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     s.push_str(DEL); // egen del: bubblan skrivs bokstav för bokstav, och rutan ska inte göras om för varje (2026-12-23)
     if v.led_namn.len() > 1 { rita_ledband(&mut s, &v.led_namn, w_, h_); }
     for b in bubblor { rita_bubbla(&mut s, b, w_, h_); s.push_str(DEL); }
-    crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed);
+    if !nast() { crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed); }
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     mat(4, &mut t_m);
     s
 }
 /// en dockscen: KLAD:s kuliss, figurerna och sakerna efter djup, och det som står framför
 fn rita_dockscen(v: &Varld, k: &Kamera, bubblor: &[Bubbla], tona: f32) -> String {
-    let mut s = String::with_capacity(120_000); cache_ny_bild(); poster_ny_bild(); let dl = v.dockscen.as_ref().unwrap(); let (w_, h_) = (k.w, k.h);
+    let mut s = String::with_capacity(120_000); if !nast() { cache_ny_bild(); poster_ny_bild(); } let dl = v.dockscen.as_ref().unwrap(); let (w_, h_) = (k.w, k.h);
     let u = k.f / (crate::docka::PXM * crate::docka::DJUP); let (ox, oy) = (w_ / 2.0 - 800.0 * u + k.skak.0, k.hor - crate::docka::HZ * u + k.skak.1); let e = u / crate::docka::SCEN_E;
     w!(s, r##"<rect width="{}" height="{}" fill="#1b1613"/>"##, N(w_), N(h_)); s.push_str(DEL);
     w!(s, r##"<g transform="matrix({e:.5} 0 0 {e:.5} {} {})">{}</g>"##, N(ox), N(oy), dl.bak); s.push_str(LAGER);
@@ -401,7 +401,7 @@ fn rita_dockscen(v: &Varld, k: &Kamera, bubblor: &[Bubbla], tona: f32) -> String
     // den man styr: en liten pil över huvudet
     if let Some((x, y, sc)) = v.aktorer.iter().find(|a| a.namn == "Jesus" && a.synlig).and_then(|a| k.proj(v3(a.pos.x, a.pos.y + 2.05 * crate::utseende::langd(&a.ut), a.pos.z))) { let r = (0.13 * sc).clamp(4.0, 16.0); w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#f2c14e" stroke="{KONTUR}" stroke-width="1.5" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y)); }
     s.push_str(LAGER); for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
-    crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed); if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
+    if !nast() { crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed); } if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     s
 }
 fn blanda_rgb(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (f32, f32, f32) { (lerp(a.0 as f32, b.0 as f32, t), lerp(a.1 as f32, b.1 as f32, t), lerp(a.2 as f32, b.2 as f32, t)) }
@@ -682,6 +682,7 @@ fn rita_bubbla(s: &mut String, b: &Bubbla, w: f32, h: f32) {
 /// det kommer att ritas i (sin skala ×½, ×1, ×2), märkt "<!--v-->". WebGL styckar och laddar upp dem direkt, ritar dem inte,
 /// och håller dem kvar hela banan – så att inget tungt behöver göras när man går (ett hus ≈ 500 kB, 20 ms att stycka).
 fn forvarm(s: &mut String, k: &Kamera, kuliss: &[(&'static str, f32, f32, f32)]) {
+    if nast() { return; }
     thread_local! { static SIST: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) }; }
     let id = (kuliss.as_ptr() as usize, kuliss.len());
     if kuliss.is_empty() || SIST.with(|c| c.get()) == id { return; }
@@ -896,6 +897,7 @@ fn berg_malat(s: &mut String, k: &Kamera, pts: &[V3], c: &str, kv: f32) {
 /// 20 % förbi åt andra hållet. Förut bytte ett motiv som låg nära gränsen fram och tillbaka när kameran rörde sig eller
 /// zoomade – det flimrade. Nyckeln är motivets identitet (index eller läge i världen), aldrig läget i bilden.
 fn niva_stabil(nyckel: u64, px: f32) -> &'static str {
+    let nyckel = nyckel ^ salt();
     use std::cell::RefCell;
     thread_local! { static FORRA: RefCell<std::collections::HashMap<u64, usize>> = RefCell::new(std::collections::HashMap::new()); }
     let ny = FORRA.with(|f| {
@@ -1087,6 +1089,7 @@ pub fn cache_ny_bild() { OMRITA_KVAR.with(|c| c.set(OMRITA_PER_BILD)); CACHE.wit
 /// felet blir synligt: en del som sträcker sig från djupet dmin till dmax flyttas olika mycket fram och bak (över `tol`
 /// px: 0,4 för saker och figurer, 1,2 för markens fläckar och drag, som inte står i kontakt med något).
 fn cachad(s: &mut String, k: &Kamera, id: u64, giltig: Option<u64>, (mn, mx): ([f32; 3], [f32; 3]), marg: f32, tol: f32, rita: impl Fn(&mut String, &Kamera)) {
+    let id = id ^ salt();
     let (dmin, dmax) = ((k.pos.z - mx[2]).max(0.3), (k.pos.z - mn[2]).max(0.3));
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
@@ -1266,6 +1269,11 @@ thread_local! { pub static TRAFF: std::cell::RefCell<[usize; 4]> = Default::defa
 /// En del för grafikkortet: nyckel (formen), matris, och texten bara om grafikkortet inte redan har formen.
 pub struct Post { pub nyckel: u64, pub mat: [f32; 6], pub text: Option<String>, /** streck som trianglar direkt (regnet): ändpunkter, förmultiplicerad färg, bredd */ pub streck: Option<(Vec<[f32; 4]>, [f32; 4], f32)> }
 static mut POSTER: Vec<Post> = Vec::new();
+/// en scen som ritas inne i en annan (skriftrullen, src/referens.rs): samma väg, men dess sparade delar får egna nycklar, och listorna
+/// (posterna, effekterna) fortsätter i stället för att börja om. Effekterna märks (sort | 16): sidan ritar dem i rullens ruta.
+static mut FIGBUDGET: usize = usize::MAX; pub fn figurbudget(n: usize) { unsafe { FIGBUDGET = n; } }
+static mut NAST: bool = false; pub fn nast() -> bool { unsafe { NAST } } fn salt() -> u64 { if nast() { 0x5EED_A11C_0B0E_7711 } else { 0 } }
+pub fn rita_inre(v: &Varld, k: &Kamera) -> String { let n = effekt::lista().op.len(); unsafe { NAST = true; } let s = rita(v, k, &[], None, 0.0); unsafe { NAST = false; } for o in &mut effekt::lista().op[n..] { o.sort |= 16; } s }
 static mut GL_LAGE: bool = false;
 /// sidan: ritar WebGL (1) eller SVG (0) – i WebGL-läget skrivs figurerna som poster i stället för text
 #[no_mangle] pub extern "C" fn gl_lage(pa: u32) { unsafe { GL_LAGE = pa != 0; } }
@@ -1329,7 +1337,10 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let fnyckel = h.finish();
     FIGURER.with(|c| {
         let mut c = c.borrow_mut();
-        let kö = c.entry(i).or_default();
+        let kö = c.entry(if nast() { i + 100_000 } else { i }).or_default();
+        // rullens scen (src/referens.rs): högst några nya poser per bildruta. Den som får vänta behåller sin förra pose en bildruta till; i förvärmningen, där inget syns, hoppas hen över
+        let mut fnyckel = fnyckel;
+        if unsafe { FIGBUDGET } != usize::MAX && !kö.iter().any(|(k, _)| *k == fnyckel) { if unsafe { FIGBUDGET } == 0 { crate::referens::varm().kvar += 1; match kö.back() { Some(f) => fnyckel = f.0, None if crate::referens::varm().osynlig => return, None => {} } } else { unsafe { FIGBUDGET -= 1; } } }
         if !kö.iter().any(|(k, _)| *k == fnyckel) {
             // ritas: kapslarna samlas som data, resten blir text per del
             rigg::LEMMAR.with(|l| *l.borrow_mut() = Some(vec![]));
@@ -1377,6 +1388,7 @@ fn poster_ny_bild() {
 /// `skev`: hur mycket matrisen får vrida och sträcka (markens fläckar är små ovaler i bilden, inte ritade i planet: de
 /// får bara skevas lite; ett blocks ytor är helt i sitt plan)
 fn cachad_plan(s: &mut String, k: &Kamera, id: u64, giltig: u64, plan: [V3; 3], marg: f32, skev: f32, rita: impl Fn(&mut String, &Kamera)) {
+    let id = id ^ salt();
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         let n = c.0;

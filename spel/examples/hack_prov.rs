@@ -5,7 +5,7 @@ use spel::Spel;
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect(); let bok = a.get(0).cloned().unwrap_or("GEN".into()); let fran = a.get(1).and_then(|v| { let (k, v) = v.split_once(':')?; Some((k.parse().ok()?, v.parse().ok()?)) }).unwrap_or((0u32, 0u32));
     let sek: f32 = a.get(2).and_then(|s| s.parse().ok()).unwrap_or(60.0); let grans: f64 = std::env::var("GRANS").ok().and_then(|s| s.parse().ok()).unwrap_or(6.9);
-    spel::init(1280.0, 720.0); let mut s = Spel::ur_bok(1280.0, 720.0, &bok, fran, (u32::MAX, u32::MAX)).unwrap(); s.spelar = true; s.lasfart = 3.0; spel::satt_spel(s); spel::bild::gl_lage(1); let g = spel::webgl::global();
+    spel::init(1280.0, 720.0); let mut s = Spel::ur_bok(1280.0, 720.0, &bok, fran, (u32::MAX, u32::MAX)).unwrap(); spel::bild::gl_lage(1); spel::referens::ladda_alla(&s.takter); s.spelar = true; s.lasfart = 3.0; spel::satt_spel(s); spel::bild::gl_lage(1); let g = spel::webgl::global();
     let mut alla: Vec<(f64, f64, f64, u32, u32, f32, f32)> = vec![]; let mut t = 0.0f32; let mut plats = usize::MAX; let mut start = 0.0;
     let lika = std::env::var("LIKA").is_ok(); // LIKA=1: kontrollsumma av det som ritas i grafikkortet, för att jämföra två versioner
     let mut del = (0.0, 0.0, 0.0); let mut lag = [0.0f64; 16];

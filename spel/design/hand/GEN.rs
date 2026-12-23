@@ -2,6 +2,13 @@
 // Elden faller i 19:24, när Lot redan är i Soar (19:23): ingen av dem som flyr står kvar i staden. Husen faller i src/effekt.rs (nedslag).
 use super::super::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// 2:7 och 2:15–25: mannen formas, är ensam, sover, får kvinnan (2026-12-23, förut tom mark och två män i 2:22–23). Gud syns bara som ljus
+s(2,7, "äng", "morgon", "Adam", &[(2,7,"ställ Adam 0,0.3; ligga Adam; sover Adam; himmelsljus Adam; paus 2.5; vaken Adam; fri Adam; belyft Adam")]),
+s(2,8, "örtagård", "dag", "", &[]),
+s(2,15, "örtagård", "dag", "Adam", &[(2,15,"ställ Adam 0,0.3; kommer Adam; vänta Adam; rora Adam"),(2,16,"fri Adam; himmelsljus Adam; belyft Adam"),(2,17,""),(2,18,"fri Adam")]),
+s(2,19, "örtagård", "dag", "", &[]),
+s(2,21, "örtagård", "dag", "Adam, Eva", &[(2,21,"ställ Adam 0,0.4; ställ Eva 2.4,0.2; göms Eva; ligga Adam; sover Adam; himmelsljus Adam"),(2,22,"syns Eva; himmelsljus Eva; paus 1.5; vaken Adam; fri Adam; mot Adam>Eva; mot Eva>Adam"),(2,23,"himmelsljus bort; glad Adam; glad Eva; ge Adam"),(2,24,"fri Adam; nära Eva>Adam; ta Adam; ta Eva"),(2,25,"fri Adam; fri Eva; glad Adam; glad Eva")]),
+s(3,1, "örtagård", "dag", "", &[]),
 s(19,1, "stad", "kväll", "Lot, Änglarna*2", &[(19,1,"ställ Lot 0,0; ställ Änglarna 6,0.2; sittamark Lot; går Änglarna>Lot; paus 2; fri Lot; knaboja Lot"),(19,2,"mot Lot>Änglarna; fri Lot; ge Lot; mot Änglarna>Lot")]),
 s(19,3, "hus", "kväll", "Lot, Änglarna*2, Lots hustru, Döttrarna*2", &[(19,3,"ställ Lot -2,0.2; ställ Änglarna 0.8,0; ställ Lots hustru -4.4,-0.6; ställ Döttrarna 4.4,-0.8; mot Lot>Änglarna; mot Änglarna>Lot; sittamark Lot; ata Änglarna; sak bröd*3")]),
 s(19,4, "stad", "natt", "Sodoms män*9, Lot, Änglarna*2", &[(19,4,"ställ Sodoms män 4.5,-0.6; göms Lot; göms Änglarna"),(19,5,"arg Sodoms män; skrika Sodoms män; talare Männen>Sodoms män"),(19,6,"syns Lot; ställ Lot -1.4,0.3; fri Sodoms män; mot Sodoms män>Lot"),(19,7,"mot Lot>Sodoms män; be Lot"),(19,8,"rora Lot"),(19,9,"arg Sodoms män; peka Sodoms män; rädd Lot; talare Männen>Sodoms män"),(19,10,"syns Änglarna; ställ Änglarna -3.4,-0.2; ta Änglarna; nära Lot>Änglarna"),(19,11,"göms Lot; befalla Änglarna; fri Sodoms män; blind Sodoms män; rädd Sodoms män; vacka Sodoms män")]),

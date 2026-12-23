@@ -14,7 +14,7 @@ let sida = read("ut/spelet_svg.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
 // Duken läggs exakt över SVG-bilden (samma 1280 × 720, med svartkanter som viewBox ger) och tar inga musklick.
 let gl_js = r#####"
-var glPr = null, glBas = null, glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
+var glPr = null, glBas = null, glKy = null, glPa = false, gl = null, glDuk = null, glEx = null, glU = null, glTex = null, glMt = null, glRader = null, glDid = null, glMulti = null, glVao = null, glHb = null, glIb = null, glVer = -1, glFel = "", glTomVao = null, glDirekt = false, glMts = [], glUpp = [], glRunda = 0, glLage = "", glLogg = { pa: false, rader: [], vaxt: 0, nd: 0, nn: 0, kb: 0, start: 0, forra: 0 };
 // delarna ligger i två stora buffertar (hörn, index) och ritas med ett enda anrop per bildruta (WEBGL_multi_draw):
 // delens matris hämtas ur en textur med anropets nummer (gl_DrawID). Förut: en buffert och VAO per del, fyra anrop per del.
 function glStart(ex) {
@@ -28,14 +28,14 @@ function glStart(ex) {
     if (!gl) { glFel = "webbläsaren gav ingen WebGL2"; return; }
     glMulti = gl.getExtension("WEBGL_multi_draw");
     var id = glMulti ? "#extension GL_ANGLE_multi_draw : require\n#define DID gl_DrawID\n" : "uniform int did;\n#define DID did\n";
-    var vs = "#version 300 es\n" + id + "in vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform int bas; uniform highp sampler2D mt; out vec4 v; out vec3 gr;\nvoid main() { int n = DID + bas; ivec2 k = ivec2((n % 1024) * 2, n / 1024); vec4 m = texelFetch(mt, k, 0); vec4 o = texelFetch(mt, k + ivec2(1, 0), 0); v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o.xy; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
-    var fs = "#version 300 es\nprecision highp float; in vec4 v; in vec3 gr; uniform sampler2D t; uniform float rader; out vec4 o;\nvoid main() { if (gr.z > -1.5 && gr.z < -0.5) { o = v; } else { float s = gr.z >= 0.0 ? gr.x : length(gr.xy); float rad = gr.z >= 0.0 ? gr.z : -gr.z - 2.0; o = texture(t, vec2(clamp(s, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, (rad + 0.5) / rader)) * v.a; } }";
+    var vs = "#version 300 es\n" + id + "in vec2 p; in vec4 c; in vec2 uv; in float gz; uniform vec2 u; uniform int bas; uniform highp sampler2D mt; out vec4 v; out vec3 gr; flat out float kl; out vec2 kp;\nvoid main() { int n = DID + bas; ivec2 k = ivec2((n % 1024) * 2, n / 1024); vec4 m = texelFetch(mt, k, 0); vec4 o = texelFetch(mt, k + ivec2(1, 0), 0); v = c; gr = vec3(uv, gz); vec2 q = vec2(m.x * p.x + m.z * p.y, m.y * p.x + m.w * p.y) + o.xy; kl = o.z; kp = q; gl_Position = vec4(q.x / u.x * 2.0 - 1.0, 1.0 - q.y / u.y * 2.0, 0.0, 1.0); }";
+    var fs = "#version 300 es\nprecision highp float; in vec4 v; in vec3 gr; flat in float kl; in vec2 kp; uniform vec4 ky; uniform sampler2D t; uniform float rader; out vec4 o;\nvoid main() { if (kl > 0.5 && (kp.x < ky.x || kp.y < ky.y || kp.x > ky.z || kp.y > ky.w)) { discard; } if (gr.z > -1.5 && gr.z < -0.5) { o = v; } else { float s = gr.z >= 0.0 ? gr.x : length(gr.xy); float rad = gr.z >= 0.0 ? gr.z : -gr.z - 2.0; o = texture(t, vec2(clamp(s, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, (rad + 0.5) / rader)) * v.a; } }";
     function skugga(typ, kod) { var s = gl.createShader(typ); gl.shaderSource(s, kod); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { glFel = "skuggare: " + gl.getShaderInfoLog(s); } return s; }
     var pr = gl.createProgram(); gl.attachShader(pr, skugga(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, skugga(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "c"); gl.bindAttribLocation(pr, 2, "uv"); gl.bindAttribLocation(pr, 3, "gz"); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glFel = "program: " + gl.getProgramInfoLog(pr); return; }
     gl.useProgram(pr);
-    glU = gl.getUniformLocation(pr, "u"); glDid = gl.getUniformLocation(pr, "did"); glPr = pr; glBas = gl.getUniformLocation(pr, "bas");
+    glU = gl.getUniformLocation(pr, "u"); glDid = gl.getUniformLocation(pr, "did"); glPr = pr; glBas = gl.getUniformLocation(pr, "bas"); glKy = gl.getUniformLocation(pr, "ky");
     // enhet 0: gradienternas färgtabell; enhet 1: delarnas matriser
     glTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -137,7 +137,9 @@ function glRita() {
       gl.bindBuffer(gl.COPY_READ_BUFFER, null); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
     }
     gl.viewport(0, 0, W, H); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(glU, 1280, 720);
+    // skriftrullens ruta (src/referens.rs): delarna av scenen i rullen klipps där i skuggaren, effekterna ritas i en egen vy
+    var ky = new Float32Array(mem, glEx.gl_klipp_ptr(), 4), kx0 = ky[0], ky0 = ky[1], kx1 = ky[2], ky1 = ky[3];
+    gl.uniform2f(glU, 1280, 720); gl.uniform4f(glKy, kx0, ky0, kx1, ky1);
     var rader = glEx.gl_tabell_rader();
     var ver = glEx.gl_tabell_ver();
     if (rader > 0 && ver != glVer) { gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, rader, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(mem, glEx.gl_tabell_ptr(), rader * 1024)); glVer = ver; }
@@ -166,7 +168,7 @@ function glRita() {
     // effekterna (src/effekt.rs) ritas på sin plats mellan delarna: anropet delas där
     var vid = 0;
     if (nf > 0) { fxBild(mem); var fx = new Uint32Array(mem, glEx.gl_fx_ptr(), nf * 5);
-      function fx_till(a, b) { for (var i = a; i < b; i++) { var p = Math.min(fx[i * 5], nd); if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } fxRita(fx[i * 5 + 1], fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } }
+      function fx_till(a, b) { for (var i = a; i < b; i++) { var p = Math.min(fx[i * 5], nd); if (p > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, p); vid = p; } var so = fx[i * 5 + 1]; if (so & 16) { var e = W / 1280, vx = Math.round(kx0 * e), vy = Math.round(H - ky1 * e), vb = Math.round((kx1 - kx0) * e), vh = Math.round((ky1 - ky0) * e); gl.viewport(vx, vy, vb, vh); gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, vy, Math.max(0, vb), Math.max(0, vh)); fxRita(so & 15, fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, W, H); } else { fxRita(so, fx[i * 5 + 2], fx[i * 5 + 3], fx[i * 5 + 4]); } } }
       // djuposkärpan: bakgrunden först i den lilla duken, sedan hela bilden skarp, och på gränsen läggs den lilla mjukt över
       var dg = -1; if (fxOskPa && fxOskAuto) { for (var i = 0; i < nf; i++) { if (fx[i * 5 + 1] == 4) { dg = i; } } }
       if (dg >= 0) { fxDjupMal(W, H); gl.useProgram(glPr); gl.bindVertexArray(glVao); fx_till(0, dg); var dp = Math.min(fx[dg * 5], nd); if (dp > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, dp); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); vid = 0; fxAntal = 0; fx_till(0, dg); if (dp > vid) { gl.useProgram(glPr); gl.bindVertexArray(glVao); delar_till(vid, dp); vid = dp; } fxDjupLagg(fx[dg * 5 + 4]); }

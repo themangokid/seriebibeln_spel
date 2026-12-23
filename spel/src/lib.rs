@@ -110,11 +110,10 @@ impl Spel {
     pub fn ur_bok(w: f32, h: f32, bok: &str, fran: (u32, u32), till: (u32, u32)) -> Result<Spel, String> {
         let mut s = Spel::med_takter(w, h, las::takter(bok, fran, till)?); s.bok = bok.to_string(); s.satt_skyltar(s.k); Ok(s)
     }
+    pub fn takter_ur_manus(bok: &str, text: &str) -> Vec<Takt> { let reserv = plats::ur_namn(plats::bokplats::for_bok(bok)); regi::regional(bok, regi::takter_ur_plan(bok, manus::las(text).into_iter(), true, reserv, &manus::las_plan(text))) }
     /// en hel bok ur manus som data (src/manus.rs) – så laddar webbläsaren vilken bok som helst
     pub fn ur_manus(w: f32, h: f32, bok: &str, text: &str) -> Option<Spel> {
-        let reserv = plats::ur_namn(plats::bokplats::for_bok(bok));
-        let t = regi::regional(bok, regi::takter_ur_plan(bok, manus::las(text).into_iter(), true, reserv, &manus::las_plan(text)));
-        if t.is_empty() { return None; }
+        let t = Spel::takter_ur_manus(bok, text); if t.is_empty() { return None; }
         let mut s = Spel::med_takter(w, h, t); s.bok = bok.to_string(); s.satt_skyltar(s.k); Some(s)
     }
     pub fn med_takter(w: f32, h: f32, takter: Vec<Takt>) -> Spel {
@@ -492,7 +491,7 @@ impl Spel {
         // släktled: de som gått ut åt vänster göms när de lämnat bilden
         if !self.v.led_ut.is_empty() { let ut = std::mem::take(&mut self.v.led_ut); for (a, grans) in ut { if self.v.aktorer[a].pos.x < grans { self.v.aktorer[a].synlig = false; self.v.aktorer[a].mal = Mal::Ingen; } else { self.v.led_ut.push((a, grans)); } } }
         // drömbubblan följer versen (här och inte i starta: en ny scen har en ny värld)
-        if self.byte.is_none() { let r = &mut self.v.referens; r.vill = self.takter.get(self.k).and_then(|t| t.handlingar.iter().find_map(|h| if let H::Referens(i) = h { Some(*i) } else { None })).filter(|_| !self.bana); if r.vem.is_some() || r.vill.is_none() { r.steg(dt.min(0.1)); } }
+        if self.byte.is_none() { let r = &mut self.v.referens; r.vill = self.takter.get(self.k).and_then(|t| t.handlingar.iter().find_map(|h| if let H::Referens(i) = h { Some(*i) } else { None })).filter(|_| !self.bana); if r.vem.is_some() || r.vill.is_none() { r.steg(dt.min(0.1)); } let r = *r; if !self.bana && !snabb { referens::spela(&r, &self.takter, self.k, dt); } }
         if self.byte.is_none() && !self.bana { if let Some(t) = self.takter.get(self.k) { let (kap, vers) = (t.kap as u32, t.vers as u32); let bok = self.bok.clone(); effekt::steg(&mut self.v, &bok, kap, vers, dt.min(0.1)); } } else if self.bana { effekt::steg(&mut self.v, "", 0, 1, dt.min(0.1)); }
         if !snabb { self.kamera(dt); }
     }
@@ -1073,6 +1072,11 @@ static mut IN: Vec<u8> = Vec::new();
     match Spel::ur_manus(w, h, bok.trim(), manus) { Some(s) => { let n = s.takter.len() as u32; unsafe { SPEL = Some(s); IN = Vec::new(); } n } None => 0 }
 }
 #[allow(static_mut_refs)]
+/// böckerna som den öppna bokens rullar hämtar sina scener ur, med mellanslag emellan (sidan packar upp dem och anropar ref_ladda)
+#[no_mangle] pub extern "C" fn ref_bocker() { satt_text(referens::bocker(&spel().takter)); }
+/// en sådan bok, i samma form som till ladda (BOK, ny rad, manuset): scenerna klipps ut och boken släpps
+#[allow(static_mut_refs)]
+#[no_mangle] pub extern "C" fn ref_ladda() { let text = unsafe { String::from_utf8_lossy(&std::mem::take(&mut IN)).into_owned() }; let (bok, manus) = text.split_once('\n').unwrap_or(("", "")); let t = Spel::takter_ur_manus(bok.trim(), manus); referens::ta_emot(bok.trim(), t, &spel().takter); }
 #[no_mangle] pub extern "C" fn text_ptr() -> *const u8 { unsafe { TEXT.as_ptr() } }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn text_len() -> usize { unsafe { TEXT.len() } }

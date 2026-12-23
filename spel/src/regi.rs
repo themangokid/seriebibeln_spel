@@ -62,8 +62,8 @@ pub enum H {
     Barn(Roll), Uppe(Roll), BarKors(Roll, bool), /// märken på kroppen: 1 = törnekrona (Joh 19:2), 2 = såret i sidan (19:34)
     /// 4 = tunga av eld (Apg 2:3), 8 = huggormen vid handen (28:3), 16 = korgen utefter muren (9:25), 32 = blind (9:8), 64 = på en planka (27:44)
     Marke(Roll, u8), Avmarke(Roll, u8), Hojd(Roll, f32), Faller(Roll), /// ljus från himlen över någon (Apg 9:3), släcks
-    Himmelsljus(Option<Roll>), Vind(f32), /// drömbubblan med en person ur Skriften, medan versen läses (design/referenser.rs)
-    Referens(u8), Stenar(Roll, Roll), /// båten är ett handelsskepp: 1 för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
+    Himmelsljus(Option<Roll>), Vind(f32), /// skriftrullen med scenen ur Skriften som texten syftar på, medan versen läses (src/referens.rs)
+    Referens(crate::referens::Stalle), Stenar(Roll, Roll), /// båten är ett handelsskepp: 1 för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
     Skepp(u8), Simmar(Roll), /// linneduken med djuren: ner, upp (Apg 10:11, 10:16)
     Duk(bool), Boja(Roll), Lagg(&'static str, f32, f32), Undan(&'static str),
     /// kliver ur båten ut på vattnet (Petrus, Matt 14:29); sjunker till bröstet och dras upp (14:30–31)

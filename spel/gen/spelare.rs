@@ -156,8 +156,22 @@ let laddare: js::Tokens = quote! {
                 var n = ex.ladda();
                 if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
                 // inställningen "Spela av sig själv" gäller när boken är laddad, inte när man klickar
-                nu_bok = bok; fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } visa_spelar(auto); if (uppl) { uppl.byt(auto); }
+                nu_bok = bok; fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } visa_spelar(false); rullar(nr, function () { visa_spelar(auto); if (uppl) { uppl.byt(auto); } });
             });
+        }
+        // skriftrullens scener (src/referens.rs): böckerna som breven syftar på packas upp en i taget innan brevet börjar (0,1–0,3 s per bok, en gång)
+        function rullar(nr, klart) {
+            ex.ref_bocker(); var kvar = text().split(" ").filter(function (x) { return x.length > 0; });
+            function nasta_bok() {
+                if (nr != laddning) { return; } if (kvar.length == 0) { klart(); return; } var bok = kvar.shift(); var m = document.getElementById("manus-" + bok); if (!m) { nasta_bok(); return; }
+                var bin = atob(m.textContent); var b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) { b[i] = bin.charCodeAt(i); }
+                new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then(function (buf) {
+                    if (nr != laddning) { return; }
+                    var huvud = new TextEncoder().encode(bok + "\n"); var t = new Uint8Array(buf); var p = ex.in_buffert(huvud.length + t.length);
+                    var minne = new Uint8Array(ex.memory.buffer, p, huvud.length + t.length); minne.set(huvud, 0); minne.set(t, huvud.length); ex.ref_ladda(); setTimeout(nasta_bok, 0);
+                }).catch(function () { nasta_bok(); });
+            }
+            nasta_bok();
         }
         function ladda_bok(bok) {
             status.textContent = "Laddar " + bok + " …";
