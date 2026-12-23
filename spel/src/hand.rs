@@ -19,7 +19,7 @@
 //!   undan sak                                          det som lades ut försvinner (stenen för graven, Joh 11:41)
 //!   törnekrona A · sidan A                            kronan på huvudet (Joh 19:2) · såret i sidan, bara på korset (19:34)
 //!   eldstunga A · himmelsljus A|bort · vind n         tunga av eld (Apg 2:3) · ljus från himlen (9:3) · stormdån, n sekunder
-//!   referens NAMN                                     den stora drömbubblan med en person ur Skriften, medan versen läses (design/referenser.rs)
+//!   referens NAMN                                     skriftrullen med en person ur Skriften, medan versen läses (design/referenser.rs)
 //!   blind A · seende A · boja A (bryt A)               blundar (9:8) · kedjor vid händerna, bryt lossar dem (12:7)
 //!   korgen A · ur_korgen A · höjd A y · faller A       i en korg med rep (9:25) · uppe på y meter · faller ner därifrån (20:9)
 //!   stenar A>B · huggorm A · utan_huggorm A · duken ner|upp   kastar sten (7:58) · 28:3 · linneduken med djuren (10:11)

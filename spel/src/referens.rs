@@ -1,4 +1,4 @@
-//! Referensen (2026-12-23): den stora drömbubblan när någon berättar om en person ur Skriften. Vad som finns i den: design/referenser.rs.
+//! Referensen (2026-12-23): skriftrullen med en scen i, när någon berättar om en person ur Skriften. Samma bild i ett moln är en riktig dröm. Vad som finns i den: design/referenser.rs.
 //! Utseendet, inifrån och ut: drömhimmel (ovalt fönster) · stjärnor eller ljus · kullar och mark · figurerna · dis vid fötterna · en färgslöja ·
 //! en mjuk kant som löser upp allt mot molnet · molntussarna som andas · gnistor · ett spår av små moln från den som berättar.
 //! Allt är vektorer. Det som rör sig är egna delar som bara flyttas med sin matris, så att inget görs om i grafikkortet varje bildruta.
@@ -6,7 +6,7 @@ use serieverk::svg::N; use crate::{bild::DEL, docka, rigg::{Ansikte, Klipp}};
 use std::fmt::Write;
 #[path = "../design/referenser.rs"] pub mod seed;
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Ton { Natt, Gryning, Skymning, Guld }
-#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mark { Kullar, Berg, Golv, Lund }
+#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mark { Kullar, Berg, Golv, Lund, Hav, Manna, Klippa, Grav }
 /// bubblans form: moln (en dröm), eller fyrkantig när det passar bättre – serieruta (något som hände), skriftrulle (det står skrivet), guldram (en gammal bild)
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Form { Moln, Ruta, Rulle, Ram }
 pub struct Ref { pub namn: &'static str, pub ton: Ton, pub mark: Mark, pub fig: &'static [(&'static str, &'static str, f32, Klipp, f32)], pub sak: &'static [(&'static str, f32, f32, f32)], pub ljus: Option<f32>, pub form: Form }
@@ -54,12 +54,15 @@ pub fn rita(s: &mut String, l: &Lage, huvud: (f32, f32, f32), w: f32, h: f32, ti
     let (hx, hy, hr) = huvud; let (mx, my) = mitt(w, h, hx); let sida = if mx > hx { 1.0 } else { -1.0 };
     // öppnandet: spåret av små moln först, sedan växer bubblan ut ur det och fjädrar lite
     let q = ((l.oppen - 0.22) / 0.78).clamp(0.0, 1.0); let e = if q <= 0.0 { 0.0 } else { let u = q - 1.0; 1.0 + 1.9 * u * u * u + 0.9 * u * u }; let e = e.max(0.0);
-    let start = (hx + sida * hr * 1.9, hy - hr * 0.5); let andas = 1.0 + 0.008 * (tid * 0.9).sin(); let k = e * andas;
+    let rulle = r.form == Form::Rulle; // rullen växer fram ur handen, drömmen ur huvudet
+    let start = if rulle { (hx + sida * hr * 2.6, hy + hr * 2.2) } else { (hx + sida * hr * 1.9, hy - hr * 0.5) }; let andas = 1.0 + 0.008 * (tid * 0.9).sin(); let k = e * andas;
     let (cx, cy) = (start.0 + (mx - start.0) * e.min(1.0), start.1 + (my - start.1) * e.min(1.0) + 3.0 * (tid * 0.6).sin());
     let (h1, h2, k1, k2, m0, sloja, styrka) = farger(r.ton); let tn = r.ton as u8; let rund = r.form == Form::Moln; const VIT: &str = "#fbf7ff"; const LINJE: &str = "#8d7cb8"; const SKUGGA: &str = "#ddd2f0";
     // spåret från den som berättar
     let mal = (mx - sida * (A + KANT) * 0.93, my + B * 0.66);
-    for (i, (f, rr)) in [(0.0f32, 7.0f32), (0.42, 12.0), (0.9, 19.0)].into_iter().enumerate() { let o = ((l.oppen * 4.0) - i as f32 * 0.6).clamp(0.0, 1.0); if o <= 0.0 { continue; } let (x, y) = (start.0 + (mal.0 - start.0) * f, start.1 + (mal.1 - start.1) * f + 7.0 * (f * std::f32::consts::PI).sin() + 2.5 * (tid * 1.3 + i as f32).sin()); let g = rr * o; del(s, x, y, g + 2.6, g + 2.6, &tuss(LINJE)); del(s, x, y, g, g, &tuss(VIT)); del(s, x - g * 0.25, y - g * 0.28, g * 0.45, g * 0.45, &tuss("#ffffff")); }
+    for (i, (f, rr)) in [(0.0f32, 7.0f32), (0.42, 12.0), (0.9, 19.0)].into_iter().enumerate() { if rulle { break; } let o = ((l.oppen * 4.0) - i as f32 * 0.6).clamp(0.0, 1.0); if o <= 0.0 { continue; } let (x, y) = (start.0 + (mal.0 - start.0) * f, start.1 + (mal.1 - start.1) * f + 7.0 * (f * std::f32::consts::PI).sin() + 2.5 * (tid * 1.3 + i as f32).sin()); let g = rr * o; del(s, x, y, g + 2.6, g + 2.6, &tuss(LINJE)); del(s, x, y, g, g, &tuss(VIT)); del(s, x - g * 0.25, y - g * 0.28, g * 0.45, g * 0.45, &tuss("#ffffff")); }
+    // rullen: gnistor som stiger från handen dit upp medan den öppnas
+    if rulle && l.t < 3.2 { for i in 0..12u32 { let f = (l.t * 0.75 - 0.10 * sl(i, 81) * 6.0 * 0.4).clamp(0.0, 1.0); if f <= 0.0 || f >= 1.0 { continue; } let (x, y) = (start.0 + (mal.0 - start.0) * f + 34.0 * (sl(i, 82) - 0.5) * (1.0 + f), start.1 + (mal.1 - start.1) * f + 40.0 * (sl(i, 83) - 0.5) * (1.0 + f)); let g = (4.0 + 6.0 * sl(i, 84)) * (f * std::f32::consts::PI).sin(); if g > 0.4 { del(s, x, y, g, g, GNISTA); } } }
     if e <= 0.01 { return; }
     let p = |x: f32, y: f32| (cx + x * k, cy + y * k);
     // skenet runt om
@@ -93,9 +96,19 @@ pub fn rita(s: &mut String, l: &Lage, huvud: (f32, f32, f32), w: f32, h: f32, ti
     match r.mark {
         Mark::Berg => { let _ = write!(d, r#"<path d="{}" fill="{k1}"/><path d="{}" fill="{k2}"/>"#, mark_bana(rund, |x| 34.0 - 92.0 * (1.0 - ((x + 120.0) / 170.0).abs()).max(0.0) - 60.0 * (1.0 - ((x - 190.0) / 150.0).abs()).max(0.0)), mark_bana(rund, |x| 62.0 - 26.0 * (x * 0.013 + 0.6).sin())); }
         Mark::Golv => { let _ = write!(d, r#"<path d="{}" fill="{k1}"/>"#, mark_bana(rund, |_| 58.0)); for x in [-262.0f32, -205.0, 205.0, 262.0] { let _ = write!(d, r##"<path d="M{} -112h34v10h-5v156h7v10h-38v-10h7v-156h-5Z" fill="#fff4d8"/><path d="M{} -102v156M{} -102v156" stroke="{k2}" stroke-width="2.4" fill="none"/>"##, N(x - 17.0), N(x - 4.0), N(x + 5.0)); } }
-        Mark::Kullar | Mark::Lund => { let _ = write!(d, r#"<path d="{}" fill="{k1}"/><path d="{}" fill="{k2}"/>"#, mark_bana(rund, |x| 30.0 - 24.0 * (x * 0.0105 + 1.0).sin() - 9.0 * (x * 0.027).sin()), mark_bana(rund, |x| 58.0 - 17.0 * (x * 0.0125 - 0.9).sin())); }
+        Mark::Kullar | Mark::Lund | Mark::Hav | Mark::Manna | Mark::Klippa | Mark::Grav => { let _ = write!(d, r#"<path d="{}" fill="{k1}"/><path d="{}" fill="{k2}"/>"#, mark_bana(rund, |x| 30.0 - 24.0 * (x * 0.0105 + 1.0).sin() - 9.0 * (x * 0.027).sin()), mark_bana(rund, |x| 58.0 - 17.0 * (x * 0.0125 - 0.9).sin())); }
     }
     let _ = write!(d, r#"<path d="{}" fill="{m0}"/>"#, mark_bana(rund, |x| 80.0 - 5.0 * (x * 0.011).cos()));
+    match r.mark {
+        // vattnet står som en mur på båda sidor (2 Mos 14:22)
+        Mark::Hav => { for v in [-1.0f32, 1.0] { let x = |a: f32| N(v * a); let _ = write!(d, r##"<path d="M{} -118Q{} -138 {} -116Q{} -96 {} -40Q{} 30 {} 96L{} 118L{} 140L{} -118Z" fill="#5b93c4"/><path d="M{} -96Q{} -112 {} -92Q{} -60 {} -10Q{} 50 {} 100L{} 118L{} -96Z" fill="#84b6dc" opacity=".8"/>"##, x(352.0), x(322.0), x(286.0), x(262.0), x(270.0), x(256.0), x(228.0), x(228.0), x(352.0), x(352.0), x(352.0), x(326.0), x(300.0), x(288.0), x(290.0), x(280.0), x(252.0), x(270.0), x(352.0)); for i in 0..5 { let y = -84.0 + 36.0 * i as f32; let _ = write!(d, r##"<path d="M{} {}q{} -9 {} 0t{} 0" stroke="#e6f4ff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>"##, x(344.0), N(y), x(-14.0), x(-26.0), x(-20.0)); } } }
+        Mark::Manna => { for i in 0..70u32 { let _ = write!(d, r##"<circle cx="{}" cy="{}" r="{}" fill="#fffdf2"/>"##, N((sl(i, 91) * 2.0 - 1.0) * 320.0), N(90.0 + 44.0 * sl(i, 92)), N(1.8 + 2.4 * sl(i, 93))); } }
+        // vatten ur klippan (2 Mos 17:6)
+        Mark::Klippa => d.push_str(r##"<path d="M-62 98L-44 22Q-30 -26 4 -44Q34 -58 58 -34Q92 -12 98 34L112 98Z" fill="#8d7484"/><path d="M-20 98L-6 26Q8 -20 36 -30Q70 -16 78 30L90 98Z" fill="#a88d9a"/><path d="M8 18Q22 8 30 20Q40 56 60 84Q96 100 170 104L172 122Q90 128 24 116Q0 106 10 78Q12 44 8 18Z" fill="#8cc7ea"/><path d="M16 26Q30 66 34 100M24 24Q42 70 74 104M40 112Q90 118 150 112" stroke="#f2fbff" stroke-width="3" fill="none" stroke-linecap="round"/>"##),
+        // graven är öppen och tom, stenen bortrullad
+        Mark::Grav => d.push_str(r##"<path d="M-190 104Q-196 10 -120 -48Q-50 -104 40 -88Q140 -74 176 6Q196 60 190 104Z" fill="#a98f9c"/><path d="M-150 104Q-150 26 -92 -22Q-30 -70 40 -58Q116 -46 142 20Q154 60 152 104Z" fill="#c3a9ae"/><path d="M-52 104V22Q-48 -26 0 -28Q48 -26 52 22V104Z" fill="#6a5166"/><path d="M-40 104V24Q-36 -14 0 -16Q36 -14 40 24V104Z" fill="#fff3c4"/><circle cx="104" cy="60" r="46" fill="#8f7886" stroke="#5f4c5b" stroke-width="3"/><circle cx="98" cy="54" r="30" fill="#a58e9a"/>"##),
+        _ => {}
+    }
     if r.mark == Mark::Lund { // trädet mitt i lustgården, med frukten
         d.push_str(r##"<path d="M-9 98Q-4 40 -16 8L-6 12Q-1 -8 2 -12Q6 0 7 14L18 6Q5 44 11 98Z" fill="#7a5560"/><path d="M-66 -12Q-84 -44 -52 -60Q-50 -98 -10 -96Q14 -120 40 -96Q78 -94 72 -58Q96 -34 66 -12Q40 8 6 -4Q-34 10 -66 -12Z" fill="#6fa08a"/><path d="M-52 -30Q-58 -56 -30 -62Q-20 -88 10 -82Q40 -92 50 -62Q64 -44 46 -30Q10 -16 -52 -30Z" fill="#8fbf9c"/>"##);
         for (x, y) in [(-38.0, -34.0), (-12.0, -60.0), (20.0, -44.0), (46.0, -28.0), (30.0, -74.0), (-30.0, -76.0)] { let _ = write!(d, r##"<circle cx="{x}" cy="{y}" r="5.4" fill="#e8736a"/><circle cx="{}" cy="{}" r="1.6" fill="#ffd9c8"/>"##, x - 1.6, y - 1.8); } }

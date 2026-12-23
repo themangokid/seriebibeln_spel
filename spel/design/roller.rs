@@ -57,6 +57,9 @@ pub const HAND: &[(&str, &str, &str)] = &[
     ("Filologus", "Person", "man, gammal, skägg, vit tunika, brun mantel"), ("Julia", "Person", "kvinna, röd tunika, vit huvudduk"), ("Nereus", "Person", "man, skägg, grå tunika, blå mantel"), ("Nereus syster", "Person", "kvinna, grön tunika, brun huvudduk"), ("Olympas", "Person", "man, skägg, brun tunika, orange mantel"),
     ("Lucius", "Person", "man, skägg, svart hår, grön tunika"), ("Sosipater", "Person", "man, skägg, blå tunika, röd mantel"), ("Erastus", "Person", "man, vit tunika, blå mantel, barhuvad"), ("Kvartus", "Person", "man, ung, brun tunika, barhuvad"),
     ("Krukmakaren", "Person", "man, skägg, brun tunika"), ("Odlaren", "Person", "man, gammal, skägg, grön tunika"), ("Ovännen", "Person", "man, svart hår, skägg, röd tunika"), ("Den svage", "Person", "man, ung, grå tunika, barhuvad"), ("En annan man", "Person", "man, skägg, blå tunika"),
+    // Första Korintierbrevet
+    ("Skrivaren", "Person", "man, skägg, vit tunika, blå mantel"), ("Stefanus i Korint", "Person", "man, gammal, skägg, grön tunika, brun mantel"), ("Fortunatus", "Person", "man, skägg, orange tunika"), ("Akaikus", "Person", "man, ung, blå tunika, barhuvad"),
+    ("Kloes folk", "Grupp", "man, ung, brun tunika, barhuvad"), ("Löparna", "Grupp", "man, ung, vit tunika, barhuvad"), ("Byggmästaren", "Person", "man, skägg, grå tunika"), ("Försäljaren", "Person", "man, skägg, röd tunika"), ("Musikanten", "Person", "man, ung, lila tunika, barhuvad"),
     ("De styrande", "Grupp", "man, vit tunika, röd mantel, barhuvad"),
     ("Fångarna", "Grupp", "man, skägg, grå tunika"), ("Änkorna", "Grupp", "kvinna, gammal, grå tunika"), ("De sjuka", "Grupp", "man, grå tunika"),
     // 1 Mos 19
