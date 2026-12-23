@@ -125,10 +125,10 @@ let laddare: js::Tokens = quote! {
         function knapp(id, f) { document.getElementById(id).addEventListener("click", function (e) { f(); e.target.blur(); }); }
         function vaxla_fps() { var f = document.getElementById("fps"); var pa = f.style.display == "none"; f.style.display = pa ? "block" : "none"; try { localStorage.setItem("fps", pa ? "1" : "0"); } catch (x) {} }
         var uppl = null; // uppläsningen (gen/upplasning_js.rs)
-        function visa_spelar(pa) { spelar = pa; ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
+        function visa_spelar(pa) { spelar = pa; if (pa) { fryst = false; } ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
         function spela(pa) { visa_spelar(pa); if (uppl) { uppl.spela(pa); } }
-        function nasta_vers() { if (!uppl || !uppl.steg(1)) { ex.nasta(); } }
-        function forra_vers() { if (!uppl || !uppl.steg(-1)) { ex.forra(); } }
+        function nasta_vers() { fryst = false; if (!uppl || !uppl.steg(1)) { ex.nasta(); } }
+        function forra_vers() { fryst = false; if (!uppl || !uppl.steg(-1)) { ex.forra(); } }
         knapp("nasta", function () { nasta_vers(); });
         knapp("forra", function () { forra_vers(); });
         knapp("spela", function () { spela(!spelar); });
@@ -143,7 +143,7 @@ let laddare: js::Tokens = quote! {
         var kapval = document.getElementById("kapitel");
         function fyll_kapitel() { kapval.innerHTML = ""; for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); } }
         fyll_kapitel();
-        var nu_bok = ""; var senast_stalle = ""; var spara_stalle = function () {}; var till = null; var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
+        var nu_bok = ""; var senast_stalle = ""; var spara_stalle = function () {}; var till = null; var fryst = false; var forra_lank = ""; var laddas = false; var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
         function packa_upp(bok, data, nr) {
             var bin = atob(data); var b = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) { b[i] = bin.charCodeAt(i); }
@@ -156,7 +156,7 @@ let laddare: js::Tokens = quote! {
                 var n = ex.ladda();
                 if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
                 // inställningen "Spela av sig själv" gäller när boken är laddad, inte när man klickar
-                nu_bok = bok; fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } visa_spelar(false); rullar(nr, function () { visa_spelar(auto); if (uppl) { uppl.byt(auto); } });
+                nu_bok = bok; laddas = false; fyll_kapitel(); kapval.value = 1; fryst = false; var ogonblick = null; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; if (till[2]) { ogonblick = till; } till = null; } visa_spelar(false); rullar(nr, function () { if (ogonblick) { visa_ogonblick(ogonblick); return; } visa_spelar(auto); if (uppl) { uppl.byt(auto); } });
             });
         }
         // skriftrullens scener (src/referens.rs): böckerna som breven syftar på packas upp en i taget innan brevet börjar (0,1–0,3 s per bok, en gång)
@@ -173,11 +173,16 @@ let laddare: js::Tokens = quote! {
             }
             nasta_bok();
         }
+        // länken till en vers (gen/lank_js.rs): #joh-3-16 öppnar versen, #joh-3-16@4.5 visar bilden 4,5 sekunder in i den och står still tills man trycker Spela
+        function visa_ogonblick(m) { visa_spelar(false); if (uppl) { uppl.byt(false); } ex.ga_till_tid(m[0], m[1], m[2]); fryst = true; }
+        function folj_lank(l) { var m = [l[1], l[2], l[3]]; if (nu_bok == l[0]) { fryst = false; ex.ga_till(m[0], m[1]); if (m[2]) { visa_ogonblick(m); } else if (uppl) { uppl.byt(spelar); } } else { till = m; ladda_bok(l[0]); } }
+        function adressen() { if (typeof lankText != "function" || !nu_bok || bana || laddas || titel_pa()) { return; } var l = lankText(nu_bok, ex.kapitel_nu(), ex.vers_nu()); if (l && l != forra_lank) { if (forra_lank || location.hash.split("@")[0] != l) { try { history.replaceState(null, "", l); } catch (x) {} } forra_lank = l; } }
+        function kopiera_lank(ogonblick) { if (!nu_bok || bana) { lankSag("Öppna en bok först."); return; } var k = ex.kapitel_nu(), v = ex.vers_nu(); ex.info(); var namn = text().split("\t")[0]; lankKopiera(lankText(nu_bok, k, v, ogonblick ? ex.vers_tid() : null), ogonblick ? "det här ögonblicket i " + namn : namn); }
         function ladda_bok(bok) {
             status.textContent = "Laddar " + bok + " …";
             var m = document.getElementById("manus-" + bok);
             if (!m) { status.textContent = "Boken " + bok + " finns inte i filen"; return; }
-            laddning = laddning + 1; packa_upp(bok, m.textContent, laddning);
+            laddas = true; laddning = laddning + 1; packa_upp(bok, m.textContent, laddning);
         }
         function kap(n) { if (n >= 1 && n <= ex.kapitel_antal()) { status.textContent = "Går till kapitel " + n + " …"; setTimeout(function () { ex.kapitel(n); kapval.value = n; if (uppl) { uppl.byt(spelar); } }, 10); } }
         kapval.addEventListener("change", function () { kap(parseInt(kapval.value)); kapval.blur(); });
@@ -203,8 +208,9 @@ let laddare: js::Tokens = quote! {
         merl.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { merl.classList.remove("visa"); }); });
         var meny = document.getElementById("meny");
         document.querySelectorAll("#meny button[data-bok], #meny button[data-effekt]").forEach(function (b) { b.addEventListener("click", function () { meny.style.display = "none"; var tv = b.getAttribute("data-vers"); if (tv) { till = tv.split(":").map(Number); } ladda_bok(b.getAttribute("data-bok") || b.getAttribute("data-effekt")); }); });
-        var fraga = new URLSearchParams(location.search).get("bok");
+        var fraga = new URLSearchParams(location.search).get("bok"); var fran_lank = location.hash.length > 1 && typeof lankLas == "function" ? lankLas(location.hash) : null;
         var fv = new URLSearchParams(location.search).get("vers"); if (fv) { till = fv.split(":").map(Number); }
+        if (fran_lank) { fraga = fran_lank[0]; till = [fran_lank[1], fran_lank[2], fran_lank[3]]; } else if (location.hash.length > 1 && typeof lankSag == "function") { lankSag("Länken " + location.hash + " pekar inte på någon vers. Skriv till exempel #joh-3-16."); }
         if (fraga) { meny.style.display = "none"; ladda_bok(fraga); }
         var spelade = false;
         document.getElementById("menyknapp").addEventListener("click", function (e) { spelade = spelar; spela(false); meny.style.display = "flex"; e.target.blur(); });
@@ -237,9 +243,12 @@ let laddare: js::Tokens = quote! {
         knapp("t_fortsatt", function () { var s = sparat_stalle(); if (s) { till = [parseInt(s[1]), parseInt(s[2])]; oppna_bok(s[0]); } });
         spara_stalle = function (namn) { if (!nu_bok || titel_pa()) { return; } var v = nu_bok + "|" + ex.kapitel_nu() + "|" + ex.vers_nu() + "|" + namn; if (v != senast_stalle) { senast_stalle = v; try { localStorage.setItem("stalle", v); } catch (x) {} } };
         fortsatt_visa();
+        // skriver man om adressen medan spelet är öppet går det dit
+        window.addEventListener("hashchange", function () { var l = lankLas(location.hash); if (!l) { lankSag("Den länken pekar inte på någon vers. Skriv till exempel #joh-3-16."); return; } forra_lank = ""; panel.classList.remove("visa"); titel_bort(); meny.style.display = "none"; folj_lank(l); });
+        knapp("lank_vers", function () { kopiera_lank(false); }); knapp("lank_bild", function () { kopiera_lank(true); });
         document.querySelectorAll("#meny button[data-bok], #meny button[data-effekt], #meny button[data-bana], #ovning, #ovning_klattra").forEach(function (b) { b.addEventListener("click", titel_bort); });
         knapp("t_bok", function () { titel_bort(); meny.style.display = "flex"; });
-        knapp("m_titel", function () { meny.style.display = "none"; spela(false); fortsatt_visa(); titel.classList.remove("borta"); titel.style.display = "flex"; });
+        knapp("m_titel", function () { meny.style.display = "none"; spela(false); fortsatt_visa(); titel.classList.remove("borta"); titel.style.display = "flex"; forra_lank = ""; try { history.replaceState(null, "", location.href.split("#")[0]); } catch (x) {} });
         ["t_install", "m_install", "mer_install"].forEach(function (id) { knapp(id, function () { visa_panel("install"); }); });
         ["t_hjalp", "m_hjalp"].forEach(function (id) { knapp(id, function () { visa_panel("hjalp"); }); });
         knapp("t_om", function () { visa_panel("om"); });
@@ -472,7 +481,7 @@ let laddare: js::Tokens = quote! {
             var dt = Math.min(50, t - forra_t); forra_t = t;
             var t0 = performance.now();
             if (uppl) { uppl.bild(); }
-            ex.tick(dt, tangenter | pek_bitar() | slapp); slapp = 0; pek_ram();
+            if (fryst && (tangenter | pek_bitar())) { fryst = false; } ex.tick(fryst ? 0 : dt, tangenter | pek_bitar() | slapp); slapp = 0; pek_ram();
             var s = text(); var t1 = performance.now();
             var delar = s.split("<!--lager-->");
             for (var li = 0; li < lagren.length; li++) { var ny = delar[li] || ""; if (ny !== forra_lager[li]) { matt.delar = matt.delar + byt_lager(lagren[li], forra_delar[li], ny); forra_lager[li] = ny; matt.lager = matt.lager + 1; matt.per[li] = matt.per[li] + 1; } }
@@ -491,7 +500,7 @@ let laddare: js::Tokens = quote! {
             matt.fonster.push([t, t1 - t0, t2 - t1]); while (matt.fonster.length > 0 && t - matt.fonster[0][0] > 1000) { matt.fonster.shift(); }
             if (matt.n % 15 == 0 && fps.style.display != "none") { var f = matt.fonster; var nf = f.length; var w = 0, d = 0, varst = 0, sena = 0, arbmax = 0; var mellan = []; for (var i = 1; i < nf; i++) { mellan.push(f[i][0] - f[i - 1][0]); } mellan.sort(function (a, b) { return a - b; }); var takt = mellan.length > 0 ? mellan[Math.floor(mellan.length / 2)] : 16.7; for (var i = 0; i < nf; i++) { w = w + f[i][1]; d = d + f[i][2]; arbmax = Math.max(arbmax, f[i][1] + f[i][2]); if (i > 0) { var dt_b = f[i][0] - f[i - 1][0]; varst = Math.max(varst, dt_b); if (dt_b > takt * 1.5) { sena = sena + 1; } } } var sek = nf > 1 ? (f[nf - 1][0] - f[0][0]) / 1000 : 1; fps.textContent = Math.round((nf - 1) / Math.max(sek, 0.001)) + " bilder/s · sena " + sena + " · sämsta " + varst.toFixed(1) + " ms · tyngsta arbete " + arbmax.toFixed(1) + " ms · spelet " + (w / Math.max(nf, 1)).toFixed(1) + " ms · ritning " + (d / Math.max(nf, 1)).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
-            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + (document.body.classList.contains("pek") ? $(quoted(hjalp_pek.as_str())) : $(quoted(hjalp.as_str()))) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; if (n % 60 == 0 && !bana) { spara_stalle(d[0]); } }
+            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + (document.body.classList.contains("pek") ? $(quoted(hjalp_pek.as_str())) : $(quoted(hjalp.as_str()))) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; if (n % 60 == 0 && !bana) { spara_stalle(d[0]); } adressen(); }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -650,7 +659,7 @@ let sida = html! {
                 select id="kapitel" {}
                 div class="mitt" { button id="forra" title="Föregående vers (←)" { "◀" } button id="spela" { "▶ Spela" } button id="nasta" title="Nästa vers (Enter)" { "▶" } }
                 div class="hoger" { span class="zoom" { button id="langre" title="Zooma ut (−)" { "－" } span { "Zoom" } button id="narmare" title="Zooma in (+)" { "＋" } } button id="kartknapp" title="Karta (M)" { "Karta" } button id="helskarm" title="Helskärm" { "⛶" } button id="mer" title="Mer" { "⋯" }
-                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="slapp" { "Släpp figur (Esc)" } button id="textstorlek" { "Text: normal (T)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } button id="mer_install" { "⚙ Inställningar" } }
+                div id="mer_lista" { button id="valj" { "Välj figur (Tab)" } button id="slapp" { "Släpp figur (Esc)" } button id="lank_vers" { "Kopiera länk till versen" } button id="lank_bild" { "Kopiera länk till ögonblicket" } button id="textstorlek" { "Text: normal (T)" } button id="peklage" { "Pekläge (pekskärm)" } button id="matare" class="dold" { "Mätaren" } button id="mer_install" { "⚙ Inställningar" } }
                 }
             }
             div id="titel" {

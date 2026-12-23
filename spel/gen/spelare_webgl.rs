@@ -9,6 +9,7 @@
 
 #[path = "../design/matprov.rs"] mod matprov;
 #[path = "upplasning_js.rs"] mod upplasning_js;
+#[path = "lank_js.rs"] mod lank_js; // länken till en vers: #joh-3-16
 #[path = "effekt_skuggor.rs"] mod effekt_skuggor; // regn, eld, ljus … mellan bildens delar (src/effekt.rs)
 let sida = read("ut/spelet_svg.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
@@ -303,7 +304,7 @@ let steg_js = matprov::STEG.iter().map(|st| format!("[{:?}, {}]", st.namn, st.se
 let vagar_js = matprov::VAGAR.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(", ");
 let minuter = (matprov::FORE + matprov::STEG.iter().map(|s| s.sek).sum::<f32>() * matprov::VAGAR.len() as f32) / 60.0;
 let gl_js = format!("var PROV_STEG = [{steg_js}], PROV_VAGAR = [{vagar_js}], PROV_UPPVARM = {}, PROV_MIN = {:?};\n{gl_js}", matprov::UPPVARM, format!("{:.1}", minuter).replace('.', ","));
-let gl_js = format!("{}\n{}\n{gl_js}", upplasning_js::js(), effekt_skuggor::js());
+let gl_js = format!("{}\n{}\n{}\n{gl_js}", lank_js::js(), upplasning_js::js(), effekt_skuggor::js());
 js_check(&gl_js)?;
 // krokarna i den färdiga sidan: wasm startad → glStart; varje bild: WebGL ritar i stället för att SVG-lagren byts
 let krokar = [
@@ -315,7 +316,7 @@ let krokar = [
     ("button id=\"ovning\"", "button id=\"matprov\">Mätprov (fps, ca 2,5 min)</button><button id=\"ovning\""),
     ("document.getElementById(\"ovning\").addEventListener(", "document.getElementById(\"matprov\").addEventListener(\"click\", function () { meny.style.display = \"none\"; ex.prov_start(); fyll_kapitel(); spela(false); bana = true; }); document.getElementById(\"ovning\").addEventListener("),
     // figurerna som poster till grafikkortet bara när WebGL ritar (src/bild.rs, rita_aktor_gl)
-    ("ex.tick(dt, tangenter | pek_bitar() | slapp);", "if (ex.gl_lage) { ex.gl_lage(glPa ? 1 : 0); } ex.tick(dt, tangenter | pek_bitar() | slapp);"),
+    ("ex.tick(fryst ? 0 : dt, tangenter | pek_bitar() | slapp);", "if (ex.gl_lage) { ex.gl_lage(glPa ? 1 : 0); } ex.tick(fryst ? 0 : dt, tangenter | pek_bitar() | slapp);"),
     ("var t2 = performance.now();", "var t2 = performance.now(); glProvBild(t, t1 - t0, t2 - t1);"),
     ("fps.textContent = Math.round(", "fps.textContent = (glPa ? \"WebGL · \" : (glFel ? \"SVG (WebGL: \" + glFel + \") · \" : \"SVG · \")) + Math.round("),
 ];

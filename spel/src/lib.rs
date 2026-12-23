@@ -1022,6 +1022,10 @@ fn lasta_tecken(t: &str, kvar: f32) -> usize { let (mut s, mut ut, mut syns, mut
 #[no_mangle] pub extern "C" fn kapitel(n: u32) { spel().kapitel(n); }
 /// till en vers (menyn "Effekterna i scenerna", sidans ?vers=K:V); finns inte versen: den närmast före
 #[no_mangle] pub extern "C" fn ga_till(kap: u32, vers: u32) { let s = spel(); if let Some(i) = s.takter.iter().rposition(|t| (t.kap as u32, t.vers as u32) <= (kap, vers)) { s.hoppa(i); } }
+/// ett ögonblick i en vers (länken #joh-3-16@4.5): versens början, och spelet framåt `sek` sekunder utan att rita
+#[no_mangle] pub extern "C" fn ga_till_tid(kap: u32, vers: u32, sek: f32) { ga_till(kap, vers); let s = spel(); let pa = std::mem::replace(&mut s.spelar, false); let k = s.k; let mut n = 0; while s.tt < sek.min(60.0) && s.k == k && n < 60 * 90 { s.tick(1.0 / 60.0, false); n += 1; } s.spelar = pa; }
+/// sekunder in i versen
+#[no_mangle] pub extern "C" fn vers_tid() -> f32 { spel().tt }
 #[no_mangle] pub extern "C" fn kapitel_antal() -> u32 { spel().takter.iter().map(|t| t.kap).max().unwrap_or(1) }
 /// uppläsningen: var rösten är (kapitel, vers, 0–1); kapitel 0: ingen uppläsning
 #[no_mangle] pub extern "C" fn ljud(kap: u32, vers: u32, andel: f32) { spel().folj_ljudet(if kap == 0 { None } else { Some((kap, vers, andel)) }); }
