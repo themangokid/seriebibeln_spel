@@ -162,6 +162,8 @@ impl Spel {
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
         self.bubblor.clear(); self.ruta.clear(); self.ruta_visat = usize::MAX;
+        // 1 Mos 1:3–5: "varde ljus", och det blir ljust i samma scen (förut låg natten kvar); afton i 1:5
+        if self.bok == "GEN" && self.takter[k].kap == 1 { match self.takter[k].vers { 3 | 4 => self.v.kvall_mal = Some(0.0), 5 => self.v.kvall_mal = Some(0.7), _ => {} } }
         self.avsluta_niva();
         self.niva_vantar = if self.nivaer_pa && !self.bana { self.niva_for_takt(k) } else { None }; if self.ljud.is_some() { self.niva_vantar = None; }
         let mut ko = self.takter[k].handlingar.clone();

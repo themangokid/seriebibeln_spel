@@ -60,6 +60,8 @@ pub const HAND: &[(&str, &str, &str)] = &[
     // Första Korintierbrevet
     ("Skrivaren", "Person", "man, skägg, vit tunika, blå mantel"), ("Stefanus i Korint", "Person", "man, gammal, skägg, grön tunika, brun mantel"), ("Fortunatus", "Person", "man, skägg, orange tunika"), ("Akaikus", "Person", "man, ung, blå tunika, barhuvad"),
     ("Kloes folk", "Grupp", "man, ung, brun tunika, barhuvad"), ("Löparna", "Grupp", "man, ung, vit tunika, barhuvad"), ("Byggmästaren", "Person", "man, skägg, grå tunika"), ("Försäljaren", "Person", "man, skägg, röd tunika"), ("Musikanten", "Person", "man, ung, lila tunika, barhuvad"),
+    // Andra Korintierbrevet
+    ("Titus", "Person", "man, skägg, grön tunika, vit mantel"), ("Brodern", "Person", "man, ung, blå tunika, barhuvad"), ("Den andre brodern", "Person", "man, skägg, grå tunika"),
     ("De styrande", "Grupp", "man, vit tunika, röd mantel, barhuvad"),
     ("Fångarna", "Grupp", "man, skägg, grå tunika"), ("Änkorna", "Grupp", "kvinna, gammal, grå tunika"), ("De sjuka", "Grupp", "man, grå tunika"),
     // 1 Mos 19
