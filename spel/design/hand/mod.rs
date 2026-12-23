@@ -8,6 +8,7 @@
 #[path = "LUK.rs"] mod luk;
 #[path = "JHN.rs"] mod jhn;
 #[path = "ACT.rs"] mod act;
-pub const BOCKER: &[(&str, &[super::Scen])] = &[("GEN", gen::SCENER), ("EXO", exo::SCENER), ("NUM", num::SCENER), ("1KI", ki1::SCENER), ("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER), ("JHN", jhn::SCENER), ("ACT", act::SCENER)];
+#[path = "ROM.rs"] mod rom;
+pub const BOCKER: &[(&str, &[super::Scen])] = &[("GEN", gen::SCENER), ("EXO", exo::SCENER), ("NUM", num::SCENER), ("1KI", ki1::SCENER), ("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER), ("JHN", jhn::SCENER), ("ACT", act::SCENER), ("ROM", rom::SCENER)];
 /// böcker där bara vissa kapitel är lästa
 pub const DELVIS: &[&str] = &["GEN", "EXO", "NUM", "1KI"];

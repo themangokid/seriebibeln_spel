@@ -46,6 +46,18 @@ pub const HAND: &[(&str, &str, &str)] = &[
     ("Jakob Herrens bror", "Person", "man, gammal, skägg, vit tunika, brun mantel"), ("Jakob Alfeus son", "Person", "man, skägg, grå tunika"), ("Simon seloten", "Person", "man, skägg, grön tunika"),
     ("Maria, Markus mor", "Person", "kvinna, brun tunika, vit huvudduk"), ("Blastus", "Person", "man, vit tunika, blå mantel, barhuvad"), ("Den besatte", "Person", "man, skägg, grå tunika"),
     ("Domarna", "Grupp", "man, vit tunika, röd mantel, barhuvad"), ("Rättstjänarna", "Grupp", "man, röd tunika"), ("Officerarna", "Grupp", "man, röd tunika, hjälm"),
+    // Romarbrevet: hälsningarna i kapitel 16, och de som bilderna i brevet talar om
+    ("Febe", "Person", "kvinna, lila tunika, vit huvudduk"), ("Epenetus", "Person", "man, skägg, grön tunika, vit mantel"), ("Maria i Rom", "Person", "kvinna, grå tunika, blå huvudduk"),
+    ("Andronikus", "Person", "man, gammal, skägg, blå tunika, brun mantel"), ("Junias", "Person", "man, skägg, brun tunika, grön mantel"), ("Amplias", "Person", "man, vit tunika, barhuvad"),
+    ("Urbanus", "Person", "man, skägg, orange tunika"), ("Stakys", "Person", "man, ung, grön tunika, barhuvad"), ("Apelles", "Person", "man, gammal, skägg, grå tunika, röd mantel"),
+    ("Aristobulus hus", "Grupp", "man, brun tunika"), ("Herodion", "Person", "man, skägg, lila tunika"), ("Narcissus hus", "Grupp", "man, vit tunika"),
+    ("Tryfena", "Person", "kvinna, orange tunika, vit huvudduk"), ("Tryfosa", "Person", "kvinna, blå tunika, orange huvudduk"), ("Persis", "Person", "kvinna, brun tunika, vit huvudduk"),
+    ("Rufus", "Person", "man, skägg, röd tunika, vit mantel"), ("Rufus mor", "Person", "kvinna, gammal, grå tunika, vit huvudduk"), ("Asynkritus", "Person", "man, skägg, vit tunika, grön mantel"),
+    ("Flegon", "Person", "man, brun tunika, barhuvad"), ("Hermas", "Person", "man, skägg, blå tunika, vit mantel"), ("Patrobas", "Person", "man, gammal, skägg, grön tunika"), ("Hermes", "Person", "man, ung, orange tunika, barhuvad"),
+    ("Filologus", "Person", "man, gammal, skägg, vit tunika, brun mantel"), ("Julia", "Person", "kvinna, röd tunika, vit huvudduk"), ("Nereus", "Person", "man, skägg, grå tunika, blå mantel"), ("Nereus syster", "Person", "kvinna, grön tunika, brun huvudduk"), ("Olympas", "Person", "man, skägg, brun tunika, orange mantel"),
+    ("Lucius", "Person", "man, skägg, svart hår, grön tunika"), ("Sosipater", "Person", "man, skägg, blå tunika, röd mantel"), ("Erastus", "Person", "man, vit tunika, blå mantel, barhuvad"), ("Kvartus", "Person", "man, ung, brun tunika, barhuvad"),
+    ("Krukmakaren", "Person", "man, skägg, brun tunika"), ("Odlaren", "Person", "man, gammal, skägg, grön tunika"), ("Ovännen", "Person", "man, svart hår, skägg, röd tunika"), ("Den svage", "Person", "man, ung, grå tunika, barhuvad"), ("En annan man", "Person", "man, skägg, blå tunika"),
+    ("De styrande", "Grupp", "man, vit tunika, röd mantel, barhuvad"),
     ("Fångarna", "Grupp", "man, skägg, grå tunika"), ("Änkorna", "Grupp", "kvinna, gammal, grå tunika"), ("De sjuka", "Grupp", "man, grå tunika"),
     // 1 Mos 19
     ("Lots hustru", "Person", "kvinna, röd tunika"), ("Sodoms män", "Grupp", "man"),
