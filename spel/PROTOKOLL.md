@@ -162,3 +162,4 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 - `rx dev/ark.rs BOK` (`examples/ark.rs`) – granskningsark med alla scener, röd ram där något är fel → `ut/granskning/ark-BOK-N.png`
 - `rx dev/skarpa_prov.rs SIDA UT [JS]` – skärpan på en låtsad Retina-skärm, i vanlig vy och inzoomat, och när webbläsarens zoom ändras
 - `examples/referens_ark.rs FIL [NAMN]` – alla drömbubblor på ett ark, eller en i full storlek med öppnandet i steg
+- `examples/versark.rs BOK MAPP` – en bild av varje vers i en handläst bok, med prov av bubblor, drömmar och talare
