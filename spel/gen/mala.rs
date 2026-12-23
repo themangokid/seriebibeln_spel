@@ -50,7 +50,7 @@ for (namn, m) in &motiv {
     let kb = inne.len() as f64 / 1024.0;
     if element > recept::MAX_ELEMENT { fel.push(format!("{}: {element} element", m.namn)); }
     if kb > recept::MAX_KB as f64 { fel.push(format!("{}: {kb:.1} kB", m.namn)); }
-    // tid har brus (±30 % på en delad maskin): varning vid budgeten, fel först en bra bit över (STRATEGI.md: två nivåer)
+    // tid har brus (±30 % på en delad maskin): varning vid budgeten, fel först en bra bit över (dok/STRATEGI.md: två nivåer)
     if ms > recept::MAX_MS * 1.35 { fel.push(format!("{}: {ms:.2} ms", m.namn)); } else if ms > recept::MAX_MS { println!("varning: {} {ms:.2} ms (budget {})", m.namn, recept::MAX_MS); }
     rader.push(vec![m.namn.clone(), lov.to_string(), band.to_string(), ytor.to_string(), element.to_string(), m.palett.len().to_string(), format!("{kb:.1}"), format!("{ms:.2}")]);
     text.push_str(&format!("{}\t{element}\t{kb:.1}\t{ms:.2}\n", m.namn));

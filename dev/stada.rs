@@ -1,5 +1,5 @@
 #!/usr/bin/env rx
-//! Städa: storleken på byggkataloger och utdata mot budgeten (STRATEGI.md, avsnitt 2).
+//! Städa: storleken på byggkataloger och utdata mot budgeten (dok/STRATEGI.md, avsnitt 2).
 //!   rx dev/stada.rs          rapport (varning/fel), inget tas bort
 //!   rx dev/stada.rs rensa    tar bort det som kedjan inte använder: debug-byggen, spelets release-bygge,
 //!                            och rx-cachen om den är över 1 GB (den byggs upp igen av de skript som används)
@@ -16,7 +16,7 @@ for (namn, p, varn, fel) in &poster {
     let m = mb(p); summa += m;
     println!("{namn:<16} {m:>6} MB  {}", if m > *fel { "FEL (över budget)" } else if m > *varn { "varning" } else { "ok" });
 }
-// totalt (STRATEGI.md: gigabyte data är oacceptabelt): varning 1,8 GB, fel 3 GB
+// totalt (dok/STRATEGI.md: gigabyte data är oacceptabelt): varning 1,8 GB, fel 3 GB
 let (tot_varn, tot_fel) = (1800, 3000);
 println!("{:<16} {summa:>6} MB  {}", "totalt", if summa > tot_fel { "FEL (över budget)" } else if summa > tot_varn { "varning" } else { "ok" });
 if lage == "auto" && summa > tot_varn { rensa = true; }

@@ -83,7 +83,7 @@ Skriven 2026-12-21 av Opus 5.5, som har arbetat med projektet sedan början av d
   - `NASTA_NU` innehåller nästa steg.
   - Översikten läser dem.
 - `dev/checks/dokument.rs` stoppar kedjan när dokumenten släpar.
-- Övriga dokument: `spel/FASER.md`, `spel/FRAMSTEG.md` (genereras med `rx gen/framsteg.rs` i `spel/`), `STRATEGI.md` (budgetar), `LOSTA-PROBLEM.md` (läs den innan du rör renderingen), `UI-LISTA.md`, `FRAGOR.md` (350 frågor med **Nu:**-svar som gäller tills han svarar), `spel/PROTOKOLL.md`.
+- Övriga dokument: `spel/FASER.md`, `spel/FRAMSTEG.md` (genereras med `rx gen/framsteg.rs` i `spel/`), `dok/STRATEGI.md` (budgetar), `dok/LOSTA-PROBLEM.md` (läs den innan du rör renderingen), `dok/UI-LISTA.md`, `dok/arkiv/FRAGOR.md` (350 frågor med **Nu:**-svar som gäller tills han svarar), `spel/PROTOKOLL.md`.
 
 ---
 
@@ -149,7 +149,7 @@ Skriven 2026-12-21 av Opus 5.5, som har arbetat med projektet sedan början av d
   - täckningen ligger på ~96 % (`spel/ut/tackning/TACKNING.md`).
 - Ritningen sker med penseln i Rust (`spel/src/pensel.rs`), handritat i `spel/src/saker.rs` (fyrfotagenerator, vagnar, brunnar, lyror …) och med SVG-biblioteket ur öppna källor (Fluent med flera). **Vardagssaker går före tabernaklets unika föremål.**
 
-### 5.8 Rendering och prestanda (läs `LOSTA-PROBLEM.md`)
+### 5.8 Rendering och prestanda (läs `dok/LOSTA-PROBLEM.md`)
 - `main` kör den version som inte laggade (144 bilder/s hos användaren).
 - Varje del är ett element med läget i `transform`. Skriv aldrig till en indexbuffert medan spelet går, eftersom Mac/Metal då tappar bilder.
 - Triangelbudget per bild: 14 000–30 000, högst ~50 000 (`dev/trianglar.rs`).
@@ -178,7 +178,7 @@ Skriven 2026-12-21 av Opus 5.5, som har arbetat med projektet sedan början av d
 - `dev/actions.rs` genererar `.github/workflows/kontroll.yml`.
 - Det privata repot `themangokid/seriebibeln_data` (bibeldatan) byggs av `dev/data_repo.rs` och nås med nyckeln `BIBEL_TOKEN`.
 - `dev/hamta_kallor.rs` hämtar de öppna källorna och `dev/hamta.rs` ikonsamlingarna.
-- Anvisningen finns i `SATT-UPP.md`. **Användaren har ännu inte skapat det privata repot och nyckeln.** Han gör det själv, eftersom vi inte når hans konto.
+- Anvisningen finns i `dok/SATT-UPP.md`. **Användaren har ännu inte skapat det privata repot och nyckeln.** Han gör det själv, eftersom vi inte når hans konto.
 
 ---
 

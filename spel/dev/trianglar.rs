@@ -1,5 +1,5 @@
 #!/usr/bin/env rx
-//! Kontroll: triangelbudgeten per bana (2026-12-15, LOSTA-PROBLEM.md). Varje bana i menyn Öva (design/banor.rs) spelas
+//! Kontroll: triangelbudgeten per bana (2026-12-15, dok/LOSTA-PROBLEM.md). Varje bana i menyn Öva (design/banor.rs) spelas
 //! 4 s i provet (webgl_prov, HACK=N PERSEK=1, dukens faktor 2 = en Retina-skärm i helskärm) och trianglarna i sista
 //! bilden räknas. Målet är 14 000–30 000, högst 50 000. En bana som ännu ligger över har ett tak i UNDANTAG med skälet –
 //! taket får bara sänkas (en spärrhake: blir det värre fälls kedjan). Varje rad i ut/trianglar.tsv.
@@ -32,5 +32,5 @@ for n in 0..32 {
 }
 write("ut/trianglar.tsv", &rader)?;
 for f in &fel { println!("FEL: {f}"); }
-check!(fel.is_empty(), "triangelbudgeten är bruten (LOSTA-PROBLEM.md)");
+check!(fel.is_empty(), "triangelbudgeten är bruten (dok/LOSTA-PROBLEM.md)");
 checks_done();

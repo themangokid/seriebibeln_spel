@@ -111,5 +111,5 @@ frö (recept, ~50 byte/motiv)  →  pensel (Rust, egen, deterministisk)  →  ku
 10. **KLAD som lärare och facit,** penseln som verktyget: KLAD:s algoritmer porteras när de behövs, KLAD själv jämför.
 11. **Iterera över tiden, överarbeta inte en bild.** Många förslag (frö-ark), behåll de bästa, nästa omgång börjar därifrån.
 12. **Färdiga verktyg + rx-kedjor:** tal, färger, frön och reglage är parametrar (`verk mala …`, `rx dev/svep.rs …`); kompilera bara för nytt beteende, då med profilen snabb.
-13. **Budgetar med varning och fel i bygget, mät först, optimera bara det som går över** (STRATEGI.md).
+13. **Budgetar med varning och fel i bygget, mät först, optimera bara det som går över** (dok/STRATEGI.md).
 14. **Grafikkort senare:** samma recept, annan rastrering.

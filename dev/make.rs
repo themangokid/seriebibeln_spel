@@ -55,7 +55,7 @@ let steg: Vec<(&str, String, Vec<&'static str>, bool)> = vec![
     ("spel: GT-personer i NT (syns inte när de bara nämns)", "cd spel && rsk gen/gt_i_nt.rs | tail -1".into(), s(&["spel/gen/gt_i_nt.rs", "spel/lib/bibeldata.sqlite", "../bibel/data/verser.tsv"]), false),
     ("spel: händelserna (gen/handelser.rs)", "cd spel && rx gen/handelser.rs | tail -1".into(), s(&["spel/gen/handelser.rs", "spel/lib/bibeldata.sqlite"]), false),
     ("spel: bygg verktygen", "cd spel && env -u CARGO_INCREMENTAL cargo build -q --profile snabb --bins --examples".into(), s(&[]), true),
-    // triangelbudgeten per bana (LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
+    // triangelbudgeten per bana (dok/LOSTA-PROBLEM.md): 14–30 000 per bild, högst 50 000; undantag med tak (spärrhake)
     ("spel: föremålsregistret (gen/foremal.rs)", "cd spel && rsk gen/foremal.rs | tail -1".into(), s(&["spel/gen/foremal.rs", "spel/design/recept.rs", "spel/design/recept_svg.rs", "design/foremal.rs", "design/textslag.rs", "design/bibelord.rs", "design/ordlista.rs"]), false),
     ("spel: täckningen (gen/tackning.rs)", "cd spel && rsk gen/tackning.rs | tail -1".into(), s(&["spel/gen/tackning.rs", "spel/src/gen/textsaker.rs", "spel/ut/foremal/foremal.sqlite", "spel/ut/behov/behov.sqlite", "spel/design/recept.rs", "spel/src/saker.rs", "spel/design/platser.rs"]), false),
     ("spel: föremålen ur texten (prov)", "cd spel && rx dev/textsaker.rs | tail -1".into(), s(&["spel/dev/textsaker.rs", "spel/src/gen/textsaker.rs", "spel/src/las.rs", "spel/src/lib.rs", "spel/src/manus.rs"]), false),

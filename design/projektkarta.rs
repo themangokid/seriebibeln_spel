@@ -34,7 +34,7 @@ pub const RADER: &[(&str, &[Del])] = &[
     ]),
     ("4. Ut till dig", &[
         Del { namn: "Bilden (WebGL)", lage: Lage::Klart, nu: "144 bilder/s upp till ~800 delar; budget för delar saknas", fil: "src/bild.rs, src/webgl.rs" },
-        Del { namn: "Sidan och kontrollerna", lage: Lage::Delvis, nu: "meny, kapitel, karta, pekläge, figur, textstorlek; se UI-LISTA", fil: "gen/spelare.rs, UI-LISTA.md" },
+        Del { namn: "Sidan och kontrollerna", lage: Lage::Delvis, nu: "meny, kapitel, karta, pekläge, figur, textstorlek; se UI-LISTA", fil: "gen/spelare.rs, dok/UI-LISTA.md" },
         Del { namn: "Kedjan och proven", lage: Lage::Klart, nu: "57 steg, ~5 min, spärrhakar; inga dolda fel", fil: "dev/make.rs, dev/checks" },
         Del { namn: "Leverans", lage: Lage::Saknas, nu: "en fil till dig med alla 66 böcker; GitHub Pages inte gjort, Actions väntar på det privata datarepot", fil: "ut/spelet.html" },
     ]),

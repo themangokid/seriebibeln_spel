@@ -1,6 +1,6 @@
 #!/usr/bin/env rx
 //! Kedja: kör det färdigbyggda verktyget `verk mala` för varje sort (eller en) med samma reglage,
-//! ett kontaktark per sort i /tmp/ark/. Ingenting kompileras mellan körningarna (STRATEGI.md, avsnitt 4).
+//! ett kontaktark per sort i /tmp/ark/. Ingenting kompileras mellan körningarna (dok/STRATEGI.md, avsnitt 4).
 //!   rx dev/svep.rs [SORT|alla] [fro=A..B] [lov= budget= gras= ojamn= farg=…]
 //!   rx dev/svep.rs alla lov=1.2 budget=0.8
 need_file("target/snabb/verk")?;

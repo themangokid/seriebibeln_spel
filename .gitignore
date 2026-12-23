@@ -1,4 +1,12 @@
 kalla/
 target/
-ut/
 lib/*.bin
+# genererat; undantagen läses av koden eller är facit
+/ut/
+/spel/ut/*
+!/spel/ut/bibel_prov.md
+!/spel/ut/fysik_bocker.tsv
+!/spel/ut/ref/
+!/spel/ut/bibeldata/
+/spel/ut/bibeldata/scener/
+/spel/ut/bibeldata/BIBLEDATA.md

@@ -981,7 +981,7 @@ pub static PERSPEKTIV_RATTAT: std::sync::atomic::AtomicUsize = std::sync::atomic
 pub static PERSPEKTIV_KOLLADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// Seriegranskaren: varje regel som en ruta bryter mot sparas (sida-ruta, regel, grad, textens början).
-/// Reglerna kommer från granskningen (NASTA-RUNDA.md); main skriver dem till ut/granskning.tsv och .html.
+/// Reglerna kommer från granskningen (dok/arkiv/NASTA-RUNDA.md); main skriver dem till ut/granskning.tsv och .html.
 pub static GRANSKNING: std::sync::Mutex<Vec<(String, &'static str, f32, String)>> = std::sync::Mutex::new(Vec::new());
 pub fn granska(fro: &str, ruta: &Ruta, regel: &'static str, grad: f32) {
     let text: String = ruta.texter.first().map(|t| t.text.chars().take(50).collect()).or_else(|| ruta.repliker.first().map(|r| r.text.chars().take(50).collect())).unwrap_or_default();
