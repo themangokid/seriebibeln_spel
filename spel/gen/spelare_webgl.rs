@@ -8,6 +8,7 @@
 //! use: js
 
 #[path = "../design/matprov.rs"] mod matprov;
+#[path = "upplasning_js.rs"] mod upplasning_js;
 #[path = "effekt_skuggor.rs"] mod effekt_skuggor; // regn, eld, ljus … mellan bildens delar (src/effekt.rs)
 let sida = read("ut/spelet_svg.html")?;
 // WebGL2: ett program (hörn x y + färg, förmultiplicerad alfa), en hörn- och en indexbuffert, ett ritanrop per bild.
@@ -284,7 +285,7 @@ let steg_js = matprov::STEG.iter().map(|st| format!("[{:?}, {}]", st.namn, st.se
 let vagar_js = matprov::VAGAR.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(", ");
 let minuter = (matprov::FORE + matprov::STEG.iter().map(|s| s.sek).sum::<f32>() * matprov::VAGAR.len() as f32) / 60.0;
 let gl_js = format!("var PROV_STEG = [{steg_js}], PROV_VAGAR = [{vagar_js}], PROV_UPPVARM = {}, PROV_MIN = {:?};\n{gl_js}", matprov::UPPVARM, format!("{:.1}", minuter).replace('.', ","));
-let gl_js = format!("{}\n{gl_js}", effekt_skuggor::js());
+let gl_js = format!("{}\n{}\n{gl_js}", upplasning_js::js(), effekt_skuggor::js());
 js_check(&gl_js)?;
 // krokarna i den färdiga sidan: wasm startad → glStart; varje bild: WebGL ritar i stället för att SVG-lagren byts
 let krokar = [

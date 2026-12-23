@@ -124,9 +124,13 @@ let laddare: js::Tokens = quote! {
         function bit_for(e) { return bit[e.code] || (bana ? (bana_bit[e.code] || 0) : 0); }
         function knapp(id, f) { document.getElementById(id).addEventListener("click", function (e) { f(); e.target.blur(); }); }
         function vaxla_fps() { var f = document.getElementById("fps"); var pa = f.style.display == "none"; f.style.display = pa ? "block" : "none"; try { localStorage.setItem("fps", pa ? "1" : "0"); } catch (x) {} }
-        function spela(pa) { spelar = pa; ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
-        knapp("nasta", function () { ex.nasta(); });
-        knapp("forra", function () { ex.forra(); });
+        var uppl = null; // uppläsningen (gen/upplasning_js.rs)
+        function visa_spelar(pa) { spelar = pa; ex.spela(pa ? 1 : 0); document.getElementById("spela").textContent = pa ? "❚❚ Pausa" : "▶ Spela"; }
+        function spela(pa) { visa_spelar(pa); if (uppl) { uppl.spela(pa); } }
+        function nasta_vers() { if (!uppl || !uppl.steg(1)) { ex.nasta(); } }
+        function forra_vers() { if (!uppl || !uppl.steg(-1)) { ex.forra(); } }
+        knapp("nasta", function () { nasta_vers(); });
+        knapp("forra", function () { forra_vers(); });
         knapp("spela", function () { spela(!spelar); });
         knapp("valj", function () { ex.valj(); });
         knapp("slapp", function () { ex.slapp(); });
@@ -152,7 +156,7 @@ let laddare: js::Tokens = quote! {
                 var n = ex.ladda();
                 if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
                 // inställningen "Spela av sig själv" gäller när boken är laddad, inte när man klickar
-                nu_bok = bok; fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } spela(auto);
+                nu_bok = bok; fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } visa_spelar(auto); if (uppl) { uppl.byt(auto); }
             });
         }
         function ladda_bok(bok) {
@@ -161,15 +165,15 @@ let laddare: js::Tokens = quote! {
             if (!m) { status.textContent = "Boken " + bok + " finns inte i filen"; return; }
             laddning = laddning + 1; packa_upp(bok, m.textContent, laddning);
         }
-        function kap(n) { if (n >= 1 && n <= ex.kapitel_antal()) { status.textContent = "Går till kapitel " + n + " …"; setTimeout(function () { ex.kapitel(n); kapval.value = n; }, 10); } }
+        function kap(n) { if (n >= 1 && n <= ex.kapitel_antal()) { status.textContent = "Går till kapitel " + n + " …"; setTimeout(function () { ex.kapitel(n); kapval.value = n; if (uppl) { uppl.byt(spelar); } }, 10); } }
         kapval.addEventListener("change", function () { kap(parseInt(kapval.value)); kapval.blur(); });
         knapp("narmare", function () { ex.zooma(0.85); });
         knapp("langre", function () { ex.zooma(1.18); });
         document.getElementById("film").addEventListener("wheel", function (e) { var dy = e.deltaY * (e.deltaMode == 1 ? 33 : (e.deltaMode == 2 ? 400 : 1)); /* ett hack på hjulet ≈ 25 %, styrplattan följer fingrarna, nyp (ctrl) är känsligare */ ex.zooma(Math.exp(Math.max(-120, Math.min(120, dy)) * (e.ctrlKey ? 0.012 : 0.0022))); e.preventDefault(); }, { passive: false });
         window.addEventListener("keydown", function (e) {
             if (bit_for(e)) { tangenter = tangenter | bit_for(e); e.preventDefault(); }
-            else if (e.code == "Enter" || e.code == "NumpadEnter" || e.code == "ArrowRight") { ex.nasta(); e.preventDefault(); }
-            else if (e.code == "ArrowLeft") { ex.forra(); e.preventDefault(); }
+            else if (e.code == "Enter" || e.code == "NumpadEnter" || e.code == "ArrowRight") { nasta_vers(); e.preventDefault(); }
+            else if (e.code == "ArrowLeft") { forra_vers(); e.preventDefault(); }
             else if (e.code == "KeyP") { spela(!spelar); }
             else if (e.code == "KeyF") { vaxla_fps(); }
             else if (e.code == "PageDown") { kap(ex.kapitel_nu() + 1); e.preventDefault(); }
@@ -441,6 +445,7 @@ let laddare: js::Tokens = quote! {
             function reserv() { var a = document.createElement("textarea"); a.value = s; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); klart(); }
             if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(s).then(klart, reserv); } else { reserv(); }
         });
+        if (window.upplasning) { uppl = window.upplasning({ ex: ex, text: text, bok: function () { return nu_bok; }, visa: visa_spelar }); window.uppl_prov = uppl; }
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
         var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now(), fonster: [] }; window.matning = matt;
@@ -452,6 +457,7 @@ let laddare: js::Tokens = quote! {
         function bild(t) {
             var dt = Math.min(50, t - forra_t); forra_t = t;
             var t0 = performance.now();
+            if (uppl) { uppl.bild(); }
             ex.tick(dt, tangenter | pek_bitar() | slapp); slapp = 0; pek_ram();
             var s = text(); var t1 = performance.now();
             var delar = s.split("<!--lager-->");
@@ -657,6 +663,8 @@ let sida = html! {
                     h2 { "Inställningar" }
                     div class="rad" { span { "Textstorlek i bilden" } button id="i_text" { "normal" } }
                     div class="rad" { span { "Spela av sig själv när en bok öppnas" } button id="i_auto" { "på" } }
+                    div class="rad" { span { "Uppläsning (Lukas 1–3, via YouTube)" } button id="i_uppl" { "på" } }
+                    div class="rad" { span { "Orden kommer så här långt före rösten" } button id="i_fore" { "0,25 s" } }
                     div class="rad" { span { "Pekskärmskontroller" } button id="i_pek" { "byt" } }
                     div class="rad" { span { "Oskärpa i bakgrunden (B)" } button id="i_osk" { "på" } }
                     div class="rad" { span { "KLAD-målade figurer i filmen" } button id="i_klad" { "på" } }

@@ -53,6 +53,8 @@ pub struct BubblaTillstand { pub vem: Option<usize>, pub text: String, pub visat
 pub struct Spel {
     /// läsfart: 1 i spelet; proven kör texten fortare (personerna går ändå i fysikens tid)
     pub lasfart: f32,
+    /// uppläsningen: (kapitel, vers, hur långt in i versen 0–1). Då styr ljudet vilken vers som visas och hur mycket av texten; None: som vanligt
+    pub ljud: Option<(u32, u32, f32)>, ruta_visat: usize,
     /// bokens id (MRK, GEN …): rubriken och reglerna tar den härifrån, inte från en konstant
     pub bok: String,
     pub takter: Vec<Takt>, pub k: usize, pub tt: f32,
@@ -121,7 +123,7 @@ impl Spel {
         let r = bygg_scen(&mut v, &takter, 0, p);
         v.forbered();
         let n = takter.len();
-        let mut s = Spel { lasfart: 1.0, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
+        let mut s = Spel { lasfart: 1.0, ljud: None, ruta_visat: usize::MAX, bok: gen::manus::BOK.to_string(), takter, k: 0, tt: 0.0, v, r, kam: Kamera::ny(w, h), ko: vec![], vanta: 0.0, ombord_vantar: vec![], ombord_tid: 0.0, seg: 0, seg_t: 0.0, ruta: String::new(), bubblor: vec![],
             klar_t: 0.0, varma: 0, spelar: false, tona: 0.0, byte: None, valt: usize::MAX, slappt: false, styrd: usize::MAX, tilltal: (None, false), forra_talare: None, zoom: 1.0, zoom_mal: None, kam_d: 0.0, kam_glider: [false; 2], ko_vantat: 0.0, kam_mal: V3::default(), i_fokus: vec![], rattelser: vec![], serie: vec![None; n], ut: String::new(), mun_t: 0.0, forsta_bild: true, styr_t: 0.0, e_nere: false, bana: false, sikte: None, siktat: None, z_nere: false, nivaer_pa: false, niva: None, niva_vantar: None, red: false, red_val: None, red_drar: false, red_angra: vec![], red_forslag: vec![], bana_folk: vec![], hopp_buffert: 0.0, coyote: 0.0, hopp_nere: false, hopp_haller: false, forra_tangenter: 0, senast: [0.0; 2], kam_skjut: V3::default() };
         s.starta(0);
         s
@@ -160,9 +162,9 @@ impl Spel {
 
     pub fn starta(&mut self, k: usize) {
         self.k = k; self.tt = 0.0; self.seg = 0; self.seg_t = 0.0; self.klar_t = 0.0; self.vanta = 0.0;
-        self.bubblor.clear(); self.ruta.clear();
+        self.bubblor.clear(); self.ruta.clear(); self.ruta_visat = usize::MAX;
         self.avsluta_niva();
-        self.niva_vantar = if self.nivaer_pa && !self.bana { self.niva_for_takt(k) } else { None };
+        self.niva_vantar = if self.nivaer_pa && !self.bana { self.niva_for_takt(k) } else { None }; if self.ljud.is_some() { self.niva_vantar = None; }
         let mut ko = self.takter[k].handlingar.clone();
         // regissören skriver H::Plats bara vid en ny scen – även samma platstyp i en ny ort (Cesarea → Jerusalem) är en ny scen
         if let Some(H::Plats(p)) = ko.first().cloned() { ko.remove(0); if p != self.v.plats || k > 0 || self.v.tid > 0.0 { self.byte = Some(p); } }
@@ -287,11 +289,47 @@ impl Spel {
             self.v.skyltar.insert(roll.to_string(), ny);
         }
     }
+    /// en del av versen börjar: repliken får sin bubbla, berättelsen läggs i rutan
+    fn borja_del(&mut self, delar: &[regi::Del], seg: usize) {
+        let d = &delar[seg];
+                if d.tal {
+                    let mut vem = self.rost_aktor(&d.vem);
+                    if vem.is_none() && !regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers) { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
+                    let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
+                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && (d.vem == "Gud" || regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers)), ny: true, rop: seg > 0 && regi::rop(&delar[seg - 1].text) && !delar[seg - 1].tal });
+                    if self.v.generellt { self.tilltal = self.tilltalad(vem, &d.vem); }
+                    if let Some(v) = vem { self.iscensatt(v); self.forra_talare = Some(v); }
+                    if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
+                } else {
+                    if self.ruta.is_empty() { self.ruta = format!("[{}] {}", self.takter[self.k].vers, d.text); } else { self.ruta.push(' '); self.ruta.push_str(&d.text); }
+                }
+    }
+    /// uppläsningen säger var den är: rätt vers i bild (nästa vers är ett vanligt steg, längre bort ett hopp)
+    pub fn folj_ljudet(&mut self, nu: Option<(u32, u32, f32)>) {
+        if nu.is_none() { if self.ljud.take().is_some() { self.ruta_visat = usize::MAX; self.seg_t = 0.001; if self.seg < self.takter[self.k].delar.len() && self.takter[self.k].delar[self.seg].tal && self.bubblor.is_empty() { self.seg_t = 0.0; } } return; }
+        self.ljud = nu; let (kap, vers, _) = nu.unwrap(); let t = &self.takter[self.k]; if (t.kap, t.vers) == (kap, vers) { self.niva_vantar = None; return; }
+        if let Some(j) = self.takter.iter().position(|t| (t.kap, t.vers) == (kap, vers)) { if j == self.k + 1 { self.starta(j); } else { self.hoppa(j); } }
+    }
+    /// texten i takt med rösten: orden fram till dit läsaren hunnit, i rutan och i bubblorna (munnen rör sig som vanligt)
+    fn las_med_ljudet(&mut self, delar: &[regi::Del], dt: f32) {
+        let Some((_, _, andel)) = self.ljud else { return }; let total: f32 = delar.iter().map(|d| ljudvikt(&d.text)).sum(); let mut kvar = andel * total;
+        for (i, d) in delar.iter().enumerate() {
+            if i > self.seg { break; } let v = ljudvikt(&d.text); if i < self.seg { kvar -= v; continue; } if kvar < 0.0 { break; }
+            if self.seg_t == 0.0 { self.borja_del(delar, i); }
+            self.seg_t += dt; let n = d.text.chars().count(); let visat = if kvar >= v { n } else { lasta_tecken(&d.text, kvar) };
+            if d.tal { if let Some(b) = self.bubblor.last_mut() { b.visat = visat as f32; if let Some(a) = b.vem { self.mun_t -= dt; if self.mun_t <= 0.0 { let c = d.text.chars().nth(((kvar / v.max(1.0)) * n as f32) as usize).unwrap_or(' '); self.v.aktorer[a].mun = if kvar >= v { 7 } else { rigg::munform(c) }; self.mun_t = 0.07; } self.v.aktorer[a].talar = kvar < v; } } }
+            else { let hela = self.ruta.chars().count(); self.ruta_visat = if visat >= n { usize::MAX } else { hela - n + visat }; }
+            if kvar >= v { if d.tal { if let Some(a) = self.bubblor.last().and_then(|b| b.vem) { self.v.aktorer[a].talar = false; self.v.aktorer[a].mun = 7; } } self.seg += 1; self.seg_t = 0.0; kvar -= v; }
+        }
+        if self.seg >= delar.len() { self.klar_t += dt; }
+    }
     pub fn nasta(&mut self) { if self.k + 1 < self.takter.len() { self.starta(self.k + 1); } }
     /// en takt bakåt: spelet är deterministiskt, så världen byggs om och spolas fram
     pub fn forra(&mut self) { let mal = self.k.saturating_sub(1); self.hoppa(mal); }
     /// till takt `mal`: scenen där den börjar byggs om (spelet är deterministiskt) och spolas fram till takten
-    pub fn hoppa(&mut self, mal: usize) {
+    /// (spolningen går utan uppläsningen: annars väntade texten på rösten för alltid)
+    pub fn hoppa(&mut self, mal: usize) { let lj = self.ljud.take(); self.hoppa_(mal); self.ljud = lj; if lj.is_some() { self.niva_vantar = None; } }
+    fn hoppa_(&mut self, mal: usize) {
         let mal = mal.min(self.takter.len() - 1);
         let start = (0..=mal).rev().find(|&j| matches!(self.takter[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(0);
         let p = match self.takter[start].handlingar.first() { Some(H::Plats(p)) => *p, _ => Plats::Strand };
@@ -505,20 +543,11 @@ impl Spel {
         if let Some((m, svin, t)) = self.v.morker_fran.as_mut() { *t += dt; let (m, t) = (*m, *t); let svin = svin.clone(); self.v.aktorer[m].besatt = (1.0 - t / 2.4).max(0.0); for s in svin { self.v.aktorer[s].besatt = (t / 2.4).min(0.7); } if t > 4.0 { self.v.morker_fran = None; } }
         // text: berättelse i rutan, repliker i bubblor (munnen följer bokstäverna)
         let delar = self.takter[self.k].delar.clone();
-        if self.seg < delar.len() {
+        if self.ljud.is_some() { self.las_med_ljudet(&delar, dt); }
+        else if self.seg < delar.len() {
             let d = &delar[self.seg];
             if self.seg_t == 0.0 {
-                if d.tal {
-                    let mut vem = self.rost_aktor(&d.vem);
-                    if vem.is_none() && !regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers) { if let Some(&a) = self.roller(rost(&d.vem)).first() { if self.v.aktorer[a].slag == Slag::Person { self.v.aktorer[a].synlig = true; vem = Some(a); } } }
-                    let slag = Roll::ur_namn(&d.vem).map(|r| r.info().slag);
-                    self.bubblor.push(BubblaTillstand { vem, text: d.text.clone(), visat: 0.0, lage: (0.0, 0.0), mork: slag == Some(regi::RollSlag::Ande), himmel: vem.is_none() && (d.vem == "Gud" || regi::bara_rost(&d.vem, self.takter[self.k].kap, self.takter[self.k].vers)), ny: true, rop: self.seg > 0 && regi::rop(&delar[self.seg - 1].text) && !delar[self.seg - 1].tal });
-                    if self.v.generellt { self.tilltal = self.tilltalad(vem, &d.vem); }
-                    if let Some(v) = vem { self.iscensatt(v); self.forra_talare = Some(v); }
-                    if self.ruta.is_empty() { self.ruta = format!("[{}]", self.takter[self.k].vers); }
-                } else {
-                    if self.ruta.is_empty() { self.ruta = format!("[{}] {}", self.takter[self.k].vers, d.text); } else { self.ruta.push(' '); self.ruta.push_str(&d.text); }
-                }
+                self.borja_del(&delar, self.seg);
             }
             self.seg_t += dt;
             let n = d.text.chars().count() as f32;
@@ -549,7 +578,7 @@ impl Spel {
         self.niva_steg(dt);
         for f in self.v.foremal.iter_mut() { if let Some(a) = f.2 { let ak = &self.v.aktorer[a]; f.0 = v3(ak.pos.x + 0.35 * ak.vand, ak.pos.y + 0.95, ak.pos.z + 0.05); } }
         // spelet går av sig självt: takten stannar kvar 2,2 s efter att allt visats, längre när det som händer är svårt
-        if self.spelar && self.klar() && self.niva.as_ref().map(|n| n.klar).unwrap_or(self.niva_vantar.is_none()) && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) && (!self.v.generellt || self.klar_t > 14.0 || self.handelsen_klar()) { self.nasta(); }
+        if self.spelar && self.ljud.is_none() && self.klar() && self.niva.as_ref().map(|n| n.klar).unwrap_or(self.niva_vantar.is_none()) && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) && (!self.v.generellt || self.klar_t > 14.0 || self.handelsen_klar()) { self.nasta(); }
     }
 
     /// versen väntar på det som händer (2026-12-23): ingen är på väg någonstans i bild, och ingen effekt håller på att börja eller sluta.
@@ -785,6 +814,8 @@ impl Spel {
 
     /// ritar en bild (SVG utan omslag) och lägger den i `ut`
     /// bara bubblornas placering, utan att bygga bilden (proven behöver lägen och bubblor, inte SVG)
+    /// prov: tecken av bibeltexten som syns nu (utan versnumret)
+    pub fn synliga_tecken(&self) -> usize { let d = &self.takter[self.k].delar; let hela: usize = d.iter().take(self.seg + (self.seg_t > 0.0) as usize).filter(|d| !d.tal).map(|d| d.text.chars().count()).sum(); let dolda = if self.ruta_visat == usize::MAX { 0 } else { self.ruta.chars().count().saturating_sub(self.ruta_visat) }; hela.saturating_sub(dolda) + self.bubblor.iter().map(|b| b.visat as usize).sum::<usize>() }
     pub fn huvuden(&self) -> Vec<(f32, f32, f32)> { (0..self.v.aktorer.len()).filter(|&i| self.v.aktorer[i].synlig && self.v.aktorer[i].slag == Slag::Person).filter_map(|i| self.huvud(i)).collect() }
     pub fn placerade(&mut self) -> Vec<Bubbla> { self.placera_bubblor(0.0) }
     pub fn ruta_text(&self) -> &str { &self.ruta }
@@ -793,7 +824,7 @@ impl Spel {
     pub fn rita_platt(&mut self, dt: f32) -> String { bild::platt(self.rita(dt)) }
     pub fn rita(&mut self, dt: f32) -> &str {
         let b = self.placera_bubblor(dt);
-        let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: usize::MAX }) };
+        let ruta = if self.ruta.is_empty() { None } else { Some(Textruta { text: self.ruta.clone(), visat: self.ruta_visat }) };
         self.ut = bild::rita(&self.v, &self.kam, &b, ruta.as_ref(), self.tona);
         self.ut.push_str(bild::LAGER);
         let mut sk = String::new(); self.rita_niva(&mut sk); if self.red { self.rita_red(&mut sk); } self.rita_sikte(&mut sk); self.ut.push_str(&sk);
@@ -941,6 +972,12 @@ static mut TEXT: String = String::new();
 fn spel() -> &'static mut Spel { unsafe { SPEL.as_mut().expect("init") } }
 #[allow(static_mut_refs)]
 fn satt_text(s: String) { unsafe { TEXT = s; } }
+/// tecken med pauser: komma ≈ 5 tecken, punkt ≈ 11 (prov mot riktig läsning återstår)
+fn paus(c: char) -> f32 { match c { ',' => 5.0, ';' | ':' => 7.0, '.' | '!' | '?' => 11.0, _ => 0.0 } }
+fn ljudvikt(t: &str) -> f32 { t.chars().map(|c| 1.0 + paus(c)).sum() }
+/// hur många tecken som ska synas när rösten hunnit `kvar` (vikt) in i texten: alltid hela ord, ordet som läses är med
+fn lasta_tecken(t: &str, kvar: f32) -> usize { let (mut s, mut ut, mut syns, mut fore) = (0.0, 0, false, ' '); for (i, c) in t.chars().enumerate() { if !c.is_whitespace() { if fore.is_whitespace() { syns = s <= kvar; } if syns { ut = i + 1; } } s += 1.0 + paus(c); fore = c; } ut }
+#[test] fn hela_ord() { let t = "I dagarna då"; assert_eq!(lasta_tecken(t, 0.0), 1); assert_eq!(lasta_tecken(t, 3.0), 9); assert_eq!(lasta_tecken(t, 99.0), t.chars().count()); }
 #[no_mangle] pub extern "C" fn init(w: f32, h: f32) { unsafe { SPEL = Some(Spel::ny(w, h)); } }
 #[no_mangle] pub extern "C" fn tick(dt_ms: f32, tangenter: u32) { let tangenter = matprov::fore(dt_ms, tangenter); let s = spel(); if !s.nivaer_pa { s.nivaer_pa = true; let k = s.k; if !s.bana { s.niva_vantar = s.niva_for_takt(k); } } if !s.bana && !s.red { s.valj_standard(); } s.styr_vald(if s.red { kontroller::SLAPP } else { tangenter }); s.tick(dt_ms / 1000.0, false); let r = s.rita(dt_ms / 1000.0).to_string(); satt_text(r); }
 #[no_mangle] pub extern "C" fn slapp() { spel().slapp(); }
@@ -978,6 +1015,12 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 /// till en vers (menyn "Effekterna i scenerna", sidans ?vers=K:V); finns inte versen: den närmast före
 #[no_mangle] pub extern "C" fn ga_till(kap: u32, vers: u32) { let s = spel(); if let Some(i) = s.takter.iter().rposition(|t| (t.kap as u32, t.vers as u32) <= (kap, vers)) { s.hoppa(i); } }
 #[no_mangle] pub extern "C" fn kapitel_antal() -> u32 { spel().takter.iter().map(|t| t.kap).max().unwrap_or(1) }
+/// uppläsningen: var rösten är (kapitel, vers, 0–1); kapitel 0: ingen uppläsning
+#[no_mangle] pub extern "C" fn ljud(kap: u32, vers: u32, andel: f32) { spel().folj_ljudet(if kap == 0 { None } else { Some((kap, vers, andel)) }); }
+/// hur länge versen tar att läsa, i tecken med pauser (0: versen finns inte)
+#[no_mangle] pub extern "C" fn vers_vikt(kap: u32, vers: u32) -> f32 { spel().takter.iter().filter(|t| (t.kap, t.vers) == (kap, vers)).flat_map(|t| t.delar.iter()).map(|d| ljudvikt(&d.text)).sum() }
+/// versens första ord, för synkningen
+#[no_mangle] pub extern "C" fn vers_borjan(kap: u32, vers: u32) { let t = spel().takter.iter().find(|t| (t.kap, t.vers) == (kap, vers)).map(|t| t.delar.iter().map(|d| d.text.as_str()).collect::<Vec<_>>().join(" ").split_whitespace().take(5).collect::<Vec<_>>().join(" ")).unwrap_or_default(); satt_text(t); }
 /// versen man är på, för "Fortsätt där du slutade"
 #[no_mangle] pub extern "C" fn vers_nu() -> u32 { let s = spel(); s.takter[s.k].vers as u32 }
 #[no_mangle] pub extern "C" fn kapitel_nu() -> u32 { let s = spel(); s.takter[s.k].kap }
