@@ -5,9 +5,9 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
-| `feat/verslank` | det senaste arbetet, allt ihop |
+| `feat/verslank` | det senaste i spelet (ingår i `main` sedan 2026-12-23) |
 | `stad/repot` | städningen |
-| `prov/effekter` | effektgalleriet, egen arbetsmapp |
+| `prov/effekter` | effektgalleriet, egen arbetsmapp (ingår i `main` sedan 2026-12-23) |
 | `experiment/snabb-kedja` | ofärdigt försök |
 | `kandidat-till-main` | nämns i CLAUDE.md |
 | `version/144` | versionen med stabila 144 bilder/s |

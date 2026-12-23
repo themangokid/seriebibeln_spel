@@ -11,6 +11,7 @@ Skrivet i Rust (→ WebAssembly), ritat som vektorer i WebGL2, levererat som en 
 | `spel/design/hand/` | scenerna som är lästa och regisserade för hand, en fil per bok |
 | `spel/register/` | vad regissören beslutat, vers för vers |
 | `src/`, `gen/`, `design/` | seriekärnan som spelet bygger på (egen beskrivning: [dok/SERIEN.md](dok/SERIEN.md)) |
+| `effekter/` | effektgalleriet, en egen provsida, och besluten om effekterna (`BESLUT.md`) |
 | `dev/` | kedjan (`make.rs`), kontrollerna och städningen |
 | `dok/` | dokumenten; `dok/arkiv/` är äldre och gäller inte längre som plan |
 | `prompter/` | beställningarna, ordagrant och daterade |
