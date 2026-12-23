@@ -102,6 +102,7 @@ pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f3
     // huggormen som hänger vid handen (Apg 28:3): slingrar sig nedåt från handen
     if LAGE.with(|c| c.get().orm) { let (x, y, k, v) = (b.x, b.y, b.k, b.v); b.s.push_str(crate::bild::DEL); let mut d = String::new(); for i in 0..=12 { let t = i as f32 / 12.0; let q = (l.hand[0].0 + 2.0 + (t * 9.0).sin() * 5.0 * (0.4 + t), l.hand[0].1 - t * 46.0); w!(d, "{}{} {}", if i == 0 { 'M' } else { 'L' }, N(x + q.0 * k * v), N(y - q.1 * k)); }
         for (f, br) in [(KONTUR, 5.4f32), ("#6f7a3a", 3.8), ("#a8b060", 1.0)] { w!(b.s, r##"<path d="{d}" fill="none" stroke="{f}" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round"/>"##, N(br * k)); } b.s.push_str(crate::bild::DEL); }
+    if LAGE.with(|c| c.get().tackelse) { rita_tackelse(&mut b, &l, lw); }
     if kors > 0.0 || krona { rita_blod(&mut b, &l, kors > 0.0, krona, LAGE.with(|c| c.get().sida)); }
     if p.skold { if let Some(s) = sak("shield") { let q = lerp(l.armb[0], l.hand[0], 0.75); let kx = s.cm; b.del("i_shield", (q.0, q.1 - 68.0 * kx), (0.0, -1.0), (kx * 0.8 * PCM / E, kx * PCM / E)); } }
 }
@@ -164,6 +165,14 @@ fn rita_blod(b: &mut Bild, l: &Leder, kors: bool, krona: bool, sida: bool) {
         if kors { for (d, n) in [(-3.0, 5.0), (3.0, 8.0), (7.5, 11.0), (10.5, 6.0)] { let a = q(d, 15.0 - (d - 1.0f32).abs() * 0.3); streck(a, (a.0, a.1 - n), 1.5, R); } }
         for i in 0..8 { let a = -10.0 + i as f32 * 3.0; let c = 16.5 - (a - 1.0).abs() * 0.25; streck(q(a - 2.2, c - 1.5), q(a + 2.2, c + 1.5), 1.6, "#4e3a1e"); streck(q(a - 1.8, c + 2.4), q(a + 1.8, c - 1.6), 1.6, "#4e3a1e"); }
     }
+    b.s.push_str(crate::bild::DEL);
+}
+/// täckelset för ansiktet (2 Mos 34:33–35): ett tunt tyg från pannan ner över bröstet, i huvudets egna riktningar
+fn rita_tackelse(b: &mut Bild, l: &Leder, lw: f32) {
+    let (x, y, k, v) = (b.x, b.y, b.k, b.v); let hv = l.huvud_v.to_radians(); let o = (hv.sin(), hv.cos()); let u = (hv.cos(), -hv.sin());
+    let q = |a: f32, c: f32| { let p = (l.huvud.0 + u.0 * a + o.0 * c, l.huvud.1 + u.1 * a + o.1 * c); format!("{} {}", N(x + p.0 * k * v), N(y - p.1 * k)) }; b.s.push_str(crate::bild::DEL);
+    w!(b.s, r##"<path d="M{}C{} {} {}C{} {} {}C{} {} {}C{} {} {}Z" fill="#f1e8d2" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, q(-5.0, 14.0), q(0.0, 18.5), q(10.0, 17.5), q(13.5, 9.0), q(17.5, 1.0), q(17.0, -14.0), q(18.0, -29.0), q(12.0, -32.0), q(3.0, -31.0), q(-3.0, -27.0), q(-1.0, -14.0), q(-5.0, 2.0), q(-5.0, 14.0), N(lw));
+    w!(b.s, r##"<path d="M{}C{} {} {}M{}C{} {} {}" stroke="#cbbd9a" stroke-width="{}" fill="none" stroke-linecap="round"/>"##, q(6.0, 11.0), q(9.0, 0.0), q(8.0, -14.0), q(10.0, -26.0), q(0.0, 9.0), q(2.0, -4.0), q(1.0, -14.0), q(3.0, -25.0), N(lw * 0.8));
     b.s.push_str(crate::bild::DEL);
 }
 /// lindebarnet i famnen (Matt 2:11, Luk 2:7): ett knyte vid händerna, ansiktet upp mot den som bär
@@ -248,9 +257,9 @@ pub fn ar_docka(u: &crate::rigg::Utseende) -> bool { vald(u.docka) != Docka::Ing
 /// det som inte finns i posen: saken i handen, tiden och djurets rörelse. Sätts före varje figur (satt_lage)
 #[derive(Clone, Copy, Default)] struct Lage { hand: Option<usize>, tid: f32, djur: DjurLage, /// vattenytan över fötterna (cm): det som är under syns inte
     vatten: f32, /// på korset: så långt under fötterna (cm) marken är; 0 = inte på korset. Och törnekronan
-    kors: f32, krona: bool, famn: bool, korset: bool, sida: bool, orm: bool, /// 0 profil, 1 framifrån, 2 bakifrån (src/blick.rs)
+    kors: f32, krona: bool, famn: bool, korset: bool, sida: bool, orm: bool, tackelse: bool, /// 0 profil, 1 framifrån, 2 bakifrån (src/blick.rs)
     sida_syns: u8 }
-thread_local! { static LAGE: std::cell::Cell<Lage> = const { std::cell::Cell::new(Lage { hand: None, tid: 0.0, djur: DjurLage { fas: 0.0, fart: 0.0, tid: 0.0, bete: 0.0, flyger: 0.0, ligger: 0.0 }, vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false, sida_syns: 0 }) }; }
+thread_local! { static LAGE: std::cell::Cell<Lage> = const { std::cell::Cell::new(Lage { hand: None, tid: 0.0, djur: DjurLage { fas: 0.0, fart: 0.0, tid: 0.0, bete: 0.0, flyger: 0.0, ligger: 0.0 }, vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false, tackelse: false, sida_syns: 0 }) }; }
 /// spelets egna saker som dockorna kan hålla
 fn saknr(sort: &str) -> Option<usize> { let id = match sort { "kruka" => "jar", "korg" => "basket", "bröd" => "bread", s => s }; SAKER.iter().position(|s| s.id == id && s.grepp.is_some()) }
 /// ritas föremålet i dockans hand (och alltså inte för sig)?
@@ -259,7 +268,7 @@ pub fn i_handen(v: &crate::varld::Varld, f: usize) -> bool { let f = &v.foremal[
 pub fn satt_lage(v: &crate::varld::Varld, i: usize) -> u64 {
     let a = &v.aktorer[i]; let d = vald(a.ut.docka); if d == Docka::Ingen { return 0; }
     let buren = v.foremal.iter().find(|f| f.2 == Some(i)).and_then(|f| saknr(f.1)); let tid = ((v.tid + i as f32 * 0.37) * 15.0).round() / 15.0;
-    let mut l = Lage { hand: buren, tid: 0.0, djur: DjurLage::default(), vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false, sida_syns: 0 }; let fart = a.vel.plan().len();
+    let mut l = Lage { hand: buren, tid: 0.0, djur: DjurLage::default(), vatten: 0.0, kors: 0.0, krona: false, famn: false, korset: false, sida: false, orm: false, tackelse: false, sida_syns: 0 }; let fart = a.vel.plan().len();
     match d {
         Docka::Person(p) => { let p = &PERSONER[p as usize]; if l.hand.is_none() && !p.sak.is_empty() && !a.sover && a.hallning < 2 { l.hand = SAKER.iter().position(|s| s.id == p.sak); } if p.vingar { l.tid = tid; } }
         Docka::Djur(n) => { let dj = &DJUR[n as usize]; let steg = 34.0 * dj.cm / 100.0 * 2.0 * a.ut.storlek; // ett varv i gången ≈ två steg
@@ -269,11 +278,11 @@ pub fn satt_lage(v: &crate::varld::Varld, i: usize) -> u64 {
     }
     if let Docka::Person(_) = d { let dj = crate::dop::djup(a) * 100.0 / crate::utseende::langd(&a.ut); l.vatten = (dj / 1.5).round() * 1.5; if l.vatten > 0.0 { l.hand = None; } }
     if a.over == Some(crate::rigg::Klipp::Korsfast) { l.hand = None; l.kors = (a.pos.y * 100.0 / crate::utseende::langd(&a.ut)).max(1.0); l.krona = a.namn == "Jesus"; l.sida = a.marke & 2 > 0; }
-    if a.marke & 1 > 0 { l.krona = true; } if a.marke & 8 > 0 { l.orm = true; l.hand = None; }
-    if a.sida > 0 && l.vatten == 0.0 && l.kors == 0.0 && !a.famn && !a.korset && a.marke & 25 == 0 { l.sida_syns = a.sida; }
+    if a.marke & 1 > 0 { l.krona = true; } l.tackelse = a.marke & 256 > 0; if a.marke & 8 > 0 { l.orm = true; l.hand = None; }
+    if a.sida > 0 && l.vatten == 0.0 && l.kors == 0.0 && !a.famn && !a.korset && a.marke & (25 | 256) == 0 { l.sida_syns = a.sida; }
     if a.famn { l.hand = None; l.famn = true; } if a.korset { l.hand = None; l.korset = true; }
     LAGE.with(|c| c.set(l)); use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new();
-    (l.hand, l.tid.to_bits(), l.vatten.to_bits(), l.kors.to_bits(), l.krona, l.famn, l.korset, l.sida, l.orm, l.sida_syns, format!("{:?}", d)).hash(&mut h); if matches!(d, Docka::Djur(_)) { let q = |x: f32| (x * 40.0).round() as i32; (q(l.djur.fas), q(l.djur.fart), l.djur.tid.to_bits(), q(l.djur.bete), q(l.djur.flyger), q(l.djur.ligger)).hash(&mut h); } h.finish() | 1
+    (l.hand, l.tid.to_bits(), l.vatten.to_bits(), l.kors.to_bits(), l.krona, l.famn, l.korset, l.sida, l.orm, l.tackelse, l.sida_syns, format!("{:?}", d)).hash(&mut h); if matches!(d, Docka::Djur(_)) { let q = |x: f32| (x * 40.0).round() as i32; (q(l.djur.fas), q(l.djur.fart), l.djur.tid.to_bits(), q(l.djur.bete), q(l.djur.flyger), q(l.djur.ligger)).hash(&mut h); } h.finish() | 1
 }
 /// rigg::rita_person frågar här först: är figuren en docka ritas dockan
 #[allow(clippy::too_many_arguments)]

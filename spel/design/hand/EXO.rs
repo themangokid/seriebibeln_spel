@@ -2,12 +2,37 @@
 // Farao och egyptierna är ett eget läger; genom havet går bara Israels barn, och ingen egyptier syns dö.
 use super::super::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// Herrens ord till farao ges åt Mose ensam (9:13–19)
+s(9,13, "öken", "morgon", "Mose", &[(9,13,"ställ Mose 0,0.3; himmelsljus Mose"),(9,14,""),(9,15,""),(9,16,""),(9,17,""),(9,18,""),(9,19,"")]),
+s(9,20, "öken", "dag", "", &[]),
 s(14,9, "havet", "kväll", "Mose, Israels barn*9, Egyptierna*5", &[(14,9,"ställ Mose 0,0.4; ställ Israels barn 4.6,-0.4; ställ Egyptierna -13,-0.4; lugn Mose"),(14,10,"mot Israels barn>Mose; rädd Israels barn; skrika Israels barn"),(14,11,"fri Israels barn; mot Mose>Israels barn"),(14,12,"rora Israels barn"),(14,13,"fri Israels barn; mot Mose>Israels barn; befalla Mose"),(14,14,"rora Mose"),(14,15,"fri Mose"),(14,16,""),(14,17,""),(14,18,""),(14,19,"tid natt; lugn Israels barn"),(14,20,"")]),
 s(14,21, "havet", "natt", "Mose, Israels barn*9", &[(14,21,"ställ Mose -2.6,0.6; ställ Israels barn 1.4,-0.2; befalla Mose; mot Israels barn>Mose"),(14,22,"fri Mose; ställ Israels barn 0.6,-2.6")]),
 s(14,23, "havet", "natt", "Egyptierna*7", &[(14,23,"ställ Egyptierna 0,0"),(14,24,"tid morgon; rädd Egyptierna"),(14,25,"vacka Egyptierna; talare Egyptens>Egyptierna")]),
 s(14,26, "havet", "morgon", "Mose, Israels barn*9", &[(14,26,"ställ Mose -2.6,0.6; ställ Israels barn 1.6,0.2"),(14,27,"befalla Mose; mot Israels barn>Mose"),(14,28,""),(14,29,"fri Mose"),(14,30,"rädd Israels barn"),(14,31,"lugn Israels barn; knaboja Israels barn")]),
 s(15,1, "havet", "dag", "", &[]),
+// mannat (16:13–18): det ligger på marken på morgonen
+s(16,13, "öken", "kväll", "Israels barn*9", &[(16,13,"ställ Israels barn 0,-0.2; peka Israels barn; lägg talt 6,-2"),(16,14,"tid morgon; fri Israels barn; sak bröd*6")]),
+s(16,15, "öken", "morgon", "Mose, Israels barn*9", &[(16,15,"ställ Mose -2.6,0.5; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Israels barn; sak bröd*6; huka Israels barn; rora Mose; tal ber 10 | Israels barn 3 | ber 12 | Mose"),(16,16,"rora Mose; fri Israels barn; mot Israels barn>Mose; tal Mose"),(16,17,"fri Mose; lyfta Israels barn"),(16,18,"fri Israels barn; glad Israels barn; sak korg*4,bröd*4")]),
+s(16,19, "öken", "dag", "", &[]),
 s(17,1, "öken", "dag", "Mose, Israels barn*9", &[(17,1,"ställ Mose 0,0.3; ställ Israels barn 4.6,-0.4; mot Mose>Israels barn; mot Israels barn>Mose"),(17,2,"arg Israels barn; rora Israels barn; fri Mose"),(17,3,"peka Israels barn"),(17,4,"rad Mose")]),
 s(17,5, "öken", "dag", "Mose, De äldste*4, Israels barn*5", &[(17,5,"ställ Mose 0,0.3; ställ De äldste -4,-0.4; ställ Israels barn 9.4,-1; mot De äldste>Mose"),(17,6,"befalla Mose; mot De äldste>Mose"),(17,7,"fri Mose; lugn De äldste")]),
 s(17,8, "öken", "dag", "", &[]),
+// förbundet (24:3–8): Mose läser ur boken inför folket vid altaret
+s(24,3, "berg", "dag", "Mose, Israels barn*9", &[(24,3,"ställ Mose -1.6,0.4; ställ Israels barn 5.2,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; rora Mose; tal ber 21 | Israels barn"),(24,4,"tid morgon; fri Mose; lägg altare -4.2,-0.4"),(24,5,"glad Israels barn"),(24,6,"mot Mose>Mose"),(24,7,"mot Mose>Israels barn; sak rulle; rad Mose"),(24,8,"befalla Mose; knaboja Israels barn")]),
+s(24,9, "berg", "dag", "", &[]),
+// tavlorna ges åt Mose ensam på berget
+s(31,18, "berg", "dag", "Mose", &[(31,18,"ställ Mose 0,0.3; himmelsljus Mose; knaboja Mose; ta Mose; lägg stentavlor 1.1,0.4")]),
+// kalven (32:1–6): Aron och folket; Mose är inte där. 32:7–14 är Mose på berget
+s(32,1, "berg", "dag", "Aron, Israels barn*9", &[(32,1,"ställ Aron -1.6,0.4; ställ Israels barn 5.2,-0.2; mot Aron>Israels barn; mot Israels barn>Aron; arg Israels barn; peka Israels barn"),(32,2,"fri Israels barn; rora Aron"),(32,3,"fri Aron; ge Israels barn; ta Aron"),(32,4,"fri Aron; fri Israels barn; lägg guldkalv -3.2,-0.4; peka Aron; rora Israels barn"),(32,5,"fri Israels barn; lägg altare -5.4,0.2; befalla Aron"),(32,6,"tid morgon; fri Aron; glad Israels barn; sittamark Israels barn; ata Israels barn; paus 2.5; fri Israels barn; hoppa Israels barn")]),
+s(32,7, "berg", "dag", "Mose", &[(32,7,"ställ Mose 0,0.3; himmelsljus Mose; rädd Mose"),(32,8,""),(32,9,""),(32,10,""),(32,11,"be Mose"),(32,12,"tal Mose"),(32,13,""),(32,14,"himmelsljus bort; lugn Mose; fri Mose")]),
+s(32,15, "berg", "dag", "", &[]),
+// Mose ber att få se härligheten (33:12–23): han är ensam, Gud hörs
+s(33,12, "berg", "dag", "Mose", &[(33,12,"ställ Mose 0,0.3; himmelsljus Mose; rora Mose"),(33,13,"be Mose"),(33,14,"fri Mose"),(33,15,"be Mose"),(33,16,""),(33,17,"fri Mose"),(33,18,"belyft Mose"),(33,19,"knaboja Mose"),(33,20,""),(33,21,"fri Mose"),(33,22,""),(33,23,"")]),
+s(34,1, "berg", "morgon", "", &[]),
+// ansiktet som strålar och täckelset (34:29–35)
+s(34,29, "berg", "dag", "Mose", &[(34,29,"ställ Mose 0,0.3; strålar Mose; sak stentavlor")]),
+s(34,30, "berg", "dag", "Mose, Aron, Israels barn*5", &[(34,30,"ställ Mose -2.2,0.4; strålar Mose; ställ Aron 1.4,0.3; ställ Israels barn 4.6,-0.4; mot Mose>Aron; mot Aron>Mose; mot Israels barn>Mose; rädd Aron; rädd Israels barn"),(34,31,"rora Mose; fri Aron; fri Israels barn; lugn Aron; ställ Aron 0,0.3"),(34,32,"ställ Israels barn 3.6,-0.4; lugn Israels barn; befalla Mose"),(34,33,"fri Mose; ta Mose; paus 1; täckelse Mose; fri Mose")]),
+s(34,34, "berg", "dag", "Mose", &[(34,34,"ställ Mose 0,0.3; strålar Mose; täckelse Mose; paus 1; utan_täckelse Mose; himmelsljus Mose")]),
+s(34,35, "berg", "dag", "Mose, Aron, Israels barn*7", &[(34,35,"ställ Mose -2,0.4; strålar Mose; ställ Aron 1.2,0.3; ställ Israels barn 5.6,-0.4; mot Mose>Aron; mot Aron>Mose; mot Israels barn>Mose; paus 2; ta Mose; täckelse Mose; fri Mose")]),
+s(35,1, "berg", "dag", "", &[]),
 ];

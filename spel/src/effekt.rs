@@ -254,6 +254,8 @@ pub fn brinner(s: &mut String, v: &Varld, k: &Kamera, sort: &str, x: f32, z: f32
 }
 /// en tunga av eld över huvudet (Apg 2:3)
 pub fn tunga(s: &mut String, v: &Varld, k: &Kamera, x: f32, y: f32, sc: f32, i: usize) { let _ = k; anrop(s, KORN, k::ELD, 12, &[sc, x, y, v.tid + i as f32 * 1.7, 0.11, 0.0, 1.0]); }
+/// skenet från Moses ansikte (2 Mos 34:29–35): mjukt, ett stort och ett litet
+pub fn ansiktssken(s: &mut String, x: f32, y: f32, sc: f32, st: f32) { let f0 = forsta(); ruta(x, y, 2.6 * sc, 2.6 * sc, 0.0, hex(0xffe9a0), 0.55 * st, true, GLOD); ruta(x, y, 1.1 * sc, 1.1 * sc, 0.0, hex(0xfff8dc), 0.42 * st, true, GLOD); rutor(s, f0); }
 /// molnet som tar honom ur deras åsyn (Apg 1:9): puffar runt om, och framför när det täcker
 pub fn upptas_moln(s: &mut String, x: f32, y: f32, sc: f32, t: f32, stiger: f32) { let tack = ((stiger - 1.2) / 2.5).clamp(0.0, 1.0); let f0 = forsta(); for i in 0..30u32 { let a = h(i, 5) * 2.0 - 1.0; let b = h(i, 6) * 1.7 - 0.7; let r = (0.9 + 0.8 * h(i, 7)) * (0.55 + 0.45 * tack) * (1.0 + 0.05 * (t * 0.8 + h(i, 8) * 6.0).sin()); ruta(x + a * 1.7 * sc * (0.5 + 0.5 * tack) * (1.0 - b.abs() * 0.25), y - (0.9 + b * 0.95) * sc, r * 1.5 * sc, r * 1.15 * sc, 0.0, bl(hex(0xd8e0ea), hex(0xffffff), (0.45 + b * 0.6).clamp(0.0, 1.0)), 0.97 * mj(0.0, 1.0, tack * 1.6 - h(i, 9) * 0.6), false, PUFF); } rutor(s, f0); }
 /// den som far upp till himlen utan moln: ett varmt sken som växer, och en svans av gnistor under

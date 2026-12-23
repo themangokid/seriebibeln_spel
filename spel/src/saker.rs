@@ -40,7 +40,7 @@ fn ellips(c: P, rx: f32, ry: f32, n: usize) -> Vec<P> { let n = n.max(18); (0..n
 /// sant om sorten finns här
 pub fn har(sort: &str) -> bool { matches!(sort, "port" | "dorr" | "skepp" | "altare" | "svard" | "pengar" | "brev" | "bojor" | "frukt" | "sang" | "talt" | "sandal" | "stol" | "ankare" | "orm" | "fonster" | "fackla" | "pylon" | "obelisk" | "lerhus" | "papyrus" | "papyrustopp" | "papyrskorg" | "motstrand" | "villa" | "silo" | "stand" | "pyramid"
     | "vagn" | "brunn" | "bagare" | "skal" | "rokelsekar" | "lott" | "basun" | "oljehorn" | "spjut" | "stav" | "lyra" | "cymbal" | "ok" | "sigill" | "ugn" | "sad" | "avgud" | "tamburin" | "grashoppa" | "skold" | "sack" | "krona" | "bage" | "torn"
-    | "lejon" | "varg" | "bjorn" | "rav" | "kvarnsten" | "skara" | "yxa" | "vinpress" | "kista" | "tyg" | "hydda" | "alabaster" | "gren" | "blomma" | "stentavlor") }
+    | "lejon" | "varg" | "bjorn" | "rav" | "kvarnsten" | "skara" | "yxa" | "vinpress" | "kista" | "tyg" | "hydda" | "alabaster" | "gren" | "blomma" | "stentavlor" | "guldkalv") }
 
 /// Fyrfotadjur från sidan (nivå 1 i ritprotokollet: en kropp, många djur): längd och höjd i cm, man (lejon), spetsiga öron
 /// (varg, räv), svansens tjocklek och tofs. Huvudet åt höger.
@@ -451,6 +451,13 @@ pub fn mala(sort: &str, d: &mut Duk, r: &mut Rng, farger: &[&str], var: usize) {
             let sten = valorer(f(0));
             if var % 2 == 0 { for x in [-13.0f32, 13.0] { let t = { let mut v = valv(x, 11.0, 34.0); v.reverse(); v }; block(d, r, &t, &sten, 0.8); if d.reg.detalj == 0 { for k in 0..5 { let y = -10.0 - k as f32 * 6.0; d.band(vec![(x - 7.0, y, 0.4), (x + 7.0, y, 0.4)], sten.skugga); } } } }
             else { for (x, y, a) in [(-14.0f32, -6.0f32, 1.0f32), (2.0, -4.0, -1.0), (16.0, -5.0, 1.0)] { let k = vec![(x - 8.0, y + 4.0), (x - 6.0 * a, y - 9.0), (x + 7.0, y - 6.0), (x + 8.0, y + 4.0)]; block(d, r, &k, &sten, 0.6); } }
+        }
+        "guldkalv" => {
+            // den gjutna kalven (2 Mos 32:4) på ett stenfundament: bibliotekets oxe, mindre och i guld rakt igenom
+            let sten = valorer("#b8a684"); block(d, r, &[(-58.0, 0.0), (-52.0, -34.0), (52.0, -34.0), (58.0, 0.0)], &sten, 1.4);
+            if let Some(delar) = crate::pensel::svgbib::motiv("oxe") { let bredd = delar.iter().flat_map(|x| x.1.iter()).map(|p| p.0.abs()).fold(1.0f32, f32::max); let q = 56.0 / bredd;
+                let guld: Vec<(&str, Vec<(f32, f32)>)> = delar.iter().enumerate().map(|(i, x)| ([f(0), "#c98f22", "#e6ba4a"][i % 3], x.1.iter().map(|p| (p.0 * q, p.1 * q - 33.0)).collect())).collect();
+                let lan: Vec<(&str, &[(f32, f32)])> = guld.iter().map(|x| (x.0, x.1.as_slice())).collect(); mala_svg(&lan, d, r, var); }
         }
         // ── fjärde omgången (2026-12-15): vilda djur ur en kropp, redskap och hushåll ──
         "lejon" => fyrfota(d, r, &valorer(f(0)), Fyrfota { l: 190.0, h: 100.0, man: true, spetsora: false, svans: 3.0, tofs: true, tung: false }, var),

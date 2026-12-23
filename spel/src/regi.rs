@@ -61,7 +61,7 @@ pub enum H {
     /// visas som barn (Jesus tolv år, Luk 2:42); sitter uppe i ett träd tills hen sänks ner (Sackeus, Luk 19:4); en sak på en bestämd plats (krubban)
     Barn(Roll), Uppe(Roll), BarKors(Roll, bool), /// märken på kroppen: 1 = törnekrona (Joh 19:2), 2 = såret i sidan (19:34)
     /// 4 = tunga av eld (Apg 2:3), 8 = huggormen vid handen (28:3), 16 = korgen utefter muren (9:25), 32 = blind (9:8), 64 = på en planka (27:44)
-    Marke(Roll, u8), Avmarke(Roll, u8), Hojd(Roll, f32), Faller(Roll), /// ljus från himlen över någon (Apg 9:3), släcks
+    Marke(Roll, u16), Avmarke(Roll, u16), Hojd(Roll, f32), Faller(Roll), /// ljus från himlen över någon (Apg 9:3), släcks
     Himmelsljus(Option<Roll>), Vind(f32), /// skriftrullen med scenen ur Skriften som texten syftar på, medan versen läses (src/referens.rs)
     Referens(crate::referens::Stalle), Stenar(Roll, Roll), /// båten är ett handelsskepp: 1 för segel, 2 seglen nerfirade, 3 aktern bruten (Apg 27)
     Skepp(u8), Simmar(Roll), /// linneduken med djuren: ner, upp (Apg 10:11, 10:16)

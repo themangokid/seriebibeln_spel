@@ -49,7 +49,7 @@ pub struct Aktor {
     pub vadar: bool, pub dopp: f32, pub firas: f32, /// under vattenytan (m), och målet
     pub under: f32, pub under_mal: f32, /// lindebarnet i famnen
     pub famn: bool, /// bär sitt eller en annans kors på axeln (Luk 23:26)
-    pub korset: bool, pub marke: u8, /// firas fort (faller, Apg 20:9)
+    pub korset: bool, pub marke: u16, /// firas fort (faller, Apg 20:9)
     pub fall: bool, /// platsen hen senast ställdes på (läst för hand): dit kommer hen när hen kommer tillbaka
     pub hem: Option<V3>, /// blickarna (src/blick.rs): vad hen ser på, sedan när, ögonen (−1 bakåt/ner … 1 framåt/upp), huvudet lyft, sidan som syns (0 profil, 1 framifrån, 2 bakifrån)
     pub blick_ny: Option<crate::blick::Blick>, pub blick_t: f32, pub oga: (i8, i8), pub lyft: u8, pub sida: u8, /// väntar med en ny pose (var och en lite olika länge), när hen senast talade, och när hen kom i bild

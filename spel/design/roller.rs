@@ -66,4 +66,7 @@ pub const HAND: &[(&str, &str, &str)] = &[
     ("Fångarna", "Grupp", "man, skägg, grå tunika"), ("Änkorna", "Grupp", "kvinna, gammal, grå tunika"), ("De sjuka", "Grupp", "man, grå tunika"),
     // 1 Mos 19
     ("Lots hustru", "Person", "kvinna, röd tunika"), ("Sodoms män", "Grupp", "man"),
+    // GT:s ställen som breven visar i skriftrullen
+    ("Manasse", "Person", "man, ung, grön tunika, barhuvad"), ("Arons söner", "Grupp", "man, skägg, vit tunika, blå mantel, vit huvudduk"), ("Psalmisten", "Person", "man, skägg, vit tunika, brun mantel"),
+    ("Den rättfärdige", "Person", "man, gammal, skägg, blå tunika, vit mantel"), ("De fattiga", "Grupp", "man, grå tunika"), ("Gomer", "Person", "kvinna, grön tunika, vit huvudduk"), ("Den anklagade", "Person", "man, ung, grå tunika, barhuvad"),
 ];

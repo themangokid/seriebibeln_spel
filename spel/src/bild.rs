@@ -454,8 +454,14 @@ fn rita_himmelsljus(s: &mut String, v: &Varld, k: &Kamera, mangd: f32) {
 /// Det som texten i en handläst scen lägger till ovanpå figurerna: ljuset från himlen, tungorna av eld, korgen vid muren, plankan i vattnet, linneduken
 fn rita_hander(s: &mut String, v: &Varld, k: &Kamera) {
     if !gl_lage_pa() { rita_himmelsljus(s, v, k, 0.3); }
-    for (i, a) in v.aktorer.iter().enumerate().filter(|(_, a)| a.synlig && a.marke & (4 | 16 | 64) > 0) {
+    for (i, a) in v.aktorer.iter().enumerate().filter(|(_, a)| a.synlig && a.marke & (4 | 16 | 64 | 128) > 0) {
         let lang = crate::utseende::langd(&a.ut); let Some((x, y, sc)) = k.proj(a.pos) else { continue }; let lw = kontur(sc); s.push_str(DEL);
+        if a.marke & 128 > 0 { // ansiktet strålar (2 Mos 34:29–35): skenet mjukt kring huvudet och korta strålar; under täckelset bara ett svagt sken
+            let my = y - 1.6 * lang * sc * match a.klipp { crate::rigg::Klipp::SittaMark => 0.6, crate::rigg::Klipp::Knaboja => 0.76, _ => 1.0 }; let st = if a.marke & 256 > 0 { 0.35 } else { 1.0 }; let q = (sc / 4.0).round() * 4.0;
+            if gl_lage_pa() { effekt::ansiktssken(s, x + 0.05 * sc * a.vand, my, sc, st); } else { for (r, o) in [(0.8f32, 0.16f32), (0.56, 0.24), (0.34, 0.34)] { w!(s, r##"<circle r="{}" fill="#fff4c4" opacity="{}" transform="translate({} {})"/>"##, N(r * q), N4(o * st), N(x + 0.05 * sc * a.vand), N(my)); s.push_str(DEL); } }
+            if st == 1.0 { let mut d = String::new(); for j in 0..14 { let v = j as f32 / 14.0 * std::f32::consts::TAU + 0.12; let (r0, r1, b) = (0.3 * q, (if j % 2 == 0 { 0.95 } else { 0.7 }) * q, 0.05); w!(d, "M{} {}L{} {}L{} {}Z", N(r0 * (v - b).cos()), N(r0 * (v - b).sin()), N(r1 * v.cos()), N(r1 * v.sin()), N(r0 * (v + b).cos()), N(r0 * (v + b).sin())); }
+                w!(s, r##"<path d="{d}" fill="#ffe07a" opacity="0.9" transform="translate({} {})"/>"##, N(x + 0.05 * sc * a.vand), N(my)); }
+            s.push_str(DEL); }
         if a.marke & 4 > 0 { // en liten låga som fladdrar strax över huvudet
             let t = (v.tid * 10.0).floor() / 10.0 + i as f32 * 1.7; let topp = y - 1.86 * lang * sc * if matches!(a.klipp, crate::rigg::Klipp::SittaMark) { 0.62 } else if matches!(a.klipp, crate::rigg::Klipp::Knaboja) { 0.78 } else { 1.0 }; let (b, h, d) = (0.075 * sc, (0.26 + 0.05 * (t * 5.0).sin()) * sc, 0.03 * sc * (t * 7.0).sin());
             if gl_lage_pa() { effekt::tunga(s, v, k, x, topp, sc, i); continue; } for (f, m) in [("#f08a24", 1.0f32), ("#ffd75e", 0.62), ("#fff6d8", 0.3)] { w!(s, r##"<path d="M{} {}C{} {} {} {} {} {}C{} {} {} {} {} {}Z" fill="{f}"/>"##, N(x), N(topp), N(x - b * 1.7 * m), N(topp - h * 0.1 * m), N(x - b * 0.8 * m), N(topp - h * 0.55 * m), N(x + d * m), N(topp - h * m), N(x + b * 0.9 * m), N(topp - h * 0.5 * m), N(x + b * 1.7 * m), N(topp - h * 0.1 * m), N(x), N(topp)); } }
