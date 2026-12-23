@@ -123,7 +123,9 @@ impl Gl {
             if fl == [0.0; 6] { if self.fast_bild != n { self.fast_bild = n; self.fast.clear(); } self.fast.insert(nyckel); }
             if !self.rita_kand(nyckel, &mat, n) && self.far_skapa() {
                 let utan: std::borrow::Cow<str> = match egen_transform(d).map(|x| x.1) { Some((b0, b1)) => format!("{b0}{b1}").into(), None => d.into() };
+                #[cfg(not(target_arch = "wasm32"))] let tf = std::time::Instant::now();
                 self.skapa(nyckel, &utan, &mat, skala, n);
+                #[cfg(not(target_arch = "wasm32"))] if std::env::var("TUNGA").is_ok() { let ms = tf.elapsed().as_secs_f32() * 1000.0; if ms > 2.5 { eprintln!("TUNG {ms:.1} ms {} kB skala {skala:.2}: {}", utan.len() / 1024, utan.chars().take(170).collect::<String>()); } }
             }
         }
         // delar som inte ritades den här bildrutan tas bort (en figur som flyttat sig är en ny del)

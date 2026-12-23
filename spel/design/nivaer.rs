@@ -43,7 +43,17 @@ pub const MALLAR: &[Mall] = &[
 ];
 
 /// böcker som inte är berättelse (poesi, profetior i tal, brev): inga nivåer där tills vidare
-pub const INTE: &[&str] = &["JOB", "PSA", "PRO", "ECC", "SNG", "LAM", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD"];
+pub const INTE: &[&str] = &["JOB", "PSA", "PRO", "ECC", "SNG", "LAM", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", /* 2026-12-23: profeternas tal och synerna */ "ISA", "EZK", "HOS", "JOL", "AMO", "OBA", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL", "REV"];
+
+/// passar uppdraget i versen? (2026-12-23, inte evangelierna) Mallen, orden där något av dem måste stå i versen, och orden som inte får stå där:
+/// "samlade" är oftast folk som samlas (ingen korg att bära), "muren" nämns ofta utan att någon bygger, och "fly" i ett tal är inget som händer
+pub const PASSAR: &[(&str, &[&str], &[&str])] = &[
+    ("samla", &["manna", "säd", "ax", "frukt", "ved", "kvistar", "silver", "guld", "smulor", "stenar", "strå", "halm", "vaktlar", "bröd", "druvor", "olja", "örter", "hö", "skörda", "plocka", "byte"], &["samlade sig", "samlades", "samlade folket", "samlade alla", "samlade israel"]),
+    ("bygga", &["bygg", "reste ett altare", "lade grunden", "lade sten"], &["byggde inte"]),
+    ("fly", &["flydde", "rymde"], &["fåglar", "flydde inte"]),
+    ("bära", &[], &["bar honom", "bar henne", "bar fram honom", "döda", "kroppen"]),
+    ("följa", &["följde"], &["följde inte", "herren", "gudar"]),
+];
 
 /// ställen som tagits bort för hand (bok, kapitel, vers) – en rad här räcker, generatorn hoppar över dem
 pub const STRUKNA: &[(&str, u32, u32)] = &[("EXO", 14, 27), ("NUM", 16, 25), ("NUM", 16, 34), /* scenerna är lästa för hand och går inte att spela så */ ("GEN", 19, 26) /* "följ efter" när Lots hustru blir en saltstod */];

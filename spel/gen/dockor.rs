@@ -57,7 +57,9 @@ fn main() -> Result<()> {
         }
     }
     // KLAD målar i ark om 24 motiv, två ark åt gången
-    let lista: Vec<(String, Vec<Form>)> = motiv.into_iter().filter(|m| !m.1.is_empty()).collect(); let ark: Vec<Vec<(String, Vec<Form>)>> = lista.chunks(24).map(|c| c.to_vec()).collect();
+    let lista: Vec<(String, Vec<Form>)> = motiv.into_iter().filter(|m| !m.1.is_empty()).collect(); // figurerna framifrån och bakifrån i egna ark sist: penselns slump följer arket, och de gamla formerna ska bli exakt som förut
+    let ny = |n: &str| ["hf_", "hr_", "tf_", "tr_", "kf_", "ff_"].iter().any(|x| n.starts_with(x)); let (sist, lista): (Vec<_>, Vec<_>) = lista.into_iter().partition(|m| ny(&m.0));
+    let ark: Vec<Vec<(String, Vec<Form>)>> = lista.chunks(24).chain(sist.chunks(24)).map(|c| c.to_vec()).collect();
     let malade: Vec<Vec<drag::Motiv>> = ark.par_iter().enumerate().map(|(i, a)| mala::mala(&format!("ark{i}"), a, dir)).collect::<Result<_>>()?; let malade: Vec<drag::Motiv> = malade.into_iter().flatten().collect();
     let bin = drag::packa(&malade); write("lib/dockor.bin", &bin)?;
     ut += &format!("pub const PERSONER: &[Person] = &[\n{}];\npub const DJUR: &[Djur] = &[\n{}];\npub const SAKER: &[Sak] = &[\n{}];\n", ps.concat(), ds.concat(), ss.concat()); write("src/gen/dockor.rs", &ut)?;

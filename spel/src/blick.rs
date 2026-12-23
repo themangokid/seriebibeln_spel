@@ -62,7 +62,7 @@ impl Spel {
     pub fn blickar(&mut self, dt: f32) {
         if !self.v.generellt { return; }
         for a in 0..self.v.aktorer.len() {
-            { let ak = &self.v.aktorer[a]; if ak.slag != Slag::Person || !ak.synlig || ak.sover { continue; } }
+            { let ak = &self.v.aktorer[a]; if ak.slag != Slag::Person || !ak.synlig || ak.sover { let ak = &mut self.v.aktorer[a]; ak.sida = 0; ak.lyft = 0; ak.oga = (0, 0); continue; } }
             let ny = self.blick(a);
             let ak = &mut self.v.aktorer[a];
             if ny != ak.blick_ny { ak.blick_ny = ny; ak.blick_t = 0.0; } ak.blick_t += dt;
@@ -78,8 +78,9 @@ impl Spel {
                 if dx.abs() > 0.15 { ak.vand = dx.signum(); }
                 // målet rakt bakom eller framför: framsidan, eller ryggen när det är något långt bort man ser på
                 let stadig = matches!(ak.klipp, crate::rigg::Klipp::Sta | crate::rigg::Klipp::Tala | crate::rigg::Klipp::Be | crate::rigg::Klipp::BeLyft | crate::rigg::Klipp::Ge | crate::rigg::Klipp::Bara | crate::rigg::Klipp::Rad);
-                let brant = mal.is_some() && dx.abs() < dz.abs() * 0.8 && dz.abs() > 0.5;
-                ak.sida = if !stadig { 0 } else if brant && dz > 0.0 { 1 } else if brant && dz < -4.0 && !ak.talar { 2 } else { 0 };
+                // (gränsen är lite vidare för den som redan står så, annars kunde hen fladdra mellan två sidor); den som ser upp mot himlen: var och en olika
+                let nu = if ak.sida > 0 { 1.25 } else { 1.0 }; let f = dx.abs() < dz * 1.5 * nu && dz > 0.45 / nu; let r = dx.abs() < -dz * 1.0 * nu && dz < -1.4 / nu && !ak.talar;
+                ak.sida = if !stadig { 0 } else if matches!(ny, Some(Blick::Upp)) || ny.is_none() { (egen(a, 5) < 0.5) as u8 } else if f { 1 } else if r { 2 } else { 0 };
             }
             if gar { ak.sida = 0; }
         }

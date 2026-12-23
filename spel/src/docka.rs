@@ -80,10 +80,12 @@ pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f3
     // kjolen: midjan följer bålen, fållen de två benen
     let tv = (-bal.1, bal.0); let (mf, mb) = ((l.hoft.0 + tv.0 * 13.0, l.hoft.1 + tv.1 * 13.0), (l.hoft.0 - tv.0 * 13.0, l.hoft.1 - tv.1 * 13.0)); let fall = |i: usize| lerp(l.knä[i], l.fotled[i], 0.72);
     let (fa, fb) = if fall(0).0 > fall(1).0 { (fall(0), fall(1)) } else { (fall(1), fall(0)) }; let (hf, hb) = ((fa.0 + 10.0, fa.1), (fb.0 - 10.0, fb.1)); let kn = { let (a, c) = (l.knä[0], l.knä[1]); if a.0 > c.0 { (a, c) } else { (c, a) } }; let (kf, kb) = ((kn.0 .0 + 11.5, kn.0 .1), (kn.1 .0 - 11.5, kn.1 .1));
+    // ligger på rygg: samma bredder, men tvärs över kroppen
+    let rygg = pose.rot > 30.0; let (hf, hb, kf, kb) = if rygg { let t = |q: (f32, f32), w: f32| (q.0 + tv.0 * w, q.1 + tv.1 * w); let (h, n) = (lerp(fa, fb, 0.5), lerp(kn.0, kn.1, 0.5)); (t(h, 14.0), t(h, -13.0), t(n, 13.5), t(n, -12.5)) } else { (hf, hb, kf, kb) };
     // sitter eller knäböjer: smalbenet viker bakåt, kjolen går i en båge över knäna
     b.bojd(&format!("k_{}_{}", p.drakt, p.accent), PCM, &|px, py| { let (u, t) = ((px + 15.0) / 30.0, (py / 60.0).clamp(-0.06, 1.04)); let kv = |a: (f32, f32), c: (f32, f32), e: (f32, f32)| { let g = 1.0 - t; let c = ((c.0 - (a.0 + e.0) * 0.25) * 2.0, (c.1 - (a.1 + e.1) * 0.25) * 2.0); (g * g * a.0 + 2.0 * g * t * c.0 + t * t * e.0, g * g * a.1 + 2.0 * g * t * c.1 + t * t * e.1) }; lerp(kv(mb, kb, hb), kv(mf, kf, hf), u) });
     b.del(&format!("t_{}", p.id), l.hoft, bal, ett);
-    b.vinkel(&format!("n_{}", p.accent), (l.hoft.0 + tv.0 * -9.0, l.hoft.1 + tv.1 * -9.0), -slap * 1.5 + (tid * 1.7).sin() * 2.0, ett);
+    if !rygg { b.vinkel(&format!("n_{}", p.accent), (l.hoft.0 + tv.0 * -9.0, l.hoft.1 + tv.1 * -9.0), -slap * 1.5 + (tid * 1.7).sin() * 2.0, ett); }
     // halsen
     { let n = lerp(l.nacke, l.huvud, 0.55); let (p0, p1) = ((b.x + (l.nacke.0 - bal.0 * -3.0) * k * vand, b.y - (l.nacke.1 - 3.0) * k), (b.x + n.0 * k * vand, b.y - n.1 * k)); w!(b.s, r##"<path d="M{} {}L{} {}" stroke="{KONTUR}" stroke-width="{}" stroke-linecap="round"/><path d="M{} {}L{} {}" stroke="{}" stroke-width="{}" stroke-linecap="round"/>"##, N(p0.0), N(p0.1), N(p1.0), N(p1.1), N(8.6 * k + lw * 1.6), N(p0.0), N(p0.1), N(p1.0), N(p1.1), hex(p.hud), N(8.6 * k)); }
     if p.bak { b.del(&format!("b_{}", p.id), l.huvud, lerp(hd, (0.0, -1.0), 0.35), ett); }

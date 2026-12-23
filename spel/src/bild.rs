@@ -312,7 +312,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     }
     rita_hander(&mut s, v, k);
     // ---- kända personer: en mindre, ljus pil och namnet ovanför (Jesu pil är större och gyllene) ----
-    for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn)) {
+    for a in v.aktorer.iter().filter(|a| a.synlig && a.slag == Slag::Person && a.sjunker == 0.0 && a.stiger == 0.0 && crate::regi::kand_person(&a.namn) && skylt_syns(v, a)) {
         if let Some((x, y, sc)) = k.proj(v3(a.pos.x, a.pos.y - crate::dop::djup(a) + 1.98 * crate::utseende::langd(&a.ut).max(1.0), a.pos.z)) {
             let r = (0.09 * sc).clamp(3.0, 11.0);
             w!(s, r##"<path d="M{} {}L{} {}L{} {}Z" fill="#ece6d6" stroke="{KONTUR}" stroke-width="{}" stroke-linejoin="round"/>"##, N(x - r), N(y - r * 1.2), N(x + r), N(y - r * 1.2), N(x), N(y), N((r * 0.15).clamp(0.8, 2.0)));
@@ -415,7 +415,7 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 && !a.svavar {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         // (2026-12-09) en egen del kring (0, 0), flyttad: samma skugga när figuren eller kameran rör sig (WebGL sparar formen)
-        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(0.5 * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
+        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(skuggbredd(v, a) * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
     }
     if a.besatt > 0.05 { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#1a0e14" opacity="{}"/>"##, N(x), N(y - 0.9 * sc), N(0.5 * sc), N(0.98 * sc), N(a.besatt * 0.18)); }
     let klipp = if a.sjunker > 0.0 { w!(s, r#"<g opacity="{}">"#, N((1.0 - a.sjunker / 3.0).max(0.0))); true } else { false };
@@ -598,6 +598,13 @@ fn textrader(s: &mut String, rader: &[String], visat: usize, x: f32, y0: f32, fs
     }
     s.push_str("</g>");
 }
+/// skuggans halva bredd i meter: längs hela kroppen när man ligger (inte evangelierna)
+fn skuggbredd(v: &Varld, a: &Aktor) -> f32 { if v.generellt && matches!(a.klipp, rigg::Klipp::Ligga | rigg::Klipp::Sova | rigg::Klipp::LiggaMage) { 0.95 } else { 0.5 } }
+/// textrutans plats och mått utan att rita den (bubblornas placering)
+pub fn textruta_matt(text: &str, w: f32, h: f32) -> (f32, f32, f32, f32) { thread_local! { static M: std::cell::RefCell<(String, f32, f32, (f32, f32, f32, f32))> = Default::default(); } if text.is_empty() { return (10.0, 10.0, 0.0, 0.0); }
+    M.with(|m| { let mut m = m.borrow_mut(); let ts = textskala(); if m.0 != text || m.1 != w * ts || m.2 != h { let (r, fs) = rader_som_ryms(text, (w * 0.62 * ts.sqrt()).min(w * 0.9), (h * 0.3 * ts).min(h * 0.5), (w * 0.021).clamp(13.0, 22.0) * ts); let tw = r.iter().map(|x| serieverk::text::bredd(x, fs)).fold(0.0, f32::max); *m = (text.to_string(), w * ts, h, (10.0, 10.0, tw + fs * 1.4, r.len() as f32 * fs * 1.2 + fs * 0.8)); } m.3 }) }
+/// namnskylten (2026-12-23, inte evangelierna): när personen först syns i scenen, när hen talar och när namnet byts – annars inte
+fn skylt_syns(v: &Varld, a: &Aktor) -> bool { !v.generellt || a.talar || a.sedd >= 0.0 && v.tid - a.sedd < 4.5 || a.talade > 0.0 && v.tid - a.talade < 1.5 || v.skyltar.get(&a.namn).map_or(false, |s| (0.0..5.0).contains(&(v.tid - s.byt_t))) }
 fn rita_textruta(s: &mut String, r: &Textruta, w: f32, h: f32) -> Option<(f32, f32, f32, f32)> {
     if r.text.is_empty() { return None; }
     // större text får mer av bilden: bredare och högre ruta, men aldrig mer än 90 % av bredden och halva höjden
@@ -1297,7 +1304,7 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && !a.svavar {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) {
-            let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(0.5 * sc_q), N(0.13 * sc_q));
+            let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(skuggbredd(v, a) * sc_q), N(0.13 * sc_q));
             let nyckel = crate::webgl::post_nyckel(crate::webgl::hash_bytes(text.as_bytes(), crate::webgl::id_hash()), &[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
             let har = crate::webgl::har(nyckel);
             poster_mut().push(Post { nyckel, mat: [f, 0.0, 0.0, f, gx, gy_], text: if har { None } else { Some(text) }, streck: None });

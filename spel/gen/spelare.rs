@@ -139,7 +139,7 @@ let laddare: js::Tokens = quote! {
         var kapval = document.getElementById("kapitel");
         function fyll_kapitel() { kapval.innerHTML = ""; for (var i = 1; i <= ex.kapitel_antal(); i++) { var o = document.createElement("option"); o.value = i; o.textContent = "Kapitel " + i; kapval.appendChild(o); } }
         fyll_kapitel();
-        var till = null; var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
+        var nu_bok = ""; var senast_stalle = ""; var spara_stalle = function () {}; var till = null; var laddning = 0; // den senast valda boken gäller, också om en större bok packas upp långsammare
         function packa_upp(bok, data, nr) {
             var bin = atob(data); var b = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) { b[i] = bin.charCodeAt(i); }
@@ -152,7 +152,7 @@ let laddare: js::Tokens = quote! {
                 var n = ex.ladda();
                 if (n == 0) { status.textContent = "Kunde inte läsa " + bok; return; }
                 // inställningen "Spela av sig själv" gäller när boken är laddad, inte när man klickar
-                fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } spela(auto);
+                nu_bok = bok; fyll_kapitel(); kapval.value = 1; if (till) { ex.ga_till(till[0], till[1]); kapval.value = till[0]; till = null; } spela(auto);
             });
         }
         function ladda_bok(bok) {
@@ -213,9 +213,15 @@ let laddare: js::Tokens = quote! {
         document.querySelectorAll(".titelval button").forEach(function (b) { b.disabled = false; });
         document.getElementById("t_laddar").textContent = "Klart att spela";
         knapp("t_borja", function () { oppna_bok("MRK"); });
+        // fortsätt där du slutade (2026-12-23): boken, kapitlet och versen sparas i webbläsaren medan man spelar
+        function sparat_stalle() { try { var s = (localStorage.getItem("stalle") || "").split("|"); return s.length == 4 && document.getElementById("manus-" + s[0]) ? s : null; } catch (x) { return null; } }
+        function fortsatt_visa() { var s = sparat_stalle(); var b = document.getElementById("t_fortsatt"); b.style.display = s ? "" : "none"; if (s) { b.textContent = "▶  Fortsätt: " + s[3]; document.getElementById("t_borja").classList.remove("huvud"); } }
+        knapp("t_fortsatt", function () { var s = sparat_stalle(); if (s) { till = [parseInt(s[1]), parseInt(s[2])]; oppna_bok(s[0]); } });
+        spara_stalle = function (namn) { if (!nu_bok || titel_pa()) { return; } var v = nu_bok + "|" + ex.kapitel_nu() + "|" + ex.vers_nu() + "|" + namn; if (v != senast_stalle) { senast_stalle = v; try { localStorage.setItem("stalle", v); } catch (x) {} } };
+        fortsatt_visa();
         document.querySelectorAll("#meny button[data-bok], #meny button[data-effekt], #meny button[data-bana], #ovning, #ovning_klattra").forEach(function (b) { b.addEventListener("click", titel_bort); });
         knapp("t_bok", function () { titel_bort(); meny.style.display = "flex"; });
-        knapp("m_titel", function () { meny.style.display = "none"; spela(false); titel.classList.remove("borta"); titel.style.display = "flex"; });
+        knapp("m_titel", function () { meny.style.display = "none"; spela(false); fortsatt_visa(); titel.classList.remove("borta"); titel.style.display = "flex"; });
         ["t_install", "m_install", "mer_install"].forEach(function (id) { knapp(id, function () { visa_panel("install"); }); });
         ["t_hjalp", "m_hjalp"].forEach(function (id) { knapp(id, function () { visa_panel("hjalp"); }); });
         knapp("t_om", function () { visa_panel("om"); });
@@ -427,6 +433,14 @@ let laddare: js::Tokens = quote! {
         knapp("staende", function () { document.body.classList.add("staende"); });
         // vrids skärmen: släpp allt (ett finger som var nere när bilden vreds får inte fastna)
         window.addEventListener("orientationchange", function () { slapp_alla(); pek_satt(0, 0); spak = null; spakbas.style.display = "none"; fingrar = {}; kf = {}; });
+        var hk = { i: 0, mell: [], takt: 0, antal: 0, sena: 0, rad: [], start: performance.now() };
+        knapp("i_hack", function () {
+            var r = ["Seriebibelspelet, hacklogg", navigator.userAgent, "fönster " + innerWidth + "x" + innerHeight + " x" + devicePixelRatio + ", skärmens takt " + hk.takt.toFixed(2) + " ms, bildrutor " + hk.antal + ", sena " + hk.sena, "sekund · vers · ms mellan bilderna · spelet ms · ritningen ms"];
+            hk.rad.forEach(function (x) { r.push(x[0] + " · " + x[1] + " · " + x[2].toFixed(1) + " · " + x[3].toFixed(1) + " · " + x[4].toFixed(1)); });
+            var s = r.join("\n"); var b = document.getElementById("i_hack"); function klart() { b.textContent = "kopierad (" + hk.sena + ")"; }
+            function reserv() { var a = document.createElement("textarea"); a.value = s; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); klart(); }
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(s).then(klart, reserv); } else { reserv(); }
+        });
         var forra_t = performance.now(); var n = 0;
         // mätaren (F visar den): bildrutor per sekund, tid i spelet (wasm) och i webbläsarens ritning, sidans storlek
         var matt = { n: 0, wasm: 0, dom: 0, kb: 0, lager: 0, delar: 0, per: [0, 0, 0, 0], start: performance.now(), fonster: [] }; window.matning = matt;
@@ -450,10 +464,14 @@ let laddare: js::Tokens = quote! {
             // uppdatering, vilken frekvens skärmen än har (60, 144 …); "tyngsta arbete":
             // det längsta som spelet + ritningen tog i en bildruta. Är tyngsta arbete litet men sena många ligger tiden
             // utanför vår kod (webbläsarens målning, skräpsamling, andra flikar).
+            // hackloggen (2026-12-23): varje bildruta som kom mer än 1,5 gånger skärmens takt för sent, med vers och vad som tog tid.
+            // Takten (medianen) räknas om varannan sekund; dolda flikar och de första sekunderna räknas inte
+            if (matt.t0) { var gick = t - matt.t0; hk.mell[hk.i % 288] = gick; hk.i = hk.i + 1; if (hk.i % 288 == 0) { var ord = hk.mell.slice().sort(function (a, b) { return a - b; }); hk.takt = ord[144]; } if (hk.takt > 0 && !titel_pa() && document.visibilityState == "visible") { hk.antal = hk.antal + 1; if (gick > hk.takt * 1.5 && gick < 1000) { hk.sena = hk.sena + 1; if (hk.rad.length >= 400) { hk.rad.shift(); } hk.rad.push([Math.round((t - hk.start) / 100) / 10, nu_bok + " " + ex.kapitel_nu() + ":" + ex.vers_nu(), gick, matt.w0, matt.d0]); } } }
+            matt.t0 = t; matt.w0 = t1 - t0; matt.d0 = t2 - t1;
             matt.fonster.push([t, t1 - t0, t2 - t1]); while (matt.fonster.length > 0 && t - matt.fonster[0][0] > 1000) { matt.fonster.shift(); }
             if (matt.n % 15 == 0 && fps.style.display != "none") { var f = matt.fonster; var nf = f.length; var w = 0, d = 0, varst = 0, sena = 0, arbmax = 0; var mellan = []; for (var i = 1; i < nf; i++) { mellan.push(f[i][0] - f[i - 1][0]); } mellan.sort(function (a, b) { return a - b; }); var takt = mellan.length > 0 ? mellan[Math.floor(mellan.length / 2)] : 16.7; for (var i = 0; i < nf; i++) { w = w + f[i][1]; d = d + f[i][2]; arbmax = Math.max(arbmax, f[i][1] + f[i][2]); if (i > 0) { var dt_b = f[i][0] - f[i - 1][0]; varst = Math.max(varst, dt_b); if (dt_b > takt * 1.5) { sena = sena + 1; } } } var sek = nf > 1 ? (f[nf - 1][0] - f[0][0]) / 1000 : 1; fps.textContent = Math.round((nf - 1) / Math.max(sek, 0.001)) + " bilder/s · sena " + sena + " · sämsta " + varst.toFixed(1) + " ms · tyngsta arbete " + arbmax.toFixed(1) + " ms · spelet " + (w / Math.max(nf, 1)).toFixed(1) + " ms · ritning " + (d / Math.max(nf, 1)).toFixed(1) + " ms · " + Math.round(matt.kb) + " kB"; }
             n = n + 1;
-            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + (document.body.classList.contains("pek") ? $(quoted(hjalp_pek.as_str())) : $(quoted(hjalp.as_str()))) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; }
+            if (n % 10 == 0) { red_uppdatera(); bana = ex.ar_bana() == 1; ex.info(); var d = text().split("\t"); kapval.value = ex.kapitel_nu(); var takt = d[1].split("/"); var sist = takt[0] == takt[1]; status.textContent = bana ? d[0] + "  ·  " + (document.body.classList.contains("pek") ? $(quoted(hjalp_pek.as_str())) : $(quoted(hjalp.as_str()))) : d[0] + "  ·  takt " + d[1] + (d[2] ? (sist ? "  ·  slut på boken – välj nästa bok i menyn" : "  ·  klar – tryck Nästa") : ""); valt.textContent = d[3]; ratt.textContent = d[4] || ""; if (n % 60 == 0 && !bana) { spara_stalle(d[0]); } }
             requestAnimationFrame(bild);
         }
         requestAnimationFrame(bild);
@@ -622,6 +640,7 @@ let sida = html! {
                     h1 { "Seriebibelspelet" }
                     p class="undertitel" { "Varje vers ordagrant ur Svenska Reformationsbibeln" }
                     nav class="titelval" {
+                        button id="t_fortsatt" class="huvud" style="display:none" disabled { "▶  Fortsätt där du slutade" }
                         button id="t_borja" class="huvud" disabled { "▶  Börja med Markus" }
                         button id="t_bok" disabled { "📖  Välj bok" }
                         button id="t_install" { "⚙  Inställningar" }
@@ -642,6 +661,7 @@ let sida = html! {
                     div class="rad" { span { "Oskärpa i bakgrunden (B)" } button id="i_osk" { "på" } }
                     div class="rad" { span { "KLAD-målade figurer i filmen" } button id="i_klad" { "på" } }
                     div class="rad" { span { "Visa bildtakt (F)" } button id="i_fps" { "av" } }
+                    div class="rad" { span { "Hackloggen: var bilden hackade" } button id="i_hack" { "kopiera" } }
                     div class="rad" { span { "Helskärm" } button id="i_hel" { "⛶" } }
                     p class="not" { "Inställningarna sparas i webbläsaren." }
                 }

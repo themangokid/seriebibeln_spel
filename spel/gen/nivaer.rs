@@ -13,6 +13,7 @@ for l in verser.lines() {
     // första mallen vars ord står i versen (ordbörjan: tecknet före är inte en bokstav)
     let hit = MALLAR.iter().enumerate().filter(|(_, m)| m.kapitel.is_empty() || m.kapitel.iter().any(|(b, kk)| *b == bok && *kk == k)).find_map(|(i, m)| m.ord.iter().find(|o| text.match_indices(*o).any(|(p, _)| p == 0 || !text[..p].chars().last().map(|ch| ch.is_alphabetic()).unwrap_or(false))).map(|o| (i, o.to_string())));
     let Some((i, ord)) = hit else { continue };
+    if !["MAT", "MRK", "LUK", "JHN"].contains(&c[0]) && PASSAR.iter().any(|p| p.0 == MALLAR[i].namn && (!p.1.is_empty() && !p.1.iter().any(|o| text.contains(o)) || p.2.iter().any(|o| text.contains(o)))) { continue; }
     if STRUKNA.iter().any(|s| s.0 == bok && s.1 == k && s.2 == v) { continue; }
     if let Some(&(sk, sv)) = senast.get(&(bok.clone(), i)) { if sk == k && v < sv + AVSTAND { continue; } }
     senast.insert((bok.clone(), i), (k, v));

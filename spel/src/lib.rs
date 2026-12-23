@@ -549,9 +549,16 @@ impl Spel {
         self.niva_steg(dt);
         for f in self.v.foremal.iter_mut() { if let Some(a) = f.2 { let ak = &self.v.aktorer[a]; f.0 = v3(ak.pos.x + 0.35 * ak.vand, ak.pos.y + 0.95, ak.pos.z + 0.05); } }
         // spelet går av sig självt: takten stannar kvar 2,2 s efter att allt visats, längre när det som händer är svårt
-        if self.spelar && self.klar() && self.niva.as_ref().map(|n| n.klar).unwrap_or(self.niva_vantar.is_none()) && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) { self.nasta(); }
+        if self.spelar && self.klar() && self.niva.as_ref().map(|n| n.klar).unwrap_or(self.niva_vantar.is_none()) && self.klar_t > 2.2 + regi::dramatik(&self.takter[self.k]) && (!self.v.generellt || self.klar_t > 14.0 || self.handelsen_klar()) { self.nasta(); }
     }
 
+    /// versen väntar på det som händer (2026-12-23): ingen är på väg någonstans i bild, och ingen effekt håller på att börja eller sluta.
+    /// Den som fastnat står stilla och räknas inte; den man själv styr räknas aldrig. Högst 14 s (steg)
+    pub fn handelsen_klar(&self) -> bool {
+        !self.v.aktorer.iter().enumerate().any(|(i, a)| a.synlig && i != self.styrd && !(i == self.valt && !matches!(a.mal, Mal::Riktning(_))) && a.vel.plan().len() > 0.35 && !a.framme && !matches!(a.mal, Mal::Ingen) && a.pos.x > self.v.syns_x.0 && a.pos.x < self.v.syns_x.1)
+            && !self.v.aktorer.iter().any(|a| a.synlig && (a.stiger > 0.0 || a.sjunker > 0.0 && a.vel.len() > 0.2))
+            && !self.v.fx.pagar()
+    }
     /// Kameran ramar in det som händer: talaren och den som lyssnar, eller handlingens aktörer (död zon + utjämning)
     pub fn kamera(&mut self, dt: f32) {
         if self.v.dockscen.is_some() { if let Some(m) = self.zoom_mal { self.zoom += (m - self.zoom) * (1.0 - (-dt / 0.09).exp()); if (self.zoom / m - 1.0).abs() < 0.003 { self.zoom = m; self.zoom_mal = None; } } self.dock_kamera(); return; }
@@ -745,19 +752,25 @@ impl Spel {
         let (w, h) = (self.kam.w, self.kam.h);
         let huvuden: Vec<(f32, f32, f32)> = (0..self.v.aktorer.len()).filter(|&i| self.v.aktorer[i].synlig && self.v.aktorer[i].slag == Slag::Person).filter_map(|i| self.huvud(i)).collect();
         let mut ut = vec![];
-        let mut tagna: Vec<(f32, f32, f32, f32)> = vec![(10.0, 10.0, w * 0.64, if self.ruta.is_empty() { 0.0 } else { h * 0.16 })];
+        // utom i evangelierna (2026-12-23): textrutans verkliga mått, och en bubbla täcker aldrig ett ansikte eller det som händer
+        let gen = self.v.generellt; let kost = if gen { 60.0 } else { 6.0 };
+        let mut tagna: Vec<(f32, f32, f32, f32)> = vec![if gen { bild::textruta_matt(&self.ruta, w, h) } else { (10.0, 10.0, w * 0.64, if self.ruta.is_empty() { 0.0 } else { h * 0.16 }) }];
+        let antal = huvuden.len(); let topp = huvuden.iter().map(|q| q.1 - q.2 * 1.8).fold(h * 0.45, f32::min); let mut huvuden = huvuden; if gen { if let Some((x, y, sc)) = effekt::blickpunkt(&self.v).and_then(|p| self.kam.proj(p)) { huvuden.push((x, y, (1.1 * sc).min(h * 0.14))); } }
         for (bi, b) in self.bubblor.iter_mut().enumerate() {
             let (bw, bh, _, _) = bild::bubbla_matt(&b.text, w, h);
             // röst utan kropp: "huvudet" är en punkt ovanför bildens mitt, och bubblan får ingen svans
             let hd = match b.vem { Some(v) => match huvud_av(&self.v, &self.kam, v) { Some(x) => Some(x), None => continue }, None => None };
             let (hx, hy, hr) = hd.unwrap_or((w / 2.0, h * 0.24, 0.0));
             let kand = [(hx - bw * 0.85, hy - hr * 1.6 - bh), (hx - bw / 2.0, hy - hr * 1.8 - bh), (hx - bw * 0.15, hy - hr * 1.6 - bh), (hx - hr * 1.6 - bw, hy - bh / 2.0), (hx + hr * 1.6, hy - bh / 2.0), (hx - bw / 2.0, hy + hr * 1.8)];
+            let mut kand = kand.to_vec();
+            if gen { for dy in [0.5f32, 1.0, 1.7] { for dx in [-1.3f32, -0.85, -0.5, -0.15, 0.3] { kand.push((hx + bw * dx, hy - hr * 1.6 - bh - bh * dy * 0.6)); } } for dy in [-0.9f32, 0.2, 0.8] { kand.push((hx - hr * 1.8 - bw, hy + bh * dy)); kand.push((hx + hr * 1.8, hy + bh * dy)); } for dx in [-1.0f32, 0.0] { kand.push((hx + bw * dx, hy + hr * 7.0)); } /* i himlen, ovanför alla huvuden */ for dx in [-0.85f32, -0.5, -0.15] { kand.insert(3, (hx + bw * dx, topp - bh - h * 0.03)); } }
             let mut bast = (f32::MAX, kand[0]);
             for (ki, (x, y)) in kand.iter().enumerate() {
                 let (cx, cy) = (x.clamp(4.0, w - bw - 4.0), y.clamp(4.0, h - bh - 4.0));
                 let mut c = ((cx - x).abs() + (cy - y).abs()) * 3.0 + ki as f32 * 8.0;
-                for (ox, oy, or) in &huvuden { let ov = overlapp((cx, cy, bw, bh), (ox - or, oy - or, or * 2.0, or * 2.0)); c += ov * 6.0; }
-                for t in &tagna { c += overlapp((cx, cy, bw, bh), *t) * 4.0; }
+                for (ox, oy, or) in &huvuden { let ov = overlapp((cx, cy, bw, bh), (ox - or, oy - or, or * 2.0, or * 2.0)); c += ov * kost; }
+                if gen { for (oi, (ox, oy, or)) in huvuden.iter().enumerate() { if oi < antal { c += overlapp((cx, cy, bw, bh), (ox - or * 1.4, oy + or, or * 2.8, or * 9.0)) * 9.0; } } }
+                for t in &tagna { c += overlapp((cx, cy, bw, bh), *t) * if gen { 20.0 } else { 4.0 }; }
                 if !b.ny { c += ((cx - b.lage.0).abs() + (cy - b.lage.1).abs()) * 0.6; }
                 if c < bast.0 { bast = (c, (cx, cy)); }
             }
@@ -772,6 +785,9 @@ impl Spel {
 
     /// ritar en bild (SVG utan omslag) och lägger den i `ut`
     /// bara bubblornas placering, utan att bygga bilden (proven behöver lägen och bubblor, inte SVG)
+    pub fn huvuden(&self) -> Vec<(f32, f32, f32)> { (0..self.v.aktorer.len()).filter(|&i| self.v.aktorer[i].synlig && self.v.aktorer[i].slag == Slag::Person).filter_map(|i| self.huvud(i)).collect() }
+    pub fn placerade(&mut self) -> Vec<Bubbla> { self.placera_bubblor(0.0) }
+    pub fn ruta_text(&self) -> &str { &self.ruta }
     pub fn bara_bubblor(&mut self, dt: f32) { let _ = self.placera_bubblor(dt); }
     /// bilden som vanlig SVG (flyttade delar i <g transform>), för allt som sparar den
     pub fn rita_platt(&mut self, dt: f32) -> String { bild::platt(self.rita(dt)) }
@@ -962,6 +978,8 @@ fn satt_text(s: String) { unsafe { TEXT = s; } }
 /// till en vers (menyn "Effekterna i scenerna", sidans ?vers=K:V); finns inte versen: den närmast före
 #[no_mangle] pub extern "C" fn ga_till(kap: u32, vers: u32) { let s = spel(); if let Some(i) = s.takter.iter().rposition(|t| (t.kap as u32, t.vers as u32) <= (kap, vers)) { s.hoppa(i); } }
 #[no_mangle] pub extern "C" fn kapitel_antal() -> u32 { spel().takter.iter().map(|t| t.kap).max().unwrap_or(1) }
+/// versen man är på, för "Fortsätt där du slutade"
+#[no_mangle] pub extern "C" fn vers_nu() -> u32 { let s = spel(); s.takter[s.k].vers as u32 }
 #[no_mangle] pub extern "C" fn kapitel_nu() -> u32 { let s = spel(); s.takter[s.k].kap }
 // kartan (src/karta.rs): sidan skickar musen, spelet ritar kartan som SVG-text
 static mut KARTA: Option<karta::Vy> = None;
@@ -1127,6 +1145,9 @@ impl Spel {
 
 /// bildrutans text (nativt prov)
 #[allow(static_mut_refs)]
+/// prov: spela det här spelet som sidan gör
+pub fn satt_spel(s: Spel) { unsafe { SPEL = Some(s); } }
+pub fn spel_rs() -> &'static mut Spel { spel() }
 pub fn text_rs() -> String { unsafe { TEXT.clone() } }
 
 /// nativt prov: bildens text i SVG-läget för samma läge (utan att spelet går framåt)

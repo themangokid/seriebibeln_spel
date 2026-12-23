@@ -154,3 +154,9 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 - Hur de ritas: `spel/src/effekt.rs` och skuggarna i `spel/gen/effekt_skuggor.rs` (modul till `gen/spelare_webgl.rs`).
 - Bilder ur de riktiga scenerna och alla KLAD-scener i Chrome: `rx dev/effekt_bild.rs [SEK] BOK:K:V …`.
 - Musen, siktet, zoomen och himlen efter en nattscen, med riktiga musknappar i Chrome: `rx dev/mus_prov.rs`.
+
+### Prov för de generella sakerna (2026-12-23)
+- `examples/blick_prov.rs [BOK…]` – ser talaren och den tilltalade på varandra?
+- `examples/hack_prov.rs BOK [K:V] [SEK]` – arbetet per bildruta vid 144 bilder/s, de värsta med vers
+- `examples/evlik.rs` – kontrollsummor av evangelierna; diffas mellan två grenar (ska vara lika)
+- `rx dev/ark.rs BOK` (`examples/ark.rs`) – granskningsark med alla scener, röd ram där något är fel → `ut/granskning/ark-BOK-N.png`

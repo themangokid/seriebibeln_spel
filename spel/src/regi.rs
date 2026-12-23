@@ -1174,11 +1174,22 @@ pub fn bara_rost(vem: &str, kap: u32, vers: u32) -> bool { BOK_NU.with(|b| { let
 /// En ny händelse (gen/handelser.rs) med helt andra namngivna personer än scenen hittills är en ny scen, också när platsen är av samma
 /// sort (Apg 9:1: Saul på väg till Damaskus, inte Filippus stad; 2026-12-22).
 fn nya_handelser(bok: &str, takter: &mut [Takt]) {
+    // övergrepp och samliv visas aldrig: i de verserna gör ingen något, de står bara där före och efter (2026-12-23, inte evangelierna)
+    if !evangelium(bok) { const TYST: &[&str] = &["låg med", "låg hos", "lade sig med", "lade sig hos", "ligga med", "ligga hos", "lägg dig med", "gick in till henne", "gå in till henne", "kände sin hustru", "kränkte", "våldförde"];
+        for t in takter.iter_mut().filter(|t| t.hand.is_none()) { let l = t.delar.iter().map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" "); if TYST.iter().any(|x| l.contains(x)) { t.handlingar.retain(|h| matches!(h, H::Plats(_) | H::Paus(_))); } } }
     let personer = |t: &Takt| -> Vec<Roll> { let l: String = t.delar.iter().filter(|d| !d.tal).map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" "); let o: Vec<&str> = l.split(|c: char| !(c.is_alphanumeric() || c == '-')).filter(|w| !w.is_empty()).collect();
         let mut v: Vec<Roll> = namn_i_sats(&o, &t.namn).into_iter().map(|x| genom_namn(x.2, &t.namn)).collect(); v.extend(t.delar.iter().filter(|d| d.tal).filter_map(|d| Roll::ur_namn(&d.vem)).filter(|r| !r.grupp())); v };
-    let mut plats: Option<Plats> = None; let mut sedda: Vec<Roll> = vec![];
+    let mut plats: Option<Plats> = None; let mut sedda: Vec<Roll> = vec![]; let utom_ev = !evangelium(bok); let mut borjan = 0usize;
+    // texten går vidare (2026-12-23, inte evangelierna): ny händelse, nytt kapitel eller någon ger sig av, och minst två av dem som varit med
+    // nämns inte längre – då är det en ny scen utan dem (1 Mos 28:10: Jakob är ensam, Isak och Rebecka är kvar hemma)
+    const GAR: &[&str] = &["gav sig", "gick ut från", "begav sig", "drog ut", "drog bort", "drog upp", "drog ner", "drog vidare", "reste till", "flydde", "lämnade", "vände tillbaka", "en tid därefter", "efter dessa händelser", "någon tid"];
     for j in 0..takter.len() {
-        if let Some(H::Plats(p)) = takter[j].handlingar.first() { plats = Some(*p); sedda.clear(); }
+        if let Some(H::Plats(p)) = takter[j].handlingar.first() { plats = Some(*p); sedda.clear(); borjan = j; }
+        else if utom_ev && takter[j].hand.is_none() && j >= borjan + 3 && plats.is_some() && (takter[j].kap != takter[j - 1].kap || crate::gen::handelser::borjar(bok, takter[j].kap, takter[j].vers) || { let l = takter[j].delar.iter().filter(|d| !d.tal).map(|d| d.text.to_lowercase()).collect::<Vec<_>>().join(" "); GAR.iter().any(|g| l.contains(g)) }) && {
+            let nya: Vec<Roll> = takter[j..].iter().enumerate().take_while(|(i, t)| *i < 9 && (*i == 0 || !matches!(t.handlingar.first(), Some(H::Plats(_))))).flat_map(|(_, t)| personer(t)).collect();
+            let mut borta: Vec<Roll> = vec![]; for r in &sedda { if !nya.contains(r) && !borta.contains(r) { borta.push(*r); } } !nya.is_empty() && borta.len() >= 2 } {
+            takter[j].handlingar.insert(0, H::Plats(plats.unwrap())); if takter[j].plats_kvitto.is_none() { takter[j].plats_kvitto = Some(('D', "texten går vidare med andra personer")); } sedda.clear(); borjan = j;
+        }
         else if !sedda.is_empty() && crate::gen::handelser::borjar(bok, takter[j].kap, takter[j].vers) {
             // de som är med i händelsens första verser
             let kap = takter[j].kap; let nya: Vec<Roll> = takter[j..].iter().take_while(|t| t.kap == kap).take(4).flat_map(|t| personer(t)).collect();
@@ -1370,10 +1381,12 @@ fn representera(takter: &[Takt], k: usize, ut: &mut Vec<Roll>) {
     if !evangelium(&bok) && !gammal {
         let stod = |r: &Roll| handlar.contains(r) || r.info().alias.iter().any(|a| { let aw: Vec<&str> = a.split_whitespace().collect(); !aw.is_empty() && ord.windows(aw.len()).any(|w| w == aw.as_slice()) }) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && (d.vem == r.info().namn || rost(&d.vem) == *r || d.vem.contains(r.info().namn))) || t.med.iter().flatten().any(|m| m == r) || t.namn.iter().any(|n| n.1 == r.info().namn));
         // folkmassan: ordet ska stå i berättelsen, eller folket talar
-        const FOLK: &[&str] = &["folket", "folkskaran", "folkskaror", "folkmassan", "folkmassa", "folkskara", "skaran", "skaror", "menigheten", "församlingen", "folk", "invånarna", "männen", "alla", "många", "några", "somliga"];
+        const FOLK: &[&str] = &["folket", "folkskaran", "folkskaror", "folkmassan", "folkmassa", "folkskara", "skaran", "skaror", "menigheten", "församlingen", "folk", "invånarna", "männen", "israeliterna", "skarorna", "krigsfolket", "hären"];
+        // ingen folkmassa innan det finns människor, och ingen på stranden när floden täcker jorden (1 Mos 1–2, 7–8)
+        let tomt = bok == "GEN" && scen.first().map_or(false, |t| matches!(t.kap, 1 | 2 | 7 | 8));
         let folk = ord.iter().any(|w| FOLK.contains(w)) || scen.iter().any(|t| t.delar.iter().any(|d| d.tal && Roll::ur_namn(&d.vem) == Some(Roll::Folket)));
-        let kvar: Vec<Roll> = ut.iter().copied().filter(|r| *r != Roll::Folket || folk).filter(|r| !matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) || stod(r)).collect();
-        if kvar.iter().any(|r| kropp(*r) || r.grupp()) { *ut = kvar; }
+        let kvar: Vec<Roll> = ut.iter().copied().filter(|r| *r != Roll::Folket || folk && !tomt).filter(|r| !matches!(r.info().slag, RollSlag::Person | RollSlag::Grupp) || stod(r)).collect();
+        if tomt || kvar.iter().any(|r| kropp(*r) || r.grupp()) { *ut = kvar; }
     }
     let grupp = ut.iter().any(|r| r.grupp());
     let enskilda = ut.iter().filter(|r| kropp(**r)).count();

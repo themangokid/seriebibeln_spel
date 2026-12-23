@@ -52,7 +52,9 @@ fn mark(k: &Kamera) -> [f32; 4] { let e = k.w / 16.0; [(k.h - k.hor) / e, k.pos.
 #[derive(Clone, Copy)] struct Damm { p: V3, vel: V3, t: f32, l: f32, r: f32 }
 /// det som måste minnas mellan bilderna (ligger i världen: en ny scen börjar tom)
 #[derive(Clone, Default)] pub struct Minne { pub fx: Vec<Fx>, vers: (u32, u32), spar: Vec<Spar>, damm: Vec<Damm>, steg: Vec<f32>, blixt: Vec<(f32, f32, f32, f32, f32)>, slag: f32, nasta: f32, fro: u32, pub offer: bool, /** natten har redan mörknat (0–1) */ pub natt: f32 }
-impl Minne { fn r(&mut self) -> f32 { self.fro = self.fro.wrapping_add(1); h(self.fro, 77) } fn m(&mut self, a: f32, b: f32) -> f32 { a + (b - a) * self.r() } }
+impl Minne { /// en effekt håller på att börja eller sluta (versen väntar)
+    pub fn pagar(&self) -> bool { self.fx.iter().any(|f| (f.st - f.mal).abs() > 0.08) }
+    fn r(&mut self) -> f32 { self.fro = self.fro.wrapping_add(1); h(self.fro, 77) } fn m(&mut self, a: f32, b: f32) -> f32 { a + (b - a) * self.r() } }
 
 fn ute(v: &Varld) -> bool { !matches!(v.plats, Plats::Typ(t) if crate::plats::PLATSER[t as usize].inne) }
 fn platsnamn(v: &Varld) -> &'static str { match v.plats { Plats::Strand => "sjöstrand", Plats::Sjo => "på sjön", Plats::Gerasa => "gravar vid sjön", Plats::Typ(t) => crate::plats::PLATSER[t as usize].namn } }
