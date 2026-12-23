@@ -373,8 +373,9 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     // ---- text ----
     let mut upptaget: Vec<(f32, f32, f32, f32)> = vec![];
     if let Some(r) = ruta { if let Some(b) = rita_textruta(&mut s, r, w_, h_) { upptaget.push(b); } }
+    s.push_str(DEL); // egen del: bubblan skrivs bokstav för bokstav, och rutan ska inte göras om för varje (2026-12-23)
     if v.led_namn.len() > 1 { rita_ledband(&mut s, &v.led_namn, w_, h_); }
-    for b in bubblor { rita_bubbla(&mut s, b, w_, h_); }
+    for b in bubblor { rita_bubbla(&mut s, b, w_, h_); s.push_str(DEL); }
     crate::webgl::SVART.store(tona >= 1.0, std::sync::atomic::Ordering::Relaxed);
     if tona > 0.0 { w!(s, r##"<rect width="{}" height="{}" fill="#000" opacity="{}"/>"##, N(w_), N(h_), N(tona.min(1.0))); }
     mat(4, &mut t_m);

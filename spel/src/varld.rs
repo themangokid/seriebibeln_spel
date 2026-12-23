@@ -541,6 +541,8 @@ impl Varld {
             if !matches!(a.klipp, K::Ga | K::Springa | K::Korsfast | K::Ligga | K::Sova | K::LiggaMage | K::Krypa | K::Simma | K::Prostrera) { let m = 1.0 + 0.16 * e(1); for s in 0..2 { q.arm[s][0] = q.arm[s][0] * m + 7.0 * e(2 + s as u32); q.arm[s][1] += 9.0 * e(4 + s as u32); } q.kropp += 2.2 * e(6); q.hals += 3.0 * e(7); }
             // den som ligger ligger på rygg, med tårna uppåt (förut nedåt: de lyfte kroppen från marken)
             if matches!(a.klipp, K::Ligga | K::Sova) { q.rot = -q.rot; q.hals = 6.0; if matches!(a.klipp, K::Ligga) { q.arm = [[5.0, -9.0, 0.0], [2.0, -6.0, 0.0]]; q.ben = [[7.0, 9.0, 0.0], [2.0, 5.0, 0.0]]; } }
+            // faller ner: på knä med pannan mot marken och händerna framför (förut svävade knäna)
+            if matches!(a.klipp, K::Prostrera) { q.hy = -72.0; q.kropp = 80.0; q.hals = 14.0; q.arm = [[-8.0, -4.0, 0.0], [-14.0, -4.0, 0.0]]; q.ben = [[80.0, 168.0, -85.0], [76.0, 164.0, -85.0]]; }
             // på marken: knäna uppdragna och fötterna i marken (förut hängde benen, som på en stol som inte fanns)
             if matches!(a.klipp, K::SittaMark | K::Ata) { q.hy = -78.0; q.ben = [[122.0 + 6.0 * e(8), 112.0 + 6.0 * e(8), 0.0], [108.0 + 6.0 * e(9), 100.0, 0.0]]; }
             if a.lyft > 0 && !a.sover { q.hals -= 15.0; } q } else { mal };

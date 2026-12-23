@@ -64,6 +64,7 @@ fn vila(p: &Person, sak: Option<&Sak>, pose: &Pose) -> Pose {
 /// hela personen. Samma mått och tecken som rigg::rita_person; `tid` driver det som rör sig av sig själv (vingar, band)
 #[allow(clippy::too_many_arguments)]
 pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f32, y: f32, k: f32, vand: f32, a: &Ansikte, slap: f32, tid: f32, lw: f32) {
+    let framstupa = pose.kropp > 72.0 && pose.hy < -66.0; let i_hand = if framstupa { None } else { i_hand };
     let sida = LAGE.with(|c| c.get().sida_syns); if sida > 0 { rita_fram(s, p, i_hand, &vila(p, i_hand, pose), x, y, k, vand, a, lw, sida == 2, tid); return; }
     let l: Leder = leder(&vila(p, i_hand, pose)); let vatten = LAGE.with(|c| c.get().vatten); let mut b = Bild { s, x, y, k, v: vand, yta: -1000.0 }; let ett = (1.0, 1.0);
     let bal = rikt(l.nacke, l.hoft); let hv = l.huvud_v.to_radians(); let hd = (-hv.sin(), -hv.cos());
@@ -82,6 +83,8 @@ pub fn rita(s: &mut String, p: &Person, i_hand: Option<&Sak>, pose: &Pose, x: f3
     let (fa, fb) = if fall(0).0 > fall(1).0 { (fall(0), fall(1)) } else { (fall(1), fall(0)) }; let (hf, hb) = ((fa.0 + 10.0, fa.1), (fb.0 - 10.0, fb.1)); let kn = { let (a, c) = (l.knä[0], l.knä[1]); if a.0 > c.0 { (a, c) } else { (c, a) } }; let (kf, kb) = ((kn.0 .0 + 11.5, kn.0 .1), (kn.1 .0 - 11.5, kn.1 .1));
     // ligger på rygg: samma bredder, men tvärs över kroppen
     let rygg = pose.rot > 30.0; let (hf, hb, kf, kb) = if rygg { let t = |q: (f32, f32), w: f32| (q.0 + tv.0 * w, q.1 + tv.1 * w); let (h, n) = (lerp(fa, fb, 0.5), lerp(kn.0, kn.1, 0.5)); (t(h, 14.0), t(h, -13.0), t(n, 13.5), t(n, -12.5)) } else { (hf, hb, kf, kb) };
+    // framstupa: tyget ligger över låren och ner till marken
+    let (hf, hb, kf, kb) = if framstupa { ((kn.0 .0 + 9.0, 1.0), (l.hoft.0 - 19.0, 1.0), (kn.0 .0 + 13.0, l.hoft.1 + 15.0), (l.hoft.0 - 22.0, l.hoft.1 + 6.0)) } else { (hf, hb, kf, kb) };
     // sitter eller knäböjer: smalbenet viker bakåt, kjolen går i en båge över knäna
     b.bojd(&format!("k_{}_{}", p.drakt, p.accent), PCM, &|px, py| { let (u, t) = ((px + 15.0) / 30.0, (py / 60.0).clamp(-0.06, 1.04)); let kv = |a: (f32, f32), c: (f32, f32), e: (f32, f32)| { let g = 1.0 - t; let c = ((c.0 - (a.0 + e.0) * 0.25) * 2.0, (c.1 - (a.1 + e.1) * 0.25) * 2.0); (g * g * a.0 + 2.0 * g * t * c.0 + t * t * e.0, g * g * a.1 + 2.0 * g * t * c.1 + t * t * e.1) }; lerp(kv(mb, kb, hb), kv(mf, kf, hf), u) });
     b.del(&format!("t_{}", p.id), l.hoft, bal, ett);
