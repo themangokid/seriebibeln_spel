@@ -400,6 +400,17 @@ impl Gl {
         VANTAR.fetch_add(1, Relaxed); false
     }
 }
+impl Gl {
+    /// prov: vad grafikkortet får göra i bildrutan: (trianglar, trianglar under en skärmpunkt, hur många gånger varje bildpunkt målas i snitt, de tyngsta delarnas yta)
+    pub fn arbete(&self, pixlar: f32) -> (usize, usize, f32, Vec<(f32, usize)>) {
+        let per: std::collections::HashMap<u32, &DelNat> = self.delnat.values().map(|v| (v.0.id, &v.0)).collect(); let (mut n, mut sma, mut yta, mut tunga) = (0, 0, 0.0f64, vec![]);
+        for r in self.rita.chunks_exact(7) { let Some(d) = per.get(&(r[0] as u32)) else { continue }; let mut dy = 0.0f64; let mut dn = 0;
+            for t in d.horn.chunks_exact(15) { let p: Vec<(f32, f32)> = (0..3).map(|i| { let (x, y) = (f32::from_bits(t[i * 5]), f32::from_bits(t[i * 5 + 1])); ((r[1] * x + r[3] * y + r[5]).clamp(0.0, 1280.0), (r[2] * x + r[4] * y + r[6]).clamp(0.0, 720.0)) }).collect();
+                let a = ((p[1].0 - p[0].0) * (p[2].1 - p[0].1) - (p[2].0 - p[0].0) * (p[1].1 - p[0].1)).abs() / 2.0; dn += 1; if a * pixlar * pixlar < 1.0 { sma += 1; } dy += a as f64; }
+            n += dn; yta += dy; tunga.push(((dy / 921600.0) as f32, dn)); }
+        tunga.sort_by(|a, b| b.0.total_cmp(&a.0)); tunga.truncate(8); (n, sma, (yta / 921600.0) as f32, tunga)
+    }
+}
 impl Gl { /** hur många formers trianglar som är sparade (prov) */ pub fn antal_former(&self) -> usize { self.nat.len() } }
 
 /// en sluten, konvex form med en enda delbana → solfjäder av trianglar i `p` och `idx` (false: lyon får göra det)

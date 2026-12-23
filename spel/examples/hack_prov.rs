@@ -14,6 +14,7 @@ fn main() {
         alla.push((ts + tg, ts, tg, s.takter[s.k].kap as u32, s.takter[s.k].vers as u32, t - start, t)); t += 1.0 / 144.0; if s.k + 1 >= s.takter.len() && s.klar() { break; } }
     alla.drain(..30.min(alla.len())); let mut m: Vec<f64> = alla.iter().map(|x| x.0).collect(); m.sort_by(|a, b| a.total_cmp(b)); let p = |q: f64| m[((m.len() - 1) as f64 * q) as usize];
     println!("{bok}: {} bildrutor, median {:.2} ms, 99 % {:.2}, 99,9 % {:.2}, värst {:.2}; tyngre än {grans}: {}", m.len(), p(0.5), p(0.99), p(0.999), p(1.0), m.iter().filter(|x| **x > grans).count());
+    let w = g.arbete(3.0); println!("  grafikkortet i sista bildrutan: {} trianglar ({} under en skärmpunkt), varje bildpunkt målas {:.1} gånger, tyngsta delarna {:?}", w.0, w.1, w.2, w.3);
     let n = m.len() as f64; println!("  medel: tick {:.2} ms, bild {:.2} ms, former {:.2} ms; lagren {:?}", del.0 / n, del.1 / n, del.2 / n, lag.iter().map(|x| (x / n * 100.0).round() / 100.0).collect::<Vec<_>>());
     let mut v = alla.clone(); v.sort_by(|a, b| b.0.total_cmp(&a.0)); for x in v.iter().take(12) { println!("  {:.1} ms (spelet {:.1}, former {:.1}) {}:{} {:.2} s in i scenen", x.0, x.1, x.2, x.3, x.4, x.5); }
 }

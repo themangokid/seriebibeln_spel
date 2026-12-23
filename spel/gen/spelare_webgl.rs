@@ -71,9 +71,9 @@ function glBuffert(mal, gammal, storlek) {
   }
   return { b: b, n: storlek };
 }
-// skärpan: 0 skarp (standard), 1 extra skarp, 2 automatisk (sänker upplösningen när bilder kommer sent, som förut)
-var skNiva = 0, skUtan = false, skMax = 4096, skVill = 0, skEgna = 0, SK = ["skarp", "extra skarp", "automatisk"]; try { skNiva = parseInt(localStorage.getItem("skarpa") || "0") % 3 || 0; } catch (x) {}
-function skByt() { skNiva = (skNiva + 1) % 3; glSkala = 1; fxOskAuto = true; try { localStorage.setItem("skarpa", String(skNiva)); } catch (x) {} skText(); }
+// skärpan: 1 högsta (standard, hans ord 2026-12-23: "Sätt högsta kvalité som standard"), 0 skarp, 2 automatisk (sänker upplösningen när bilder kommer sent, som förut)
+var skNiva = 1, skUtan = false, skMax = 4096, skVill = 0, skEgna = 0, SK = ["skarp", "högsta", "automatisk"]; try { skNiva = parseInt(localStorage.getItem("skarpa2") || "1") % 3 || 0; } catch (x) {}
+function skByt() { skNiva = [2, 0, 1][skNiva]; glSkala = 1; fxOskAuto = true; try { localStorage.setItem("skarpa2", String(skNiva)); } catch (x) {} skText(); }
 function skText() { var b = document.getElementById("i_skarpa"); if (b) { b.textContent = SK[skNiva]; } var m = document.getElementById("i_skarpa_matt"); if (m && gl && glPa) { m.textContent = "Bilden ritas med " + glDuk.width + " av skärmens " + skEgna + " bildpunkter, kantutjämning " + gl.getParameter(gl.SAMPLES) + "×, täthet " + (window.devicePixelRatio || 1).toFixed(2); } }
 // en gång i sekunden: är duken som den ska? Rättar det som kan bli fel när man zoomar i webbläsaren eller flyttar fönstret till en annan skärm
 function skKoll() {

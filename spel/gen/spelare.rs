@@ -666,7 +666,7 @@ let sida = html! {
                     div class="rad" { span { "Uppläsning (Lukas 1–3, via YouTube)" } button id="i_uppl" { "på" } }
                     div class="rad" { span { "Orden kommer så här långt före rösten" } button id="i_fore" { "0,25 s" } }
                     div class="rad" { span { "Pekskärmskontroller" } button id="i_pek" { "byt" } }
-                    div class="rad" { span { "Skärpa" } button id="i_skarpa" { "skarp" } }
+                    div class="rad" { span { "Skärpa" } button id="i_skarpa" { "högsta" } }
                     p class="not" id="i_skarpa_matt" { "" }
                     div class="rad" { span { "Oskärpa i bakgrunden (B)" } button id="i_osk" { "på" } }
                     div class="rad" { span { "KLAD-målade figurer i filmen" } button id="i_klad" { "på" } }
