@@ -703,6 +703,8 @@ pub fn kullning(pa: bool) { KULLA.store(pa, std::sync::atomic::Ordering::Relaxed
 /// en Retina-skärm i helskärm, så att proven inte ser för lätta ut)
 static PIXLAR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x4000_0000);
 pub fn satt_pixlar(f: f32) { if f.is_finite() && f > 0.0 { PIXLAR.store(f.to_bits(), std::sync::atomic::Ordering::Relaxed); } }
+/// skärmens täthet i hela fördubblingar (1 = Retina i fullt fönster): formernas kanter räknas i skärmens bildpunkter, inte i bildens enheter
+pub fn pixsteg() -> i32 { pixlar().max(1.0).log2().ceil().min(3.0) as i32 }
 fn pixlar() -> f32 { f32::from_bits(PIXLAR.load(std::sync::atomic::Ordering::Relaxed)) }
 static LOD_PA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 /// prov: detaljnivåerna av (originalen överallt) – synprovet jämför banans bild med och utan

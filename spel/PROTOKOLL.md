@@ -160,3 +160,4 @@ Görs en gång och körs om vid behov: `gen/ikongrupper.rs` (frö `design/ikongr
 - `examples/hack_prov.rs BOK [K:V] [SEK]` – arbetet per bildruta vid 144 bilder/s, de värsta med vers
 - `examples/evlik.rs` – kontrollsummor av evangelierna; diffas mellan två grenar (ska vara lika)
 - `rx dev/ark.rs BOK` (`examples/ark.rs`) – granskningsark med alla scener, röd ram där något är fel → `ut/granskning/ark-BOK-N.png`
+- `rx dev/skarpa_prov.rs SIDA UT [JS]` – skärpan på en låtsad Retina-skärm, i vanlig vy och inzoomat, och när webbläsarens zoom ändras

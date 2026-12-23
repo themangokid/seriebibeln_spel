@@ -116,7 +116,7 @@ impl Gl {
                 let skala = (t[0] * t[3] - t[1] * t[2]).abs().sqrt().max(1e-4);
                 // nyckeln: delens text utan transformen, stilen och skalans steg (snabb hash, ingen kopia av texten)
                 let (b0, b1) = delar2.unwrap_or((d, ""));
-                let nyckel = snabb_hash(b1.as_bytes(), snabb_hash(b0.as_bytes(), (skala.log2().floor() as i32 as u64).wrapping_mul(0x9E37_79B9)));
+                let nyckel = snabb_hash(b1.as_bytes(), snabb_hash(b0.as_bytes(), ((skala.log2().floor() as i32 + 64 * crate::bild::pixsteg()) as u64).wrapping_mul(0x9E37_79B9)));
                 if self.minne.len() > 50_000 { self.minne.clear(); hand(self.bild_nr, "minnet tömt"); }
                 // (2026-12-23) bara delar som använder färgklasser, gradienter eller penselns motiv beror på stilen. Förut gjordes ALLA delar om
                 // varje bildruta när himlens färg gled (gryning, storm), också textrutan: 48 former per bildruta
@@ -187,7 +187,8 @@ impl Gl {
         // skalan till skärmen: ritningens egen och delens (en kroppsdel ritas i egna koordinater och skalas av matrisen)
         let skala = (m[0] * m[3] - m[1] * m[2]).abs().sqrt().max(1e-4) * self.del_skala;
         // toleransen i formens egna koordinater: 0,25 bildpunkter; sparas per fördubbling av skalan
-        let steg = skala.log2().floor() as i32;
+        // (2026-12-23) skärmens täthet är med: förut räknades en bildpunkt som en enhet i bilden, och på Retina blev kanterna dubbelt så kantiga
+        let steg = skala.log2().floor() as i32 + crate::bild::pixsteg();
         let tol = (0.25 / 2f32.powi(steg + 1)).max(1e-4);
         let tr = |x: f32, y: f32| (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]);
         if let Some(f) = r.fyll.clone() {
@@ -265,7 +266,7 @@ impl Gl {
         let mut n = std::mem::replace(&mut self.tmp, Nat { horn: vec![], index: vec![], bbox: lyon::math::Box2D::zero(), sedd: 0 });
         n.horn.clear(); n.index.clear();
         // detaljnivå efter skärmstorleken (lod_bana): hörn under en halv bildpunkt blir inga trianglar
-        let lod = if LOD.load(std::sync::atomic::Ordering::Relaxed) { lod_bana(&r.bana, tol * 2.0, kontur.is_none()) } else { None };
+        let lod = if LOD.load(std::sync::atomic::Ordering::Relaxed) { lod_bana(&r.bana, tol, kontur.is_none()) } else { None };
         let bana = lod.as_ref().unwrap_or(&r.bana);
         let snabb = kontur.is_none() && konvex_solfjader(bana, tol, &mut n.horn, &mut n.index, self.flera_ok);
         if !snabb {
@@ -618,7 +619,7 @@ fn las_transform(t: &str) -> Option<[f32; 6]> {
 /// skalan i en matris (för toleransen när en del styckas)
 pub fn skala_av(m: &[f32; 6]) -> f32 { (m[0] * m[3] - m[1] * m[2]).abs().sqrt().max(1e-4) }
 /// en posts nyckel: delens egen nyckel och skalans steg (en del styckas om när den blivit dubbelt så stor eller liten)
-pub fn post_nyckel(bas: u64, mat: &[f32; 6]) -> u64 { snabb_hash(&(skala_av(mat).log2().round() as i32).to_le_bytes(), bas) }
+pub fn post_nyckel(bas: u64, mat: &[f32; 6]) -> u64 { snabb_hash(&(skala_av(mat).log2().floor() as i32 + 64 * crate::bild::pixsteg()).to_le_bytes(), bas) /* floor som i ritning: med round återanvändes en liten figur förstorad nästan tre gånger när man zoomade in */ }
 /// finns delen redan i grafikkortet? (bild.rs: då behövs ingen text för den)
 pub fn har(nyckel: u64) -> bool { gl().delnat.contains_key(&nyckel) }
 /// gradienternas uppsättning (en del med gradient beror på färgtabellens rader)

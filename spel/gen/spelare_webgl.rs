@@ -71,6 +71,18 @@ function glBuffert(mal, gammal, storlek) {
   }
   return { b: b, n: storlek };
 }
+// skärpan: 0 skarp (standard), 1 extra skarp, 2 automatisk (sänker upplösningen när bilder kommer sent, som förut)
+var skNiva = 0, skUtan = false, skMax = 4096, skVill = 0, skEgna = 0, SK = ["skarp", "extra skarp", "automatisk"]; try { skNiva = parseInt(localStorage.getItem("skarpa") || "0") % 3 || 0; } catch (x) {}
+function skByt() { skNiva = (skNiva + 1) % 3; glSkala = 1; fxOskAuto = true; try { localStorage.setItem("skarpa", String(skNiva)); } catch (x) {} skText(); }
+function skText() { var b = document.getElementById("i_skarpa"); if (b) { b.textContent = SK[skNiva]; } var m = document.getElementById("i_skarpa_matt"); if (m && gl && glPa) { m.textContent = "Bilden ritas med " + glDuk.width + " av skärmens " + skEgna + " bildpunkter, kantutjämning " + gl.getParameter(gl.SAMPLES) + "×, täthet " + (window.devicePixelRatio || 1).toFixed(2); } }
+// en gång i sekunden: är duken som den ska? Rättar det som kan bli fel när man zoomar i webbläsaren eller flyttar fönstret till en annan skärm
+function skKoll() {
+  if (!gl || !glPa) { return; } skMax = Math.min(5120, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); skUtan = gl.getParameter(gl.SAMPLES) < 2;
+  var s = glDuk.style; if (s.imageRendering != "auto") { s.imageRendering = "auto"; } if (s.transform || s.willChange) { s.transform = ""; s.willChange = ""; }
+  if (skVill && glDuk.width != skVill) { glLage = ""; glDuk.width = 1; } skText();
+}
+window.addEventListener("resize", function () { glLage = ""; });
+window.addEventListener("load", function () { skText(); setInterval(skKoll, 1000); var b = document.getElementById("i_skarpa"); if (b) { b.addEventListener("click", function () { skByt(); setTimeout(skText, 100); b.blur(); }); } });
 // djuposkärpan av och på: knappen i inställningarna och tangenten B
 function oskByt() { fxOskPa = !fxOskPa; fxOskAuto = true; try { localStorage.setItem("oskarpa", fxOskPa ? "1" : "0"); } catch (x) {} oskText(); }
 function oskText() { var b = document.getElementById("i_osk"); if (b) { b.textContent = fxOskPa ? "på" : "av"; } }
@@ -87,8 +99,11 @@ function glRita() {
     // syntes som grova pixlar. Nu ritas skärmens egna bildpunkter (högst 2560 breda), och glSkalaBild går ner mot 1280 bara om det blir sent.
     // Duken läggs på hela bildpunkter: en duk som hamnar mellan två bildpunkter blir suddig av webbläsaren.
     var px = window.devicePixelRatio || 1; x0 = Math.round(x0 * px) / px; y0 = Math.round(y0 * px) / px; var fulla = Math.round(bw * px); bw = fulla / px; bh = Math.round(bh * px) / px;
-    glFull = Math.min(fulla, 2560); var W = Math.round(glFull * glSkala), H = Math.round(W * bh / bw);
+    // skärpan (2026-12-23): alltid skärmens egna bildpunkter, om man inte valt Automatisk. Extra skarp, och skärmar utan kantutjämning: 1,5 gånger fler
+    glFull = Math.min(fulla, 3840); var W = Math.round(glFull * (skNiva == 2 ? glSkala : (skNiva == 1 || skUtan ? Math.min(1.5, skMax / glFull) : 1))), H = Math.round(W * bh / bw);
+    skVill = W; skEgna = fulla;
     if (glDuk.width != W || glDuk.height != H) { glDuk.width = W; glDuk.height = H; if (glEx.gl_pixlar) glEx.gl_pixlar(W / 1280); }
+    if (gl.drawingBufferWidth < W) { W = gl.drawingBufferWidth; H = gl.drawingBufferHeight; } // webbläsaren gav en mindre duk
     // stilen bara när läget ändrats (varje skrivning gör sidans layout ogiltig)
     var lage = x0 + "," + y0 + "," + bw + "," + bh;
     if (lage != glLage) { glLage = lage; glDuk.style.left = x0 + "px"; glDuk.style.top = y0 + "px"; glDuk.style.width = bw + "px"; glDuk.style.height = bh + "px"; }
@@ -179,7 +194,8 @@ function glSkalaBild(t) {
   var s = glSkPer.slice().sort(function (a, b) { return a - b; }); var takt = s[Math.floor(s.length * 0.5)];
   if (!glSkTakt || takt < glSkTakt) { glSkTakt = takt; }
   var sena = glSkPer.filter(function (d) { return d > glSkTakt * 1.6; }).length / glSkPer.length; glSkPer = [];
-  var dpr = window.devicePixelRatio || 1; var golv = Math.min(1, 1280 / glFull); // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
+  var dpr = window.devicePixelRatio || 1; var golv = skNiva == 2 ? Math.min(1, Math.max(1280 / glFull, 0.7)) : 1; // Skarp: upplösningen sänks aldrig, bara djuposkärpan stängs av om det behövs
+  if (skNiva != 2) { glSkala = 1; } // 2026-12-15: aldrig under en bildpunkt per CSS-punkt (förut 0,75: pixligt och dålig text vid webbläsarens zoom)
   if (glEx && typeof glEx.prov_steg === "function" && glEx.prov_steg() >= -2) { glSkala = 1; return; }
   if (sena > 0.08) {
     glSkVila = 0;
@@ -246,7 +262,7 @@ function provRapport() {
   r.push("MÄTPROV " + new Date().toISOString());
   r.push("webbläsare: " + navigator.userAgent);
   r.push("grafik: " + (gl ? gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : "ingen WebGL2") + " · multi_draw: " + (glMulti ? "ja" : "nej") + (glFel ? " · WebGL-fel: " + glFel : ""));
-  r.push("skärm: " + screen.width + "×" + screen.height + " · pixeltäthet " + (window.devicePixelRatio || 1) + " · upplösning " + Math.round(glSkala * 100) + " %" + " · fönster " + innerWidth + "×" + innerHeight + " · duk " + (glDuk ? glDuk.width + "×" + glDuk.height : "-"));
+  r.push("skärm: " + screen.width + "×" + screen.height + " · pixeltäthet " + (window.devicePixelRatio || 1) + " · upplösning " + Math.round(100 * glDuk.width / Math.max(1, skEgna)) + " % (" + SK[skNiva] + ")" + " · fönster " + innerWidth + "×" + innerHeight + " · duk " + (glDuk ? glDuk.width + "×" + glDuk.height : "-"));
   // bildrutornas avstånd (dt) per steg; skärmens takt = medianen i provets första steg
   var dts = {}, alla = [];
   for (var i = 1; i < provRader.length; i++) { var a = provRader[i], f = provRader[i - 1]; if (a[0] != f[0] || a[1] != f[1] || !a[5]) { continue; } var k = a[0] * 100 + a[1]; (dts[k] = dts[k] || []).push(a[2] - f[2]); }
