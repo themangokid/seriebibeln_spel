@@ -7,6 +7,12 @@ s(6,19, "templet", "dag", "", &[]),
 // tackoffret: den som offrar äter samma dag
 s(7,11, "templet", "dag", "Prästen, Israels barn*6", &[(7,11,"ställ Prästen -1.6,0.3; ställ Israels barn 2.2,-0.1; lägg altare -4,-0.2; mot Prästen>Israels barn; mot Israels barn>Prästen; tal Gud"),(7,12,"ge Israels barn; sak bröd*3"),(7,13,""),(7,14,"fri Israels barn; ta Prästen"),(7,15,"fri Prästen; sittamark Israels barn; ata Israels barn; lägg bröd 0.4,0.8")]),
 s(7,16, "templet", "dag", "", &[]),
+// Aron smörjs (8:10–13)
+s(8,10, "öken", "dag", "Mose, Aron, Prästerna*3", &[(8,10,"ställ Mose -0.4,0.4; ställ Aron 1.6,0.4; ställ Prästerna 4.4,0.1; lägg talt -4,-1.8; lägg altare -2.2,0; mot Aron>Mose; mot Prästerna>Mose; mot Mose>Aron; lägg oljehorn 0.4,0.9"),(8,11,"mot Mose>Prästerna; rora Mose"),(8,12,"mot Mose>Aron; knaboja Aron; paus 1; ställ Mose 0.7,0.4; vänta Mose; rora Mose; himmelsljus Aron"),(8,13,"himmelsljus bort; fri Aron; fri Mose; ge Mose; glad Prästerna")]),
+s(8,14, "öken", "dag", "", &[]),
+// försoningsdagen (16:15–17): Aron går in ensam, folket väntar utanför; slakten visas inte
+s(16,15, "öken", "dag", "Aron, Israels barn*8", &[(16,15,"ställ Aron -0.6,0.4; lägg talt -4,-0.8; lägg altare 1.2,0; lägg get 2,0.9; ställ Israels barn 5.4,0; mot Israels barn>Aron; paus 4; ställ Aron -4,-0.1; vänta Aron; göms Aron"),(16,16,"huka Israels barn"),(16,17,"knaboja Israels barn; paus 5; syns Aron; ställ Aron -1,0.4; belyft Aron")]),
+s(16,18, "öken", "dag", "", &[]),
 s(18,1, "berg", "dag", "Mose", &[(18,1,"ställ Mose 0,0.3; himmelsljus Mose")]),
 s(18,2, "berg", "dag", "Mose, Israels barn*8", &[(18,2,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; rora Mose; tal Gud"),(18,3,""),(18,4,""),(18,5,"befalla Mose")]),
 s(18,6, "berg", "dag", "", &[]),

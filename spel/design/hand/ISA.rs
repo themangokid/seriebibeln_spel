@@ -4,6 +4,9 @@ pub const SCENER: &[Scen] = &[
 // 1:7–9: landet är öde, en liten rest är kvar
 s(1,7, "åker", "dag", "Jesaja, Folket*4", &[(1,7,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; mot Folket>Jesaja; mot Jesaja>Folket; rädd Folket; peka Jesaja"),(1,8,"fri Jesaja"),(1,9,"ge Jesaja; tal Jesaja")]),
 s(1,10, "stad", "dag", "", &[]),
+// Jesaja och barnen (8:16–18)
+s(8,16, "berg", "dag", "Jesaja, Barnen*2", &[(8,16,"ställ Jesaja 0,0.3; ställ Barnen 1.8,0.5; barn Barnen; mot Barnen>Jesaja; mot Jesaja>Barnen; läser Jesaja"),(8,17,"läser_inte Jesaja; belyft Jesaja"),(8,18,"fri Jesaja; ge Jesaja; glad Barnen")]),
+s(8,19, "berg", "dag", "", &[]),
 // 10:20–23: resten vänder tillbaka
 s(10,20, "väg", "dag", "Jesaja, Israels barn*4", &[(10,20,"ställ Jesaja -2,0.4; ställ Israels barn 7,-0.1"),(10,21,"ställ Israels barn 2.2,0"),(10,22,"ställ Israels barn 2.2,0; mot Jesaja>Israels barn; mot Israels barn>Jesaja; rora Jesaja"),(10,23,"befalla Jesaja")]),
 s(10,24, "stad", "dag", "", &[]),
