@@ -56,7 +56,7 @@ pub const PASSAR: &[(&str, &[&str], &[&str])] = &[
 ];
 
 /// ställen som tagits bort för hand (bok, kapitel, vers) – en rad här räcker, generatorn hoppar över dem
-pub const STRUKNA: &[(&str, u32, u32)] = &[("GEN", 4, 3), ("GEN", 14, 18), ("GEN", 27, 31), ("GEN", 27, 33), ("JOS", 2, 1), ("JDG", 7, 19), ("JDG", 7, 21), ("1KI", 17, 19), ("EXO", 14, 27), ("NUM", 16, 25), ("NUM", 16, 34), /* scenerna är lästa för hand och går inte att spela så */ ("GEN", 12, 4), ("GEN", 12, 5), ("GEN", 12, 7), ("EXO", 24, 4), ("DEU", 27, 15), ("DEU", 27, 24) /* lästa för hand: figuren "Du" tog bilden från Abram och Mose */, ("ACT", 7, 41) /* offret till kalven, i Stefanus tal */, ("EXO", 32, 6) /* offret till guldkalven ska ingen spela */, ("GEN", 19, 26) /* "följ efter" när Lots hustru blir en saltstod */];
+pub const STRUKNA: &[(&str, u32, u32)] = &[("GEN", 4, 3), ("GEN", 14, 18), ("GEN", 27, 31), ("GEN", 27, 33), ("JOS", 2, 1), ("JDG", 7, 19), ("JDG", 7, 21), ("1KI", 17, 19), ("1KI", 18, 45), ("EXO", 14, 27), ("NUM", 16, 25), ("NUM", 16, 34), /* scenerna är lästa för hand och går inte att spela så */ ("GEN", 12, 4), ("GEN", 12, 5), ("GEN", 12, 7), ("EXO", 24, 4), ("DEU", 27, 15), ("DEU", 27, 24) /* lästa för hand: figuren "Du" tog bilden från Abram och Mose */, ("ACT", 7, 41) /* offret till kalven, i Stefanus tal */, ("EXO", 32, 6) /* offret till guldkalven ska ingen spela */, ("GEN", 19, 26) /* "följ efter" när Lots hustru blir en saltstod */];
 
 /// samma mall väcks inte igen förrän så här många verser senare (en nivå per stund, inte per vers)
 pub const AVSTAND: u32 = 6;
