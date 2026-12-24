@@ -5,7 +5,8 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
-| `feat/thessaloniker1` | Första Thessalonikerbrevet (inte i `main` än) |
+| `feat/thessaloniker2` | Andra Thessalonikerbrevet (inte i `main` än) |
+| `feat/thessaloniker1` | Första Thessalonikerbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/filemon` | Filemonbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/kolosser` | Kolosserbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/filipper` | Filipperbrevet (ingår i `main` sedan 2026-12-24) |
