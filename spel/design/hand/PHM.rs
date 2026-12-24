@@ -1,0 +1,22 @@
+// SEED: Filemonbrevet, läst för hand 2026-12-24. Formatet: src/hand.rs. Ingen verstext. Ändra en rad: rx dev/andra.rs PHM 1:V "…".
+// Samma rum som i Kolosserbrevet: Paulus i bojor (1:1, 1:9, 1:10, 1:13), soldaten, Timoteus (1:1). Han skriver med egen hand (1:19): ingen skrivare, han sitter med brevet.
+// Onesimus är hos honom tills han sänds (1:12). 1:15–17: hos Filemon, så som Paulus ber om det. 1:16: slaveriet visas inte, bara mottagandet.
+// Epafras är medfånge här (1:23) och har bojor; Aristarkus räknas här bland medarbetarna (1:24) och har inga.
+use crate::hand::{s, Scen};
+pub const SCENER: &[Scen] = &[
+// --- hälsningen och tacken ---
+s(1,1, "hus", "morgon", "Paulus, Soldaten, Timoteus", &[(1,1,"ställ Paulus 0,0.3; boja Paulus; sittamark Paulus; ställ Soldaten -1.7,0; mot Soldaten>Paulus; ställ Timoteus 2.1,0.1; mot Timoteus>Paulus; mot Paulus>Timoteus")]),
+s(1,2, "hus", "dag", "Paulus, Filemon, Appfia, Arkippus, De troende*4", &[(1,2,"ställ Paulus -3,0.5; boja Paulus; ställ Filemon -0.4,0.3; ställ Appfia 1,0.2; ställ Arkippus 2.4,0.2; ställ De troende 5,0; mot Filemon>Paulus; mot Appfia>Paulus; mot Arkippus>Paulus; mot De troende>Paulus; glad Appfia; vinka Arkippus; peka Paulus"),(1,3,"fri Arkippus; belyft Filemon; belyft De troende; belyft Paulus")]),
+s(1,4, "hus", "kväll", "Paulus, Soldaten, Timoteus", &[(1,4,"ställ Paulus 0,0.3; boja Paulus; sittamark Paulus; ställ Soldaten -1.7,0; mot Soldaten>Paulus; ställ Timoteus 2.1,0.1; mot Timoteus>Paulus; mot Paulus>Timoteus; be Paulus; be Timoteus; sak lampa*1"),(1,5,"sittamark Paulus; fri Timoteus; glad Paulus"),(1,6,"")]),
+s(1,7, "hus", "dag", "Paulus, Filemon, De troende*4", &[(1,7,"ställ Paulus -3,0.5; boja Paulus; ställ Filemon 0,0.3; ställ De troende 3.2,0; mot Filemon>De troende; mot De troende>Filemon; mot Paulus>Filemon; sak bröd*3; ge Filemon; glad De troende; glad Paulus; ge Paulus")]),
+// --- vädjan för Onesimus ---
+s(1,8, "hus", "dag", "Paulus, Soldaten, Timoteus", &[(1,8,"ställ Paulus 0,0.3; boja Paulus; sittamark Paulus; ställ Soldaten -1.7,0; mot Soldaten>Paulus; ställ Timoteus 2.1,0.1; mot Timoteus>Paulus; mot Paulus>Timoteus"),(1,9,"rora Paulus")]),
+s(1,10, "hus", "dag", "Paulus, Soldaten, Timoteus, Onesimus", &[(1,10,"ställ Paulus 0,0.3; boja Paulus; sittamark Paulus; ställ Soldaten -1.7,0; mot Soldaten>Paulus; ställ Timoteus 3.3,0.1; mot Timoteus>Paulus; ställ Onesimus 1.5,0.3; mot Onesimus>Paulus; mot Paulus>Onesimus; sittamark Paulus; glad Onesimus"),(1,11,"fri Timoteus; glad Paulus"),(1,12,"fri Paulus; mot Onesimus>Paulus; ge Paulus; ta Onesimus"),(1,13,"fri Onesimus; rora Paulus"),(1,14,"sittamark Paulus")]),
+s(1,15, "hus", "dag", "Paulus, Filemon, Onesimus", &[(1,15,"ställ Paulus -3,0.5; boja Paulus; ställ Filemon 0,0.3; ställ Onesimus 4.6,0.2; mot Filemon>Onesimus; mot Onesimus>Filemon; mot Paulus>Filemon; nära Onesimus>Filemon; peka Paulus"),(1,16,"ge Filemon; glad Filemon; glad Onesimus; belyft Paulus"),(1,17,"ge Filemon; ge Onesimus; ge Paulus")]),
+// --- skulden, med egen hand ---
+s(1,18, "hus", "kväll", "Paulus, Soldaten, Timoteus, Onesimus", &[(1,18,"ställ Paulus 0,0.3; boja Paulus; sittamark Paulus; ställ Soldaten -1.7,0; mot Soldaten>Paulus; ställ Timoteus 3.3,0.1; mot Timoteus>Paulus; ställ Onesimus 1.5,0.3; mot Onesimus>Paulus; mot Paulus>Onesimus; rora Paulus; sak lampa*1"),(1,19,"sittamark Paulus"),(1,20,"rora Paulus"),(1,21,"sittamark Paulus; glad Paulus")]),
+// --- rummet och hälsningarna ---
+s(1,22, "hus", "dag", "Paulus, Filemon, Appfia", &[(1,22,"ställ Paulus -3,0.5; boja Paulus; ställ Filemon 0,0.3; ställ Appfia 3.4,0.3; lägg säng 1.7,-0.4; mot Filemon>Appfia; mot Appfia>Filemon; mot Paulus>Filemon; ta Appfia; peka Filemon; paus 4; be Filemon; be Appfia; ge Paulus")]),
+s(1,23, "hus", "dag", "Paulus, Epafras, Johannes Markus, Aristarkus, Demas, Lukas", &[(1,23,"ställ Paulus -2,0.5; boja Paulus; ställ Epafras 0,0.3; boja Epafras; ställ Johannes Markus 1.5,0; ställ Aristarkus 3,0.2; ställ Demas 4.5,0; ställ Lukas 6,0.2; mot Epafras>Paulus; mot Johannes Markus>Paulus; mot Aristarkus>Paulus; mot Demas>Paulus; mot Lukas>Paulus; vinka Epafras; peka Paulus"),(1,24,"fri Epafras; vinka Johannes Markus; vinka Aristarkus; paus 2; vinka Demas; vinka Lukas; glad Paulus; ge Paulus")]),
+s(1,25, "hus", "natt", "Paulus, Soldaten, Timoteus", &[(1,25,"ställ Paulus 0,0.3; boja Paulus; sittamark Paulus; ställ Soldaten -1.7,0; mot Soldaten>Paulus; ställ Timoteus 2.1,0.1; mot Timoteus>Paulus; mot Paulus>Timoteus; belyft Paulus; sak lampa*1")]),
+];
