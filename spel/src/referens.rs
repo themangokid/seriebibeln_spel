@@ -47,7 +47,7 @@ fn forbered(st: Stalle, #[allow(unused_variables)] behov: &[Takt]) -> bool {
     if !inre().iter().any(|i| i.st == st) { if let Ok(t) = crate::las::takter(st.bok(), (0, 0), (u32::MAX, u32::MAX)) { ta_emot(st.bok(), t, behov); } }
     let Some(i) = inre().iter_mut().find(|i| i.st == st) else { crate::regi::satt_bok(&forr); return false };
     crate::regi::satt_bok(st.bok()); // scenen byggs med sin egen boks regler (rösten i Apg 9:4 är bara en röst)
-    let mut s = Spel::med_takter(1280.0, 720.0, i.takter.clone()); s.bok = st.bok().to_string(); s.satt_skyltar(0); if i.mal > 0 { s.hoppa(i.mal); } s.spelar = true; s.kamera(0.0); i.spel = Some(Box::new(s)); i.borjad = false; crate::regi::satt_bok(&forr); true
+    let mut s = Spel::med_takter(1280.0, 720.0, i.takter.clone()); s.bok = st.bok().to_string(); s.satt_skyltar(0); if i.mal > 0 { s.hoppa(i.mal); } s.spelar = true; s.kamera(0.0); s.tick(1.0 / 144.0, false); /* första steget klipper kameran: görs här, så att bilden som värms är den som visas (förut 187 nya former när rullen var öppen) */ i.spel = Some(Box::new(s)); i.borjad = false; crate::regi::satt_bok(&forr); true
 }
 /// varje bildruta: rullens scen går framåt medan den syns, och nästa rulles scen görs i ordning i förväg (en i taget, medan ingen är öppen)
 pub fn spela(l: &Lage, takter: &[Takt], k: usize, dt: f32) {

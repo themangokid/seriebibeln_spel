@@ -415,10 +415,10 @@ pub fn rita_aktor(s: &mut String, v: &Varld, k: &Kamera, i: usize) {
     let y = y + crate::dop::djup(a) * sc;
     let lw = kontur(sc); crate::docka::satt_lage(v, i);
     // skugga på marken (ljuset från vänster: skuggan åt höger)
-    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 && !a.svavar {
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && a.sjunker == 0.0 && !a.svavar && skuggkvar(v, a) > 0.05 {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         // (2026-12-09) en egen del kring (0, 0), flyttad: samma skugga när figuren eller kameran rör sig (WebGL sparar formen)
-        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(skuggbredd(v, a) * sc), N(0.13 * sc), N(gx), N(gy_)); s.push_str(DEL); }
+        if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) { s.push_str(DEL); w!(s, r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)" transform="translate({} {})"/>"##, N(skuggbredd(v, a) * sc * skuggkvar(v, a)), N(0.13 * sc * skuggkvar(v, a)), N(gx), N(gy_)); s.push_str(DEL); }
     }
     if a.besatt > 0.05 { w!(s, r##"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="#1a0e14" opacity="{}"/>"##, N(x), N(y - 0.9 * sc), N(0.5 * sc), N(0.98 * sc), N(a.besatt * 0.18)); }
     let klipp = if a.sjunker > 0.0 { w!(s, r#"<g opacity="{}">"#, N((1.0 - a.sjunker / 3.0).max(0.0))); true } else { false };
@@ -609,6 +609,8 @@ fn textrader(s: &mut String, rader: &[String], visat: usize, x: f32, y0: f32, fs
     }
     s.push_str("</g>");
 }
+/// den som tas upp (H::Upptas) lämnar marken: skuggan krymper och är borta tre meter upp (inte evangelierna)
+fn skuggkvar(v: &Varld, a: &Aktor) -> f32 { if v.generellt && a.stiger > 0.0 { (1.0 - (a.pos.y - v.golv_y(a.pos.x, a.pos.z)) / 3.0).clamp(0.0, 1.0) } else { 1.0 } }
 /// skuggans halva bredd i meter: längs hela kroppen när man ligger (inte evangelierna)
 fn skuggbredd(v: &Varld, a: &Aktor) -> f32 { if v.generellt && matches!(a.klipp, rigg::Klipp::Ligga | rigg::Klipp::Sova | rigg::Klipp::LiggaMage) { 0.95 } else { 0.5 } }
 /// textrutans plats och mått utan att rita den (bubblornas placering)
@@ -1324,13 +1326,13 @@ fn rita_aktor_gl(s: &mut String, v: &Varld, k: &Kamera, i: usize) -> bool {
     let sc_q = 1.06f32.powf((sc.ln() / 1.06f32.ln()).round());
     let f = sc / sc_q;
     // skuggan (i samma steg; resten i matrisen)
-    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && !a.svavar {
+    if a.ombord.is_none() && !i_vatten(v.plats, a.pos.x, a.pos.z) && !a.svavar && skuggkvar(v, a) > 0.05 {
         let gy = v.golv_y(a.pos.x, a.pos.z);
         if let Some((gx, gy_, _)) = k.proj(v3(a.pos.x + 0.15, gy, a.pos.z)) {
             let text = format!(r##"<ellipse cx="0" cy="0" rx="{}" ry="{}" fill="url(#kontakt)"/>"##, N(skuggbredd(v, a) * sc_q), N(0.13 * sc_q));
             let nyckel = crate::webgl::post_nyckel(crate::webgl::hash_bytes(text.as_bytes(), crate::webgl::id_hash()), &[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
             let har = crate::webgl::har(nyckel);
-            poster_mut().push(Post { nyckel, mat: [f, 0.0, 0.0, f, gx, gy_], text: if har { None } else { Some(text) }, streck: None });
+            poster_mut().push(Post { nyckel, mat: [f * skuggkvar(v, a), 0.0, 0.0, f * skuggkvar(v, a), gx, gy_], text: if har { None } else { Some(text) }, streck: None });
         }
     }
     let lw = kontur(sc_q);
