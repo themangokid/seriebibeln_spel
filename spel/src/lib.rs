@@ -260,8 +260,10 @@ impl Spel {
         let rader: Vec<&namnbyten::Namnbyte> = namnbyten::i_bok(&self.bok).collect();
         if rader.is_empty() || self.bana {
             self.v.skyltar.clear();
-            // brevet kallar honom bara Jakob (1:1); rollen heter så för att inte vara aposteln eller patriarken
-            if self.bok == "JAS" && !self.bana { self.v.skyltar.insert("Jakob Herrens bror".into(), varld::Skylt { visa: "Jakob".into(), byt_t: -100.0, ..Default::default() }); }
+            // breven kallar dem bara Jakob (Jak 1:1) och Markus (1 Pet 5:13); rollerna har längre namn för att vara rätt person
+            for (bok, roll, visa) in [("JAS", "Jakob Herrens bror", "Jakob"), ("1PE", "Johannes Markus", "Markus")] {
+                if self.bok == bok && !self.bana { self.v.skyltar.insert(roll.into(), varld::Skylt { visa: visa.into(), byt_t: -100.0, ..Default::default() }); }
+            }
             return;
         }
         // bara bokens roller (spelet skapas med standardboken och får sin bok efteråt)

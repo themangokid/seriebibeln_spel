@@ -275,8 +275,8 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
                 let id = hash(&(2u8, *sort, x.to_bits(), z.to_bits(), st.to_bits())); let giltig = if svaj { tq.to_bits() as u64 } else { 0 };
                 // husen i Sodom faller ihop när stenarna slår ner (effekt::nedslag)
                 let ras = effekt::raserat(v, sort, *x, *z); if ras >= 1.0 { effekt::nedslag(&mut s, v, k, sort, *x, *z, *st); } else if ras > 0.0 { let mut t = String::new(); cachad_plan(&mut t, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)); if let Some((sx, sy, _)) = k.proj(v3(*x, 0.0, *z)) { s.push_str(&effekt::tryck_ihop(&t, sx, sy, 1.0 - 0.9 * ras, 0.12 * ras)); } s.push_str(DEL); effekt::nedslag(&mut s, v, k, sort, *x, *z, *st); }
-                else if gl_lage_pa() { cachad_plan(&mut s, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
-                else { cachad(&mut s, k, id, Some(giltig), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, sort, *x, *z, *st, tq)) }
+                else if gl_lage_pa() { cachad_plan(&mut s, k, id, giltig, [v3(*x, 0.0, *z), v3(*x + 1.0, 0.0, *z), v3(*x, 1.0, *z)], f32::INFINITY, f32::INFINITY, |s, kk| rita_sak(s, kk, djurdocka(v, sort), *x, *z, *st, tq)) }
+                else { cachad(&mut s, k, id, Some(giltig), (mn, mx), f32::INFINITY, 0.4, |s, kk| rita_sak(s, kk, djurdocka(v, sort), *x, *z, *st, tq)) }
                 if gl_lage_pa() { if ras == 0.0 { effekt::nedslag(&mut s, v, k, sort, *x, *z, *st); } effekt::brinner(&mut s, v, k, sort, *x, *z, *st); if let Some(l) = effekt::sken(v, k, sort, *x, *z) { lampor.push(l); } }
             }
             D::Foremal(i) => { let (p, sort, bar) = v.foremal[*i]; let ritf = |s: &mut String, kk: &Kamera| if let Some((sx, sy, sc)) = kk.proj(p) { rita_foremal(s, sort, sx, sy, sc, *i); }; if bar.is_some() { ritf(&mut s, k) } else if gl_lage_pa() {
@@ -748,17 +748,24 @@ fn klad_halv(namn: &str) -> f32 {
 pub fn sak_i_bild(k: &Kamera, sort: &str, x: f32, z: f32, st: f32) -> bool {
     if !KULLA.load(std::sync::atomic::Ordering::Relaxed) { return true; }
     let Some((sx, _, sc)) = k.proj(v3(x, 0.0, z)) else { return false };
-    let enhet = match sort.strip_prefix("klad:") { Some(n) => klad_halv(n), None => crate::recept::bredd(crate::recept::motiv_for(sort).unwrap_or(sort)) };
+    let enhet = match sort.strip_prefix("klad:") { Some(n) => klad_halv(n), None if sort.starts_with("djur:") => 110.0, None => crate::recept::bredd(crate::recept::motiv_for(sort).unwrap_or(sort)) };
     let halv = enhet * sc / 100.0 * st * 1.5 + k.w * 0.2 + 40.0;
     sx + halv >= 0.0 && sx - halv <= k.w
 }
 
+/// lejonet som KLAD-figur, som på linneduken (penselns lejon såg ut som ett bord med lejonhuvud); evangelierna är oförändrade
+fn djurdocka<'a>(v: &Varld, sort: &'a str) -> &'a str { if v.generellt && sort == "lejon" { "djur:lion" } else { sort } }
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     // utanför bilden i sidled: inget att rita – men bara det som helt säkert ligger utanför (sak_i_bild)
     if !sak_i_bild(k, sort, x, z, st) { return; }
     if sort.starts_with("krubba") { crate::docka::rita_krubba(s, sx, sy, sc / 100.0 * st, sort != "krubba", (sc * 0.012).clamp(0.5, 2.0)); return; }
+    if let Some(id) = sort.strip_prefix("djur:") { // vänt in mot scenens mitt
+        let skala = sc / 100.0 * st; s.push_str(DEL);
+        w!(s, r##"<ellipse cx="0" cy="0" rx="95" ry="18" fill="url(#kontakt)" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala)); s.push_str(DEL);
+        crate::docka::rita_djur_still(s, id, sx, sy, skala, if x > 2.0 { -1.0 } else { 1.0 }, 0.0); s.push_str(DEL); return;
+    }
     // KLAD:s målade motiv (vektorer, lib/klad_egypten.bin): fyra varianter efter platsen
     if let Some(namn) = sort.strip_prefix("klad:") {
         let skala = sc / 100.0 * st; let variant = ((x * 7.3 + z * 13.1).abs() as usize) % 4;

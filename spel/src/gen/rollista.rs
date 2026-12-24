@@ -769,6 +769,7 @@ pub const ROLLER: &[RollInfo] = &[
     RollInfo { namn: "Psalmisten", slag: RollSlag::Person, besk: "man, skägg, vit tunika, brun mantel", alias: &[], repliker: 0 },
     RollInfo { namn: "Den rättfärdige", slag: RollSlag::Person, besk: "man, gammal, skägg, blå tunika, vit mantel", alias: &[], repliker: 0 },
     RollInfo { namn: "De fattiga", slag: RollSlag::Grupp, besk: "man, grå tunika", alias: &[], repliker: 0 },
+    RollInfo { namn: "Byggnadsarbetarna", slag: RollSlag::Grupp, besk: "man, brun tunika", alias: &[], repliker: 0 },
     RollInfo { namn: "Den fattige", slag: RollSlag::Person, besk: "man, skägg, grå tunika", alias: &[], repliker: 0 },
     RollInfo { namn: "De föräldralösa", slag: RollSlag::Grupp, besk: "man, grå tunika", alias: &[], repliker: 0 },
     RollInfo { namn: "En broder", slag: RollSlag::Person, besk: "man, skägg, grå tunika", alias: &[], repliker: 0 },

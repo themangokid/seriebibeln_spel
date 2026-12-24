@@ -16,9 +16,15 @@ s(22,25, "stad", "dag", "", &[]),
 // 32:1–5: David ensam, förlåten
 s(32,1, "bergsbygd", "dag", "David", &[(32,1,"ställ David 0,0.3; himmelsljus David; belyft David; glad David"),(32,2,"be David"),(32,3,"himmelsljus bort; knaboja David; rädd David"),(32,4,""),(32,5,"be David")]),
 s(32,6, "bergsbygd", "dag", "", &[]),
+// smaka och se (34:9–17): David lär barnen
+s(34,9, "äng", "dag", "David, Barnen*4", &[(34,9,"tal David; ställ David -0.8,0.3; ställ Barnen 1.6,0.3; barn Barnen; sittamark Barnen; mot David>Barnen; mot Barnen>David; belyft David"),(34,10,"tal David; ge David"),(34,11,"tal David; tala David"),(34,12,"tal David; vinka David"),(34,13,"tal David; ge David"),(34,14,"tal David; rora David"),(34,15,"tal David; peka David"),(34,16,"tal David; belyft David"),(34,17,"tal David; rora David")]),
+s(34,18, "äng", "dag", "", &[]),
 // bokrullen (40:7–11)
 s(40,7, "hus", "dag", "David, Bröderna*4", &[(40,7,"tal David; ställ David -0.6,0.4; ställ Bröderna 3,0; mot Bröderna>David; mot David>Bröderna; rora David"),(40,8,"tal David; läser David; himmelsljus David"),(40,9,"tal David; glad David"),(40,10,"tal David; himmelsljus bort; läser_inte David; ge David"),(40,11,"tal David; glad Bröderna; belyft David")]),
 s(40,12, "hus", "dag", "", &[]),
+// kasta din börda på HERREN (55:23)
+s(55,23, "öken", "kväll", "David", &[(55,23,"tal David; ställ David 0,0.3; knaboja David; himmelsljus David; paus 3; fri David; belyft David")]),
+s(56,1, "öken", "dag", "", &[]),
 // 68:17–20: David lovar Herren som for upp
 s(68,17, "berg", "dag", "David, Folket*5", &[(68,17,"ställ David -1.8,0.4; ställ Folket 4.4,0; mot Folket>David; mot David>Folket; peka David"),(68,18,"belyft David"),(68,19,"himmelsljus David; belyft David; belyft Folket"),(68,20,"glad Folket; ge David")]),
 s(68,21, "berg", "dag", "", &[]),
@@ -37,4 +43,7 @@ s(112,10, "stad", "dag", "", &[]),
 // 116: psalmisten ensam inför Herren
 s(116,8, "bergsbygd", "dag", "Psalmisten", &[(116,8,"ställ Psalmisten 0,0.3; belyft Psalmisten"),(116,9,"fri Psalmisten"),(116,10,"himmelsljus Psalmisten; rora Psalmisten"),(116,11,"rädd Psalmisten"),(116,12,"be Psalmisten"),(116,13,"belyft Psalmisten; lugn Psalmisten")]),
 s(116,14, "bergsbygd", "dag", "", &[]),
+// hörnstenen (118:21–24)
+s(118,21, "templet", "dag", "Byggnadsarbetarna*2, Israels barn*5", &[(118,21,"ställ Byggnadsarbetarna -1,0.4; lägg sten 0.4,0.4; ställ Israels barn 3,0; mot Israels barn>Byggnadsarbetarna; mot Byggnadsarbetarna>Israels barn; belyft Israels barn"),(118,22,"fri Israels barn; huka Byggnadsarbetarna"),(118,23,"fri Byggnadsarbetarna; belyft Byggnadsarbetarna"),(118,24,"belyft Israels barn; glad Israels barn")]),
+s(118,25, "templet", "dag", "", &[]),
 ];

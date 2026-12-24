@@ -30,6 +30,10 @@ s(16,19, "öken", "dag", "", &[]),
 s(17,1, "öken", "dag", "Mose, Israels barn*9", &[(17,1,"ställ Mose 0,0.3; ställ Israels barn 4.6,-0.4; mot Mose>Israels barn; mot Israels barn>Mose"),(17,2,"arg Israels barn; rora Israels barn; fri Mose"),(17,3,"peka Israels barn"),(17,4,"rad Mose")]),
 s(17,5, "öken", "dag", "Mose, De äldste*4, Israels barn*5", &[(17,5,"ställ Mose 0,0.3; ställ De äldste -4,-0.4; ställ Israels barn 9.4,-1; mot De äldste>Mose"),(17,6,"befalla Mose; mot De äldste>Mose"),(17,7,"fri Mose; lugn De äldste")]),
 s(17,8, "öken", "dag", "", &[]),
+// ett rike av präster (19:3–8): Mose på berget, sedan inför folket
+s(19,3, "berg", "dag", "Mose", &[(19,3,"ställ Mose 0,0.3; himmelsljus Mose; knaboja Mose"),(19,4,""),(19,5,"fri Mose; belyft Mose"),(19,6,"")]),
+s(19,7, "berg", "dag", "Mose, De äldste*3, Israels barn*6", &[(19,7,"ställ Mose -1.6,0.3; ställ De äldste 0.6,0.2; ställ Israels barn 4.6,-0.2; mot Mose>De äldste; mot De äldste>Mose; mot Israels barn>Mose; ge Mose"),(19,8,"tal ber 6 | Israels barn 8 | ber; fri Mose; vinka Israels barn; belyft De äldste")]),
+s(19,9, "berg", "dag", "", &[]),
 // Sinai (19:16–25): folket nedanför berget, Mose går upp ensam; elden, röken och molnet är effekternas
 s(19,16, "berg", "morgon", "Mose, Israels barn*9", &[(19,16,"ställ Mose -1.6,0.4; ställ Israels barn 4.8,-0.1; lägg talt 11,-2; mot Israels barn>Mose; rädd Israels barn; huka Israels barn"),(19,17,"fri Israels barn; ställ Mose -3,0.4; ställ Israels barn 3.2,-0.1; mot Mose>Israels barn; vinka Mose"),(19,18,"fri Mose; vacka Israels barn; skaka 3"),(19,19,"fri Israels barn; knaboja Israels barn; mot Mose>Mose; rora Mose")]),
 s(19,20, "berg", "dag", "Mose", &[(19,20,"ställ Mose 0,0.3; himmelsljus Mose"),(19,21,""),(19,22,""),(19,23,"rora Mose"),(19,24,"fri Mose")]),
