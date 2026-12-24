@@ -12,6 +12,13 @@ s(3,1, "örtagård", "dag", "Eva, Adam", &[(3,1,"ställ Eva 0,0.3; ställ Adam 4
 // från fallet till domen (3:7–19): Gud hörs, de två gömmer sig bland träden och kommer fram
 s(3,7, "örtagård", "dag", "Adam, Eva", &[(3,7,"ställ Adam -0.8,0.3; ställ Eva 1,0.2; mot Adam>Eva; mot Eva>Adam; rädd Adam; rädd Eva"),(3,8,"tid kväll; lägg buske -0.6,1; lägg buske 1.1,1; huka Adam; huka Eva"),(3,9,"himmelsljus Adam"),(3,10,"undan buske; fri Adam; fri Eva; rädd Adam; rora Adam"),(3,11,"fri Adam"),(3,12,"peka Adam; mot Adam>Eva"),(3,13,"fri Adam; rora Eva; rädd Eva"),(3,14,"fri Eva; lägg orm 3.2,0.6; himmelsljus bort"),(3,15,""),(3,16,"himmelsljus Eva; knaboja Eva"),(3,17,"himmelsljus Adam; knaboja Adam"),(3,18,""),(3,19,"prostrera Adam")]),
 s(3,20, "örtagård", "kväll", "", &[]),
+// kallelsen och vägen till Kanaan (12:1–9): Gud hörs, Abram är ensam
+s(12,1, "stad", "dag", "Abraham", &[(12,1,"ställ Abraham 0,0.3; himmelsljus Abraham"),(12,2,""),(12,3,"knaboja Abraham")]),
+s(12,4, "väg", "morgon", "Abraham, Sara, Lot, Tjänarna*4", &[(12,4,"ställ Abraham 1.4,0.4; ställ Sara 0,0.3; ställ Lot 2.8,0.2; ställ Tjänarna -3,-0.2; kommer Abraham; kommer Sara; kommer Lot; kommer Tjänarna"),(12,5,"vänta Tjänarna; glad Abraham")]),
+s(12,6, "äng", "dag", "Abraham", &[(12,6,"ställ Abraham 0,0.3"),(12,7,"himmelsljus Abraham; paus 2; lägg altare 2.4,0.1; ge Abraham")]),
+s(12,8, "berg", "kväll", "Abraham, Sara, Lot", &[(12,8,"ställ Abraham 0,0.4; ställ Sara -2.6,0; ställ Lot -3.9,0.2; lägg talt -6,-1.6; lägg altare 2.2,0.1; mot Sara>Abraham; mot Lot>Abraham; knaboja Abraham; be Abraham")]),
+s(12,9, "väg", "dag", "Abraham, Sara, Lot, Tjänarna*4", &[(12,9,"ställ Abraham 1.4,0.4; ställ Sara 0,0.3; ställ Lot 2.8,0.2; ställ Tjänarna -3,-0.2; kommer Abraham; kommer Sara; kommer Lot; kommer Tjänarna")]),
+s(12,10, "öken", "dag", "", &[]),
 // löftet om natten: Abram ser stjärnorna (15:1–6), förut mitt på dagen
 s(15,1, "äng", "natt", "Abraham", &[(15,1,"ställ Abraham 0,0.3; lägg talt 4.6,-1.4; himmelsljus Abraham; rädd Abraham"),(15,2,"lugn Abraham; rora Abraham"),(15,3,""),(15,4,"fri Abraham"),(15,5,"himmelsljus bort; ställ Abraham -1.6,0.5; belyft Abraham; tal ber 7 | Gud 12 | ber 5 | Gud"),(15,6,"be Abraham")]),
 s(15,7, "äng", "natt", "", &[]),

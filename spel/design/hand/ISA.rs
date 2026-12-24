@@ -21,6 +21,9 @@ s(52,13, "stad", "dag", "", &[]),
 // 53:1: profeten inför folket (förut en tom gravplats)
 s(53,1, "stad", "dag", "Jesaja, Folket", &[(53,1,"ställ Jesaja -1.8,0.4; ställ Folket 2.6,0; mot Folket>Jesaja; mot Jesaja>Folket; ge Jesaja")]),
 s(53,2, "stad", "dag", "", &[]),
+// 54:1–5: den ofruktsamma jublar vid sitt tält
+s(54,1, "öken", "dag", "Jesaja, Kvinnan", &[(54,1,"ställ Jesaja -2.4,0.4; ställ Kvinnan 0.8,0.3; lägg talt 4.4,-1.4; mot Jesaja>Kvinnan; mot Kvinnan>Jesaja; glad Kvinnan; belyft Kvinnan; rora Jesaja"),(54,2,"fri Kvinnan; peka Jesaja"),(54,3,"ge Jesaja"),(54,4,"lugn Kvinnan; rora Kvinnan; fri Jesaja"),(54,5,"himmelsljus Kvinnan; belyft Kvinnan")]),
+s(54,6, "öken", "dag", "", &[]),
 // 65:1–2: Herren talar, folket går bort från honom; profeten står kvar med utsträckta händer
 s(65,1, "stad", "dag", "Jesaja, Folket", &[(65,1,"ställ Jesaja -1.8,0.4; ställ Folket 2.6,0; mot Folket>Jesaja; mot Jesaja>Folket; belyft Jesaja; tal Gud"),(65,2,"ge Jesaja; mot Folket>Folket; bort Folket")]),
 s(65,3, "stad", "dag", "", &[]),

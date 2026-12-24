@@ -1,7 +1,5 @@
 GEN	4	3	bära	bar fram
 GEN	8	20	bygga	byggde ett altare
-GEN	12	4	vandra	begav sig
-GEN	12	7	bygga	byggde där ett altare
 GEN	12	10	vandra	begav sig
 GEN	13	1	vandra	begav sig
 GEN	13	18	bygga	byggde där ett altare
@@ -41,7 +39,6 @@ EXO	4	3	fly	flydde
 EXO	16	22	samla	samlade
 EXO	17	15	bygga	byggde ett altare
 EXO	18	12	bära	bar fram
-EXO	24	4	bygga	byggde ett altare
 EXO	35	5	samla	samla in
 EXO	35	21	bära	bar fram
 EXO	35	27	bära	bar fram
@@ -76,8 +73,6 @@ DEU	10	22	vandra	drog ner till
 DEU	13	6	smyga	i hemlighet
 DEU	18	16	samla	samlade
 DEU	26	5	vandra	drog ner till
-DEU	27	15	smyga	i hemlighet
-DEU	27	24	smyga	i hemlighet
 DEU	28	57	smyga	i hemlighet
 JOS	2	1	smyga	i hemlighet
 JOS	2	22	vandra	gav sig i väg
@@ -406,7 +401,6 @@ ACT	5	15	bära	bar ut
 ACT	5	23	smyga	vakterna
 ACT	7	15	vandra	drog ner till
 ACT	7	29	fly	flydde
-ACT	7	41	bära	bar fram
 ACT	11	25	vandra	begav sig
 ACT	12	9	följa	följde honom
 ACT	12	17	vandra	begav sig

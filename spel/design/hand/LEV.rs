@@ -10,6 +10,9 @@ s(7,16, "templet", "dag", "", &[]),
 s(18,1, "berg", "dag", "Mose", &[(18,1,"ställ Mose 0,0.3; himmelsljus Mose")]),
 s(18,2, "berg", "dag", "Mose, Israels barn*8", &[(18,2,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; rora Mose; tal Gud"),(18,3,""),(18,4,""),(18,5,"befalla Mose")]),
 s(18,6, "berg", "dag", "", &[]),
+// 19:15–18: kärleken till nästan
+s(19,15, "berg", "dag", "Mose, Israels barn*8", &[(19,15,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; befalla Mose"),(19,16,"fri Mose"),(19,17,"rora Mose"),(19,18,"ge Mose; mot Israels barn>Israels barn; glad Israels barn")]),
+s(19,19, "berg", "dag", "", &[]),
 // löftet i 26:9–13: lägret i öknen, inte ett fängelse
 s(26,9, "öken", "dag", "Mose, Israels barn*8", &[(26,9,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; lägg talt 6.4,-2; rora Mose"),(26,10,""),(26,11,""),(26,12,"glad Israels barn; fri Mose"),(26,13,"")]),
 s(26,14, "öken", "dag", "", &[]),

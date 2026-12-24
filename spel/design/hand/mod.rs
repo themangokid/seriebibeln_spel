@@ -8,6 +8,7 @@
 #[path = "2SA.rs"] mod sa2;
 #[path = "PSA.rs"] mod psa;
 #[path = "HOS.rs"] mod hos;
+#[path = "HAB.rs"] mod hab;
 #[path = "MAL.rs"] mod mal;
 #[path = "ISA.rs"] mod isa;
 #[path = "JER.rs"] mod jer;
@@ -19,6 +20,7 @@
 #[path = "ROM.rs"] mod rom;
 #[path = "1CO.rs"] mod ko1;
 #[path = "2CO.rs"] mod ko2;
-pub const BOCKER: &[(&str, &[super::Scen])] = &[("GEN", gen::SCENER), ("EXO", exo::SCENER), ("NUM", num::SCENER), ("1KI", ki1::SCENER), ("LEV", lev::SCENER), ("DEU", deu::SCENER), ("2SA", sa2::SCENER), ("PSA", psa::SCENER), ("HOS", hos::SCENER), ("MAL", mal::SCENER), ("ISA", isa::SCENER), ("JER", jer::SCENER), ("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER), ("JHN", jhn::SCENER), ("ACT", act::SCENER), ("ROM", rom::SCENER), ("1CO", ko1::SCENER), ("2CO", ko2::SCENER)];
+#[path = "GAL.rs"] mod gal;
+pub const BOCKER: &[(&str, &[super::Scen])] = &[("GEN", gen::SCENER), ("EXO", exo::SCENER), ("NUM", num::SCENER), ("1KI", ki1::SCENER), ("LEV", lev::SCENER), ("DEU", deu::SCENER), ("2SA", sa2::SCENER), ("PSA", psa::SCENER), ("HOS", hos::SCENER), ("HAB", hab::SCENER), ("MAL", mal::SCENER), ("ISA", isa::SCENER), ("JER", jer::SCENER), ("MAT", mat::SCENER), ("MRK", mrk::SCENER), ("LUK", luk::SCENER), ("JHN", jhn::SCENER), ("ACT", act::SCENER), ("ROM", rom::SCENER), ("1CO", ko1::SCENER), ("2CO", ko2::SCENER), ("GAL", gal::SCENER)];
 /// böcker där bara vissa kapitel är lästa
-pub const DELVIS: &[&str] = &["GEN", "EXO", "NUM", "1KI", "LEV", "DEU", "2SA", "PSA", "HOS", "MAL", "ISA", "JER"];
+pub const DELVIS: &[&str] = &["GEN", "EXO", "NUM", "1KI", "LEV", "DEU", "2SA", "PSA", "HOS", "HAB", "MAL", "ISA", "JER"];
