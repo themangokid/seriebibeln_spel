@@ -1,6 +1,6 @@
-# Faser – läge 2026-12-23
+# Faser – läge 2026-12-24
 
-Senast: Romarbrevet och de två Korintierbreven lästa för hand, skriftrullen spelar de riktiga scenerna, länk till en vers (`LOGG.md`, 2026-12-23).
+Senast: Romarbrevet, de två Korintierbreven och Galaterbrevet lästa för hand, skriftrullen spelar de riktiga scenerna, länk till en vers (`LOGG.md`, 2026-12-24).
 
 Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.md`. Stående anvisningar: `../CLAUDE.md`.
 

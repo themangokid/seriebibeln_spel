@@ -339,4 +339,5 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 ## 2026-12-24
 - `gt/rullscener` ihopslagen med `main` ("Ja, slå ihop, sen galater").
 - **Galaterbrevet läst för hand** (`prompter/2026-12-24-galaterbrevet.md`, grenen `feat/galater`): 41 scener, 149 verser. Paulus skriver själv (6:11), så ingen skrivare. Rullarnas nya ställen lästa i sina böcker: 1 Mos 12:1–9, 2 Mos 19:16–25, 3 Mos 19:15–18, 5 Mos 21:22–23 och 27:11–26, Jes 54:1–5, Hab 2:1–4.
+- Ryckningen när samma scen visas i rullen två gånger (Gal 3:17 och 4:24, 42 ms) är borta: scenen sparas och värms i förväg (`src/referens.rs`).
 - Spelbara uppgifter strukna där figuren "Du" tog bilden från dem texten handlar om: 1 Mos 12:4, 12:5, 12:7, 2 Mos 24:4, 5 Mos 27:15, 27:24; och Apg 7:41 (offret till kalven).

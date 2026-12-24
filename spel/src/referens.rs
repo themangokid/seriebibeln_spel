@@ -37,7 +37,7 @@ pub fn ta_emot(bok: &str, kalla: Vec<Takt>, behov: &[Takt]) {
         let ar = |t: &Takt| t.kap == st.kap as u32 && t.vers == st.vers as u32;
         let (Some(a), Some(b)) = (kalla.iter().position(ar), kalla.iter().rposition(ar)) else { continue };
         let s = (0..=a).rev().find(|&j| matches!(kalla[j].handlingar.first(), Some(H::Plats(_)))).unwrap_or(0);
-        let lang = a - s > 2 && kalla[s].hand.is_some(); inre().push(Inre { st, takter: kalla[s..=b].to_vec(), mal: a - s, spel: None, borjad: false, sida: 0, lang }); forbered(st, behov); }
+        let lang = a - s >= 2 && kalla[s].hand.is_some(); inre().push(Inre { st, takter: kalla[s..=b].to_vec(), mal: a - s, spel: None, borjad: false, sida: 0, lang }); forbered(st, behov); }
 }
 /// scenen redo på sin första bild (utanför webbläsaren läses källboken direkt)
 fn forbered(st: Stalle, #[allow(unused_variables)] behov: &[Takt]) -> bool {
@@ -59,7 +59,7 @@ fn spela_(l: &Lage, takter: &[Takt], k: usize, dt: f32) {
         if !inre().iter().any(|i| i.st == st && i.spel.is_some()) { forbered(st, takter); }
         if let Some(i) = inre().iter_mut().find(|i| i.st == st) { if let Some(s) = &mut i.spel { if l.oppen >= 1.0 { i.borjad = true; s.tick(dt.min(0.05), false); } /* scenen börjar när rullen är öppen: då är allt redan i grafikkortet */ } }
         // nästa rulle, om den kommer direkt efter den här
-        let n = (k + 1..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).find(|n| *n != st).filter(|n| inre().iter().any(|i| i.st == *n && i.spel.is_some() && !i.borjad)); satt_varm(n, Some(st)); return; } }
+        let n = (k + 1..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).find(|n| *n != st).filter(|n| inre().iter().any(|i| i.st == *n && i.spel.is_some() && (!i.borjad || i.lang))); satt_varm(n, Some(st)); return; } }
     // scenerna gjordes i ordning när boken laddades; en som redan spelats görs om här, en i taget, innan den behövs igen
     let snart: Vec<Stalle> = (k..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).collect();
     for st in &snart { if forbered(*st, takter) { return; } }
