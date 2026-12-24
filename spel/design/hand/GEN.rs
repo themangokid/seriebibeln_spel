@@ -20,7 +20,10 @@ s(3,7, "örtagård", "dag", "Adam, Eva", &[(3,7,"ställ Adam -0.8,0.3; ställ Ev
 s(3,20, "örtagård", "kväll", "", &[]),
 // offren (4:3–5): Kain med grödan, Abel med lammet; ljuset faller på Abel
 s(4,3, "åker", "dag", "Kain, Abel", &[(4,3,"ställ Kain -1.6,0.3; lägg altare -3,0; ställ Abel 2,0.3; lägg altare 3.3,0; lägg säd -2.4,0.7; knaboja Kain; mot Abel>Kain"),(4,4,"lägg tacka 2.8,0.8; knaboja Abel; himmelsljus Abel"),(4,5,"fri Kain; mot Kain>Abel; arg Kain")]),
-s(4,6, "åker", "dag", "", &[]),
+// Kain och Abel ute på marken (4:6–9): dödandet visas inte, bara Kain ensam efteråt
+s(4,6, "åker", "dag", "Kain, Abel", &[(4,6,"ställ Kain 0,0.3; arg Kain; himmelsljus Kain; ställ Abel 6,-0.4; göms Abel"),(4,7,"rora Kain"),(4,8,"tal ber; himmelsljus bort; syns Abel; ställ Abel 1.8,0.2; vänta Abel; mot Abel>Kain; mot Kain>Abel; tala Kain; paus 3; ställ Abel 10,-1.4; ställ Kain 8.4,-1.4")]),
+s(4,9, "åker", "kväll", "Kain", &[(4,9,"tal ber 5 | Gud 5 | ber 2 | Kain; ställ Kain 0,0.3; himmelsljus Kain; rädd Kain; rora Kain")]),
+s(4,10, "åker", "dag", "", &[]),
 // Hanok (5:22–24): han vandrar med Gud (ljuset) och hämtas
 s(5,22, "äng", "dag", "Hanok, Barnen*3", &[(5,22,"ställ Hanok -1.4,0.3; ställ Barnen 2.4,0.2; mot Barnen>Hanok; himmelsljus Hanok"),(5,23,"belyft Hanok")]),
 s(5,24, "äng", "kväll", "Hanok", &[(5,24,"ställ Hanok 0,0.3; himmelsljus Hanok; belyft Hanok; paus 9; upp Hanok")]),
