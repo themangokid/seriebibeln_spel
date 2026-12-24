@@ -347,3 +347,6 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - Elden och röken på Sinai ligger kvar under de tio orden (2 Mos 19:16–20:21).
 - `feat/galater` och `feat/efesier` ihopslagna med `main` ("Kör på").
 - **Filipperbrevet läst för hand** (`prompter/2026-12-24-filipperbrevet.md`, grenen `feat/filipper`): 104 verser. Paulus i bojor med Timoteus (1:1); Epafroditus sjuk och frisk (2:27), gåvan (4:18). Rullarnas nya ställen: Jes 45:20–25, 5 Mos 32:1–6. 2:11 är Paulus ord i brevet, inte "Alla".
+- "Ja" → `feat/filipper` in i `main`. Kolosserbrevet läst för hand på `feat/kolosser` (95 verser, `design/hand/COL.rs`): Paulus i bojor hos soldaten, skrivaren skriver allt utom hälsningen 4:18, Tykikus och Onesimus går med brevet, Aristarkus också i bojor, brevet läses upp i församlingen. Nio rullar.
+- Rullarna krävde scener i sina egna böcker: 1 Mos 1:26–31 visar nu Adam och Eva (förut syntes ingen människa), Ps 110:1–4 och Jes 29:13–14. Fel talare rättad i Kol 2:21.
+- Mätt: `hack_prov COL` två gånger, 0 av 69 049 bildrutor över 6,9 ms. Evangelierna lika (`evlik`). Inte provat: speltakten på en riktig skärm, hela kedjan.

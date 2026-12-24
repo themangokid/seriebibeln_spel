@@ -16,6 +16,9 @@ s(68,21, "berg", "dag", "", &[]),
 // 69:21–25: David till vänster, fienderna vid sitt bord till höger; ögonen förmörkas
 s(69,21, "öken", "dag", "David, Davids fiender*4", &[(69,21,"ställ David -2.6,0.4; ställ Davids fiender 2.4,-0.1; rädd David; mot Davids fiender>David; peka Davids fiender"),(69,22,"fri Davids fiender; ge Davids fiender"),(69,23,"be David; mot David>Davids fiender; sittamark Davids fiender; ata Davids fiender; lägg bröd 2.4,0.8"),(69,24,"fri Davids fiender; blind Davids fiender; vacka Davids fiender"),(69,25,"fri David")]),
 s(69,26, "öken", "dag", "", &[]),
+// 110:1–4: David sjunger om sin Herre; det sägs, det visas inte
+s(110,1, "hus", "kväll", "David", &[(110,1,"ställ David 0,0.3; himmelsljus David; knaboja David"),(110,2,"fri David; belyft David"),(110,3,"ge David"),(110,4,"belyft David")]),
+s(110,5, "hus", "kväll", "", &[]),
 // 112:5–9: den rättfärdige delar ut åt de fattiga
 s(112,5, "stad", "dag", "Den rättfärdige, De fattiga*4", &[(112,5,"ställ Den rättfärdige -1,0.4; ställ De fattiga 1.6,0; mot Den rättfärdige>De fattiga; mot De fattiga>Den rättfärdige; ge Den rättfärdige"),(112,6,"fri Den rättfärdige"),(112,7,""),(112,8,""),(112,9,"ge Den rättfärdige; ta De fattiga; sak korg,bröd*3; glad De fattiga")]),
 s(112,10, "stad", "dag", "", &[]),

@@ -2,6 +2,9 @@
 // Elden faller i 19:24, när Lot redan är i Soar (19:23): ingen av dem som flyr står kvar i staden. Husen faller i src/effekt.rs (nedslag).
 use super::super::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// 1:26–31: människan skapas, man och kvinna, bland djuren (förut syntes ingen människa). Gud är bara ljus och röst
+s(1,26, "äng", "dag", "Adam, Eva", &[(1,26,"ställ Adam -0.6,0.3; ställ Eva 1,0.2; göms Adam; göms Eva; lägg tacka -3.4,0; lägg oxe 4.2,-0.6; lägg tacka 3,0.8"),(1,27,"himmelsljus Adam; paus 2; syns Adam; syns Eva; mot Adam>Eva; mot Eva>Adam; paus 2; belyft Adam; belyft Eva"),(1,28,"ge Adam; fri Eva"),(1,29,"peka Adam; mot Eva>Adam"),(1,30,"fri Adam; tal Gud -4 | ber"),(1,31,"himmelsljus bort; glad Adam; glad Eva; belyft Adam")]),
+s(2,1, "äng", "kväll", "", &[]),
 // 2:7 och 2:15–25: mannen formas, är ensam, sover, får kvinnan (2026-12-23, förut tom mark och två män i 2:22–23). Gud syns bara som ljus
 s(2,7, "äng", "morgon", "Adam", &[(2,7,"ställ Adam 0,0.3; ligga Adam; sover Adam; himmelsljus Adam; paus 2.5; vaken Adam; fri Adam; belyft Adam")]),
 s(2,8, "örtagård", "dag", "", &[]),
