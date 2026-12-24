@@ -219,7 +219,7 @@ pub fn rita(v: &Varld, k: &Kamera, bubblor: &[Bubbla], ruta: Option<&Textruta>, 
     { let _ = (); for &(sort, x, z, st) in &v.kuliss { if v.hand && sort == "kors" { continue; } if sak_i_bild(k, sort, x, z, st) { lista.push((k.djup(v3(x, 0.0, z)), D::Sak(sort, x, z, st))); } } }
     for (dj, i) in effekt::i_djup(v, k) { lista.push((dj, D::Fx(i))); }
     if v.regn > 0.0 && !gl_lage_pa() { for (i, (zn, zf)) in REGN_BAND.iter().enumerate() { lista.push((k.djup(v3(k.pos.x, 0.0, k.pos.z - (zn + zf) / 2.0)), D::Regn(i))); } }
-    for (i, b) in v.bitar.iter().enumerate() { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
+    for (i, b) in v.bitar.iter().enumerate().filter(|(_, b)| v.aktorer.get(b.agare).map_or(true, |a| a.marke & 512 == 0)) /* sitter de på händerna ritas de med figuren */ { if let Some(kb) = v.fys.kroppar.get(b.kropp) { let t = kb.translation(); lista.push((k.djup(v3(t.x, t.y, t.z)) - 0.01, D::Lank(i))); } }
     // ritordningen (spel/PERSPECTIVE.md): varje sak har en låda i världen; för varje par där ett block är med och som
     // överlappar i bilden avgör ett skiljande plan vem som ritas sist (kamerans sida); resten följer djupet. Topologisk
     // sortering, det längst bort först bland de fria; ringar bryts på samma sätt.

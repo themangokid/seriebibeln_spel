@@ -444,7 +444,7 @@ impl Spel {
             H::Stenar(a, b) => { let (a, b) = (self.roller(a), self.roller(b)); if let Some(&b) = b.first() { for &i in &a { self.v.aktorer[i].over = Some(Klipp::Kasta); self.v.aktorer[i].titta = Some(b); } self.v.stenar = Some((a, b, 3.0)); } }
             H::Skepp(n) => if self.r.har_bat() { self.v.batar[self.r.bat].skepp = n; },
             H::Duk(ned) => { for a in self.v.aktorer.iter_mut().filter(|a| a.namn == "Petrus") { a.titta = None; a.vand = 1.0; } let p = self.v.aktorer.iter().find(|a| a.synlig && a.namn == "Petrus").map_or(v3(0.0, 0.0, 0.0), |a| a.pos); let p = self.v.duk.map_or(v3(p.x + 3.4, 0.0, p.z - 0.4), |d| d.2); self.v.duk = Some((0.0, ned, p)); }
-            H::Boja(r) => for a in self.roller(r) { if !self.v.aktorer[a].kedjor { self.v.ge_kedjor(a); } },
+            H::Boja(r) => for a in self.roller(r) { if !self.v.aktorer[a].kedjor { self.v.ge_kedjor(a); } self.v.aktorer[a].marke |= 512; },
             // från skeppet i land: i vattnet framför skeppet, till bröstet, upp på stranden
             H::Simmar(r) => { let b = self.v.batar.first().map(|b| b.pos).unwrap_or(v3(0.0, 0.0, -12.0)); for (n, a) in self.roller(r).into_iter().enumerate() { let x = b.x + (self.v.aktorer[a].pos.x - b.x) * 0.5 + (n % 5) as f32 * 0.7 - 1.4; self.teleport(a, v3(x, 0.0, b.z + 3.2 - (n % 3) as f32 * 0.7)); let ak = &mut self.v.aktorer[a]; ak.ombord = None; ak.synlig = true; ak.vadar = true; ak.over = None; ak.under = 0.95; ak.under_mal = 0.95; ak.mal = Mal::Punkt(v3(b.x - 7.5 + ((a * 5) % 13) as f32 * 1.1, 0.0, -3.2 + (a % 4) as f32 * 0.9)); ak.framme = false; } }
             H::BarKors(r, b) => for a in self.roller(r) { let ak = &mut self.v.aktorer[a]; ak.korset = b; ak.over = if b { Some(Klipp::BaraAxel) } else { None }; },
@@ -1082,7 +1082,7 @@ static mut IN: Vec<u8> = Vec::new();
 #[no_mangle] pub extern "C" fn ref_bocker() { satt_text(referens::bocker(&spel().takter)); }
 /// en sådan bok, i samma form som till ladda (BOK, ny rad, manuset): scenerna klipps ut och boken släpps
 #[allow(static_mut_refs)]
-#[no_mangle] pub extern "C" fn ref_ladda() { let text = unsafe { String::from_utf8_lossy(&std::mem::take(&mut IN)).into_owned() }; let (bok, manus) = text.split_once('\n').unwrap_or(("", "")); let t = Spel::takter_ur_manus(bok.trim(), manus); referens::ta_emot(bok.trim(), t, &spel().takter); }
+#[no_mangle] pub extern "C" fn ref_ladda() { let text = unsafe { String::from_utf8_lossy(&std::mem::take(&mut IN)).into_owned() }; let (bok, manus) = text.split_once('\n').unwrap_or(("", "")); let t = Spel::takter_ur_manus(bok.trim(), manus); referens::ta_emot(bok.trim(), t, &spel().takter); regi::satt_bok(&spel().bok); }
 #[no_mangle] pub extern "C" fn text_ptr() -> *const u8 { unsafe { TEXT.as_ptr() } }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn text_len() -> usize { unsafe { TEXT.len() } }

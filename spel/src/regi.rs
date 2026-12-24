@@ -1171,6 +1171,8 @@ fn ensam_scen(bok: &str, ut: &mut Vec<Takt>) {
         if let (Some(p), Some(e)) = (sista, ut.iter().position(|t| (t.kap, t.vers) > x.2)) { if !matches!(ut[e].handlingar.first(), Some(H::Plats(_))) { ut[e].handlingar.insert(0, H::Plats(p)); ut[e].plats_kvitto = Some(('F', "efter scenen där några är ensamma")); } }
     }
 }
+/// boken som scenerna byggs i just nu (reglerna för rösten, folket och utseendet beror på den); ger den förra
+pub fn satt_bok(bok: &str) -> String { BOK_NU.with(|b| std::mem::replace(&mut *b.borrow_mut(), bok.to_string())) }
 pub fn bara_rost(vem: &str, kap: u32, vers: u32) -> bool { BOK_NU.with(|b| { let b = b.borrow(); syftar::BARA_ROST.iter().any(|x| x.0 == b.as_str() && (kap, vers) >= x.1 && (kap, vers) <= x.2 && x.3 == vem) }) }
 /// En ny händelse (gen/handelser.rs) med helt andra namngivna personer än scenen hittills är en ny scen, också när platsen är av samma
 /// sort (Apg 9:1: Saul på väg till Damaskus, inte Filippus stad; 2026-12-22).

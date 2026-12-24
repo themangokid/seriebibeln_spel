@@ -21,7 +21,10 @@ s(17,8, "öken", "dag", "", &[]),
 s(19,16, "berg", "morgon", "Mose, Israels barn*9", &[(19,16,"ställ Mose -1.6,0.4; ställ Israels barn 4.8,-0.1; lägg talt 11,-2; mot Israels barn>Mose; rädd Israels barn; huka Israels barn"),(19,17,"fri Israels barn; ställ Mose -3,0.4; ställ Israels barn 3.2,-0.1; mot Mose>Israels barn; vinka Mose"),(19,18,"fri Mose; vacka Israels barn; skaka 3"),(19,19,"fri Israels barn; knaboja Israels barn; mot Mose>Mose; rora Mose")]),
 s(19,20, "berg", "dag", "Mose", &[(19,20,"ställ Mose 0,0.3; himmelsljus Mose"),(19,21,""),(19,22,""),(19,23,"rora Mose"),(19,24,"fri Mose")]),
 s(19,25, "berg", "dag", "Mose, Israels barn*8", &[(19,25,"ställ Mose -1.6,0.4; ställ Israels barn 4.8,-0.1; mot Mose>Israels barn; mot Israels barn>Mose; befalla Mose")]),
-s(20,1, "berg", "dag", "", &[]),
+// de tio orden (20:1–21): Gud talar till folket nedanför berget; sedan står de på avstånd och Mose går in i mörkret
+s(20,1, "berg", "dag", "Mose, Israels barn*9", &[(20,1,"ställ Mose -1.6,0.4; ställ Israels barn 4.8,-0.1; mot Mose>Israels barn; mot Israels barn>Mose; rädd Israels barn"),(20,2,"knaboja Israels barn"),(20,3,""),(20,4,""),(20,5,""),(20,6,""),(20,7,""),(20,8,"fri Israels barn"),(20,9,""),(20,10,""),(20,11,""),(20,12,"mot Israels barn>Israels barn"),(20,13,"mot Israels barn>Mose"),(20,14,""),(20,15,""),(20,16,""),(20,17,"")]),
+s(20,18, "berg", "dag", "Mose, Israels barn*9", &[(20,18,"ställ Mose -1.6,0.4; ställ Israels barn 4.8,-0.1; mot Mose>Israels barn; mot Israels barn>Mose; rädd Israels barn; paus 1; ställ Israels barn 6.4,-0.1"),(20,19,"be Israels barn"),(20,20,"rora Mose; lugn Israels barn; fri Israels barn"),(20,21,"fri Mose; ställ Mose -7,-1")]),
+s(20,22, "berg", "dag", "", &[]),
 // förbundet (24:3–8): Mose läser ur boken inför folket vid altaret
 s(24,3, "berg", "dag", "Mose, Israels barn*9", &[(24,3,"ställ Mose -1.6,0.4; ställ Israels barn 5.2,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; rora Mose; tal ber 21 | Israels barn"),(24,4,"tid morgon; fri Mose; lägg altare -4.2,-0.4"),(24,5,"glad Israels barn"),(24,6,"mot Mose>Mose"),(24,7,"mot Mose>Israels barn; sak rulle; rad Mose"),(24,8,"befalla Mose; knaboja Israels barn")]),
 s(24,9, "berg", "dag", "", &[]),

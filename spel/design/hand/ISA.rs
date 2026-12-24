@@ -12,6 +12,9 @@ s(11,1, "berg", "dag", "Jesaja", &[(11,1,"ställ Jesaja -0.8,0.4; lägg gren 1.1
 s(11,3, "berg", "dag", "", &[]),
 s(11,10, "berg", "dag", "Jesaja, Folket*7", &[(11,10,"ställ Jesaja -2.6,0.4; ställ Folket 6,-0.1; mot Folket>Jesaja; mot Jesaja>Folket; lägg gren -1,0.5; peka Jesaja")]),
 s(11,11, "berg", "dag", "", &[]),
+// 28:14–17: hörnstenen i Sion, inför dem som härskar i Jerusalem
+s(28,14, "stad", "dag", "Jesaja, Ledarna*4", &[(28,14,"ställ Jesaja -1.8,0.4; ställ Ledarna 3.6,0; mot Ledarna>Jesaja; mot Jesaja>Ledarna; peka Jesaja; tal Jesaja"),(28,15,"ge Ledarna; tala Jesaja; tal Jesaja"),(28,16,"fri Ledarna; lägg sten 0.4,0.6; himmelsljus Jesaja; ge Jesaja"),(28,17,"rädd Ledarna; befalla Jesaja")]),
+s(28,18, "stad", "dag", "", &[]),
 // 49:8–9: i behaglig tid
 s(49,8, "bergsbygd", "dag", "Jesaja, Folket*5", &[(49,8,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; mot Folket>Jesaja; mot Jesaja>Folket; rora Jesaja"),(49,9,"ge Jesaja; glad Folket")]),
 s(49,10, "bergsbygd", "dag", "", &[]),
@@ -24,6 +27,15 @@ s(53,2, "stad", "dag", "", &[]),
 // 54:1–5: den ofruktsamma jublar vid sitt tält
 s(54,1, "öken", "dag", "Jesaja, Kvinnan", &[(54,1,"ställ Jesaja -2.4,0.4; ställ Kvinnan 0.8,0.3; lägg talt 4.4,-1.4; mot Jesaja>Kvinnan; mot Kvinnan>Jesaja; glad Kvinnan; belyft Kvinnan; rora Jesaja"),(54,2,"fri Kvinnan; peka Jesaja"),(54,3,"ge Jesaja"),(54,4,"lugn Kvinnan; rora Kvinnan; fri Jesaja"),(54,5,"himmelsljus Kvinnan; belyft Kvinnan")]),
 s(54,6, "öken", "dag", "", &[]),
+// 57:14–19: vägen röjs, friden till den som är fjärran och den som är nära
+s(57,14, "väg", "dag", "Jesaja, Folket*5", &[(57,14,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; lägg sten 0.6,0.5; mot Folket>Jesaja; mot Jesaja>Folket; peka Jesaja; paus 2; undan sten; tal Jesaja"),(57,15,"knaboja Folket; belyft Jesaja"),(57,16,"lugn Folket; rora Jesaja"),(57,17,""),(57,18,"fri Folket; ge Jesaja"),(57,19,"glad Folket; belyft Folket; ge Jesaja")]),
+s(57,20, "stad", "dag", "", &[]),
+// 59:15–21: Jesaja säger vad Herren klär sig i; Gud visas inte, bara ljuset
+s(59,15, "stad", "dag", "Jesaja, Folket*5", &[(59,15,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; mot Folket>Jesaja; mot Jesaja>Folket; rora Jesaja; rädd Folket"),(59,16,"himmelsljus Jesaja"),(59,17,"belyft Jesaja"),(59,18,"befalla Jesaja"),(59,19,"rora Jesaja"),(59,20,"lugn Folket; belyft Folket; ge Jesaja"),(59,21,"fri Folket; ge Jesaja")]),
+// 60:1–4: ljuset går upp över den mörka staden, och de samlas
+s(60,1, "stad", "natt", "Jesaja, Kvinnan", &[(60,1,"ställ Jesaja -1.8,0.4; ställ Kvinnan 1,0.4; mot Jesaja>Kvinnan; mot Kvinnan>Jesaja; ligga Kvinnan; sover Kvinnan; rora Jesaja; paus 2; tid morgon; himmelsljus Kvinnan; vaken Kvinnan; fri Kvinnan; belyft Kvinnan"),(60,2,"ge Jesaja"),(60,3,"fri Kvinnan; peka Jesaja")]),
+s(60,4, "stad", "morgon", "Jesaja, Kvinnan, Männen*3, Barnen*2", &[(60,4,"ställ Jesaja -1.8,0.4; ställ Kvinnan 0.4,0.4; ställ Männen 4.2,0; ställ Barnen 2.4,0.5; barn Barnen; kommer Männen; kommer Barnen; mot Kvinnan>Männen; glad Kvinnan; peka Jesaja")]),
+s(60,5, "stad", "dag", "", &[]),
 // 65:1–2: Herren talar, folket går bort från honom; profeten står kvar med utsträckta händer
 s(65,1, "stad", "dag", "Jesaja, Folket", &[(65,1,"ställ Jesaja -1.8,0.4; ställ Folket 2.6,0; mot Folket>Jesaja; mot Jesaja>Folket; belyft Jesaja; tal Gud"),(65,2,"ge Jesaja; mot Folket>Folket; bort Folket")]),
 s(65,3, "stad", "dag", "", &[]),

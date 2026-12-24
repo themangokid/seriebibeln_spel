@@ -5,6 +5,7 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
+| `feat/efesier` | Efesierbrevet, bygger på `feat/galater`, inte i `main` än |
 | `feat/galater` | Galaterbrevet, inte i `main` än |
 | `gt/rullscener` | GT-scenerna som breven visar i rullarna (ingår i `main` sedan 2026-12-24) |
 | `feat/verslank` | det senaste i spelet (ingår i `main` sedan 2026-12-23) |

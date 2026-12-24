@@ -13,7 +13,7 @@ pub const RADER: &[Rad] = &[
     ("1KI", (19, 11), (19, 11), Sandstorm, "", "storm"), ("1KI", (19, 12), (19, 12), Buske, "", "eld"),
     // Sinai, molnstoden och eldstoden, härligheten i tältet och templet
     ("EXO", (3, 2), (4, 17), Buske, "", "busken"), ("EXO", (13, 21), (13, 22), Molnstod, "", "molnpelar"), ("EXO", (14, 19), (14, 20), Eldstod, "", "molnpelar"), ("EXO", (14, 24), (14, 24), Eldstod, "", "eld"),
-    ("EXO", (16, 10), (16, 12), Sky, "", "härlighet"), ("EXO", (19, 16), (19, 25), Berg, "", "blixt"), ("EXO", (19, 18), (19, 25), Bergeld, "", "eld"), ("EXO", (20, 18), (20, 21), Berg, "", "blixt"), ("EXO", (24, 15), (24, 18), Berg, "", "berg"), ("EXO", (24, 17), (24, 18), Bergeld, "", "eld"),
+    ("EXO", (16, 10), (16, 12), Sky, "", "härlighet"), ("EXO", (19, 16), (20, 21), Berg, "", "blixt"), ("EXO", (19, 18), (20, 21), Bergeld, "", "eld"), ("EXO", (24, 15), (24, 18), Berg, "", "berg"), ("EXO", (24, 17), (24, 18), Bergeld, "", "eld"),
     ("EXO", (33, 9), (33, 10), Molnstod, "", "moln"), ("EXO", (34, 5), (34, 7), Sky, "", "moln"), ("EXO", (40, 34), (40, 38), Sky, "", "härlighet"), ("LEV", (9, 23), (9, 24), Sky, "", "härlighet"),
     ("NUM", (12, 5), (12, 10), Molnstod, "", "moln"), ("NUM", (14, 10), (14, 10), Sky, "", "härlighet"), ("NUM", (16, 19), (16, 21), Sky, "", "härlighet"), ("NUM", (16, 42), (16, 45), Sky, "", "härlighet"), ("NUM", (20, 6), (20, 8), Sky, "", "härlighet"),
     ("DEU", (31, 15), (31, 15), Molnstod, "", "moln"), ("1KI", (8, 10), (8, 11), Sky, "", "moln"), ("2CH", (5, 13), (5, 14), Sky, "", "moln"), ("2CH", (7, 1), (7, 3), EldNer, "altare", "eld"),

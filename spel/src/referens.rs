@@ -42,10 +42,12 @@ pub fn ta_emot(bok: &str, kalla: Vec<Takt>, behov: &[Takt]) {
 /// scenen redo på sin första bild (utanför webbläsaren läses källboken direkt)
 fn forbered(st: Stalle, #[allow(unused_variables)] behov: &[Takt]) -> bool {
     if inre().iter().any(|i| i.st == st && i.spel.is_some() && (!i.borjad || i.lang)) { return false; }
+    let forr = crate::regi::satt_bok(st.bok());
     #[cfg(not(target_arch = "wasm32"))]
     if !inre().iter().any(|i| i.st == st) { if let Ok(t) = crate::las::takter(st.bok(), (0, 0), (u32::MAX, u32::MAX)) { ta_emot(st.bok(), t, behov); } }
-    let Some(i) = inre().iter_mut().find(|i| i.st == st) else { return false };
-    let mut s = Spel::med_takter(1280.0, 720.0, i.takter.clone()); s.bok = st.bok().to_string(); s.satt_skyltar(0); if i.mal > 0 { s.hoppa(i.mal); } s.spelar = true; s.kamera(0.0); i.spel = Some(Box::new(s)); i.borjad = false; true
+    let Some(i) = inre().iter_mut().find(|i| i.st == st) else { crate::regi::satt_bok(&forr); return false };
+    crate::regi::satt_bok(st.bok()); // scenen byggs med sin egen boks regler (rösten i Apg 9:4 är bara en röst)
+    let mut s = Spel::med_takter(1280.0, 720.0, i.takter.clone()); s.bok = st.bok().to_string(); s.satt_skyltar(0); if i.mal > 0 { s.hoppa(i.mal); } s.spelar = true; s.kamera(0.0); i.spel = Some(Box::new(s)); i.borjad = false; crate::regi::satt_bok(&forr); true
 }
 /// varje bildruta: rullens scen går framåt medan den syns, och nästa rulles scen görs i ordning i förväg (en i taget, medan ingen är öppen)
 pub fn spela(l: &Lage, takter: &[Takt], k: usize, dt: f32) {
@@ -57,7 +59,7 @@ fn spela_(l: &Lage, takter: &[Takt], k: usize, dt: f32) {
     let av = |t: &Takt| t.handlingar.iter().find_map(|h| if let H::Referens(s) = h { Some(*s) } else { None });
     if let Some(st) = l.nu { if l.oppen > 0.0 {
         if !inre().iter().any(|i| i.st == st && i.spel.is_some()) { forbered(st, takter); }
-        if let Some(i) = inre().iter_mut().find(|i| i.st == st) { if let Some(s) = &mut i.spel { if l.oppen >= 1.0 { i.borjad = true; s.tick(dt.min(0.05), false); } /* scenen börjar när rullen är öppen: då är allt redan i grafikkortet */ } }
+        if let Some(i) = inre().iter_mut().find(|i| i.st == st) { if let Some(s) = &mut i.spel { if l.oppen >= 1.0 { i.borjad = true; let forr = crate::regi::satt_bok(st.bok()); s.tick(dt.min(0.05), false); crate::regi::satt_bok(&forr); } /* scenen börjar när rullen är öppen: då är allt redan i grafikkortet */ } }
         // nästa rulle, om den kommer direkt efter den här
         let n = (k + 1..(k + 3).min(takter.len())).filter_map(|j| av(&takter[j])).find(|n| *n != st).filter(|n| inre().iter().any(|i| i.st == *n && i.spel.is_some() && (!i.borjad || i.lang))); satt_varm(n, Some(st)); return; } }
     // scenerna gjordes i ordning när boken laddades; en som redan spelats görs om här, en i taget, innan den behövs igen

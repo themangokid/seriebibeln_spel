@@ -68,5 +68,5 @@ pub const HAND: &[(&str, &str, &str)] = &[
     ("Lots hustru", "Person", "kvinna, röd tunika"), ("Sodoms män", "Grupp", "man"),
     // GT:s ställen som breven visar i skriftrullen
     ("Manasse", "Person", "man, ung, grön tunika, barhuvad"), ("Arons söner", "Grupp", "man, skägg, vit tunika, blå mantel, vit huvudduk"), ("Psalmisten", "Person", "man, skägg, vit tunika, brun mantel"),
-    ("Den rättfärdige", "Person", "man, gammal, skägg, blå tunika, vit mantel"), ("De fattiga", "Grupp", "man, grå tunika"), ("Uppfostraren", "Person", "man, gammal, skägg, grå tunika, brun mantel"), ("Gomer", "Person", "kvinna, grön tunika, vit huvudduk"), ("Den anklagade", "Person", "man, ung, grå tunika, barhuvad"),
+    ("Den rättfärdige", "Person", "man, gammal, skägg, blå tunika, vit mantel"), ("De fattiga", "Grupp", "man, grå tunika"), ("Tykikus", "Person", "man, skägg, brun tunika, grön mantel"), ("Uppfostraren", "Person", "man, gammal, skägg, grå tunika, brun mantel"), ("Gomer", "Person", "kvinna, grön tunika, vit huvudduk"), ("Den anklagade", "Person", "man, ung, grå tunika, barhuvad"),
 ];

@@ -228,7 +228,7 @@ impl Varld {
     }
     /// kedjorna slits: länkarna får en impuls och faller (förfrakturerat: hela kedjan byts mot lösa länkar)
     pub fn bryt_kedjor(&mut self, a: usize) {
-        self.aktorer[a].kedjor = false;
+        self.aktorer[a].kedjor = false; self.aktorer[a].marke &= !512;
         let mut s = self.slump.clone();
         for b in self.bitar.iter_mut().filter(|b| b.agare == a) {
             b.agare = usize::MAX;
