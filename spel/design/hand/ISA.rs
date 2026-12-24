@@ -15,6 +15,9 @@ s(11,11, "berg", "dag", "", &[]),
 // 28:14–17: hörnstenen i Sion, inför dem som härskar i Jerusalem
 s(28,14, "stad", "dag", "Jesaja, Ledarna*4", &[(28,14,"ställ Jesaja -1.8,0.4; ställ Ledarna 3.6,0; mot Ledarna>Jesaja; mot Jesaja>Ledarna; peka Jesaja; tal Jesaja"),(28,15,"ge Ledarna; tala Jesaja; tal Jesaja"),(28,16,"fri Ledarna; lägg sten 0.4,0.6; himmelsljus Jesaja; ge Jesaja"),(28,17,"rädd Ledarna; befalla Jesaja")]),
 s(28,18, "stad", "dag", "", &[]),
+// 45:20–25: varje knä böjs; Gud hörs, folket lägger bort sin avgudabild
+s(45,20, "stad", "dag", "Jesaja, Folket*5", &[(45,20,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; lägg avgudabild 0.6,0.6; mot Folket>Jesaja; mot Jesaja>Folket; kommer Folket; vinka Jesaja"),(45,21,"peka Jesaja"),(45,22,"undan avgudabild; himmelsljus Jesaja; rora Folket; ge Jesaja"),(45,23,"knaboja Folket; belyft Jesaja"),(45,24,"ge Jesaja; tal Gud"),(45,25,"glad Folket; belyft Jesaja")]),
+s(46,1, "stad", "dag", "", &[]),
 // 49:8–9: i behaglig tid
 s(49,8, "bergsbygd", "dag", "Jesaja, Folket*5", &[(49,8,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; mot Folket>Jesaja; mot Jesaja>Folket; rora Jesaja"),(49,9,"ge Jesaja; glad Folket")]),
 s(49,10, "bergsbygd", "dag", "", &[]),

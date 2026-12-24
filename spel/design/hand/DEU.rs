@@ -13,6 +13,9 @@ s(25,5, "stad", "dag", "", &[]),
 // förbannelserna (27:11–26): Mose befaller, leviterna ropar, folket svarar
 s(27,11, "berg", "dag", "Mose, Leviterna*4, Israels barn*8", &[(27,11,"ställ Mose -4,0.5; ställ Leviterna -0.6,0; ställ Israels barn 6.6,-0.2; mot Mose>Israels barn; mot Leviterna>Mose; mot Israels barn>Mose; befalla Mose"),(27,12,"peka Mose"),(27,13,"rora Mose; tal Mose"),(27,14,"ge Mose; mot Leviterna>Israels barn; mot Israels barn>Leviterna; tal Mose"),(27,15,"befalla Leviterna; fri Mose; rora Israels barn"),(27,16,""),(27,17,""),(27,18,""),(27,19,""),(27,20,""),(27,21,""),(27,22,""),(27,23,""),(27,24,""),(27,25,""),(27,26,"")]),
 s(28,1, "berg", "dag", "", &[]),
+// 32:1–6: Mose börjar sin sång inför folket
+s(32,1, "öken", "dag", "Mose, Israels barn*8", &[(32,1,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; belyft Mose"),(32,2,"ge Mose"),(32,3,"belyft Mose"),(32,4,"himmelsljus Mose; rora Mose"),(32,5,"himmelsljus bort; peka Mose; rädd Israels barn"),(32,6,"rora Mose")]),
+s(32,7, "öken", "dag", "", &[]),
 // Moses sång inför folket
 s(32,19, "öken", "dag", "Mose, Israels barn*8", &[(32,19,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; rora Mose"),(32,20,"tal Mose"),(32,21,"befalla Mose"),(32,22,"rädd Israels barn"),(32,23,"")]),
 s(32,24, "öken", "dag", "", &[]),

@@ -345,3 +345,5 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - **Bojorna** (`boja A`) ritas med figuren: en ring om varje handled och kedjan mellan dem (förut lösa länkar som svävade bredvid). Gäller också Apostlagärningarna; evangelierna använder dem inte.
 - **Rullen bygger scenen med sin egen boks regler** (`regi::satt_bok`): i Apg 9:4 kunde Jesus synas i rullen fast han bara är en röst.
 - Elden och röken på Sinai ligger kvar under de tio orden (2 Mos 19:16–20:21).
+- `feat/galater` och `feat/efesier` ihopslagna med `main` ("Kör på").
+- **Filipperbrevet läst för hand** (`prompter/2026-12-24-filipperbrevet.md`, grenen `feat/filipper`): 104 verser. Paulus i bojor med Timoteus (1:1); Epafroditus sjuk och frisk (2:27), gåvan (4:18). Rullarnas nya ställen: Jes 45:20–25, 5 Mos 32:1–6. 2:11 är Paulus ord i brevet, inte "Alla".
