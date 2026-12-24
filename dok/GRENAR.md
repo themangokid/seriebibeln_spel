@@ -5,6 +5,7 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
+| `feat/kolosser` | Kolosserbrevet (inte i `main` än) |
 | `feat/filipper` | Filipperbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/efesier` | Efesierbrevet, bygger på `feat/galater` (ingår i `main` sedan 2026-12-24) |
 | `feat/galater` | Galaterbrevet (ingår i `main` sedan 2026-12-24) |
