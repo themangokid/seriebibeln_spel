@@ -1,6 +1,9 @@
 // SEED: Femte Moseboken, bara de verser som breven hämtar i skriftrullen (2026-12-23). Formatet: src/hand.rs. En scen utan personer = härifrån är den inte läst.
 use crate::hand::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// Hör, Israel (6:4–9): Mose inför folket
+s(6,4, "öken", "dag", "Mose, Israels barn*8", &[(6,4,"tal Mose; ställ Mose -2,0.3; ställ Israels barn 2.6,0; mot Mose>Israels barn; mot Israels barn>Mose; belyft Mose"),(6,5,"tal Mose; ge Mose"),(6,6,"tal Mose; rora Mose"),(6,7,"tal Mose; ge Mose"),(6,8,"tal Mose; peka Mose"),(6,9,"tal Mose; tala Mose")]),
+s(6,10, "öken", "dag", "", &[]),
 // vittnena inför domaren (19:15–19)
 s(19,15, "stad", "dag", "Mose, Domaren, Vittnena*3, Den anklagade", &[(19,15,"ställ Mose -3.6,0.5; mot Mose>Domaren; ställ Domaren -1.6,0.3; ställ Den anklagade 0.8,0.4; ställ Vittnena 3.4,-0.1; mot Domaren>Den anklagade; mot Den anklagade>Domaren; mot Vittnena>Domaren; peka Vittnena"),(19,16,"fri Vittnena"),(19,17,"ställ Den anklagade 1.6,0.4"),(19,18,"rora Domaren"),(19,19,"fri Domaren")]),
 s(19,20, "stad", "dag", "", &[]),

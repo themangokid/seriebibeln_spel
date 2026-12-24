@@ -470,7 +470,8 @@ pub fn brev(bok: &str) -> Option<&'static str> {
     Some(match bok {
         "ROM" | "1CO" | "2CO" | "GAL" | "EPH" | "PHP" | "COL" | "1TH" | "2TH" | "1TI" | "2TI" | "TIT" | "PHM" => "Paulus",
         "HEB" => "Brevskrivaren",
-        "JAS" => "Jakob", "1PE" | "2PE" => "Petrus", "1JN" | "2JN" | "3JN" => "Johannes", "JUD" => "Judas, inte Iskariot",
+        "JAS" => "Jakob Herrens bror", // samma man som i Apg 15; aposteln Jakob dödas i Apg 12:2
+        "1PE" | "2PE" => "Petrus", "1JN" | "2JN" | "3JN" => "Johannes", "JUD" => "Judas, inte Iskariot",
         _ => return None,
     })
 }

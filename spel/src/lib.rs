@@ -258,7 +258,12 @@ impl Spel {
     /// skylt oavsett om man spelat dit eller hoppat. Byts skylten startar animationen; i namnbytesversen med ljusring.
     fn satt_skyltar(&mut self, k: usize) {
         let rader: Vec<&namnbyten::Namnbyte> = namnbyten::i_bok(&self.bok).collect();
-        if rader.is_empty() || self.bana { self.v.skyltar.clear(); return; }
+        if rader.is_empty() || self.bana {
+            self.v.skyltar.clear();
+            // brevet kallar honom bara Jakob (1:1); rollen heter så för att inte vara aposteln eller patriarken
+            if self.bok == "JAS" && !self.bana { self.v.skyltar.insert("Jakob Herrens bror".into(), varld::Skylt { visa: "Jakob".into(), byt_t: -100.0, ..Default::default() }); }
+            return;
+        }
         // bara bokens roller (spelet skapas med standardboken och får sin bok efteråt)
         self.v.skyltar.retain(|r, _| rader.iter().any(|x| x.roll == r));
         let namnbyte_i = |j: usize, roll: &str| rader.iter().find(|r| r.roll == roll && (r.kap, r.vers) == (self.takter[j].kap, self.takter[j].vers)).copied();
