@@ -2,6 +2,9 @@
 // Elden faller i 19:24, när Lot redan är i Soar (19:23): ingen av dem som flyr står kvar i staden. Husen faller i src/effekt.rs (nedslag).
 use super::super::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// det torra stiger fram ur havet (1:9–10); ingen människa finns än, ~Adam är dold
+s(1,9, "havet", "dag", "~Adam", &[(1,9,"ställ Adam 0,0; göms Adam"),(1,10,"")]),
+s(1,11, "äng", "dag", "", &[]),
 // 1:26–31: människan skapas, man och kvinna, bland djuren (förut syntes ingen människa). Gud är bara ljus och röst
 s(1,26, "äng", "dag", "Adam, Eva", &[(1,26,"ställ Adam -0.6,0.3; ställ Eva 1,0.2; göms Adam; göms Eva; lägg tacka -3.4,0; lägg oxe 4.2,-0.6; lägg tacka 3,0.8"),(1,27,"himmelsljus Adam; paus 2; syns Adam; syns Eva; mot Adam>Eva; mot Eva>Adam; paus 2; belyft Adam; belyft Eva"),(1,28,"ge Adam; fri Eva"),(1,29,"peka Adam; mot Eva>Adam"),(1,30,"fri Adam; tal Gud -4 | ber"),(1,31,"himmelsljus bort; glad Adam; glad Eva; belyft Adam")]),
 s(2,1, "äng", "kväll", "", &[]),
@@ -22,9 +25,14 @@ s(4,6, "åker", "dag", "", &[]),
 s(5,22, "äng", "dag", "Hanok, Barnen*3", &[(5,22,"ställ Hanok -1.4,0.3; ställ Barnen 2.4,0.2; mot Barnen>Hanok; himmelsljus Hanok"),(5,23,"belyft Hanok")]),
 s(5,24, "äng", "kväll", "Hanok", &[(5,24,"ställ Hanok 0,0.3; himmelsljus Hanok; belyft Hanok; paus 9; upp Hanok")]),
 s(5,25, "äng", "dag", "", &[]),
+// Noa bygger arken (6:22)
+s(6,22, "äng", "dag", "Noa, Noas söner*3", &[(6,22,"lägg noas ark 12,-66; ställ Noa -2,0.5; ställ Noas söner 0.6,0.3; sak yxa*2; huka Noa; huka Noas söner; rora Noa; mot Noa>Noas söner")]),
+// Noa och hans familj går in i arken (7:1–16)
+s(7,1, "äng", "dag", "Noa", &[(7,1,"lägg noas ark 14,-66; ställ Noa -1,0.4; himmelsljus Noa; knaboja Noa"),(7,2,""),(7,3,""),(7,4,""),(7,5,"fri Noa; belyft Noa"),(7,6,"")]),
+s(7,7, "äng", "kväll", "Noa, Noas söner*3, Noas hustru, Noas sonhustrur*3", &[(7,7,"lägg noas ark 14,-66; lägg oxe 6,-3; lägg tacka 4,-3.4; lägg tacka 8,-3.2; ställ Noa 1.4,0.3; ställ Noas hustru 0.2,0.2; ställ Noas söner -1.6,0.1; ställ Noas sonhustrur -5,0.1; kommer Noa; kommer Noas hustru; kommer Noas söner; kommer Noas sonhustrur"),(7,8,""),(7,9,"bort Noas sonhustrur"),(7,10,""),(7,11,""),(7,12,""),(7,13,"fri Noa; bort Noas söner; bort Noas hustru"),(7,14,""),(7,15,""),(7,16,"belyft Noa; paus 3; bort Noa")]),
+s(7,17, "på sjön", "dag", "~Noa", &[(7,17,"ställ Noa 0,0; göms Noa; lägg noas ark 0,-60"),(7,18,""),(7,19,""),(7,20,""),(7,21,""),(7,22,""),(7,23,""),(7,24,"")]),
+s(8,1, "på sjön", "dag", "", &[]),
 // Noa bygger (6:22): han och sönerna med yxor och trä; själva arken är inte ritad i spelet
-s(6,22, "äng", "dag", "Noa, Noas söner*3", &[(6,22,"ställ Noa -1.6,0.4; ställ Noas söner 1.6,0.3; lägg yxa -0.6,0.9; lägg yxa 3,0.9; lägg träd 6,-1; lägg träd -6,-1; mot Noas söner>Noa; mot Noa>Noas söner; himmelsljus Noa; peka Noa; paus 3; himmelsljus bort; huka Noas söner; paus 2; huka Noa")]),
-s(7,1, "äng", "dag", "", &[]),
 // kallelsen och vägen till Kanaan (12:1–9): Gud hörs, Abram är ensam
 s(12,1, "stad", "dag", "Abraham", &[(12,1,"ställ Abraham 0,0.3; himmelsljus Abraham"),(12,2,""),(12,3,"knaboja Abraham")]),
 s(12,4, "väg", "morgon", "Abraham, Sara, Lot, Tjänarna*4", &[(12,4,"ställ Abraham 1.4,0.4; ställ Sara 0,0.3; ställ Lot 2.8,0.2; ställ Tjänarna -3,-0.2; kommer Abraham; kommer Sara; kommer Lot; kommer Tjänarna"),(12,5,"vänta Tjänarna; glad Abraham")]),

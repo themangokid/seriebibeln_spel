@@ -31,6 +31,9 @@ s(68,21, "berg", "dag", "", &[]),
 // 69:21–25: David till vänster, fienderna vid sitt bord till höger; ögonen förmörkas
 s(69,21, "öken", "dag", "David, Davids fiender*4", &[(69,21,"ställ David -2.6,0.4; ställ Davids fiender 2.4,-0.1; rädd David; mot Davids fiender>David; peka Davids fiender"),(69,22,"fri Davids fiender; ge Davids fiender"),(69,23,"be David; mot David>Davids fiender; sittamark Davids fiender; ata Davids fiender; lägg bröd 2.4,0.8"),(69,24,"fri Davids fiender; blind Davids fiender; vacka Davids fiender"),(69,25,"fri David")]),
 s(69,26, "öken", "dag", "", &[]),
+// Moses bön (90:1–6)
+s(90,1, "öken", "kväll", "Mose", &[(90,1,"ställ Mose 0,0.3; himmelsljus Mose; knaboja Mose; be Mose"),(90,2,"fri Mose; belyft Mose"),(90,3,"rora Mose"),(90,4,"belyft Mose"),(90,5,"ge Mose"),(90,6,"rora Mose")]),
+s(90,7, "öken", "dag", "", &[]),
 // i dag, om ni hör hans röst (95:6–11): David inför folket
 s(95,6, "äng", "dag", "David, Israels barn*8", &[(95,6,"tal David; ställ David -1.4,0.4; ställ Israels barn 3.6,-0.1; mot Israels barn>David; mot David>Israels barn; knaboja Israels barn; belyft David"),(95,7,"tal David; fri David; fri Israels barn; peka David"),(95,8,"tal Gud; ge David"),(95,9,"tal Gud; rora David"),(95,10,"tal Gud"),(95,11,"tal Gud")]),
 s(96,1, "äng", "dag", "", &[]),

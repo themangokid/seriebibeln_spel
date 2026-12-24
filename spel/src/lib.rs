@@ -235,9 +235,10 @@ impl Spel {
     }
     fn satt_saker_(&mut self, k: usize) {
         // aldrig på öppet vatten (sjön): där flyter de; platsen kan vara fel i planen (Mark 6:39 "i det gröna gräset" står på sjön)
+        self.v.utan_batar = !self.bana && matches!(self.bok.as_str(), "GEN" | "EXO"); // också på öppet vatten: bara arken (1 Mos 7:17)
         if self.bana || self.v.plats == varld::Plats::Sjo { return; }
         let Some(t) = self.takter.get(k) else { return };
-        self.v.generellt = !self.bana && !self.bok.is_empty() && !regi::evangelium(&self.bok); self.v.utan_batar = matches!(self.bok.as_str(), "GEN" | "EXO"); if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
+        self.v.generellt = !self.bana && !self.bok.is_empty() && !regi::evangelium(&self.bok);  if !self.v.skeppstext { self.v.skeppstext = self.takter.iter().enumerate().skip(k).take_while(|(j, t)| *j == k || !matches!(t.handlingar.first(), Some(H::Plats(_)))).any(|(_, t)| t.delar.iter().any(|d| d.text.to_lowercase().contains("skepp"))); }
         if t.delar.iter().any(|d| { let x = d.text.to_lowercase(); ["offrade", "brännoffer", "offereld"].iter().any(|o| x.contains(o)) }) { self.v.fx.offer = true; }
         let synliga: Vec<f32> = self.v.aktorer.iter().filter(|a| a.synlig).map(|a| a.pos.x).collect();
         let mitt = if synliga.is_empty() { 0.0 } else { synliga.iter().sum::<f32>() / synliga.len() as f32 };
