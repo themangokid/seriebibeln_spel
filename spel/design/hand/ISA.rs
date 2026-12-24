@@ -4,6 +4,8 @@ pub const SCENER: &[Scen] = &[
 // 1:7–9: landet är öde, en liten rest är kvar
 s(1,7, "åker", "dag", "Jesaja, Folket*4", &[(1,7,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; mot Folket>Jesaja; mot Jesaja>Folket; rädd Folket; peka Jesaja"),(1,8,"fri Jesaja"),(1,9,"ge Jesaja; tal Jesaja")]),
 s(1,10, "stad", "dag", "", &[]),
+// en stötesten (8:11–15): Jesaja inför folket
+s(8,11, "stad", "dag", "Jesaja, Israels barn*7", &[(8,11,"ställ Jesaja -1.6,0.3; ställ Israels barn 2.8,0; mot Jesaja>Israels barn; mot Israels barn>Jesaja; himmelsljus Jesaja; belyft Jesaja"),(8,12,"fri Jesaja"),(8,13,"tal Jesaja; himmelsljus bort; peka Jesaja"),(8,14,"tal Jesaja; lägg sten 0.4,0.6; ge Jesaja"),(8,15,"tal Jesaja; rora Jesaja")]),
 // Jesaja och barnen (8:16–18)
 s(8,16, "berg", "dag", "Jesaja, Barnen*2", &[(8,16,"ställ Jesaja 0,0.3; ställ Barnen 1.8,0.5; barn Barnen; mot Barnen>Jesaja; mot Jesaja>Barnen; läser Jesaja"),(8,17,"läser_inte Jesaja; belyft Jesaja"),(8,18,"fri Jesaja; ge Jesaja; glad Barnen")]),
 s(8,19, "berg", "dag", "", &[]),
@@ -21,6 +23,9 @@ s(28,18, "stad", "dag", "", &[]),
 // 29:13–14: läpparna är nära, hjärtat långt borta
 s(29,13, "templet", "dag", "Jesaja, Folket*5", &[(29,13,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; mot Folket>Folket; mot Jesaja>Folket; be Folket; rora Jesaja"),(29,14,"fri Folket; mot Folket>Jesaja; befalla Jesaja")]),
 s(29,15, "stad", "dag", "", &[]),
+// gräset och ordet (40:6–8)
+s(40,6, "äng", "dag", "Jesaja", &[(40,6,"tal ber 2 | Rösten 1 | ber 3 | Jesaja 4 | Rösten; ställ Jesaja 0,0.3; lägg lilja 1.4,0.6; lägg lilja -1.6,0.5; lägg lilja 2.4,0.1; himmelsljus Jesaja; belyft Jesaja"),(40,7,"undan lilja; vind 5; fri Jesaja; peka Jesaja"),(40,8,"belyft Jesaja")]),
+s(40,9, "berg", "dag", "", &[]),
 // 45:20–25: varje knä böjs; Gud hörs, folket lägger bort sin avgudabild
 s(45,20, "stad", "dag", "Jesaja, Folket*5", &[(45,20,"ställ Jesaja -1.8,0.4; ställ Folket 5,0; lägg avgudabild 0.6,0.6; mot Folket>Jesaja; mot Jesaja>Folket; kommer Folket; vinka Jesaja"),(45,21,"peka Jesaja"),(45,22,"undan avgudabild; himmelsljus Jesaja; rora Folket; ge Jesaja"),(45,23,"knaboja Folket; belyft Jesaja"),(45,24,"ge Jesaja; tal Gud"),(45,25,"glad Folket; belyft Jesaja")]),
 s(46,1, "stad", "dag", "", &[]),
@@ -33,6 +38,9 @@ s(52,13, "stad", "dag", "", &[]),
 // 53:1: profeten inför folket (förut en tom gravplats)
 s(53,1, "stad", "dag", "Jesaja, Folket", &[(53,1,"ställ Jesaja -1.8,0.4; ställ Folket 2.6,0; mot Folket>Jesaja; mot Jesaja>Folket; ge Jesaja")]),
 s(53,2, "stad", "dag", "", &[]),
+// den lidande tjänaren (53:4–9): Jesaja talar till folket; tjänaren visas inte
+s(53,4, "stad", "dag", "Jesaja, Israels barn*7", &[(53,4,"tal Jesaja; ställ Jesaja -1.6,0.3; ställ Israels barn 2.8,0; mot Jesaja>Israels barn; mot Israels barn>Jesaja; rora Jesaja"),(53,5,"tal Jesaja; ge Jesaja"),(53,6,"tal Jesaja; peka Jesaja"),(53,7,"tal Jesaja; lägg tacka 0.4,0.6; ge Jesaja"),(53,8,"tal Jesaja; rora Jesaja"),(53,9,"tal Jesaja; belyft Jesaja")]),
+s(53,10, "stad", "dag", "", &[]),
 // 54:1–5: den ofruktsamma jublar vid sitt tält
 s(54,1, "öken", "dag", "Jesaja, Kvinnan", &[(54,1,"ställ Jesaja -2.4,0.4; ställ Kvinnan 0.8,0.3; lägg talt 4.4,-1.4; mot Jesaja>Kvinnan; mot Kvinnan>Jesaja; glad Kvinnan; belyft Kvinnan; rora Jesaja"),(54,2,"fri Kvinnan; peka Jesaja"),(54,3,"ge Jesaja"),(54,4,"lugn Kvinnan; rora Kvinnan; fri Jesaja"),(54,5,"himmelsljus Kvinnan; belyft Kvinnan")]),
 s(54,6, "öken", "dag", "", &[]),

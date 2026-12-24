@@ -16,6 +16,9 @@ s(16,18, "öken", "dag", "", &[]),
 s(18,1, "berg", "dag", "Mose", &[(18,1,"ställ Mose 0,0.3; himmelsljus Mose")]),
 s(18,2, "berg", "dag", "Mose, Israels barn*8", &[(18,2,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; rora Mose; tal Gud"),(18,3,""),(18,4,""),(18,5,"befalla Mose")]),
 s(18,6, "berg", "dag", "", &[]),
+// var heliga (19:1–4): HERREN talar till Mose inför folket
+s(19,1, "berg", "dag", "Mose, Israels barn*8", &[(19,1,"ställ Mose -2,0.3; ställ Israels barn 3.4,0; mot Israels barn>Mose; mot Mose>Israels barn; himmelsljus Mose; belyft Mose"),(19,2,"fri Mose"),(19,3,"ge Mose"),(19,4,"tala Mose")]),
+s(19,5, "berg", "dag", "", &[]),
 // 19:15–18: kärleken till nästan
 s(19,15, "berg", "dag", "Mose, Israels barn*8", &[(19,15,"ställ Mose -1.8,0.4; ställ Israels barn 4.8,-0.2; mot Mose>Israels barn; mot Israels barn>Mose; befalla Mose"),(19,16,"fri Mose"),(19,17,"rora Mose"),(19,18,"ge Mose; mot Israels barn>Israels barn; glad Israels barn")]),
 s(19,19, "berg", "dag", "", &[]),
