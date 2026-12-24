@@ -1,6 +1,6 @@
 // SEED: Första Petrusbrevet, läst för hand 2026-12-24. Formatet: src/hand.rs. Ingen verstext. Ändra en rad: rx dev/andra.rs 1PE K:V "…".
 // Petrus talar; Silvanus skriver (5:12) och Markus är där (5:13). Markus är Johannes Markus i Apostlagärningarna: samma figur, skylten säger Markus.
-// Bilderna som texten målar spelas med Petrus i kanten; händelserna ur andra böcker visas i rullen. 2:18–20: slagen visas inte. 3:19: visas inte. 3:20: arken är inte ritad i spelet: Noa bygger.
+// Bilderna som texten målar spelas med Petrus i kanten; händelserna ur andra böcker visas i rullen. 2:18–20: slagen visas inte. 3:19: visas inte. 3:20: Noa bygger arken.
 use crate::hand::{s, Scen};
 pub const SCENER: &[Scen] = &[
 // --- 1: främlingarna, det levande hoppet, guldet i elden, profeterna ---

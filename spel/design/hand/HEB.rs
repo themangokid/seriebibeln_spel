@@ -1,7 +1,7 @@
 // SEED: Hebreerbrevet, läst för hand 2026-12-24. Formatet: src/hand.rs. Ingen verstext. Ändra en rad: rx dev/andra.rs HEB K:V "…".
 // Brevet säger inte vem som skrev det: en namnlös brevskrivare (hans beslut 2026-12-24), aldrig Paulus. De från Italien (13:24) är hos honom och lyssnar. Han har varit i bojor (10:34) men är det inte nu (13:19, 13:23).
 // Citaten läses av brevskrivaren. Händelserna visas i rullen, med böckernas egna scener. Straff, blod och slakt visas inte (9:19, 10:27–31, 11:35–37). 12:22: änglar och ljus; Gud visas inte.
-// 11:7: arken är inte ritad i spelet: Noa bygger. 11:34: Dan 3:25, den fjärde i elden är ljus.
+// 11:7: Noa bygger arken. 11:34: Dan 3:25, den fjärde i elden är ljus.
 use crate::hand::{s, Scen};
 pub const SCENER: &[Scen] = &[
 // --- 1: Sonen är större än änglarna ---

@@ -5,7 +5,8 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
-| `feat/petrus1` | Första Petrusbrevet (inte i `main` än) |
+| `feat/petrus2` | Andra Petrusbrevet, Noas ark (inte i `main` än) |
+| `feat/petrus1` | Första Petrusbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/jakob` | Jakobs brev (ingår i `main` sedan 2026-12-24) |
 | `feat/hebreer` | Hebreerbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/titus` | Titusbrevet (ingår i `main` sedan 2026-12-24) |

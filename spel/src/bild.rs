@@ -748,19 +748,25 @@ fn klad_halv(namn: &str) -> f32 {
 pub fn sak_i_bild(k: &Kamera, sort: &str, x: f32, z: f32, st: f32) -> bool {
     if !KULLA.load(std::sync::atomic::Ordering::Relaxed) { return true; }
     let Some((sx, _, sc)) = k.proj(v3(x, 0.0, z)) else { return false };
-    let enhet = match sort.strip_prefix("klad:") { Some(n) => klad_halv(n), None if sort.starts_with("djur:") => 110.0, None => crate::recept::bredd(crate::recept::motiv_for(sort).unwrap_or(sort)) };
+    let enhet = match sort.strip_prefix("klad:") { Some(n) => klad_halv(n), None if sort.starts_with("djur:") => 110.0, None if sort == "noas ark" => 1200.0, None => crate::recept::bredd(crate::recept::motiv_for(sort).unwrap_or(sort)) };
     let halv = enhet * sc / 100.0 * st * 1.5 + k.w * 0.2 + 40.0;
     sx + halv >= 0.0 && sx - halv <= k.w
 }
 
-/// lejonet som KLAD-figur, som på linneduken (penselns lejon såg ut som ett bord med lejonhuvud); evangelierna är oförändrade
-fn djurdocka<'a>(v: &Varld, sort: &'a str) -> &'a str { if v.generellt && sort == "lejon" { "djur:lion" } else { sort } }
+/// djuren och oket som KLAD-figurer, som på linneduken (penselns lejon såg ut som ett bord med lejonhuvud, oket som en bänk);
+/// evangelierna är oförändrade
+fn djurdocka<'a>(v: &Varld, sort: &'a str) -> &'a str { if !v.generellt { return sort; } match sort { "lejon" => "djur:lion", "åsna" => "djur:donkey", "häst" => "djur:horse", "oxe" => "djur:ox", "ok" => "klad-ok", s => s } }
 /// Saker på generiska platser, ritade i världens mått (m) från fotpunkten. Gud och korset ritas aldrig som sak.
 fn rita_sak(s: &mut String, k: &Kamera, sort: &str, x: f32, z: f32, st: f32, tid: f32) {
     let Some((sx, sy, sc)) = k.proj(v3(x, 0.0, z)) else { return };
     // utanför bilden i sidled: inget att rita – men bara det som helt säkert ligger utanför (sak_i_bild)
     if !sak_i_bild(k, sort, x, z, st) { return; }
     if sort.starts_with("krubba") { crate::docka::rita_krubba(s, sx, sy, sc / 100.0 * st, sort != "krubba", (sc * 0.012).clamp(0.5, 2.0)); return; }
+    if sort == "noas ark" || sort == "klad-ok" { // 1 Mos 6–7: KLAD:s ark, stor bakom dem som bygger och går in · Jer 28: oket av trä
+        let (id, q) = if sort == "klad-ok" { ("yoke", 1.0) } else { ("ark-noah", 0.85) };
+        let skala = sc / 100.0 * st; s.push_str(DEL);
+        crate::docka::rita_sak(s, crate::docka::sak(id).unwrap(), sx, sy, skala * q, 1.0, 0.0); s.push_str(DEL); return;
+    }
     if let Some(id) = sort.strip_prefix("djur:") { // vänt in mot scenens mitt
         let skala = sc / 100.0 * st; s.push_str(DEL);
         w!(s, r##"<ellipse cx="0" cy="0" rx="95" ry="18" fill="url(#kontakt)" transform="translate({} {}) scale({})"/>"##, N(sx), N(sy), N4(skala)); s.push_str(DEL);

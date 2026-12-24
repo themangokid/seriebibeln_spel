@@ -56,4 +56,7 @@ s(60,5, "stad", "dag", "", &[]),
 // 65:1–2: Herren talar, folket går bort från honom; profeten står kvar med utsträckta händer
 s(65,1, "stad", "dag", "Jesaja, Folket", &[(65,1,"ställ Jesaja -1.8,0.4; ställ Folket 2.6,0; mot Folket>Jesaja; mot Jesaja>Folket; belyft Jesaja; tal Gud"),(65,2,"ge Jesaja; mot Folket>Folket; bort Folket")]),
 s(65,3, "stad", "dag", "", &[]),
+// nya himlar och en ny jord (65:17–19)
+s(65,17, "äng", "morgon", "Jesaja, Israels barn*6", &[(65,17,"ställ Jesaja -1.6,0.3; ställ Israels barn 2.6,0; mot Jesaja>Israels barn; mot Israels barn>Jesaja; himmelsljus Jesaja; belyft Jesaja"),(65,18,"glad Israels barn; belyft Israels barn"),(65,19,"")]),
+s(65,20, "äng", "dag", "", &[]),
 ];
