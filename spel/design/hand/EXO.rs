@@ -1,7 +1,11 @@
-// Andra Moseboken, läst för hand till en del: 14:9–31 (havet) och 17:1–7 (klippan). 2026-12-22, hans fil: "de måste stå mer som i texten, vilka är där?"
+// Andra Moseboken, läst för hand till en del: 7:10–13 (ormarna), 14:9–31 (havet) och 17:1–7 (klippan). 2026-12-22, hans fil: "de måste stå mer som i texten, vilka är där?"
 // Farao och egyptierna är ett eget läger; genom havet går bara Israels barn, och ingen egyptier syns dö.
 use super::super::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// staven inför farao (7:10–13): ormarna är stavar, Arons är kvar ensam till slut
+s(7,10, "palats", "dag", "Mose, Aron, Farao, Tjänarna*3", &[(7,10,"ställ Mose -2.4,0.4; ställ Aron -0.8,0.4; ställ Farao 4,0.1; lägg stol 4,0; sitta Farao; ställ Tjänarna 6,-0.3; mot Mose>Farao; mot Aron>Farao; mot Farao>Aron; mot Tjänarna>Aron; paus 2; ge Aron; paus 1; lägg orm 0.8,0.7; rädd Tjänarna")]),
+s(7,11, "palats", "dag", "Mose, Aron, Farao, Trollkarlarna*2", &[(7,11,"ställ Mose -2.4,0.4; ställ Aron -0.8,0.4; ställ Farao 5.4,0; lägg stol 5.4,-0.1; sitta Farao; ställ Trollkarlarna 2.8,0.3; lägg orm 0.6,0.7; mot Mose>Farao; mot Aron>Trollkarlarna; mot Trollkarlarna>Aron; mot Farao>Trollkarlarna"),(7,12,"ge Trollkarlarna; paus 1; lägg orm 1.4,0.9; lägg orm 2,0.6; paus 3; undan orm; lägg orm 1,0.75; rädd Trollkarlarna; peka Aron"),(7,13,"fri Aron; fri Trollkarlarna; arg Farao; mot Farao>Trollkarlarna")]),
+s(7,14, "öken", "dag", "", &[]),
 // Herrens ord till farao ges åt Mose ensam (9:13–19)
 s(9,13, "öken", "morgon", "Mose", &[(9,13,"ställ Mose 0,0.3; himmelsljus Mose"),(9,14,""),(9,15,""),(9,16,""),(9,17,""),(9,18,""),(9,19,"")]),
 s(9,20, "öken", "dag", "", &[]),

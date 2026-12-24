@@ -1,6 +1,6 @@
 # Faser – läge 2026-12-24
 
-Senast: Romarbrevet, de två Korintierbreven, Galaterbrevet, Efesierbrevet, Filipperbrevet, Kolosserbrevet, Filemonbrevet, de två Thessalonikerbreven och Första Timoteusbrevet lästa för hand, skriftrullen spelar de riktiga scenerna, länk till en vers (`LOGG.md`, 2026-12-24).
+Senast: Romarbrevet, de två Korintierbreven, Galaterbrevet, Efesierbrevet, Filipperbrevet, Kolosserbrevet, Filemonbrevet, de två Thessalonikerbreven och de två Timoteusbreven lästa för hand, skriftrullen spelar de riktiga scenerna, länk till en vers (`LOGG.md`, 2026-12-24).
 
 Uppmätta staplar: `FRAMSTEG.md` (genereras). Vad användaren bett om: `../LOGG.md`. Stående anvisningar: `../CLAUDE.md`.
 

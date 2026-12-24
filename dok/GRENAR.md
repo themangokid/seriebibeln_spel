@@ -5,7 +5,8 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
-| `feat/timoteus1` | Första Timoteusbrevet (inte i `main` än) |
+| `feat/timoteus2` | Andra Timoteusbrevet (inte i `main` än) |
+| `feat/timoteus1` | Första Timoteusbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/thessaloniker2` | Andra Thessalonikerbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/thessaloniker1` | Första Thessalonikerbrevet (ingår i `main` sedan 2026-12-24) |
 | `feat/filemon` | Filemonbrevet (ingår i `main` sedan 2026-12-24) |
