@@ -463,11 +463,13 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
 }
 
 /// Breven är skrivna av en person till läsare: brevets egen text är författarens röst, inte en berättelse att spela upp.
-/// Vid osäkerhet följs KJV:s (Textus Receptus) överskrifter: Hebreerbrevet = "The Epistle of Paul the Apostle to the Hebrews",
+/// Hebreerbrevet säger inte vem som skrev det: en namnlös brevskrivare (hans beslut 2026-12-24; förut Paulus efter KJV:s överskrift).
+/// Annars följs KJV:s (Textus Receptus) överskrifter:
 /// Judas brev = "The General Epistle of Jude" (Judas, Jakobs bror – inte Iskariot).
 pub fn brev(bok: &str) -> Option<&'static str> {
     Some(match bok {
-        "ROM" | "1CO" | "2CO" | "GAL" | "EPH" | "PHP" | "COL" | "1TH" | "2TH" | "1TI" | "2TI" | "TIT" | "PHM" | "HEB" => "Paulus",
+        "ROM" | "1CO" | "2CO" | "GAL" | "EPH" | "PHP" | "COL" | "1TH" | "2TH" | "1TI" | "2TI" | "TIT" | "PHM" => "Paulus",
+        "HEB" => "Brevskrivaren",
         "JAS" => "Jakob", "1PE" | "2PE" => "Petrus", "1JN" | "2JN" | "3JN" => "Johannes", "JUD" => "Judas, inte Iskariot",
         _ => return None,
     })

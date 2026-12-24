@@ -15,6 +15,16 @@ s(3,1, "örtagård", "dag", "Eva, Adam", &[(3,1,"ställ Eva 0,0.3; ställ Adam 4
 // från fallet till domen (3:7–19): Gud hörs, de två gömmer sig bland träden och kommer fram
 s(3,7, "örtagård", "dag", "Adam, Eva", &[(3,7,"ställ Adam -0.8,0.3; ställ Eva 1,0.2; mot Adam>Eva; mot Eva>Adam; rädd Adam; rädd Eva"),(3,8,"tid kväll; lägg buske -0.6,1; lägg buske 1.1,1; huka Adam; huka Eva"),(3,9,"himmelsljus Adam"),(3,10,"undan buske; fri Adam; fri Eva; rädd Adam; rora Adam"),(3,11,"fri Adam"),(3,12,"peka Adam; mot Adam>Eva"),(3,13,"fri Adam; rora Eva; rädd Eva"),(3,14,"fri Eva; lägg orm 3.2,0.6; himmelsljus bort"),(3,15,""),(3,16,"himmelsljus Eva; knaboja Eva"),(3,17,"himmelsljus Adam; knaboja Adam"),(3,18,""),(3,19,"prostrera Adam")]),
 s(3,20, "örtagård", "kväll", "", &[]),
+// offren (4:3–5): Kain med grödan, Abel med lammet; ljuset faller på Abel
+s(4,3, "åker", "dag", "Kain, Abel", &[(4,3,"ställ Kain -1.6,0.3; lägg altare -3,0; ställ Abel 2,0.3; lägg altare 3.3,0; lägg säd -2.4,0.7; knaboja Kain; mot Abel>Kain"),(4,4,"lägg tacka 2.8,0.8; knaboja Abel; himmelsljus Abel"),(4,5,"fri Kain; mot Kain>Abel; arg Kain")]),
+s(4,6, "åker", "dag", "", &[]),
+// Hanok (5:22–24): han vandrar med Gud (ljuset) och hämtas
+s(5,22, "äng", "dag", "Hanok, Barnen*3", &[(5,22,"ställ Hanok -1.4,0.3; ställ Barnen 2.4,0.2; mot Barnen>Hanok; himmelsljus Hanok"),(5,23,"belyft Hanok")]),
+s(5,24, "äng", "kväll", "Hanok", &[(5,24,"ställ Hanok 0,0.3; himmelsljus Hanok; belyft Hanok; paus 9; upp Hanok")]),
+s(5,25, "äng", "dag", "", &[]),
+// Noa bygger (6:22): han och sönerna med yxor och trä; själva arken är inte ritad i spelet
+s(6,22, "äng", "dag", "Noa, Noas söner*3", &[(6,22,"ställ Noa -1.6,0.4; ställ Noas söner 1.6,0.3; lägg yxa -0.6,0.9; lägg yxa 3,0.9; lägg träd 6,-1; lägg träd -6,-1; mot Noas söner>Noa; mot Noa>Noas söner; himmelsljus Noa; peka Noa; paus 3; himmelsljus bort; huka Noas söner; paus 2; huka Noa")]),
+s(7,1, "äng", "dag", "", &[]),
 // kallelsen och vägen till Kanaan (12:1–9): Gud hörs, Abram är ensam
 s(12,1, "stad", "dag", "Abraham", &[(12,1,"ställ Abraham 0,0.3; himmelsljus Abraham"),(12,2,""),(12,3,"knaboja Abraham")]),
 s(12,4, "väg", "morgon", "Abraham, Sara, Lot, Tjänarna*4", &[(12,4,"ställ Abraham 1.4,0.4; ställ Sara 0,0.3; ställ Lot 2.8,0.2; ställ Tjänarna -3,-0.2; kommer Abraham; kommer Sara; kommer Lot; kommer Tjänarna"),(12,5,"vänta Tjänarna; glad Abraham")]),
@@ -22,6 +32,10 @@ s(12,6, "äng", "dag", "Abraham", &[(12,6,"ställ Abraham 0,0.3"),(12,7,"himmels
 s(12,8, "berg", "kväll", "Abraham, Sara, Lot", &[(12,8,"ställ Abraham 0,0.4; ställ Sara -2.6,0; ställ Lot -3.9,0.2; lägg talt -6,-1.6; lägg altare 2.2,0.1; mot Sara>Abraham; mot Lot>Abraham; knaboja Abraham; be Abraham")]),
 s(12,9, "väg", "dag", "Abraham, Sara, Lot, Tjänarna*4", &[(12,9,"ställ Abraham 1.4,0.4; ställ Sara 0,0.3; ställ Lot 2.8,0.2; ställ Tjänarna -3,-0.2; kommer Abraham; kommer Sara; kommer Lot; kommer Tjänarna")]),
 s(12,10, "öken", "dag", "", &[]),
+// Melkisedek (14:17–20): ute i dalen, inte inomhus
+s(14,17, "äng", "dag", "Abraham, Kungen i Sodom, Tjänarna*4", &[(14,17,"ställ Abraham 0,0.4; ställ Tjänarna -5.4,0; ställ Kungen i Sodom 3,0.2; mot Abraham>Kungen i Sodom; mot Kungen i Sodom>Abraham; mot Tjänarna>Kungen i Sodom")]),
+s(14,18, "äng", "dag", "Abraham, Melkisedek, Tjänarna*4", &[(14,18,"ställ Abraham 1.6,0.4; ställ Melkisedek -0.8,0.4; ställ Tjänarna 4.4,0; lägg bröd 0.1,0.8; lägg bägare 0.6,0.8; mot Melkisedek>Abraham; mot Abraham>Melkisedek; mot Tjänarna>Melkisedek; ge Melkisedek"),(14,19,"fri Melkisedek; belyft Melkisedek; huka Abraham"),(14,20,"tal Melkisedek 13 | ber; paus 6; fri Abraham; fri Melkisedek; ge Abraham; ta Melkisedek; sak säck*3,fat*2")]),
+s(14,21, "äng", "dag", "", &[]),
 // löftet om natten: Abram ser stjärnorna (15:1–6), förut mitt på dagen
 s(15,1, "äng", "natt", "Abraham", &[(15,1,"ställ Abraham 0,0.3; lägg talt 4.6,-1.4; himmelsljus Abraham; rädd Abraham"),(15,2,"lugn Abraham; rora Abraham"),(15,3,""),(15,4,"fri Abraham"),(15,5,"himmelsljus bort; ställ Abraham -1.6,0.5; belyft Abraham; tal ber 7 | Gud 12 | ber 5 | Gud"),(15,6,"be Abraham")]),
 s(15,7, "äng", "natt", "", &[]),
@@ -52,11 +66,23 @@ s(21,2, "äng", "dag", "Sara, Abraham", &[(21,2,"ställ Sara 0,0.3; ställ Abrah
 s(21,8, "äng", "dag", "Abraham, Sara, Isak, Hagar, Ismael", &[(21,8,"ställ Abraham 0,0.4; ställ Isak 1.2,0.5; barn Isak; ställ Sara 2.4,0.2; ställ Hagar -5.4,-0.6; ställ Ismael -4,-0.3; barn Ismael; lägg talt 5.4,-1.5; lägg bröd 0.6,0.9; glad Abraham"),(21,9,"mot Ismael>Isak; peka Ismael; arg Sara; mot Sara>Ismael"),(21,10,"fri Ismael; mot Sara>Abraham; peka Sara"),(21,11,"fri Sara; mot Abraham>Ismael; rädd Abraham")]),
 s(21,12, "äng", "kväll", "Abraham", &[(21,12,"ställ Abraham 0,0.3; himmelsljus Abraham"),(21,13,"lugn Abraham")]),
 s(21,14, "öken", "morgon", "", &[]),
+// Isaks offer (22:6–18): Isak bär veden; altaret; ängeln från himlen; baggen i snåret. Kniven visas inte nära
+s(22,6, "berg", "dag", "Abraham, Isak", &[(22,6,"ställ Abraham -1,0.4; ställ Isak 0.8,0.4; kommer Abraham; kommer Isak; mot Isak>Abraham"),(22,7,"tal ber 8 | Isak 2 | ber 2 | Abraham 5 | ber 2 | Isak; mot Abraham>Isak; rora Isak"),(22,8,"tal ber 2 | Abraham 9 | ber; fri Isak; ge Abraham; himmelsljus Abraham")]),
+s(22,9, "berg", "dag", "Abraham, Isak, Ängeln", &[(22,9,"ställ Ängeln 4.4,-0.6; höjd Ängeln 1.8; göms Ängeln; ställ Abraham -0.6,0.4; lägg altare 1.4,0.3; ställ Isak 1.4,0.45; mot Abraham>Isak; mot Isak>Abraham; höjd Isak 0.8; sittamark Isak; rora Abraham"),(22,10,"rädd Abraham; rora Abraham"),(22,11,"fri Abraham; syns Ängeln; himmelsljus Ängeln; mot Ängeln>Abraham; mot Abraham>Ängeln; ge Ängeln"),(22,12,"knaboja Abraham; glad Isak")]),
+s(22,13, "berg", "dag", "Abraham, Isak, Ängeln", &[(22,13,"ställ Ängeln 5.4,-0.6; höjd Ängeln 1.8; göms Ängeln; ställ Abraham -0.6,0.4; ställ Isak 1.2,0.4; lägg buske 3.6,0.2; lägg tacka 3.3,0.5; lägg altare -2.6,0; mot Abraham>Isak; paus 1; peka Abraham; glad Isak; glad Abraham"),(22,14,"fri Abraham; belyft Abraham"),(22,15,"fri Abraham; syns Ängeln; himmelsljus Ängeln; mot Ängeln>Abraham; mot Abraham>Ängeln"),(22,16,"knaboja Abraham; ge Ängeln"),(22,17,""),(22,18,"")]),
+s(22,19, "berg", "dag", "", &[]),
 // Isak ber, Rebecka frågar HERREN, tvillingarna (25:19–26)
 s(25,19, "äng", "dag", "Isak, Rebecka", &[(25,19,"ställ Isak 0,0.3; ställ Rebecka 2.2,0.1; lägg talt 5,-1.4"),(25,20,"mot Isak>Rebecka; mot Rebecka>Isak"),(25,21,"knaboja Isak; himmelsljus Isak")]),
 s(25,22, "äng", "dag", "Rebecka", &[(25,22,"ställ Rebecka 0,0.3; rädd Rebecka; paus 1.5; knaboja Rebecka"),(25,23,"himmelsljus Rebecka")]),
 s(25,24, "äng", "dag", "Rebecka, Isak", &[(25,24,"ställ Rebecka 0,0.3; ställ Isak -1.9,0.1; lägg talt 4.6,-1.4; mot Isak>Rebecka; mot Rebecka>Isak"),(25,25,"famn Rebecka; glad Rebecka"),(25,26,"glad Isak")]),
 s(25,27, "äng", "dag", "", &[]),
+// soppan (25:29–34): Esau säljer förstfödslorätten
+s(25,29, "äng", "dag", "Jakob, Esau", &[(25,29,"ställ Jakob -0.8,0.4; ställ Esau 1.8,0.4; lägg talt -4.6,-1.4; lägg eld 0.4,0.3; lägg kruka 0.4,0.5; huka Jakob; kommer Esau; mot Jakob>Esau; mot Esau>Jakob"),(25,30,"tal ber 4 | Esau 16 | ber; huka Esau; rora Esau"),(25,31,"fri Jakob; peka Jakob"),(25,32,"rora Esau"),(25,33,"tal ber 3 | Jakob 9 | ber; ge Jakob; belyft Esau"),(25,34,"fri Esau; ge Jakob; ta Esau; sak bröd*2; paus 3; sittamark Esau; paus 4; fri Esau; bort Esau")]),
+s(26,1, "äng", "dag", "", &[]),
+// Isak välsignar Jakob (27:18–29) och Esau kommer för sent (27:30–38): Isak ser inte och ligger inte i vägen; Rebecka är inte med
+s(27,18, "hus", "dag", "Isak, Jakob", &[(27,18,"tal ber 8 | Jakob 2 | ber 3 | Isak; ställ Isak -0.6,0.4; blind Isak; sittamark Isak; ställ Jakob 2,0.4; kommer Jakob; mot Isak>Jakob; mot Jakob>Isak"),(27,19,"lägg fat 0.6,0.7; ge Jakob"),(27,20,"fri Jakob"),(27,21,"fri Jakob"),(27,22,"ställ Jakob 0.7,0.4; vänta Jakob; knaboja Jakob"),(27,23,""),(27,24,""),(27,25,"tal ber 3 | Isak 22 | ber; ge Jakob; lägg bägare 0.2,0.7; sittamark Isak"),(27,26,""),(27,27,"tal ber 19 | Isak; sittamark Isak"),(27,28,""),(27,29,"")]),
+s(27,30, "hus", "dag", "Isak, Esau", &[(27,30,"ställ Isak -0.6,0.4; blind Isak; sittamark Isak; ställ Esau 2,0.4; göms Esau; mot Isak>Esau; paus 2; syns Esau; kommer Esau; mot Esau>Isak"),(27,31,"lägg fat 0.7,0.7; ge Esau"),(27,32,"fri Esau"),(27,33,"rädd Isak; rora Isak"),(27,34,"rora Esau; rädd Esau"),(27,35,"lugn Isak"),(27,36,"tal ber 3 | Esau 28 | ber 3 | Esau; arg Esau; peka Esau"),(27,37,"ge Isak"),(27,38,"tal ber 5 | Esau 13 | ber; rädd Esau; knaboja Esau; rora Esau")]),
+s(27,39, "hus", "dag", "", &[]),
 // Betel (28:10–22): natten under stjärnorna, stenen under huvudet, änglarna i ljuset
 s(28,10, "öken", "kväll", "Jakob", &[(28,10,"ställ Jakob 0,0.3; kommer Jakob"),(28,11,"tid natt; lägg sten -2.4,-0.8; ligga Jakob; sover Jakob")]),
 s(28,12, "öken", "natt", "Jakob, Änglarna*4", &[(28,12,"ställ Jakob -2.6,-1.6; ligga Jakob; sover Jakob; lägg sten -5.2,-2.4; ställ Änglarna 2.6,-2.4; himmelsljus Jakob"),(28,13,"himmelsljus Jakob"),(28,14,""),(28,15,"")]),
@@ -65,4 +91,7 @@ s(29,1, "öken", "dag", "", &[]),
 // Israel välsignar Josefs söner (48:8–20): inne vid bädden, pojkarna mellan dem
 s(48,8, "hus", "dag", "Jakob, Josef, Efraim, Manasse", &[(48,8,"ställ Jakob 0,0.2; sittamark Jakob; ställ Josef 4,0.1; ställ Efraim 2.4,0.4; ställ Manasse 3,-0.2; barn Efraim; barn Manasse; mot Jakob>Josef; mot Josef>Jakob; mot Efraim>Jakob; mot Manasse>Jakob"),(48,9,"rora Josef"),(48,10,"fri Josef; ställ Efraim 1,0.4; ställ Manasse 1.3,-0.2; ta Jakob"),(48,11,"rora Jakob"),(48,12,"ställ Efraim 2.2,0.4; ställ Manasse 2.6,-0.2; knaboja Josef"),(48,13,"fri Josef; ställ Efraim 1.1,0.4; ställ Manasse 1.5,-0.2"),(48,14,"ge Jakob; knaboja Efraim; knaboja Manasse"),(48,15,""),(48,16,""),(48,17,"arg Josef; ta Josef"),(48,18,"peka Josef"),(48,19,"fri Josef; rora Jakob"),(48,20,"ge Jakob; lugn Josef; tal ber 9 | Jakob 15 | ber")]),
 s(48,21, "hus", "dag", "", &[]),
+// Josef och bröderna (50:24–25): han är gammal; döden visas inte
+s(50,24, "hus", "dag", "Josef, Josefs bröder*6", &[(50,24,"ställ Josef -0.6,0.4; sittamark Josef; ställ Josefs bröder 3.4,0; mot Josefs bröder>Josef; mot Josef>Josefs bröder; sak lampa*1"),(50,25,"peka Josef; paus 4; belyft Josefs bröder")]),
+s(50,26, "hus", "kväll", "", &[]),
 ];

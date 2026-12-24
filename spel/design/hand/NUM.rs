@@ -1,6 +1,12 @@
 // Fjärde Moseboken, läst för hand till en del: 16:1–11 (Koras uppror) och 16:25–34 (jorden öppnar sig). Datan och Abiram försvinner i dammet: ingen syns falla.
 use super::super::{s, Scen};
 pub const SCENER: &[Scen] = &[
+// HERREN talar om Mose (12:4–8): molnpelaren är ljus vid tältet
+s(12,4, "öken", "dag", "Mose, Aron, Mirjam", &[(12,4,"ställ Mose -1.6,0.4; ställ Aron 0.4,0.4; ställ Mirjam 1.9,0.3; lägg talt -4.8,-1.6; kommer Mose; kommer Aron; kommer Mirjam"),(12,5,"himmelsljus Aron; rädd Aron; rädd Mirjam"),(12,6,"knaboja Aron; knaboja Mirjam"),(12,7,"himmelsljus Mose; belyft Mose"),(12,8,"")]),
+s(12,9, "öken", "dag", "", &[]),
+// fyrtio år i öknen (14:26–30)
+s(14,26, "öken", "dag", "Mose, Aron, Israels barn*8", &[(14,26,"ställ Mose -1.6,0.4; ställ Aron -3,0.3; ställ Israels barn 4,-0.1; himmelsljus Mose; mot Israels barn>Mose; huka Mose"),(14,27,"rädd Israels barn"),(14,28,"tal Gud; knaboja Mose"),(14,29,"huka Israels barn"),(14,30,"")]),
+s(14,31, "öken", "dag", "", &[]),
 // Koras uppror (16:1–11): Mose faller ner och svarar
 s(16,1, "öken", "dag", "Mose, Aron, Kora, Datan och Abiram*2, Ledarna*5", &[(16,1,"ställ Mose -2.6,0.4; ställ Aron -4,0.2; ställ Kora -0.4,0.4; ställ Datan och Abiram 1.8,0.2; ställ Ledarna 4.2,-0.2; lägg talt -8,-2.6; mot Mose>Kora; mot Aron>Kora; mot Kora>Mose; mot Datan och Abiram>Mose; mot Ledarna>Mose"),(16,2,"arg Kora; arg Ledarna"),(16,3,"talare Kora m.fl.>Kora; peka Kora; peka Datan och Abiram"),(16,4,"fri Kora; fri Datan och Abiram; prostrera Mose; rädd Aron"),(16,5,"paus 1; fri Mose; peka Mose"),(16,6,"tal Mose; fri Mose; ge Mose"),(16,7,""),(16,8,"rora Mose"),(16,9,"fri Mose"),(16,10,"peka Mose"),(16,11,"fri Mose; ge Mose")]),
 s(16,12, "öken", "dag", "", &[]),
