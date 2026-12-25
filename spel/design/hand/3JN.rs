@@ -1,0 +1,15 @@
+// SEED: Tredje Johannesbrevet, läst för hand 2026-12-25. Formatet: src/hand.rs. Ingen verstext. Ändra en rad: rx dev/andra.rs 3JN K:V "…".
+// Brevet säger bara "den äldste": det är Johannes figur, som i Första Johannesbrevet, och skylten säger Den äldste.
+// Demetrius är inte silversmeden i Apg 19 (egen roll, skylten säger Demetrius).
+use crate::hand::{s, Scen};
+pub const SCENER: &[Scen] = &[
+// --- Gajus tar emot främlingarna, Diotrefes kastar ut dem, Demetrius ---
+s(1,1, "hus", "morgon", "Johannes, De troende*2", &[(1,1,"ställ Johannes 0,0.3; ställ De troende 2.6,0.3; sittamark De troende; mot De troende>Johannes; mot Johannes>De troende; ge Johannes"),(1,2,"belyft Johannes")]),
+s(1,3, "hus", "dag", "Johannes, Bröderna*3", &[(1,3,"ställ Johannes -1.6,0.5; ställ Bröderna 4.4,0.1; mot Bröderna>Johannes; mot Johannes>Bröderna; paus 0.6; ställ Bröderna 2.6,0.2; vänta Bröderna; mot Bröderna>Johannes; ge Bröderna; glad Johannes; peka Johannes"),(1,4,"fri Bröderna; ställ Bröderna 2.2,0.2; vänta Bröderna; mot Bröderna>Johannes; glad Bröderna; belyft Johannes")]),
+s(1,5, "hus", "kväll", "Johannes, Gajus, Främlingarna*3", &[(1,5,"ställ Johannes -2.2,0.5; ställ Gajus 0.6,0.3; ställ Främlingarna 5,0.1; mot Gajus>Främlingarna; mot Främlingarna>Gajus; mot Johannes>Gajus; sak lampa*1; paus 0.6; ställ Främlingarna 3.4,0.2; vinka Gajus; glad Gajus; peka Johannes"),(1,6,"ställ Främlingarna 2.8,0.2; vänta Främlingarna; mot Främlingarna>Gajus; ge Gajus; ta Främlingarna; glad Främlingarna; sak bröd*3; ge Johannes"),(1,7,"fri Gajus; fri Främlingarna; belyft Främlingarna; rora Johannes"),(1,8,"fri Främlingarna; mot Gajus>Johannes; belyft Johannes")]),
+s(1,9, "hus", "dag", "Johannes, Diotrefes, De troende*2, Bröderna*2", &[(1,9,"ställ Johannes -3,0.5; ställ Diotrefes 1.4,0.3; ställ De troende -0.6,0.1; ställ Bröderna 3.6,0.2; mot Diotrefes>Bröderna; mot De troende>Diotrefes; mot Bröderna>Diotrefes; mot Johannes>Diotrefes; arg Diotrefes; befalla Diotrefes; peka Johannes"),(1,10,"peka Diotrefes; rädd De troende; rädd Bröderna; paus 5; bort Bröderna; rora Johannes")]),
+s(1,11, "hus", "dag", "Johannes, De troende*2", &[(1,11,"ställ Johannes 0,0.3; ställ De troende 2.6,0.3; sittamark De troende; mot De troende>Johannes; mot Johannes>De troende; belyft Johannes")]),
+s(1,12, "stad", "dag", "Johannes, Demetrius i brevet, De troende*4", &[(1,12,"ställ Johannes -1.6,0.5; ställ Demetrius i brevet 0.8,0.4; ställ De troende 4.2,0.1; mot De troende>Demetrius i brevet; mot Demetrius i brevet>De troende; mot Johannes>Demetrius i brevet; peka De troende; glad De troende; glad Demetrius i brevet; peka Johannes")]),
+s(1,13, "hus", "kväll", "Johannes, De troende*2", &[(1,13,"ställ Johannes 0,0.3; ställ De troende 2.6,0.3; sittamark De troende; mot De troende>Johannes; mot Johannes>De troende; rora Johannes; sak lampa*1,brev*1"),(1,14,"glad Johannes; ge Johannes")]),
+s(1,15, "hus", "dag", "Johannes, Vännerna*4", &[(1,15,"ställ Johannes -1.4,0.5; ställ Vännerna 1.4,0.2; mot Vännerna>Johannes; mot Johannes>Vännerna; vinka Vännerna; glad Vännerna; belyft Johannes")]),
+];

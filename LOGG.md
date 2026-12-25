@@ -390,3 +390,6 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - Ny scen: 1 Mos 4:6–9. Dödandet visas inte: bröderna går ut på marken, sedan står Kain ensam i ljuset. Fel talare rättad i 4:8.
 - 5:6 visar dopet ur Mark 1:10 i stället för Matt 3:16: den senare gav upp till 9,8 ms.
 - Mätt: `hack_prov 1JN` tre gånger, 0 av 81 209 bildrutor över 6,9 ms (värst 5,91). Evangelierna lika. Inte provat: speltakten på en riktig skärm, hela kedjan.
+- "Ja." → `feat/johannes1` in i `main`. **Andra och Tredje Johannesbrevet lästa för hand** på en gemensam gren, `feat/johannes23` (13 + 15 verser, `design/hand/2JN.rs`, `3JN.rs`). Breven säger bara "den äldste": det är Johannes figur, och skylten säger Den äldste (ett val). Målade bilder: frun och barnen, den som inte tas emot, Gajus och främlingarna, Diotrefes som kastar ut bröderna, Demetrius, vännerna. Två rullar (Joh 13:34, Luk 2:7). Fel talare rättad i 2 Joh 1:10 och 1:11.
+- Demetrius (3 Joh 1:12) är en egen roll, inte silversmeden i Apg 19. Gajus har samma figur som i Apg och Rom; texten säger inte om det är samma man.
+- Mätt: `hack_prov` tre gånger per brev, 0 bildrutor över 6,9 ms (2 Joh värst 2,85 av 11 495, 3 Joh värst 5,11 av 12 647). Evangelierna lika. Inte provat: speltakten på en riktig skärm, hela kedjan.
