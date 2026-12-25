@@ -139,6 +139,7 @@ pub struct Takt { pub kap: u32, pub vers: u32, pub delar: Vec<Del>, pub handling
 pub fn kand_person(namn: &str) -> bool {
     let Some(r) = Roll::ur_namn(namn) else { return false };
     if r.info().slag != RollSlag::Person || namn == "Jesus" { return false; }
+    if namn == "Djävulen" { return true; } // Jud 1:9: det måste synas vem Mikael strider mot
     let forsta = namn.split_whitespace().next().unwrap_or("");
     let rollord = ["en", "an", "et", "na", "rn", "ln"].iter().any(|s| forsta.ends_with(s) && forsta.len() > 4) || ["Den", "Det", "En", "Ett", "Någon", "Hopen", "Rösten"].contains(&forsta);
     forsta.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) && !rollord && !namn.contains(" och ") && !namn.contains("m.fl.")
@@ -465,13 +466,13 @@ fn subjekt(sats: &str, mening: &str, f: &Fokus) -> Option<Roll> {
 /// Breven är skrivna av en person till läsare: brevets egen text är författarens röst, inte en berättelse att spela upp.
 /// Hebreerbrevet säger inte vem som skrev det: en namnlös brevskrivare (hans beslut 2026-12-24; förut Paulus efter KJV:s överskrift).
 /// Annars följs KJV:s (Textus Receptus) överskrifter:
-/// Judas brev = "The General Epistle of Jude" (Judas, Jakobs bror – inte Iskariot).
+/// Judas brev = "The General Epistle of Jude" (Judas, Jakobs bror, 1:1; varken Iskariot eller aposteln Judas i Joh 14:22: brevet skiljer honom från apostlarna, 1:17).
 pub fn brev(bok: &str) -> Option<&'static str> {
     Some(match bok {
         "ROM" | "1CO" | "2CO" | "GAL" | "EPH" | "PHP" | "COL" | "1TH" | "2TH" | "1TI" | "2TI" | "TIT" | "PHM" => "Paulus",
         "HEB" => "Brevskrivaren",
         "JAS" => "Jakob Herrens bror", // samma man som i Apg 15; aposteln Jakob dödas i Apg 12:2
-        "1PE" | "2PE" => "Petrus", "1JN" | "2JN" | "3JN" => "Johannes", "JUD" => "Judas, inte Iskariot",
+        "1PE" | "2PE" => "Petrus", "1JN" | "2JN" | "3JN" => "Johannes", "JUD" => "Judas Jakobs bror",
         _ => return None,
     })
 }

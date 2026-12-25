@@ -263,7 +263,7 @@ impl Spel {
             self.v.skyltar.clear();
             // breven kallar dem bara Jakob (Jak 1:1) och Markus (1 Pet 5:13); rollerna har längre namn för att vara rätt person
             for (bok, roll, visa) in [("JAS", "Jakob Herrens bror", "Jakob"), ("1PE", "Johannes Markus", "Markus"),
-                ("2JN", "Johannes", "Den äldste"), ("3JN", "Johannes", "Den äldste"), ("3JN", "Demetrius i brevet", "Demetrius")] {
+                ("2JN", "Johannes", "Den äldste"), ("3JN", "Johannes", "Den äldste"), ("3JN", "Demetrius i brevet", "Demetrius"), ("JUD", "Judas Jakobs bror", "Judas")] {
                 if self.bok == bok && !self.bana { self.v.skyltar.insert(roll.into(), varld::Skylt { visa: visa.into(), byt_t: -100.0, ..Default::default() }); }
             }
             return;

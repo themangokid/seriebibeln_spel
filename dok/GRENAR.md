@@ -5,7 +5,8 @@
 | Gren | Varför |
 |---|---|
 | `main` | det som är godkänt |
-| `feat/johannes23` | Andra och Tredje Johannesbrevet (inte i `main` än) |
+| `feat/judas` | Judas brev (inte i `main` än) |
+| `feat/johannes23` | Andra och Tredje Johannesbrevet (ingår i `main` sedan 2026-12-25) |
 | `feat/johannes1` | Första Johannesbrevet (ingår i `main` sedan 2026-12-25) |
 | `feat/petrus2` | Andra Petrusbrevet, Noas ark (ingår i `main` sedan 2026-12-25) |
 | `feat/petrus1` | Första Petrusbrevet (ingår i `main` sedan 2026-12-24) |
