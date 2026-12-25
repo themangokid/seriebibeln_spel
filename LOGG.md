@@ -384,3 +384,9 @@ En rad (eller några) per tur, nyast sist. Användarens ord i citat när de är 
 - Djuren `lejon`, `åsna`, `häst` och `oxe` och oket är KLAD-figurer överallt utom i evangelierna (`bild::djurdocka`); Jak 3 och 4 fick dem också.
 - Nya scener: 1 Mos 1:9–10 och 7:1–24, 4 Mos 22:21–35 (Bileam rider, åsnan talar, ängeln), Jer 28:1–17 (Hananja bryter oket), Ps 90:1–6, Jes 65:17–19. Nivån i 4 Mos 22:22 är struken.
 - Mätt: `hack_prov 2PE` tre gånger, 0 av 50 985 bildrutor över 6,9 ms (värst 6,89). `hack_prov GEN 6:22 60` tre gånger, 0, 0 och 1 av 8 611; stället är 7:9 (8,9 ms), när sonhustrurna gått ut. Inte åtgärdat. Evangelierna lika. Inte provat: speltakten på en riktig skärm, hela kedjan.
+
+## 2026-12-25
+- "Ja." → `feat/petrus2` in i `main`. **Första Johannesbrevet läst för hand** på `feat/johannes1` (105 verser, `design/hand/1JN.rs`): Johannes talar till de troende (brevet nämner inga namn), 18 rullar, de flesta ur det han själv var med om. Målade bilder: mörkret och ljuset, barnen, fäderna och de unga männen, den rike och brodern i nöd, avgudarna. Fel talare rättad i 2:4, 2:6, 2:22, 2:23, 4:2, 4:15 och 4:20.
+- Ny scen: 1 Mos 4:6–9. Dödandet visas inte: bröderna går ut på marken, sedan står Kain ensam i ljuset. Fel talare rättad i 4:8.
+- 5:6 visar dopet ur Mark 1:10 i stället för Matt 3:16: den senare gav upp till 9,8 ms.
+- Mätt: `hack_prov 1JN` tre gånger, 0 av 81 209 bildrutor över 6,9 ms (värst 5,91). Evangelierna lika. Inte provat: speltakten på en riktig skärm, hela kedjan.
